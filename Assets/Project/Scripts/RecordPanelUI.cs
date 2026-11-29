@@ -82,6 +82,7 @@ public sealed class RecordPanelUI : MonoBehaviour
     private readonly Dictionary<RecordIconSlotUI, (DataManager Manager, CompoundData Compound, Sprite Icon)> compoundsBySlot = new();
     private readonly Dictionary<RecordIconSlotUI, (RelicData Relic, Sprite Icon)> relicsBySlot = new();
     private readonly Dictionary<RecordIconSlotUI, (DataManager Manager, RuneData Rune, Sprite Icon)> runesBySlot = new();
+    private readonly Dictionary<RecordIconSlotUI, (DataManager Manager, SkillMasterData Skill, Sprite Icon)> skillsBySlot = new();
     [Header("Name Tooltip")]
     [SerializeField] private RectTransform nameTooltip;
     [SerializeField] private TMP_Text nameTooltipText;
@@ -105,6 +106,22 @@ public sealed class RecordPanelUI : MonoBehaviour
     [SerializeField] private TMP_Text fragmentInfoDetail;
     [SerializeField] private TMP_Text fragmentInfoLore;
     [SerializeField] private TMP_Text fragmentInfoExclusive;
+    [Header("Skill Info")]
+    [SerializeField] private RectTransform skillInfoRoot;
+    [SerializeField] private Sprite skillInfoManaIcon;
+    [SerializeField] private Sprite skillInfoHpIcon;
+    [SerializeField] private Sprite skillInfoKarmaIcon;
+    private Image skillInfoIcon;
+    private TMP_Text skillInfoName;
+    private TMP_Text skillInfoDetail;
+    private TMP_Text skillInfoType;
+    private Image skillInfoRange;
+    private Image skillInfoResourceIcon;
+    private TMP_Text skillInfoResourceValue;
+    private GameObject skillInfoContinuation;
+    private GameObject[] skillInfoEntryBacks;
+    private TMP_Text skillInfoEntryText;
+    private int skillInfoOccupiedEntries;
     private Image[] compoundMaterialIcons;
     private readonly ItemData[] compoundMaterialItems = new ItemData[3];
 
@@ -227,6 +244,12 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (fragmentInfoRoot != null)
             fragmentInfoRoot.gameObject.SetActive(showFragment);
 
+        (DataManager Manager, SkillMasterData Skill, Sprite Icon) skillDetails = default;
+        bool showSkill = skillInfoRoot != null && slot != null &&
+            skillsBySlot.TryGetValue(slot, out skillDetails);
+        if (skillInfoRoot != null)
+            skillInfoRoot.gameObject.SetActive(showSkill);
+
         if (selectedInfoSlot != null && selectedInfoSlot != slot)
             selectedInfoSlot.SetSelected(false);
         selectedInfoSlot = slot;
@@ -258,10 +281,14 @@ public sealed class RecordPanelUI : MonoBehaviour
         }
         if (showFragment)
             BindFragmentInfo(fragmentDetails.Manager, fragmentDetails.Rune, fragmentDetails.Icon, slot.DisplayName);
+        if (showSkill)
+            BindSkillInfo(skillDetails.Manager, skillDetails.Skill, skillDetails.Icon, slot.DisplayName);
     }
 
     public void HideInfo()
     {
+        skillInfoOccupiedEntries = 0;
+        HandleSkillEntryHover(false);
         if (selectedInfoSlot != null)
             selectedInfoSlot.SetSelected(false);
         selectedInfoSlot = null;
@@ -273,6 +300,8 @@ public sealed class RecordPanelUI : MonoBehaviour
             relicInfoRoot.gameObject.SetActive(false);
         if (fragmentInfoRoot != null)
             fragmentInfoRoot.gameObject.SetActive(false);
+        if (skillInfoRoot != null)
+            skillInfoRoot.gameObject.SetActive(false);
         if (infoPanel == null) return;
         infoPanel.SetActive(false);
     }
@@ -301,6 +330,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         }
         ResolveCompoundInfoReferences();
         ResolveFragmentInfoReferences();
+        ResolveSkillInfoReferences();
         if (infoPanel != null)
         {
             if (relicInfoRoot == null)
@@ -508,10 +538,7 @@ public sealed class RecordPanelUI : MonoBehaviour
                         .OrderBy(x => GetRecordRarityOrder(SkillRarityUtility.GetCanonicalName(x.Rarity)))
                         .ThenBy(x => x.SkillId, StringComparer.OrdinalIgnoreCase))
                     {
-                        Sprite icon = skill.Icon;
-                        if (icon == null && data.SkillIconDatabase != null)
-                            data.SkillIconDatabase.TryGetIcon(skill.SkillId, out icon);
-                        AddSlot(icon, RecordDisplayNameResolver.SkillName(skill), debugRevealAll || RecordDiscoveryService.IsSkillDiscovered(data, skill.SkillId), SkillRarityUtility.GetCanonicalName(skill.Rarity));
+                        AddMemorySlot(data, recordGridContent, skill);
                     }
                 break;
             case RecordTab.Fragment:
@@ -742,8 +769,10 @@ public sealed class RecordPanelUI : MonoBehaviour
             data.SkillIconDatabase?.TryGetIcon(skill.SkillId, out icon);
 
         bool discovered = debugRevealAll || RecordDiscoveryService.IsSkillDiscovered(data, skill.SkillId);
-        AddSlot(icon, RecordDisplayNameResolver.SkillName(skill), discovered,
+        RecordIconSlotUI slot = AddSlot(icon, RecordDisplayNameResolver.SkillName(skill), discovered,
             SkillRarityUtility.GetCanonicalName(skill.Rarity), parent: parent);
+        if (discovered && slot != null)
+            skillsBySlot[slot] = (data, skill, icon);
     }
 
     private static IEnumerable<CharacterMasterData> GetNamedRecordCharacters(CharacterDatabase characters)
@@ -1305,7 +1334,8 @@ public sealed class RecordPanelUI : MonoBehaviour
          (IsInfoOpen &&
           ((currentTab == RecordTab.Compound && compoundInfoRoot != null && compoundInfoRoot.gameObject.activeInHierarchy) ||
            (currentTab == RecordTab.Relic && relicInfoRoot != null && relicInfoRoot.gameObject.activeInHierarchy) ||
-           (currentTab == RecordTab.Fragment && fragmentInfoRoot != null && fragmentInfoRoot.gameObject.activeInHierarchy))));
+           (currentTab == RecordTab.Fragment && fragmentInfoRoot != null && fragmentInfoRoot.gameObject.activeInHierarchy) ||
+           (currentTab == RecordTab.Skill && skillInfoRoot != null && skillInfoRoot.gameObject.activeInHierarchy))));
 
     public bool ShowMonsterEffectTooltip(
         MonsterSkillEffectLinkTooltip owner, string effectId, GridEffectData gridEffect, Vector2 cursor)
@@ -1470,6 +1500,119 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (monsterIdsBySlot.TryGetValue(slot, out string monsterId))
             BindMonsterInfo(monsterId);
         OpenInfoForSlot(slot);
+    }
+
+    private void ResolveSkillInfoReferences()
+    {
+        if (infoPanel == null)
+            return;
+
+        if (skillInfoRoot == null)
+            skillInfoRoot = infoPanel.transform.Find("Skill") as RectTransform;
+        if (skillInfoRoot == null || skillInfoEntryBacks != null)
+            return;
+
+        skillInfoIcon = skillInfoRoot.Find("Icon")?.GetComponent<Image>();
+        skillInfoName = skillInfoRoot.Find("Name")?.GetComponent<TMP_Text>();
+        skillInfoDetail = skillInfoRoot.Find("Detail")?.GetComponent<TMP_Text>();
+        skillInfoType = skillInfoRoot.Find("Type/Type_text")?.GetComponent<TMP_Text>();
+        skillInfoRange = skillInfoRoot.Find("Range")?.GetComponent<Image>();
+        skillInfoResourceIcon = skillInfoRoot.Find("Resources/Icon")?.GetComponent<Image>();
+        skillInfoResourceValue = skillInfoRoot.Find("Resources/Value")?.GetComponent<TMP_Text>();
+        skillInfoContinuation = skillInfoRoot.Find("Resources/Continuation")?.gameObject;
+        if (skillInfoHpIcon == null && skillInfoResourceIcon != null)
+            skillInfoHpIcon = skillInfoResourceIcon.sprite;
+
+        Transform entrySlot = skillInfoRoot.Find("Entry_Slot");
+        skillInfoEntryBacks = new GameObject[3];
+        for (int i = 0; i < skillInfoEntryBacks.Length; i++)
+            skillInfoEntryBacks[i] = entrySlot?.Find($"Entry{i + 1:00}/Back")?.gameObject;
+
+        skillInfoEntryText = skillInfoRoot.Find("Entry_Text")?.GetComponent<TMP_Text>();
+        if (skillInfoEntryText == null)
+            return;
+
+        skillInfoEntryText.raycastTarget = false;
+        skillInfoEntryText.gameObject.SetActive(false);
+        if (entrySlot == null)
+            return;
+
+        if (!entrySlot.TryGetComponent(out Image entryHoverImage))
+        {
+            entryHoverImage = entrySlot.gameObject.AddComponent<Image>();
+            entryHoverImage.color = Color.clear;
+        }
+        BindRecordIconHover(entryHoverImage, HandleSkillEntryHover);
+    }
+
+    private void BindSkillInfo(DataManager data, SkillMasterData skill, Sprite icon, string displayName)
+    {
+        SetInfoPanelIcon(skillInfoIcon, icon);
+        SetInfoPanelName(skillInfoName, displayName);
+        SetInfoPanelName(skillInfoType, GetRecordSkillTypeName(skill));
+
+        string description = SkillDescriptionFormatter.Format(
+            GameDataLocalization.SkillDetailsTemplate(skill), skill.ValueRate, skill.CountRate,
+            skill.ScalingType, false, skill.EffectIds, skill.ResourceCostValue);
+        SetInfoPanelEffectDescription(skillInfoDetail, description);
+
+        Sprite range = null;
+        if (!string.IsNullOrWhiteSpace(skill.RangeId))
+            data.SkillRangeIconDatabase?.TryGetIcon(skill.RangeId.Trim(), out range);
+        SetInfoPanelIcon(skillInfoRange, range);
+
+        bool passive = skill.Category == Category.Passive;
+        Sprite resourceIcon = skill.ReferenceResource switch
+        {
+            ReferenceResource.HP => skillInfoHpIcon,
+            ReferenceResource.UniqueResource => skillInfoKarmaIcon,
+            _ => skillInfoManaIcon
+        };
+        SetInfoPanelIcon(skillInfoResourceIcon, passive ? null : resourceIcon);
+        if (skillInfoContinuation != null)
+            skillInfoContinuation.SetActive(passive);
+        if (skillInfoResourceValue != null)
+        {
+            skillInfoResourceValue.gameObject.SetActive(!passive);
+            if (!passive)
+                SetInfoPanelName(skillInfoResourceValue, Mathf.Max(0, skill.ResourceCostValue).ToString());
+        }
+
+        skillInfoOccupiedEntries = Mathf.Clamp(skill.Entry, 0, skillInfoEntryBacks.Length);
+        HandleSkillEntryHover(false);
+        for (int i = 0; i < skillInfoEntryBacks.Length; i++)
+        {
+            if (skillInfoEntryBacks[i] != null)
+                skillInfoEntryBacks[i].SetActive(i < skillInfoOccupiedEntries);
+        }
+    }
+
+    private void HandleSkillEntryHover(bool entered)
+    {
+        if (skillInfoEntryText == null)
+            return;
+
+        bool show = entered && skillInfoOccupiedEntries > 0 && skillInfoRoot.gameObject.activeInHierarchy;
+        skillInfoEntryText.gameObject.SetActive(show);
+        if (show)
+            SetInfoPanelName(skillInfoEntryText, $"{skillInfoOccupiedEntries}칸");
+    }
+
+    private static string GetRecordSkillTypeName(SkillMasterData skill)
+    {
+        if (skill.Category == Category.Passive)
+            return GameLocalization.Get("common.passive");
+
+        bool fast = skill.IsFastSkill == 1;
+        return skill.SkillType switch
+        {
+            SkillType.Buff => GameLocalization.Get(fast ? "common.fast_buff" : "common.buff"),
+            SkillType.Debuff => GameLocalization.Get(fast ? "common.fast_debuff" : "common.debuff"),
+            SkillType.Attack => GameLocalization.Get(fast ? "common.fast_attack" : "common.attack"),
+            SkillType.Move => GameLocalization.Get("common.move"),
+            SkillType.Passive => GameLocalization.Get("common.passive"),
+            _ => string.Empty
+        };
     }
 
     private void ResolveFragmentInfoReferences()
@@ -1747,6 +1890,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         compoundsBySlot.Clear();
         relicsBySlot.Clear();
         runesBySlot.Clear();
+        skillsBySlot.Clear();
         HideNameTooltip();
         foreach (RecordIconSlotUI slot in createdSlots)
         {
