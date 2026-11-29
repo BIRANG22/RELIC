@@ -22,7 +22,8 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     [SerializeField] private ErosionIconDatabase erosionIconDatabase;
 
     [Header("Sequential Appearance")]
-    [Min(0f)][SerializeField] private float startOffsetY = -40f;
+    [Tooltip("Horizontal offset from the left edge of this object. Positive moves the start right, negative moves it left.")]
+    [SerializeField] private float appearanceBoundaryOffsetX = 0f;
     [Min(0.01f)][SerializeField] private float appearDuration = 0.15f;
     [Min(0f)][SerializeField] private float nextInterval = 0.06f;
     [Min(0.01f)][SerializeField] private float fadeDuration = 0.125f;
@@ -30,7 +31,6 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     [Header("Simultaneous Disappearance")]
     [Min(0.01f)][SerializeField] private float hideDuration = 0.15f;
-    [Min(0f)][SerializeField] private float hideOffsetY = 40f;
 
     [Header("Erosion Tooltip")]
     [SerializeField] private RectTransform erosionTooltip;
@@ -159,6 +159,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         public CanvasGroup group;
         public RectTransform[] visuals;
         public Vector2[] origins;
+        public Vector2 appearanceOffset;
     }
 
     private readonly List<Entry> entries = new List<Entry>();
@@ -309,18 +310,18 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         if (ids == null && !IsLobbySelect) return;
         if (ids == null) ids = new List<string>();
 
-        // Preserve the Inspector GridLayoutGroup setup (Start Axis: Vertical,
-        // Constraint: Fixed Row Count, Count: 6 gives six items per column).
-        // Only instances of the template participate in the grid.
+        // Fill one row from right to left, keeping the first slot at the right edge.
         erosionLevelPrefab.SetActive(false);
-        // In Battle, a Fixed Row Count grid must fill downward first.
-        // Preserve the Inspector's Constraint Count (e.g. 6) and other layout values.
-        if (!IsLobbySelect)
+        GridLayoutGroup grid = content.GetComponent<GridLayoutGroup>();
+        if (grid != null)
         {
-            GridLayoutGroup grid = content.GetComponent<GridLayoutGroup>();
-            if (grid != null && grid.constraint == GridLayoutGroup.Constraint.FixedRowCount &&
-                grid.startAxis != GridLayoutGroup.Axis.Vertical)
-                grid.startAxis = GridLayoutGroup.Axis.Vertical;
+            grid.startCorner = GridLayoutGroup.Corner.UpperRight;
+            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            grid.constraint = GridLayoutGroup.Constraint.FixedRowCount;
+            grid.constraintCount = 1;
+            // Preserve the configured vertical alignment.
+            int verticalAlignment = (int)grid.childAlignment / 3;
+            grid.childAlignment = (TextAnchor)(verticalAlignment * 3 + 2);
         }
 
         foreach (string id in new List<string>(ids))
@@ -363,8 +364,9 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         // 모든 셀을 먼저 배치하여 등장 도중 줄/열이 바뀌지 않도록 합니다.
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(content);
-        foreach (Entry entry in entries)
+        for (int index = 0; index < entries.Count; index++)
         {
+            Entry entry = entries[index];
             int count = entry.gameObject.transform.childCount;
             entry.visuals = new RectTransform[count];
             entry.origins = new Vector2[count];
@@ -374,8 +376,10 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
                 entry.visuals[i] = visual;
                 if (visual == null) continue;
                 entry.origins[i] = visual.anchoredPosition;
-                visual.anchoredPosition = entry.origins[i] + Vector2.down * startOffsetY;
+
             }
+            entry.appearanceOffset = GetAppearanceOffset(entry, index > 0 ? entries[index - 1] : null);
+            SetEntry(entry, entry.appearanceOffset, 0f);
         }
         isOpen = true;
         RefreshLobbySelectLine();
@@ -431,6 +435,32 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         return null;
     }
 
+    // First item starts at the configured owner boundary. Subsequent items
+    // start at the previous item's left edge, at their own final row height.
+    private Vector2 GetAppearanceOffset(Entry entry, Entry previous)
+    {
+        RectTransform owner = transform as RectTransform;
+        if (owner == null || entry.rect == null) return Vector2.zero;
+        Vector3 centerWorld = entry.rect.TransformPoint(entry.rect.rect.center);
+        Vector3 centerInOwner = owner.InverseTransformPoint(centerWorld);
+        if (previous != null && previous.rect != null)
+        {
+            Vector3[] corners = new Vector3[4];
+            previous.rect.GetWorldCorners(corners);
+            float left = float.PositiveInfinity;
+            for (int i = 0; i < corners.Length; i++)
+                left = Mathf.Min(left, owner.InverseTransformPoint(corners[i]).x);
+            centerInOwner.x = left;
+        }
+        else
+        {
+            centerInOwner.x = owner.rect.xMin + appearanceBoundaryOffsetX;
+        }
+        Vector3 startWorld = owner.TransformPoint(centerInOwner);
+        Vector3 localDelta = entry.rect.InverseTransformVector(startWorld - centerWorld);
+        return new Vector2(localDelta.x, localDelta.y);
+    }
+
     private IEnumerator AnimateShow()
     {
         for (int index = 0; index < entries.Count; index++)
@@ -444,10 +474,10 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
                 float eased = moveCurve != null && moveCurve.length > 0 ? moveCurve.Evaluate(t) : t;
-                SetEntry(entry, -startOffsetY * (1f - eased), Mathf.Clamp01(elapsed / fade));
+                SetEntry(entry, entry.appearanceOffset * (1f - eased), Mathf.Clamp01(elapsed / fade));
                 yield return null;
             }
-            SetEntry(entry, 0f, 1f);
+            SetEntry(entry, Vector2.zero, 1f);
             entry.group.blocksRaycasts = true;
             entry.group.interactable = true;
             if (index + 1 < entries.Count && nextInterval > 0f)
@@ -468,13 +498,16 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     {
         float duration = Mathf.Max(0.01f, hideDuration);
         float[] startingAlpha = new float[entries.Count];
-        float[] startingOffset = new float[entries.Count];
+        Vector2[] startingOffset = new Vector2[entries.Count];
+        Vector2[] targetOffset = new Vector2[entries.Count];
         for (int i = 0; i < entries.Count; i++)
         {
             Entry entry = entries[i];
             startingAlpha[i] = entry.group.alpha;
             startingOffset[i] = entry.visuals != null && entry.visuals.Length > 0 && entry.visuals[0] != null
-                ? entry.visuals[0].anchoredPosition.y - entry.origins[0].y : 0f;
+                ? entry.visuals[0].anchoredPosition - entry.origins[0] : Vector2.zero;
+            // All entries return to the same owner boundary used by the first entry.
+            targetOffset[i] = GetAppearanceOffset(entry, null);
             entry.group.blocksRaycasts = false;
             entry.group.interactable = false;
         }
@@ -485,20 +518,22 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
             float t = Mathf.Clamp01(elapsed / duration);
             float eased = moveCurve != null && moveCurve.length > 0 ? moveCurve.Evaluate(t) : t;
             for (int i = 0; i < entries.Count; i++)
-                SetEntry(entries[i], Mathf.Lerp(startingOffset[i], -hideOffsetY, eased), startingAlpha[i] * (1f - t));
+                SetEntry(entries[i], Vector2.Lerp(startingOffset[i], targetOffset[i], eased), startingAlpha[i] * (1f - t));
             yield return null;
         }
+        for (int i = 0; i < entries.Count; i++)
+            SetEntry(entries[i], targetOffset[i], 0f);
         animationRoutine = null;
         ResetList();
     }
 
-    private static void SetEntry(Entry entry, float offsetY, float alpha)
+    private static void SetEntry(Entry entry, Vector2 offset, float alpha)
     {
         entry.group.alpha = alpha;
         if (entry.visuals == null) return;
         for (int i = 0; i < entry.visuals.Length; i++)
             if (entry.visuals[i] != null)
-                entry.visuals[i].anchoredPosition = entry.origins[i] + Vector2.up * offsetY;
+                entry.visuals[i].anchoredPosition = entry.origins[i] + offset;
     }
 
     private void StopAnimation()
@@ -513,7 +548,11 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         isOpen = false;
         RefreshLobbySelectLine();
         foreach (Entry entry in entries)
-            if (entry.gameObject != null) Destroy(entry.gameObject);
+            if (entry.gameObject != null)
+            {
+                entry.gameObject.SetActive(false);
+                Destroy(entry.gameObject);
+            }
         entries.Clear();
     }
 
