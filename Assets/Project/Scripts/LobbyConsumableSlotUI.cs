@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler
+public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler, IDropHandler
 {
     [SerializeField] private LobbyConsumablePanelUI panel;
     [SerializeField, Range(0, 3)] private int slotIndex;
@@ -13,8 +13,11 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler
 
     private void OnEnable() => displayedItemId = null;
 
+    public void OnDrop(PointerEventData eventData) => panel?.DropOnSlot(slotIndex, eventData);
+
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (eventData.dragging) return;
         if (eventData.button == PointerEventData.InputButton.Left || eventData.button == PointerEventData.InputButton.Right)
             panel?.UseSlot(slotIndex, eventData.button == PointerEventData.InputButton.Right);
     }
