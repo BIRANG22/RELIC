@@ -298,7 +298,7 @@ E_Ambush,암습,Neutral,Maintain,0,후방 공격 시 피해가 100% 증가한다
 E_Necromancy,사령술,Neutral,Maintain,0,유골 상태의 변이체를 최대 생명력의 50%로 부활시킨다.,1
 E_WebCreation,사냥실,Neutral,Maintain,0,턴 시작 시 거미줄을 생성한다.,1
 E_Entanglement,뒤얽힘,Neutral,Maintain,0,턴 시작 시 무작위 타임라인 슬롯 1개를 잠근다.,1
-E_Spawn_Spider_Egg,고치,Neutral,None,0,지정 위치에 고치를 생성한다.,1
+E_Spawn_Spider_Egg,고치,Neutral,None,0,파괴되지 않으면 신더가 부화한다.,1
 E_Cost_Recovery_Delta,코스트 회복량 변화,Neutral,0,0,마나 재생량을 수치만큼 변화시킨다.,0
 E_UniqueResource_Overflow_To_Cost,고유자원 초과 코스트 회복,Neutral,0,0,카르마가 최대일 때 카르마를 회복하면 수치 배율만큼 마나를 회복한다.,0
 E_UniqueResource_Max_Skill_Cost_Delta,고유자원 최대 스킬 코스트 변화,Neutral,0,0,카르마가 최대일 때 모든 스킬 마나 사용량을 수치만큼 변화시킨다.,0
