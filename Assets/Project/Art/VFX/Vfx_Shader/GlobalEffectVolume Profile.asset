@@ -136,7 +136,7 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0.4000001
+    m_Value: -0.17
   contrast:
     m_OverrideState: 1
     m_Value: 28

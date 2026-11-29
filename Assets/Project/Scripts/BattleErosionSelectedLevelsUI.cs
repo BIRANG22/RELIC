@@ -317,19 +317,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         {
             grid.startCorner = GridLayoutGroup.Corner.UpperRight;
             grid.startAxis = GridLayoutGroup.Axis.Horizontal;
-            if (IsLobbySelect)
-            {
-                // The Inspector owns the available width, cell size and spacing.
-                float available = Mathf.Max(0f, content.rect.width - grid.padding.horizontal);
-                float stride = Mathf.Max(1f, grid.cellSize.x + grid.spacing.x);
-                grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-                grid.constraintCount = Mathf.Max(1, Mathf.FloorToInt((available + grid.spacing.x) / stride));
-            }
-            else
-            {
-                grid.constraint = GridLayoutGroup.Constraint.FixedRowCount;
-                grid.constraintCount = 1;
-            }
+            // Constraint and Constraint Count are configured in the Inspector.
             // Preserve the configured vertical alignment.
             int verticalAlignment = (int)grid.childAlignment / 3;
             grid.childAlignment = (TextAnchor)(verticalAlignment * 3 + 2);
