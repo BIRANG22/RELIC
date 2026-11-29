@@ -18,6 +18,8 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
     [Header("Grid Effect Icons")]
     [Tooltip("유골(GR_Skull_bone) 툴팁에 표시할 아이콘입니다.")]
     [SerializeField] private Sprite skullBoneGridIcon;
+    [Tooltip("거미줄(GR_spider_web) 툴팁에 표시할 스프라이트입니다.")]
+    [SerializeField] private Sprite spiderWebGridIcon;
 
     public void BindFallbackReferences(Image icon, TMP_Text title, TMP_Text description)
     {
@@ -104,6 +106,8 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
                 gridIcon = GetIcon("E_Trail");
             else if (string.Equals(data.GridEffectID, "GR_Skull_bone", StringComparison.OrdinalIgnoreCase))
                 gridIcon = skullBoneGridIcon;
+            else if (string.Equals(data.GridEffectID, "GR_spider_web", StringComparison.OrdinalIgnoreCase))
+                gridIcon = spiderWebGridIcon;
             iconImage.sprite = gridIcon;
             // Grid effects are not beneficial or harmful. Reset pooled icon tint.
             iconImage.color = Color.white;

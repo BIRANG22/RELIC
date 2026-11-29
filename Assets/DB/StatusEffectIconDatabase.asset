@@ -101,7 +101,7 @@ MonoBehaviour:
   - EffectId: E_Necromancy
     Icon: {fileID: 21300000, guid: ffaa7e4755362b94b9a37153bbfbc776, type: 3}
   - EffectId: E_WebCreation
-    Icon: {fileID: 21300000, guid: 6158e9284ba32e74c81bb45530b7431b, type: 3}
+    Icon: {fileID: 21300000, guid: 15da78a4f35944347849564c9a54aaca, type: 3}
   - EffectId: E_Entanglement
     Icon: {fileID: 21300000, guid: b7073d1e0946dad41821fb5c08feee21, type: 3}
   - EffectId: E_Spider_Web
@@ -110,3 +110,5 @@ MonoBehaviour:
     Icon: {fileID: 21300000, guid: 165ef9027a842234c9d642a197c924f3, type: 3}
   - EffectId: E_Invulnerable
     Icon: {fileID: 21300000, guid: 61ab5c00be8da8948951796c9075ff9c, type: 3}
+  - EffectId: E_Spawn_Spider_Egg
+    Icon: {fileID: 21300000, guid: 54941137540be7643b502a1e52bf59fd, type: 3}
