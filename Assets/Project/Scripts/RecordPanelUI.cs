@@ -42,11 +42,12 @@ public sealed class RecordPanelUI : MonoBehaviour
     [SerializeField] private RectTransform monsterRoot;
     [SerializeField] private RectTransform monsterButtonViewport;
     [SerializeField] private Image monsterPreviewImage;
-    [SerializeField] private TMP_Text monsterNameText;
+    [SerializeField] private Image monsterOwnedItemIcon;
     [SerializeField] private RectTransform monsterActionRoot;
     [SerializeField] private MonsterInfoSkillItemUI monsterActionItemPrefab;
     [SerializeField] private RectTransform monsterCharacteristicRoot;
     [SerializeField] private RectTransform monsterCharacteristicItemPrefab;
+    [SerializeField] private UnitStatusEffectTooltipItemUI monsterEffectTooltipPrefab;
     [SerializeField] private Button monsterPhaseOneButton;
     [SerializeField] private Button monsterPhaseTwoButton;
 
@@ -78,6 +79,8 @@ public sealed class RecordPanelUI : MonoBehaviour
     private readonly HashSet<RecordIconSlotUI> clickableInfoSlots = new();
     private readonly Dictionary<Button, ColorBlock> originalButtonColors = new();
     private readonly Dictionary<RecordIconSlotUI, string> monsterIdsBySlot = new();
+    private readonly Dictionary<RecordIconSlotUI, (DataManager Manager, CompoundData Compound, Sprite Icon)> compoundsBySlot = new();
+    private readonly Dictionary<RecordIconSlotUI, (RelicData Relic, Sprite Icon)> relicsBySlot = new();
     [Header("Name Tooltip")]
     [SerializeField] private RectTransform nameTooltip;
     [SerializeField] private TMP_Text nameTooltipText;
@@ -86,12 +89,27 @@ public sealed class RecordPanelUI : MonoBehaviour
     [Header("Record Info Popup")]
     [SerializeField] private GameObject infoPanel;
     [SerializeField] private Button infoCancelButton;
+    [SerializeField] private RectTransform compoundInfoRoot;
+    [SerializeField] private Image compoundInfoIcon;
+    [SerializeField] private TMP_Text compoundInfoName;
+    [SerializeField] private TMP_Text compoundInfoDetail;
+    [SerializeField] private RectTransform relicInfoRoot;
+    [SerializeField] private Image relicInfoIcon;
+    [SerializeField] private TMP_Text relicInfoName;
+    [SerializeField] private TMP_Text relicInfoDetail;
+    [SerializeField] private TMP_Text relicInfoLore;
+    private Image[] compoundMaterialIcons;
+    private readonly ItemData[] compoundMaterialItems = new ItemData[3];
 
     public bool IsInfoOpen => infoPanel != null && infoPanel.activeInHierarchy;
 
     private RecordIconSlotUI selectedInfoSlot;
 
-    private RecordIconSlotUI hoveredSlot;
+    private RectTransform hoveredTooltipTarget;
+    private Transform nameTooltipOriginalParent;
+    private readonly Vector3[] nameTooltipCorners = new Vector3[4];
+    private ItemData monsterOwnedItem;
+    private RelicHoverRelay monsterOwnedItemHoverRelay;
     private RecordIconSlotUI runtimeIconSlotTemplate;
     private RecordTab currentTab = RecordTab.Skill;
     private bool initialized;
@@ -100,6 +118,10 @@ public sealed class RecordPanelUI : MonoBehaviour
     private string selectedMemoryCharacterId;
     private readonly List<Button> createdFragmentCategoryButtons = new();
     private readonly List<Button> createdMonsterButtons = new();
+    private GameObject[] monsterUnknownIndicators;
+    private UnitStatusEffectTooltipItemUI monsterEffectTooltip;
+    private MonsterSkillEffectLinkTooltip monsterEffectTooltipOwner;
+    private readonly Vector3[] monsterEffectTooltipCorners = new Vector3[4];
     private readonly ReusableComponentPool<MonsterInfoSkillItemUI> monsterActionItems = new();
     private bool monsterActionTemplatesResolved;
     private readonly ReusableComponentPool<RectTransform> monsterCharacteristicItems = new();
@@ -180,6 +202,18 @@ public sealed class RecordPanelUI : MonoBehaviour
         BindInfoCancelButton();
         HideNameTooltip();
 
+        (DataManager Manager, CompoundData Compound, Sprite Icon) compoundDetails = default;
+        bool showCompound = compoundInfoRoot != null && slot != null &&
+            compoundsBySlot.TryGetValue(slot, out compoundDetails);
+        if (compoundInfoRoot != null)
+            compoundInfoRoot.gameObject.SetActive(showCompound);
+
+        (RelicData Relic, Sprite Icon) relicDetails = default;
+        bool showRelic = relicInfoRoot != null && slot != null &&
+            relicsBySlot.TryGetValue(slot, out relicDetails);
+        if (relicInfoRoot != null)
+            relicInfoRoot.gameObject.SetActive(showRelic);
+
         if (selectedInfoSlot != null && selectedInfoSlot != slot)
             selectedInfoSlot.SetSelected(false);
         selectedInfoSlot = slot;
@@ -196,6 +230,19 @@ public sealed class RecordPanelUI : MonoBehaviour
         }
         infoPanel.SetActive(true);
         infoPanel.transform.SetAsLastSibling();
+        if (showCompound)
+            BindCompoundInfo(compoundDetails.Manager, compoundDetails.Compound, compoundDetails.Icon, slot.DisplayName);
+        if (showRelic)
+        {
+            SetInfoPanelIcon(relicInfoIcon, relicDetails.Icon);
+            SetInfoPanelName(relicInfoName, slot.DisplayName);
+            SetInfoPanelEffectDescription(relicInfoDetail, GameDataLocalization.RelicEffectDescription(relicDetails.Relic));
+            if (relicInfoLore != null)
+            {
+                LocalizedTMPText.ProtectDynamicOwnership(relicInfoLore);
+                relicInfoLore.text = relicDetails.Relic.Lore ?? string.Empty;
+            }
+        }
     }
 
     public void HideInfo()
@@ -203,6 +250,12 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (selectedInfoSlot != null)
             selectedInfoSlot.SetSelected(false);
         selectedInfoSlot = null;
+        if (nameTooltip != null && infoPanel != null && nameTooltip.parent == infoPanel.transform)
+            HideNameTooltip();
+        if (compoundInfoRoot != null)
+            compoundInfoRoot.gameObject.SetActive(false);
+        if (relicInfoRoot != null)
+            relicInfoRoot.gameObject.SetActive(false);
         if (infoPanel == null) return;
         infoPanel.SetActive(false);
     }
@@ -229,6 +282,23 @@ public sealed class RecordPanelUI : MonoBehaviour
             Transform info = transform.Find("Info");
             if (info != null) infoPanel = info.gameObject;
         }
+        ResolveCompoundInfoReferences();
+        if (infoPanel != null)
+        {
+            if (relicInfoRoot == null)
+                relicInfoRoot = infoPanel.transform.Find("Relic") as RectTransform;
+            if (relicInfoRoot != null)
+            {
+                if (relicInfoIcon == null)
+                    relicInfoIcon = relicInfoRoot.Find("Icon")?.GetComponent<Image>();
+                if (relicInfoName == null)
+                    relicInfoName = relicInfoRoot.Find("Name")?.GetComponent<TMP_Text>();
+                if (relicInfoDetail == null)
+                    relicInfoDetail = relicInfoRoot.Find("Detail")?.GetComponent<TMP_Text>();
+                if (relicInfoLore == null)
+                    relicInfoLore = relicInfoRoot.Find("Lore")?.GetComponent<TMP_Text>();
+            }
+        }
         if (infoCancelButton == null && infoPanel != null)
         {
             Transform cancel = infoPanel.transform.Find("Cancel");
@@ -236,6 +306,8 @@ public sealed class RecordPanelUI : MonoBehaviour
         }
         if (nameTooltip == null)
             nameTooltip = transform.Find("NameTooltip") as RectTransform;
+        if (nameTooltip != null && nameTooltipOriginalParent == null)
+            nameTooltipOriginalParent = nameTooltip.parent;
         if (nameTooltipText == null && nameTooltip != null)
         {
             Transform label = nameTooltip.Find("Name");
@@ -290,7 +362,18 @@ public sealed class RecordPanelUI : MonoBehaviour
         {
             monsterButtonViewport ??= monsterRoot.Find("Charbutton") as RectTransform;
             monsterPreviewImage ??= monsterRoot.Find("Content/Preview")?.GetComponent<Image>();
-            monsterNameText ??= monsterRoot.Find("Content/Name")?.GetComponent<TMP_Text>();
+            monsterOwnedItemIcon ??= monsterRoot.Find("Content/OwnedItems/Icon")?.GetComponent<Image>();
+            if (monsterOwnedItemIcon != null && monsterOwnedItemHoverRelay == null)
+            {
+                monsterOwnedItemHoverRelay = BindRecordIconHover(monsterOwnedItemIcon, HandleMonsterOwnedItemHover);
+            }
+            monsterUnknownIndicators ??= new[]
+            {
+                monsterRoot.Find("Content/Preview/Unknown")?.gameObject,
+                monsterRoot.Find("Content/OwnedItems/Unknown")?.gameObject,
+                monsterRoot.Find("Content/Action/Unknown")?.gameObject,
+                monsterRoot.Find("Content/Characteristic/Unknown")?.gameObject
+            };
             monsterActionRoot ??= monsterRoot.Find("Content/Action") as RectTransform;
             monsterCharacteristicRoot ??= monsterRoot.Find("Content/Characteristic") as RectTransform;
             monsterPhaseOneButton ??= monsterRoot.Find("Content/Charbutton01")?.GetComponent<Button>();
@@ -425,7 +508,10 @@ public sealed class RecordPanelUI : MonoBehaviour
                     {
                         Sprite icon = null;
                         if (data.RelicIconDatabase != null) data.RelicIconDatabase.TryGetIcon(relic.FragmentId, out icon);
-                        AddSlot(icon, RecordDisplayNameResolver.RelicName(relic), debugRevealAll || RecordDiscoveryService.IsRelicDiscovered(data, relic.FragmentId), relic.Rarity);
+                        bool discovered = debugRevealAll || RecordDiscoveryService.IsRelicDiscovered(data, relic.FragmentId);
+                        RecordIconSlotUI slot = AddSlot(icon, RecordDisplayNameResolver.RelicName(relic), discovered, relic.Rarity);
+                        if (discovered && slot != null)
+                            relicsBySlot[slot] = (relic, icon);
                     }
                 break;
             case RecordTab.Compound:
@@ -440,7 +526,10 @@ public sealed class RecordPanelUI : MonoBehaviour
                             if (icon == null && compound.CompoundId.StartsWith("Compound_", StringComparison.OrdinalIgnoreCase))
                                 data.RelicIconDatabase.TryGetIcon("Relic_A_" + compound.CompoundId.Substring("Compound_".Length), out icon);
                         }
-                        AddSlot(icon, GameDataLocalization.CompoundName(compound), debugRevealAll || RecordDiscoveryService.IsCompoundDiscovered(data, compound.CompoundId), compound.Rarity);
+                        bool discovered = debugRevealAll || RecordDiscoveryService.IsCompoundDiscovered(data, compound.CompoundId);
+                        RecordIconSlotUI slot = AddSlot(icon, GameDataLocalization.CompoundName(compound), discovered, compound.Rarity);
+                        if (discovered && slot != null)
+                            compoundsBySlot[slot] = (data, compound, icon);
                     }
                 break;
             case RecordTab.Monster:
@@ -896,6 +985,8 @@ public sealed class RecordPanelUI : MonoBehaviour
 
         if (initialMonster != null)
             SelectRecordMonster(data, initialMonster, initialButton);
+        else
+            SetMonsterUnknownVisible(createdMonsterButtons.Count > 0);
     }
 
     private static string GetRecordMonsterName(MonsterMasterData monster)
@@ -918,15 +1009,20 @@ public sealed class RecordPanelUI : MonoBehaviour
 
         RefreshGeneratedButtonColors(createdMonsterButtons, selectedButton, memoryCharacterButtonPrefab.colors);
         string monsterId = monster.MonsterId;
-        string phaseTwoId = monsterId.EndsWith("_1", StringComparison.Ordinal)
-            ? monsterId.Substring(0, monsterId.Length - 2) + "_2"
-            : null;
+        string phaseTwoId = GetMonsterPhaseTwoId(monsterId);
         ClearMonsterPhaseButtons();
         if (phaseTwoId != null && data.MonsterDatabase.TryGet(phaseTwoId, out _) &&
             monsterPhaseOneButton != null && monsterPhaseTwoButton != null)
             BindMonsterPhaseButtons(data, monsterId, phaseTwoId);
 
         ShowMonsterPreview(data, monsterId);
+    }
+
+    private static string GetMonsterPhaseTwoId(string monsterId)
+    {
+        return monsterId.EndsWith("_1", StringComparison.Ordinal)
+            ? monsterId.Substring(0, monsterId.Length - 2) + "_2"
+            : null;
     }
 
     private void ClearMonsterPhaseButtons()
@@ -980,8 +1076,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         ClearMonsterPreview();
         if (data.MonsterDatabase.TryGet(monsterId, out MonsterMasterData monster))
         {
-            if (monsterNameText != null)
-                monsterNameText.text = GetRecordMonsterName(monster);
+            ShowMonsterOwnedItem(data, monster);
             RebuildMonsterActions(data.MonsterSkillDatabase, monster);
             RebuildMonsterCharacteristics(data, monster);
         }
@@ -1020,10 +1115,18 @@ public sealed class RecordPanelUI : MonoBehaviour
 
     private void ClearMonsterPreview()
     {
+        HideMonsterEffectTooltip(monsterEffectTooltipOwner);
+        SetMonsterUnknownVisible(false);
         monsterActionItems.DeactivateAll();
         monsterCharacteristicItems.DeactivateAll();
-        if (monsterNameText != null)
-            monsterNameText.text = string.Empty;
+        monsterOwnedItem = null;
+        if (monsterOwnedItemIcon != null)
+        {
+            if (hoveredTooltipTarget == monsterOwnedItemIcon.rectTransform)
+                HideNameTooltip();
+            monsterOwnedItemIcon.sprite = null;
+            monsterOwnedItemIcon.enabled = false;
+        }
 
         if (monsterPreviewAnimation != null)
         {
@@ -1034,6 +1137,44 @@ public sealed class RecordPanelUI : MonoBehaviour
         {
             monsterPreviewImage.sprite = null;
             monsterPreviewImage.enabled = false;
+        }
+    }
+
+    private void SetMonsterUnknownVisible(bool visible)
+    {
+        if (monsterUnknownIndicators == null)
+            return;
+
+        foreach (GameObject indicator in monsterUnknownIndicators)
+        {
+            if (indicator != null)
+                indicator.SetActive(visible);
+        }
+    }
+
+    private void ShowMonsterOwnedItem(DataManager data, MonsterMasterData monster)
+    {
+        if (monsterOwnedItemIcon == null)
+            return;
+
+        string phaseTwoId = GetMonsterPhaseTwoId(monster.MonsterId);
+        if (phaseTwoId != null && data.MonsterDatabase.TryGet(phaseTwoId, out MonsterMasterData phaseTwo))
+            monster = phaseTwo;
+
+        string itemId = monster.UniqueItemId?.Trim();
+        if (string.IsNullOrEmpty(itemId) || itemId == "0")
+            return;
+
+        ItemData item = data.ItemDatabase?.Get(itemId);
+        if (item == null || item.RewardStage > 0 ||
+            string.Equals(itemId, "Item_013", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (data.ItemIconDatabase != null && data.ItemIconDatabase.TryGetIcon(itemId, out Sprite sprite))
+        {
+            monsterOwnedItem = item;
+            monsterOwnedItemIcon.sprite = sprite;
+            monsterOwnedItemIcon.enabled = true;
         }
     }
 
@@ -1069,7 +1210,13 @@ public sealed class RecordPanelUI : MonoBehaviour
 
         monsterActionItems.Prepare(actions.Count, () => Instantiate(monsterActionItemPrefab, monsterActionRoot, false));
         for (int i = 0; i < actions.Count; i++)
-            monsterActionItems[i].Bind(actions[i]);
+        {
+            MonsterInfoSkillItemUI item = monsterActionItems[i];
+            item.Bind(actions[i]);
+            MonsterSkillEffectLinkTooltip link = item.GetComponentInChildren<MonsterSkillEffectLinkTooltip>(true);
+            if (link != null)
+                link.UseRecordTooltip(monsterEffectTooltipPrefab != null ? this : null);
+        }
     }
 
     private void ResolveMonsterCharacteristicTemplates()
@@ -1122,9 +1269,83 @@ public sealed class RecordPanelUI : MonoBehaviour
                 LocalizedTMPText.ProtectDynamicOwnership(description);
                 string name = MonsterInfoDataNameResolver.ResolveEffectName(effect, effect.EffectId);
                 string effectDescription = GameDataLocalization.EffectTooltip(effect);
+                effectDescription = MonsterInnateEffectDescriptionFormatter.Format(
+                    effectDescription, effect.EffectId, data.EffectDatabase, data.GridEffectDatabase);
                 description.text = string.IsNullOrWhiteSpace(effectDescription) ? name : $"{name} : {effectDescription}";
+                if (!description.TryGetComponent(out MonsterSkillEffectLinkTooltip link))
+                    link = description.gameObject.AddComponent<MonsterSkillEffectLinkTooltip>();
+                link.UseRecordTooltip(monsterEffectTooltipPrefab != null ? this : null);
+                link.Bind(description);
             }
         }
+    }
+
+    public bool CanShowMonsterEffectTooltip => isActiveAndEnabled &&
+        ((currentTab == RecordTab.Monster && !IsInfoOpen) ||
+         (IsInfoOpen &&
+          ((currentTab == RecordTab.Compound && compoundInfoRoot != null && compoundInfoRoot.gameObject.activeInHierarchy) ||
+           (currentTab == RecordTab.Relic && relicInfoRoot != null && relicInfoRoot.gameObject.activeInHierarchy))));
+
+    public bool ShowMonsterEffectTooltip(
+        MonsterSkillEffectLinkTooltip owner, string effectId, GridEffectData gridEffect, Vector2 cursor)
+    {
+        if (!CanShowMonsterEffectTooltip || monsterEffectTooltipPrefab == null)
+            return false;
+
+        if (monsterEffectTooltip == null)
+        {
+            monsterEffectTooltip = Instantiate(monsterEffectTooltipPrefab, transform, false);
+            foreach (Graphic graphic in monsterEffectTooltip.GetComponentsInChildren<Graphic>(true))
+                graphic.raycastTarget = false;
+        }
+
+        monsterEffectTooltipOwner = owner;
+        if (gridEffect != null)
+            monsterEffectTooltip.SetGridEffect(gridEffect);
+        else
+            monsterEffectTooltip.Set(new StatusEffectRuntimeData(effectId, 1));
+
+        monsterEffectTooltip.transform.SetAsLastSibling();
+        Canvas.ForceUpdateCanvases();
+        UpdateMonsterEffectTooltipPosition(owner, cursor);
+        return true;
+    }
+
+    public void HideMonsterEffectTooltip(MonsterSkillEffectLinkTooltip owner)
+    {
+        if (monsterEffectTooltipOwner != owner)
+            return;
+
+        monsterEffectTooltipOwner = null;
+        if (monsterEffectTooltip != null)
+            monsterEffectTooltip.gameObject.SetActive(false);
+    }
+
+    public void UpdateMonsterEffectTooltipPosition(MonsterSkillEffectLinkTooltip owner, Vector2 cursor)
+    {
+        if (monsterEffectTooltipOwner != owner || monsterEffectTooltip == null ||
+            monsterEffectTooltip.transform is not RectTransform tooltipRect ||
+            tooltipRect.parent is not RectTransform parent)
+            return;
+
+        Canvas canvas = tooltipRect.GetComponentInParent<Canvas>();
+        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? (canvas.worldCamera != null ? canvas.worldCamera : Camera.main)
+            : null;
+        Vector2 topLeft = cursor + new Vector2(12f, -8f);
+        if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(parent, topLeft, camera, out Vector3 position))
+            return;
+
+        tooltipRect.GetWorldCorners(monsterEffectTooltipCorners);
+        tooltipRect.position += position - monsterEffectTooltipCorners[1];
+        tooltipRect.GetWorldCorners(monsterEffectTooltipCorners);
+        Vector2 bottomLeft = RectTransformUtility.WorldToScreenPoint(camera, monsterEffectTooltipCorners[0]);
+        Vector2 topRight = RectTransformUtility.WorldToScreenPoint(camera, monsterEffectTooltipCorners[2]);
+        const float margin = 8f;
+        float x = topRight.x > Screen.width - margin ? Screen.width - margin - topRight.x : Mathf.Max(0f, margin - bottomLeft.x);
+        float y = topRight.y > Screen.height - margin ? Screen.height - margin - topRight.y : Mathf.Max(0f, margin - bottomLeft.y);
+        if (RectTransformUtility.ScreenPointToWorldPointInRectangle(parent, topLeft + new Vector2(x, y), camera, out Vector3 clamped))
+            tooltipRect.position += clamped - position;
     }
 
     private void RefreshRecordNumber(DataManager data, RecordTab tab)
@@ -1230,6 +1451,125 @@ public sealed class RecordPanelUI : MonoBehaviour
         OpenInfoForSlot(slot);
     }
 
+    private void ResolveCompoundInfoReferences()
+    {
+        if (infoPanel == null)
+            return;
+
+        compoundInfoRoot ??= infoPanel.transform.Find("Compound") as RectTransform;
+        if (compoundInfoRoot == null || compoundMaterialIcons != null)
+            return;
+
+        compoundInfoIcon ??= compoundInfoRoot.Find("Icon")?.GetComponent<Image>();
+        compoundInfoName = compoundInfoRoot.Find("Name")?.GetComponent<TMP_Text>() ?? compoundInfoName;
+        compoundInfoDetail ??= compoundInfoRoot.Find("Detail")?.GetComponent<TMP_Text>();
+        LocalizedTMPText.ProtectDynamicOwnership(compoundInfoName);
+        LocalizedTMPText.ProtectDynamicOwnership(compoundInfoDetail);
+
+        compoundMaterialIcons = new Image[3];
+        Transform materials = compoundInfoRoot.Find("Materials");
+        for (int i = 0; i < compoundMaterialIcons.Length; i++)
+        {
+            Image icon = materials?.Find($"Icon{i + 1:00}")?.GetComponent<Image>();
+            compoundMaterialIcons[i] = icon;
+            if (icon != null)
+            {
+                int materialIndex = i;
+                BindRecordIconHover(icon, entered => HandleCompoundMaterialHover(materialIndex, entered));
+            }
+        }
+    }
+
+    private void BindCompoundInfo(DataManager data, CompoundData compound, Sprite icon, string displayName)
+    {
+        SetInfoPanelIcon(compoundInfoIcon, icon);
+        SetInfoPanelName(compoundInfoName, displayName);
+        if (compoundInfoDetail != null)
+        {
+            string description = SkillDescriptionFormatter.Format(
+                GameDataLocalization.CompoundDescription(compound), compound.ValueRate, compound.CountRate);
+            SetInfoPanelEffectDescription(compoundInfoDetail, description);
+        }
+
+        string[] materialIds = { compound.MaterialId1, compound.MaterialId2, compound.MaterialId3 };
+        for (int i = 0; i < materialIds.Length; i++)
+        {
+            string itemId = materialIds[i]?.Trim();
+            ItemData item = string.IsNullOrEmpty(itemId) ? null : data?.ItemDatabase?.Get(itemId);
+            Sprite sprite = null;
+            if (item != null)
+                data.ItemIconDatabase?.TryGetIcon(itemId, out sprite);
+
+            compoundMaterialItems[i] = item;
+            SetInfoPanelIcon(compoundMaterialIcons[i], sprite);
+        }
+    }
+
+    private static void SetInfoPanelName(TMP_Text title, string displayName)
+    {
+        if (title == null)
+            return;
+
+        LocalizedTMPText.ProtectDynamicOwnership(title);
+        title.text = displayName;
+        title.ForceMeshUpdate();
+    }
+
+    private void SetInfoPanelEffectDescription(TMP_Text detail, string description)
+    {
+        if (detail == null)
+            return;
+
+        LocalizedTMPText.ProtectDynamicOwnership(detail);
+        if (detail.TryGetComponent(out SkillEffectInlineIconRenderer inlineIcons))
+            inlineIcons.enabled = false;
+        detail.text = MonsterInfoSkillItemUI.FormatDetailForEffectHover(description);
+
+        if (!detail.TryGetComponent(out MonsterSkillEffectLinkTooltip link))
+            link = detail.gameObject.AddComponent<MonsterSkillEffectLinkTooltip>();
+        link.ClearHover();
+        link.UseRecordTooltip(monsterEffectTooltipPrefab != null ? this : null);
+        link.Bind(detail);
+    }
+
+    private static void SetInfoPanelIcon(Image image, Sprite sprite)
+    {
+        if (image == null)
+            return;
+
+        image.sprite = sprite;
+        image.enabled = sprite != null;
+        image.preserveAspect = true;
+    }
+
+    private static RelicHoverRelay BindRecordIconHover(Image image, Action<bool> callback)
+    {
+        image.raycastTarget = true;
+        if (!image.TryGetComponent(out RelicHoverRelay hover))
+            hover = image.gameObject.AddComponent<RelicHoverRelay>();
+        hover.SetHoverCallback(callback);
+        return hover;
+    }
+
+    private void HandleCompoundMaterialHover(int index, bool entered)
+    {
+        Image icon = compoundMaterialIcons[index];
+        if (icon == null)
+            return;
+
+        RectTransform target = icon.rectTransform;
+        if (!entered)
+        {
+            if (hoveredTooltipTarget == target)
+                HideNameTooltip();
+            return;
+        }
+
+        ItemData item = compoundMaterialItems[index];
+        if (IsInfoOpen && icon.isActiveAndEnabled && item != null)
+            ShowNameTooltip(target, RecordDisplayNameResolver.ItemName(item), infoPanel.transform);
+    }
+
     private void BindMonsterInfo(string monsterId)
     {
         DataManager data = DataManager.Instance;
@@ -1243,47 +1583,93 @@ public sealed class RecordPanelUI : MonoBehaviour
 
     private void HideNameTooltip()
     {
-        hoveredSlot = null;
-        if (nameTooltip != null) nameTooltip.gameObject.SetActive(false);
+        hoveredTooltipTarget = null;
+        if (nameTooltip == null)
+            return;
+
+        nameTooltip.gameObject.SetActive(false);
+        if (nameTooltipOriginalParent != null && nameTooltip.parent != nameTooltipOriginalParent)
+            nameTooltip.SetParent(nameTooltipOriginalParent, false);
     }
 
     private void HandleSlotHover(RecordIconSlotUI slot, bool entered)
     {
+        if (slot == null)
+            return;
+
+        RectTransform target = slot.transform as RectTransform;
         if (!entered)
         {
-            if (hoveredSlot == slot) HideNameTooltip();
+            if (hoveredTooltipTarget == target) HideNameTooltip();
             return;
         }
-        if (slot == null) return;
+
+        ShowNameTooltip(target, slot.DisplayName);
+    }
+
+    private void HandleMonsterOwnedItemHover(bool entered)
+    {
+        if (monsterOwnedItemIcon == null)
+            return;
+
+        RectTransform target = monsterOwnedItemIcon.rectTransform;
+        if (!entered)
+        {
+            if (hoveredTooltipTarget == target) HideNameTooltip();
+            return;
+        }
+
+        if (currentTab == RecordTab.Monster && monsterOwnedItem != null && monsterOwnedItemIcon.isActiveAndEnabled)
+        {
+            Transform tooltipParent = defaultRecordViewport != null && nameTooltipOriginalParent == defaultRecordViewport
+                ? defaultRecordViewport.parent
+                : null;
+            ShowNameTooltip(target, RecordDisplayNameResolver.ItemName(monsterOwnedItem), tooltipParent);
+        }
+    }
+
+    private void ShowNameTooltip(RectTransform target, string displayName, Transform tooltipParent = null)
+    {
+        if (target == null)
+            return;
+
         ResolveReferences();
         if (nameTooltip == null) return;
-        hoveredSlot = slot;
+        hoveredTooltipTarget = target;
+
+        Transform parent = tooltipParent != null ? tooltipParent : nameTooltipOriginalParent;
+        if (parent != null && nameTooltip.parent != parent)
+            nameTooltip.SetParent(parent, false);
+
         // 툴팁의 이미지와 텍스트가 슬롯의 포인터 이벤트를 가로채지 않게 합니다.
         foreach (Graphic graphic in nameTooltip.GetComponentsInChildren<Graphic>(true))
             graphic.raycastTarget = false;
         nameTooltip.gameObject.SetActive(true);
         // Apply after activation as well, so no OnEnable writer can replace it.
-        if (nameTooltipText != null) nameTooltipText.text = slot.DisplayName;
+        if (nameTooltipText != null) nameTooltipText.text = displayName;
         nameTooltip.SetAsLastSibling();
-        PositionNameTooltip(slot);
+        PositionNameTooltip(target);
     }
 
     private void LateUpdate()
     {
-        if (hoveredSlot != null && nameTooltip != null && nameTooltip.gameObject.activeSelf)
-            PositionNameTooltip(hoveredSlot);
+        if (nameTooltip == null || !nameTooltip.gameObject.activeSelf)
+            return;
+
+        if (hoveredTooltipTarget == null || !hoveredTooltipTarget.gameObject.activeInHierarchy)
+            HideNameTooltip();
+        else
+            PositionNameTooltip(hoveredTooltipTarget);
     }
 
-    private void PositionNameTooltip(RecordIconSlotUI slot)
+    private void PositionNameTooltip(RectTransform target)
     {
         RectTransform parent = nameTooltip.parent as RectTransform;
-        RectTransform slotRect = slot.transform as RectTransform;
-        if (parent == null || slotRect == null) return;
+        if (parent == null) return;
         Canvas canvas = nameTooltip.GetComponentInParent<Canvas>();
         Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        Vector3[] corners = new Vector3[4];
-        slotRect.GetWorldCorners(corners);
-        Vector3 bottomCenter = (corners[0] + corners[3]) * 0.5f;
+        target.GetWorldCorners(nameTooltipCorners);
+        Vector3 bottomCenter = (nameTooltipCorners[0] + nameTooltipCorners[3]) * 0.5f;
         Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(camera, bottomCenter);
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPoint, camera, out Vector2 localPoint)) return;
         nameTooltip.pivot = new Vector2(0.5f, 1f);
@@ -1295,6 +1681,8 @@ public sealed class RecordPanelUI : MonoBehaviour
         HideInfo();
         clickableInfoSlots.Clear();
         monsterIdsBySlot.Clear();
+        compoundsBySlot.Clear();
+        relicsBySlot.Clear();
         HideNameTooltip();
         foreach (RecordIconSlotUI slot in createdSlots)
         {

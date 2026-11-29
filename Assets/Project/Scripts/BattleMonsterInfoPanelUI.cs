@@ -1363,6 +1363,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
 
     private TMP_Text targetText;
     private UnitStatusEffectTooltipUI tooltip;
+    private RecordPanelUI recordPanel;
     private readonly List<StatusEffectRuntimeData> effectPreview = new(1);
     private string activeEffectId;
     private bool isTooltipVisible;
@@ -1381,6 +1382,15 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         targetText.raycastTarget = true;
     }
 
+    public void UseRecordTooltip(RecordPanelUI panel)
+    {
+        if (recordPanel == panel)
+            return;
+
+        ClearHover();
+        recordPanel = panel;
+    }
+
     public void ClearHover()
     {
         if (!isTooltipVisible && activeEffectId == null && effectPreview.Count == 0)
@@ -1389,7 +1399,12 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         activeEffectId = null;
         effectPreview.Clear();
         if (isTooltipVisible)
-            tooltip?.Hide(this);
+        {
+            if (recordPanel != null)
+                recordPanel.HideMonsterEffectTooltip(this);
+            else
+                tooltip?.Hide(this);
+        }
         isTooltipVisible = false;
     }
 
@@ -1413,6 +1428,11 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
     private void Update()
     {
         if (targetText == null || !targetText.gameObject.activeInHierarchy)
+        {
+            ClearHover();
+            return;
+        }
+        if (recordPanel != null && (!recordPanel.CanShowMonsterEffectTooltip || targetText.canvasRenderer.cull))
         {
             ClearHover();
             return;
@@ -1460,7 +1480,10 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
 
         if (string.Equals(activeEffectId, hoverKey, StringComparison.OrdinalIgnoreCase))
         {
-            tooltip?.UpdateCursorRightPosition(this, Input.mousePosition);
+            if (recordPanel != null)
+                recordPanel.UpdateMonsterEffectTooltipPosition(this, Input.mousePosition);
+            else
+                tooltip?.UpdateCursorRightPosition(this, Input.mousePosition);
             return;
         }
 
@@ -1485,6 +1508,16 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
             !manager.EffectDatabase.TryGet(effectId, out EffectMasterData effectData) || effectData == null)
         {
             ClearHover();
+            return;
+        }
+
+        if (recordPanel != null)
+        {
+            if (recordPanel.ShowMonsterEffectTooltip(this, effectId, gridData, Input.mousePosition))
+            {
+                activeEffectId = hoverKey;
+                isTooltipVisible = true;
+            }
             return;
         }
 

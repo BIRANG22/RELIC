@@ -18,6 +18,7 @@ namespace Relic.Gameplay.Data
 
 
         public string EffectDesc;
+        public string Lore;
 
         public List<SkillEffectEntry> EffectEntries = new();
     }
