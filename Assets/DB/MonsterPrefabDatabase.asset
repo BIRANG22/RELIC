@@ -171,5 +171,5 @@ MonoBehaviour:
     - {fileID: 307902891, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
     - {fileID: -712740556, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
     previewSize: {x: 650, y: 650}
-    previewOffset: {x: -10, y: 30}
+    previewOffset: {x: -10, y: 45}
     previewFramesPerSecond: 6
