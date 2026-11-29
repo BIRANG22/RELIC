@@ -29,14 +29,23 @@ public class OptionPanelUI : MonoBehaviour
     [SerializeField] private GameObject controlContent;
     [SerializeField] private RectTransform control;
 
-    [Header("Shortcut Layout")]
-    [SerializeField, Min(0f)] private float shortcutLabelWidth = 150f;
-    [SerializeField, Min(0f)] private float shortcutButtonWidth = 200f;
-    [SerializeField, Min(1f)] private float shortcutRowHeight = 80f;
-    [SerializeField] private float shortcutRowSpacing = 0f;
-    [SerializeField] private Vector2 shortcutHighlightSize = new Vector2(425f, 50f);
-    [SerializeField] private Vector2 shortcutResetButtonPosition = new Vector2(0f, 75f);
-    [SerializeField] private Vector2 shortcutResetButtonSize = new Vector2(260f, 60f);
+    [System.Serializable]
+    private sealed class ShortcutRow
+    {
+        public BattleShortcutAction action;
+        public Button keyButton;
+        public TMP_Text nameText;
+        public TMP_Text keyText;
+        [System.NonSerialized] public UnityEngine.Events.UnityAction listener;
+        [System.NonSerialized] public Color normalButtonColor;
+        [System.NonSerialized] public Color normalTextColor;
+        [System.NonSerialized] public bool colorsCaptured;
+    }
+
+    [Header("Scene Shortcut Rows")]
+    [SerializeField] private ShortcutRow[] shortcutRows;
+    [SerializeField] private Button shortcutResetButton;
+    [SerializeField] private TMP_Text shortcutResetText;
 
     [Header("Resolution")]
     [SerializeField] private Button resolutionPreviousButton;
@@ -89,8 +98,6 @@ public class OptionPanelUI : MonoBehaviour
     private readonly Dictionary<BattleShortcutAction, Button> shortcutButtons = new Dictionary<BattleShortcutAction, Button>();
     private readonly Dictionary<BattleShortcutAction, TMP_Text> shortcutKeyTexts = new Dictionary<BattleShortcutAction, TMP_Text>();
     private readonly Dictionary<BattleShortcutAction, TMP_Text> shortcutNameTexts = new Dictionary<BattleShortcutAction, TMP_Text>();
-    private TMP_Text shortcutResetText;
-    private RectTransform shortcutResetRect;
     private BattleShortcutAction? capturingShortcut;
 
 
@@ -119,7 +126,7 @@ public class OptionPanelUI : MonoBehaviour
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady += OnLocaleTableReady;
 
         AutoFindReferences();
-        EnsureControlContent();
+        BindShortcutRows();
         RefreshShortcutHoverSound();
         BindArrowSelectors();
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLanguageChanged;
@@ -150,6 +157,8 @@ public class OptionPanelUI : MonoBehaviour
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleTableReady;
         BattleKeyboardShortcutBindings.Changed -= OnShortcutChanged;
         capturingShortcut = null;
+        RefreshShortcutRows();
+        UnbindShortcutRows();
     }
 
     private void OnDestroy()
@@ -666,123 +675,44 @@ public class OptionPanelUI : MonoBehaviour
         }
     }
 
-    private void EnsureControlContent()
+    private void BindShortcutRows()
     {
-        if (controlContent == null)
+        UnbindShortcutRows();
+        shortcutButtons.Clear();
+        shortcutKeyTexts.Clear();
+        shortcutNameTexts.Clear();
+        if (shortcutRows != null)
         {
-            controlContent = FindChildGameObject(ControlContentName);
-            if (controlContent == null)
+            foreach (ShortcutRow row in shortcutRows)
             {
-                Debug.LogWarning("[OptionPanelUI] Assign ControlContent or add it to the Option prefab.", this);
-                return;
+                if (row == null || row.keyButton == null || row.keyText == null || row.nameText == null)
+                    continue;
+                if (!row.colorsCaptured)
+                {
+                    row.normalButtonColor = row.keyButton.image != null ? row.keyButton.image.color : Color.white;
+                    row.normalTextColor = row.keyText.color;
+                    row.colorsCaptured = true;
+                }
+                BattleShortcutAction action = row.action;
+                row.listener = () => BeginShortcutCapture(action);
+                row.keyButton.onClick.AddListener(row.listener);
+                shortcutButtons[action] = row.keyButton;
+                shortcutNameTexts[action] = row.nameText;
+                shortcutKeyTexts[action] = row.keyText;
             }
         }
+        if (shortcutResetButton != null)
+            shortcutResetButton.onClick.AddListener(BattleKeyboardShortcutBindings.ResetAll);
+    }
 
-        if (control == null)
-            control = controlContent.transform.Find("Control") as RectTransform;
-        if (control == null || control.parent != controlContent.transform)
-        {
-            Debug.LogWarning("[OptionPanelUI] Assign Control or add Control directly under ControlContent.", this);
-            return;
-        }
-
-        if (shortcutButtons.Count > 0)
-        {
-            ApplyShortcutResetLayout();
-            return;
-        }
-
-        TMP_Text fontSource = controlButton != null ? controlButton.GetComponentInChildren<TMP_Text>(true) : null;
-        BattleShortcutAction[] actions = (BattleShortcutAction[])System.Enum.GetValues(typeof(BattleShortcutAction));
-        float labelWidth = Mathf.Max(0f, shortcutLabelWidth);
-        float buttonWidth = Mathf.Max(0f, shortcutButtonWidth);
-        float rowHeight = Mathf.Max(1f, shortcutRowHeight);
-        float spacing = Mathf.Max(0f, shortcutRowSpacing);
-        float rowWidth = labelWidth + spacing + buttonWidth;
-        for (int i = 0; i < actions.Length; i++)
-        {
-            BattleShortcutAction action = actions[i];
-            var rowObject = new GameObject(action + "Row", typeof(RectTransform), typeof(LayoutElement), typeof(HorizontalLayoutGroup));
-            rowObject.transform.SetParent(control, false);
-            RectTransform rowRect = rowObject.GetComponent<RectTransform>();
-            rowRect.sizeDelta = new Vector2(rowWidth, rowHeight);
-            LayoutElement rowLayout = rowObject.GetComponent<LayoutElement>();
-            rowLayout.preferredWidth = rowWidth;
-            rowLayout.preferredHeight = rowHeight;
-            rowLayout.minWidth = rowWidth;
-            rowLayout.minHeight = rowHeight;
-            rowLayout.flexibleHeight = 0f;
-            HorizontalLayoutGroup rowGroup = rowObject.GetComponent<HorizontalLayoutGroup>();
-            rowGroup.spacing = spacing;
-            rowGroup.childAlignment = TextAnchor.MiddleLeft;
-            rowGroup.childControlWidth = true;
-            rowGroup.childControlHeight = true;
-            rowGroup.childForceExpandWidth = false;
-            rowGroup.childForceExpandHeight = false;
-
-            var nameObject = new GameObject(action + "Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI), typeof(LayoutElement));
-            nameObject.transform.SetParent(rowRect, false);
-            LayoutElement nameLayout = nameObject.GetComponent<LayoutElement>();
-            nameLayout.minWidth = labelWidth;
-            nameLayout.preferredWidth = labelWidth;
-            nameLayout.flexibleWidth = 0f;
-            nameLayout.minHeight = rowHeight;
-            nameLayout.preferredHeight = rowHeight;
-            nameLayout.flexibleHeight = 0f;
-            TextMeshProUGUI nameText = nameObject.GetComponent<TextMeshProUGUI>();
-            CopyTextStyle(fontSource, nameText, 24f);
-            nameText.alignment = TextAlignmentOptions.MidlineLeft;
-            nameText.textWrappingMode = TextWrappingModes.NoWrap;
-            nameText.enableAutoSizing = true;
-            nameText.fontSizeMin = 12f;
-            nameText.fontSizeMax = 24f;
-            shortcutNameTexts[action] = nameText;
-
-            var buttonObject = new GameObject(action + "KeyButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
-            buttonObject.transform.SetParent(rowRect, false);
-            LayoutElement buttonLayout = buttonObject.GetComponent<LayoutElement>();
-            buttonLayout.minWidth = buttonWidth;
-            buttonLayout.preferredWidth = buttonWidth;
-            buttonLayout.minHeight = rowHeight;
-            buttonLayout.preferredHeight = rowHeight;
-            buttonLayout.flexibleHeight = 0f;
-            buttonLayout.flexibleWidth = 0f;
-            Image image = buttonObject.GetComponent<Image>();
-            image.color = new Color(0.15f, 0.15f, 0.18f, 0.95f);
-            Button button = buttonObject.GetComponent<Button>();
-            BattleShortcutAction capturedAction = action;
-            button.onClick.AddListener(() => BeginShortcutCapture(capturedAction));
-            shortcutButtons[action] = button;
-
-            var keyObject = new GameObject("KeyText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            keyObject.transform.SetParent(buttonObject.transform, false);
-            RectTransform keyRect = keyObject.GetComponent<RectTransform>();
-            keyRect.anchorMin = Vector2.zero;
-            keyRect.anchorMax = Vector2.one;
-            keyRect.offsetMin = keyRect.offsetMax = Vector2.zero;
-            TextMeshProUGUI keyText = keyObject.GetComponent<TextMeshProUGUI>();
-            CopyTextStyle(fontSource, keyText, 24f);
-            keyText.alignment = TextAlignmentOptions.Center;
-            keyText.textWrappingMode = TextWrappingModes.NoWrap;
-            keyText.enableAutoSizing = true;
-            keyText.fontSizeMin = 12f;
-            keyText.fontSizeMax = 24f;
-            shortcutKeyTexts[action] = keyText;
-
-            // Reuse the same hover highlight as the other option tabs.
-            var hover = rowObject.AddComponent<OptionHoverItem>();
-            hover.SetHighlightSize(shortcutHighlightSize);
-        }
-
-        var resetObject = new GameObject("ResetShortcuts", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
-        resetObject.transform.SetParent(controlContent.transform, false);
-        resetObject.GetComponent<LayoutElement>().ignoreLayout = true;
-        shortcutResetRect = resetObject.GetComponent<RectTransform>();
-        ApplyShortcutResetLayout();
-        resetObject.GetComponent<Image>().color = new Color(0.15f, 0.15f, 0.18f, 0.95f);
-        resetObject.GetComponent<Button>().onClick.AddListener(BattleKeyboardShortcutBindings.ResetAll);
-        shortcutResetText = CreateChildText(resetObject.transform, fontSource, "ResetText", 25f);
-        resetObject.AddComponent<OptionHoverItem>();
+    private void UnbindShortcutRows()
+    {
+        if (shortcutRows != null)
+            foreach (ShortcutRow row in shortcutRows)
+                if (row?.keyButton != null && row.listener != null)
+                    row.keyButton.onClick.RemoveListener(row.listener);
+        if (shortcutResetButton != null)
+            shortcutResetButton.onClick.RemoveListener(BattleKeyboardShortcutBindings.ResetAll);
     }
 
     private void RefreshShortcutHoverSound()
@@ -805,43 +735,6 @@ public class OptionPanelUI : MonoBehaviour
 
         foreach (OptionHoverItem item in controlContent.GetComponentsInChildren<OptionHoverItem>(true))
             item.SetHoverSfxId(inheritedSfxId);
-    }
-
-    private void ApplyShortcutResetLayout()
-    {
-        if (shortcutResetRect == null) return;
-        shortcutResetRect.anchorMin = shortcutResetRect.anchorMax = new Vector2(0.5f, 0f);
-        shortcutResetRect.pivot = new Vector2(0.5f, 0f);
-        shortcutResetRect.sizeDelta = shortcutResetButtonSize;
-        shortcutResetRect.anchoredPosition = shortcutResetButtonPosition;
-    }
-
-    private static TMP_Text CreateChildText(Transform parent, TMP_Text source, string name, float size)
-    {
-        var textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(parent, false);
-        RectTransform rect = textObject.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
-        CopyTextStyle(source, text, size);
-        text.alignment = TextAlignmentOptions.Center;
-        return text;
-    }
-
-    private static void CopyTextStyle(TMP_Text source, TMP_Text target, float size)
-    {
-        if (source != null)
-        {
-            target.font = source.font;
-            target.fontSharedMaterial = source.fontSharedMaterial;
-            target.color = source.color;
-        }
-        else target.color = Color.white;
-        target.fontSize = size;
-        target.raycastTarget = false;
-        LocaleTMPFontGuard.Prepare(target);
     }
 
     private void BeginShortcutCapture(BattleShortcutAction action)
@@ -878,11 +771,10 @@ public class OptionPanelUI : MonoBehaviour
                 PrepareOptionLocalizedText(keyText);
             else
                 LocaleTMPFontGuard.Prepare(keyText);
-            keyText.color = duplicate ? new Color(1f, 0.22f, 0.22f) : Color.white;
-            if (shortcutButtons.TryGetValue(action, out Button button))
-                button.GetComponent<Image>().color = duplicate
-                    ? new Color(0.48f, 0.05f, 0.05f, 0.98f)
-                    : new Color(0.15f, 0.15f, 0.18f, 0.95f);
+            ShortcutRow row = System.Array.Find(shortcutRows, candidate => candidate != null && candidate.action == action);
+            keyText.color = duplicate ? new Color(1f, 0.22f, 0.22f) : row.normalTextColor;
+            if (shortcutButtons.TryGetValue(action, out Button button) && button.image != null)
+                button.image.color = duplicate ? new Color(0.48f, 0.05f, 0.05f, 0.98f) : row.normalButtonColor;
         }
     }
 

@@ -140,7 +140,8 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     private Image equipmentDragGhostImage;
 
     private RectTransform toggleButtonRect;
-    private Button readyPanelBackButton;
+    [SerializeField] private Button readyPanelBackButton;
+    private GameObject equipmentDragSource;
     private bool isOpen;
     private bool isClosing;
     private bool isPreparingOpen;
@@ -415,7 +416,8 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     private void BindReadyPanelBackButton()
     {
         ResolveSlideTargets();
-        Transform found = charterRect != null ? charterRect.Find("BackButton") : null;
+        Transform found = readyPanelBackButton != null ? readyPanelBackButton.transform : null;
+        if (found == null) found = charterRect != null ? charterRect.Find("BackButton") : null;
         if (found == null)
         {
             RectTransform target = ResolveMovingPanel();
@@ -447,7 +449,6 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     {
         if (readyPanelBackButton != null)
             readyPanelBackButton.onClick.RemoveListener(HandleReadyBackClick);
-        readyPanelBackButton = null;
     }
 
     private void StopPanelMovement()
@@ -2097,6 +2098,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         // Detail과 선택 Back 색도 드래그 중인 아이템 기준으로 즉시 이동합니다.
         PinReadyInventoryDetail(slot);
 
+        equipmentDragSource = eventData.pointerDrag;
         equipmentDragItemId = slot.ItemId.Trim();
         equipmentDragIsCompound = isCompound;
         equipmentDragFromInfo = false;
@@ -2128,6 +2130,16 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         LobbyReadyDragHoverGate.Begin(this, isCompound ? LobbyReadyDragHoverGate.DragKind.Compound : LobbyReadyDragHoverGate.DragKind.Relic);
         CreateEquipmentDragGhost(itemId, eventData);
     }
+
+    public bool TryGetDraggedSharedCompound(GameObject source, out string itemId)
+    {
+        itemId = equipmentDragItemId;
+        return isActiveAndEnabled && source != null && source == equipmentDragSource &&
+               equipmentDragIsCompound && !equipmentDragFromInfo &&
+               !string.IsNullOrWhiteSpace(itemId) && IsEquipmentType(itemId, true);
+    }
+
+    public void FinishSharedCompoundDrag() => ClearEquipmentDragState();
 
     private void UpdateEquipmentDrag(PointerEventData eventData)
     {
@@ -2389,6 +2401,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     {
         LobbyReadyDragHoverGate.End(this);
         DestroyEquipmentDragGhost();
+        equipmentDragSource = null;
         equipmentDragItemId = null;
         equipmentDragIsCompound = false;
         equipmentDragSourcePartyIndex = -1;
