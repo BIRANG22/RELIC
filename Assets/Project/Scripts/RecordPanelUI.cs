@@ -81,6 +81,7 @@ public sealed class RecordPanelUI : MonoBehaviour
     private readonly Dictionary<RecordIconSlotUI, string> monsterIdsBySlot = new();
     private readonly Dictionary<RecordIconSlotUI, (DataManager Manager, CompoundData Compound, Sprite Icon)> compoundsBySlot = new();
     private readonly Dictionary<RecordIconSlotUI, (RelicData Relic, Sprite Icon)> relicsBySlot = new();
+    private readonly Dictionary<RecordIconSlotUI, (DataManager Manager, RuneData Rune, Sprite Icon)> runesBySlot = new();
     [Header("Name Tooltip")]
     [SerializeField] private RectTransform nameTooltip;
     [SerializeField] private TMP_Text nameTooltipText;
@@ -98,6 +99,12 @@ public sealed class RecordPanelUI : MonoBehaviour
     [SerializeField] private TMP_Text relicInfoName;
     [SerializeField] private TMP_Text relicInfoDetail;
     [SerializeField] private TMP_Text relicInfoLore;
+    [SerializeField] private RectTransform fragmentInfoRoot;
+    [SerializeField] private Image fragmentInfoIcon;
+    [SerializeField] private TMP_Text fragmentInfoName;
+    [SerializeField] private TMP_Text fragmentInfoDetail;
+    [SerializeField] private TMP_Text fragmentInfoLore;
+    [SerializeField] private TMP_Text fragmentInfoExclusive;
     private Image[] compoundMaterialIcons;
     private readonly ItemData[] compoundMaterialItems = new ItemData[3];
 
@@ -214,6 +221,12 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (relicInfoRoot != null)
             relicInfoRoot.gameObject.SetActive(showRelic);
 
+        (DataManager Manager, RuneData Rune, Sprite Icon) fragmentDetails = default;
+        bool showFragment = fragmentInfoRoot != null && slot != null &&
+            runesBySlot.TryGetValue(slot, out fragmentDetails);
+        if (fragmentInfoRoot != null)
+            fragmentInfoRoot.gameObject.SetActive(showFragment);
+
         if (selectedInfoSlot != null && selectedInfoSlot != slot)
             selectedInfoSlot.SetSelected(false);
         selectedInfoSlot = slot;
@@ -243,6 +256,8 @@ public sealed class RecordPanelUI : MonoBehaviour
                 relicInfoLore.text = relicDetails.Relic.Lore ?? string.Empty;
             }
         }
+        if (showFragment)
+            BindFragmentInfo(fragmentDetails.Manager, fragmentDetails.Rune, fragmentDetails.Icon, slot.DisplayName);
     }
 
     public void HideInfo()
@@ -256,6 +271,8 @@ public sealed class RecordPanelUI : MonoBehaviour
             compoundInfoRoot.gameObject.SetActive(false);
         if (relicInfoRoot != null)
             relicInfoRoot.gameObject.SetActive(false);
+        if (fragmentInfoRoot != null)
+            fragmentInfoRoot.gameObject.SetActive(false);
         if (infoPanel == null) return;
         infoPanel.SetActive(false);
     }
@@ -283,6 +300,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             if (info != null) infoPanel = info.gameObject;
         }
         ResolveCompoundInfoReferences();
+        ResolveFragmentInfoReferences();
         if (infoPanel != null)
         {
             if (relicInfoRoot == null)
@@ -813,7 +831,9 @@ public sealed class RecordPanelUI : MonoBehaviour
         Sprite icon = null;
         data.RuneIconDatabase?.TryGetIcon(rune.RuneId, out icon);
         bool discovered = debugRevealAll || RecordDiscoveryService.IsRuneDiscovered(data, rune.RuneId);
-        AddSlot(icon, RecordDisplayNameResolver.RuneName(rune), discovered, rune.Rarity, parent: parent);
+        RecordIconSlotUI slot = AddSlot(icon, RecordDisplayNameResolver.RuneName(rune), discovered, rune.Rarity, parent: parent);
+        if (discovered && slot != null)
+            runesBySlot[slot] = (data, rune, icon);
     }
 
     private void RefreshFragmentScrollBounds(RectTransform section)
@@ -1284,7 +1304,8 @@ public sealed class RecordPanelUI : MonoBehaviour
         ((currentTab == RecordTab.Monster && !IsInfoOpen) ||
          (IsInfoOpen &&
           ((currentTab == RecordTab.Compound && compoundInfoRoot != null && compoundInfoRoot.gameObject.activeInHierarchy) ||
-           (currentTab == RecordTab.Relic && relicInfoRoot != null && relicInfoRoot.gameObject.activeInHierarchy))));
+           (currentTab == RecordTab.Relic && relicInfoRoot != null && relicInfoRoot.gameObject.activeInHierarchy) ||
+           (currentTab == RecordTab.Fragment && fragmentInfoRoot != null && fragmentInfoRoot.gameObject.activeInHierarchy))));
 
     public bool ShowMonsterEffectTooltip(
         MonsterSkillEffectLinkTooltip owner, string effectId, GridEffectData gridEffect, Vector2 cursor)
@@ -1449,6 +1470,48 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (monsterIdsBySlot.TryGetValue(slot, out string monsterId))
             BindMonsterInfo(monsterId);
         OpenInfoForSlot(slot);
+    }
+
+    private void ResolveFragmentInfoReferences()
+    {
+        if (infoPanel == null)
+            return;
+
+        if (fragmentInfoRoot == null)
+            fragmentInfoRoot = infoPanel.transform.Find("Fragment") as RectTransform;
+        if (fragmentInfoRoot == null)
+            return;
+
+        if (fragmentInfoIcon == null)
+            fragmentInfoIcon = fragmentInfoRoot.Find("Icon")?.GetComponent<Image>();
+        if (fragmentInfoName == null)
+            fragmentInfoName = fragmentInfoRoot.Find("Name")?.GetComponent<TMP_Text>();
+        if (fragmentInfoDetail == null)
+            fragmentInfoDetail = fragmentInfoRoot.Find("Detail")?.GetComponent<TMP_Text>();
+        if (fragmentInfoLore == null)
+            fragmentInfoLore = fragmentInfoRoot.Find("Lore")?.GetComponent<TMP_Text>();
+        if (fragmentInfoExclusive == null)
+            fragmentInfoExclusive = fragmentInfoRoot.Find("Exclusive")?.GetComponent<TMP_Text>();
+    }
+
+    private void BindFragmentInfo(DataManager data, RuneData rune, Sprite icon, string displayName)
+    {
+        SetInfoPanelIcon(fragmentInfoIcon, icon);
+        SetInfoPanelName(fragmentInfoName, displayName);
+        SetInfoPanelName(fragmentInfoLore, rune.Lore ?? string.Empty);
+
+        string ownerId = rune.TargetCharacterId?.Trim() ?? string.Empty;
+        string ownerName = ownerId;
+        if (string.Equals(ownerId, "All", StringComparison.OrdinalIgnoreCase))
+            ownerName = "공용";
+        else if (ownerId.Length > 0 && data.CharacterDatabase != null &&
+            data.CharacterDatabase.TryGet(ownerId, out CharacterMasterData character))
+            ownerName = GameDataLocalization.CharacterName(character);
+        SetInfoPanelName(fragmentInfoExclusive, string.IsNullOrWhiteSpace(ownerName) ? string.Empty : $"- {ownerName} -");
+
+        string description = SkillDescriptionFormatter.Format(
+            GameDataLocalization.RuneDescription(rune), rune.ValueRate, rune.CountRate);
+        SetInfoPanelEffectDescription(fragmentInfoDetail, description);
     }
 
     private void ResolveCompoundInfoReferences()
@@ -1683,6 +1746,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         monsterIdsBySlot.Clear();
         compoundsBySlot.Clear();
         relicsBySlot.Clear();
+        runesBySlot.Clear();
         HideNameTooltip();
         foreach (RecordIconSlotUI slot in createdSlots)
         {

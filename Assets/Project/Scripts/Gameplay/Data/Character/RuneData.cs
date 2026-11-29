@@ -20,6 +20,7 @@ namespace Relic.Gameplay.Data
 
         public string EffectDesc;
         public string Rarity;
+        public string Lore;
 
         public List<SkillEffectEntry> EffectEntries = new();
     }
