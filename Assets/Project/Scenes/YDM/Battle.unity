@@ -182279,6 +182279,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   priority: 80
   regions: []
+  battleSetting: {fileID: 1059888447}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 716595269}
   onCancel:
@@ -182402,7 +182403,7 @@ MonoBehaviour:
   tabs: []
   battle: {fileID: 880123400000000015}
   allowShortcuts: 1
-  confirmPrimary: 1
+  confirmPrimary: 0
 --- !u!114 &880123400000000015
 MonoBehaviour:
   m_ObjectHideFlags: 0

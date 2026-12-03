@@ -296,6 +296,14 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
 
     private void UpdatePointerHoverFromTargetRect()
     {
+        if (GamepadNavigationRouter.UsingGamepad)
+        {
+            var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            pointerHovered = selected != null && selected.transform.IsChildOf(transform);
+            externalHovered = false;
+            UpdateHoverState();
+            return;
+        }
         EnsureHoverScaleTarget();
         if (hoverPointerRect == null)
             return;
