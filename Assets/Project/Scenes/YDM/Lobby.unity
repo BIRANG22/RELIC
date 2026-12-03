@@ -28866,7 +28866,7 @@ Transform:
   m_GameObject: {fileID: 416785453}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -4.13, y: -2.14, z: 0}
+  m_LocalPosition: {x: -4.37, y: -1.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -28910,7 +28910,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.63}
+  m_Offset: {x: 0.09, y: -1.98}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -28920,7 +28920,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.63, y: 1.65}
+  m_Size: {x: 1.45, y: 2.6}
   m_EdgeRadius: 0
 --- !u!212 &416785457
 SpriteRenderer:
@@ -40596,13 +40596,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 656357418}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.06268319, w: 0.9980335}
-  m_LocalPosition: {x: 0.02, y: -0.7, z: 0}
-  m_LocalScale: {x: 0.37, y: 0.37, z: 0.37}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.06, y: -1.09, z: 0}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 416785454}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -7.188}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &656357420
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40666,8 +40666,8 @@ SpriteRenderer:
   m_SortingLayerID: 735699439
   m_SortingLayer: -1
   m_SortingOrder: 6
-  m_Sprite: {fileID: -1798915576, guid: 9889358507d0d1e499f9583b16895a6a, type: 3}
-  m_Color: {r: 0.54831994, g: 0.5588364, b: 0.59599996, a: 1}
+  m_Sprite: {fileID: -1274208052, guid: 0cd22fa6a52d7e8438e5eafe9c72b74d, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -40687,7 +40687,7 @@ Animator:
   m_GameObject: {fileID: 656357418}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 2692fd44596f9bb49955856c05ba230f, type: 2}
+  m_Controller: {fileID: 9100000, guid: 72337309d0903aa4a876ea2921751cb1, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
