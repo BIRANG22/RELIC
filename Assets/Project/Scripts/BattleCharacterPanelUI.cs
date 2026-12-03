@@ -841,7 +841,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
         {
             if (pair.Key == null) continue;
             LocalizedTMPText.ProtectDynamicOwnership(pair.Key);
-            pair.Key.text = BattleKeyboardShortcutBindings.GetDisplayName(pair.Value);
+            string label = BattleKeyboardShortcutBindings.GetDisplayName(pair.Value);
+            if (pair.Key.text == label) continue;
+            pair.Key.text = label;
             pair.Key.ForceMeshUpdate();
         }
     }

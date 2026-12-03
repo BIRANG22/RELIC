@@ -351,6 +351,22 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     }
 
     public bool GamepadHasSelection => !string.IsNullOrWhiteSpace(selectedItemId);
+    public void CollectGamepadEquipmentTargets(List<GameObject> targets, Transform scopeRoot)
+    {
+        targets.Clear();
+        if (!GamepadHasSelection || scopeRoot == null) return;
+        if (selectedItemIsCompound)
+        {
+            foreach (var slot in scopeRoot.GetComponentsInChildren<LobbyConsumableSlotUI>(false))
+                if (GamepadNavigationScope.IsUsable(slot.gameObject)) targets.Add(slot.gameObject);
+            return;
+        }
+        if (characterSelectRoot == null) return;
+        var seen = new HashSet<Transform>();
+        foreach (var relay in characterSelectRoot.GetComponentsInChildren<LobbyInfoEquipmentTargetRelay>(false))
+            if (relay.IsGamepadTargetFor(this) && GamepadNavigationScope.IsUsable(relay.gameObject) &&
+                seen.Add(relay.GamepadTargetKey)) targets.Add(relay.gameObject);
+    }
 
 
 
@@ -1073,6 +1089,9 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
     private RectTransform tooltipAnchorRect;
     private Color normalColor = Color.white;
     private bool hasNormalColor;
+    public Transform GamepadTargetKey => tooltipAnchorRect != null ? tooltipAnchorRect : transform;
+    public bool IsGamepadTargetFor(LobbyInfoPanelUI panel) => owner == panel &&
+        owner != null && owner.CanUseEquipmentTarget(charButton, isCompound);
 
     public void Configure(
         LobbyInfoPanelUI newOwner,

@@ -58,6 +58,15 @@ public sealed class BattleNextNodeChoiceHoverScale : MonoBehaviour, IPointerEnte
         ApplyArrowColor();
     }
 
+    private void LateUpdate()
+    {
+        if (!GamepadNavigationRouter.UsingGamepad) return;
+        bool focused = GamepadNavigationRouter.IsGamepadFocused(transform);
+        if (pointerInside == focused) return;
+        pointerInside = focused;
+        ApplyCurrentState();
+    }
+
     private void OnEnable()
     {
         pointerInside = false;

@@ -371,6 +371,7 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
 
     private Image back;
     private bool interactionEnabled;
+    public bool GamepadInteractable => interactionEnabled;
     private bool pointerInside;
     private bool pointerPressed;
     private bool clickCanceledByExit;

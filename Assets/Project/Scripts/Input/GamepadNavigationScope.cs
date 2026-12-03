@@ -14,6 +14,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     [Tooltip("Sibling controls that can show independently of the screen owner, such as a shared Continue button.")]
     public GameObject[] additionalVisibilityRoots = System.Array.Empty<GameObject>();
     public Transform[] regions = System.Array.Empty<Transform>();
+    public GameObject[] explicitTargets = System.Array.Empty<GameObject>();
     public Transform placementRoot;
     [System.NonSerialized] public GameObject returnSelection;
     public GameObject firstSelection;
@@ -36,6 +37,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public UIPanelButton slidingPanelButton;
     public LobbyInfoPanelUI equipmentSelection;
     public Setting characterSetting;
+    public BattleSettingPanelUI battleSetting;
     [System.NonSerialized] public GameObject selected;
     [System.NonSerialized] public int regionIndex;
     [System.NonSerialized] public int tabIndex;
@@ -78,6 +80,23 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public void Collect(List<GameObject> targets)
     {
         targets.Clear();
+        if (battleSetting != null)
+        {
+            battleSetting.CollectGamepadTargets(targets);
+            if (cancelButton != null && IsUsable(cancelButton.gameObject)) targets.Add(cancelButton.gameObject);
+            return;
+        }
+        if (equipmentSelection != null && equipmentSelection.GamepadHasSelection)
+        {
+            equipmentSelection.CollectGamepadEquipmentTargets(targets, transform);
+            return;
+        }
+        if (explicitTargets != null && explicitTargets.Length > 0)
+        {
+            foreach (var target in explicitTargets)
+                if (IsUsable(target) && !targets.Contains(target)) targets.Add(target);
+            return;
+        }
         Transform root = placement != null && placement.GamepadHasSelection && placementRoot != null ? placementRoot : CurrentRoot;
         if (root == null) return;
         foreach (var dropdown in GetComponentsInChildren<TMPro.TMP_Dropdown>())
@@ -89,7 +108,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         }
         foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(false))
         {
-            if (!(component is Selectable) && !(component is IPointerClickHandler)) continue;
+            if (!(component is Selectable) && !(component is IPointerClickHandler) &&
+                !(component is CompoundRecipeMaterialInteraction)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
             if (equipmentSelection != null && equipmentSelection.GamepadHasSelection &&
@@ -100,6 +120,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public static bool IsUsable(GameObject target)
     {
         if (target == null || !target.activeInHierarchy) return false;
+        var recipe = target.GetComponent<CompoundRecipeMaterialInteraction>();
+        if (recipe != null && !recipe.GamepadInteractable) return false;
         var selectable = target.GetComponent<Selectable>();
         if (selectable != null && (!selectable.isActiveAndEnabled || !selectable.IsInteractable())) return false;
         foreach (var group in target.GetComponentsInParent<CanvasGroup>())

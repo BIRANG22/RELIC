@@ -834,6 +834,12 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         if (rect == null || !rect.gameObject.activeInHierarchy)
             return false;
 
+        if (GamepadNavigationRouter.UsingGamepad)
+        {
+            var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            return selected != null && selected.transform.IsChildOf(rect);
+        }
+
         Canvas canvas = rect.GetComponentInParent<Canvas>();
         Camera eventCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
             ? canvas.worldCamera

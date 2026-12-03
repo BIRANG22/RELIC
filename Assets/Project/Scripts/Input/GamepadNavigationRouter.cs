@@ -18,9 +18,16 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
     public Canvas overlay;
     public static bool UsingGamepad { get; private set; }
     public static bool Dispatching { get; private set; }
+    public static GamepadControlProfile ActiveProfile { get; private set; }
+    public static bool IsGamepadFocused(Transform target)
+    {
+        var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        return UsingGamepad && target != null && selected != null && selected.transform.IsChildOf(target);
+    }
     readonly List<GameObject> targets = new List<GameObject>();
     GamepadNavigationScope scope;
     GameObject hovered;
+    GameObject lastRecordCategory;
     Vector2Int lastDirection;
     float repeatAt;
     int transitionFrame;
@@ -38,18 +45,15 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
     void Update()
     {
         if (profile == null || eventSystem == null) return;
-        if (OptionPanelUI.BlockGamepadNavigation)
-        {
-            eventSystem.sendNavigationEvents = false;
-            return;
-        }
+        ActiveProfile = profile;
         var pad = Gamepad.current;
         if (pad != lastPad) { lastPad = pad; lastDirection = Vector2Int.zero; transitionFrame = Time.frameCount; }
         var direction = pad == null ? Vector2Int.zero : Quantize(pad.dpad.ReadValue() + pad.leftStick.ReadValue(), profile.deadzone);
-        bool padActivity = pad != null && (direction != Vector2Int.zero || pad.allControls.ExistsButtonPress());
-        bool pointerActivity = (Mouse.current != null && (Mouse.current.delta.ReadValue().sqrMagnitude > 4f || Mouse.current.leftButton.wasPressedThisFrame)) || (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame);
-        if (padActivity) UsingGamepad = true;
-        else if (pointerActivity || pad == null) { UsingGamepad = false; pendingConfirmation = null; }
+        bool padActivity = pad != null && (direction != Vector2Int.zero || pad.rightStick.ReadValue().sqrMagnitude > profile.deadzone * profile.deadzone || pad.allControls.ExistsButtonPress());
+        bool pointerActivity = (Mouse.current != null && (Mouse.current.delta.ReadValue().sqrMagnitude > 4f || Mouse.current.scroll.ReadValue().sqrMagnitude > 0f || Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.rightButton.wasPressedThisFrame || Mouse.current.middleButton.wasPressedThisFrame)) || (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame);
+        if (pointerActivity || pad == null) { UsingGamepad = false; pendingConfirmation = null; }
+        else if (padActivity) UsingGamepad = true;
+        if (OptionPanelUI.BlockGamepadNavigation) { eventSystem.sendNavigationEvents = false; return; }
         eventSystem.sendNavigationEvents = UsingGamepad ? false : originalNavigation;
         if (!UsingGamepad) { SetHover(null); HideOverlay(); return; }
         var nextScope = ResolveScope();
@@ -119,7 +123,11 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
                 GameObject origin = scope.selected;
                 Activate(scope.selected);
                 if (!hadSelection && HasInnerSelection() && scope.regions.Length > 1)
-                { scope.returnSelection = origin; scope.regionIndex = 1; scope.selected = null; }
+                {
+                    scope.returnSelection = origin; scope.regionIndex = 1; scope.selected = null;
+                    scope.Collect(targets);
+                    if (targets.Count > 0) { scope.selected = targets[0]; SetHover(scope.selected); Reveal(scope.selected); }
+                }
                 else if (hadSelection && !HasInnerSelection())
                 { scope.regionIndex = 0; scope.selected = scope.returnSelection; }
             }
@@ -156,6 +164,12 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
                 int activeIndex = System.Array.IndexOf(scope.tabs, options.GamepadActiveTab);
                 if (activeIndex >= 0) scope.tabIndex = activeIndex;
             }
+            var record = scope.GetComponent<RecordPanelUI>();
+            if (record != null)
+            {
+                int activeIndex = System.Array.IndexOf(scope.tabs, record.GamepadActiveTab);
+                if (activeIndex >= 0) scope.tabIndex = activeIndex;
+            }
             for (int i = 0; i < scope.tabs.Length; i++)
             {
                 scope.tabIndex = (scope.tabIndex + delta + scope.tabs.Length) % scope.tabs.Length;
@@ -180,6 +194,7 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
     void Move(Vector2Int direction)
     {
         if (targets.Count == 0) return;
+        if (MoveRecordCategory(direction)) return;
         var slider = scope.selected != null ? scope.selected.GetComponent<Slider>() : null;
         if (slider != null && direction.x != 0)
         { slider.value += direction.x * (slider.wholeNumbers ? 1f : (slider.maxValue - slider.minValue) / 20f); return; }
@@ -227,6 +242,70 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         if (next == null || next == scope.selected) return;
         scope.selected = next; SetHover(next); Reveal(next);
         if (scope.selectOnMove) Activate(next);
+    }
+    bool MoveRecordCategory(Vector2Int direction)
+    {
+        var record = scope.GetComponent<RecordPanelUI>();
+        if (record == null || record.GamepadCategories.Count == 0) return false;
+        var categories = record.GamepadCategories;
+        int current = -1;
+        for (int i = 0; i < categories.Count; i++)
+            if (categories[i] != null && categories[i].gameObject == scope.selected) current = i;
+        bool onTab = System.Array.Exists(scope.tabs, tab => tab != null && tab.gameObject == scope.selected);
+        GameObject next = null;
+        bool selectCategory = false;
+        if (current < 0 && ((onTab && direction.y < 0) || (!onTab && direction.x < 0)))
+        {
+            if (!onTab)
+                foreach (var target in targets)
+                {
+                    if (target == scope.selected || record.GamepadCategoryContent == null ||
+                        !target.transform.IsChildOf(record.GamepadCategoryContent) || target.GetComponent<Scrollbar>() != null) continue;
+                    bool category = false;
+                    foreach (var button in categories) if (button != null && button.gameObject == target) { category = true; break; }
+                    if (!category && Position(target).x < Position(scope.selected).x - 1f) return false;
+                }
+            // Use the generated list order, independent of scrolling and icon positions.
+            foreach (var button in categories)
+                if (button != null && GamepadNavigationScope.IsUsable(button.gameObject))
+                {
+                    if (next == null) next = button.gameObject;
+                    if (button.gameObject == lastRecordCategory) { next = button.gameObject; break; }
+                }
+            selectCategory = next != null;
+        }
+        else if (current >= 0 && direction.y != 0)
+        {
+            int delta = direction.y < 0 ? 1 : -1;
+            for (int i = current + delta; i >= 0 && i < categories.Count; i += delta)
+                if (categories[i] != null && GamepadNavigationScope.IsUsable(categories[i].gameObject))
+                { next = categories[i].gameObject; selectCategory = true; break; }
+            if (next == null && direction.y > 0 && record.GamepadActiveTab != null)
+                next = record.GamepadActiveTab.gameObject;
+        }
+        else if (current >= 0 && direction.x > 0)
+        {
+            float best = float.PositiveInfinity;
+            foreach (var target in targets)
+            {
+                if (record.GamepadCategoryContent == null || !target.transform.IsChildOf(record.GamepadCategoryContent) ||
+                    target.GetComponent<Scrollbar>() != null) continue;
+                bool category = false;
+                foreach (var button in categories) if (button != null && button.gameObject == target) { category = true; break; }
+                if (category) continue;
+                float distance = (Position(target) - Position(scope.selected)).sqrMagnitude;
+                if (distance < best) { best = distance; next = target; }
+            }
+        }
+        else return current >= 0;
+        if (next != null)
+        {
+            scope.selected = next;
+            SetHover(next);
+            Reveal(next);
+            if (selectCategory) { lastRecordCategory = next; Activate(next); }
+        }
+        return true;
     }
     static Camera CameraFor(GameObject target)
     {

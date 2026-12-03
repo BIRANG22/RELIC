@@ -136,6 +136,24 @@ public sealed class RecordPanelUI : MonoBehaviour
     private RelicHoverRelay monsterOwnedItemHoverRelay;
     private RecordIconSlotUI runtimeIconSlotTemplate;
     private RecordTab currentTab = RecordTab.Skill;
+    public IReadOnlyList<Button> GamepadCategories => currentTab switch
+    {
+        RecordTab.Skill => createdMemoryCharacterButtons,
+        RecordTab.Fragment => createdFragmentCategoryButtons,
+        RecordTab.Monster => createdMonsterButtons,
+        _ => Array.Empty<Button>()
+    };
+    public Button GamepadActiveTab => currentTab switch
+    {
+        RecordTab.Skill => skillTabButton, RecordTab.Fragment => fragmentTabButton,
+        RecordTab.Relic => relicTabButton, RecordTab.Compound => compoundTabButton,
+        _ => monsterTabButton
+    };
+    public Transform GamepadCategoryContent => currentTab switch
+    {
+        RecordTab.Skill => memoryRoot, RecordTab.Fragment => fragmentRoot,
+        RecordTab.Monster => monsterRoot, _ => null
+    };
     private bool initialized;
     private bool debugRevealAll;
     private readonly List<Button> createdMemoryCharacterButtons = new();
