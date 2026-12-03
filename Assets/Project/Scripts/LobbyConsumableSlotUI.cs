@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler, IDropHandler
+public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler, IDropHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private LobbyConsumablePanelUI panel;
     [SerializeField, Range(0, 3)] private int slotIndex;
@@ -10,6 +10,16 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     [SerializeField] private GameObject placeholder;
     [SerializeField] private GameObject selection;
     private string displayedItemId;
+    private bool hovered;
+    private bool selectingItem;
+    public void OnPointerEnter(PointerEventData eventData) { hovered = true; RefreshSelection(); }
+    public void OnPointerExit(PointerEventData eventData) { hovered = false; RefreshSelection(); }
+    private void OnDisable() { hovered = false; selectingItem = false; RefreshSelection(); }
+    private void RefreshSelection()
+    {
+        bool active = selectingItem && (!GamepadNavigationRouter.UsingGamepad || hovered);
+        if (selection != null && selection.activeSelf != active) selection.SetActive(active);
+    }
 
     private void OnEnable() => displayedItemId = null;
 
@@ -24,7 +34,8 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
 
     public void Refresh(string itemId, bool selecting)
     {
-        if (selection != null && selection.activeSelf != selecting) selection.SetActive(selecting);
+        selectingItem = selecting;
+        RefreshSelection();
         string normalized = itemId ?? string.Empty;
         if (displayedItemId == normalized) return;
         displayedItemId = normalized;

@@ -35,6 +35,8 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             if (grid == null) return true;
             if (direction != Vector2Int.zero)
             {
+                // Grid rows increase downward; stick up must move to the previous row.
+                direction = new Vector2Int(direction.x, -direction.y);
                 var origin = grid.IndexToCoord(Mathf.Max(0, gridIndex));
                 float best = float.PositiveInfinity;
                 int next = gridIndex;

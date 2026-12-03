@@ -127,6 +127,42 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     private float jobImageBreathingElapsed;
 
     private readonly CharacterView[] views = new CharacterView[PartySlotCount];
+    public void CollectGamepadTargets(List<GameObject> targets)
+    {
+        targets.Clear();
+        foreach (var view in views)
+        {
+            if (view == null || view.Root == null || !view.Root.gameObject.activeInHierarchy) continue;
+            Add(view.Passive); Add(view.Ultimate);
+            foreach (var slot in view.Memories) Add(slot);
+            Add(view.ActiveRelic);
+            foreach (var slot in view.Artifacts) Add(slot);
+            foreach (var slot in view.Runes) Add(slot);
+            Add(view.HpHoverArea); Add(view.ManaHoverArea); Add(view.RegenHoverArea); Add(view.KarmaHoverArea);
+        }
+        void Add(Component target)
+        {
+            if (target != null && GamepadNavigationScope.IsUsable(target.gameObject) && !targets.Contains(target.gameObject))
+                targets.Add(target.gameObject);
+        }
+    }
+
+    private void RefreshGamepadResourceHover()
+    {
+        resourceHoverState.Clear();
+        foreach (var view in views)
+        {
+            if (view == null || view.Root == null || !view.Root.gameObject.activeInHierarchy) continue;
+            Check(view.HpHoverArea, TooltipKind.HP);
+            Check(view.ManaHoverArea, TooltipKind.Mana);
+            Check(view.RegenHoverArea, TooltipKind.Recovery);
+            Check(view.KarmaHoverArea, TooltipKind.Karma);
+        }
+        void Check(RectTransform target, TooltipKind kind)
+        {
+            if (GamepadNavigationRouter.IsGamepadFocused(target)) resourceHoverState.Enter(target, kind);
+        }
+    }
     private readonly List<TooltipBinding> tooltipBindings = new List<TooltipBinding>(60);
     private readonly ResourceHoverState resourceHoverState = new ResourceHoverState();
     private TooltipBinding activeTooltipBinding;
@@ -660,6 +696,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
     private void UpdateTooltipHover()
     {
+        if (GamepadNavigationRouter.UsingGamepad) RefreshGamepadResourceHover();
         RectTransform resourceTarget = resourceHoverState.Target;
         if (resourceTarget != displayedResourceTarget)
         {
@@ -704,6 +741,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
     private bool IsPointerInsideActiveTooltip(TooltipBinding binding)
     {
+        if (GamepadNavigationRouter.UsingGamepad) return false;
         if (binding == null) return false;
         RectTransform popup = binding.Kind == TooltipKind.Skill ? skillTooltipRect : equipmentTooltipRect;
         if (popup == null || !popup.gameObject.activeInHierarchy) return false;
@@ -733,6 +771,11 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             TooltipBinding candidate = bindings[i];
             if (candidate.Target == null || !candidate.Target.gameObject.activeInHierarchy)
                 continue;
+            if (GamepadNavigationRouter.UsingGamepad)
+            {
+                if (GamepadNavigationRouter.IsGamepadFocused(candidate.Target)) return candidate;
+                continue;
+            }
             Canvas canvas = candidate.Target.GetComponentInParent<Canvas>();
             Camera camera = ResolveEventCamera(canvas);
             if (RectTransformUtility.RectangleContainsScreenPoint(candidate.Target, Input.mousePosition, camera))

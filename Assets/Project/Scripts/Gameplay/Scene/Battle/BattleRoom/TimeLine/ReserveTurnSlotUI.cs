@@ -98,6 +98,7 @@ public class ReserveTurnSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEn
             RefreshKeyText();
     }
 
+
     private void ResolveKeyText()
     {
         if (keyText != null || !autoFindKeyText)
@@ -128,10 +129,11 @@ public class ReserveTurnSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEn
 
         if (keyText != null)
         {
-            keyText.text = keyTextVisible
+            string label = keyTextVisible
                 ? BattleKeyboardShortcutBindings.GetDisplayName(
                     (BattleShortcutAction)((int)BattleShortcutAction.TimelineSlot01 + slotIndex))
                 : string.Empty;
+            if (keyText.text != label) keyText.text = label;
         }
     }
 

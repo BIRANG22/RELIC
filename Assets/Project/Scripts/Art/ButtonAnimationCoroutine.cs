@@ -132,6 +132,15 @@ public class ButtonAnimationCoroutine :
 
         wasBlocked = isBlocked;
 
+        if (GamepadNavigationRouter.UsingGamepad)
+        {
+            bool focused = !isBlocked && GamepadNavigationRouter.IsGamepadFocused(transform);
+            if (focused && !isPointerInside) OnPointerEnter(null);
+            else if (!focused && isPointerInside) ApplyPointerExitState();
+            pointerOutsideTime = 0f;
+            return;
+        }
+
         // PointerExit 이벤트만 사용하면 움직이는 UI에서 호버가 잘못 풀릴 수 있으므로
         // 실제 마우스 위치가 저장된 호버 영역 밖에 있는지도 함께 확인합니다.
         if (!isBlocked && isPointerInside && hasCachedHoverScreenRect)
