@@ -816,6 +816,7 @@ GameObject:
   - component: {fileID: 1518780814654102081}
   - component: {fileID: 717657618582206462}
   - component: {fileID: 4612526027438882845}
+  - component: {fileID: 880123400000000001}
   m_Layer: 5
   m_Name: Record
   m_TagString: Untagged
@@ -1817,6 +1818,7 @@ GameObject:
   - component: {fileID: 5746488550347057275}
   - component: {fileID: 5147797569796248990}
   - component: {fileID: 7373792809614048773}
+  - component: {fileID: 880123400000000002}
   m_Layer: 5
   m_Name: Info
   m_TagString: Untagged
@@ -13834,3 +13836,52 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &880123400000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 508730639543615577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  priority: 200
+  regions: []
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 5628617180771402108}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  primaryButton: {fileID: 0}
+  primaryLabel: ""
+  tabs:
+  - {fileID: 4677089139157514476}
+  - {fileID: 8459693606058004735}
+  - {fileID: 1038522500040184554}
+  - {fileID: 174488669260118084}
+  - {fileID: 5775821375924963743}
+--- !u!114 &880123400000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1007728399252082131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  priority: 210
+  regions: []
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 897147303073036595}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  primaryButton: {fileID: 0}
+  primaryLabel: ""
+  tabs: []

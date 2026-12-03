@@ -1,0 +1,374 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+[DefaultExecutionOrder(-90)]
+public sealed class GamepadNavigationRouter : MonoBehaviour
+{
+    public GamepadControlProfile profile;
+    public EventSystem eventSystem;
+    public Button menuButton;
+    public Button characterButton;
+    public Button bagButton;
+    public RectTransform focusFrame;
+    public TMP_Text prompt;
+    public Canvas overlay;
+    public static bool UsingGamepad { get; private set; }
+    public static bool Dispatching { get; private set; }
+    readonly List<GameObject> targets = new List<GameObject>();
+    GamepadNavigationScope scope;
+    GameObject hovered;
+    Vector2Int lastDirection;
+    float repeatAt;
+    int transitionFrame;
+    bool originalNavigation;
+    Gamepad lastPad;
+    System.Action pendingConfirmation;
+    string confirmationText;
+    void Awake() { if (eventSystem != null) originalNavigation = eventSystem.sendNavigationEvents; HideOverlay(); }
+    void OnDisable()
+    {
+        SetHover(null);
+        if (eventSystem != null) eventSystem.sendNavigationEvents = originalNavigation;
+        UsingGamepad = false; Dispatching = false;
+    }
+    void Update()
+    {
+        if (profile == null || eventSystem == null) return;
+        if (OptionPanelUI.BlockGamepadNavigation)
+        {
+            eventSystem.sendNavigationEvents = false;
+            return;
+        }
+        var pad = Gamepad.current;
+        if (pad != lastPad) { lastPad = pad; lastDirection = Vector2Int.zero; transitionFrame = Time.frameCount; }
+        var direction = pad == null ? Vector2Int.zero : Quantize(pad.dpad.ReadValue() + pad.leftStick.ReadValue(), profile.deadzone);
+        bool padActivity = pad != null && (direction != Vector2Int.zero || pad.allControls.ExistsButtonPress());
+        bool pointerActivity = (Mouse.current != null && (Mouse.current.delta.ReadValue().sqrMagnitude > 4f || Mouse.current.leftButton.wasPressedThisFrame)) || (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame);
+        if (padActivity) UsingGamepad = true;
+        else if (pointerActivity || pad == null) { UsingGamepad = false; pendingConfirmation = null; }
+        eventSystem.sendNavigationEvents = UsingGamepad ? false : originalNavigation;
+        if (!UsingGamepad) { SetHover(null); HideOverlay(); return; }
+        var nextScope = ResolveScope();
+        if (nextScope != scope)
+        {
+            SetHover(null); scope = nextScope; pendingConfirmation = null;
+            transitionFrame = Time.frameCount; lastDirection = Vector2Int.zero;
+        }
+        if (scope == null) { HideOverlay(); return; }
+        scope.Collect(targets);
+        if (!targets.Contains(scope.selected)) scope.selected = targets.Contains(scope.firstSelection) ? scope.firstSelection : targets.Count > 0 ? targets[0] : null;
+        if (Time.frameCount == transitionFrame) { RefreshOverlay(pad); return; }
+        if (pendingConfirmation != null)
+        {
+            if (profile.Pressed(pad, profile.Cancel)) pendingConfirmation = null;
+            else if (profile.Pressed(pad, profile.Confirm)) { var action = pendingConfirmation; pendingConfirmation = null; action(); transitionFrame = Time.frameCount; }
+            RefreshOverlay(pad); return;
+        }
+        if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu))) { Invoke(menuButton); RefreshOverlay(pad); return; }
+        bool targeting = scope.battle != null && scope.battle.Targeting;
+        if (pad[profile.GetBinding(GamepadControlProfile.Binding.Modifier)].isPressed)
+        {
+            if (scope.allowShortcuts && !targeting)
+            {
+                if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Secondary))) Invoke(characterButton);
+                else if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary))) Invoke(bagButton);
+            }
+            RefreshOverlay(pad); return;
+        }
+        Vector2Int step = Vector2Int.zero;
+        if (direction == Vector2Int.zero) lastDirection = Vector2Int.zero;
+        else if (direction != lastDirection || Time.unscaledTime >= repeatAt)
+        {
+            step = direction;
+            repeatAt = Time.unscaledTime + (direction != lastDirection ? profile.repeatDelay : profile.repeatInterval);
+            lastDirection = direction;
+        }
+        if (scope.battle != null && scope.battle.Handle(pad, profile, step)) { SetHover(null); RefreshOverlay(pad); return; }
+        if (profile.Pressed(pad, profile.Cancel))
+        {
+            if (!scope.CancelInner())
+            {
+                if (scope.cancelButton != null) RequestButton(scope.cancelButton, scope.confirmCancel, "선택을 건너뛸까요?");
+                else scope.onCancel.Invoke();
+            }
+            RefreshOverlay(pad); return;
+        }
+        int tab = profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) ? -1 : profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Next)) ? 1 : 0;
+        if (tab != 0) { ChangeRegion(tab); RefreshOverlay(pad); return; }
+        if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary)) && scope.primaryButton != null &&
+            !(scope.placement != null && scope.placement.GamepadHasSelection) &&
+            !(scope.equipmentSelection != null && scope.equipmentSelection.GamepadHasSelection))
+        { RequestButton(scope.primaryButton, scope.confirmPrimary, scope.primaryLabel + "을 진행할까요?"); RefreshOverlay(pad); return; }
+        if (scope.mapScroll != null && pad.rightStick.ReadValue().sqrMagnitude > 0.05f)
+            scope.mapScroll.horizontalNormalizedPosition = Mathf.Clamp01(scope.mapScroll.horizontalNormalizedPosition + pad.rightStick.x.ReadValue() * Time.unscaledDeltaTime * 0.6f);
+        if (step != Vector2Int.zero) Move(step);
+        SetHover(scope.selected);
+        if (profile.Pressed(pad, profile.Confirm) && GamepadNavigationScope.IsUsable(scope.selected))
+        {
+            if (scope.selected == (scope.primaryButton != null ? scope.primaryButton.gameObject : null) && scope.confirmPrimary)
+                RequestButton(scope.primaryButton, true, scope.primaryLabel + "을 진행할까요?");
+            else if (scope.selected == (scope.cancelButton != null ? scope.cancelButton.gameObject : null) && scope.confirmCancel)
+                RequestButton(scope.cancelButton, true, "선택을 건너뛸까요?");
+            else
+            {
+                bool hadSelection = HasInnerSelection();
+                GameObject origin = scope.selected;
+                Activate(scope.selected);
+                if (!hadSelection && HasInnerSelection() && scope.regions.Length > 1)
+                { scope.returnSelection = origin; scope.regionIndex = 1; scope.selected = null; }
+                else if (hadSelection && !HasInnerSelection())
+                { scope.regionIndex = 0; scope.selected = scope.returnSelection; }
+            }
+        }
+        RefreshOverlay(pad);
+    }
+    bool HasInnerSelection() => (scope.placement != null && scope.placement.GamepadHasSelection) ||
+        (scope.equipmentSelection != null && scope.equipmentSelection.GamepadHasSelection);
+
+    GamepadNavigationScope ResolveScope()
+    {
+        GamepadNavigationScope best = null;
+        foreach (var candidate in GamepadNavigationScope.Active)
+        {
+            if (candidate == null || !candidate.Visible) continue;
+            if (best == null || candidate.priority > best.priority || (candidate.priority == best.priority && candidate.opened > best.opened)) best = candidate;
+        }
+        return best;
+    }
+    public static Vector2Int Quantize(Vector2 value, float deadzone)
+    {
+        if (value.sqrMagnitude < deadzone * deadzone) return Vector2Int.zero;
+        return Mathf.Abs(value.x) > Mathf.Abs(value.y) ? new Vector2Int(value.x > 0 ? 1 : -1, 0) : new Vector2Int(0, value.y > 0 ? 1 : -1);
+    }
+    void ChangeRegion(int delta)
+    {
+        if ((scope.placement != null && scope.placement.GamepadHasSelection) ||
+            (scope.equipmentSelection != null && scope.equipmentSelection.GamepadHasSelection)) return;
+        if (scope.tabs != null && scope.tabs.Length > 0)
+        {
+            var options = scope.GetComponent<OptionPanelUI>();
+            if (options != null)
+            {
+                int activeIndex = System.Array.IndexOf(scope.tabs, options.GamepadActiveTab);
+                if (activeIndex >= 0) scope.tabIndex = activeIndex;
+            }
+            for (int i = 0; i < scope.tabs.Length; i++)
+            {
+                scope.tabIndex = (scope.tabIndex + delta + scope.tabs.Length) % scope.tabs.Length;
+                var tab = scope.tabs[scope.tabIndex];
+                if (tab == null || !GamepadNavigationScope.IsUsable(tab.gameObject)) continue;
+                if (scope.tabsSelectImmediately) Invoke(tab);
+                scope.selected = tab.gameObject;
+                SetHover(scope.selected);
+                return;
+            }
+        }
+        else if (scope.regions != null && scope.regions.Length > 1)
+        {
+            for (int i = 0; i < scope.regions.Length; i++)
+            {
+                scope.regionIndex = (scope.regionIndex + delta + scope.regions.Length) % scope.regions.Length;
+                if (scope.CurrentRoot != null && scope.CurrentRoot.gameObject.activeInHierarchy) break;
+            }
+            scope.selected = null;
+        }
+    }
+    void Move(Vector2Int direction)
+    {
+        if (targets.Count == 0) return;
+        var slider = scope.selected != null ? scope.selected.GetComponent<Slider>() : null;
+        if (slider != null && direction.x != 0)
+        { slider.value += direction.x * (slider.wholeNumbers ? 1f : (slider.maxValue - slider.minValue) / 20f); return; }
+        GameObject next = null;
+        var options = scope.GetComponent<OptionPanelUI>();
+        bool enteringOptions = options != null && direction.y < 0 &&
+            System.Array.Exists(scope.tabs, tab => tab != null && tab.gameObject == scope.selected);
+        if (enteringOptions)
+        {
+            var content = options.GamepadActiveContent;
+            float top = float.NegativeInfinity;
+            float nearest = float.PositiveInfinity;
+            foreach (var target in targets)
+            {
+                if (content == null || !target.transform.IsChildOf(content.transform) || target.GetComponent<Scrollbar>() != null) continue;
+                Vector2 position = Position(target);
+                float distance = Mathf.Abs(position.x - Position(scope.selected).x);
+                if (position.y > top + 1f || (Mathf.Abs(position.y - top) <= 1f && distance < nearest))
+                { next = target; top = position.y; nearest = distance; }
+            }
+        }
+        else if (scope.horizontalList || scope.verticalList)
+        {
+            int delta = scope.horizontalList ? direction.x : -direction.y;
+            if (delta == 0) return;
+            targets.Sort((a,b) => scope.horizontalList ? Position(a).x.CompareTo(Position(b).x) : Position(b).y.CompareTo(Position(a).y));
+            int index = Mathf.Max(0, targets.IndexOf(scope.selected));
+            next = targets[Mathf.Clamp(index + delta, 0, targets.Count - 1)];
+        }
+        else
+        {
+            Vector2 origin = Position(scope.selected);
+            float best = float.PositiveInfinity;
+            foreach (var target in targets)
+            {
+                if (target == scope.selected) continue;
+                Vector2 offset = Position(target) - origin;
+                float forward = Vector2.Dot(offset, direction);
+                if (forward < 1f) continue;
+                float side = Mathf.Abs(offset.x * direction.y - offset.y * direction.x);
+                float score = forward + side * 3f;
+                if (score < best) { best = score; next = target; }
+            }
+        }
+        if (next == null || next == scope.selected) return;
+        scope.selected = next; SetHover(next); Reveal(next);
+        if (scope.selectOnMove) Activate(next);
+    }
+    static Camera CameraFor(GameObject target)
+    {
+        var canvas = target != null ? target.GetComponentInParent<Canvas>() : null;
+        return canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+    }
+    static Vector2 Position(GameObject target)
+    {
+        if (target == null) return Vector2.zero;
+        var rect = target.transform as RectTransform;
+        return RectTransformUtility.WorldToScreenPoint(CameraFor(target), rect != null ? rect.TransformPoint(rect.rect.center) : target.transform.position);
+    }
+    void Reveal(GameObject target)
+    {
+        var scroll = target.GetComponentInParent<ScrollRect>();
+        var rect = target.transform as RectTransform;
+        if (scroll == null || scroll.content == null || scroll.viewport == null || rect == null) return;
+        Canvas.ForceUpdateCanvases();
+        var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, rect);
+        var view = scroll.viewport.rect;
+        Vector2 shift = Vector2.zero;
+        if (scroll.vertical) shift.y = bounds.min.y < view.yMin ? view.yMin - bounds.min.y : bounds.max.y > view.yMax ? view.yMax - bounds.max.y : 0;
+        if (scroll.horizontal) shift.x = bounds.min.x < view.xMin ? view.xMin - bounds.min.x : bounds.max.x > view.xMax ? view.xMax - bounds.max.x : 0;
+        scroll.StopMovement(); scroll.content.anchoredPosition += shift;
+    }
+    void SetHover(GameObject target)
+    {
+        if (hovered == target) return;
+        if (target == null && eventSystem != null && eventSystem.currentSelectedGameObject == hovered) eventSystem.SetSelectedGameObject(null);
+        var pointer = new PointerEventData(eventSystem) { position = Position(target), button = PointerEventData.InputButton.Left };
+        // Match pointer enter/exit propagation: row hover effects often live on
+        // an ancestor of the selectable. Shared ancestors must not flicker.
+        Transform common = null;
+        for (Transform oldParent = hovered != null ? hovered.transform : null; oldParent != null && common == null; oldParent = oldParent.parent)
+            for (Transform newParent = target != null ? target.transform : null; newParent != null; newParent = newParent.parent)
+                if (oldParent == newParent) { common = oldParent; break; }
+        Dispatching = true;
+        try
+        {
+            for (Transform current = hovered != null ? hovered.transform : null; current != null && current != common; current = current.parent)
+                ExecuteEvents.Execute(current.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+        }
+        finally { Dispatching = false; }
+        hovered = target;
+        if (hovered != null)
+        {
+            eventSystem.SetSelectedGameObject(hovered);
+            Dispatching = true;
+            try
+            {
+                for (Transform current = hovered.transform; current != null && current != common; current = current.parent)
+                    ExecuteEvents.Execute(current.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+            }
+            finally { Dispatching = false; }
+        }
+    }
+    void Activate(GameObject target)
+    {
+        if (!GamepadNavigationScope.IsUsable(target)) return;
+        Dispatching = true;
+        try
+        {
+            var raycast = new RaycastResult { gameObject = target };
+            var pointer = new PointerEventData(eventSystem)
+            {
+                position = Position(target),
+                button = PointerEventData.InputButton.Left,
+                clickCount = 1,
+                eligibleForClick = true,
+                pointerPress = target,
+                rawPointerPress = target,
+                pointerCurrentRaycast = raycast,
+                pointerPressRaycast = raycast
+            };
+            // Existing reward/continue buttons validate a press and release over
+            // the same target. Dispatch the normal UI lifecycle exactly once.
+            ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerDownHandler);
+            if (target != null) ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerUpHandler);
+            if (GamepadNavigationScope.IsUsable(target) &&
+                !ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerClickHandler))
+                ExecuteEvents.Execute(target, new BaseEventData(eventSystem), ExecuteEvents.submitHandler);
+        }
+        finally { Dispatching = false; }
+        transitionFrame = Time.frameCount;
+    }
+    void Invoke(Button button) { if (button != null) Activate(button.gameObject); }
+    void RequestButton(Button button, bool confirm, string text)
+    {
+        if (button == null || !GamepadNavigationScope.IsUsable(button.gameObject)) return;
+        if (!confirm) { Invoke(button); return; }
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.ShowConfirmDialog(text,
+                () => { UIManager.Instance.HideConfirmDialog(); Invoke(button); },
+                () => UIManager.Instance.HideConfirmDialog());
+            return;
+        }
+        confirmationText = text; pendingConfirmation = () => Invoke(button);
+    }
+    void HideOverlay() { if (focusFrame != null) focusFrame.gameObject.SetActive(false); if (prompt != null) prompt.gameObject.SetActive(false); }
+    void RefreshOverlay(Gamepad pad)
+    {
+        if (prompt != null)
+        {
+            prompt.gameObject.SetActive(true);
+            prompt.text = pendingConfirmation != null ? confirmationText + "   " : "";
+            prompt.text += profile.Label(profile.Confirm,pad) + " 확인   " + profile.Label(profile.Cancel,pad) + " 취소";
+            if (pendingConfirmation == null)
+            {
+                if (scope.tabs.Length > 0 || scope.regions.Length > 1 || scope.battle != null)
+                    prompt.text += "   " + profile.Label(profile.GetBinding(GamepadControlProfile.Binding.Previous),pad) + "/" + profile.Label(profile.GetBinding(GamepadControlProfile.Binding.Next),pad) + " 전환";
+                if (scope.primaryButton != null && GamepadNavigationScope.IsUsable(scope.primaryButton.gameObject))
+                    prompt.text += "   " + profile.Label(profile.GetBinding(GamepadControlProfile.Binding.Primary),pad) + " " + scope.primaryLabel;
+                if (scope.battle != null) prompt.text += "   " + profile.Label(profile.GetBinding(GamepadControlProfile.Binding.ChangeRegion),pad) + " 영역 전환";
+                if (scope.allowShortcuts) prompt.text += "   " + profile.Label(profile.GetBinding(GamepadControlProfile.Binding.Modifier),pad) + "+" + profile.Label(profile.GetBinding(GamepadControlProfile.Binding.Secondary),pad) + " 캐릭터 / +" + profile.Label(profile.GetBinding(GamepadControlProfile.Binding.Primary),pad) + " 가방";
+            }
+        }
+        if (focusFrame == null) return;
+        if (!profile.showFocusFrame)
+        {
+            focusFrame.gameObject.SetActive(false);
+            return;
+        }
+        var selected = scope.battle != null && scope.battle.Targeting ? null : scope.selected;
+        var rect = selected != null ? selected.transform as RectTransform : null;
+        focusFrame.gameObject.SetActive(rect != null && pendingConfirmation == null);
+        if (rect == null) return;
+        Vector3[] corners = new Vector3[4]; rect.GetWorldCorners(corners);
+        var parent = focusFrame.parent as RectTransform;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, RectTransformUtility.WorldToScreenPoint(CameraFor(selected), corners[0]), null, out Vector2 min);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, RectTransformUtility.WorldToScreenPoint(CameraFor(selected), corners[2]), null, out Vector2 max);
+        focusFrame.anchoredPosition = (min + max) * 0.5f;
+        focusFrame.sizeDelta = max - min + Vector2.one * 8f;
+    }
+}
+
+internal static class GamepadControlActivity
+{
+    public static bool ExistsButtonPress(this UnityEngine.InputSystem.Utilities.ReadOnlyArray<UnityEngine.InputSystem.InputControl> controls)
+    {
+        foreach (var control in controls)
+            if (control is UnityEngine.InputSystem.Controls.ButtonControl button && button.wasPressedThisFrame) return true;
+        return false;
+    }
+}

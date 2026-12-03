@@ -289,6 +289,7 @@ namespace Relic.Gameplay.Data
                     ClearExplorationOnlySkillSlots(character);
                 }
 
+                CharacterRuntimeStore.RepairMissingExclusiveSkills(character);
                 ClearBattleOnlyCharacterState(character);
             }
         }

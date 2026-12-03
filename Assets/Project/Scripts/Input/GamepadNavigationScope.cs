@@ -1,0 +1,109 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+// Authored on each screen/prefab. Descendant lookup stays inside explicitly assigned roots.
+public sealed class GamepadNavigationScope : MonoBehaviour
+{
+    internal static readonly List<GamepadNavigationScope> Active = new List<GamepadNavigationScope>();
+    public int priority = 10;
+    [Tooltip("Optional screen owner when this scope is on an always-active shared Canvas.")]
+    public GameObject visibilityRoot;
+    [Tooltip("Sibling controls that can show independently of the screen owner, such as a shared Continue button.")]
+    public GameObject[] additionalVisibilityRoots = System.Array.Empty<GameObject>();
+    public Transform[] regions = System.Array.Empty<Transform>();
+    public Transform placementRoot;
+    [System.NonSerialized] public GameObject returnSelection;
+    public GameObject firstSelection;
+    public Button cancelButton;
+    public UnityEvent onCancel = new UnityEvent();
+    public Button primaryButton;
+    public string primaryLabel;
+    public bool confirmPrimary;
+    public bool confirmCancel;
+    public Button[] tabs = System.Array.Empty<Button>();
+    public bool tabsSelectImmediately = true;
+    public bool horizontalList;
+    public bool verticalList;
+    public bool selectOnMove;
+    public bool allowShortcuts;
+    public ScrollRect mapScroll;
+    public GamepadBattleNavigation battle;
+    public SpawnGridPanel placement;
+    public LobbyEquipPanelUI readyPanel;
+    public UIPanelButton slidingPanelButton;
+    public LobbyInfoPanelUI equipmentSelection;
+    public Setting characterSetting;
+    [System.NonSerialized] public GameObject selected;
+    [System.NonSerialized] public int regionIndex;
+    [System.NonSerialized] public int tabIndex;
+    internal int opened;
+    static int sequence;
+    void OnEnable() { Active.Remove(this); Active.Add(this); opened = ++sequence; }
+    void OnDisable() { Active.Remove(this); }
+    public bool Visible
+    {
+        get
+        {
+            if (!isActiveAndEnabled) return false;
+            if (visibilityRoot != null && !visibilityRoot.activeInHierarchy)
+            {
+                bool hasVisibleAlternative = false;
+                foreach (var root in additionalVisibilityRoots)
+                    if (root != null && root.activeInHierarchy) { hasVisibleAlternative = true; break; }
+                if (!hasVisibleAlternative) return false;
+            }
+            if (readyPanel != null && !readyPanel.IsOpen) return false;
+            if (slidingPanelButton != null && !slidingPanelButton.IsMovePanelOpen()) return false;
+            foreach (var group in GetComponentsInParent<CanvasGroup>())
+            { if (group.alpha < 0.05f || !group.interactable) return false; if (group.ignoreParentGroups) break; }
+            return true;
+        }
+    }
+    public Transform CurrentRoot => regions != null && regions.Length > 0
+        ? regions[Mathf.Clamp(regionIndex, 0, regions.Length - 1)] : transform;
+    public bool CancelInner()
+    {
+        foreach (var dropdown in GetComponentsInChildren<TMPro.TMP_Dropdown>())
+            if (dropdown.IsExpanded) { dropdown.Hide(); selected = dropdown.gameObject; return true; }
+        var options = GetComponent<OptionPanelUI>();
+        if (options != null && options.GamepadCancelCapture()) return true;
+        if (placement != null && placement.GamepadHasSelection) { placement.GamepadCancelSelection(); regionIndex = 0; selected = returnSelection; return true; }
+        if (equipmentSelection != null && equipmentSelection.GamepadHasSelection)
+        { equipmentSelection.ClearSharedCompoundSelection(); regionIndex = 0; selected = returnSelection; return true; }
+        return false;
+    }
+    public void Collect(List<GameObject> targets)
+    {
+        targets.Clear();
+        Transform root = placement != null && placement.GamepadHasSelection && placementRoot != null ? placementRoot : CurrentRoot;
+        if (root == null) return;
+        foreach (var dropdown in GetComponentsInChildren<TMPro.TMP_Dropdown>())
+        {
+            if (!dropdown.IsExpanded) continue;
+            foreach (var toggle in dropdown.GetComponentsInChildren<Toggle>())
+                if (IsUsable(toggle.gameObject)) targets.Add(toggle.gameObject);
+            if (targets.Count > 0) return;
+        }
+        foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(false))
+        {
+            if (!(component is Selectable) && !(component is IPointerClickHandler)) continue;
+            if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
+            if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
+            if (equipmentSelection != null && equipmentSelection.GamepadHasSelection &&
+                primaryButton != null && component.gameObject == primaryButton.gameObject) continue;
+            if (IsUsable(component.gameObject)) targets.Add(component.gameObject);
+        }
+    }
+    public static bool IsUsable(GameObject target)
+    {
+        if (target == null || !target.activeInHierarchy) return false;
+        var selectable = target.GetComponent<Selectable>();
+        if (selectable != null && (!selectable.isActiveAndEnabled || !selectable.IsInteractable())) return false;
+        foreach (var group in target.GetComponentsInParent<CanvasGroup>())
+        { if (group.alpha < 0.05f || !group.interactable) return false; if (group.ignoreParentGroups) break; }
+        return true;
+    }
+}

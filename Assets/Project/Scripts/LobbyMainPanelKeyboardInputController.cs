@@ -336,6 +336,8 @@ public class LobbyMainPanelKeyboardInputController : MonoBehaviour
             lobbyEquipPanel = FindFirstObjectByType<LobbyEquipPanelUI>(FindObjectsInactive.Include);
     }
 
+    public void GamepadClosePanel() => TryCloseEscapePriorityPanel();
+
     private bool TryCloseEscapePriorityPanel()
     {
         AutoBindEscapePriorityPanelsIfNeeded();
