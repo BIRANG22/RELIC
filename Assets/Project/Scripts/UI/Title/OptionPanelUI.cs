@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
-public class OptionPanelUI : MonoBehaviour
+public partial class OptionPanelUI : MonoBehaviour
 {
     private const string SoundContentName = "SoundContent";
     private const string ResolutionContentName = "ResolutionContent";
@@ -127,6 +127,7 @@ public class OptionPanelUI : MonoBehaviour
 
         AutoFindReferences();
         BindShortcutRows();
+        BindControlDeviceSelectors();
         RefreshShortcutHoverSound();
         BindArrowSelectors();
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLanguageChanged;
@@ -148,6 +149,7 @@ public class OptionPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        UnbindControlDeviceSelectors();
         RestoreTabColors();
         languageInitVersion++;
         languageReady = false;
@@ -233,9 +235,26 @@ public class OptionPanelUI : MonoBehaviour
         RefreshResolutionLabel();
     }
     public void ShowControl() => ShowSingleContent(controlContent);
+    public GameObject GamepadActiveContent => gameContent != null && gameContent.activeInHierarchy ? gameContent :
+        resolutionContent != null && resolutionContent.activeInHierarchy ? resolutionContent :
+        soundContent != null && soundContent.activeInHierarchy ? soundContent :
+        controlContent != null && controlContent.activeInHierarchy ? controlContent : null;
+    public Button GamepadActiveTab => GamepadActiveContent == gameContent ? gameButton :
+        GamepadActiveContent == resolutionContent ? graphicButton :
+        GamepadActiveContent == soundContent ? audioButton : controlButton;
+
+    public bool GamepadCancelCapture()
+    {
+        if (capturingPadBinding.HasValue) { EndPadCapture(); return true; }
+        if (!capturingShortcut.HasValue) return false;
+        capturingShortcut = null;
+        RefreshShortcutRows();
+        return true;
+    }
 
     private void Update()
     {
+        if (UpdatePadCapture()) return;
         if (!capturingShortcut.HasValue)
             return;
 
@@ -702,7 +721,7 @@ public class OptionPanelUI : MonoBehaviour
             }
         }
         if (shortcutResetButton != null)
-            shortcutResetButton.onClick.AddListener(BattleKeyboardShortcutBindings.ResetAll);
+            shortcutResetButton.onClick.AddListener(ResetSelectedDeviceBindings);
     }
 
     private void UnbindShortcutRows()
@@ -712,7 +731,7 @@ public class OptionPanelUI : MonoBehaviour
                 if (row?.keyButton != null && row.listener != null)
                     row.keyButton.onClick.RemoveListener(row.listener);
         if (shortcutResetButton != null)
-            shortcutResetButton.onClick.RemoveListener(BattleKeyboardShortcutBindings.ResetAll);
+            shortcutResetButton.onClick.RemoveListener(ResetSelectedDeviceBindings);
     }
 
     private void RefreshShortcutHoverSound()
@@ -739,6 +758,7 @@ public class OptionPanelUI : MonoBehaviour
 
     private void BeginShortcutCapture(BattleShortcutAction action)
     {
+        if (showPadBindings) { BeginPadCapture(action); return; }
         capturingShortcut = action;
         RefreshShortcutRows();
     }
@@ -747,11 +767,15 @@ public class OptionPanelUI : MonoBehaviour
 
     private void RefreshShortcutRows()
     {
+        RefreshDeviceLabels();
         if (shortcutResetText != null)
         {
             shortcutResetText.text = LocalizedOptionText("기본값으로 초기화", "Reset to defaults", "デフォルトに戻す", "恢复默认", "恢復預設", "Restablecer");
             PrepareOptionLocalizedText(shortcutResetText);
         }
+
+        if (showPadBindings) { RefreshPadRows(); return; }
+        SetShortcutRowsVisible(false);
 
         foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
         {

@@ -8,6 +8,7 @@ public class KeepButtonSelection : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (GamepadNavigationRouter.UsingGamepad) return;
         if (EventSystem.current == null)
             return;
 

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc35b2d399a4331b3a0fdadf30e8430, type: 3}
+  m_Name: GamepadControls
+  m_EditorClassIdentifier:
+  confirm: 6
+  cancel: 5
+  previous: 10
+  next: 11
+  secondary: 7
+  primary: 4
+  modifier: 32
+  changeRegion: 33
+  menu: 12
+  swapConfirmCancel: 0
+  showFocusFrame: 0
+  symbols: 0
+  deadzone: 0.5
+  repeatDelay: 0.35
+  repeatInterval: 0.13

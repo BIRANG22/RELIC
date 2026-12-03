@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -271,6 +271,15 @@ public class SpawnGridPanel : MonoBehaviour
         }
 
         return null;
+    }
+
+    public bool GamepadHasSelection => selectedPartySlotIndex >= 0 || pendingInfoPlacementButton != null;
+
+    public void GamepadCancelSelection()
+    {
+        pendingInfoPlacementButton = null;
+        selectedPartySlotIndex = -1;
+        Refresh();
     }
 
     public void ClearSelection()

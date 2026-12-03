@@ -9,6 +9,7 @@ namespace Relic.Gameplay.Data
 
         public void AddOrUpdate(CharacterRuntimeData data)
         {
+            RepairMissingExclusiveSkills(data);
             map[data.CharacterId] = data;
 
             LogCharacterRuntime(data);
@@ -47,7 +48,59 @@ namespace Relic.Gameplay.Data
                 if (character == null || string.IsNullOrWhiteSpace(character.CharacterId))
                     continue;
 
+                RepairMissingExclusiveSkills(character);
                 map[character.CharacterId] = character;
+            }
+        }
+
+        public static void RepairMissingExclusiveSkills(CharacterRuntimeData character)
+        {
+            DataManager manager = DataManager.Instance;
+            if (character == null || string.IsNullOrWhiteSpace(character.CharacterId) || manager == null ||
+                !manager.CharacterDatabase.TryGet(character.CharacterId, out CharacterMasterData master))
+                return;
+
+            RepairMissingExclusiveSkills(character, master, manager.SkillDatabase);
+        }
+
+        // Legacy IDs have been reused across data revisions. Never infer a migration by number alone.
+        // Keep valid choices and intentional empty slots; repair only unresolved exclusive skills.
+        public static void RepairMissingExclusiveSkills(
+            CharacterRuntimeData character, CharacterMasterData master, SkillDatabase skills)
+        {
+            if (character == null || master == null || skills == null || character.CharacterId != master.CharacterId)
+                return;
+
+            string oldUnique = character.UniqueSkillId;
+            string oldAbility = character.AbilitySkillId;
+            character.PassiveSkillId = Repair(character.PassiveSkillId, master.PassiveSkill1);
+            character.UniqueSkillId = Repair(oldUnique, master.UniqueSkill1);
+            character.AbilitySkillId = Repair(oldAbility, master.CharacterSkill1);
+
+            // The first two equipment slots mirror the exclusive skills. Free slots are untouched.
+            RepairEquipmentSlot(0, oldUnique, character.UniqueSkillId);
+            RepairEquipmentSlot(1, oldAbility, character.AbilitySkillId);
+
+            string Repair(string current, string fallback)
+            {
+                if (string.IsNullOrWhiteSpace(current) || skills.TryGet(current, out _) ||
+                    string.IsNullOrWhiteSpace(fallback) || !skills.TryGet(fallback, out _))
+                    return current;
+
+                Debug.LogWarning($"[SkillRestore] {character.CharacterId}: missing {current} -> default {fallback}");
+                return fallback;
+            }
+
+            void RepairEquipmentSlot(int index, string previous, string repaired)
+            {
+                string[] slots = character.EquippedSkillIds;
+                if (slots == null || slots.Length <= index || string.IsNullOrWhiteSpace(repaired) ||
+                    !skills.TryGet(repaired, out _))
+                    return;
+
+                if ((!string.IsNullOrWhiteSpace(previous) && slots[index] == previous) ||
+                    (!string.IsNullOrWhiteSpace(slots[index]) && !skills.TryGet(slots[index], out _)))
+                    slots[index] = repaired;
             }
         }
 

@@ -408,6 +408,7 @@ GameObject:
   - component: {fileID: 1273546927}
   - component: {fileID: 1273546926}
   - component: {fileID: 1273546928}
+  - component: {fileID: 880123400000000001}
   m_Layer: 5
   m_Name: ShopPanel
   m_TagString: Untagged
@@ -807,3 +808,37 @@ MonoBehaviour:
   localizationKey: common.back
   koreanSource: "\uB4A4\uB85C"
   automaticallyRegistered: 1
+--- !u!114 &880123400000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273546924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  priority: 30
+  regions: []
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1273546928}
+        m_TargetAssemblyTypeName: RestRoomShopPanel, Assembly-CSharp
+        m_MethodName: Close
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument:
+          m_BoolArgument: 0
+        m_CallState: 2
+  primaryButton: {fileID: 0}
+  primaryLabel: ""
+  tabs: []

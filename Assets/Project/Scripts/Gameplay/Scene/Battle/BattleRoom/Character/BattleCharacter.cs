@@ -124,6 +124,7 @@ public class BattleCharacter : MonoBehaviour
     public void Initialize(CharacterRuntimeData runtimeData)
     {
         RuntimeData = runtimeData;
+        CharacterRuntimeStore.RepairMissingExclusiveSkills(RuntimeData);
         LoadEquippedSkills();
 
         SetTimelineHoverHighlight(false);

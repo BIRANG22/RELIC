@@ -350,6 +350,10 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         return !string.IsNullOrWhiteSpace(itemId);
     }
 
+    public bool GamepadHasSelection => !string.IsNullOrWhiteSpace(selectedItemId);
+
+
+
     public void ClearSharedCompoundSelection() => ClearInventorySelection();
 
     internal bool CanUseEquipmentTarget(CharBtn charButton, bool isCompound)

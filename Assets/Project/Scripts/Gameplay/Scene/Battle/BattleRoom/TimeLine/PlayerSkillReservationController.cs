@@ -231,6 +231,28 @@ public class PlayerSkillReservationController : MonoBehaviour
         battleSlotRaycastOverrideActive = false;
     }
 
+    public int GamepadInitialGrid => Mathf.Max(0, currentCasterGridIndex);
+    public bool GamepadCanSelectGrid(int index) => IsMoveSkillSelectionActive()
+        ? currentMoveSelectableIndices.Contains(index)
+        : currentGeneralSelectionSelectableIndices.Contains(index);
+    private bool dispatchingGamepad;
+
+    public void GamepadHover(int index)
+    {
+        if (gridManager == null || !IsGridSelectionActive()) return;
+        dispatchingGamepad = true;
+        try { HandleCellHovered(gridManager.GetCellByIndex(index)); }
+        finally { dispatchingGamepad = false; }
+    }
+
+    public void GamepadConfirm(int index)
+    {
+        if (gridManager == null || !IsGridSelectionActive()) return;
+        dispatchingGamepad = true;
+        try { HandleCellClicked(gridManager.GetCellByIndex(index)); }
+        finally { dispatchingGamepad = false; }
+    }
+
     private bool IsGridPointerInteractionBlocked()
     {
         if (UIPanelButton.IsMenuPanelOpen)
@@ -241,7 +263,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         if (TutorialBattleSequence.IsFirstTutorialRunning &&
             TutorialBattleSequence.ActiveBattleGuideStep == 25)
             return false;
-        return EventSystem.current != null &&
+        return !dispatchingGamepad && !GamepadNavigationRouter.UsingGamepad && EventSystem.current != null &&
                EventSystem.current.IsPointerOverGameObject();
     }
 
@@ -920,6 +942,7 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private void HandleCellHovered(GridCell cell)
     {
+        if (GamepadNavigationRouter.UsingGamepad && !dispatchingGamepad) return;
         if (IsGridPointerInteractionBlocked())
         {
             HideBlockedGridPointerVisuals();
@@ -962,6 +985,7 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private void HandleCellHoverExited(GridCell cell)
     {
+        if (GamepadNavigationRouter.UsingGamepad && !dispatchingGamepad) return;
         if (IsMoveSkillSelectionActive())
         {
             if (moveDragActive)
