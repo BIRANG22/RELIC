@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Data;
+using Relic.Gameplay.Data;
 using Relic.Gameplay.Monster;
 using System.Collections;
 using System.Collections.Generic;
@@ -325,75 +325,46 @@ public class BattleTimelineController : MonoBehaviour
     private void HandleSelectionCancelRightClick()
     {
         if (!Input.GetMouseButtonDown(1) || UIPanelButton.IsMenuPanelOpen ||
-            TutorialBattleSequence.IsPresentationRunning)
+            TutorialBattleSequence.IsPresentationRunning || TutorialGuideController.IsModalOpen)
             return;
+        if (!IsPlayerReservationInputActive) return;
+        if (BattleMonsterInfoCanvasUI.TryHandleRightClickIfOpen()) return;
+        CancelLatestPlayerReservation();
+    }
 
-        // 전투 행동 실행 및 입력 잠금 중에는 우클릭으로 선택 상태를 변경하지 않습니다.
-        if (!IsPlayerReservationInputActive)
-            return;
+    public bool CanCancelLatestPlayerReservation => TryFindLatestPlayerReservation(out _, out _);
 
-        // MonsterInfo close takes priority over undoing a timeline reservation.
-        if (BattleMonsterInfoCanvasUI.TryHandleRightClickIfOpen())
+    private bool TryFindLatestPlayerReservation(out int slotIndex, out int commandIndex)
+    {
+        slotIndex = commandIndex = -1;
+        if (reserveSlots == null) return false;
+        // Addition order is independent of subsequent slot moves and deletions.
+        for (int h = playerReservationHistory.Count - 1; h >= 0; h--)
         {
-            BattleFreezeDiagnostics.Log("Timeline.RightClickConsumedByMonsterInfo");
-            return;
-        }
-
-        if (playerSkillReservationController == null)
-        {
-            playerSkillReservationController = FindFirstObjectByType<PlayerSkillReservationController>(
-                FindObjectsInactive.Include);
-        }
-
-        // First right click cancels the current move/skill selection, never a reservation.
-        // This is handled here as well as in PlayerSkillReservationController so that
-        // the outcome does not depend on which MonoBehaviour.Update runs first.
-        if (playerSkillReservationController != null)
-        {
-            if (playerSkillReservationController.WasSkillSelectionCancelledByRightClickThisFrame)
-                return;
-
-            if (playerSkillReservationController.IsSkillSelectionActive())
+            var entry = playerReservationHistory[h];
+            if (entry == null || entry.Operation != PlayerReservationHistoryOperation.Add || entry.Command == null ||
+                !SteamBattleStateSynchronizer.CanLocalPlayerControlCharacter(entry.Command.CharacterId)) continue;
+            for (int slot = 0; slot < reserveSlots.Length; slot++)
             {
-                // 업데이트 실행 순서와 관계없이 선택 상태를 함께 초기화합니다.
-                CancelPendingActionSelection();
-                return;
+                int index = GetPlayerCommandIndex(entry.Command, slot);
+                if (index < 0) continue;
+                slotIndex = slot;
+                commandIndex = index;
+                return true;
             }
         }
-
-        // 우클릭으로 캐릭터 선택을 해제하지 않습니다.
-        // 스킬 선택 취소 및 마지막 예약 행동 취소는 선택 캐릭터가 있어도 허용합니다.
-        // UndoLastPlayerReservation already repairs the timeline and predicted state.
-        if (isSlotSelectionLocked)
-            return;
-
-        if (turnExecutor == null)
-            turnExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
-
-        if (turnExecutor != null && !turnExecutor.CanAcceptPlayerInput)
-            return;
-
-        if (IsRedoModifierPressed())
-        {
-            RedoLastPlayerReservation();
-            return;
-        }
-
-        PruneInvalidPlayerReservationHistory();
-        if (playerReservationHistory.Count > 0)
-            UndoLastPlayerReservation();
+        return false;
     }
 
-    private static bool IsRedoModifierPressed()
+    public bool CancelLatestPlayerReservation()
     {
-        return IsRedoModifierPressed(
-            Input.GetKey(KeyCode.LeftAlt),
-            Input.GetKey(KeyCode.RightAlt));
-    }
-
-    public static bool IsRedoModifierPressed(bool leftAltPressed, bool rightAltPressed)
-    {
-        return leftAltPressed || rightAltPressed;
+        if (!IsPlayerReservationInputActive || isSlotSelectionLocked || UIPanelButton.IsMenuPanelOpen ||
+            TutorialBattleSequence.IsPresentationRunning || TutorialGuideController.IsModalOpen ||
+            !TryFindLatestPlayerReservation(out int slot, out int index)) return false;
+        CancelPendingActionSelection();
+        if (SteamBattleStateSynchronizer.TryHandleRemoveCommand(this, slot, index, out bool accepted))
+            return accepted;
+        return RemoveCommandFromPlayerAction(slot, index);
     }
 
     private static bool ShouldReturnCameraForSelectedCharacter(
@@ -658,13 +629,15 @@ public class BattleTimelineController : MonoBehaviour
         if (IsTypingInputFieldSelected())
             return;
 
-        if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo) &&
+        if (BattleKeyboardShortcutBindings.Undo != KeyCode.None &&
+            Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo) &&
             TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Undo))
         {
             UndoLastPlayerReservation();
         }
 
-        if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Redo) &&
+        if (BattleKeyboardShortcutBindings.Redo != KeyCode.None &&
+            Input.GetKeyDown(BattleKeyboardShortcutBindings.Redo) &&
             TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Redo))
             RedoLastPlayerReservation();
     }

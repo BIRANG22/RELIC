@@ -12,6 +12,19 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     int gridIndex = -1;
     bool wasTargeting;
     public bool Targeting => reservation != null && reservation.IsGridSelectionActive();
+    public void CollectTimelineTargets(System.Collections.Generic.List<GameObject> targets)
+    {
+        targets.Clear();
+        if (timeline == null || scope.regions.Length < 2 || scope.regions[1] == null) return;
+        foreach (var group in scope.regions[1].GetComponentsInChildren<BattleTimelineGroupUI>())
+        {
+            if (group.SlotIndex != timeline.ActiveSlotIndex) continue;
+            foreach (var order in group.GetComponentsInChildren<TimelineOrderClickTarget>())
+                if (GamepadNavigationScope.IsUsable(order.gameObject)) targets.Add(order.gameObject);
+            if (targets.Count == 0 && GamepadNavigationScope.IsUsable(group.gameObject)) targets.Add(group.gameObject);
+            return;
+        }
+    }
     void FocusTimelineSlot()
     {
         if (scope.regions.Length < 2 || scope.regions[1] == null) return;
@@ -31,7 +44,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
                         if (reservation.GamepadCanSelectGrid(i)) { gridIndex = i; break; }
             }
             wasTargeting = true;
-            if (profile.Pressed(pad, profile.Cancel)) { timeline.CancelPendingActionSelection(); wasTargeting = false; return true; }
+            if (profile.Pressed(pad, profile.Cancel)) { timeline.CancelLatestPlayerReservation(); wasTargeting = Targeting; return true; }
             if (grid == null) return true;
             if (direction != Vector2Int.zero)
             {
@@ -59,6 +72,8 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) || profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Next)))
         {
             int delta = profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) ? -1 : 1;
+            if (scope.regionIndex == 1)
+            { timeline.MoveSelectedTimelineSlot(delta); FocusTimelineSlot(); return true; }
             if (characters != null)
             {
                 for (int i = 0; i < 3; i++) if (characters.GetPartyRuntime(i) == timeline.SelectedCharacter) partyIndex = i;
@@ -69,7 +84,9 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.ChangeRegion)))
         { scope.regionIndex = scope.regionIndex == 0 ? 1 : 0; scope.selected = null;
             if (scope.regionIndex == 1) FocusTimelineSlot(); return true; }
-        if (scope.regionIndex == 1 && direction.x != 0) { timeline.MoveSelectedTimelineSlot(direction.x); FocusTimelineSlot(); return true; }
+        if (profile.Pressed(pad, profile.Cancel)) { timeline.CancelLatestPlayerReservation(); return true; }
+        // Directional navigation within the timeline is handled by the router;
+        // shoulder buttons alone change the active timeline slot.
         return false;
     }
 }

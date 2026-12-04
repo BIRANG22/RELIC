@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -260,6 +260,10 @@ public class EventRoomController : MonoBehaviour
         HideRelicHoverInfo();
         HideRelicFlyObjects();
     }
+
+    public bool GamepadChoicesAvailable => isDataEventActive && !isEventResolved && !waitForEventEntranceReveal &&
+        !isEventRewardPanelOpen && !isSelectingEquippedRelicCost && !isSelectingSkillAwaken &&
+        !waitingForEvent06ShopClose && !pendingEvent06ShopOpen;
 
     private void Update()
     {

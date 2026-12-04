@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Data;
+using Relic.Gameplay.Data;
 using Relic.Gameplay.Monster;
 using System;
 using System.Collections;
@@ -24,8 +24,8 @@ public static class BattleKeyboardShortcutBindings
             { BattleShortcutAction.Move, KeyCode.F },
             { BattleShortcutAction.Flip, KeyCode.D },
             { BattleShortcutAction.Compound, KeyCode.C },
-            { BattleShortcutAction.Undo, KeyCode.Z },
-            { BattleShortcutAction.Redo, KeyCode.X },
+            { BattleShortcutAction.Undo, KeyCode.None },
+            { BattleShortcutAction.Redo, KeyCode.None },
             { BattleShortcutAction.Skill01, KeyCode.Q },
             { BattleShortcutAction.Skill02, KeyCode.W },
             { BattleShortcutAction.Skill03, KeyCode.E },
@@ -73,7 +73,6 @@ public static class BattleKeyboardShortcutBindings
 
     public static void Set(BattleShortcutAction action, KeyCode key)
     {
-        if (key == KeyCode.None) return;
         PlayerPrefs.SetInt(GetPreferenceKey(action), (int)key);
         PlayerPrefs.Save();
         Changed?.Invoke(action);
@@ -91,6 +90,7 @@ public static class BattleKeyboardShortcutBindings
     public static bool IsDuplicate(BattleShortcutAction action)
     {
         KeyCode key = Get(action);
+        if (key == KeyCode.None) return false;
         foreach (BattleShortcutAction candidate in System.Enum.GetValues(typeof(BattleShortcutAction)))
             if (candidate != action && Get(candidate) == key) return true;
         return false;
@@ -103,6 +103,7 @@ public static class BattleKeyboardShortcutBindings
         if (key >= KeyCode.Keypad0 && key <= KeyCode.Keypad9) return "Num " + ((int)key - (int)KeyCode.Keypad0);
         switch (key)
         {
+            case KeyCode.None: return string.Empty;
             case KeyCode.LeftControl: return "L Ctrl";
             case KeyCode.RightControl: return "R Ctrl";
             case KeyCode.LeftShift: return "L Shift";
@@ -114,7 +115,9 @@ public static class BattleKeyboardShortcutBindings
         }
     }
 
-    public static string GetPreferenceKey(BattleShortcutAction action) => PreferencePrefix + action;
+    public static string GetPreferenceKey(BattleShortcutAction action) =>
+        (action == BattleShortcutAction.Undo || action == BattleShortcutAction.Redo
+            ? PreferencePrefix + "HistoryUnbound.v2." : PreferencePrefix) + action;
 }
 /// <summary>
 /// BattleCharacterPanel의 Char01~03 상시 정보, Char_Select 선택, Active 영역과 패널/BattleSlot 이동을 관리합니다.
@@ -295,11 +298,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Tooltip("현재 선택 캐릭터의 방향을 반전해 현재 타임라인 슬롯에 예약합니다. 비어 있으면 Active/Flip을 자동 탐색합니다.")]
     [SerializeField] private Button flipButton;
 
-    [Tooltip("마지막 플레이어 예약 행동을 취소합니다. 비어 있으면 BattleCharacterPanel/UndoButton을 우선 탐색합니다.")]
+    [Tooltip("마지막 플레이어 예약 행동을 취소합니다. 비어 있으면 BattleCharacterPanel/CancelButton을 탐색합니다.")]
     [SerializeField] private Button cancelButton;
 
-    [Tooltip("마지막으로 취소한 플레이어 예약 행동을 복원합니다. 비어 있으면 BattleCharacterPanel/RedoButton을 우선 탐색합니다.")]
-    [SerializeField] private Button restoreButton;
 
     [Header("Item Button")]
     private Button itemButton;
@@ -841,7 +842,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         {
             if (pair.Key == null) continue;
             LocalizedTMPText.ProtectDynamicOwnership(pair.Key);
-            string label = BattleKeyboardShortcutBindings.GetDisplayName(pair.Value);
+            string label = GamepadNavigationRouter.UsingGamepad ? string.Empty : BattleKeyboardShortcutBindings.GetDisplayName(pair.Value);
             if (pair.Key.text == label) continue;
             pair.Key.text = label;
             pair.Key.ForceMeshUpdate();
@@ -1142,10 +1143,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         // These buttons are direct children of BattleCharacterPanel (NOT children of Active).
         // Prefer the current hierarchy over a stale serialized reference; keep legacy names as fallback.
-        Transform undoRoot = FindDirectChild(transform, "UndoButton") ?? FindDirectChild(transform, "CancelButton");
-        Transform redoRoot = FindDirectChild(transform, "RedoButton") ?? FindDirectChild(transform, "RestoreButton");
+        Transform undoRoot = FindDirectChild(transform, "CancelButton");
         if (undoRoot != null) cancelButton = EnsureButton(undoRoot);
-        if (redoRoot != null) restoreButton = EnsureButton(redoRoot);
 
         Transform active = FindDirectChild(transform, "Active");
         if (active == null)
@@ -2919,8 +2918,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
         panelMoveCoroutine = null;
     }
 
+    private bool hintsUsingGamepad;
     private void Update()
     {
+        if (hintsUsingGamepad != GamepadNavigationRouter.UsingGamepad)
+        { hintsUsingGamepad = GamepadNavigationRouter.UsingGamepad; RefreshShortcutKeyLabels(); }
         HandleBattleKeyboardShortcuts();
     }
 
@@ -4038,12 +4040,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
             null,
             BattleCharacterSkillLineFeedbackMode.Instant);
 
-        ConfigureButtonHover(
-            restoreButton,
-            null,
-            null,
-            null,
-            BattleCharacterSkillLineFeedbackMode.Instant);
     }
 
     private void ConfigureButtonHover(
@@ -4293,8 +4289,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (cancelButton != null)
             cancelButton.onClick.AddListener(OnCancelButtonClicked);
 
-        if (restoreButton != null)
-            restoreButton.onClick.AddListener(OnRestoreButtonClicked);
 
         if (itemButton != null)
             itemButton.onClick.AddListener(OnItemButtonClicked);
@@ -4311,8 +4305,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (cancelButton != null)
             cancelButton.onClick.RemoveListener(OnCancelButtonClicked);
 
-        if (restoreButton != null)
-            restoreButton.onClick.RemoveListener(OnRestoreButtonClicked);
 
         if (itemButton != null)
             itemButton.onClick.RemoveListener(OnItemButtonClicked);
@@ -4368,8 +4360,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         if (!CanUseReservationHistoryButtons(
                 UIPanelButton.IsMenuPanelOpen,
-                TutorialBattleSequence.IsPresentationRunning &&
-                !TutorialFocusGuideRunner.AllowsTutorial05HistoryButton(PlayerReservationHistoryAction.Undo)))
+                TutorialBattleSequence.IsPresentationRunning))
         {
             return;
         }
@@ -4385,31 +4376,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return;
         }
 
-        battleTimelineController.UndoLastPlayerReservation();
-    }
-
-    private void OnRestoreButtonClicked()
-    {
-        if (!CanUseReservationHistoryButtons(
-                UIPanelButton.IsMenuPanelOpen,
-                TutorialBattleSequence.IsPresentationRunning &&
-                !TutorialFocusGuideRunner.AllowsTutorial05HistoryButton(PlayerReservationHistoryAction.Redo)))
+        if (battleTimelineController.CancelLatestPlayerReservation())
         {
-            return;
+            cancelButton?.GetComponent<BattleCharacterSkillHoverUI>()?.ShowClickSelectionFeedback();
+            AudioManager.Instance?.PlaySfx(resetCancelSfxId);
         }
-
-        EnsureTurnExecutor();
-        if (turnExecutor != null && !turnExecutor.CanAcceptPlayerInput)
-            return;
-
-        EnsureBattleTimelineController();
-        if (battleTimelineController == null)
-        {
-            ShowBattleWarning(GameLocalization.Get(LocalizationKeys.Warning.TimelineControllerMissing));
-            return;
-        }
-
-        battleTimelineController.RedoLastPlayerReservation();
     }
 
     private void BindReservationHistoryButtons()
@@ -4426,7 +4397,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (subscribedHistoryController != null)
         {
             subscribedHistoryController.PlayerReservationHistoryChanged += RefreshReservationHistoryButtons;
-            subscribedHistoryController.PlayerReservationHistoryPerformed += HandleReservationHistoryPerformed;
         }
         RefreshReservationHistoryButtons();
     }
@@ -4436,23 +4406,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (subscribedHistoryController == null)
             return;
         subscribedHistoryController.PlayerReservationHistoryChanged -= RefreshReservationHistoryButtons;
-        subscribedHistoryController.PlayerReservationHistoryPerformed -= HandleReservationHistoryPerformed;
         subscribedHistoryController = null;
-    }
-
-    private void HandleReservationHistoryPerformed(PlayerReservationHistoryAction action)
-    {
-        Button button = action == PlayerReservationHistoryAction.Undo ? cancelButton : restoreButton;
-        button?.GetComponent<BattleCharacterSkillHoverUI>()?.ShowClickSelectionFeedback();
-        AudioManager.Instance?.PlaySfx(resetCancelSfxId);
     }
 
     private void RefreshReservationHistoryButtons()
     {
-        bool canUndo = battleTimelineController != null && battleTimelineController.CanUndoPlayerReservation;
-        bool canRedo = battleTimelineController != null && battleTimelineController.CanRedoPlayerReservation;
-        ApplyReservationHistoryButtonState(cancelButton, canUndo);
-        ApplyReservationHistoryButtonState(restoreButton, canRedo);
+        ApplyReservationHistoryButtonState(cancelButton,
+            battleTimelineController != null && battleTimelineController.CanCancelLatestPlayerReservation);
     }
 
     private void ApplyReservationHistoryButtonState(Button button, bool available)

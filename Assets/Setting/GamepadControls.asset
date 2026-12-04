@@ -27,3 +27,7 @@ MonoBehaviour:
   deadzone: 0.5
   repeatDelay: 0.35
   repeatInterval: 0.13
+  xboxIcons: {fileID: 11400000, guid: a356d60bf5864106a5322d9982f19d89, type: 2}
+  playStation4Icons: {fileID: 11400000, guid: eb7901cb155d499cbea1fad0c9d55d43, type: 2}
+  playStation5Icons: {fileID: 11400000, guid: 6717f902fe66477499267181cd3c3973, type: 2}
+  switchIcons: {fileID: 11400000, guid: e242dc1c017f485980121ea379efda48, type: 2}

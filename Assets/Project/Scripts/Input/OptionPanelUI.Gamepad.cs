@@ -24,6 +24,22 @@ public partial class OptionPanelUI
         (captureOwner != null && captureOwner.isActiveAndEnabled &&
          (captureOwner.capturingPadBinding.HasValue || captureOwner.capturingShortcut.HasValue));
 
+    public bool GamepadAdjustRow(GameObject selected, int direction)
+    {
+        if (selected == null || direction == 0) return false;
+        Button[] previous = { tutorialPreviousButton, battlePresentationSpeedPreviousButton, languagePreviousButton,
+            resolutionPreviousButton, displayModePreviousButton, backgroundAudioPreviousButton };
+        Button[] next = { tutorialNextButton, battlePresentationSpeedNextButton, languageNextButton,
+            resolutionNextButton, displayModeNextButton, backgroundAudioNextButton };
+        for (int i = 0; i < previous.Length; i++)
+        {
+            if ((previous[i] == null || selected != previous[i].gameObject) && (next[i] == null || selected != next[i].gameObject)) continue;
+            var button = direction < 0 ? previous[i] : next[i];
+            if (button != null && GamepadNavigationScope.IsUsable(button.gameObject)) button.onClick.Invoke();
+            return true;
+        }
+        return false;
+    }
     private void BindControlDeviceSelectors()
     {
         keyboardDeviceButton?.onClick.AddListener(ShowKeyboardBindings);
@@ -159,8 +175,9 @@ public partial class OptionPanelUI
             var row = shortcutRows[i];
             if (row?.nameText == null || row.keyText == null) continue;
             row.nameText.text = names[i];
+            gamepadProfile.ApplyIcons(row.keyText, Gamepad.current);
             row.keyText.text = capturingPadBinding == (GamepadControlProfile.Binding)i ? "..." :
-                gamepadProfile.Label(gamepadProfile.GetBinding((GamepadControlProfile.Binding)i), Gamepad.current);
+                gamepadProfile.Icon(gamepadProfile.GetBinding((GamepadControlProfile.Binding)i), Gamepad.current);
             row.keyText.color = row.normalTextColor;
             if (row.keyButton?.image != null) row.keyButton.image.color = row.normalButtonColor;
             PrepareOptionLocalizedText(row.nameText);

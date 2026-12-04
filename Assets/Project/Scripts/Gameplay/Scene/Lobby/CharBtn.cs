@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -27,6 +27,9 @@ public class CharBtn : MonoBehaviour,
     [SerializeField, SoundId(SoundCategory.Sfx)] private string clickSfx = AudioIds.Sfx.NormalButtonClick;
 
     [Header("Legacy Direct Register")]
+
+    [Header("Current Action Target Icon")]
+    [SerializeField] private GameObject selectedActionIcon;
 
     [Header("Selected Party Marker")]
     [SerializeField] private bool showSelectedPartyMarker = true;
@@ -1081,6 +1084,12 @@ public class CharBtn : MonoBehaviour,
     /// 버튼 전체의 X/Y 스케일이 1.1까지 커진다.
     /// 다른 버튼은 원래 회전값과 크기로 돌아간다.
     /// </summary>
+    public void SetActionTargetHighlighted(bool highlighted)
+    {
+        if (selectedActionIcon != null && selectedActionIcon.activeSelf != highlighted)
+            selectedActionIcon.SetActive(highlighted);
+    }
+
     public void SetViewedCharacter(bool isViewed, bool immediate = false)
     {
         SetNetworkViewedCharacterState(isViewed, false, immediate);
@@ -1305,6 +1314,7 @@ public class CharBtn : MonoBehaviour,
         UpdateEquipmentSlotVisual(compoundSlotVisual, infoPanelCompoundRoot, isSelectedForParty);
 
         infoPanelSelectedForParty = isSelectedForParty;
+
 
         // 선택/해제 직후 Back 색상도 즉시 동기화합니다.
         // 선택 중이면 3C4476(기본 선택/호버 색), 해제되면 원래 색으로 복귀합니다.

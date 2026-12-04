@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Relic.Gameplay.Data;
@@ -120,7 +120,6 @@ public class PlayerSkillReservationController : MonoBehaviour
     private const int MoveHoverPingLegacyFrontSortingOrderThreshold = 1000;
     private static readonly Color ForcedDirectionalMovePathColor = new Color32(0xB0, 0x24, 0x24, 0xFF);
 
-    private int lastRightClickSkillCancelFrame = -1;
 
     // Keep the timeline visible, but let world-grid clicks pass through it while moving.
     private CanvasGroup battleSlotRaycastGroup;
@@ -128,8 +127,6 @@ public class PlayerSkillReservationController : MonoBehaviour
     private bool battleSlotRaycastOverrideActive;
 
 
-    public bool WasSkillSelectionCancelledByRightClickThisFrame =>
-        lastRightClickSkillCancelFrame == Time.frameCount;
 
     private void OnEnable()
     {
@@ -182,7 +179,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
         }
 
-        HandleGridSelectionCancelInput();
+
     }
 
     private void UpdateBattleSlotRaycasts()
@@ -279,29 +276,6 @@ public class PlayerSkillReservationController : MonoBehaviour
 
         if (IsGeneralSelectionSkillActive() && rangePreview != null)
             rangePreview.ClearRangeOnly();
-    }
-
-    private void HandleGridSelectionCancelInput()
-    {
-        if (currentSkillData == null ||
-            currentSkillData.RangeType != RangeType.Selection)
-        {
-            return;
-        }
-
-        if (!Input.GetMouseButtonDown(1) || TutorialBattleSequence.IsPresentationRunning)
-            return;
-
-        BattleFreezeDiagnostics.Log("SkillReservation.RightClickCancel",
-            $"monsterInfoClosedThisFrame={BattleMonsterInfoCanvasUI.WasClosedByRightClickThisFrame}");
-        lastRightClickSkillCancelFrame = Time.frameCount;
-        // 그리드뿐 아니라 타임라인의 selectedSkill도 함께 해제합니다.
-        // 그렇지 않으면 다음 이동 버튼 클릭이 재선택 대신 토글 해제로 처리됩니다.
-        if (timelineController == null)
-            EnsureTimelineController();
-
-        if (timelineController == null || !timelineController.CancelPendingActionSelection())
-            ClearPreview();
     }
 
     private void EnsureTimelineController()

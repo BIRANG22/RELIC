@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -34,6 +34,11 @@ public class CharPick : MonoBehaviour
     [SerializeField] private float characterPointerDownSfxVolume = 1f;
     [Range(0f, 1f)]
     [SerializeField] private float characterPointerUpSfxVolume = 1f;
+
+    [Header("Current Action Target Indicator")]
+    [SerializeField] private SpawnGridPanel actionTargetPlacementPanel;
+    private PointerEventData actionTargetPointer;
+    private readonly List<RaycastResult> actionTargetRaycasts = new();
 
     [Header("Preview")]
     [SerializeField] private Transform previewRoot;
@@ -150,6 +155,8 @@ public class CharPick : MonoBehaviour
 
     private void OnDisable()
     {
+        foreach (CharBtn button in charBtns)
+            if (button != null) button.SetActionTargetHighlighted(false);
         characterPointerHeld = false;
         ReleaseEditorSelectionFromAllPreviews();
         ClearNetworkViewedCharacterOnDisable();
@@ -163,6 +170,49 @@ public class CharPick : MonoBehaviour
     {
         // 기존 고정형 캐릭터 버튼의 위치 및 크기는 변경하지 않습니다.
         UpdateCharacterPointerSfx();
+    }
+
+    private void LateUpdate()
+    {
+        // Only the ready-panel picker has this explicit scene reference.
+        if (actionTargetPlacementPanel == null) return;
+        CharBtn target = ResolveActionTarget();
+        foreach (CharBtn button in charBtns)
+            if (button != null) button.SetActionTargetHighlighted(button == target);
+    }
+
+    private CharBtn ResolveActionTarget()
+    {
+        string placingId = actionTargetPlacementPanel.ActionTargetCharacterId;
+        if (!string.IsNullOrWhiteSpace(placingId))
+        {
+            foreach (CharBtn button in charBtns)
+                if (button != null && button.gameObject.activeInHierarchy && button.CharacterId == placingId)
+                    return button;
+            return null;
+        }
+
+        EventSystem events = EventSystem.current;
+        if (events == null) return null;
+        GameObject targetObject = null;
+        if (GamepadNavigationRouter.UsingGamepad)
+        {
+            targetObject = events.currentSelectedGameObject;
+        }
+        else
+        {
+            actionTargetPointer ??= new PointerEventData(events);
+            actionTargetPointer.Reset();
+            actionTargetPointer.position = Input.mousePosition;
+            actionTargetRaycasts.Clear();
+            events.RaycastAll(actionTargetPointer, actionTargetRaycasts);
+            if (actionTargetRaycasts.Count > 0) targetObject = actionTargetRaycasts[0].gameObject;
+        }
+
+        // Equipment-slot children resolve to their owning character as well.
+        CharBtn hovered = targetObject != null ? targetObject.GetComponentInParent<CharBtn>() : null;
+        return hovered != null && hovered.gameObject.activeInHierarchy && !hovered.IsLocked &&
+            charBtns.Contains(hovered) ? hovered : null;
     }
 
     private void UpdateCharacterPointerSfx()

@@ -20,8 +20,8 @@ public class BattleKeyboardShortcutBindingsTests
     [TestCase(BattleShortcutAction.Move, KeyCode.F)]
     [TestCase(BattleShortcutAction.Flip, KeyCode.D)]
     [TestCase(BattleShortcutAction.Compound, KeyCode.C)]
-    [TestCase(BattleShortcutAction.Undo, KeyCode.Z)]
-    [TestCase(BattleShortcutAction.Redo, KeyCode.X)]
+    [TestCase(BattleShortcutAction.Undo, KeyCode.None)]
+    [TestCase(BattleShortcutAction.Redo, KeyCode.None)]
     [TestCase(BattleShortcutAction.Skill01, KeyCode.Q)]
     [TestCase(BattleShortcutAction.Skill02, KeyCode.W)]
     [TestCase(BattleShortcutAction.Skill03, KeyCode.E)]
@@ -87,5 +87,18 @@ public class BattleKeyboardShortcutBindingsTests
     {
         BattleKeyboardShortcutBindings.Set(BattleShortcutAction.Move, KeyCode.LeftShift);
         Assert.That(BattleKeyboardShortcutBindings.GetDisplayName(BattleShortcutAction.Move), Is.EqualTo("L Shift"));
+    }
+    [TestCase(BattleShortcutAction.Undo)]
+    [TestCase(BattleShortcutAction.Redo)]
+    public void HistoryBindings_CanBeAssignedAndCleared(BattleShortcutAction action)
+    {
+        Assert.That(BattleKeyboardShortcutBindings.GetDisplayName(action), Is.Empty);
+        Assert.That(BattleKeyboardShortcutBindings.IsDuplicate(action), Is.False);
+        BattleKeyboardShortcutBindings.Set(action, KeyCode.G);
+        Assert.That(BattleKeyboardShortcutBindings.Get(action), Is.EqualTo(KeyCode.G));
+        BattleKeyboardShortcutBindings.Set(action, KeyCode.None);
+        Assert.That(BattleKeyboardShortcutBindings.Get(action), Is.EqualTo(KeyCode.None));
+        Assert.That(BattleKeyboardShortcutBindings.GetDisplayName(action), Is.Empty);
+        Assert.That(BattleKeyboardShortcutBindings.IsDuplicate(action), Is.False);
     }
 }

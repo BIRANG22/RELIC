@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -29,6 +29,7 @@ public class EventChoiceSlotUI : MonoBehaviour
     private static readonly Regex ChoiceDescriptionColorPattern = new Regex(
         @"<[^>]*>|[0-9]+(?:[.,][0-9]+)*|일반|레어|에픽|유니크", RegexOptions.Compiled);
 
+    public Button GamepadButton => button;
     private bool boundSelectable;
     private EventData boundChoice;
     private int selectedPartySlot;

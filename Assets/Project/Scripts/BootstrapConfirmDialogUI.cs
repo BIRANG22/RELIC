@@ -19,6 +19,9 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     [SerializeField] private Text legacyYesButtonText;
     [SerializeField] private Text legacyNoButtonText;
 
+    [Header("Gamepad")]
+    [SerializeField] private GamepadNavigationScope gamepadScope;
+
     [Header("Auto Bind")]
     [SerializeField] private bool autoBindReferences = true;
 
@@ -33,12 +36,14 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     {
         ResolveReferencesIfNeeded();
         RegisterButtonEvents();
+        ApplyGamepadDialogLayout();
     }
 
     private void OnEnable()
     {
         ResolveReferencesIfNeeded();
         RegisterButtonEvents();
+        ApplyGamepadDialogLayout();
         ReapplyConfiguredTexts();
 
         if (delayedTextRefreshCoroutine != null)
@@ -65,6 +70,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     {
         ResolveReferencesIfNeeded();
         RegisterButtonEvents();
+        ApplyGamepadDialogLayout();
 
         onYes = yesAction;
         onNo = noAction;
@@ -73,6 +79,30 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         configuredNoText = noText ?? string.Empty;
 
         ReapplyConfiguredTexts();
+    }
+
+    private void ApplyGamepadDialogLayout()
+    {
+        // Compatibility for already-authored/loaded dialog instances. New prefabs assign this reference.
+        if (gamepadScope == null) gamepadScope = GetComponent<GamepadNavigationScope>();
+        if (gamepadScope != null)
+        {
+            gamepadScope.directConfirmation = true;
+            gamepadScope.yesButton = yesButton;
+            gamepadScope.cancelButton = noButton;
+            gamepadScope.horizontalList = false;
+            gamepadScope.verticalList = false;
+        }
+        var yesRect = yesButton != null ? yesButton.transform as RectTransform : null;
+        var noRect = noButton != null ? noButton.transform as RectTransform : null;
+        if (yesRect == null || noRect == null || yesRect.parent != noRect.parent) return;
+        if (yesRect.anchoredPosition.x > noRect.anchoredPosition.x)
+        {
+            var yesPosition = yesRect.anchoredPosition;
+            var noPosition = noRect.anchoredPosition;
+            float x = yesPosition.x; yesPosition.x = noPosition.x; noPosition.x = x;
+            yesRect.anchoredPosition = yesPosition; noRect.anchoredPosition = noPosition;
+        }
     }
 
     public void OnClickYes()
