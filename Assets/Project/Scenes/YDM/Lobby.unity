@@ -9782,8 +9782,9 @@ MonoBehaviour:
   erosionValueText: {fileID: 744195647}
   selectedScoreValueText: {fileID: 0}
   autoBindOnAwake: 1
-  selectedBaskColor: {r: 0.4627451, g: 0, b: 0, a: 1}
+  selectedBaskColor: {r: 0.24705882, g: 0.078431375, b: 0.09019608, a: 1}
   groupDimmedColor: {r: 0.46666667, g: 0.46666667, b: 0.46666667, a: 1}
+  hoverBaskColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
   erosionSlotPrefab: {fileID: 3296938323315150739, guid: deaa115a27303914890bd8dc3512da61, type: 3}
   erosionSlotContent: {fileID: 1895560335}
   erosionSlotScrollRect: {fileID: 0}
@@ -20172,10 +20173,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
-    m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
+    m_HighlightedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
     m_PressedColor: {r: 0.37254903, g: 0.37254903, b: 0.37254903, a: 1}
     m_SelectedColor: {r: 0.37254903, g: 0.37254903, b: 0.37254903, a: 1}
-    m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
+    m_DisabledColor: {r: 0.24705882, g: 0.078431375, b: 0.09019608, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -28697,10 +28698,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
-    m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
+    m_HighlightedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
     m_PressedColor: {r: 0.37254903, g: 0.37254903, b: 0.37254903, a: 1}
-    m_SelectedColor: {r: 0.37254903, g: 0.37254903, b: 0.37254903, a: 1}
-    m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
+    m_SelectedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
+    m_DisabledColor: {r: 0.08235294, g: 0.08235294, b: 0.08235294, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -36174,6 +36175,7 @@ GameObject:
   - component: {fileID: 563946063}
   - component: {fileID: 563946065}
   - component: {fileID: 563946064}
+  - component: {fileID: 563946066}
   m_Layer: 5
   m_Name: Relic03
   m_TagString: Untagged
@@ -36243,6 +36245,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 563946062}
   m_CullTransparentMesh: 1
+--- !u!114 &563946066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563946062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 024c6142719a49343b6a41a3aa05123c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetImage: {fileID: 1194777818}
+  hoverColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
 --- !u!1 &564275750
 GameObject:
   m_ObjectHideFlags: 0
@@ -54333,10 +54349,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
-    m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
+    m_HighlightedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
     m_PressedColor: {r: 0.37254903, g: 0.37254903, b: 0.37254903, a: 1}
-    m_SelectedColor: {r: 0.37254903, g: 0.37254903, b: 0.37254903, a: 1}
-    m_DisabledColor: {r: 0.10188681, g: 0.10188681, b: 0.10188681, a: 1}
+    m_SelectedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
+    m_DisabledColor: {r: 0.08235294, g: 0.08235294, b: 0.08235294, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -62160,6 +62176,7 @@ GameObject:
   - component: {fileID: 900777236}
   - component: {fileID: 900777238}
   - component: {fileID: 900777237}
+  - component: {fileID: 900777239}
   m_Layer: 5
   m_Name: Relic01
   m_TagString: Untagged
@@ -62229,6 +62246,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 900777235}
   m_CullTransparentMesh: 1
+--- !u!114 &900777239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900777235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 024c6142719a49343b6a41a3aa05123c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetImage: {fileID: 1896297758}
+  hoverColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
 --- !u!1 &900848929
 GameObject:
   m_ObjectHideFlags: 0
@@ -77324,6 +77355,7 @@ GameObject:
   - component: {fileID: 1306783256}
   - component: {fileID: 1306783258}
   - component: {fileID: 1306783257}
+  - component: {fileID: 1306783259}
   m_Layer: 5
   m_Name: Relic02
   m_TagString: Untagged
@@ -77393,6 +77425,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1306783255}
   m_CullTransparentMesh: 1
+--- !u!114 &1306783259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306783255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 024c6142719a49343b6a41a3aa05123c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetImage: {fileID: 816914878}
+  hoverColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
 --- !u!1 &1308680299
 GameObject:
   m_ObjectHideFlags: 0

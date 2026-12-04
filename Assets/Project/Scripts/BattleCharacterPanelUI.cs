@@ -3855,7 +3855,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (moveButton != null)
         {
             moveButton.interactable = hasMoveSkill;
-            moveButton.transition = Selectable.Transition.None;
         }
 
         if (moveIconImage != null)
@@ -3884,7 +3883,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (itemButton != null)
         {
             itemButton.interactable = canUse;
-            itemButton.transition = Selectable.Transition.None;
         }
 
         if (itemIconImage != null)
@@ -4748,7 +4746,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         {
             // Button Transition이 Skill_Background를 숨기지 않도록
             // 스킬 슬롯의 시각 효과는 전용 호버 스크립트에서만 처리합니다.
-            button.transition = Selectable.Transition.None;
             button.interactable = hasSkill;
             SetSkillBackgroundAlwaysVisible(button);
         }
