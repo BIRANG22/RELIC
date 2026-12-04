@@ -275,6 +275,8 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
             foreach (var item in guideSteps)
             {
                 if (!running) break;
+                // Dedicated history buttons were removed; optional bindings are configured in settings.
+                if (item.Order == 9 || item.Order == 10) continue;
                 step = item;
                 tutorial05HistoryPerformed = false;
                 tutorial05CompoundUsed = false;

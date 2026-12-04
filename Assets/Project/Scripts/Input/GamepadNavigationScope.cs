@@ -14,6 +14,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     [Tooltip("Sibling controls that can show independently of the screen owner, such as a shared Continue button.")]
     public GameObject[] additionalVisibilityRoots = System.Array.Empty<GameObject>();
     public Transform[] regions = System.Array.Empty<Transform>();
+    [Tooltip("Additional lists navigated together with region 1, without adding a tab stop.")]
+    public Transform[] secondRegionAdditionalRoots = System.Array.Empty<Transform>();
     public GameObject[] explicitTargets = System.Array.Empty<GameObject>();
     public Transform placementRoot;
     [System.NonSerialized] public GameObject returnSelection;
@@ -30,6 +32,31 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public bool verticalList;
     public bool selectOnMove;
     public bool allowShortcuts;
+    public bool hidePrompt;
+    public bool directConfirmation;
+    public Button yesButton;
+    public Button secondaryButton;
+    public string secondaryLabel;
+    public bool confirmSecondary;
+    public bool primaryUsesCancel;
+    public bool cancelInnerOnTab;
+    public bool requireTargets;
+    public Transform eventChoiceRoot;
+    public EventRoomController eventRoom;
+    public int eventChoicePriority = 46;
+    public int InputPriority
+    {
+        get
+        {
+            if (eventRoom != null && eventRoom.GamepadChoicesAvailable && eventChoiceRoot != null && eventChoiceRoot.gameObject.activeInHierarchy)
+                foreach (var choice in eventChoiceRoot.GetComponentsInChildren<EventChoiceSlotUI>())
+                    if (choice.GamepadButton != null && IsUsable(choice.GamepadButton.gameObject)) return eventChoicePriority;
+            return priority;
+        }
+    }
+    public TMPro.TMP_Text yesHint;
+    public TMPro.TMP_Text noHint;
+
     public ScrollRect mapScroll;
     public GamepadBattleNavigation battle;
     public SpawnGridPanel placement;
@@ -72,14 +99,16 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             if (dropdown.IsExpanded) { dropdown.Hide(); selected = dropdown.gameObject; return true; }
         var options = GetComponent<OptionPanelUI>();
         if (options != null && options.GamepadCancelCapture()) return true;
-        if (placement != null && placement.GamepadHasSelection) { placement.GamepadCancelSelection(); regionIndex = 0; selected = returnSelection; return true; }
+        if (placement != null && placement.GamepadHasSelection) { placement.GamepadCancelSelection(); selected = returnSelection; return true; }
         if (equipmentSelection != null && equipmentSelection.GamepadHasSelection)
-        { equipmentSelection.ClearSharedCompoundSelection(); regionIndex = 0; selected = returnSelection; return true; }
+        { equipmentSelection.ClearSharedCompoundSelection(); selected = returnSelection; return true; }
         return false;
     }
     public void Collect(List<GameObject> targets)
     {
         targets.Clear();
+        if (battle != null && regionIndex == 1)
+        { battle.CollectTimelineTargets(targets); return; }
         if (battleSetting != null)
         {
             battleSetting.CollectGamepadTargets(targets);
@@ -90,6 +119,12 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         {
             equipmentSelection.CollectGamepadEquipmentTargets(targets, transform);
             return;
+        }
+        if (eventChoiceRoot != null && eventChoiceRoot.gameObject.activeInHierarchy)
+        {
+            foreach (var choice in eventChoiceRoot.GetComponentsInChildren<EventChoiceSlotUI>())
+                if (choice.GamepadButton != null && IsUsable(choice.GamepadButton.gameObject)) targets.Add(choice.GamepadButton.gameObject);
+            if (targets.Count > 0) return;
         }
         if (explicitTargets != null && explicitTargets.Length > 0)
         {
@@ -106,6 +141,13 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 if (IsUsable(toggle.gameObject)) targets.Add(toggle.gameObject);
             if (targets.Count > 0) return;
         }
+        CollectRoot(root, targets);
+        if (regionIndex == 1 && !(placement != null && placement.GamepadHasSelection))
+            foreach (var additionalRoot in secondRegionAdditionalRoots)
+                if (additionalRoot != null && additionalRoot != root) CollectRoot(additionalRoot, targets);
+    }
+    void CollectRoot(Transform root, List<GameObject> targets)
+    {
         foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(false))
         {
             if (!(component is Selectable) && !(component is IPointerClickHandler) &&

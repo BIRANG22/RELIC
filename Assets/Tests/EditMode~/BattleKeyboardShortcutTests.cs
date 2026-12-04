@@ -9,8 +9,8 @@ public sealed class BattleKeyboardShortcutTests
         Assert.That(BattleKeyboardShortcutBindings.Move, Is.EqualTo(KeyCode.F));
         Assert.That(BattleKeyboardShortcutBindings.Flip, Is.EqualTo(KeyCode.D));
         Assert.That(BattleKeyboardShortcutBindings.Compound, Is.EqualTo(KeyCode.C));
-        Assert.That(BattleKeyboardShortcutBindings.Undo, Is.EqualTo(KeyCode.Z));
-        Assert.That(BattleKeyboardShortcutBindings.Redo, Is.EqualTo(KeyCode.X));
+        Assert.That(BattleKeyboardShortcutBindings.Undo, Is.EqualTo(KeyCode.None));
+        Assert.That(BattleKeyboardShortcutBindings.Redo, Is.EqualTo(KeyCode.None));
     }
 
     [Test]

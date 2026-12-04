@@ -273,6 +273,19 @@ public class SpawnGridPanel : MonoBehaviour
         return null;
     }
 
+    // Presentation-only target: keep the character indicator while choosing a grid or dragging.
+    public string ActionTargetCharacterId
+    {
+        get
+        {
+            if (!isActiveAndEnabled) return null;
+            if (pendingInfoPlacementButton != null) return pendingInfoPlacementButton.CharacterId;
+            if (infoDragSourceButton != null) return infoDragSourceButton.CharacterId;
+            return selectedPartySlotIndex >= 0 && DataManager.Instance?.PartyRuntimeStore != null
+                ? DataManager.Instance.PartyRuntimeStore.GetCharacterId(selectedPartySlotIndex) : null;
+        }
+    }
+
     public bool GamepadHasSelection => selectedPartySlotIndex >= 0 || pendingInfoPlacementButton != null;
 
     public void GamepadCancelSelection()

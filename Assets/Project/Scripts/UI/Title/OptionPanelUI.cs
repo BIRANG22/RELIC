@@ -265,6 +265,14 @@ public partial class OptionPanelUI : MonoBehaviour
             return;
         }
 
+        if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace))
+        {
+            BattleKeyboardShortcutBindings.Set(capturingShortcut.Value, KeyCode.None);
+            capturingShortcut = null;
+            RefreshShortcutRows();
+            return;
+        }
+
         foreach (KeyCode key in System.Enum.GetValues(typeof(KeyCode)))
         {
             if (key == KeyCode.None || (int)key >= (int)KeyCode.Mouse0 || !Input.GetKeyDown(key))
@@ -789,7 +797,7 @@ public partial class OptionPanelUI : MonoBehaviour
 
             bool duplicate = BattleKeyboardShortcutBindings.IsDuplicate(action);
             keyText.text = capturingShortcut == action
-                ? LocalizedOptionText("키 입력...", "Press a key...", "キーを入力...", "按下按键...", "按下按鍵...", "Pulsa una tecla...")
+                ? LocalizedOptionText("키 입력... (Delete: 해제)", "Press a key...", "キーを入力...", "按下按键...", "按下按鍵...", "Pulsa una tecla...")
                 : BattleKeyboardShortcutBindings.GetDisplayName(action);
             if (capturingShortcut == action)
                 PrepareOptionLocalizedText(keyText);

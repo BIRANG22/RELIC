@@ -29,6 +29,12 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         "CharacterSettingPanel"
     };
 
+    [Header("Lobby Button Visibility")]
+    [SerializeField] private GameObject lobbyButtonRoot;
+    [SerializeField] private GameObject[] lobbyButtonBlockingPanels = Array.Empty<GameObject>();
+    private bool lobbyButtonsHidden;
+    private bool lobbyButtonsWereActive;
+
     [Header("Shared Background")]
     [SerializeField] private GameObject backgroundRoot;
     [SerializeField] private GameObject infoRoot;
@@ -90,6 +96,38 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
 
         if (!readyPresentationActive)
             SetActiveIfNeeded(infoBackButton != null ? infoBackButton.gameObject : null, false);
+    }
+
+    private void LateUpdate()
+    {
+        RefreshLobbyButtonVisibility();
+    }
+
+    private void RefreshLobbyButtonVisibility()
+    {
+        if (lobbyButtonRoot == null) return;
+        bool blocked = false;
+        foreach (GameObject panel in lobbyButtonBlockingPanels)
+            if (panel != null && panel.activeInHierarchy) { blocked = true; break; }
+        if (blocked)
+        {
+            if (!lobbyButtonsHidden) lobbyButtonsWereActive = lobbyButtonRoot.activeSelf;
+            lobbyButtonsHidden = true;
+            SetActiveIfNeeded(lobbyButtonRoot, false);
+        }
+        else RestoreLobbyButtons();
+    }
+
+    private void RestoreLobbyButtons()
+    {
+        if (!lobbyButtonsHidden) return;
+        lobbyButtonsHidden = false;
+        SetActiveIfNeeded(lobbyButtonRoot, lobbyButtonsWereActive);
+    }
+
+    private void OnDisable()
+    {
+        RestoreLobbyButtons();
     }
 
     private void OnDestroy()

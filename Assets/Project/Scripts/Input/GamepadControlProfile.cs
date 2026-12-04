@@ -19,6 +19,33 @@ public sealed class GamepadControlProfile : ScriptableObject
     public bool showFocusFrame;
     public enum Symbols { Automatic, Xbox, PlayStation }
     public Symbols symbols;
+    [Header("Default device button images")]
+    public TMPro.TMP_SpriteAsset xboxIcons;
+    public TMPro.TMP_SpriteAsset playStation4Icons;
+    public TMPro.TMP_SpriteAsset playStation5Icons;
+    public TMPro.TMP_SpriteAsset switchIcons;
+    public TMPro.TMP_SpriteAsset Icons(Gamepad pad)
+    {
+        string device = pad == null ? "" : (pad.layout + " " + pad.description.product + " " + pad.description.manufacturer).ToLowerInvariant();
+        if (symbols == Symbols.Xbox) return xboxIcons;
+        if (symbols == Symbols.PlayStation || device.Contains("dual") || device.Contains("sony"))
+            return device.Contains("dualsense") || device.Contains("dualshock5") ? playStation5Icons : playStation4Icons;
+        if (device.Contains("switch") || device.Contains("nintendo")) return switchIcons;
+        return xboxIcons;
+    }
+    public void ApplyIcons(TMPro.TMP_Text text, Gamepad pad)
+    {
+        if (text == null) return;
+        text.richText = true;
+        text.spriteAsset = Icons(pad);
+    }
+    public string Icon(GamepadButton button, Gamepad pad)
+    {
+        int index = System.Array.IndexOf(RebindableButtons, button);
+        return Icons(pad) != null && index >= 0 ? "<sprite index=" + index + ">" : Label(button, pad);
+    }
+    public string MovementIcon(Gamepad pad) => Icons(pad) != null ? "<sprite index=12>" : "↔";
+
     [Range(0.15f, 0.95f)] public float deadzone = 0.5f;
     [Min(0.1f)] public float repeatDelay = 0.35f;
     [Min(0.05f)] public float repeatInterval = 0.13f;

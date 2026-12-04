@@ -123,13 +123,20 @@ public class ReserveTurnSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEn
         RefreshKeyText();
     }
 
+    private bool hintsUsingGamepad;
+    private void LateUpdate()
+    {
+        if (hintsUsingGamepad == GamepadNavigationRouter.UsingGamepad) return;
+        hintsUsingGamepad = GamepadNavigationRouter.UsingGamepad;
+        RefreshKeyText();
+    }
     private void RefreshKeyText()
     {
         ResolveKeyText();
 
         if (keyText != null)
         {
-            string label = keyTextVisible
+            string label = keyTextVisible && !GamepadNavigationRouter.UsingGamepad
                 ? BattleKeyboardShortcutBindings.GetDisplayName(
                     (BattleShortcutAction)((int)BattleShortcutAction.TimelineSlot01 + slotIndex))
                 : string.Empty;

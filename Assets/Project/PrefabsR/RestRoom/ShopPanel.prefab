@@ -840,5 +840,6 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   primaryButton: {fileID: 0}
-  primaryLabel: ""
+  primaryLabel: "\uac70\ub798 \uc885\ub8cc"
   tabs: []
+  primaryUsesCancel: 1

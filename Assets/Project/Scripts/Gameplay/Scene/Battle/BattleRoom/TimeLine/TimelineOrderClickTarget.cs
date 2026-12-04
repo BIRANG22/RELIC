@@ -13,6 +13,7 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
     private Vector3 baseScale;
     private bool baseScaleCached;
     private Coroutine scaleRoutine;
+    private TimelineSkillIconHoverUI gamepadHoveredSkill;
 
     private void Awake()
     {
@@ -21,6 +22,7 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
 
     private void OnDisable()
     {
+        ClearGamepadSkillHover(null);
         ResetScaleImmediate();
     }
 
@@ -52,12 +54,31 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
     {
         if (BattleBossCinematicInputGate.IsBlocked) return;
         if (owner != null && owner.HasOrderEntry(orderIndex))
+        {
             AnimateScale(true);
+            // Pad focus lands on the order root, while mouse hover hits its skill child.
+            if (GamepadNavigationRouter.Dispatching)
+            {
+                gamepadHoveredSkill = GetComponentInChildren<TimelineSkillIconHoverUI>();
+                if (gamepadHoveredSkill != null && gamepadHoveredSkill.gameObject != gameObject)
+                    gamepadHoveredSkill.OnPointerEnter(eventData);
+                else
+                    gamepadHoveredSkill = null;
+            }
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        ClearGamepadSkillHover(eventData);
         AnimateScale(false);
+    }
+
+    private void ClearGamepadSkillHover(PointerEventData eventData)
+    {
+        if (gamepadHoveredSkill != null)
+            gamepadHoveredSkill.OnPointerExit(eventData);
+        gamepadHoveredSkill = null;
     }
 
     private void CacheBaseScale()

@@ -24176,6 +24176,7 @@ MonoBehaviour:
   primaryLabel: ""
   tabs: []
   verticalList: 1
+  hidePrompt: 1
 --- !u!223 &880123400000000004
 Canvas:
   m_ObjectHideFlags: 0

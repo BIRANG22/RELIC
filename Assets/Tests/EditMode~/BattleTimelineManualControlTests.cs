@@ -109,13 +109,6 @@ public class BattleTimelineManualControlTests
         Assert.That(color.b, Is.EqualTo(expectedBlue).Within(0.0001f));
     }
 
-    [Test]
-    public void RedoModifier_UsesEitherAltKey()
-    {
-        Assert.That(BattleTimelineController.IsRedoModifierPressed(true, false), Is.True);
-        Assert.That(BattleTimelineController.IsRedoModifierPressed(false, true), Is.True);
-        Assert.That(BattleTimelineController.IsRedoModifierPressed(false, false), Is.False);
-    }
 
     [TestCase(false, false, true)]
     [TestCase(true, false, false)]
@@ -274,26 +267,28 @@ public class BattleTimelineManualControlTests
     }
 
     [Test]
-    public void CancelAndRestoreButtons_InvokeReservationUndoAndRedo()
+    public void LatestCancellation_UsesAdditionOrderAcrossSlotsAndSkipsRemovedCommands()
     {
-        BattleTimelineController controller = CreateControllerWithSlots(1, 0);
-        CharacterRuntimeData runtime = Runtime("ButtonHistory", BattleDirection.Right);
-        PlayerReservedCommand command = Attack(runtime);
-        Assert.That(controller.ConfirmPlayerCommand(0, command), Is.True);
-
-        characterPanelObject = new GameObject("BattleCharacterPanel", typeof(RectTransform));
-        characterPanelObject.SetActive(false);
-        Button cancelButton = CreateButton(characterPanelObject.transform, "CancelButton");
-        Button restoreButton = CreateButton(characterPanelObject.transform, "RestoreButton");
-        BattleCharacterPanelUI panel = characterPanelObject.AddComponent<BattleCharacterPanelUI>();
-        SetPrivate(panel, "battleTimelineController", controller);
-        InvokePrivate(panel, "Awake");
-
-        cancelButton.onClick.Invoke();
-        Assert.That(Slot(0).Commands, Is.Empty);
-
-        restoreButton.onClick.Invoke();
-        Assert.That(Slot(0).Commands, Is.EqualTo(new[] { command }));
+        BattleTimelineController controller = CreateControllerWithSlots(3, 0);
+        var runtime = Runtime("CancelOrder", BattleDirection.Right);
+        var first = Attack(runtime);
+        var latest = Attack(runtime);
+        Assert.That(controller.ConfirmPlayerCommand(2, first), Is.True);
+        Assert.That(controller.ConfirmPlayerCommand(0, latest), Is.True);
+        // Moving an older reservation must not make it the cancellation target.
+        Assert.That(Slot(2).RemoveCommandAt(0, out _), Is.True);
+        Assert.That(Slot(1).AddCommand(first), Is.True);
+        var method = typeof(BattleTimelineController).GetMethod("TryFindLatestPlayerReservation",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        object[] args = { -1, -1 };
+        Assert.That(method.Invoke(controller, args), Is.True);
+        Assert.That(args[0], Is.EqualTo(0));
+        Assert.That(args[1], Is.EqualTo(0));
+        Assert.That(Slot(0).RemoveCommandAt(0, out _), Is.True);
+        Assert.That(method.Invoke(controller, args), Is.True);
+        Assert.That(args[0], Is.EqualTo(1));
+        Assert.That(Slot(1).RemoveCommandAt(0, out _), Is.True);
+        Assert.That(controller.CanCancelLatestPlayerReservation, Is.False);
     }
 
     [Test]
@@ -348,19 +343,14 @@ public class BattleTimelineManualControlTests
         characterPanelObject = new GameObject("BattleCharacterPanel", typeof(RectTransform));
         characterPanelObject.SetActive(false);
         Button cancelButton = CreateButton(characterPanelObject.transform, "CancelButton");
-        Button restoreButton = CreateButton(characterPanelObject.transform, "RestoreButton");
         Image cancelIcon = CreateButtonIcon(cancelButton.transform);
-        Image restoreIcon = CreateButtonIcon(restoreButton.transform);
         BattleCharacterPanelUI panel = characterPanelObject.AddComponent<BattleCharacterPanelUI>();
         SetPrivate(panel, "battleTimelineController", controller);
         InvokePrivate(panel, "Awake");
 
         Assert.That(cancelButton.interactable, Is.False);
-        Assert.That(restoreButton.interactable, Is.False);
         Assert.That(cancelButton.image.color, Is.EqualTo(Color.white));
-        Assert.That(restoreButton.image.color, Is.EqualTo(Color.white));
         Assert.That(cancelIcon.color.r, Is.LessThan(0.5f));
-        Assert.That(restoreIcon.color.r, Is.LessThan(0.5f));
     }
 
     [Test]
