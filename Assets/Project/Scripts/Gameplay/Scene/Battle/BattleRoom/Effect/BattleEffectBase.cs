@@ -24,6 +24,7 @@ public abstract class BattleEffectBase
         int hpBefore = affectedMonster != null ? affectedMonster.CurrentHP : 0;
         int shieldBefore = affectedMonster != null ? affectedMonster.CurrentShield : 0;
         int statusBefore = CountStatusStacks(affectedMonster);
+        int casterHpBeforeEffect = context.PlayerCaster?.RuntimeData?.CurrentHP ?? 0;
 
         Apply(context);
 
@@ -35,7 +36,7 @@ public abstract class BattleEffectBase
             affectedMonster.PendingPlayerEffectEscape = true;
         }
 
-        BattleEquipmentEffectService.HandlePlayerEffectApplied(context);
+        BattleEquipmentEffectService.HandlePlayerEffectApplied(context, casterHpBeforeEffect);
 
         if (context.PlayerSkillData != null &&
             context.PlayerSkillData.SkillType == Relic.Gameplay.Data.SkillType.Buff)

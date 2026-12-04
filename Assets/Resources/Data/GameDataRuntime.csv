@@ -812,26 +812,26 @@ Range_m_02,-,0;0,0;1,1;0,0;-1,-1;0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 # Rune
 룬ID,이름,대상캐릭터ID,효과ID,수치계수,횟수계수,해금가격,해금레벨,효과설명,레어도,세계관 기록
 RuneId,Name,TargetCharacterId,EffectIds,ValueRate,CountRate,BlueDustiumCost,UnlockLevel,EffectDesc,Rarity,Lore
-Rune_51,투혼,Char_01,E_Rune_Low_HP_Damage_Percent,30,1,0,3,생명력이 50% 이하일 때 주는 피해가 {ValueRate1}% 증가한다.,Exclusive,세계관 기록
-Rune_52,기세,Char_01,E_Rune_Armor10_Smite,10,1,0,6,턴 종료 시 {E_Armor}가 {ValueRate1} 이상이면 강타 1을 획득한다.,Exclusive,세계관 기록
-Rune_53,수호,Char_01,E_Rune_Turn1_Ward,1,1,0,9,첫 턴 시작 시 {E_Barrier} {ValueRate1}을 획득한다.,Exclusive,세계관 기록
-Rune_54,충만,Char_01,E_Overheal_To_Armor,1,1,0,12,생명력 초과 회복량만큼 {E_Armor}를 획득한다.,Exclusive,세계관 기록
-Rune_55,격진,Char_01,E_Rune_Turn_Start_Lose_HP_Boost,1,1,0,15,턴 시작 시 생명력 3을 잃고 {E_Boost} {ValueRate1}을 획득한다.,Exclusive,세계관 기록
-Rune_56,쾌검,Char_02,E_Rune_Single_Target_Damage_Delta,1,1,0,3,적이 1명일 때 공격 수치가 {ValueRate1} 증가한다.,Exclusive,세계관 기록
-Rune_57,연무,Char_02,E_Rune_Multi_Hit_Damage_Delta,1,3,0,6,공격 횟수가 {CountRate1}회 이상인 기억의 피해가 {ValueRate1} 증가한다.,Exclusive,세계관 기록
-Rune_58,섬광,Char_02,E_Rune_First_Registered_Skill_Attack_Count,1,1,0,9,첫 번째로 예약한 공격 기억의 공격 횟수가 {ValueRate1}회 증가한다.,Exclusive,세계관 기록
-Rune_59,극의,Char_02,E_Rune_Consecutive_Attack_Final_Pierce,1,1,0,12,마지막 공격 후 연속 예약한 공격 수만큼 관통 피해를 준다.,Exclusive,세계관 기록
-Rune_60,절개,Char_02,E_Rune_Pierce_Hit_Bleed,2,1,0,15,관통 피해 적중 시 대상에게 {E_Bleed} {ValueRate1}을 부여한다.,Exclusive,세계관 기록
-Rune_61,해방,Char_03,E_Rune_Zero_Mana_Next_First_Skill_Free,1,1,0,3,턴 종료 시 마나가 0이면 다음 턴 첫 예약 기억의 마나 소모량이 0이 된다.,Exclusive,세계관 기록
-Rune_62,광휘,Char_03,E_Rune_Adjacent_Ally_Buff_Delta,1,1,0,6,인접한 아군에게 부여하는 버프 수치가 {ValueRate1} 증가한다.,Exclusive,세계관 기록
-Rune_63,위축,Char_03,E_Turn_Start_All_Enemy_Weaken,1,1,0,9,첫 턴 시작 시 모든 적에게 {E_Weaken} {ValueRate1}을 부여한다.,Exclusive,세계관 기록
-Rune_64,온기,Char_03,E_Rune_Status_Apply_Armor,1,1,0,12,버프 또는 디버프 부여 시 실제 부여량만큼 {E_Armor}를 획득한다.,Exclusive,세계관 기록
-Rune_65,독성,Char_03,E_Rune_Debuff_Apply_Poison,1,1,0,15,적에게 디버프 부여 시 {E_Poison}을 추가로 {ValueRate1} 부여한다.,Exclusive,세계관 기록
-Rune_66,헌신,Char_04,E_Rune_Max_Unique_Resource_All_Enemy_Vulnerable,1,1,0,3,카르마가 최대치에 도달하면 모든 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,Exclusive,세계관 기록
-Rune_67,정화,Char_04,E_Rune_High_HP_Heal_Remove_First_Debuff,1,1,0,6,생명력 75% 이상에서 회복 시 가장 먼저 부여된 디버프 수치가 {ValueRate1} 감소한다.,Exclusive,세계관 기록
-Rune_68,온정,Char_04,E_Rune_Turn_Start_Adjacent_Ally_Heal,1,1,0,9,턴 시작 시 인접한 아군에게 {E_Heal}을 {ValueRate1} 부여한다.,Exclusive,세계관 기록
-Rune_69,수확,Char_04,E_Rune_Kill_Unique_Resource,1,1,0,12,적 처치 시 대상 1명당 카르마 {ValueRate1}을 획득한다.,Exclusive,세계관 기록
-Rune_70,심판,Char_04,E_Rune_Vulnerable_Bonus_Percent,75,1,0,15,공격 시 {E_Vulnerable}으로 인한 피해 증가율이 {ValueRate1}%로 변경된다.,Exclusive,세계관 기록
+Rune_51,투혼,Char_01,E_Rune_Low_HP_Damage_Percent,30,1,0,3,생명력이 50% 이하일 때 주는 피해량이 {ValueRate1}% 증가한다.,Exclusive,"숨이 턱에 차오르면, 이상하리만치 내가 지켜야 할 것이 선명해진다."
+Rune_52,기세,Char_01,E_Rune_Armor10_Smite,10,1,0,6,턴 종료 시 {E_Armor}가 {ValueRate1} 이상이면 {E_Smite}를 1 얻는다.,Exclusive,방패를 내리자 손목에 남은 묵직함이 다음 일격에 실렸다.
+Rune_53,수호,Char_01,E_Rune_Turn1_Ward,1,1,0,9,첫 턴 시작 시 {E_Barrier}을 {ValueRate1} 얻는다.,Exclusive,나는 늘 첫 칼이 오가기 전의 고요를 가장 경계한다.
+Rune_54,충만,Char_01,E_Overheal_To_Armor,1,1,0,12,"생명력이 최대일 때 회복하면, 회복할 양만큼 {E_Armor}를 얻는다.",Exclusive,"상처는 이미 아물었고, 남은 온기는 살갗 위에 한 겹 더 머물렀다."
+Rune_55,격진,Char_01,E_Rune_Turn_Start_Lose_HP_Boost,1,1,0,15,턴 시작 시 생명력을 3 잃고 {E_Boost}을 {ValueRate1} 얻는다.,Exclusive,"손바닥에서 피가 흐르자, 자루를 쥔 손에 도리어 힘이 들어갔다."
+Rune_56,쾌검,Char_02,E_Rune_Single_Target_Damage_Delta,1,1,0,3,생존한 적이 하나뿐이면 공격 피해량이 {ValueRate1} 증가한다.,Exclusive,"홀로 남은 상대 앞에서는, 한 수에 온 힘을 실을 수 있었다."
+Rune_57,연무,Char_02,E_Rune_Multi_Hit_Damage_Delta,1,3,0,6,공격 횟수가 3회 이상인 기억의 피해량이 {ValueRate1} 증가한다.,Exclusive,세 번의 칼길을 잇는 동안에도 내 호흡은 흐트러지지 않았다.,
+Rune_58,섬광,Char_02,E_Rune_First_Registered_Skill_Attack_Count,1,1,0,9,매 턴 처음 예약한 공격의 횟수가 {ValueRate1}회 증가한다.,Exclusive,첫 칼을 뽑을 때면 칼빛이 한 줄 더 따라 나왔다.
+Rune_59,극의,Char_02,E_Rune_Consecutive_Attack_Final_Pierce,1,1,0,12,"공격을 연속으로 예약하면, 마지막 공격 후 연속 예약한 공격 수만큼 관통 피해를 준다.",Exclusive,"연달아 검을 휘두른 뒤, 검기는 방패 너머까지 닿았다."
+Rune_60,절개,Char_02,E_Rune_Pierce_Hit_Bleed,2,1,0,15,관통 피해 적중 시 대상에게 {E_Bleed}을 {ValueRate1} 부여한다.,Exclusive,"칼끝이 갑옷을 지나는 감각은 짧았고, 그 자리에 번진 피는 오래 남았다."
+Rune_61,해방,Char_03,E_Rune_Zero_Mana_Next_First_Skill_Free,1,1,0,3,턴 종료 시 마나가 0이면 다음 턴 첫 예약 기억의 마나 소모량이 0이 된다.,Exclusive,마나를 모두 태운 재에서 다음 주문의 첫 불씨가 일었다.
+Rune_62,광휘,Char_03,E_Rune_Adjacent_Ally_Buff_Delta,1,1,0,6,인접한 아군에게 부여하는 버프의 수치가 {ValueRate1} 증가한다.,Exclusive,어깨를 맞댄 전우에게 건넨 축복은 한층 밝게 빛났다.
+Rune_63,위축,Char_03,E_Turn_Start_All_Enemy_Weaken,1,1,0,9,첫 턴 시작 시 모든 적에게 {E_Weaken}을 {ValueRate1} 부여한다.,Exclusive,전투가 시작되자 적진의 깃발이 일제히 기울었다.
+Rune_64,여운,Char_03,E_Rune_Status_Apply_Armor,1,1,0,12,버프나 디버프를 부여하면 부여량만큼 {E_Armor}를 얻는다.,Exclusive,"주문이 손끝을 떠나고도, 그 열기는 한동안 나를 감싸고 있었다."
+Rune_65,침투,Char_03,E_Rune_Debuff_Apply_Poison,1,1,0,15,적에게 디버프를 부여하면 {E_Poison}을 {ValueRate1} 추가로 부여한다.,Exclusive,저주가 새겨진 자리마다 검푸른 독이 번졌다.
+Rune_66,헌신,Char_04,E_Rune_Max_Unique_Resource_All_Enemy_Vulnerable,1,1,0,3,카르마가 최대치에 도달하면 모든 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,Exclusive,카르마가 한계에 닿자 적들의 몸에 금이 간 듯한 문양이 번졌다.
+Rune_67,정화,Char_04,E_Rune_High_HP_Heal_Remove_First_Debuff,1,1,0,6,"생명력 75% 이상에서 스스로 회복하면, 가장 먼저 걸린 디버프의 수치를 1 감소시킨다.",Exclusive,"상처가 아물자, 살갗 아래 저주의 감각도 희미해졌다."
+Rune_68,온정,Char_04,E_Rune_Turn_Start_Adjacent_Ally_Heal,1,1,0,9,턴 시작 시 인접한 아군에게 {E_Heal}을 {ValueRate1} 부여한다.,Exclusive,날이 밝자 곁에 누운 전우의 상처부터 아물기 시작했다.
+Rune_69,수확,Char_04,E_Rune_Kill_Unique_Resource,1,1,0,12,처치한 적 하나당 카르마를 {ValueRate1} 회복한다.,Exclusive,"적이 쓰러진 자리에 잠시 고요가 내려앉고, 내 손끝에는 카르마가 돌아왔다."
+Rune_70,심판,Char_04,E_Rune_Vulnerable_Bonus_Percent,75,1,0,15,"취약 상태의 적을 공격할 때, 취약의 피해 증가율이 {ValueRate1}%로 바뀐다.",Exclusive,"이미 벌어진 틈 앞에서, 나는 마지막 한 치를 망설이지 않는다."
 ,,Char_05,,,,,,,Exclusive,세계관 기록
 ,,Char_05,,,,,,,Exclusive,세계관 기록
 ,,Char_05,,,,,,,Exclusive,세계관 기록
@@ -842,26 +842,26 @@ Rune_70,심판,Char_04,E_Rune_Vulnerable_Bonus_Percent,75,1,0,15,공격 시 {E_V
 ,,Char_06,,,,,,,Exclusive,세계관 기록
 ,,Char_06,,,,,,,Exclusive,세계관 기록
 ,,Char_06,,,,,,,Exclusive,세계관 기록
-Rune_01,불안정한 원천,All,E_Max_HP;E_Max_Cost,-3;1,1;1,60,0,최대 생명력이 {ValueRate1} 감소하지만 최대 마나가 {ValueRate2} 증가한다.,Common,세계관 기록
-Rune_02,메마른 고동,All,E_Max_HP;E_Cost_Recovery_Delta,-5;1,1;1,80,0,최대 생명력이 {ValueRate1} 감소하지만 마나 재생량이 {ValueRate2} 증가한다.,Common,세계관 기록
-Rune_03,굳어진 육신,All,E_Max_Cost;E_Max_HP,-1;4,1;1,65,0,최대 마나가 {ValueRate1} 감소하지만 최대 생명력이 {ValueRate2} 증가한다.,Common,세계관 기록
-Rune_04,잃어버린 숨결,All,E_Max_HP;E_Battle_End_Heal,-15;3,1;1,105,0,최대 생명력이 {ValueRate1} 감소하지만 전투 종료 시 생명력을 {ValueRate2} 회복한다.,Common,세계관 기록
-Rune_05,뒤틀린 격류,All,E_Max_Cost;E_Cost_Recovery_Delta,-3;2,1;1,145,0,최대 마나가 {ValueRate1} 감소하지만 마나 재생량이 {ValueRate2} 증가한다.,Common,세계관 기록
-Rune_06,넘치는 생명,All,E_Max_HP,6,1,0,0,최대 생명력이 {ValueRate1} 증가한다.,Rare,세계관 기록
-Rune_07,깊어진 그릇,All,E_Max_Cost,1,1,0,0,최대 마나가 {ValueRate1} 증가한다.,Rare,세계관 기록
-Rune_08,끊임없는 순환,All,E_Cost_Recovery_Delta,1,1,0,0,마나 재생량이 {ValueRate1} 증가한다.,Rare,세계관 기록
-Rune_09,완전한 균형,All,E_Max_HP;E_Max_Cost;E_Cost_Recovery_Delta,1,1,200,0,"최대 생명력, 최대 마나, 마나 재생량이 각각 {ValueRate1} 증가한다.",Rare,세계관 기록
-Rune_10,가벼운 발걸음,All,E_First_Move_Cost_Delta,-1,1,150,0,첫 이동의 마나 소모량이 {ValueRate1} 감소한다.,Rare,세계관 기록
-Rune_11,강렬한 파동,All,E_Attack_Value_Delta,1,1,120,0,공격 기억의 피해량이 {ValueRate1} 증가한다.,Epic,세계관 기록
-Rune_12,온전한 회복,All,E_Heal_Value_Delta,1,1,125,0,기억의 생명력 회복량이 {ValueRate1} 증가한다.,Epic,세계관 기록
-Rune_13,굳건한 방벽,All,E_Skill_Armor_Value_Delta,2,1,125,0,기억의 {E_Armor} 부여량이 {ValueRate1} 증가한다.,Epic,세계관 기록
-Rune_14,짙은 독기,All,E_Poison_Value_Delta,1,1,180,0,기억의 {E_Poison} 부여량이 {ValueRate1} 증가한다.,Epic,세계관 기록
-Rune_15,선명한 혈흔,All,E_Bleed_Value_Delta,1,1,180,0,기억의 {E_Bleed} 부여량이 {ValueRate1} 증가한다.,Epic,세계관 기록
-Rune_16,날렵한 움직임,All,E_Turn_Start_Swift,1,1,350,0,전투 시작 시 {E_Swift} {ValueRate1}을 획득한다.,Unique,세계관 기록
-Rune_17,거센 일격,All,E_Turn_Start_Smite,1,1,350,0,전투 시작 시 {E_Smite} {ValueRate1}을 획득한다.,Unique,세계관 기록
-Rune_18,솟구치는 힘,All,E_Turn_Start_Boost,1,1,350,0,전투 시작 시 {E_Boost} {ValueRate1}을 획득한다.,Unique,세계관 기록
-Rune_19,풍성한 결실,All,E_Battle_Reward_Currency_Percent,5,1,500,0,전투 보상 재화 획득량이 {ValueRate1}% 증가한다.,Unique,세계관 기록
-Rune_20,끈질긴 생명,All,E_Battle_End_Heal,1,1,300,0,전투 종료 시 생명력 {ValueRate1}을 회복한다.,Unique,세계관 기록
+Rune_01,불안정한 원천,All,E_Max_HP;E_Max_Cost,-3;1,1;1,60,0,최대 생명력이 {ValueRate1} 감소하고 최대 마나가 {ValueRate2} 증가한다.,Common,샘물을 마신 술사는 숨이 가빠졌으나 더 많은 마나를 품었다.
+Rune_02,메마른 고동,All,E_Max_HP;E_Cost_Recovery_Delta,-5;1,1;1,80,0,최대 생명력이 {ValueRate1} 감소하고 마나 재생량이 {ValueRate2} 증가한다.,Common,"가슴에 박은 돌은 몸을 야위게 했고, 마나는 맥박마다 빠르게 차올랐다."
+Rune_03,굳어진 육신,All,E_Max_Cost;E_Max_HP,-1;4,1;1,65,0,최대 마나가 {ValueRate1} 감소하고 최대 생명력이 {ValueRate2} 증가한다.,Common,마나가 빠져나간 자리에 단단한 살이 돋았다.
+Rune_04,잃어버린 숨결,All,E_Max_HP;E_Battle_End_Heal,-15;3,1;1,105,0,최대 생명력이 {ValueRate1} 감소한다. 전투 종료 시 생명력을 {ValueRate2} 회복한다.,Common,숨이 짧아진 병사는 싸움이 끝날 때마다 조금씩 기운을 되찾았다.
+Rune_05,뒤틀린 격류,All,E_Max_Cost;E_Cost_Recovery_Delta,-3;2,1;1,145,0,최대 마나가 {ValueRate1} 감소하고 마나 재생량이 {ValueRate2} 증가한다.,Common,반으로 쪼개진 마나 결정은 전보다 빠르게 빛을 되찾았다.
+Rune_06,넘치는 생명,All,E_Max_HP,6,1,0,0,최대 생명력이 {ValueRate1} 증가한다.,Rare,메마른 땅에서도 굵은 뿌리를 뻗은 씨앗이 돌 속에 남았다.
+Rune_07,깊어진 그릇,All,E_Max_Cost,1,1,0,0,최대 마나가 {ValueRate1} 증가한다.,Rare,바닥을 한 겹 더 깎아 낸 잔에는 마나가 더 오래 고였다.
+Rune_08,끊임없는 순환,All,E_Cost_Recovery_Delta,1,1,0,0,마나 재생량이 {ValueRate1} 증가한다.,Rare,마나를 한 방울 덜어낼 때마다 잔 밑에서 새 물결이 일었다.
+Rune_09,완전한 균형,All,E_Max_HP;E_Max_Cost;E_Cost_Recovery_Delta,1,1,200,0,"최대 생명력, 최대 마나, 마나 재생량이 각각 {ValueRate1} 증가한다.",Rare,맥박과 마나의 흐름이 한 박자로 맞아떨어진 순간 인장이 새겨졌다.
+Rune_10,가벼운 발걸음,All,E_First_Move_Cost_Delta,-1,1,150,0,첫 이동의 마나 소모량이 {ValueRate1} 감소한다.,Rare,먼지 위에 남은 첫 발자국만 유난히 옅었다.
+Rune_11,강렬한 파동,All,E_Attack_Value_Delta,1,1,120,0,기억으로 주는 피해량이 {ValueRate1} 증가한다.,Epic,	칼이 멈춘 뒤에도 울림이 남아 바위를 갈랐다.
+Rune_12,온전한 회복,All,E_Heal_Value_Delta,1,1,125,0,기억의 생명력 회복량이 {ValueRate1} 증가한다.,Epic,치유의 빛이 걷힌 자리에 상처의 가장자리까지 새살이 돋았다.
+Rune_13,굳건한 방벽,All,E_Skill_Armor_Value_Delta,2,1,125,0,기억으로 부여하는 {E_Armor}가 {ValueRate1} 증가한다.,Epic,방벽을 세울 때마다 이 돌에서 한 겹이 더 자라났다.
+Rune_14,짙은 독기,All,E_Poison_Value_Delta,1,1,180,0,기억으로 부여하는 {E_Poison}이 {ValueRate1} 증가한다.,Epic,독병의 마개에서 스민 한 방울이 약탕 전체를 검게 물들였다.
+Rune_15,선명한 혈흔,All,E_Bleed_Value_Delta,1,1,180,0,기억으로 부여하는 {E_Bleed}이 {ValueRate1} 증가한다.,Epic,얕게 베인 자가 남긴 핏자국은 복도 끝까지 이어졌다.
+Rune_16,날렵한 움직임,All,E_Turn_Start_Swift,1,1,350,0,전투 시작 시 {E_Swift}을 {ValueRate1} 얻는다.,Unique,같은 박자에 그의 일격이 먼저 울렸다.
+Rune_17,거센 일격,All,E_Turn_Start_Smite,1,1,350,0,전투 시작 시 {E_Smite}를 {ValueRate1} 얻는다.,Unique,맞붙은 순간 울린 첫 타격에 방패가 움푹 패였다.
+Rune_18,솟구치는 힘,All,E_Turn_Start_Boost,1,1,350,0,전투 시작 시 {E_Boost}을 {ValueRate1} 얻는다.,Unique,	전투를 알리는 북이 울리자 검자루가 달아올랐다.
+Rune_19,풍성한 결실,All,E_Battle_Reward_Currency_Percent,5,1,500,0,전투에서 얻는 더스티움이 {ValueRate1}% 증가한다.,Unique,전투가 끝난 자리에는 평소보다 많은 더스티움이 남았다.
+Rune_20,끈질긴 생명,All,E_Battle_End_Heal,1,1,300,0,전투 종료 시 생명력을 {ValueRate1} 회복한다.,Unique,마지막 적이 쓰러지자 멎어 가던 맥박이 다시 뛰었다.
 
 # Relic
 유물 ID,이름,효과ID,수치계수,횟수계수,효과설명,레어도,세계관 기록,로비가격,상점가격

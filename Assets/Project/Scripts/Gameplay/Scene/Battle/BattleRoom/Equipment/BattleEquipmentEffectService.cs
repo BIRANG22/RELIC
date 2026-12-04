@@ -1855,7 +1855,7 @@ public static class BattleEquipmentEffectService
             RuneAdjacentAllyBuffDeltaEffectId);
     }
 
-    public static void HandlePlayerEffectApplied(BattleEffectContext context)
+    public static void HandlePlayerEffectApplied(BattleEffectContext context, int casterHpBeforeEffect)
     {
         if (context?.PlayerCaster?.RuntimeData == null || context.PlayerSkillData == null)
             return;
@@ -1885,7 +1885,7 @@ public static class BattleEquipmentEffectService
         if (context.EffectId == "E_Cure" &&
             healedCharacter?.RuntimeData == runtime &&
             runtime.MaxHP > 0 &&
-            runtime.CurrentHP * 4 >= runtime.MaxHP * 3 &&
+            RuneEffectRules.MeetsPurificationThresholdBeforeHealing(casterHpBeforeEffect, runtime.MaxHP) &&
             SumConfiguredEffectValues(runtime, RuneHighHpHealRemoveFirstDebuffEffectId) > 0)
         {
             RemoveEarliestHarmfulStatus(runtime);
