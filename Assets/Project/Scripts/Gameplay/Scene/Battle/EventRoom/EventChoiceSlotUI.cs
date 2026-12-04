@@ -12,13 +12,10 @@ public class EventChoiceSlotUI : MonoBehaviour
     [SerializeField] private GameObject root;
     [SerializeField] private Button button;
     [SerializeField] private ButtonAnimationCoroutine buttonAnimation;
-    [SerializeField] private Image backgroundImage;
     [SerializeField] private GameObject disabledRoot;
     [SerializeField] private TMP_Text choiceNameText;
     [SerializeField] private TMP_Text choiceDescText;
     [SerializeField] private TMP_Text unavailableReasonText;
-    [SerializeField] private Color enabledColor = new(0.05f, 0.07f, 0.08f, 0.9f);
-    [SerializeField] private Color disabledColor = new(0.28f, 0.28f, 0.28f, 0.65f);
 
     [Header("Choice Description Rarity Colors")]
     [SerializeField] private Color commonTextColor = new Color32(220, 220, 220, 255);
@@ -84,9 +81,6 @@ public class EventChoiceSlotUI : MonoBehaviour
 
         if (disabledRoot != null)
             disabledRoot.SetActive(!selectable);
-
-        if (backgroundImage != null)
-            backgroundImage.color = selectable ? enabledColor : disabledColor;
 
         if (button != null)
         {
@@ -175,9 +169,6 @@ public class EventChoiceSlotUI : MonoBehaviour
 
         if (buttonAnimation == null)
             buttonAnimation = GetComponentInChildren<ButtonAnimationCoroutine>(true);
-
-        if (backgroundImage == null)
-            backgroundImage = GetComponent<Image>();
 
         if (choiceNameText == null)
             choiceNameText = FindText("ChoiceNameText");

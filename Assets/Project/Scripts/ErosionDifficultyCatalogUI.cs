@@ -33,6 +33,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private Color selectedBaskColor = new Color32(0x76, 0x00, 0x00, 0xFF);
     [SerializeField] private Color groupDimmedColor = new Color32(0x77, 0x77, 0x77, 0xFF);
 
+    [SerializeField] private Color hoverBaskColor = new Color32(0x45, 0x45, 0x45, 0xFF);
+    internal Color HoverBaskColor => hoverBaskColor;
+
     [Header("Selected Erosion Slots")]
     [SerializeField] private GameObject erosionSlotPrefab;
     [SerializeField] private Transform erosionSlotContent;
@@ -1579,6 +1582,7 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
 
         owner?.ShowErosionTooltip(this);
         isHovered = true;
+        RefreshVisuals();
         ApplyHoverScale(true);
     }
 
@@ -1590,6 +1594,7 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
             return;
 
         isHovered = false;
+        RefreshVisuals();
         ApplyHoverScale(true);
     }
 
@@ -1614,7 +1619,8 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
             }
             else
             {
-                Color originalColor = originalBaskColor;
+                Color originalColor = isSelectable && isHovered && owner != null
+                    ? owner.HoverBaskColor : originalBaskColor;
                 originalColor.a = BaskAlpha / 255f;
                 baskGraphic.color = originalColor;
             }
@@ -1696,6 +1702,7 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
         }
 
         isHovered = false;
+        RefreshVisuals();
 
         if (iconTransform != null)
             iconTransform.localScale = originalIconScale;
