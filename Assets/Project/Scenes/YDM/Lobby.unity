@@ -7613,7 +7613,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 92}
+  m_SizeDelta: {x: 240, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &52587164
 MonoBehaviour:
@@ -20109,7 +20109,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -325}
+  m_AnchoredPosition: {x: 0, y: -300}
   m_SizeDelta: {x: 240, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &230010053
@@ -28566,8 +28566,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -440}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 0, y: -430}
+  m_SizeDelta: {x: 240, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &415494670
 MonoBehaviour:
@@ -31641,7 +31641,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -850, y: -450}
+  m_AnchoredPosition: {x: -850, y: -430}
   m_SizeDelta: {x: 60, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &469190673
@@ -34692,7 +34692,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -850, y: -440}
+  m_AnchoredPosition: {x: -850, y: -430}
   m_SizeDelta: {x: 200, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &532234612
@@ -67247,7 +67247,7 @@ Transform:
   m_GameObject: {fileID: 1004468417}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: -2.85, y: -6.32, z: 0}
+  m_LocalPosition: {x: -2.692, y: -5.687, z: 0}
   m_LocalScale: {x: 0.3, y: 0.3, z: 0.3}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -81434,7 +81434,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 92}
+  m_SizeDelta: {x: 240, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1401808478
 MonoBehaviour:
@@ -111614,7 +111614,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -485}
+  m_AnchoredPosition: {x: 0, y: -440}
   m_SizeDelta: {x: 600, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &1780125780
@@ -125177,7 +125177,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -134851,6 +134851,746 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &880123400000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1780125778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 1
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  explicitTargets: []
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 407371698}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  primaryButton: {fileID: 0}
+  primaryLabel: 
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs:
+  - {fileID: 407371700}
+  - {fileID: 316461454}
+  - {fileID: 999125867}
+  - {fileID: 1909441171}
+  - {fileID: 1499436854}
+  tabsSelectImmediately: 0
+  horizontalList: 1
+  verticalList: 0
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!114 &880123400000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1880677614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 30
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  explicitTargets: []
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 276403259}
+        m_TargetAssemblyTypeName: LobbyMainPanelKeyboardInputController, Assembly-CSharp
+        m_MethodName: GamepadClosePanel
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  primaryButton: {fileID: 0}
+  primaryLabel: 
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs:
+  - {fileID: 443209982}
+  - {fileID: 1395517688}
+  - {fileID: 2030413774}
+  - {fileID: 835046381}
+  - {fileID: 234256142}
+  - {fileID: 411751191}
+  tabsSelectImmediately: 1
+  horizontalList: 0
+  verticalList: 0
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!114 &880123400000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2300000092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 30
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  explicitTargets: []
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 276403259}
+        m_TargetAssemblyTypeName: LobbyMainPanelKeyboardInputController, Assembly-CSharp
+        m_MethodName: GamepadClosePanel
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  primaryButton: {fileID: 0}
+  primaryLabel: 
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  horizontalList: 0
+  verticalList: 0
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!114 &880123400000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 821549304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 30
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions:
+  - {fileID: 1085365737}
+  - {fileID: 112017692}
+  explicitTargets: []
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 821549308}
+        m_TargetAssemblyTypeName: LobbyCultureTankPanelPresenter, Assembly-CSharp
+        m_MethodName: Close
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  primaryButton: {fileID: 839417144}
+  primaryLabel: "\uC81C\uC791"
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  horizontalList: 0
+  verticalList: 0
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!114 &880123400000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230010000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 30
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  explicitTargets:
+  - {fileID: 230010010}
+  - {fileID: 230010200}
+  - {fileID: 230010300}
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2200000502}
+        m_TargetAssemblyTypeName: LobbyRelicShopPresenter, Assembly-CSharp
+        m_MethodName: Close
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  primaryButton: {fileID: 230010055}
+  primaryLabel: "\uC0C8\uB85C\uACE0\uCE68"
+  confirmPrimary: 1
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  horizontalList: 1
+  verticalList: 0
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!114 &880123400000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 397856608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 30
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  explicitTargets: []
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 276403259}
+        m_TargetAssemblyTypeName: LobbyMainPanelKeyboardInputController, Assembly-CSharp
+        m_MethodName: GamepadClosePanel
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  primaryButton: {fileID: 0}
+  primaryLabel: 
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  horizontalList: 0
+  verticalList: 0
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!114 &880123400000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 677256160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 30
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions:
+  - {fileID: 669369269}
+  - {fileID: 1175251468}
+  explicitTargets: []
+  placementRoot: {fileID: 831455954}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 532234613}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  primaryButton: {fileID: 415494673}
+  primaryLabel: "\uD0D0\uC0AC"
+  confirmPrimary: 1
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  horizontalList: 0
+  verticalList: 0
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 1175251475}
+  readyPanel: {fileID: 1175251470}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 669369273}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!114 &880123400000000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7849999999734284433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 100
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  explicitTargets: []
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 7849999999796188317}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  primaryButton: {fileID: 0}
+  primaryLabel: 
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  horizontalList: 0
+  verticalList: 1
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!114 &880123400000000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89042663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 150
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  explicitTargets: []
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  primaryButton: {fileID: 0}
+  primaryLabel: 
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  horizontalList: 0
+  verticalList: 0
+  selectOnMove: 0
+  allowShortcuts: 0
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  battleSetting: {fileID: 0}
+--- !u!1 &880123400000000010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 880123400000000011}
+  - component: {fileID: 880123400000000012}
+  m_Layer: 5
+  m_Name: GamepadFeedback
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &880123400000000011
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123400000000010}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 880123400000000018}
+  - {fileID: 880123400000000014}
+  m_Father: {fileID: 29908008}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1920, y: 1080}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!223 &880123400000000012
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123400000000010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 0
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 32760
+  m_TargetDisplay: 0
+--- !u!1 &880123400000000013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 880123400000000014}
+  - component: {fileID: 880123400000000015}
+  - component: {fileID: 880123400000000016}
+  m_Layer: 5
+  m_Name: GamepadFocus
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &880123400000000014
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123400000000013}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 880123400000000011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 40}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &880123400000000015
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123400000000013}
+  m_CullTransparentMesh: 1
+--- !u!114 &880123400000000016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123400000000013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.9, g: 0.72, b: 0.3, a: 0.15}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 0
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!1 &880123400000000017
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 880123400000000018}
+  - component: {fileID: 880123400000000019}
+  - component: {fileID: 880123400000000020}
+  m_Layer: 5
+  m_Name: GamepadPrompt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &880123400000000018
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123400000000017}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 880123400000000011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 30}
+  m_SizeDelta: {x: 1860, y: 48}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &880123400000000019
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123400000000017}
+  m_CullTransparentMesh: 1
+--- !u!114 &880123400000000020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123400000000017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
+  m_sharedMaterial: {fileID: -7133732941862592188, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 24
+  m_fontSizeBase: 24
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 12
+  m_fontSizeMax: 24
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &880123400000000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100462778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6b37f9eade8408e9125fd68b3e63fd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: d520d0b9b1834eac97c36d100bd3906c, type: 2}
+  eventSystem: {fileID: 2100462780}
+  menuButton: {fileID: 989167604}
+  characterButton: {fileID: 0}
+  bagButton: {fileID: 1979706826}
+  focusFrame: {fileID: 880123400000000014}
+  prompt: {fileID: 880123400000000020}
+  overlay: {fileID: 880123400000000012}
 --- !u!1 &928809891637939229
 GameObject:
   m_ObjectHideFlags: 0
@@ -138428,573 +139168,3 @@ SceneRoots:
   - {fileID: 1438059791}
   - {fileID: 29908008}
   - {fileID: 276403260}
---- !u!1 &880123400000000010
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 880123400000000011}
-  - component: {fileID: 880123400000000012}
-  m_Layer: 5
-  m_Name: GamepadFeedback
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &880123400000000011
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880123400000000010}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 880123400000000018}
-  - {fileID: 880123400000000014}
-  m_Father: {fileID: 29908008}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 1080}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &880123400000000013
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 880123400000000014}
-  - component: {fileID: 880123400000000015}
-  - component: {fileID: 880123400000000016}
-  m_Layer: 5
-  m_Name: GamepadFocus
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &880123400000000014
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880123400000000013}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 880123400000000011}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 40}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &880123400000000017
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 880123400000000018}
-  - component: {fileID: 880123400000000019}
-  - component: {fileID: 880123400000000020}
-  m_Layer: 5
-  m_Name: GamepadPrompt
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &880123400000000018
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880123400000000017}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 880123400000000011}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 30}
-  m_SizeDelta: {x: 1860, y: 48}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &880123400000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1780125778}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 1
-  regions: []
-  firstSelection: {fileID: 407371698}
-  cancelButton: {fileID: 0}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls: []
-  primaryButton: {fileID: 0}
-  primaryLabel: ""
-  tabs:
-  - {fileID: 407371700}
-  - {fileID: 316461454}
-  - {fileID: 999125867}
-  - {fileID: 1909441171}
-  - {fileID: 1499436854}
-  tabsSelectImmediately: 0
-  horizontalList: 1
---- !u!114 &880123400000000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1880677614}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 30
-  regions: []
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 0}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 276403259}
-        m_TargetAssemblyTypeName: LobbyMainPanelKeyboardInputController, Assembly-CSharp
-        m_MethodName: GamepadClosePanel
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument:
-          m_BoolArgument: 0
-        m_CallState: 2
-  primaryButton: {fileID: 0}
-  primaryLabel: ""
-  tabs:
-  - {fileID: 443209982}
-  - {fileID: 1395517688}
-  - {fileID: 2030413774}
-  - {fileID: 835046381}
-  - {fileID: 234256142}
-  - {fileID: 411751191}
---- !u!114 &880123400000000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2300000092}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 30
-  regions: []
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 0}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 276403259}
-        m_TargetAssemblyTypeName: LobbyMainPanelKeyboardInputController, Assembly-CSharp
-        m_MethodName: GamepadClosePanel
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument:
-          m_BoolArgument: 0
-        m_CallState: 2
-  primaryButton: {fileID: 0}
-  primaryLabel: ""
-  tabs: []
---- !u!114 &880123400000000004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 821549304}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 30
-  regions:
-  - {fileID: 1085365737}
-  - {fileID: 112017692}
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 0}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 821549308}
-        m_TargetAssemblyTypeName: LobbyCultureTankPanelPresenter, Assembly-CSharp
-        m_MethodName: Close
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument:
-          m_BoolArgument: 0
-        m_CallState: 2
-  primaryButton: {fileID: 839417144}
-  primaryLabel: "제작"
-  tabs: []
---- !u!114 &880123400000000005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 230010000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 30
-  regions: []
-  explicitTargets:
-  - {fileID: 230010010}
-  - {fileID: 230010200}
-  - {fileID: 230010300}
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 0}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2200000502}
-        m_TargetAssemblyTypeName: LobbyRelicShopPresenter, Assembly-CSharp
-        m_MethodName: Close
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument:
-          m_BoolArgument: 0
-        m_CallState: 2
-  primaryButton: {fileID: 230010055}
-  primaryLabel: "새로고침"
-  tabs: []
-  confirmPrimary: 1
-  horizontalList: 1
---- !u!114 &880123400000000006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 397856608}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 30
-  regions: []
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 0}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 276403259}
-        m_TargetAssemblyTypeName: LobbyMainPanelKeyboardInputController, Assembly-CSharp
-        m_MethodName: GamepadClosePanel
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument:
-          m_BoolArgument: 0
-        m_CallState: 2
-  primaryButton: {fileID: 0}
-  primaryLabel: ""
-  tabs: []
---- !u!114 &880123400000000007
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 677256160}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 30
-  regions:
-  - {fileID: 669369269}
-  - {fileID: 1175251468}
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 532234613}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls: []
-  primaryButton: {fileID: 415494673}
-  primaryLabel: "탐사"
-  tabs: []
-  confirmPrimary: 1
-  placement: {fileID: 1175251475}
-  equipmentSelection: {fileID: 669369273}
-  placementRoot: {fileID: 831455954}
-  readyPanel: {fileID: 1175251470}
---- !u!114 &880123400000000008
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7849999999734284433}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 100
-  regions: []
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 7849999999796188317}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls: []
-  primaryButton: {fileID: 0}
-  primaryLabel: ""
-  tabs: []
-  verticalList: 1
---- !u!114 &880123400000000009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 89042663}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 150
-  regions: []
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 0}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls: []
-  primaryButton: {fileID: 0}
-  primaryLabel: ""
-  tabs: []
---- !u!223 &880123400000000012
-Canvas:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880123400000000010}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_RenderMode: 0
-  m_Camera: {fileID: 0}
-  m_PlaneDistance: 100
-  m_PixelPerfect: 0
-  m_ReceivesEvents: 0
-  m_OverrideSorting: 1
-  m_OverridePixelPerfect: 0
-  m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 25
-  m_UpdateRectTransformForStandalone: 0
-  m_SortingLayerID: 0
-  m_SortingOrder: 32760
-  m_TargetDisplay: 0
---- !u!222 &880123400000000015
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880123400000000013}
-  m_CullTransparentMesh: 1
---- !u!114 &880123400000000016
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880123400000000013}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.9, g: 0.72, b: 0.3, a: 0.15}
-  m_RaycastTarget: 0
-  m_Maskable: 0
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_FillCenter: 1
-  m_FillAmount: 1
---- !u!222 &880123400000000019
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880123400000000017}
-  m_CullTransparentMesh: 1
---- !u!114 &880123400000000020
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 880123400000000017}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: ""
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
-  m_sharedMaterial: {fileID: -7133732941862592188, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: -1183493901
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
-  m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 12
-  m_fontSizeMax: 24
-  m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 0
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &880123400000000021
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100462778}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a6b37f9eade8408e9125fd68b3e63fd9, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  profile: {fileID: 11400000, guid: d520d0b9b1834eac97c36d100bd3906c, type: 2}
-  eventSystem: {fileID: 2100462780}
-  menuButton: {fileID: 989167604}
-  characterButton: {fileID: 0}
-  bagButton: {fileID: 1979706826}
-  focusFrame: {fileID: 880123400000000014}
-  prompt: {fileID: 880123400000000020}
-  overlay: {fileID: 880123400000000012}
