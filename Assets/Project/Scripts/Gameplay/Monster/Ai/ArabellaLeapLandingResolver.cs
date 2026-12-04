@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Relic.Gameplay.Data;
+using Relic.Gameplay.Battle;
 using UnityEngine;
 
 namespace Relic.Gameplay.Monster
@@ -30,14 +31,22 @@ namespace Relic.Gameplay.Monster
                 blocked[index] = true;
                 CharacterRuntimeData runtime = character.RuntimeData;
                 if (runtime == null || runtime.IsDead) continue;
-                bool bound = false;
-                if (runtime.StatusEffects != null)
-                    foreach (StatusEffectRuntimeData status in runtime.StatusEffects)
-                        if (status != null && status.Stack > 0 && status.EffectId == "E_Bondage") { bound = true; break; }
                 targets.Add(new ArabellaLeapLandingPolicy.Target(index,
                     runtime.Direction == BattleDirection.Right,
-                    !bound && !BattleEquipmentEffectService.IsForcedMoveImmune(runtime)));
+                    !BattleEquipmentEffectService.IsForcedMoveImmune(runtime)));
             }
+            if (caster.RuntimeData?.StatusEffects?.Exists(status =>
+                    status != null && status.EffectId == "E_Raid") == true)
+            {
+                if (preferred >= 0)
+                    return ArabellaLeapLandingPolicy.Resolve(grid.Width, grid.Height, caster.MainGridIndex,
+                        caster.OccupiedGridIndices, blocked, targets, preferred);
+
+                List<int> raidCells = ArabellaLeapLandingPolicy.GetRaidCells(grid.Width, grid.Height,
+                    caster.MainGridIndex, caster.OccupiedGridIndices, blocked, targets);
+                return raidCells.Count > 0 ? raidCells[BattleRandom.Range(0, raidCells.Count)] : -1;
+            }
+
             int[] followupHits = new int[blocked.Length];
             RangeDatabase ranges = DataManager.Instance?.RangeDatabase;
             string rangeId = DataManager.Instance?.MonsterSkillDatabase?.Get("S_Monster_35")?.RangeId;

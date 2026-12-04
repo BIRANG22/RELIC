@@ -78,6 +78,45 @@ namespace Relic.Gameplay.Monster
             return best;
         }
 
+        public static List<int> GetRaidCells(int width, int height, int origin,
+            IReadOnlyList<int> footprint, IReadOnlyList<bool> blocked, IReadOnlyList<Target> targets)
+        {
+            var result = new List<int>();
+            int bestDistance = int.MaxValue;
+            foreach (Target target in targets)
+            {
+                int x = target.GridIndex / height;
+                int y = target.GridIndex % height;
+                int distance = Math.Max(Math.Abs(x - origin / height), Math.Abs(y - origin % height));
+                if (distance > bestDistance)
+                    continue;
+                var aroundTarget = new List<int>();
+                for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    int nx = x + dx, ny = y + dy;
+                    if ((dx == 0 && dy == 0) || nx < 0 || nx >= width || ny < 0 || ny >= height)
+                        continue;
+                    int cell = nx * height + ny;
+                    if (cell != origin && CanOccupy(cell, width, height, origin, footprint, blocked) &&
+                        !aroundTarget.Contains(cell))
+                        aroundTarget.Add(cell);
+                }
+                if (aroundTarget.Count == 0)
+                    continue;
+                if (distance < bestDistance)
+                {
+                    result.Clear();
+                    bestDistance = distance;
+                }
+                foreach (int cell in aroundTarget)
+                    if (!result.Contains(cell))
+                        result.Add(cell);
+            }
+            result.Sort();
+            return result;
+        }
+
         private static int CountExits(int candidate, int width, int height, int origin,
             IReadOnlyList<int> footprint, IReadOnlyList<bool> blocked)
         {

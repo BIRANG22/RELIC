@@ -12,6 +12,12 @@ public static class ArabellaPhaseTransition
     public static event Action PhaseTwoPresentationCompleted;
     public const string PhaseOneMonsterId = "Mon_12_1";
     public const string PhaseTwoMonsterId = "Mon_12_2";
+    public const string LycanPhaseOneMonsterId = "Mon_13_1";
+    public const string LycanPhaseTwoMonsterId = "Mon_13_2";
+
+    public static bool IsPhaseOneBoss(string monsterId) =>
+        monsterId == PhaseOneMonsterId || monsterId == LycanPhaseOneMonsterId;
+
     public const string PhaseOneDefeatedAnimationState = "PhaseOneDefeated";
 
     // 2페이즈 HP 표시가 차오르는 최대 시간(기본 전투 속도 기준, 초).
@@ -60,7 +66,7 @@ public static class ArabellaPhaseTransition
     public static bool TryQueueIfDefeated(MonsterUnit monster)
     {
         if (monster == null || monster.RuntimeData == null ||
-            !string.Equals(monster.RuntimeData.MonsterId, PhaseOneMonsterId, StringComparison.Ordinal) ||
+            !IsPhaseOneBoss(monster.RuntimeData.MonsterId) ||
             monster.RuntimeData.CurrentHP > 0)
             return false;
 
@@ -68,7 +74,9 @@ public static class ArabellaPhaseTransition
             return true;
 
         MonsterMasterData phaseTwoMaster =
-            DataManager.Instance?.MonsterDatabase?.Get(PhaseTwoMonsterId);
+            DataManager.Instance?.MonsterDatabase?.Get(
+                monster.RuntimeData.MonsterId == LycanPhaseOneMonsterId
+                    ? LycanPhaseTwoMonsterId : PhaseTwoMonsterId);
         if (!TryCreatePhaseTwo(monster.RuntimeData, phaseTwoMaster, out MonsterRuntimeData phaseTwo))
         {
             Debug.LogError("[ArabellaPhaseTransition] Failed to create phase two after phase-one HP reached zero.");
@@ -94,6 +102,9 @@ public static class ArabellaPhaseTransition
         if (pendingMonster == null)
             return;
 
+        if (pendingMonster.RuntimeData?.MonsterId != PhaseOneMonsterId)
+            return;
+
         BattleUnitAnimator animator = pendingMonster.GetComponent<BattleUnitAnimator>();
         animator?.PlayArabellaPhaseOneDefeated();
     }
@@ -108,6 +119,15 @@ public static class ArabellaPhaseTransition
 
         if (monster == null || phaseTwo == null)
             yield break;
+
+        if (phaseTwo.MonsterId == LycanPhaseTwoMonsterId)
+        {
+            monster.Initialize(phaseTwo);
+            monster.BeginPhaseTransitionHUDPresentation();
+            monster.ShowPhaseTransitionHPFill(0f);
+            monster.EndPhaseTransitionHUDPresentation();
+            yield break;
+        }
 
         BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
         BattleCameraController cameraController = BattleCameraController.Instance;
@@ -271,9 +291,10 @@ public static class ArabellaPhaseTransition
         if (current == null ||
             !current.IsDead ||
             current.IsDeathHandled ||
-            !string.Equals(current.MonsterId, PhaseOneMonsterId, StringComparison.Ordinal) ||
+            !IsPhaseOneBoss(current.MonsterId) ||
             phaseTwoMaster == null ||
-            !string.Equals(phaseTwoMaster.MonsterId, PhaseTwoMonsterId, StringComparison.Ordinal))
+            phaseTwoMaster.MonsterId != (current.MonsterId == LycanPhaseOneMonsterId
+                ? LycanPhaseTwoMonsterId : PhaseTwoMonsterId))
         {
             return false;
         }
@@ -292,6 +313,18 @@ public static class ArabellaPhaseTransition
             {
                 if (status == null || !status.IsMonsterInnateTrait)
                     continue;
+
+                if (current.MonsterId == LycanPhaseOneMonsterId)
+                {
+                    if (status.EffectId == "E_Wild")
+                    {
+                        StatusEffectRuntimeData wild = phaseTwo.StatusEffects.Find(existing =>
+                            existing != null && existing.EffectId == "E_Wild");
+                        if (wild != null)
+                            wild.Stack = status.Stack;
+                    }
+                    continue;
+                }
 
                 bool alreadyExists = phaseTwo.StatusEffects.Exists(existing =>
                     existing != null &&

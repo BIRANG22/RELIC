@@ -2233,11 +2233,9 @@ public class BattleActionRunner
         {
             if (attackActionStarted)
             {
-                BattleEquipmentEffectService.ConsumePlayerLifestealOnAttack(
-                    attacker != null ? attacker.RuntimeData : command.UserRuntime);
-                // Elasticity is consumed as a whole after one attack action, not once per hit.
-                ConsumeElasticityOnAttack(
-                    attacker != null ? attacker.RuntimeData : command.UserRuntime);
+                BattleStatusEffectService.TryConsumeOnTrigger(
+                    (attacker != null ? attacker.RuntimeData : command.UserRuntime)?.StatusEffects,
+                    "E_Weaken");
             }
 
             EndAttackPlaneFeedbackIfNeeded(shouldControlAttackPlane);
@@ -2390,7 +2388,9 @@ public class BattleActionRunner
         int elasticityDamage = command.SkillData.SkillType == SkillType.Attack
             ? GetElasticityStack(caster.RuntimeData?.StatusEffects)
             : 0;
-        bool elasticityEligible = false;
+        Dictionary<MonsterUnit, int> landedHits = new();
+        HashSet<MonsterUnit> elasticityTargets = new();
+        bool rearHit = false;
         bool playedDamageSequence = false;
         bool playedActionForNonDamage = false;
         bool hasForcedMoveVisual = false;
@@ -2442,12 +2442,6 @@ public class BattleActionRunner
             if (IsDamageHitEffect(effectId))
             {
                 playedDamageSequence = true;
-                int resolvedHits = NewSkillEffectRules.ResolveDirectDamageHitCount(effectId, count);
-                if (effectId == "E_StrikeCountByDebuff")
-                    resolvedHits = NewSkillEffectRules.ResolveConditionalHitCount(
-                        count, GetMaximumTargetHarmfulEffectTypes(monsterTargets));
-                elasticityEligible |= resolvedHits > 1;
-
                 int moveEffectIndex = -1;
                 string moveEffectId = null;
                 int moveDistance = 0;
@@ -2470,6 +2464,14 @@ public class BattleActionRunner
                     attackerAnimator,
                     draugrCounterCandidates,
                     rearAttackSnapshot,
+                    (target, wasRearHit, isMultiHit) =>
+                    {
+                        rearHit |= wasRearHit;
+                        landedHits.TryGetValue(target, out int previous);
+                        landedHits[target] = previous + 1;
+                        if (isMultiHit && previous > 0)
+                            elasticityTargets.Add(target);
+                    },
                     hasFollowingMove ? moveDistance : 0,
                     hasFollowingMove ? moveEffectId : null);
 
@@ -2515,10 +2517,23 @@ public class BattleActionRunner
 
         // Elasticity is a single independent fixed-damage hit AFTER the entire
         // multi-hit sequence. Do not modify each hit's normal damage value.
-        if (elasticityEligible && elasticityDamage > 0 && monsterTargets != null)
+        if (landedHits.Count > 0 && command.SkillData.SkillType == SkillType.Attack)
+            BattleEquipmentEffectService.ConsumePlayerLifestealOnAttack(caster.RuntimeData);
+
+        if (rearHit)
+            ConfiguredDamageRules.ConsumeRearHit(new BattleEffectContext
+            {
+                PlayerCaster = caster,
+                RearAttackQualifiedAtActionStart = true
+            }, 1);
+
+        if (elasticityTargets.Count > 0 && elasticityDamage > 0)
         {
+            ConsumeElasticityOnAttack(caster.RuntimeData);
             foreach (MonsterUnit monster in monsterTargets)
             {
+                if (!elasticityTargets.Contains(monster))
+                    continue;
                 if (!IsAliveMonsterTarget(monster))
                     continue;
 
@@ -2597,7 +2612,7 @@ public class BattleActionRunner
                 EffectValueDecreaseRule.DecreaseOnTrigger)
             return;
 
-        // All accumulated stacks are spent by one attack, even a single hit or miss.
+        // A qualifying multi-hit attack spends all accumulated stacks.
         for (int i = statuses.Count - 1; i >= 0; i--)
             if (statuses[i] != null && statuses[i].EffectId == ElasticityEffectId)
                 statuses.RemoveAt(i);
@@ -2696,6 +2711,7 @@ public class BattleActionRunner
         BattleUnitAnimator attackerAnimator,
         HashSet<MonsterUnit> draugrCounterCandidates,
         BattleRearAttackActionSnapshot rearAttackSnapshot,
+        System.Action<MonsterUnit, bool, bool> onHit,
         int postAttackMoveDistance = 0,
         string postAttackMoveEffectId = null)
     {
@@ -2877,6 +2893,8 @@ public class BattleActionRunner
 
                     ExecutePlayerEffectSafely(effectId, context, command.SkillData.SkillId);
                     appliedAnyHit = true;
+                    if (value > 0)
+                        onHit(monster, context.RearAttackQualifiedAtActionStart == true, isMultiHit);
                     AddFeedbackTarget(feedbackTargets, monster.transform);
 
                     bool receivedDamage = monster.RuntimeData != null &&
@@ -5000,6 +5018,23 @@ public class BattleActionRunner
 
     private IEnumerator ExecuteMonsterSkill(MonsterReservedCommand command, bool isCounterAttack = false)
     {
+        MonsterUnit monster = command == null ? null : unitFinder.FindMonsterUnit(command.RuntimeId);
+        if (monster?.RuntimeData == null || command.SkillData == null || monster.RuntimeData.IsDead)
+            yield break;
+
+        try
+        {
+            yield return ExecuteMonsterSkillCore(command, isCounterAttack);
+        }
+        finally
+        {
+            if (command.SkillData.TimelineNotation == TimelineActionType.Attack)
+                BattleStatusEffectService.TryConsumeOnTrigger(monster.RuntimeData.StatusEffects, "E_Weaken");
+        }
+    }
+
+    private IEnumerator ExecuteMonsterSkillCore(MonsterReservedCommand command, bool isCounterAttack)
+    {
         if (command == null || command.SkillData == null)
             yield break;
 
@@ -5064,8 +5099,44 @@ public class BattleActionRunner
             command.ClearForcedDirection();
         }
 
+        if (command.HasForcedDirection &&
+            (command.MonsterId == "Mon_13_1" || command.MonsterId == "Mon_13_2"))
+        {
+            monsterExecutionDirection = command.ForcedDirection;
+            facing?.FaceRight(monsterExecutionDirection == BattleDirection.Right);
+            monster.RuntimeData.Direction = monsterExecutionDirection;
+        }
+
+        if (command.SkillId == LycanAI.ClawSkill)
+        {
+            if (BattleStatusEffectService.TryBlockGridMovement(monster.RuntimeData.StatusEffects))
+                yield break;
+
+            int distance = 1;
+            string values = command.SkillData.ValueRate;
+            if (!string.IsNullOrWhiteSpace(values) &&
+                int.TryParse(values.Split(';')[0], out int configuredDistance))
+                distance = Mathf.Max(0, configuredDistance);
+
+            Vector2Int forward = monsterExecutionDirection == BattleDirection.Right
+                ? Vector2Int.right : Vector2Int.left;
+            MonsterMoveResolution step = ResolveMonsterMove(monster, forward * distance);
+            if (step.ActualOffset != Vector2Int.zero)
+            {
+                monster.MoveOccupiedCells(step.ActualOffset, gridManager);
+                monster.transform.position = gridManager.GetWorldPositionByIndex(monster.MainGridIndex);
+                ApplyGridEffectsToMonster(step.EnteredGridIndices, monster);
+                ApplyMonsterBleedForMovedCells(monster, step.EnteredGridIndices.Count);
+                if (monster.RuntimeData.IsDead)
+                    yield break;
+            }
+            command.SetRangeOriginGridIndex(monster.MainGridIndex);
+            command.SetRangeOriginCasterGridIndex(monster.MainGridIndex);
+        }
+
         if (command.SkillData.SkillId == "S_Monster_12" ||
-            command.SkillData.SkillId == "S_Monster_22")
+            command.SkillData.SkillId == "S_Monster_22" ||
+            command.SkillId == LycanAI.ChargeSkill)
         {
             // 베스파 돌진은 실행 순간의 실제 위치를 범위 원점으로 사용합니다.
             // 선행 이동이 충돌로 실패하거나 일부만 성공해도 예약 당시 예상 위치를 표시하지 않습니다.
@@ -5308,6 +5379,9 @@ public class BattleActionRunner
                 command,
                 hitIndex,
                 rearAttackSnapshot);
+
+            if (command.SkillId == LycanAI.BiteSkill && rearAttackSnapshot.HasHit)
+                MonsterSkillEffectService.ApplyLycanBiteTraits(monster);
 
             if (hitCount == 1)
                 impactFollowupStart?.Invoke();
@@ -6380,6 +6454,12 @@ public class BattleActionRunner
 
             monster.MoveOccupiedCells(finalOffset, gridManager);
             ApplyGridEffectsToMonster(enteredGridIndices, monster);
+            ApplyMonsterBleedForMovedCells(monster, enteredGridIndices.Count);
+            if (monster.RuntimeData == null || monster.RuntimeData.IsDead)
+            {
+                yield return ReturnCameraAfterActiveActionIfNeeded();
+                yield break;
+            }
         }
 
         if (hitPlayer != null)

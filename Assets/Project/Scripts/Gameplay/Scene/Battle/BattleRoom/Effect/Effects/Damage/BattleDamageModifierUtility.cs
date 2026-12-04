@@ -195,6 +195,21 @@ public static class BattleDamageModifierUtility
         if (runtime == null)
             return damage;
 
+        damage += GetStatusStack(runtime.StatusEffects, "E_Boost");
+        damage += GetStatusStack(runtime.StatusEffects, "E_Wild");
+
+        if (GetStatusStack(runtime.StatusEffects, "E_Resistance") > 0)
+        {
+            int livingMonsters = 0;
+            foreach (MonsterUnit monster in Object.FindObjectsByType<MonsterUnit>(
+                         FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (monster.RuntimeData != null && !monster.RuntimeData.IsDead)
+                    livingMonsters++;
+
+            if (livingMonsters == 1)
+                damage += 2;
+        }
+
         return ApplyAttackerModifiers(
             damage,
             runtime.StatusEffects,

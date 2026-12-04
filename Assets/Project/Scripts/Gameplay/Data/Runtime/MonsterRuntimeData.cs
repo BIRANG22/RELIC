@@ -281,7 +281,8 @@ namespace Relic.Gameplay.Data
             if (skillData.TimelineNotation == TimelineActionType.Move)
                 return true;
 
-            if (string.IsNullOrWhiteSpace(skillData.EffectIds))
+            if (skillData.TimelineNotation == TimelineActionType.Attack ||
+                string.IsNullOrWhiteSpace(skillData.EffectIds))
                 return false;
 
             string[] effectIds = skillData.EffectIds.Split(',', ';');
@@ -315,21 +316,32 @@ namespace Relic.Gameplay.Data
             {
                 case "Mon_01": traitId = "E_Split"; stacks = 5; infinite = false; break;
                 case "Mon_02": traitId = "E_Trail"; break;
+                case "Mon_03":
+                case "Mon_04": traitId = "E_Ember"; break;
                 case "Mon_05": traitId = "E_DoubleMove"; break;
                 case "Mon_06": traitId = "E_Explode"; stacks = 2; infinite = false; break;
                 case "Mon_07": traitId = "E_Counter"; break;
-                case "Mon_08": traitId = "E_Targeting"; break;
+                case "Mon_08": traitId = "E_Resistance"; break;
                 case "Mon_09": traitId = "E_Fortress"; break;
                 case "Mon_10": traitId = "E_Ambush"; break;
                 case "Mon_11": traitId = "E_Necromancy"; break;
                 case "Mon_12_1": traitId = "E_WebCreation"; break;
                 case "Mon_12_2": traitId = "E_Entanglement"; break;
+                case "Mon_13_1": traitId = "E_Trace"; break;
+                case "Mon_13_2": traitId = "E_Frenzy"; break;
             }
 
             if (!string.IsNullOrEmpty(traitId))
                 StatusEffects.Add(new StatusEffectRuntimeData(traitId, stacks)
                 {
                     IsPassive = infinite,
+                    IsMonsterInnateTrait = true
+                });
+
+            if (MonsterId == "Mon_13_1" || MonsterId == "Mon_13_2")
+                StatusEffects.Add(new StatusEffectRuntimeData("E_Wild", 0)
+                {
+                    IsPassive = true,
                     IsMonsterInnateTrait = true
                 });
 
@@ -367,6 +379,13 @@ namespace Relic.Gameplay.Data
 
             if (!hasWeb)
                 StatusEffects.Add(new StatusEffectRuntimeData("E_WebCreation", 1)
+                {
+                    IsPassive = true,
+                    IsMonsterInnateTrait = true
+                });
+
+            if (phaseTwo && !StatusEffects.Exists(status => status != null && status.EffectId == "E_Raid"))
+                StatusEffects.Add(new StatusEffectRuntimeData("E_Raid", 1)
                 {
                     IsPassive = true,
                     IsMonsterInnateTrait = true

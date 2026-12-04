@@ -176,7 +176,8 @@ public class BattleResultChecker : MonoBehaviour
             bool arabellaPhaseTwoDefeated = IsCurrentNodeBoss() &&
                 System.Array.Exists(unitsForPhaseCheck, unit =>
                     unit != null && unit.RuntimeData != null &&
-                    unit.RuntimeData.MonsterId == ArabellaPhaseTransition.PhaseTwoMonsterId &&
+                    (unit.RuntimeData.MonsterId == ArabellaPhaseTransition.PhaseTwoMonsterId ||
+                     unit.RuntimeData.MonsterId == ArabellaPhaseTransition.LycanPhaseTwoMonsterId) &&
                     unit.RuntimeData.CurrentHP <= 0);
             if (arabellaPhaseTwoDefeated)
                 BossVictoryStarted?.Invoke();
