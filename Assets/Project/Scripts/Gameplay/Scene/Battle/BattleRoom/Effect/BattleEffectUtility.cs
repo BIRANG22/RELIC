@@ -322,7 +322,7 @@ public static class BattleEffectUtility
             if (target.RuntimeData.IsDead)
             {
                 // 아라벨라 1페이즈는 사망 대신 현재 행동 종료 후 2페이즈로 전환합니다.
-                if (target.RuntimeData.MonsterId != ArabellaPhaseTransition.PhaseOneMonsterId)
+                if (!ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
                     animator.PlayDead();
             }
             else if (hpDamage > 0)
@@ -438,7 +438,7 @@ public static class BattleEffectUtility
             if (target.RuntimeData.IsDead)
             {
                 // 아라벨라 1페이즈는 사망 대신 현재 행동 종료 후 2페이즈로 전환합니다.
-                if (target.RuntimeData.MonsterId != ArabellaPhaseTransition.PhaseOneMonsterId)
+                if (!ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
                     animator.PlayDead();
             }
             else
@@ -618,7 +618,7 @@ public static class BattleEffectUtility
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
 
         if (animator != null && target.RuntimeData.IsDead &&
-            target.RuntimeData.MonsterId != ArabellaPhaseTransition.PhaseOneMonsterId)
+            !ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
             animator.PlayDead();
 
         target.ShowTemporaryHUDForEffect();

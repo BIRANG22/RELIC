@@ -327,7 +327,7 @@ public class MonsterSkillEffectService
 
             string effectId = effectIds[i].Trim();
 
-            if (string.IsNullOrWhiteSpace(effectId))
+            if (string.IsNullOrWhiteSpace(effectId) || effectId == "E_Move")
                 continue;
 
             int count = ParseIndexedValue(command.SkillData.CountRate, i);
@@ -404,7 +404,9 @@ public class MonsterSkillEffectService
                 else
                 {
                     effectExecutor.Execute(effectId, context);
-
+                    if (mode == EffectExecutionMode.DamageHit && playerTarget != null &&
+                        value > 0 && rearAttackSnapshot != null)
+                        rearAttackSnapshot.HasHit = true;
                     if (caster.RuntimeData != null && caster.RuntimeData.IsDead)
                         deathService.HandleMonsterDead(caster);
                 }
@@ -432,6 +434,21 @@ public class MonsterSkillEffectService
             return damageService.ParseFirstInt(split[index]);
 
         return damageService.ParseFirstInt(text);
+    }
+
+    public static void ApplyLycanBiteTraits(MonsterUnit caster)
+    {
+        MonsterRuntimeData runtime = caster.RuntimeData;
+        if (runtime == null || runtime.IsDead)
+            return;
+        StatusEffectRuntimeData wild = runtime.StatusEffects.Find(status =>
+            status != null && status.EffectId == "E_Wild");
+        if (wild == null)
+            return;
+        if (wild.Stack >= 3 && runtime.StatusEffects.Exists(status =>
+                status != null && status.EffectId == "E_Frenzy"))
+            BattleEffectUtility.HealMonster(caster, 2);
+        wild.Stack++;
     }
 
     private int ResolveEffectValue(MonsterReservedCommand command, string effectId, int index)

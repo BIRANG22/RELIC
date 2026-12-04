@@ -68,6 +68,73 @@ public class BattleStatusEffectService
 
     }
 
+    public static void ApplyLycanTurnStartTrace(IEnumerable<MonsterUnit> monsters)
+    {
+        foreach (MonsterUnit monster in monsters)
+            ApplyLycanTrace(monster);
+    }
+
+    private static void ApplyLycanTrace(MonsterUnit monster)
+    {
+        if (monster?.RuntimeData == null || monster.RuntimeData.IsDead || monster.MainGridIndex < 0 ||
+            !monster.RuntimeData.StatusEffects.Exists(status => status != null && status.EffectId == "E_Trace"))
+            return;
+
+        GridManager grid = Object.FindFirstObjectByType<GridManager>(FindObjectsInactive.Include);
+        if (grid == null)
+            return;
+
+        Vector2Int origin = grid.IndexToCoord(monster.MainGridIndex);
+        BattleCharacter closest = null;
+        int closestDistance = int.MaxValue;
+        foreach (BattleCharacter player in Object.FindObjectsByType<BattleCharacter>(
+                     FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID))
+        {
+            if (player.RuntimeData == null || player.RuntimeData.IsDead ||
+                player.CurrentGridIndex < 0 || !LycanAI.HasBleed(player))
+                continue;
+
+            Vector2Int delta = grid.IndexToCoord(player.CurrentGridIndex) - origin;
+            int distance = Mathf.Max(Mathf.Abs(delta.x), Mathf.Abs(delta.y));
+            if (distance > closestDistance ||
+                (distance == closestDistance && closest != null &&
+                 player.CurrentGridIndex >= closest.CurrentGridIndex))
+                continue;
+            closest = player;
+            closestDistance = distance;
+        }
+        if (closest == null)
+            return;
+
+        var effects = Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
+        Vector2Int target = grid.IndexToCoord(closest.CurrentGridIndex);
+        int landing = -1;
+        int landingDistance = int.MaxValue;
+        for (int x = -1; x <= 1; x++)
+        for (int y = -1; y <= 1; y++)
+        {
+            Vector2Int cell = target + new Vector2Int(x, y);
+            if ((x == 0 && y == 0) || !grid.IsValidCoord(cell))
+                continue;
+            int index = grid.CoordToIndex(cell);
+            if (BattleOccupancyService.IsOccupiedByAnyUnit(index, null, monster) ||
+                effects?.IsBlocked(index) == true)
+                continue;
+            Vector2Int delta = cell - origin;
+            int distance = Mathf.Abs(delta.x) + Mathf.Abs(delta.y);
+            if (distance >= landingDistance)
+                continue;
+            landing = index;
+            landingDistance = distance;
+        }
+
+        if (landing < 0 || landing == monster.MainGridIndex ||
+            TryBlockGridMovement(monster.RuntimeData.StatusEffects))
+            return;
+        monster.MoveOccupiedCells(grid.IndexToCoord(landing) - origin, grid);
+        monster.transform.position = grid.GetWorldPositionByIndex(landing);
+    }
+
     private const string ArabellaWebTraitId = "E_WebCreation";
     private const string ArabellaWebGridEffectId = "GR_spider_web";
     private const float ArabellaWebPresentationDelay = 0.65f;
@@ -162,7 +229,23 @@ public class BattleStatusEffectService
                 continue;
             }
 
-            int targetIndex = BattleRandom.Range(0, candidates.Count);
+            int closestDistance = int.MaxValue;
+            List<int> closestTargets = new();
+            for (int index = 0; index < candidates.Count; index++)
+            {
+                Vector2Int delta = grid.IndexToCoord(candidates[index].CurrentGridIndex) - bossCoord;
+                int distance = Mathf.Max(Mathf.Abs(delta.x), Mathf.Abs(delta.y));
+                if (distance < closestDistance)
+                {
+                    closestTargets.Clear();
+                    closestDistance = distance;
+                }
+                if (distance == closestDistance)
+                    closestTargets.Add(index);
+            }
+            closestTargets.Sort((left, right) =>
+                candidates[left].CurrentGridIndex.CompareTo(candidates[right].CurrentGridIndex));
+            int targetIndex = closestTargets[BattleRandom.Range(0, closestTargets.Count)];
             List<int> targetCells = availableCells[targetIndex];
             int chosen = targetCells[BattleRandom.Range(0, targetCells.Count)];
 

@@ -243,10 +243,11 @@ public class BattleDeathService
         if (monster.RuntimeData.IsDeathHandled)
             return false;
 
-        if (TryTransitionArabellaToPhaseTwo(monster))
+        if (ArabellaPhaseTransition.TryQueueIfDefeated(monster))
             return false;
 
         monster.RuntimeData.IsDeathHandled = true;
+        ApplyEmber(monster);
 
         // 모르트와 함께 등장한 병사의 사망 정보를 네크로맨시 추적기에 기록합니다.
         MortNecromancyTracker.RecordSoldierDeath(monster, gridManager);
@@ -276,28 +277,21 @@ public class BattleDeathService
         return true;
     }
 
-    private static bool TryTransitionArabellaToPhaseTwo(MonsterUnit monster)
+    private static void ApplyEmber(MonsterUnit source)
     {
-        if (monster == null || monster.RuntimeData == null)
-            return false;
+        if (!source.RuntimeData.StatusEffects.Exists(status =>
+                status != null && status.EffectId == "E_Ember"))
+            return;
 
-        // 전환 대기 중에는 HP 0 상태를 유지하여 추가 피해를 받지 않습니다.
-        if (ArabellaPhaseTransition.IsTransitionPending(monster))
-            return true;
+        foreach (BattleCharacter player in Object.FindObjectsByType<BattleCharacter>(
+                     FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID))
+            if (player.RuntimeData != null && !player.RuntimeData.IsDead)
+                BattleEffectUtility.AddStatusToPlayer(player, "E_Boost", 2, 1);
 
-        MonsterMasterData phaseTwoMaster =
-            DataManager.Instance?.MonsterDatabase?.Get(ArabellaPhaseTransition.PhaseTwoMonsterId);
-
-        if (!ArabellaPhaseTransition.TryCreatePhaseTwo(
-                monster.RuntimeData,
-                phaseTwoMaster,
-                out MonsterRuntimeData phaseTwoRuntime))
-        {
-            return false;
-        }
-
-        ArabellaPhaseTransition.QueuePhaseTwo(monster, phaseTwoRuntime);
-        return true;
+        foreach (MonsterUnit monster in Object.FindObjectsByType<MonsterUnit>(
+                     FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID))
+            if (monster.RuntimeData != null && !monster.RuntimeData.IsDead)
+                BattleEffectUtility.AddStatusToMonster(monster, "E_Boost", 2, 1);
     }
 
     private const string SkullBoneGridEffectId = "GR_Skull_bone";

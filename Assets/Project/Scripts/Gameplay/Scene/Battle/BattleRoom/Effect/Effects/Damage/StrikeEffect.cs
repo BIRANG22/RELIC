@@ -33,7 +33,8 @@ public class StrikeEffect : BattleEffectBase
                 Mathf.Max(0, previousHp - context.PlayerTarget.RuntimeData.CurrentHP) +
                 Mathf.Max(0, previousShield - context.PlayerTarget.RuntimeData.CurrentShield);
             BattleWardReactionService.Apply(context, dealtDamage, wardDamage);
-            ConfiguredDamageRules.ConsumeRearHit(context, dealtDamage);
+            if (!context.RearAttackQualifiedAtActionStart.HasValue)
+                ConfiguredDamageRules.ConsumeRearHit(context, dealtDamage);
             RecordImpact(
                 context,
                 context.PlayerTarget.RuntimeData.CharacterId,
@@ -58,26 +59,30 @@ public class StrikeEffect : BattleEffectBase
 
             int dealtDamage = BattleEffectUtility.DamageMonster(context.MonsterTarget, finalDamage);
             BattleWardReactionService.Apply(context, dealtDamage, wardDamage);
-            ConfiguredDamageRules.ConsumeRearHit(context, dealtDamage);
+            if (!context.RearAttackQualifiedAtActionStart.HasValue)
+                ConfiguredDamageRules.ConsumeRearHit(context, dealtDamage);
 
             RecordImpact(
                 context,
                 context.MonsterTarget.RuntimeData.RuntimeId,
                 context.MonsterTarget.MainGridIndex,
                 dealtDamage,
-                wasAlive && context.MonsterTarget.RuntimeData.IsDead,
+                wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
+                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId),
                 context.MonsterTarget.RuntimeData.StatusEffects);
 
             BattleEquipmentEffectService.ApplyPlayerDamageDealtEffects(
                 context,
                 dealtDamage,
-                wasAlive && context.MonsterTarget.RuntimeData.IsDead);
+                wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
+                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId));
 
             BattleEquipmentEffectService.ApplyPlayerLifesteal(
                 context,
                 dealtDamage);
 
-            bool killedTarget = wasAlive && context.MonsterTarget.RuntimeData.IsDead;
+            bool killedTarget = wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
+                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId);
 
             if (dealtDamage > 0 && context.PlayerCaster != null)
             {

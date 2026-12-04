@@ -43,6 +43,10 @@ namespace Relic.Gameplay.Monster
                 case "Mon_12_2":
                     return new EliseAI();
 
+                case "Mon_13_1":
+                case "Mon_13_2":
+                    return new LycanAI();
+
                 default:
                     return new DefaultMonsterAI();
             }

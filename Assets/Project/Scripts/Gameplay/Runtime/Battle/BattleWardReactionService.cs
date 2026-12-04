@@ -57,8 +57,7 @@ public static class BattleWardReactionService
 
     private static void ConsumeTriggeredWard(List<StatusEffectRuntimeData> statuses)
     {
-        // 가시 반격이 실제로 발동했을 때만 수치를 1 소모합니다.
-        // Effect 시트의 E_Ward.EndTurn은 DecreaseOnTrigger로 설정해야 합니다.
-        BattleStatusEffectService.TryConsumeOnTrigger(statuses, WardEffectId);
+        if (DataManager.Instance?.EffectDatabase?.Get(WardEffectId)?.EndTurn == EndTurn.DecreaseOnTrigger)
+            statuses?.RemoveAll(status => status != null && status.EffectId == WardEffectId);
     }
 }

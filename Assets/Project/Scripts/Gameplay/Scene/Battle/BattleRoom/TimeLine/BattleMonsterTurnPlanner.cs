@@ -1764,7 +1764,8 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
         if (skillData.TimelineNotation == TimelineActionType.Move)
             return true;
 
-        if (!string.IsNullOrWhiteSpace(skillData.EffectIds) &&
+        if (skillData.TimelineNotation != TimelineActionType.Attack &&
+            !string.IsNullOrWhiteSpace(skillData.EffectIds) &&
             skillData.EffectIds.Contains("E_Move"))
             return true;
 

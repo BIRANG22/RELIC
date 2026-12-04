@@ -17,9 +17,42 @@ namespace Relic.Gameplay.Data
 
             var list = DataRowMapper.MapList<EffectMasterData>(rows);
 
+            foreach (EffectMasterData effect in list)
+                ApplyConfiguredDamage(effect);
+
             return list
                 .Where(x => !string.IsNullOrWhiteSpace(x.EffectId))
                 .ToList();
+        }
+
+        private static void ApplyConfiguredDamage(EffectMasterData effect)
+        {
+            if (effect.DamageModifier != DamageModifierType.None)
+                return;
+
+            switch (effect.EffectId)
+            {
+                case "E_Blindside":
+                    effect.DamageModifier = DamageModifierType.RearOutgoingPercent;
+                    effect.DamageModifierValue = 30;
+                    break;
+                case "E_Ambush":
+                    effect.DamageModifier = DamageModifierType.RearOutgoingPercent;
+                    effect.DamageModifierValue = 50;
+                    break;
+                case "E_Strength":
+                    effect.DamageModifier = DamageModifierType.OutgoingPercent;
+                    effect.DamageModifierValue = 100;
+                    break;
+                case "E_Hardening":
+                    effect.DamageModifier = DamageModifierType.IncomingPercent;
+                    effect.DamageModifierValue = -50;
+                    break;
+                case "E_Invulnerable":
+                    effect.DamageModifier = DamageModifierType.FixedIncomingDamage;
+                    effect.DamageModifierValue = 1;
+                    break;
+            }
         }
     }
 }
