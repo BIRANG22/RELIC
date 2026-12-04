@@ -3,6 +3,15 @@ using Relic.Gameplay.Data;
 
 public class RuneEffectRulesTests
 {
+    [TestCase(74, 100, false)]
+    [TestCase(75, 100, true)]
+    [TestCase(76, 100, true)]
+    [TestCase(100, 0, false)]
+    public void PurificationUsesTheHealthBeforeHealing(int hpBeforeHealing, int maxHp, bool expected)
+    {
+        Assert.That(RuneEffectRules.MeetsPurificationThresholdBeforeHealing(hpBeforeHealing, maxHp),
+            Is.EqualTo(expected));
+    }
     [TestCase("E_Damage", SkillType.Attack, 1, 1)]
     [TestCase("E_Cure", SkillType.Buff, 1, 1)]
     [TestCase("E_Armor", SkillType.Buff, 2, 2)]

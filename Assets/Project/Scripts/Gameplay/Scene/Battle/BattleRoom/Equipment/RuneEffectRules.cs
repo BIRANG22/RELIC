@@ -45,6 +45,9 @@ public static class RuneEffectRules
     public static bool IsFirstNonMoveMemory(int earlierSkillReservationCount, bool isMove) =>
         earlierSkillReservationCount == 0 && !isMove;
 
+    public static bool MeetsPurificationThresholdBeforeHealing(int currentHp, int maxHp) =>
+        maxHp > 0 && currentHp * 4L >= maxHp * 3L;
+
     public static bool MeetsArmorThresholdAtTurnEnd(int armor, int threshold) =>
         threshold > 0 && armor >= threshold;
 
