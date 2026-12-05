@@ -1,11 +1,11 @@
-using System;
+ï»¿using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// µµ°¨¿¡ Ç¥½ÃµÇ´Â °³º° ¾ÆÀÌÄÜ ½½·ÔÀÔ´Ï´Ù.
-/// Å×µÎ¸® ÀÌ¹ÌÁö¸¦ ±âº», ¸¶¿ì½º ¿À¹ö, ¼±ÅÃ »óÅÂ¿¡ µû¶ó »ö»óÀ¸·Î ±¸ºĞÇÕ´Ï´Ù.
+/// ë„ê°ì— í‘œì‹œë˜ëŠ” ê°œë³„ ì•„ì´ì½˜ ìŠ¬ë¡¯ì…ë‹ˆë‹¤.
+/// í…Œë‘ë¦¬ ì´ë¯¸ì§€ë¥¼ ê¸°ë³¸, ë§ˆìš°ìŠ¤ ì˜¤ë²„, ì„ íƒ ìƒíƒœì— ë”°ë¼ ìƒ‰ìƒìœ¼ë¡œ êµ¬ë¶„í•©ë‹ˆë‹¤.
 /// </summary>
 public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
@@ -15,6 +15,11 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
     [SerializeField] private Image iconImage;
     [SerializeField] private GameObject selectObject;
     [SerializeField] private GameObject unconfirmedObject;
+
+    [Header("Select Object Colors")]
+    [SerializeField] private Color selectHoverColor = Color.white;
+    [SerializeField] private Color selectSelectedColor = Color.white;
+    private Image selectImage;
 
     [Header("Border Colors")]
     [SerializeField] private Color normalColor = Color.white;
@@ -77,13 +82,14 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
     public void SetSelected(bool selected)
     {
         isSelected = selected;
-        SetSelectVisible(selected);
+        SetSelectVisible(isSelected || isPointerInside);
         RefreshBorderColor();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
         isPointerInside = true;
+        SetSelectVisible(true);
         RefreshBorderColor();
         hoverCallback?.Invoke(this, true);
     }
@@ -91,6 +97,7 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
     public void OnPointerExit(PointerEventData eventData)
     {
         isPointerInside = false;
+        SetSelectVisible(isSelected);
         RefreshBorderColor();
         hoverCallback?.Invoke(this, false);
     }
@@ -101,6 +108,12 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
             return;
 
         clickedCallback?.Invoke(this, displayName);
+    }
+
+    private void OnEnable()
+    {
+        SetSelectVisible(isSelected || isPointerInside);
+        RefreshBorderColor();
     }
 
     private void OnDisable()
@@ -135,6 +148,9 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
                 selectObject = selectTransform.gameObject;
         }
 
+        if (selectImage == null && selectObject != null)
+            selectImage = selectObject.GetComponentInChildren<Image>(true);
+
         if (unconfirmedObject == null)
         {
             Transform unconfirmedTransform = transform.Find("Unconfirmed");
@@ -145,6 +161,11 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     private void SetSelectVisible(bool visible)
     {
+        if (visible && selectImage != null)
+        {
+            selectImage.color = isSelected ? selectSelectedColor : selectHoverColor;
+        }
+
         if (selectObject != null && selectObject.activeSelf != visible)
             selectObject.SetActive(visible);
     }
