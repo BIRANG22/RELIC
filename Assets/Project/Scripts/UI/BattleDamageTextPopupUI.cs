@@ -103,6 +103,16 @@ public class BattleDamageTextPopupUI : MonoBehaviour
     private const float ArmorPopupMergeWindow = 0.08f;
     private readonly List<PendingArmorPopup> pendingArmorPopups = new();
 
+    public static event System.Action<Transform, int> DamageFeedbackRequested;
+    public static event System.Action PresentationCleared;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetFeedbackEvents()
+    {
+        DamageFeedbackRequested = null;
+        PresentationCleared = null;
+    }
+
     private static BattleDamageTextPopupUI instance;
     private readonly List<RecoveryPopupRequest> recoveryPopupQueue = new();
     private readonly HashSet<GameObject> activePopupObjects = new();
@@ -127,6 +137,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
 
     public static void ClearBattlePresentation()
     {
+        PresentationCleared?.Invoke();
         if (instance == null)
             return;
 
@@ -151,6 +162,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         if (target == null || damage < 0)
             return;
 
+        if (damage > 0) DamageFeedbackRequested?.Invoke(target, damage);
         BattleDamageTextPopupUI popup = GetOrCreateInstance();
 
         if (popup == null)
