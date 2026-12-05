@@ -38,4 +38,6 @@ MonoBehaviour:
   - ItemId: Item_012
     Icon: {fileID: 21300000, guid: c8e539093c8c01040a89d29df494953b, type: 3}
   - ItemId: Item_013
+    Icon: {fileID: 21300000, guid: 575b46a45a63b0842931c8c57a016012, type: 3}
+  - ItemId: Item_101
     Icon: {fileID: 21300000, guid: d83d9cee78e9db74793f8b28ce2cd919, type: 3}
