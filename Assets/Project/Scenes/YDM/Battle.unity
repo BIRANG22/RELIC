@@ -110142,6 +110142,7 @@ GameObject:
   - component: {fileID: 1512511011}
   - component: {fileID: 880123400000000016}
   - component: {fileID: 880123400000000015}
+  - component: {fileID: 891500000}
   m_Layer: 0
   m_Name: BattleHUDCanvas
   m_TagString: Untagged
@@ -182355,3 +182356,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 880123600012}
   m_CullTransparentMesh: 1
+--- !u!114 &891500000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1512511009}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67ebf58cd2d245e3ac2bff4fb10f71b5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  enemyHitLow: 0.18
+  enemyHitHigh: 0.35
+  enemyHitDuration: 0.09
+  allyHitLow: 0.55
+  allyHitHigh: 0.7
+  allyHitDuration: 0.16
+  maximumBurstDuration: 0.3
+  burstRestDuration: 0.04

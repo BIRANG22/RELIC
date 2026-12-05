@@ -15,6 +15,11 @@ public partial class OptionPanelUI
     [SerializeField] private TMP_Text gamepadBindingHelp;
     [SerializeField] private TMP_Text controlDeviceLabel;
     [SerializeField] private TMP_Text controlDeviceValue;
+    [Header("Gamepad vibration")]
+    [SerializeField] private Button vibrationPreviousButton;
+    [SerializeField] private Button vibrationNextButton;
+    [SerializeField] private TMP_Text vibrationLabel;
+    [SerializeField] private TMP_Text vibrationValue;
     private bool showPadBindings;
     private GamepadControlProfile.Binding? capturingPadBinding;
     private float padCaptureDeadline;
@@ -29,9 +34,9 @@ public partial class OptionPanelUI
     public bool GamepadAdjustRow(GameObject selected, int direction)
     {
         if (selected == null || direction == 0) return false;
-        Button[] previous = { tutorialPreviousButton, battlePresentationSpeedPreviousButton, languagePreviousButton, keyboardDeviceButton,
+        Button[] previous = { tutorialPreviousButton, battlePresentationSpeedPreviousButton, languagePreviousButton, keyboardDeviceButton, vibrationPreviousButton,
             resolutionPreviousButton, displayModePreviousButton, backgroundAudioPreviousButton };
-        Button[] next = { tutorialNextButton, battlePresentationSpeedNextButton, languageNextButton, gamepadDeviceButton,
+        Button[] next = { tutorialNextButton, battlePresentationSpeedNextButton, languageNextButton, gamepadDeviceButton, vibrationNextButton,
             resolutionNextButton, displayModeNextButton, backgroundAudioNextButton };
         for (int i = 0; i < previous.Length; i++)
         {
@@ -46,6 +51,8 @@ public partial class OptionPanelUI
     {
         keyboardDeviceButton?.onClick.AddListener(ShowKeyboardBindings);
         gamepadDeviceButton?.onClick.AddListener(ShowGamepadBindings);
+        vibrationPreviousButton?.onClick.AddListener(ToggleVibration);
+        vibrationNextButton?.onClick.AddListener(ToggleVibration);
         captureOwner = this;
         SelectControlDevice(PlayerPrefs.GetInt("Option.ControlDevice", 0) == 1);
     }
@@ -53,6 +60,8 @@ public partial class OptionPanelUI
     {
         keyboardDeviceButton?.onClick.RemoveListener(ShowKeyboardBindings);
         gamepadDeviceButton?.onClick.RemoveListener(ShowGamepadBindings);
+        vibrationPreviousButton?.onClick.RemoveListener(ToggleVibration);
+        vibrationNextButton?.onClick.RemoveListener(ToggleVibration);
         if (capturingPadBinding.HasValue || capturingShortcut.HasValue) captureEndFrame = Time.frameCount;
         capturingPadBinding = null;
         if (captureOwner == this) captureOwner = null;
@@ -72,8 +81,29 @@ public partial class OptionPanelUI
         if (control != null && control.GetComponentInParent<ScrollRect>() is ScrollRect scroll)
             scroll.verticalNormalizedPosition = 1;
     }
+    private void ToggleVibration()
+    {
+        GamepadBattleHaptics.SetVibrationEnabled(!GamepadBattleHaptics.VibrationEnabled);
+        RefreshVibrationLabels();
+    }
+    private void RefreshVibrationLabels()
+    {
+        if (vibrationLabel != null)
+        {
+            vibrationLabel.text = LocalizedOptionText("패드 진동", "Gamepad vibration", "ゲームパッド振動", "手柄振动", "控制器震動", "Vibración del mando");
+            PrepareOptionLocalizedText(vibrationLabel);
+        }
+        if (vibrationValue != null)
+        {
+            vibrationValue.text = GamepadBattleHaptics.VibrationEnabled
+                ? LocalizedOptionText("켜기", "On", "オン", "开启", "開啟", "Activado")
+                : LocalizedOptionText("끄기", "Off", "オフ", "关闭", "關閉", "Desactivado");
+            PrepareOptionLocalizedText(vibrationValue);
+        }
+    }
     private void RefreshDeviceLabels()
     {
+        RefreshVibrationLabels();
         if (controlDeviceLabel != null)
         {
             controlDeviceLabel.text = LocalizedOptionText("컨트롤러", "Controller", "コントローラー", "控制方式", "控制方式", "Controlador");
