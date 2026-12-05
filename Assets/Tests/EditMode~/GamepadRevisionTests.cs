@@ -31,7 +31,7 @@ public sealed class GamepadRevisionTests
         Assert.IsTrue(scope.directConfirmation); Assert.AreSame(yes,scope.yesButton); Assert.AreSame(no,scope.cancelButton);
         Assert.AreEqual(new Vector2(-100,-60),yr.anchoredPosition); Assert.AreEqual(new Vector2(100,-60),nr.anchoredPosition);
     }
-    [Test] public void ConfirmationIgnoresJoystickSelectionAndNoWinsSimultaneousInput()
+    [Test] public void ConfirmationAcceptsSelectedChoiceAndCancelWinsSimultaneousInput()
     {
         var events = Make("events").AddComponent<EventSystem>();
         var router = Make("router").AddComponent<GamepadNavigationRouter>(); router.eventSystem=events;
@@ -41,8 +41,8 @@ public sealed class GamepadRevisionTests
         typeof(GamepadNavigationRouter).GetField("scope",Private).SetValue(router,scope);
         int accepts=0,rejects=0; yes.onClick.AddListener(()=>accepts++);no.onClick.AddListener(()=>rejects++);
         var dispatch=typeof(GamepadNavigationRouter).GetMethod("HandleDirectConfirmation",Private);
-        dispatch.Invoke(router,new object[]{true,false}); Assert.AreEqual(1,accepts);
-        scope.selected=yes.gameObject; dispatch.Invoke(router,new object[]{false,true});
+        dispatch.Invoke(router,new object[]{true,false}); Assert.AreEqual(0,accepts); Assert.AreEqual(1,rejects);
+        scope.selected=yes.gameObject; dispatch.Invoke(router,new object[]{true,false});
         dispatch.Invoke(router,new object[]{true,true});Assert.AreEqual(1,accepts);Assert.AreEqual(2,rejects);
     }
     [Test] public void SettingsLeftRightInvokeValueChangeWithoutSelectingOppositeArrow()

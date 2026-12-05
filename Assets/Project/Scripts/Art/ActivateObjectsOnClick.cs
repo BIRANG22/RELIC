@@ -28,6 +28,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     [SerializeField] private Vector3 hoverMoveOffset = new Vector3(0f, 30f, 0f);
     [SerializeField] private AnimationCurve moveCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    [SerializeField] private bool resetTargetsOnDisable;
     private Button button;
     private bool pointerInside;
     private readonly HashSet<GameObject> clickedTargets = new HashSet<GameObject>();
@@ -55,6 +56,16 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
         foreach (var pair in runningTransitions)
             if (pair.Value != null) StopCoroutine(pair.Value);
         runningTransitions.Clear();
+        if (!resetTargetsOnDisable || targetObjects == null) return;
+        clickedTargets.Clear();
+        foreach (var target in targetObjects)
+        {
+            if (target == null || target == gameObject) continue;
+            target.transform.localPosition = OriginalPosition(target);
+            var group = target.GetComponent<CanvasGroup>();
+            if (group != null) { group.alpha = 0f; group.interactable = false; group.blocksRaycasts = false; }
+            target.SetActive(false);
+        }
     }
 
     private void RememberOriginalPosition(GameObject target)
@@ -77,7 +88,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     private void OnButtonClicked()
     {
-        if (!activateOnClick || !CanInteract() || targetObjects == null) return;
+        if (!isActiveAndEnabled || !activateOnClick || !CanInteract() || targetObjects == null) return;
 
         // 호버 중 클릭하면 호버 표시를 닫습니다. 다음 포인터 진입까지 재표시하지 않습니다.
         if (activateOnHover && pointerInside)

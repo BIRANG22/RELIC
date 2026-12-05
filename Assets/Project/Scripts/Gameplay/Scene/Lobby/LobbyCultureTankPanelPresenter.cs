@@ -809,6 +809,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     }
 
 
+    public bool IsRecipeMaterialSelected(string itemId) => IsStorageItemSelectedInTank(GetLobby(), itemId);
+
     private static bool IsStorageItemSelectedInTank(LobbyRuntimeData lobby, string itemId)
     {
         if (lobby?.CultureTankResearches == null || string.IsNullOrWhiteSpace(itemId))

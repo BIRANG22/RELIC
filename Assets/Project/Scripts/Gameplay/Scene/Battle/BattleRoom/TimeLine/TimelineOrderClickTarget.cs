@@ -10,6 +10,7 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
 
     private BattleTimelineGroupUI owner;
     private int orderIndex;
+    public bool HasAction => owner != null && owner.HasOrderEntry(orderIndex);
     private Vector3 baseScale;
     private bool baseScaleCached;
     private Coroutine scaleRoutine;

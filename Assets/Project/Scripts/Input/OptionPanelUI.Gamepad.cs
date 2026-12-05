@@ -13,6 +13,8 @@ public partial class OptionPanelUI
     [SerializeField] private TMP_Text keyboardDeviceText;
     [SerializeField] private TMP_Text gamepadDeviceText;
     [SerializeField] private TMP_Text gamepadBindingHelp;
+    [SerializeField] private TMP_Text controlDeviceLabel;
+    [SerializeField] private TMP_Text controlDeviceValue;
     private bool showPadBindings;
     private GamepadControlProfile.Binding? capturingPadBinding;
     private float padCaptureDeadline;
@@ -27,9 +29,9 @@ public partial class OptionPanelUI
     public bool GamepadAdjustRow(GameObject selected, int direction)
     {
         if (selected == null || direction == 0) return false;
-        Button[] previous = { tutorialPreviousButton, battlePresentationSpeedPreviousButton, languagePreviousButton,
+        Button[] previous = { tutorialPreviousButton, battlePresentationSpeedPreviousButton, languagePreviousButton, keyboardDeviceButton,
             resolutionPreviousButton, displayModePreviousButton, backgroundAudioPreviousButton };
-        Button[] next = { tutorialNextButton, battlePresentationSpeedNextButton, languageNextButton,
+        Button[] next = { tutorialNextButton, battlePresentationSpeedNextButton, languageNextButton, gamepadDeviceButton,
             resolutionNextButton, displayModeNextButton, backgroundAudioNextButton };
         for (int i = 0; i < previous.Length; i++)
         {
@@ -55,8 +57,8 @@ public partial class OptionPanelUI
         capturingPadBinding = null;
         if (captureOwner == this) captureOwner = null;
     }
-    private void ShowKeyboardBindings() => SelectControlDevice(false);
-    private void ShowGamepadBindings() => SelectControlDevice(true);
+    private void ShowKeyboardBindings() => SelectControlDevice(!showPadBindings);
+    private void ShowGamepadBindings() => SelectControlDevice(!showPadBindings);
     private void SelectControlDevice(bool pad)
     {
         if (capturingPadBinding.HasValue || capturingShortcut.HasValue) captureEndFrame = Time.frameCount;
@@ -72,6 +74,18 @@ public partial class OptionPanelUI
     }
     private void RefreshDeviceLabels()
     {
+        if (controlDeviceLabel != null)
+        {
+            controlDeviceLabel.text = LocalizedOptionText("컨트롤러", "Controller", "コントローラー", "控制方式", "控制方式", "Controlador");
+            PrepareOptionLocalizedText(controlDeviceLabel);
+        }
+        if (controlDeviceValue != null)
+        {
+            controlDeviceValue.text = showPadBindings
+                ? LocalizedOptionText("패드", "Gamepad", "ゲームパッド", "手柄", "控制器", "Mando")
+                : LocalizedOptionText("키보드+마우스", "Keyboard + Mouse", "キーボード＋マウス", "键盘+鼠标", "鍵盤+滑鼠", "Teclado + ratón");
+            PrepareOptionLocalizedText(controlDeviceValue);
+        }
         if (keyboardDeviceText != null)
         {
             keyboardDeviceText.text = (showPadBindings ? "○ " : "● ") +

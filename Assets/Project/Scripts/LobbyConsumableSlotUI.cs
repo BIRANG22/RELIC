@@ -10,6 +10,7 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     [SerializeField] private GameObject placeholder;
     [SerializeField] private GameObject selection;
     private string displayedItemId;
+    public bool GamepadInteractable => selectingItem || !string.IsNullOrWhiteSpace(displayedItemId);
     private bool hovered;
     private bool selectingItem;
     public void OnPointerEnter(PointerEventData eventData) { hovered = true; RefreshSelection(); }

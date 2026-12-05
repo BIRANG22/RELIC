@@ -90,7 +90,9 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
             gamepadScope.directConfirmation = true;
             gamepadScope.yesButton = yesButton;
             gamepadScope.cancelButton = noButton;
-            gamepadScope.horizontalList = false;
+            gamepadScope.firstSelection = noButton != null ? noButton.gameObject : null;
+            gamepadScope.selected = gamepadScope.firstSelection;
+            gamepadScope.horizontalList = true;
             gamepadScope.verticalList = false;
         }
         var yesRect = yesButton != null ? yesButton.transform as RectTransform : null;

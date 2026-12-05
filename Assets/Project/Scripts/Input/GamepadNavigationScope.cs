@@ -70,7 +70,11 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     [System.NonSerialized] public int tabIndex;
     internal int opened;
     static int sequence;
-    void OnEnable() { Active.Remove(this); Active.Add(this); opened = ++sequence; }
+    void OnEnable()
+    {
+        Active.Remove(this); Active.Add(this); opened = ++sequence;
+        if (directConfirmation) selected = cancelButton != null ? cancelButton.gameObject : null;
+    }
     void OnDisable() { Active.Remove(this); }
     public bool Visible
     {
@@ -107,8 +111,16 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public void Collect(List<GameObject> targets)
     {
         targets.Clear();
+        if (directConfirmation)
+        {
+            if (yesButton != null && IsUsable(yesButton.gameObject)) targets.Add(yesButton.gameObject);
+            if (cancelButton != null && IsUsable(cancelButton.gameObject)) targets.Add(cancelButton.gameObject);
+            return;
+        }
         if (battle != null && regionIndex == 1)
         { battle.CollectTimelineTargets(targets); return; }
+        if (battle != null && regionIndex == 2)
+        { battle.CollectConsumableTargets(targets); return; }
         if (battleSetting != null)
         {
             battleSetting.CollectGamepadTargets(targets);
@@ -150,18 +162,30 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     {
         foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(false))
         {
+            // Audio observes clicks; it does not make a panel an actionable control.
+            // Real buttons/slot handlers on the same object are collected separately.
+            if (component is DBAudioSource) continue;
             if (!(component is Selectable) && !(component is IPointerClickHandler) &&
                 !(component is CompoundRecipeMaterialInteraction)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
             if (equipmentSelection != null && equipmentSelection.GamepadHasSelection &&
                 primaryButton != null && component.gameObject == primaryButton.gameObject) continue;
+            if (battle != null && regionIndex == 0 && battle.IsConsumableTarget(component.gameObject)) continue;
             if (IsUsable(component.gameObject)) targets.Add(component.gameObject);
         }
     }
     public static bool IsUsable(GameObject target)
     {
         if (target == null || !target.activeInHierarchy) return false;
+        var erosion = target.GetComponent<ErosionDifficultyLevelItemUI>();
+        if (erosion != null && !erosion.IsSelectable) return false;
+        var consumable = target.GetComponent<LobbyConsumableSlotUI>();
+        if (consumable != null && !consumable.GamepadInteractable) return false;
+        var equipment = target.GetComponent<LobbyInfoEquipmentTargetRelay>();
+        if (equipment != null && !equipment.GamepadInteractable) return false;
+        var bagSlot = target.GetComponent<BattleBagItemSlotUI>();
+        if (bagSlot != null && !bagSlot.HasItem) return false;
         var recipe = target.GetComponent<CompoundRecipeMaterialInteraction>();
         if (recipe != null && !recipe.GamepadInteractable) return false;
         var selectable = target.GetComponent<Selectable>();
