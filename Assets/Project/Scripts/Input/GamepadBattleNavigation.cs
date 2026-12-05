@@ -8,9 +8,17 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     public PlayerSkillReservationController reservation;
     public GridManager grid;
     public GamepadNavigationScope scope;
+    public BattleConsumablePanelUI consumables;
+    public bool IsConsumableTarget(GameObject target) => consumables != null && consumables.IsGamepadSlot(target);
+    public void CollectConsumableTargets(System.Collections.Generic.List<GameObject> targets)
+    {
+        targets.Clear();
+        if (consumables != null) consumables.CollectGamepadTargets(targets);
+    }
     int partyIndex;
     int gridIndex = -1;
     bool wasTargeting;
+    readonly System.Collections.Generic.List<GameObject> regionTargets = new System.Collections.Generic.List<GameObject>();
     public bool Targeting => reservation != null && reservation.IsGridSelectionActive();
     public void CollectTimelineTargets(System.Collections.Generic.List<GameObject> targets)
     {
@@ -20,7 +28,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         {
             if (group.SlotIndex != timeline.ActiveSlotIndex) continue;
             foreach (var order in group.GetComponentsInChildren<TimelineOrderClickTarget>())
-                if (GamepadNavigationScope.IsUsable(order.gameObject)) targets.Add(order.gameObject);
+                if (order.HasAction && GamepadNavigationScope.IsUsable(order.gameObject)) targets.Add(order.gameObject);
             if (targets.Count == 0 && GamepadNavigationScope.IsUsable(group.gameObject)) targets.Add(group.gameObject);
             return;
         }
@@ -44,7 +52,12 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
                         if (reservation.GamepadCanSelectGrid(i)) { gridIndex = i; break; }
             }
             wasTargeting = true;
-            if (profile.Pressed(pad, profile.Cancel)) { timeline.CancelLatestPlayerReservation(); wasTargeting = Targeting; return true; }
+            if (profile.Pressed(pad, profile.Cancel))
+            {
+                timeline.CancelPendingActionSelection();
+                wasTargeting = false; scope.regionIndex = 0; scope.selected = null;
+                return true;
+            }
             if (grid == null) return true;
             if (direction != Vector2Int.zero)
             {
@@ -69,6 +82,13 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             return true;
         }
         wasTargeting = false;
+        if (scope.regionIndex == 2)
+        {
+            scope.Collect(regionTargets);
+            if (regionTargets.Count == 0) { scope.regionIndex = 0; scope.selected = null; }
+        }
+        if (scope.regionIndex == 1 && profile.Pressed(pad, profile.Confirm))
+        { scope.regionIndex = 0; scope.selected = null; return true; }
         if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) || profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Next)))
         {
             int delta = profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) ? -1 : 1;
@@ -82,8 +102,17 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             return true;
         }
         if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.ChangeRegion)))
-        { scope.regionIndex = scope.regionIndex == 0 ? 1 : 0; scope.selected = null;
-            if (scope.regionIndex == 1) FocusTimelineSlot(); return true; }
+        {
+            for (int i = 0; i < scope.regions.Length; i++)
+            {
+                scope.regionIndex = (scope.regionIndex + 1) % scope.regions.Length;
+                scope.Collect(regionTargets);
+                if (regionTargets.Count > 0) break;
+            }
+            scope.selected = null;
+            if (scope.regionIndex == 1) FocusTimelineSlot();
+            return true;
+        }
         if (profile.Pressed(pad, profile.Cancel)) { timeline.CancelLatestPlayerReservation(); return true; }
         // Directional navigation within the timeline is handled by the router;
         // shoulder buttons alone change the active timeline slot.

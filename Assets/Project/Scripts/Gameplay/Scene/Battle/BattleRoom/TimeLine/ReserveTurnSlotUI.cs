@@ -136,10 +136,10 @@ public class ReserveTurnSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEn
 
         if (keyText != null)
         {
-            string label = keyTextVisible && !GamepadNavigationRouter.UsingGamepad
-                ? BattleKeyboardShortcutBindings.GetDisplayName(
-                    (BattleShortcutAction)((int)BattleShortcutAction.TimelineSlot01 + slotIndex))
-                : string.Empty;
+            string label = !keyTextVisible ? string.Empty
+                : GamepadNavigationRouter.UsingGamepad ? (slotIndex + 1).ToString()
+                : BattleKeyboardShortcutBindings.GetDisplayName(
+                    (BattleShortcutAction)((int)BattleShortcutAction.TimelineSlot01 + slotIndex));
             if (keyText.text != label) keyText.text = label;
         }
     }

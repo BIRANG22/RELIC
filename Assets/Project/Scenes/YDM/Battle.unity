@@ -162803,6 +162803,7 @@ MonoBehaviour:
   reservation: {fileID: 1832433054}
   grid: {fileID: 124704205}
   scope: {fileID: 880123400000000016}
+  consumables: {fileID: 2101000093}
 --- !u!114 &880123400000000016
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -162819,8 +162820,9 @@ MonoBehaviour:
   visibilityRoot: {fileID: 0}
   additionalVisibilityRoots: []
   regions:
-  - {fileID: 626275303}
+  - {fileID: 1890924614}
   - {fileID: 1104021719}
+  - {fileID: 1890924614}
   explicitTargets: []
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 312355719}
@@ -162828,8 +162830,8 @@ MonoBehaviour:
   onCancel:
     m_PersistentCalls:
       m_Calls: []
-  primaryButton: {fileID: 0}
-  primaryLabel: ""
+  primaryButton: {fileID: 27158999}
+  primaryLabel: "턴 종료"
   confirmPrimary: 0
   confirmCancel: 0
   tabs: []
@@ -162846,6 +162848,8 @@ MonoBehaviour:
   equipmentSelection: {fileID: 0}
   characterSetting: {fileID: 0}
   battleSetting: {fileID: 0}
+  secondaryButton: {fileID: 312355722}
+  secondaryLabel: "이동"
 --- !u!1 &880123400000000017
 GameObject:
   m_ObjectHideFlags: 0

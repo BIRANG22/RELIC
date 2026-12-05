@@ -32,6 +32,11 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
     [SerializeField] private Image material3Icon;
     [SerializeField] private GameObject material3Question;
 
+    [Header("Selection backgrounds")]
+    [SerializeField] private GameObject compoundSelection;
+    [SerializeField] private GameObject material1Selection;
+    [SerializeField] private GameObject material2Selection;
+    [SerializeField] private GameObject material3Selection;
     private LobbyCultureTankPanelPresenter cultureTankPresenter;
 
     public void Bind(DataManager dataManager, CompoundData compound, CompoundReferenceNameTooltip tooltip)
@@ -40,6 +45,7 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
             return;
 
         ResolveReferences();
+        ResolveCultureTankPresenter();
 
         bool compoundDiscovered = RecordDiscoveryService.IsCompoundDiscovered(dataManager, compound.CompoundId);
         ApplyRecipeLabel(compound, compoundDiscovered);
@@ -166,7 +172,9 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
             () => TryRegisterRecipeMaterials(materialId1, materialId2, materialId3),
             tooltip,
             compoundIcon != null ? compoundIcon.rectTransform : compoundRoot as RectTransform,
-            discovered ? () => GameDataLocalization.CompoundName(compound) : null);
+            discovered ? () => GameDataLocalization.CompoundName(compound) : null,
+            () => cultureTankPresenter != null && cultureTankPresenter.IsRecipeMaterialSelected(materialId1) &&
+                cultureTankPresenter.IsRecipeMaterialSelected(materialId2) && cultureTankPresenter.IsRecipeMaterialSelected(materialId3), compoundSelection);
     }
 
     private void ConfigureMaterialInteraction(
@@ -202,7 +210,9 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
             () => TryRegisterRecipeMaterial(normalizedItemId),
             tooltip,
             icon != null ? icon.rectTransform : materialRoot as RectTransform,
-            displayNameProvider);
+            displayNameProvider,
+            () => cultureTankPresenter != null && cultureTankPresenter.IsRecipeMaterialSelected(normalizedItemId),
+            icon == material1Icon ? material1Selection : icon == material2Icon ? material2Selection : material3Selection);
     }
 
     private static void ConfigureNameHoverArea(
@@ -369,6 +379,8 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
     private static readonly Color32 HoverColor = new Color32(0x33, 0x33, 0x33, 0xFF);
     private static readonly Color32 PressedColor = new Color32(0x11, 0x11, 0x11, 0xFF);
 
+    private GameObject selectionBackground;
+    private System.Func<bool> selectionProvider;
     private Image back;
     private bool interactionEnabled;
     public bool GamepadInteractable => interactionEnabled;
@@ -386,8 +398,12 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         Action clickAction,
         CompoundReferenceNameTooltip tooltip,
         RectTransform tooltipTarget,
-        System.Func<string> nameProvider)
+        System.Func<string> nameProvider,
+        System.Func<bool> isSelected = null,
+        GameObject selection = null)
     {
+        selectionBackground = selection;
+        selectionProvider = isSelected;
         back = targetBack;
         interactionEnabled = enabled;
         onClick = clickAction;
@@ -458,8 +474,12 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         ApplyRgb(NormalColor);
     }
 
+    private void LateUpdate() => ApplyRgb(pointerPressed ? PressedColor : pointerInside ? HoverColor : NormalColor);
+
     private void ApplyRgb(Color32 rgb)
     {
+        bool selected = isActiveAndEnabled && selectionProvider != null && selectionProvider();
+        if (selectionBackground != null && selectionBackground.activeSelf != selected) selectionBackground.SetActive(selected);
         if (back == null)
             return;
 

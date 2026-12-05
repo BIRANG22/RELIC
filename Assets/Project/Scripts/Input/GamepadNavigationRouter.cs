@@ -64,6 +64,8 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         if (nextScope != scope)
         {
             SetHover(null); scope = nextScope; pendingConfirmation = null;
+            if (scope != null && scope.directConfirmation)
+                scope.selected = scope.cancelButton != null ? scope.cancelButton.gameObject : null;
             transitionFrame = Time.frameCount; lastDirection = Vector2Int.zero;
         }
         if (scope == null) { HideOverlay(); return; }
@@ -76,15 +78,9 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             else if (profile.Pressed(pad, profile.Confirm)) { var action = pendingConfirmation; pendingConfirmation = null; action(); transitionFrame = Time.frameCount; }
             RefreshOverlay(pad); return;
         }
-        if (scope.directConfirmation)
-        {
-            SetHover(null);
-            HandleDirectConfirmation(profile.Pressed(pad, profile.Confirm), profile.Pressed(pad, profile.Cancel));
-            RefreshOverlay(pad); return;
-        }
-        if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu))) { Invoke(menuButton); RefreshOverlay(pad); return; }
+        if (!scope.directConfirmation && profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu))) { Invoke(menuButton); RefreshOverlay(pad); return; }
         bool targeting = scope.battle != null && scope.battle.Targeting;
-        if (pad[profile.GetBinding(GamepadControlProfile.Binding.Modifier)].isPressed)
+        if (!scope.directConfirmation && pad[profile.GetBinding(GamepadControlProfile.Binding.Modifier)].isPressed)
         {
             if (scope.allowShortcuts && !targeting)
             {
@@ -100,6 +96,13 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             step = direction;
             repeatAt = Time.unscaledTime + (direction != lastDirection ? profile.repeatDelay : profile.repeatInterval);
             lastDirection = direction;
+        }
+        if (scope.directConfirmation)
+        {
+            if (step.x != 0) Move(new Vector2Int(step.x, 0));
+            SetHover(scope.selected);
+            HandleDirectConfirmation(profile.Pressed(pad, profile.Confirm), profile.Pressed(pad, profile.Cancel));
+            RefreshOverlay(pad); return;
         }
         if (scope.battle != null && scope.battle.Handle(pad, profile, step))
         {
@@ -218,7 +221,8 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             for (int i = 0; i < scope.regions.Length; i++)
             {
                 scope.regionIndex = (scope.regionIndex + delta + scope.regions.Length) % scope.regions.Length;
-                if (scope.CurrentRoot != null && scope.CurrentRoot.gameObject.activeInHierarchy) break;
+                scope.Collect(scopeTargets);
+                if (scopeTargets.Count > 0) break;
             }
             scope.selected = null;
         }
@@ -227,6 +231,7 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
     {
         if (targets.Count == 0) return;
         if (MoveRecordCategory(direction)) return;
+        if (MoveErosionCell(direction)) return;
         var settingOptions = scope.GetComponent<OptionPanelUI>();
         if (settingOptions != null && direction.x != 0 && settingOptions.GamepadAdjustRow(scope.selected, direction.x)) return;
         var slider = scope.selected != null ? scope.selected.GetComponent<Slider>() : null;
@@ -277,6 +282,55 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         scope.selected = next; SetHover(next); Reveal(next);
         if (scope.selectOnMove) Activate(next);
     }
+    bool MoveErosionCell(Vector2Int direction)
+    {
+        var current = scope.selected != null ? scope.selected.GetComponent<ErosionDifficultyLevelItemUI>() : null;
+        if (current == null || !TryErosionCell(current, out Vector2Int origin)) return false;
+        var next = FindErosionTarget(targets, origin, direction);
+        // At an outer edge retain the current cell, never fall through to unrelated UI.
+        if (next != null)
+        {
+            scope.selected = next; SetHover(next); Reveal(next);
+        }
+        return true;
+    }
+
+    static bool TryErosionCell(ErosionDifficultyLevelItemUI item, out Vector2Int cell)
+    {
+        cell = default;
+        var data = item != null ? item.DifficultyData : null;
+        if (data == null || string.IsNullOrEmpty(data.SlotName)) return false;
+        int separator = data.SlotName.LastIndexOf('_');
+        if (separator < 0 || !int.TryParse(data.SlotName.Substring(separator + 1), out int column)) return false;
+        cell = new Vector2Int(column, -data.Tier);
+        return true;
+    }
+
+    public static GameObject FindErosionTarget(List<GameObject> candidates, Vector2Int origin, Vector2Int direction)
+    {
+        GameObject aligned = null, adjacent = null;
+        int alignedDistance = int.MaxValue, adjacentForward = int.MaxValue, adjacentSide = int.MaxValue;
+        int adjacentTie = int.MaxValue;
+        foreach (var target in candidates)
+        {
+            if (!GamepadNavigationScope.IsUsable(target)) continue;
+            var item = target.GetComponent<ErosionDifficultyLevelItemUI>();
+            if (!TryErosionCell(item, out Vector2Int cell)) continue;
+            Vector2Int offset = cell - origin;
+            int forward = offset.x * direction.x + offset.y * direction.y;
+            if (forward <= 0) continue;
+            int side = Mathf.Abs(offset.x * direction.y - offset.y * direction.x);
+            if (side == 0 && forward < alignedDistance) { aligned = target; alignedDistance = forward; }
+            // If the axis ends in X cells, use the nearest valid neighbour on that row/column.
+            // Equal-distance vertical neighbours prefer right; horizontal neighbours prefer up.
+            int tie = direction.y != 0 ? -offset.x : -offset.y;
+            if (forward < adjacentForward || forward == adjacentForward &&
+                (side < adjacentSide || side == adjacentSide && tie < adjacentTie))
+            { adjacent = target; adjacentForward = forward; adjacentSide = side; adjacentTie = tie; }
+        }
+        return aligned != null ? aligned : adjacent;
+    }
+
     bool MoveRecordCategory(Vector2Int direction)
     {
         var record = scope.GetComponent<RecordPanelUI>();
@@ -425,10 +479,10 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         finally { Dispatching = false; }
         transitionFrame = Time.frameCount;
     }
-    void HandleDirectConfirmation(bool yesPressed, bool noPressed)
+    void HandleDirectConfirmation(bool confirmPressed, bool cancelPressed)
     {
-        if (noPressed) Invoke(scope.cancelButton);
-        else if (yesPressed) Invoke(scope.yesButton);
+        if (cancelPressed) Invoke(scope.cancelButton);
+        else if (confirmPressed) Activate(scope.selected);
     }
     void Invoke(Button button) { if (button != null) Activate(button.gameObject); }
     void RequestButton(Button button, bool confirm, string text)
@@ -465,8 +519,8 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             (scope.battle == null || !scope.battle.Targeting) && pad[profile.GetBinding(GamepadControlProfile.Binding.Modifier)].isPressed;
         SetHint(characterHint, shortcuts && characterButton != null && GamepadNavigationScope.IsUsable(characterButton.gameObject), profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Secondary), pad), pad);
         SetHint(bagHint, shortcuts && bagButton != null && GamepadNavigationScope.IsUsable(bagButton.gameObject), profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Primary), pad), pad);
-        SetHint(scope.yesHint, scope.directConfirmation, profile.Icon(profile.Confirm, pad), pad);
-        SetHint(scope.noHint, scope.directConfirmation, profile.Icon(profile.Cancel, pad), pad);
+        SetHint(scope.yesHint, scope.directConfirmation && scope.yesButton != null && scope.selected == scope.yesButton.gameObject, profile.Icon(profile.Confirm, pad), pad);
+        SetHint(scope.noHint, scope.directConfirmation && scope.cancelButton != null && scope.selected == scope.cancelButton.gameObject, profile.Icon(profile.Confirm, pad), pad);
         if (prompt != null)
         {
             profile.ApplyIcons(prompt, pad);
@@ -479,8 +533,8 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
                 if (targets.Count > 1) text += "   " + profile.MovementIcon(pad) + " 이동";
                 if (scope.tabs.Length > 0 || scope.regions.Length > 1 || scope.battle != null)
                     text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Previous), pad) + "/" + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Next), pad) +
-                        (scope.battle != null ? scope.regionIndex == 0 ? " 캐릭터" : " 슬롯" : " 전환");
-                if (scope.battle == null && (scope.primaryUsesCancel || scope.primaryButton != null && GamepadNavigationScope.IsUsable(scope.primaryButton.gameObject)))
+                        (scope.battle != null ? scope.regionIndex == 1 ? " 슬롯" : " 캐릭터" : " 전환");
+                if (scope.primaryUsesCancel || scope.primaryButton != null && GamepadNavigationScope.IsUsable(scope.primaryButton.gameObject))
                     text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Primary), pad) + " " + scope.primaryLabel;
                 if (scope.secondaryButton != null && GamepadNavigationScope.IsUsable(scope.secondaryButton.gameObject))
                     text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Secondary), pad) + " " + scope.secondaryLabel;
@@ -497,7 +551,7 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             focusFrame.gameObject.SetActive(false);
             return;
         }
-        var selected = scope.directConfirmation || scope.battle != null && scope.battle.Targeting ? null : scope.selected;
+        var selected = scope.battle != null && scope.battle.Targeting ? null : scope.selected;
         var rect = selected != null ? selected.transform as RectTransform : null;
         focusFrame.gameObject.SetActive(rect != null && pendingConfirmation == null);
         if (rect == null) return;

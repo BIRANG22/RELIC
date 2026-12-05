@@ -88,6 +88,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
 
     private void Update()
     {
+        if (isPointerOver && !IsInteractable()) ResetVisual(true);
         RefreshSelectedState();
         ApplyHighlightVisual();
         ApplySelectionLineVisual();
@@ -132,15 +133,19 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         if (hoverBackground != null)
             hoverBackgroundImage = hoverBackground;
 
-        if (target != null)
+        if (target != null && target != scaleTarget)
+        {
+            if (scaleCaptured && scaleTarget != null) scaleTarget.localScale = normalScale;
             scaleTarget = target;
+            scaleCaptured = false;
+        }
 
         skillData = previewSkillData;
         previewRuntime = runtimeData;
         skillInfoHandler = onSkillHovered;
         skillInfoExitHandler = onSkillHoverExited;
 
-        scaleCaptured = false;
+        // Reconfiguration can happen while hovered. Keep the original baseline.
         ResolveReferences();
         CaptureNormalScale();
         ResetVisual(true);

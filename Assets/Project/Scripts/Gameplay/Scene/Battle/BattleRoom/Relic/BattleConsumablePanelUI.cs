@@ -20,6 +20,23 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     private ActiveRelicService effectService;
     private bool lastReservationPhase;
 
+    public bool IsGamepadSlot(GameObject target)
+    {
+        if (target == null || slots == null) return false;
+        foreach (var slot in slots)
+            if (slot?.Button != null && slot.Button.gameObject == target) return true;
+        return false;
+    }
+
+    public void CollectGamepadTargets(System.Collections.Generic.List<GameObject> targets)
+    {
+        targets.Clear();
+        if (!isActiveAndEnabled || slots == null) return;
+        foreach (var slot in slots)
+            if (slot?.Button != null && GamepadNavigationScope.IsUsable(slot.Button.gameObject))
+                targets.Add(slot.Button.gameObject);
+    }
+
     private void OnEnable() => Refresh();
     private void Update()
     {

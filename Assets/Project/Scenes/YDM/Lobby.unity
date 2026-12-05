@@ -24774,6 +24774,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  resetTargetsOnDisable: 1
 --- !u!1 &316766340
 GameObject:
   m_ObjectHideFlags: 0
@@ -27979,6 +27980,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  resetTargetsOnDisable: 1
 --- !u!1 &408648755
 GameObject:
   m_ObjectHideFlags: 0
@@ -85338,6 +85340,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  resetTargetsOnDisable: 1
 --- !u!1 &1500610210
 GameObject:
   m_ObjectHideFlags: 0
@@ -122702,6 +122705,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  resetTargetsOnDisable: 1
 --- !u!1 &1909700778
 GameObject:
   m_ObjectHideFlags: 0

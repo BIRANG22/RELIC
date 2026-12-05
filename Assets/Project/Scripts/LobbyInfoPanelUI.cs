@@ -1089,6 +1089,7 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
     private RectTransform tooltipAnchorRect;
     private Color normalColor = Color.white;
     private bool hasNormalColor;
+    public bool GamepadInteractable => owner != null && owner.CanUseEquipmentTarget(charButton, isCompound);
     public Transform GamepadTargetKey => tooltipAnchorRect != null ? tooltipAnchorRect : transform;
     public bool IsGamepadTargetFor(LobbyInfoPanelUI panel) => owner == panel &&
         owner != null && owner.CanUseEquipmentTarget(charButton, isCompound);
