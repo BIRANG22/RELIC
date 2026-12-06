@@ -1438,13 +1438,13 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
                 links.Add((this, i));
     }
 
-    internal bool TryGetGamepadEffectLink(int linkIndex, out string effectId, out GridEffectData gridData, out Vector2 screenAnchor)
+    internal bool TryGetGamepadEffectLink(
+        int linkIndex, bool requireVisible, out string effectId, out GridEffectData gridData)
     {
         effectId = null;
         gridData = null;
-        screenAnchor = default;
         if (recordPanel == null || targetText == null || !targetText.isActiveAndEnabled ||
-            targetText.canvasRenderer.cull)
+            (requireVisible && targetText.canvasRenderer.cull))
             return false;
 
         targetText.ForceMeshUpdate();
@@ -1452,37 +1452,9 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         if (linkIndex >= textInfo.linkCount) return false;
 
         var link = textInfo.linkInfo[linkIndex];
-        if (!TryReadLinkId(link.GetLinkID(), out effectId, out bool gridLink) ||
-            !TryResolveEffect(effectId, gridLink, out gridData))
-            return false;
-
-        int firstCharacter = link.linkTextfirstCharacterIndex;
-        int lastCharacter = Mathf.Min(firstCharacter + link.linkTextLength, textInfo.characterCount) - 1;
-        int line = -1;
-        Vector2 anchor = new(float.PositiveInfinity, float.PositiveInfinity);
-        for (int i = lastCharacter; i >= firstCharacter; i--)
-        {
-            var character = textInfo.characterInfo[i];
-            if (!character.isVisible) continue;
-            if (line >= 0 && line != character.lineNumber) break;
-            line = character.lineNumber;
-
-            float underlineY = character.fontAsset != null
-                ? character.baseLine + character.fontAsset.faceInfo.underlineOffset * character.scale
-                : character.descender;
-            anchor.x = Mathf.Min(anchor.x, character.bottomLeft.x);
-            anchor.y = Mathf.Min(anchor.y, Mathf.Min(character.descender, underlineY));
-        }
-        if (line < 0) return false;
-
-        Canvas canvas = targetText.canvas;
-        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
-            ? (canvas.worldCamera != null ? canvas.worldCamera : Camera.main)
-            : null;
-        screenAnchor = RectTransformUtility.WorldToScreenPoint(camera, targetText.transform.TransformPoint(anchor));
-        return true;
+        return TryReadLinkId(link.GetLinkID(), out effectId, out bool gridLink) &&
+            TryResolveEffect(effectId, gridLink, out gridData);
     }
-
     private static bool TryReadLinkId(string linkId, out string effectId, out bool gridLink)
     {
         gridLink = linkId.StartsWith(GridLinkPrefix, StringComparison.OrdinalIgnoreCase);
