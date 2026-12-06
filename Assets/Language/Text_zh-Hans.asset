@@ -18,6 +18,10 @@ MonoBehaviour:
   m_Metadata:
     m_Items: []
   m_TableData:
+  - m_Id: 894213760556121
+    m_Localized: "\u5148\u884C"
+    m_Metadata:
+      m_Items: []
   - m_Id: 41387432259100673
     m_Localized: "\u8FD4\u56DE"
     m_Metadata:

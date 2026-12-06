@@ -77,7 +77,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff4b7367bd084594bbb5ece9dd0c16e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playHoverSound: 1
+  playHoverSound: 0
   hoverSoundId: ui.normal.hover
   hoverSoundVolume: 0.6
   playClickSound: 1
@@ -354,13 +354,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.93333334, g: 0.93333334, b: 0.93333334, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a7bf908df06d7644abad42bd32d3d75a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: fa90c983bb7caba469a4540a113251a2, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

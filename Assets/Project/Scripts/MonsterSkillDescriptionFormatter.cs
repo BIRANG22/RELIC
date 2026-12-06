@@ -16,7 +16,7 @@ namespace Relic.Gameplay.Data
                 return string.Empty;
 
             if (skillData == null)
-                return description.Trim();
+                return SkillDescriptionFormatter.FormatDisplayNumbers(description.Trim());
 
             string result = description.Trim();
             string[] valueRates = SplitValues(skillData.ValueRate);
@@ -28,13 +28,13 @@ namespace Relic.Gameplay.Data
             {
                 string token = $"{{ValueRate{i + 1}}}";
                 string value = GetValueRateDisplay(valueRates[i]);
-                result = ReplaceToken(result, token, value);
+                result = ReplaceToken(result, token, SkillDescriptionFormatter.FormatDisplayNumbers(value));
             }
 
             for (int i = 0; i < countRates.Length; i++)
             {
                 string token = $"{{CountRate{i + 1}}}";
-                result = ReplaceToken(result, token, countRates[i].Trim());
+                result = ReplaceToken(result, token, SkillDescriptionFormatter.FormatDisplayNumbers(countRates[i].Trim()));
             }
 
             // Backward compatibility for older MonsterSkill descriptions.
@@ -45,7 +45,7 @@ namespace Relic.Gameplay.Data
             if (!string.IsNullOrWhiteSpace(legacyValue))
                 result = ReplaceToken(result, LegacyValueToken, legacyValue);
 
-            return SkillDescriptionFormatter.ReplaceEffectTokens(result, string.Join(";", valueRates));
+            return SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(result, string.Join(";", valueRates)));
         }
 
         // Apply the same erosion modifier as battle damage only to direct-hit effects.

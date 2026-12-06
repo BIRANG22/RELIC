@@ -172,7 +172,7 @@ public class InfoTooltip : MonoBehaviour
             titleText.text = title;
 
         if (effectText != null)
-            SkillEffectInlineIconUtility.SetText(effectText, HighlightNumbers(effect));
+            SkillEffectInlineIconUtility.SetText(effectText, effect);
     }
 
     private void SetFixedText(string title, string effect)
@@ -184,7 +184,10 @@ public class InfoTooltip : MonoBehaviour
             targetTitleText.text = title;
 
         if (targetEffectText != null)
-            targetEffectText.text = HighlightNumbers(effect);
+        {
+            targetEffectText.richText = true;
+            targetEffectText.text = SkillDescriptionFormatter.FormatDisplayNumbers(effect);
+        }
 
     }
 
@@ -280,15 +283,5 @@ public class InfoTooltip : MonoBehaviour
         string text = GameDataLocalization.SkillDetails(skillData);
         return string.IsNullOrWhiteSpace(text) ? GameLocalization.Get("common.no_effect") : text;
     }
-    private string HighlightNumbers(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-            return "";
 
-        return System.Text.RegularExpressions.Regex.Replace(
-            text,
-            @"[+-]?\d+",
-            "<color=#FFA500>$0</color>"
-        );
-    }
 }

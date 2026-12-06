@@ -60,6 +60,9 @@ public class ButtonAnimationCoroutine :
     [Tooltip("마우스를 놓은 후 Unity Button의 선택을 해제하고 실제 Normal 상태로 복귀합니다. 기본 비활성화입니다.")]
     [SerializeField] private bool usePressOnlyClickedState = false;
 
+    [Tooltip("누름 전용 버튼의 클릭 확대 효과를 유지하는 시간입니다.")]
+    [SerializeField, Min(0f)] private float pressOnlyClickPulseDuration;
+
     [Header("Hover Hit Area")]
     [Tooltip("호버 판정에 사용할 영역입니다. 비워두면 이 스크립트가 붙은 RectTransform을 사용합니다.")]
     [SerializeField] private RectTransform hoverHitArea;
@@ -367,18 +370,21 @@ public class ButtonAnimationCoroutine :
     }
 
     // 클릭 이벤트가 모두 처리된 뒤 Button 자체의 선택/호버 상태를 해제합니다.
-    private void SchedulePressOnlyNormalReset()
+    private void SchedulePressOnlyNormalReset(float pulseDuration = 0f)
     {
         if (pressOnlyResetCoroutine != null) StopCoroutine(pressOnlyResetCoroutine);
-        pressOnlyResetCoroutine = StartCoroutine(ResetPressOnlyToNormalAfterClick());
+        pressOnlyResetCoroutine = StartCoroutine(ResetPressOnlyToNormalAfterClick(pulseDuration));
     }
 
-    private IEnumerator ResetPressOnlyToNormalAfterClick()
+    private IEnumerator ResetPressOnlyToNormalAfterClick(float pulseDuration)
     {
         // Button.onClick / EventSystem이 끝난 다음 최종 상태를 정리합니다.
         yield return new WaitForEndOfFrame();
-        pressOnlyResetCoroutine = null;
-        if (!usePressOnlyClickedState || IsInteractionBlocked()) yield break;
+        if (!usePressOnlyClickedState || IsInteractionBlocked())
+        {
+            pressOnlyResetCoroutine = null;
+            yield break;
+        }
 
         Button button = GetComponent<Button>();
         if (button == null) button = GetComponentInParent<Button>();
@@ -394,12 +400,20 @@ public class ButtonAnimationCoroutine :
             button.OnPointerExit(new PointerEventData(eventSystem));
         }
 
-        isClicked = false;
+        isClicked = pulseDuration > 0f;
         isPointerInside = false;
         hasCachedHoverScreenRect = false;
         pointerOutsideTime = 0f;
         if (currentClickedButton == this) currentClickedButton = null;
         StartVisualAnimationIfNeeded();
+
+        if (isClicked)
+        {
+            yield return new WaitForSecondsRealtime(pulseDuration);
+            isClicked = false;
+            StartVisualAnimationIfNeeded();
+        }
+        pressOnlyResetCoroutine = null;
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -411,7 +425,7 @@ public class ButtonAnimationCoroutine :
 
         if (usePressOnlyClickedState)
         {
-            SchedulePressOnlyNormalReset();
+            SchedulePressOnlyNormalReset(pressOnlyClickPulseDuration);
             return;
         }
 

@@ -27,7 +27,7 @@ namespace Relic.Gameplay.Data
 
             string formatted = FocusCostFormulaRegex.Replace(
                 text,
-                match => CalculateFocusCostFormula(runtime, payAmount, match).ToString()
+                match => SkillDescriptionFormatter.FormatDisplayNumbers(CalculateFocusCostFormula(runtime, payAmount, match).ToString())
             );
 
             return SkillDescriptionFormatter.Format(formatted, skill?.ValueRate, skill?.CountRate, skill?.ScalingType, false, skill?.EffectIds, payAmount);

@@ -1,7 +1,68 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
 namespace Relic.Gameplay.Data
 {
     public static class GameDataLocalization
     {
+        private static readonly Regex DescriptionToken = new(
+            @"\{(?<id>(?:E_|GR_)[A-Za-z0-9_]+|(?:ValueRate|CountRate|ScalingValue)[0-9]*|ResourceCostValue|Duration)\}", RegexOptions.Compiled);
+
+        private static string EffectDescriptionTemplate(string source, string localized)
+        {
+            string locale = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code;
+            string template = SelectEffectTemplate(source, localized, locale);
+            GridEffectDatabase gridEffects = DataManager.Instance?.GridEffectDatabase;
+            if (gridEffects == null || !template.Contains("{GR_"))
+                return template;
+
+            return DescriptionToken.Replace(template, match =>
+            {
+                string id = match.Groups["id"].Value;
+                if (!id.StartsWith("GR_", StringComparison.Ordinal) ||
+                    !gridEffects.TryGet(id, out GridEffectData effect) || effect == null)
+                    return match.Value;
+
+                return $"<link=\"gridicon:{id}\"><u>{GridEffectName(effect)}</u></link>";
+            });
+        }
+
+        internal static string SelectEffectTemplate(string source, string localized, string locale)
+        {
+            source ??= string.Empty;
+            localized ??= string.Empty;
+            if (string.Equals(source, localized, StringComparison.Ordinal))
+                return source;
+
+            var remaining = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (Match match in DescriptionToken.Matches(source))
+            {
+                remaining.TryGetValue(match.Value, out int count);
+                remaining[match.Value] = count + 1;
+            }
+
+            bool hasExtraToken = false;
+            string template = DescriptionToken.Replace(localized, match =>
+            {
+                if (remaining.TryGetValue(match.Value, out int count))
+                {
+                    if (count == 1)
+                        remaining.Remove(match.Value);
+                    else
+                        remaining[match.Value] = count - 1;
+                    return match.Value;
+                }
+
+                hasExtraToken = true;
+                // Keep the literal visible without passing an unauthored token to the formatters.
+                return "{<noparse>" + match.Groups["id"].Value + "</noparse>}";
+            });
+
+            bool useSourceLanguage = string.IsNullOrEmpty(locale) || locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase);
+            return useSourceLanguage && (hasExtraToken || remaining.Count > 0) ? source : template;
+        }
+
         public static string CharacterName(CharacterMasterData data) =>
             data == null ? string.Empty : GameLocalization.GetData("Character", data.CharacterId, "name", data.Name);
 
@@ -52,22 +113,13 @@ namespace Relic.Gameplay.Data
 
         public static string SkillDetails(SkillMasterData data)
         {
-            return data == null
-                ? string.Empty
-                : SkillDescriptionFormatter.Format(
-                    SkillDetailsTemplate(data),
-                    data.ValueRate,
-                    data.CountRate,
-                    data.ScalingType,
-                    false,
-                    data.EffectIds,
-                    data.ResourceCostValue);
+            return SkillDescriptionFormatter.Format(SkillDetailsTemplate(data), data);
         }
 
         /// <summary>Returns the locale-specific template before UI-owned token and RichText formatting.</summary>
         public static string SkillDetailsTemplate(SkillMasterData data) =>
-            data == null ? string.Empty : ResolveLocalizedOrSource(
-                GameLocalization.GetData("SkillMaster", data.SkillId, "details", data.Details), data.Details);
+            data == null ? string.Empty : EffectDescriptionTemplate(data.Details, ResolveLocalizedOrSource(
+                GameLocalization.GetData("SkillMaster", data.SkillId, "details", data.Details), data.Details));
 
         public static string ResolveLocalizedOrSource(string localized, string source)
         {
@@ -103,8 +155,8 @@ namespace Relic.Gameplay.Data
         }
 
         public static string MonsterSkillDescription(MonsterSkillData data) =>
-            data == null ? string.Empty : ResolveLocalizedOrSource(
-                GameLocalization.Get(MonsterSkillSharedLocalizationKeys.DescriptionKey(data.SkillId, data.EffectDesc), data.EffectDesc), data.EffectDesc);
+            data == null ? string.Empty : EffectDescriptionTemplate(data.EffectDesc, ResolveLocalizedOrSource(
+                GameLocalization.Get(MonsterSkillSharedLocalizationKeys.DescriptionKey(data.SkillId, data.EffectDesc), data.EffectDesc), data.EffectDesc));
 
         public static string MonsterSkillType(MonsterSkillData data) =>
             data == null ? string.Empty : GameLocalization.Get(
@@ -121,13 +173,13 @@ namespace Relic.Gameplay.Data
             data == null ? string.Empty : GameLocalization.GetData("Rune", data.RuneId, "name", data.Name);
 
         public static string RuneDescription(RuneData data) =>
-            data == null ? string.Empty : GameLocalization.GetData("Rune", data.RuneId, "effect_description", data.EffectDesc);
+            data == null ? string.Empty : EffectDescriptionTemplate(data.EffectDesc, GameLocalization.GetData("Rune", data.RuneId, "effect_description", data.EffectDesc));
 
         public static string RelicName(RelicData data) =>
             data == null ? string.Empty : GameLocalization.GetData("Relic", data.FragmentId, "name", data.Name);
 
         public static string RelicDescription(RelicData data) =>
-            data == null ? string.Empty : GameLocalization.GetData("Relic", data.FragmentId, "effect_description", data.EffectDesc);
+            data == null ? string.Empty : EffectDescriptionTemplate(data.EffectDesc, GameLocalization.GetData("Relic", data.FragmentId, "effect_description", data.EffectDesc));
 
         /// <summary>
         /// 유물 효과 설명은 Localization 설명문이 아니라 GameData Relic.EffectDesc를 원본으로 사용합니다.
@@ -135,15 +187,26 @@ namespace Relic.Gameplay.Data
         /// </summary>
         public static string RelicEffectDescription(RelicData data)
         {
+            return FormatRelicEffectDescription(data, recordEffectTokensOnly: false);
+        }
+
+        internal static string RecordRelicEffectDescription(RelicData data)
+        {
+            return FormatRelicEffectDescription(data, recordEffectTokensOnly: true);
+        }
+
+        private static string FormatRelicEffectDescription(RelicData data, bool recordEffectTokensOnly)
+        {
             if (data == null || string.IsNullOrWhiteSpace(data.EffectDesc))
                 return string.Empty;
 
-            string result = GameLocalization.GetData("Relic", data.FragmentId, "effect_description", data.EffectDesc);
+            string result = RelicDescription(data);
+
             result = ReplaceRelicIndexedValues(result, "ValueRate", data.ValueRate);
             result = ReplaceRelicIndexedValues(result, "CountRate", data.CountRate);
             result = ReplaceRelicValue(result, "{ValueRate}", data.ValueRate);
             result = ReplaceRelicValue(result, "{CountRate}", data.CountRate);
-            return RelicDescriptionFormatter.Format(result, data.EffectIds);
+            return RelicDescriptionFormatter.Format(result, recordEffectTokensOnly ? null : data.EffectIds);
         }
 
         private static string ReplaceRelicIndexedValues(string source, string tokenName, string values)
@@ -159,7 +222,7 @@ namespace Relic.Gameplay.Data
             {
                 string token = $"{{{tokenName}{i + 1}}}";
                 if (source.Contains(token))
-                    source = source.Replace(token, GetRelicDisplayRateValue(splitValues[i]));
+                    source = source.Replace(token, SkillDescriptionFormatter.FormatDisplayNumbers(GetRelicDisplayRateValue(splitValues[i])));
             }
 
             return source;
@@ -170,7 +233,7 @@ namespace Relic.Gameplay.Data
             if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(token) || !source.Contains(token))
                 return source;
 
-            return source.Replace(token, GetRelicDisplayRateValue(value));
+            return source.Replace(token, SkillDescriptionFormatter.FormatDisplayNumbers(GetRelicDisplayRateValue(value)));
         }
 
         private static string GetRelicDisplayRateValue(string value)
@@ -206,13 +269,16 @@ namespace Relic.Gameplay.Data
             data == null ? string.Empty : GameLocalization.GetData("Compound", data.CompoundId, "name", data.Name);
 
         public static string CompoundDescription(CompoundData data) =>
-            data == null ? string.Empty : GameLocalization.GetData("Compound", data.CompoundId, "effect_description", data.EffectDesc);
+            data == null ? string.Empty : EffectDescriptionTemplate(data.EffectDesc, GameLocalization.GetData("Compound", data.CompoundId, "effect_description", data.EffectDesc));
+
+        public static string CompoundEffectDescription(CompoundData data) =>
+            data == null ? string.Empty : SkillDescriptionFormatter.Format(CompoundDescription(data), data.ValueRate, data.CountRate);
 
         public static string GridEffectName(GridEffectData data) =>
             data == null ? string.Empty : GameLocalization.GetData("GridEffect", data.GridEffectID, "name", data.Name);
 
         public static string GridEffectTooltip(GridEffectData data) =>
-            data == null ? string.Empty : GameLocalization.GetData("GridEffect", data.GridEffectID, "tooltip", data.ToolTip);
+            data == null ? string.Empty : EffectDescriptionTemplate(data.ToolTip, GameLocalization.GetData("GridEffect", data.GridEffectID, "tooltip", data.ToolTip));
 
         public static string EffectName(EffectMasterData data) =>
             data == null
@@ -223,7 +289,7 @@ namespace Relic.Gameplay.Data
         public static string EffectTooltip(EffectMasterData data) =>
             data == null
                 ? string.Empty
-                : GameLocalization.GetData("Effect", data.EffectId, "tooltip", data.ToolTip);
+                : EffectDescriptionTemplate(data.ToolTip, GameLocalization.GetData("Effect", data.EffectId, "tooltip", data.ToolTip));
 
         public static string ErosionName(ErosionData data) =>
             data == null

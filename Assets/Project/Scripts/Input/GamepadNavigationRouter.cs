@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
 
 [DefaultExecutionOrder(-90)]
@@ -31,19 +33,22 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
     readonly List<GameObject> targets = new List<GameObject>();
     GamepadNavigationScope scope;
     GameObject hovered;
-    GameObject lastRecordCategory;
     Vector2Int lastDirection;
     float repeatAt;
     int transitionFrame;
     bool originalNavigation;
     Gamepad lastPad;
+    bool leftTriggerHeld;
+    bool rightTriggerHeld;
     System.Action pendingConfirmation;
     string confirmationText;
     void Awake() { if (eventSystem != null) originalNavigation = eventSystem.sendNavigationEvents; HideOverlay(); }
     void OnDisable()
     {
+        HideRecordEffectTooltips();
         SetHover(null); HideOverlay();
         if (eventSystem != null) eventSystem.sendNavigationEvents = originalNavigation;
+        if (UsingGamepad) Cursor.visible = true;
         UsingGamepad = false; Dispatching = false;
     }
     void Update()
@@ -51,18 +56,31 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         if (profile == null || eventSystem == null) return;
         ActiveProfile = profile;
         var pad = Gamepad.current;
-        if (pad != lastPad) { lastPad = pad; lastDirection = Vector2Int.zero; transitionFrame = Time.frameCount; }
+        if (pad != lastPad)
+        {
+            lastPad = pad;
+            lastDirection = Vector2Int.zero;
+            transitionFrame = Time.frameCount;
+            leftTriggerHeld = rightTriggerHeld = false;
+        }
+        bool triggerPressed = ReadTriggerPress(pad);
         var direction = pad == null ? Vector2Int.zero : Quantize(pad.dpad.ReadValue() + pad.leftStick.ReadValue(), profile.deadzone);
-        bool padActivity = pad != null && (direction != Vector2Int.zero || pad.rightStick.ReadValue().sqrMagnitude > profile.deadzone * profile.deadzone || pad.allControls.ExistsButtonPress());
+        bool padActivity = pad != null && (triggerPressed || direction != Vector2Int.zero || pad.rightStick.ReadValue().sqrMagnitude > profile.deadzone * profile.deadzone || pad.allControls.ExistsButtonPress());
         bool pointerActivity = (Mouse.current != null && (Mouse.current.delta.ReadValue().sqrMagnitude > 4f || Mouse.current.scroll.ReadValue().sqrMagnitude > 0f || Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.rightButton.wasPressedThisFrame || Mouse.current.middleButton.wasPressedThisFrame)) || (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame);
+        bool wasUsingGamepad = UsingGamepad;
         if (pointerActivity || pad == null) { UsingGamepad = false; pendingConfirmation = null; }
         else if (padActivity) UsingGamepad = true;
+        if (Cursor.visible == UsingGamepad) Cursor.visible = !UsingGamepad;
+        if (wasUsingGamepad && !UsingGamepad) HideRecordEffectTooltips();
         if (OptionPanelUI.BlockGamepadNavigation) { eventSystem.sendNavigationEvents = false; HideOverlay(); return; }
         eventSystem.sendNavigationEvents = UsingGamepad ? false : originalNavigation;
         if (!UsingGamepad) { SetHover(null); HideOverlay(); return; }
         var nextScope = ResolveScope();
-        if (nextScope != scope)
+        bool scopeChanged = nextScope != scope;
+        if (scopeChanged)
         {
+            HideRecordEffectTooltips();
+            HideLocalHints();
             SetHover(null); scope = nextScope; pendingConfirmation = null;
             if (scope != null && scope.directConfirmation)
                 scope.selected = scope.cancelButton != null ? scope.cancelButton.gameObject : null;
@@ -70,8 +88,26 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         }
         if (scope == null) { HideOverlay(); return; }
         scope.Collect(targets);
+        bool isRecord = scope.TryGetComponent(out RecordPanelUI record);
+        if (isRecord && (scopeChanged || !wasUsingGamepad || !targets.Contains(scope.selected)))
+            FocusRecordTabContent(record);
         if (!targets.Contains(scope.selected)) scope.selected = targets.Contains(scope.firstSelection) ? scope.firstSelection : targets.Count > 0 ? targets[0] : null;
-        if (Time.frameCount == transitionFrame) { RefreshOverlay(pad); return; }
+        bool isTransitionFrame = Time.frameCount == transitionFrame;
+        if (!wasUsingGamepad || isTransitionFrame)
+            SetHover(scope.battle != null && scope.battle.Targeting ? null : scope.selected);
+        bool monsterPhaseTriggers = isRecord && record.CanCycleMonsterPhase;
+        if (monsterPhaseTriggers && pendingConfirmation == null && triggerPressed)
+        {
+            record.CycleMonsterPhase();
+            RefreshOverlay(pad);
+            return;
+        }
+
+        if (isTransitionFrame)
+        {
+            RefreshOverlay(pad);
+            return;
+        }
         if (pendingConfirmation != null)
         {
             if (profile.Pressed(pad, profile.Cancel)) pendingConfirmation = null;
@@ -80,7 +116,9 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         }
         if (!scope.directConfirmation && profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu))) { Invoke(menuButton); RefreshOverlay(pad); return; }
         bool targeting = scope.battle != null && scope.battle.Targeting;
-        if (!scope.directConfirmation && pad[profile.GetBinding(GamepadControlProfile.Binding.Modifier)].isPressed)
+        var modifier = profile.GetBinding(GamepadControlProfile.Binding.Modifier);
+        bool phaseTriggerIsModifier = monsterPhaseTriggers && modifier is GamepadButton.LeftTrigger or GamepadButton.RightTrigger;
+        if (!scope.directConfirmation && !phaseTriggerIsModifier && pad[modifier].isPressed)
         {
             if (scope.allowShortcuts && !targeting)
             {
@@ -110,9 +148,22 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             if (!targets.Contains(scope.selected)) scope.selected = targets.Count > 0 ? targets[0] : null;
             SetHover(scope.battle.Targeting ? null : scope.selected); RefreshOverlay(pad); return;
         }
+        if (isRecord && (record.HasGamepadEffectLinks || record.ShowingGamepadEffects) &&
+            profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary)))
+        {
+            record.ToggleGamepadEffectTooltips();
+            RefreshOverlay(pad);
+            return;
+        }
         if (profile.Pressed(pad, profile.Cancel))
         {
-            if (!scope.CancelInner())
+            if (isRecord && IsRecordIcon(scope.selected))
+            {
+                record.ClearInfoSelection();
+                FocusRecordTabContent(record, enterIconGrid: false);
+                SetHover(scope.selected);
+            }
+            else if (!scope.CancelInner())
             {
                 if (scope.cancelButton != null) RequestButton(scope.cancelButton, scope.confirmCancel, "선택을 건너뛸까요?");
                 else scope.onCancel.Invoke();
@@ -144,6 +195,11 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         SetHover(scope.selected);
         if (profile.Pressed(pad, profile.Confirm) && GamepadNavigationScope.IsUsable(scope.selected))
         {
+            if (isRecord && TryEnterRecordIcons(record))
+            {
+                RefreshOverlay(pad);
+                return;
+            }
             if (scope.selected == (scope.primaryButton != null ? scope.primaryButton.gameObject : null) && scope.confirmPrimary)
                 RequestButton(scope.primaryButton, true, scope.primaryLabel + "을 진행할까요?");
             else if (scope.selected == (scope.cancelButton != null ? scope.cancelButton.gameObject : null) && scope.confirmCancel)
@@ -165,6 +221,26 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         }
         RefreshOverlay(pad);
     }
+    bool ReadTriggerPress(Gamepad pad)
+    {
+        if (pad == null) return false;
+
+        bool leftHeld = pad.leftTrigger.isPressed;
+        bool rightHeld = pad.rightTrigger.isPressed;
+        bool pressed = pad.leftTrigger.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame ||
+            (leftHeld && !leftTriggerHeld) || (rightHeld && !rightTriggerHeld);
+        leftTriggerHeld = leftHeld;
+        rightTriggerHeld = rightHeld;
+        return pressed;
+    }
+
+    void HideRecordEffectTooltips()
+    {
+        if (scope != null && scope.TryGetComponent(out RecordPanelUI record))
+            record.HideGamepadEffectTooltips();
+    }
+
+
     bool HasInnerSelection() => (scope.placement != null && scope.placement.GamepadHasSelection) ||
         (scope.equipmentSelection != null && scope.equipmentSelection.GamepadHasSelection);
 
@@ -200,6 +276,13 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
                 if (activeIndex >= 0) scope.tabIndex = activeIndex;
             }
             var record = scope.GetComponent<RecordPanelUI>();
+            var tabButton = delta < 0 ? scope.previousTabButton : scope.nextTabButton;
+            if (record != null && tabButton != null)
+            {
+                Invoke(tabButton);
+                FocusRecordTabContent(record);
+                return;
+            }
             if (record != null)
             {
                 int activeIndex = System.Array.IndexOf(scope.tabs, record.GamepadActiveTab);
@@ -212,6 +295,7 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
                 if (tab == null || !GamepadNavigationScope.IsUsable(tab.gameObject)) continue;
                 if (scope.tabsSelectImmediately) Invoke(tab);
                 scope.selected = tab.gameObject;
+                if (record != null && scope.tabsSelectImmediately) FocusRecordTabContent(record);
                 SetHover(scope.selected);
                 return;
             }
@@ -227,10 +311,60 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             scope.selected = null;
         }
     }
+    void FocusRecordTabContent(RecordPanelUI record, bool enterIconGrid = true)
+    {
+        var category = RecordCategoryFocus(record);
+        if (category != null)
+        {
+            scope.selected = category;
+            Reveal(scope.selected);
+            return;
+        }
+
+        if (enterIconGrid && record.GamepadStartsInIconGrid && TryFocusFirstRecordIcon(record)) return;
+
+        scope.selected = record.GamepadActiveTab != null ? record.GamepadActiveTab.gameObject : null;
+    }
+
+    bool TryEnterRecordIcons(RecordPanelUI record)
+    {
+        if (!scope.selected.TryGetComponent(out Button button)) return false;
+        bool isCategory = record.GamepadCategories.Contains(button);
+        if (!isCategory && (record.GamepadCategories.Count > 0 || button != record.GamepadActiveTab))
+            return false;
+
+        if (isCategory) Invoke(button);
+        if (!TryFocusFirstRecordIcon(record)) return isCategory;
+
+        SetHover(scope.selected);
+        return true;
+    }
+
+    bool TryFocusFirstRecordIcon(RecordPanelUI record)
+    {
+        var firstIcon = record.GetFirstGamepadIcon();
+        if (firstIcon == null) return false;
+
+        scope.selected = firstIcon;
+        record.SelectGamepadIcon(firstIcon);
+        Reveal(firstIcon);
+        return true;
+    }
+
+    static bool IsRecordIcon(GameObject target) => target != null && target.TryGetComponent<RecordIconSlotUI>(out _);
+
+    static GameObject RecordCategoryFocus(RecordPanelUI record)
+    {
+        var category = record.GamepadSelectedCategory;
+        return category != null && GamepadNavigationScope.IsUsable(category.gameObject) ? category.gameObject : null;
+    }
+
     void Move(Vector2Int direction)
     {
         if (targets.Count == 0) return;
-        if (MoveRecordCategory(direction)) return;
+        var record = scope.GetComponent<RecordPanelUI>();
+        bool inRecordIcons = record != null && IsRecordIcon(scope.selected);
+        if (record != null && !inRecordIcons && MoveRecordCategory(record, direction)) return;
         if (MoveErosionCell(direction)) return;
         var settingOptions = scope.GetComponent<OptionPanelUI>();
         if (settingOptions != null && direction.x != 0 && settingOptions.GamepadAdjustRow(scope.selected, direction.x)) return;
@@ -241,7 +375,11 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         var options = scope.GetComponent<OptionPanelUI>();
         bool enteringOptions = options != null && direction.y < 0 &&
             System.Array.Exists(scope.tabs, tab => tab != null && tab.gameObject == scope.selected);
-        if (enteringOptions)
+        if (inRecordIcons && direction.x != 0)
+        {
+            next = record.GetAdjacentGamepadIcon(scope.selected.GetComponent<RecordIconSlotUI>(), direction.x);
+        }
+        else if (enteringOptions)
         {
             var content = options.GamepadActiveContent;
             float top = float.NegativeInfinity;
@@ -269,7 +407,7 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             float best = float.PositiveInfinity;
             foreach (var target in targets)
             {
-                if (target == scope.selected) continue;
+                if (target == scope.selected || (record != null && IsRecordIcon(target) != inRecordIcons)) continue;
                 Vector2 offset = Position(target) - origin;
                 float forward = Vector2.Dot(offset, direction);
                 if (forward < 1f) continue;
@@ -279,7 +417,10 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             }
         }
         if (next == null || next == scope.selected) return;
+        if (record != null && next.TryGetComponent(out Button category) && record.GamepadCategories.Contains(category))
+            next = RecordCategoryFocus(record) ?? next;
         scope.selected = next; SetHover(next); Reveal(next);
+        if (record != null) record.SelectGamepadIcon(next);
         if (scope.selectOnMove) Activate(next);
     }
     bool MoveErosionCell(Vector2Int direction)
@@ -331,10 +472,9 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         return aligned != null ? aligned : adjacent;
     }
 
-    bool MoveRecordCategory(Vector2Int direction)
+    bool MoveRecordCategory(RecordPanelUI record, Vector2Int direction)
     {
-        var record = scope.GetComponent<RecordPanelUI>();
-        if (record == null || record.GamepadCategories.Count == 0) return false;
+        if (record.GamepadCategories.Count == 0) return false;
         var categories = record.GamepadCategories;
         int current = -1;
         for (int i = 0; i < categories.Count; i++)
@@ -348,18 +488,20 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
                 foreach (var target in targets)
                 {
                     if (target == scope.selected || record.GamepadCategoryContent == null ||
-                        !target.transform.IsChildOf(record.GamepadCategoryContent) || target.GetComponent<Scrollbar>() != null) continue;
+                        !target.transform.IsChildOf(record.GamepadCategoryContent) || target.GetComponent<Scrollbar>() != null ||
+                        IsRecordIcon(target)) continue;
                     bool category = false;
                     foreach (var button in categories) if (button != null && button.gameObject == target) { category = true; break; }
                     if (!category && Position(target).x < Position(scope.selected).x - 1f) return false;
                 }
-            // Use the generated list order, independent of scrolling and icon positions.
-            foreach (var button in categories)
-                if (button != null && GamepadNavigationScope.IsUsable(button.gameObject))
-                {
-                    if (next == null) next = button.gameObject;
-                    if (button.gameObject == lastRecordCategory) { next = button.gameObject; break; }
-                }
+            next = RecordCategoryFocus(record);
+            if (next == null)
+                foreach (var button in categories)
+                    if (button != null && GamepadNavigationScope.IsUsable(button.gameObject))
+                    {
+                        next = button.gameObject;
+                        break;
+                    }
             selectCategory = next != null;
         }
         else if (current >= 0 && direction.y != 0)
@@ -368,8 +510,6 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             for (int i = current + delta; i >= 0 && i < categories.Count; i += delta)
                 if (categories[i] != null && GamepadNavigationScope.IsUsable(categories[i].gameObject))
                 { next = categories[i].gameObject; selectCategory = true; break; }
-            if (next == null && direction.y > 0 && record.GamepadActiveTab != null)
-                next = record.GamepadActiveTab.gameObject;
         }
         else if (current >= 0 && direction.x > 0)
         {
@@ -377,7 +517,7 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             foreach (var target in targets)
             {
                 if (record.GamepadCategoryContent == null || !target.transform.IsChildOf(record.GamepadCategoryContent) ||
-                    target.GetComponent<Scrollbar>() != null) continue;
+                    target.GetComponent<Scrollbar>() != null || IsRecordIcon(target)) continue;
                 bool category = false;
                 foreach (var button in categories) if (button != null && button.gameObject == target) { category = true; break; }
                 if (category) continue;
@@ -391,7 +531,7 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             scope.selected = next;
             SetHover(next);
             Reveal(next);
-            if (selectCategory) { lastRecordCategory = next; Activate(next); }
+            if (selectCategory && next != RecordCategoryFocus(record)) Activate(next);
         }
         return true;
     }
@@ -411,7 +551,16 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         var scroll = target.GetComponentInParent<ScrollRect>();
         var rect = target.transform as RectTransform;
         if (scroll == null || scroll.content == null || scroll.viewport == null || rect == null) return;
+        var record = scroll.GetComponentInParent<RecordPanelUI>();
+        if (record != null && !rect.IsChildOf(scroll.content)) return;
         Canvas.ForceUpdateCanvases();
+        if (record != null && record.TryGetGamepadScrollEdge(scroll, rect, out float normalizedPosition))
+        {
+            scroll.StopMovement();
+            scroll.verticalNormalizedPosition = normalizedPosition;
+            return;
+        }
+
         var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, rect);
         var view = scroll.viewport.rect;
         Vector2 shift = Vector2.zero;
@@ -503,7 +652,19 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         if (focusFrame != null) focusFrame.gameObject.SetActive(false);
         if (prompt != null) prompt.gameObject.SetActive(false);
         SetHint(characterHint, false, "", null); SetHint(bagHint, false, "", null);
+        HideLocalHints();
         if (scope != null) { SetHint(scope.yesHint, false, "", null); SetHint(scope.noHint, false, "", null); }
+    }
+    void HideLocalHints()
+    {
+        if (scope == null) return;
+        SetHint(scope.previousTabHint, false, "", null);
+        SetHint(scope.nextTabHint, false, "", null);
+        if (scope.TryGetComponent(out RecordPanelUI record))
+        {
+            SetHint(record.MonsterPhasePreviousHint, false, "", null);
+            SetHint(record.MonsterPhaseNextHint, false, "", null);
+        }
     }
     void SetHint(TMP_Text label, bool visible, string value, Gamepad pad)
     {
@@ -521,17 +682,41 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         SetHint(bagHint, shortcuts && bagButton != null && GamepadNavigationScope.IsUsable(bagButton.gameObject), profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Primary), pad), pad);
         SetHint(scope.yesHint, scope.directConfirmation && scope.yesButton != null && scope.selected == scope.yesButton.gameObject, profile.Icon(profile.Confirm, pad), pad);
         SetHint(scope.noHint, scope.directConfirmation && scope.cancelButton != null && scope.selected == scope.cancelButton.gameObject, profile.Icon(profile.Confirm, pad), pad);
+        bool hasTabHints = scope.previousTabHint != null && scope.nextTabHint != null;
+        bool showTabHints = hasTabHints && pendingConfirmation == null && !scope.directConfirmation;
+        if (hasTabHints)
+        {
+            SetHint(scope.previousTabHint, showTabHints && scope.previousTabButton != null &&
+                GamepadNavigationScope.IsUsable(scope.previousTabButton.gameObject),
+                profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Previous), pad), pad);
+            SetHint(scope.nextTabHint, showTabHints && scope.nextTabButton != null &&
+                GamepadNavigationScope.IsUsable(scope.nextTabButton.gameObject),
+                profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Next), pad), pad);
+        }
+        scope.TryGetComponent(out RecordPanelUI record);
+        if (record != null)
+        {
+            bool showPhaseHints = record.CanCycleMonsterPhase && pendingConfirmation == null;
+            SetHint(record.MonsterPhasePreviousHint, showPhaseHints, profile.Icon(GamepadButton.LeftTrigger, pad), pad);
+            SetHint(record.MonsterPhaseNextHint, showPhaseHints, profile.Icon(GamepadButton.RightTrigger, pad), pad);
+        }
         if (prompt != null)
         {
             profile.ApplyIcons(prompt, pad);
             prompt.gameObject.SetActive(!scope.hidePrompt && !scope.directConfirmation);
             string text = pendingConfirmation != null ? confirmationText + "   " : "";
             text += profile.Icon(profile.Confirm, pad) + " " + (pendingConfirmation != null ? "예" : "확인");
-            text += "   " + profile.Icon(profile.Cancel, pad) + " " + (pendingConfirmation != null ? "아니오" : scope.battle != null && !scope.battle.Targeting ? "예약 취소" : "취소");
+            string cancelLabel = pendingConfirmation != null ? "아니오" :
+                scope.battle != null && !scope.battle.Targeting ? "예약 취소" : "취소";
+            if (pendingConfirmation == null && scope.selected != null &&
+                scope.selected.TryGetComponent(out Button category) &&
+                record != null && record.GamepadCategories.Contains(category))
+                cancelLabel = "나가기";
+            text += "   " + profile.Icon(profile.Cancel, pad) + " " + cancelLabel;
             if (pendingConfirmation == null)
             {
                 if (targets.Count > 1) text += "   " + profile.MovementIcon(pad) + " 이동";
-                if (scope.tabs.Length > 0 || scope.regions.Length > 1 || scope.battle != null)
+                if ((scope.tabs.Length > 0 && !hasTabHints) || scope.regions.Length > 1 || scope.battle != null)
                     text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Previous), pad) + "/" + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Next), pad) +
                         (scope.battle != null ? scope.regionIndex == 1 ? " 슬롯" : " 캐릭터" : " 전환");
                 if (scope.primaryUsesCancel || scope.primaryButton != null && GamepadNavigationScope.IsUsable(scope.primaryButton.gameObject))
@@ -543,6 +728,8 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
                 if (menuButton != null && GamepadNavigationScope.IsUsable(menuButton.gameObject) && scope.priority < 100)
                     text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Menu), pad) + " 일시정지";
             }
+            if (pendingConfirmation == null && record != null && (record.HasGamepadEffectLinks || record.ShowingGamepadEffects))
+                text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Primary), pad) + (record.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
             if (prompt.text != text) prompt.text = text;
         }
         if (focusFrame == null) return;

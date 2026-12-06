@@ -71,7 +71,9 @@ public sealed class MonsterInfoSkillItemUI : MonoBehaviour
         if (detailText != null)
         {
             string localizedDescription = GameDataLocalization.MonsterSkillDescription(skillData);
+
             string formattedDescription = MonsterSkillDescriptionFormatter.Format(localizedDescription, skillData, true);
+            detailText.richText = true;
             detailText.text = FormatDetailForEffectHover(formattedDescription);
             if (effectLinkTooltip == null)
                 effectLinkTooltip = detailText.GetComponent<MonsterSkillEffectLinkTooltip>();
@@ -93,7 +95,7 @@ public sealed class MonsterInfoSkillItemUI : MonoBehaviour
 
     public static string FormatDetailForEffectHover(string formattedDescription)
     {
-        string result = formattedDescription ?? string.Empty;
+        string result = SkillDescriptionFormatter.FormatDisplayNumbers(formattedDescription);
         result = EffectLinkContentRegex.Replace(result, "$1<u>$2</u>$3");
         return Regex.Replace(
             result,

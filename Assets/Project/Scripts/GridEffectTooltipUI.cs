@@ -211,16 +211,16 @@ public class GridEffectTooltipUI : MonoBehaviour
             return string.Empty;
 
         string result = GameDataLocalization.GridEffectTooltip(data);
-        string valueRate = data.ValueRate.ToString();
+        string valueRate = SkillDescriptionFormatter.FormatDisplayNumbers(data.ValueRate.ToString());
         int duration = remainingDuration ?? data.Duration;
 
         // GridEffect GameData 툴팁의 플레이스홀더를 실제 수치로 치환합니다.
         // <br> 같은 TMP Rich Text 태그는 건드리지 않습니다.
         result = result.Replace("{ValueRate}", valueRate);
         result = result.Replace("{ValueRate1}", valueRate);
-        result = result.Replace("{Duration}", Mathf.Max(0, duration).ToString());
+        result = result.Replace("{Duration}", SkillDescriptionFormatter.FormatDisplayNumbers(Mathf.Max(0, duration).ToString()));
         // GridEffect 설명의 {E_...} 토큰도 게임데이터 효과 이름으로 치환합니다.
-        return SkillDescriptionFormatter.ReplaceEffectTokens(result);
+        return SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(result));
     }
 
     public void Hide(Object owner)

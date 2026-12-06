@@ -143,6 +143,64 @@ namespace Relic.Gameplay.Data
         }
     }
 
+    internal static class EffectLinkUnderline
+    {
+        private const float ThicknessScale = 0.6f;
+        private const int UnderlineVertexCount = 12;
+
+        internal static void Bind(TMP_Text text)
+        {
+            text.OnPreRenderText -= ThinUnderlines;
+            text.OnPreRenderText += ThinUnderlines;
+        }
+
+        internal static void ThinUnderlines(TMP_TextInfo textInfo)
+        {
+            if (textInfo.linkCount == 0 || textInfo.materialCount == 0)
+                return;
+
+            // TMP appends three underline quads per segment to its primary material mesh.
+            TMP_MeshInfo mesh = textInfo.meshInfo[0];
+            int previousVertexIndex = -1;
+            for (int i = 0; i < textInfo.linkCount; i++)
+            {
+                TMP_LinkInfo link = textInfo.linkInfo[i];
+                string id = link.GetLinkID();
+                if (!id.StartsWith("effecticon:", StringComparison.OrdinalIgnoreCase) &&
+                    !id.StartsWith("gridicon:", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                int start = link.linkTextfirstCharacterIndex;
+                int end = Mathf.Min(start + link.linkTextLength, textInfo.characterCount);
+                for (int characterIndex = start; characterIndex < end; characterIndex++)
+                {
+                    TMP_CharacterInfo character = textInfo.characterInfo[characterIndex];
+                    if (!character.isVisible || (character.style & FontStyles.Underline) == 0)
+                        continue;
+
+                    int vertexIndex = character.underlineVertexIndex;
+                    if (vertexIndex <= previousVertexIndex ||
+                        vertexIndex + UnderlineVertexCount > mesh.vertexCount)
+                        continue;
+
+                    ThinSegment(mesh.vertices, vertexIndex);
+
+                    previousVertexIndex = vertexIndex;
+                }
+            }
+        }
+
+        private static void ThinSegment(Vector3[] vertices, int vertexIndex)
+        {
+            float bottom = vertices[vertexIndex].y;
+            float top = vertices[vertexIndex + 1].y;
+            float center = (bottom + top) * 0.5f;
+
+            for (int vertex = vertexIndex; vertex < vertexIndex + UnderlineVertexCount; vertex++)
+                vertices[vertex].y = center + (vertices[vertex].y - center) * ThicknessScale;
+        }
+    }
+
     public static class SkillEffectInlineIconUtility
     {
         public static void SetText(TMP_Text target, string text)
@@ -152,7 +210,7 @@ namespace Relic.Gameplay.Data
 
             target.richText = true;
 
-            string formattedText = text ?? string.Empty;
+            string formattedText = SkillDescriptionFormatter.FormatDisplayNumbers(text);
             if (formattedText.Contains("effecticon:", StringComparison.Ordinal))
             {
                 // 커진 인라인 효과 아이콘 크기에 맞춰 텍스트 간격도 함께 확장합니다.
@@ -163,6 +221,7 @@ namespace Relic.Gameplay.Data
                     StringComparison.Ordinal);
             }
 
+            EffectLinkUnderline.Bind(target);
             target.text = formattedText;
 
             SkillEffectInlineIconRenderer renderer = target.GetComponent<SkillEffectInlineIconRenderer>();
@@ -180,28 +239,12 @@ namespace Relic.Gameplay.Data
                 return;
 
             target.richText = true;
-            string formatted = text ?? string.Empty;
-            formatted = System.Text.RegularExpressions.Regex.Replace(
-                formatted,
-                "(<link=\"effecticon:[^\"]+\">)(.*?)(</link>)(?:<space=[^>]+>)?",
-                match => match.Groups[1].Value + "<u>" + match.Groups[2].Value + "</u>" + match.Groups[3].Value,
-                System.Text.RegularExpressions.RegexOptions.Singleline);
-
-            // Only visible numeric runs are tinted. Preserve TMP tag attributes and link IDs.
-            string[] sections = System.Text.RegularExpressions.Regex.Split(formatted, "(<[^>]*>)");
-            for (int i = 0; i < sections.Length; i++)
-            {
-                if (sections[i].Length == 0 || sections[i][0] == '<')
-                    continue;
-                sections[i] = System.Text.RegularExpressions.Regex.Replace(
-                    sections[i], @"[0-9]+(?:[.,][0-9]+)*",
-                    match => "<color=#FFC978>" + match.Value + "</color>");
-            }
-            formatted = string.Concat(sections);
+            string formatted = MonsterInfoSkillItemUI.FormatDetailForEffectHover(text);
 
             SkillEffectInlineIconRenderer renderer = target.GetComponent<SkillEffectInlineIconRenderer>();
             if (renderer != null)
                 renderer.enabled = false; // OnDisable clears icons previously spawned.
+            EffectLinkUnderline.Bind(target);
             target.text = formatted;
         }
     }

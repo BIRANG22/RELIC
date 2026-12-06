@@ -865,7 +865,7 @@ public class BattleBagPanelUI : MonoBehaviour
             if (item != null && !string.IsNullOrWhiteSpace(item.Desc))
                 detailDescriptionText.text = GameDataLocalization.ItemDescription(item);
             else if (compound != null && !string.IsNullOrWhiteSpace(compound.EffectDesc))
-                detailDescriptionText.text = GameDataLocalization.CompoundDescription(compound);
+                detailDescriptionText.text = GameDataLocalization.CompoundEffectDescription(compound);
             else if (relic != null && !string.IsNullOrWhiteSpace(relic.EffectDesc))
                 RelicDescriptionPresenter.Set(detailDescriptionText, GameDataLocalization.RelicEffectDescription(relic));
             else

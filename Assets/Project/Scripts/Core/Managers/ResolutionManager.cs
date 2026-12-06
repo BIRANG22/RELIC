@@ -258,15 +258,8 @@ public class ResolutionManager : MonoBehaviour
     {
         // 독점 전체화면에서는 커서가 게임 창 밖으로 빠져나가지 않도록 제한합니다.
         // 중앙에 고정하는 Locked가 아니라 Confined를 사용하므로 게임 창 안에서는 자유롭게 움직일 수 있습니다.
-        if (mode == DisplayMode.ExclusiveFullscreen)
-        {
-            Cursor.lockState = CursorLockMode.Confined;
-            Cursor.visible = true;
-            return;
-        }
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        Cursor.lockState = mode == DisplayMode.ExclusiveFullscreen ? CursorLockMode.Confined : CursorLockMode.None;
+        Cursor.visible = !GamepadNavigationRouter.UsingGamepad;
     }
 
     /// <summary>

@@ -42,7 +42,7 @@ namespace Relic.Gameplay.Data
                 linked = linked.Replace(displayName, tagged);
             }
 
-            return linked;
+            return SkillDescriptionFormatter.FormatDisplayNumbers(linked);
         }
 
         public static List<string> ExtractEffectIds(string formattedDescription)

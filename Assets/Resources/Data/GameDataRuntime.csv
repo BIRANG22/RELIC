@@ -211,7 +211,7 @@ S_Monster_34,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터
 S_Monster_35,사냥 표식,PlayerParty,1,E_Strike,6,1,0,Range_m_01,Attack,"모든 용병의 시작 위치를 지정하고, 해당 위치에 {ValueRate1}의 {E_Strike}를 준다.",icon_mon_skill_024,
 S_Monster_36,사방 찢기,PlayerParty,1,E_Strike,10,1,0,Range_18,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_025,
 S_Monster_37,거미줄 갑주,Self,1,E_Barrier,1,1,0,Range_Self,Buff,자신에게 {E_Barrier}을 {ValueRate1} 부여한다.,icon_mon_skill_026,
-S_Monster_38,고치 심기,Self,2,E_Spawn_Spider_Egg,1,1,0,Range_m_01,Debuff,자신의 주변에 {E_Spawn_Spider_Egg}을 {ValueRate1}개 생성한다.,icon_mon_skill_027,
+S_Monster_38,고치 심기,Self,2,E_Spawn_Spider_Egg,1,1,0,Range_m_01,Debuff,자신의 주변에 {GR_spider_egg}를 {ValueRate1}개 생성한다.,icon_mon_skill_027,
 S_Monster_39,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001,
 S_Monster_40,사냥 강습,PlayerParty,1,E_Strike;E_Knockback,15;1,1;1,0,Range_18,Attack,"낙인으로 도약하여 범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_028,
 S_Monster_41,맹독 세례,PlayerParty,1,E_Strike;E_Poison,3;3,1;1,0,Range_13,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Poison}을 {ValueRate2} 부여한다.",icon_mon_skill_029,
@@ -932,7 +932,7 @@ Relic_P_063,부싯돌,E_Once_Battle_End_Turn_Zero_Cost_Charge,3,1,"마나가 0�
 Relic_P_064,수호의 족쇄,,1,1,턴 종료 시 보유 마나와 같은 양의 {E_Armor}를 얻는다.,Epic,164,82,세계관 기록
 Relic_P_065,불발탄,E_Once_Battle_Attack_Miss_Charge,2,1,피해를 주는 기억이 적중하지 않으면 마나를 {ValueRate1} 회복한다.,Epic,142,71,세계관 기록
 Relic_P_066,처형인의 안경,E_Once_Battle_Full_HP_Target_Damage_Percent,2,1,생명력이 최대인 적에게 주는 피해량이 {ValueRate1}배가 된다.,Unique,238,119,세계관 기록
-Relic_P_067,블럭집,E_Rest_Heal_Percent_Bonus,50,1,휴식 시 생명력 회복량을 {ValueRate1}%로 변경한다.,Common,42,21,세계관 기록
+Relic_P_067,블럭집,,15,1,휴식 시 생명력을 {ValueRate1} 추가로 회복한다.,Common,42,21,세계관 기록
 Relic_P_068,상인의 금인장,E_Shop_Price_Discount_Percent,30,1,상점 물품 가격이 {ValueRate1}% 감소한다.,Common,68,34,세계관 기록
 Relic_P_069,구슬 주머니,E_Battle_Reward_Currency_Percent,25,1,전투 보상으로 얻는 더스티움이 {ValueRate1}% 증가한다.,Common,70,35,세계관 기록
 Relic_P_070,야전 붕대,E_Battle_End_Heal,2,1,전투 종료 시 생명력을 {ValueRate1} 회복한다.,Common,46,23,세계관 기록
@@ -989,7 +989,7 @@ Item_009,Rare,방패 조각,강한 충격에도 견디는 루크의 방패 파�
 Item_010,Rare,그림자 갑주,그림자가 일렁이는 녹턴의 갑주 조각.,0
 Item_011,Rare,혼령석,사령술의 힘이 응축된 모르트의 결정.,0
 Item_012,Epic,부서진 왕관,강한 침식의 흔적이 남은 아라벨라의 왕관.,0
-Item_013,Unique,각성핵,강렬한 붉은 빛과 불안정한 힘이 응축된 핵.,1
+Item_013,Epic,각성핵,강렬한 붉은 빛과 불안정한 힘이 응축된 핵.,0
 Item_014,Common,2st_01,,0
 Item_015,Common,2st_02,,0
 Item_016,Common,2st_03,,0
@@ -1002,20 +1002,25 @@ Item_022,Rare,2st_09,,0
 Item_023,Rare,2st_10,,0
 Item_024,Rare,2st_11,,0
 Item_025,Epic,2st_12,,0
-Item_026,Unique,2st_13,,1
-Item_027,Common,3st_01,,0
-Item_028,Common,3st_02,,0
-Item_029,Common,3st_03,,0
-Item_030,Common,3st_04,,0
-Item_031,Common,3st_05,,0
-Item_032,Common,3st_06,,0
-Item_033,Common,3st_07,,0
-Item_034,Common,3st_08,,0
-Item_035,Rare,3st_09,,0
-Item_036,Rare,3st_10,,0
-Item_037,Rare,3st_11,,0
-Item_038,Epic,3st_12,,0
-Item_039,Unique,3st_13,,1
+Item_026,Epic,2st_13,,0
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+,,,,
+Item_101,Common,각성핵,강렬한 붉은 빛과 불안정한 힘이 응축된 핵.,1
+Item_102,Common,2st_Main,,1
+,,,,,
+,,,,,
+,,,,,
 
 # Erosion
 난이도 ID,난이도이름,UI 슬롯,단계,점수,선택 그룹,선택 방식,효과 항목,효과 타입,효과 수치,선택 가능,설명
