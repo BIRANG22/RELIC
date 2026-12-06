@@ -5,10 +5,11 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 [DefaultExecutionOrder(-90)]
-public sealed class GamepadNavigationRouter : MonoBehaviour
+public sealed class GamepadNavigationRouter : BaseRaycaster
 {
     public GamepadControlProfile profile;
     public EventSystem eventSystem;
@@ -33,6 +34,8 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
     readonly List<GameObject> targets = new List<GameObject>();
     GamepadNavigationScope scope;
     GameObject hovered;
+    GameObject deferredHover;
+    bool deferHoverUntilLateUpdate;
     Vector2Int lastDirection;
     float repeatAt;
     int transitionFrame;
@@ -42,9 +45,38 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
     bool rightTriggerHeld;
     System.Action pendingConfirmation;
     string confirmationText;
-    void Awake() { if (eventSystem != null) originalNavigation = eventSystem.sendNavigationEvents; HideOverlay(); }
-    void OnDisable()
+    public override Camera eventCamera => null;
+    public override int sortOrderPriority => int.MaxValue;
+    public override int renderOrderPriority => int.MaxValue;
+
+    public override void Raycast(PointerEventData pointer, List<RaycastResult> results)
     {
+        if (!UsingGamepad || eventSystem == null || eventSystem != EventSystem.current ||
+            pointer is not ExtendedPointerEventData { pointerType: UIPointerType.MouseOrPen })
+            return;
+
+        // Route the real pointer away from UI without consuming its device input or moving it.
+        results.Add(new RaycastResult
+        {
+            gameObject = eventSystem.gameObject,
+            module = this,
+            index = results.Count,
+            screenPosition = pointer.position
+        });
+    }
+
+    protected override void Awake()
+    {
+        base.Awake();
+        if (eventSystem != null) originalNavigation = eventSystem.sendNavigationEvents;
+        HideOverlay();
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+        deferHoverUntilLateUpdate = false;
+        deferredHover = null;
         HideRecordEffectTooltips();
         SetHover(null); HideOverlay();
         if (eventSystem != null) eventSystem.sendNavigationEvents = originalNavigation;
@@ -70,6 +102,8 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         bool wasUsingGamepad = UsingGamepad;
         if (pointerActivity || pad == null) { UsingGamepad = false; pendingConfirmation = null; }
         else if (padActivity) UsingGamepad = true;
+        if (UsingGamepad && !wasUsingGamepad)
+            deferHoverUntilLateUpdate = true;
         if (Cursor.visible == UsingGamepad) Cursor.visible = !UsingGamepad;
         if (wasUsingGamepad && !UsingGamepad) HideRecordEffectTooltips();
         if (OptionPanelUI.BlockGamepadNavigation) { eventSystem.sendNavigationEvents = false; HideOverlay(); return; }
@@ -157,7 +191,7 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         }
         if (profile.Pressed(pad, profile.Cancel))
         {
-            if (isRecord && IsRecordIcon(scope.selected))
+            if (isRecord && !record.GamepadStartsInIconGrid && IsRecordIcon(scope.selected))
             {
                 record.ClearInfoSelection();
                 FocusRecordTabContent(record, enterIconGrid: false);
@@ -568,8 +602,25 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
         if (scroll.horizontal) shift.x = bounds.min.x < view.xMin ? view.xMin - bounds.min.x : bounds.max.x > view.xMax ? view.xMax - bounds.max.x : 0;
         scroll.StopMovement(); scroll.content.anchoredPosition += shift;
     }
+    void LateUpdate()
+    {
+        if (!deferHoverUntilLateUpdate) return;
+
+        // Let the EventSystem clear the real pointer's hover before starting the pad hover.
+        deferHoverUntilLateUpdate = false;
+        GameObject target = deferredHover;
+        deferredHover = null;
+        SetHover(target);
+    }
+
     void SetHover(GameObject target)
     {
+        if (deferHoverUntilLateUpdate)
+        {
+            deferredHover = target;
+            return;
+        }
+
         if (hovered == target) return;
         if (target == null && eventSystem != null && eventSystem.currentSelectedGameObject == hovered) eventSystem.SetSelectedGameObject(null);
         var pointer = new PointerEventData(eventSystem) { position = Position(target), button = PointerEventData.InputButton.Left };
@@ -708,9 +759,10 @@ public sealed class GamepadNavigationRouter : MonoBehaviour
             text += profile.Icon(profile.Confirm, pad) + " " + (pendingConfirmation != null ? "예" : "확인");
             string cancelLabel = pendingConfirmation != null ? "아니오" :
                 scope.battle != null && !scope.battle.Targeting ? "예약 취소" : "취소";
-            if (pendingConfirmation == null && scope.selected != null &&
-                scope.selected.TryGetComponent(out Button category) &&
-                record != null && record.GamepadCategories.Contains(category))
+            if (pendingConfirmation == null && record != null &&
+                (record.GamepadStartsInIconGrid ||
+                 (scope.selected != null && scope.selected.TryGetComponent(out Button category) &&
+                  record.GamepadCategories.Contains(category))))
                 cancelLabel = "나가기";
             text += "   " + profile.Icon(profile.Cancel, pad) + " " + cancelLabel;
             if (pendingConfirmation == null)

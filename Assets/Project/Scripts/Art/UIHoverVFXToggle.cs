@@ -130,7 +130,8 @@ public class UIHoverVFXToggle : MonoBehaviour, IPointerEnterHandler, IPointerExi
         GetComponent<LobbyWorldCharacterClickRelay>() != null;
 
     private bool IsHoverBlocked => IsWorldCharacter &&
-        (IsPointerBlockedByUI() || UIPanelButton.IsMenuPanelOpen || LobbyPositionModalInputBlocker.IsBlocked);
+        ((!GamepadNavigationRouter.UsingGamepad && IsPointerBlockedByUI()) ||
+         UIPanelButton.IsMenuPanelOpen || LobbyPositionModalInputBlocker.IsBlocked);
 
     public void Configure(GameObject vfx)
     {
@@ -192,6 +193,11 @@ public class UIHoverVFXToggle : MonoBehaviour, IPointerEnterHandler, IPointerExi
             wasRectHovered = false;
             SetHoverState(false);
         }
+        else if (GamepadNavigationRouter.UsingGamepad)
+        {
+            wasRectHovered = false;
+            SetHoverState(GamepadNavigationRouter.IsGamepadFocused(transform));
+        }
         else DetectUIHoverDirectly();
 
         float duration = fadeTarget > fadeAlpha ? fadeInDuration : fadeOutDuration;
@@ -208,8 +214,17 @@ public class UIHoverVFXToggle : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     public void OnPointerEnter(PointerEventData eventData) => SetHoverState(!IsHoverBlocked);
     public void OnPointerExit(PointerEventData eventData) => SetHoverState(false);
-    private void OnMouseEnter() => SetHoverState(!IsHoverBlocked);
-    private void OnMouseExit() => SetHoverState(false);
+    private void OnMouseEnter()
+    {
+        if (!GamepadNavigationRouter.UsingGamepad)
+            SetHoverState(!IsHoverBlocked);
+    }
+
+    private void OnMouseExit()
+    {
+        if (!GamepadNavigationRouter.UsingGamepad)
+            SetHoverState(false);
+    }
 
     private void DetectUIHoverDirectly()
     {
