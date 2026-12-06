@@ -142,10 +142,13 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 if (choice.GamepadButton != null && IsUsable(choice.GamepadButton.gameObject)) targets.Add(choice.GamepadButton.gameObject);
             if (targets.Count > 0) return;
         }
+        TryGetComponent(out OptionPanelUI options);
+        GameObject optionsPrimary = options != null && primaryButton != null ? primaryButton.gameObject : null;
+        GameObject optionsSave = options != null && options.SaveOptionsButton != null ? options.SaveOptionsButton.gameObject : null;
         if (explicitTargets != null && explicitTargets.Length > 0)
         {
             foreach (var target in explicitTargets)
-                if (IsUsable(target) && !targets.Contains(target)) targets.Add(target);
+                if (target != optionsPrimary && target != optionsSave && IsUsable(target) && !targets.Contains(target)) targets.Add(target);
             return;
         }
         Transform root = placement != null && placement.GamepadHasSelection && placementRoot != null ? placementRoot : CurrentRoot;
@@ -157,12 +160,12 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 if (IsUsable(toggle.gameObject)) targets.Add(toggle.gameObject);
             if (targets.Count > 0) return;
         }
-        CollectRoot(root, targets);
+        CollectRoot(root, targets, optionsPrimary, optionsSave);
         if (regionIndex == 1 && !(placement != null && placement.GamepadHasSelection))
             foreach (var additionalRoot in secondRegionAdditionalRoots)
-                if (additionalRoot != null && additionalRoot != root) CollectRoot(additionalRoot, targets);
+                if (additionalRoot != null && additionalRoot != root) CollectRoot(additionalRoot, targets, optionsPrimary, optionsSave);
     }
-    void CollectRoot(Transform root, List<GameObject> targets)
+    void CollectRoot(Transform root, List<GameObject> targets, GameObject optionsPrimary, GameObject optionsSave)
     {
         foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(false))
         {
@@ -173,7 +176,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 !(component is CompoundRecipeMaterialInteraction)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
-            if ((previousTabButton != null && component.gameObject == previousTabButton.gameObject) ||
+            if (component.gameObject == optionsPrimary || component.gameObject == optionsSave ||
+                (previousTabButton != null && component.gameObject == previousTabButton.gameObject) ||
                 (nextTabButton != null && component.gameObject == nextTabButton.gameObject)) continue;
             if (equipmentSelection != null && equipmentSelection.GamepadHasSelection &&
                 primaryButton != null && component.gameObject == primaryButton.gameObject) continue;

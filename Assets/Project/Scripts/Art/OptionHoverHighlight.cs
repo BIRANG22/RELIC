@@ -46,15 +46,15 @@ public class OptionHoverHighlight : MonoBehaviour
         targetSizeOverride = sizeOverride;
         UpdatePosition();
         group.alpha = 1f;
+
     }
 
     public void Clear(RectTransform item, bool force = false)
     {
         if (target != item || (!hideOnExit && !force)) return;
+        // A new row can take over this frame. Hide in LateUpdate only if none does.
         target = null;
         targetSizeOverride = null;
-        snap = true;
-        if (group != null) group.alpha = 0f;
     }
 
     private void LateUpdate()

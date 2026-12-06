@@ -45,6 +45,13 @@ public sealed class GamepadControlProfile : ScriptableObject
         return Icons(pad) != null && index >= 0 ? "<sprite index=" + index + ">" : Label(button, pad);
     }
     public string MovementIcon(Gamepad pad) => Icons(pad) != null ? "<sprite index=12>" : "↔";
+    public string DpadHorizontalIcon(Gamepad pad) => Icons(pad) != null
+        ? "<sprite name=\"Dpad_X\">"
+        : "← / →";
+
+    public string DpadVerticalIcon(Gamepad pad) => Icons(pad) != null
+        ? "<sprite name=\"Dpad_Y\">"
+        : "↑ / ↓";
 
     [Range(0.15f, 0.95f)] public float deadzone = 0.5f;
     [Min(0.1f)] public float repeatDelay = 0.35f;
@@ -82,6 +89,17 @@ public sealed class GamepadControlProfile : ScriptableObject
         PlayerPrefs.SetInt(PreferencePrefix + binding, (int)button);
         PlayerPrefs.Save();
     }
+    internal bool HasCustomBindings()
+    {
+        foreach (Binding binding in System.Enum.GetValues(typeof(Binding)))
+        {
+            if (GetBinding(binding) != DefaultBinding(binding))
+                return true;
+        }
+
+        return false;
+    }
+
     public void ResetBindings()
     {
         foreach (Binding binding in System.Enum.GetValues(typeof(Binding)))
