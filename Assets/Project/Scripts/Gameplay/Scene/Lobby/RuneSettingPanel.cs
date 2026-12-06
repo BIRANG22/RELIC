@@ -52,7 +52,6 @@ public class RuneSettingPanel : MonoBehaviour
     private Color uniqueRarityColor = Color.white;
     private Color exclusiveRarityColor = new Color(1f, 0.82f, 0.2f, 1f);
 
-    private Color valueHighlightColor = new Color32(0xFF, 0xC9, 0x78, 0xFF);
 
     [Header("Warning UI")]
     [SerializeField] private SettingWarningUI warningUI;
@@ -2342,43 +2341,29 @@ public class RuneSettingPanel : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(localizedDescription))
         {
             string effectDesc = NormalizeRuneEffectDesc(localizedDescription);
-            return ColorizeRuneDescriptionNumbers(ReplaceRuneEffectTokens(effectDesc, runeData.ValueRate, runeData.CountRate));
+            string description = ReplaceRuneEffectTokens(effectDesc, runeData.ValueRate, runeData.CountRate);
+            return SkillDescriptionFormatter.FormatDisplayNumbers(
+                SkillDescriptionFormatter.ReplaceEffectTokens(description, runeData.ValueRate));
         }
 
         return GameLocalization.Get(LocalizationKeys.Rune.NoEffectDescription);
     }
 
-    // 기존 색상 태그와 효과 이름의 서식을 보존하면서 일반 텍스트의 숫자만 강조합니다.
-    private static string ColorizeRuneDescriptionNumbers(string source)
-    {
-        if (string.IsNullOrEmpty(source))
-            return string.Empty;
-
-        // 치환 토큰은 이미 #FFC978 색상 태그로 감싸져 있으므로 중복 적용하지 않습니다.
-        return Regex.Replace(source,
-            @"(<color\s*=\s*[^>]+>.*?</color>)|(<[^>]+>)|(\d+(?:[.,]\d+)*)",
-            match => match.Groups[3].Success
-                ? "<color=#FFC978>" + match.Value + "</color>"
-                : match.Value,
-            RegexOptions.IgnoreCase | RegexOptions.Singleline);
-    }
-
     private string ReplaceRuneEffectTokens(string source, string valueRate, string countRate)
     {
         string result = source ?? string.Empty;
-        string colorHex = ColorUtility.ToHtmlStringRGB(valueHighlightColor);
-        result = ReplaceRuneIndexedTokens(result, "ValueRate", valueRate, colorHex);
-        result = ReplaceRuneIndexedTokens(result, "CountRate", countRate, colorHex);
+        result = ReplaceRuneIndexedTokens(result, "ValueRate", valueRate);
+        result = ReplaceRuneIndexedTokens(result, "CountRate", countRate);
 
         if (result.Contains("{ValueRate}"))
-            result = result.Replace("{ValueRate}", $"<color=#{colorHex}>{GetRuneDisplayRateValue(valueRate)}</color>");
+            result = result.Replace("{ValueRate}", SkillDescriptionFormatter.FormatDisplayNumbers(GetRuneDisplayRateValue(valueRate)));
         if (result.Contains("{CountRate}"))
-            result = result.Replace("{CountRate}", $"<color=#{colorHex}>{GetRuneDisplayRateValue(countRate)}</color>");
+            result = result.Replace("{CountRate}", SkillDescriptionFormatter.FormatDisplayNumbers(GetRuneDisplayRateValue(countRate)));
 
         return result;
     }
 
-    private static string ReplaceRuneIndexedTokens(string source, string tokenName, string values, string colorHex)
+    private static string ReplaceRuneIndexedTokens(string source, string tokenName, string values)
     {
         if (string.IsNullOrEmpty(source) || string.IsNullOrWhiteSpace(tokenName))
             return source;
@@ -2391,7 +2376,7 @@ public class RuneSettingPanel : MonoBehaviour
         {
             string token = $"{{{tokenName}{i + 1}}}";
             if (source.Contains(token))
-                source = source.Replace(token, $"<color=#{colorHex}>{GetRuneDisplayRateValue(splitValues[i])}</color>");
+                source = source.Replace(token, SkillDescriptionFormatter.FormatDisplayNumbers(GetRuneDisplayRateValue(splitValues[i])));
         }
 
         return source;

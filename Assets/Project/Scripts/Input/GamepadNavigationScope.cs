@@ -28,6 +28,10 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public bool confirmCancel;
     public Button[] tabs = System.Array.Empty<Button>();
     public bool tabsSelectImmediately = true;
+    public Button previousTabButton;
+    public Button nextTabButton;
+    public TMPro.TMP_Text previousTabHint;
+    public TMPro.TMP_Text nextTabHint;
     public bool horizontalList;
     public bool verticalList;
     public bool selectOnMove;
@@ -169,6 +173,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 !(component is CompoundRecipeMaterialInteraction)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
+            if ((previousTabButton != null && component.gameObject == previousTabButton.gameObject) ||
+                (nextTabButton != null && component.gameObject == nextTabButton.gameObject)) continue;
             if (equipmentSelection != null && equipmentSelection.GamepadHasSelection &&
                 primaryButton != null && component.gameObject == primaryButton.gameObject) continue;
             if (battle != null && regionIndex == 0 && battle.IsConsumableTarget(component.gameObject)) continue;

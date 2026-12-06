@@ -162,7 +162,7 @@ public class RelicChoiceSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerEx
         if (relicEffectText != null)
         {
             string description = compoundData != null && !string.IsNullOrWhiteSpace(compoundData.EffectDesc)
-                ? GameDataLocalization.CompoundDescription(compoundData)
+                ? GameDataLocalization.CompoundEffectDescription(compoundData)
                 : GameDataLocalization.RelicEffectDescription(relicData);
             RelicDescriptionPresenter.Set(relicEffectText, description);
         }

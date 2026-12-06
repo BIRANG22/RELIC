@@ -1404,7 +1404,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             DataManager.Instance.CompoundDatabase.TryGet(itemId, out CompoundData compound))
         {
             displayName = GameDataLocalization.CompoundName(compound);
-            effectText = GameDataLocalization.CompoundDescription(compound);
+            effectText = GameDataLocalization.CompoundEffectDescription(compound);
             resolved = true;
         }
         else if (DataManager.Instance.RelicDatabase != null &&
@@ -3094,7 +3094,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             if (!source.Contains(token))
                 continue;
 
-            source = source.Replace(token, GetDisplayRateValue(splitValues[i]));
+            source = source.Replace(token, SkillDescriptionFormatter.FormatDisplayNumbers(GetDisplayRateValue(splitValues[i])));
         }
 
         return source;
@@ -3105,7 +3105,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(token) || !source.Contains(token))
             return source;
 
-        return source.Replace(token, GetDisplayRateValue(value));
+        return source.Replace(token, SkillDescriptionFormatter.FormatDisplayNumbers(GetDisplayRateValue(value)));
     }
 
     private static string GetDisplayRateValue(string value)

@@ -16,10 +16,11 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
     [SerializeField] private TMP_Text descriptionText;
 
     [Header("Grid Effect Icons")]
-    [Tooltip("À¯°ñ(GR_Skull_bone) ÅøÆÁ¿¡ Ç¥½ÃÇÒ ¾ÆÀÌÄÜÀÔ´Ï´Ù.")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½(GR_Skull_bone) ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.")]
     [SerializeField] private Sprite skullBoneGridIcon;
-    [Tooltip("°Å¹ÌÁÙ(GR_spider_web) ÅøÆÁ¿¡ Ç¥½ÃÇÒ ½ºÇÁ¶óÀÌÆ®ÀÔ´Ï´Ù.")]
+    [Tooltip("ï¿½Å¹ï¿½ï¿½ï¿½(GR_spider_web) ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½Ô´Ï´ï¿½.")]
     [SerializeField] private Sprite spiderWebGridIcon;
+    [SerializeField] private Sprite spiderEggGridIcon;
 
     public void BindFallbackReferences(Image icon, TMP_Text title, TMP_Text description)
     {
@@ -41,7 +42,9 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
         DisableRaycastTargets();
     }
 
-    public void Set(StatusEffectRuntimeData data)
+    public void Set(StatusEffectRuntimeData data) => Set(data, recordEffectTokensOnly: false);
+
+    internal void Set(StatusEffectRuntimeData data, bool recordEffectTokensOnly)
     {
         if (data == null)
         {
@@ -65,7 +68,10 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
         if (titleText != null)
         {
             if (masterData != null && !string.IsNullOrWhiteSpace(masterData.Name))
-                titleText.text = GameDataLocalization.EffectName(masterData);
+            {
+                titleText.richText = true;
+                titleText.text = SkillDescriptionFormatter.FormatDisplayNumbers(GameDataLocalization.EffectName(masterData));
+            }
             else
                 titleText.text = data.EffectId;
         }
@@ -74,12 +80,13 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
         {
             if (masterData != null && !string.IsNullOrWhiteSpace(masterData.ToolTip))
             {
+                descriptionText.richText = true;
+                EffectLinkUnderline.Bind(descriptionText);
                 string tooltip = GameDataLocalization.EffectTooltip(masterData);
-                descriptionText.text = MonsterInnateEffectDescriptionFormatter.Format(
-                    tooltip,
-                    data.EffectId,
-                    DataManager.Instance?.EffectDatabase,
-                    DataManager.Instance?.GridEffectDatabase);
+                descriptionText.text = recordEffectTokensOnly
+                    ? RelicDescriptionFormatter.Format(tooltip)
+                    : MonsterInnateEffectDescriptionFormatter.Format(
+                        tooltip, data.EffectId, DataManager.Instance?.EffectDatabase, DataManager.Instance?.GridEffectDatabase);
             }
             else
                 descriptionText.text = string.Empty;
@@ -99,8 +106,7 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
         DisableRaycastTargets();
         if (iconImage != null)
         {
-            // Preserve the existing residue icon, and allow the skull-bone grid
-            // effect to use a sprite assigned on this tooltip item prefab.
+            // Residue uses the status icon. Other supported grid effects use prefab sprites.
             Sprite gridIcon = null;
             if (string.Equals(data.GridEffectID, "GR_Residue", StringComparison.OrdinalIgnoreCase))
                 gridIcon = GetIcon("E_Trail");
@@ -108,6 +114,8 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
                 gridIcon = skullBoneGridIcon;
             else if (string.Equals(data.GridEffectID, "GR_spider_web", StringComparison.OrdinalIgnoreCase))
                 gridIcon = spiderWebGridIcon;
+            else if (string.Equals(data.GridEffectID, "GR_spider_egg", StringComparison.OrdinalIgnoreCase))
+                gridIcon = spiderEggGridIcon;
             iconImage.sprite = gridIcon;
             // Grid effects are not beneficial or harmful. Reset pooled icon tint.
             iconImage.color = Color.white;
@@ -119,10 +127,15 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
         if (descriptionText != null)
         {
             string description = GameDataLocalization.GridEffectTooltip(data) ?? string.Empty;
-            description = description.Replace("{ValueRate1}", data.ValueRate.ToString())
-                .Replace("{ValueRate}", data.ValueRate.ToString())
-                .Replace("{Duration}", Mathf.Max(0, data.Duration).ToString());
-            descriptionText.text = SkillDescriptionFormatter.ReplaceEffectTokens(description);
+
+            string valueRate = SkillDescriptionFormatter.FormatDisplayNumbers(data.ValueRate.ToString());
+            string duration = SkillDescriptionFormatter.FormatDisplayNumbers(Mathf.Max(0, data.Duration).ToString());
+            description = description.Replace("{ValueRate1}", valueRate)
+                .Replace("{ValueRate}", valueRate)
+                .Replace("{Duration}", duration);
+            descriptionText.richText = true;
+            EffectLinkUnderline.Bind(descriptionText);
+            descriptionText.text = SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(description));
         }
     }
 
@@ -200,22 +213,27 @@ public static class MonsterInnateEffectDescriptionFormatter
         List<Reference> references = BuildReferences(
             currentEffectId, effectDatabase, gridEffectDatabase);
         if (references.Count == 0)
-            return source;
+            return SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(source));
 
         Dictionary<string, Reference> byName = references.ToDictionary(
             value => value.Name, StringComparer.Ordinal);
-        string pattern = string.Join("|", references.Select(value => Regex.Escape(value.Name)));
-        return Regex.Replace(
+        string names = string.Join("|", references.Select(value => Regex.Escape(value.Name)));
+        string pattern = @"<link\b[^>]*>.*?</link>|<[^>]+>|\{[^{}]*\}|(?<name>" + names + ")";
+        string linked = Regex.Replace(
             source,
             pattern,
             match =>
             {
+                if (!match.Groups["name"].Success)
+                    return match.Value;
+
                 Reference reference = byName[match.Value];
                 return reference.IsEffect
                     ? $"<link=\"effecticon:{reference.Id}\"><u>{reference.Name}</u></link>"
                     : $"<link=\"gridicon:{reference.Id}\"><u>{reference.Name}</u></link>";
             },
-            RegexOptions.CultureInvariant);
+            RegexOptions.CultureInvariant | RegexOptions.Singleline);
+        return SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(linked));
     }
 
     private static List<Reference> BuildReferences(

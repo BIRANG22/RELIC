@@ -18,6 +18,8 @@ namespace Relic.Gameplay.Data
         {
             targetText = text;
             enabled = targetText != null;
+            if (targetText != null)
+                EffectLinkUnderline.Bind(targetText);
         }
 
         public void OnPointerEnter(PointerEventData eventData)

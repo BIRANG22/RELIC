@@ -82,11 +82,11 @@ public sealed class MonsterInfoStatusItemUI : MonoBehaviour
             statusData.EffectId);
 
         if (nameText != null)
-            nameText.text = FormatDisplayName(
-                effectName,
-                statusData.EffectId,
-                statusData.Stack,
-                statusData.IsPassive);
+        {
+            nameText.richText = true;
+            nameText.text = SkillDescriptionFormatter.FormatDisplayNumbers(
+                FormatDisplayName(effectName, statusData.EffectId, statusData.Stack, statusData.IsPassive));
+        }
 
         if (detailText != null)
         {
@@ -118,7 +118,7 @@ public sealed class MonsterInfoStatusItemUI : MonoBehaviour
 
         string tooltip = GameDataLocalization.EffectTooltip(effectData);
         if (statusData == null)
-            return tooltip;
+            return SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(tooltip));
 
         return MonsterInnateEffectDescriptionFormatter.Format(
             tooltip,

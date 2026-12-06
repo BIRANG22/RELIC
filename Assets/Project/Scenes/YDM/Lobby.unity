@@ -20222,6 +20222,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 0
   usePressOnlyClickedState: 1
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -25658,7 +25659,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4289901234
-  m_fontColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+  m_fontColor: {r: 0.8666667, g: 0.8666667, b: 0.8666667, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -28650,6 +28651,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -31680,6 +31682,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 469190672}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -34732,6 +34735,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 532234611}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -54448,6 +54452,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -66393,6 +66398,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -66954,6 +66960,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -67097,6 +67104,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  resetTargetsOnDisable: 0
 --- !u!1 &1002115725
 GameObject:
   m_ObjectHideFlags: 0
@@ -125919,6 +125927,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -131343,7 +131352,6 @@ MonoBehaviour:
   epicRarityColor: {r: 1, g: 1, b: 1, a: 1}
   uniqueRarityColor: {r: 1, g: 1, b: 1, a: 1}
   exclusiveRarityColor: {r: 1, g: 0.82, b: 0.2, a: 1}
-  valueHighlightColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   skillInfoRangeLabel: {fileID: 0}
   skillInfoTypeLabel: {fileID: 0}
   skillInfoCostLabel: {fileID: 0}
@@ -135433,6 +135441,10 @@ MonoBehaviour:
   - {fileID: 1909441171}
   - {fileID: 1499436854}
   tabsSelectImmediately: 0
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 1
   verticalList: 0
   selectOnMove: 0
@@ -135507,6 +135519,10 @@ MonoBehaviour:
   - {fileID: 234256142}
   - {fileID: 411751191}
   tabsSelectImmediately: 1
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 0
   verticalList: 0
   selectOnMove: 0
@@ -135575,6 +135591,10 @@ MonoBehaviour:
   confirmCancel: 0
   tabs: []
   tabsSelectImmediately: 1
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 0
   verticalList: 0
   selectOnMove: 0
@@ -135645,6 +135665,10 @@ MonoBehaviour:
   confirmCancel: 0
   tabs: []
   tabsSelectImmediately: 1
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 0
   verticalList: 0
   selectOnMove: 0
@@ -135716,6 +135740,10 @@ MonoBehaviour:
   confirmCancel: 0
   tabs: []
   tabsSelectImmediately: 1
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 1
   verticalList: 0
   selectOnMove: 0
@@ -135784,6 +135812,10 @@ MonoBehaviour:
   confirmCancel: 0
   tabs: []
   tabsSelectImmediately: 1
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 0
   verticalList: 0
   selectOnMove: 0
@@ -135843,6 +135875,10 @@ MonoBehaviour:
   confirmCancel: 0
   tabs: []
   tabsSelectImmediately: 1
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 0
   verticalList: 0
   selectOnMove: 0
@@ -135899,6 +135935,10 @@ MonoBehaviour:
   confirmCancel: 0
   tabs: []
   tabsSelectImmediately: 1
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 0
   verticalList: 1
   selectOnMove: 0
@@ -135955,6 +135995,10 @@ MonoBehaviour:
   confirmCancel: 0
   tabs: []
   tabsSelectImmediately: 1
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
   horizontalList: 0
   verticalList: 0
   selectOnMove: 0
@@ -136588,7 +136632,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4289901234
-  m_fontColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+  m_fontColor: {r: 0.8666667, g: 0.8666667, b: 0.8666667, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -137685,6 +137729,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -138006,6 +138051,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -138294,6 +138340,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -138635,6 +138682,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -138934,6 +138982,7 @@ MonoBehaviour:
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05

@@ -367,14 +367,6 @@ public class UIManager : Singleton<UIManager>
         if (!IsRecordPanelOpen)
             return false;
 
-        // Info가 열려 있으면 Record 자체는 유지하고 Info만 먼저 닫습니다.
-        RecordPanelUI recordPanel = recordPanelInstance.GetComponent<RecordPanelUI>();
-        if (recordPanel != null && recordPanel.TryCloseInfo())
-        {
-            lastRecordClosedByEscapeFrame = Time.frameCount;
-            return true;
-        }
-
         HideRecord();
 
         if (closedByEscape)

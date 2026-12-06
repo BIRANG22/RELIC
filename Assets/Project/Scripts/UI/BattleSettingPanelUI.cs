@@ -818,7 +818,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (binding.Kind == TooltipKind.Compound)
         {
             if (manager.CompoundDatabase != null && manager.CompoundDatabase.TryGet(binding.DataId, out CompoundData compound) && compound != null)
-                ShowEquipmentTooltip(GameDataLocalization.CompoundName(compound), SkillDescriptionFormatter.Format(GameDataLocalization.CompoundDescription(compound), compound.ValueRate, compound.CountRate), compound.Rarity, false);
+                ShowEquipmentTooltip(GameDataLocalization.CompoundName(compound), GameDataLocalization.CompoundEffectDescription(compound), compound.Rarity, false);
             return;
         }
 
@@ -860,7 +860,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
                 skill, GameDataLocalization.SkillDetailsTemplate(skill), preview,
                 SkillDetailNumericLinkHandler.DetailedMode, string.Empty);
             int resolvedResourceCost = Mathf.Max(0, preview != null ? preview.PayAmount : skill.ResourceCostValue);
-            detail = (detail ?? string.Empty).Replace("{ResourceCostValue}", resolvedResourceCost.ToString());
+            detail = (detail ?? string.Empty).Replace("{ResourceCostValue}", SkillDescriptionFormatter.FormatDisplayNumbers(resolvedResourceCost.ToString()));
             detail = Regex.Replace(detail, "(<link=\"effecticon:[^\"]+\">)(.*?)(</link>)", "$1<u>$2</u>$3", RegexOptions.Singleline);
             SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(skillTooltipDetail, detail);
         }

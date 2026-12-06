@@ -529,7 +529,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             }
 
             displayName = GameDataLocalization.CompoundName(compound);
-            description = GameDataLocalization.CompoundDescription(compound);
+            description = GameDataLocalization.CompoundEffectDescription(compound);
             rarity = compound.Rarity;
         }
         else

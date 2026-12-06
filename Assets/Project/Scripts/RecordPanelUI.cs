@@ -18,11 +18,13 @@ public sealed class RecordPanelUI : MonoBehaviour
     [Header("Shared Record Layout")]
     [SerializeField] private RectTransform recordGridContent;
     [SerializeField] private ScrollRect recordScrollRect;
+    [SerializeField] private Scrollbar categoryScrollbar;
     [SerializeField] private RecordIconSlotUI iconSlotPrefab;
 
     [Header("Memory Layout")]
     [SerializeField] private RectTransform memoryRoot;
     [SerializeField] private RectTransform memoryScrollContent;
+    [SerializeField] private ScrollRect memoryCategoryScroll;
     [SerializeField] private RectTransform memoryCharacterButtons;
     [SerializeField] private Button memoryCharacterButtonPrefab;
     [SerializeField] private RectTransform memoryPassiveSlots;
@@ -33,6 +35,7 @@ public sealed class RecordPanelUI : MonoBehaviour
     [Header("Fragment Layout")]
     [SerializeField] private RectTransform fragmentRoot;
     [SerializeField] private RectTransform fragmentScrollContent;
+    [SerializeField] private ScrollRect fragmentCategoryScroll;
     [SerializeField] private RectTransform fragmentCategoryButtons;
     [SerializeField] private RectTransform fragmentExclusiveSlots;
     [SerializeField] private RectTransform fragmentSharedSlots;
@@ -40,7 +43,8 @@ public sealed class RecordPanelUI : MonoBehaviour
 
     [Header("Monster Layout")]
     [SerializeField] private RectTransform monsterRoot;
-    [SerializeField] private RectTransform monsterButtonViewport;
+    [SerializeField] private ScrollRect monsterCategoryScroll;
+    [SerializeField] private RectTransform monsterListContent;
     [SerializeField] private Image monsterPreviewImage;
     [SerializeField] private Image monsterOwnedItemIcon;
     [SerializeField] private RectTransform monsterActionRoot;
@@ -50,6 +54,8 @@ public sealed class RecordPanelUI : MonoBehaviour
     [SerializeField] private UnitStatusEffectTooltipItemUI monsterEffectTooltipPrefab;
     [SerializeField] private Button monsterPhaseOneButton;
     [SerializeField] private Button monsterPhaseTwoButton;
+    [SerializeField] private TMP_Text monsterPhasePreviousHint;
+    [SerializeField] private TMP_Text monsterPhaseNextHint;
 
     [Header("Record Tab Buttons")]
     [SerializeField] private Button skillTabButton;
@@ -76,7 +82,6 @@ public sealed class RecordPanelUI : MonoBehaviour
     private static Color cachedExclusiveRarityColor;
 
     private readonly List<RecordIconSlotUI> createdSlots = new();
-    private readonly HashSet<RecordIconSlotUI> clickableInfoSlots = new();
     private readonly Dictionary<Button, ColorBlock> originalButtonColors = new();
     private readonly Dictionary<RecordIconSlotUI, string> monsterIdsBySlot = new();
     private readonly Dictionary<RecordIconSlotUI, (DataManager Manager, CompoundData Compound, Sprite Icon)> compoundsBySlot = new();
@@ -88,9 +93,9 @@ public sealed class RecordPanelUI : MonoBehaviour
     [SerializeField] private TMP_Text nameTooltipText;
     [SerializeField] private float tooltipOffset = 8f;
 
-    [Header("Record Info Popup")]
+    [Header("Record Details")]
     [SerializeField] private GameObject infoPanel;
-    [SerializeField] private Button infoCancelButton;
+    [SerializeField] private TMP_Text undiscoveredInfoLabel;
     [SerializeField] private RectTransform compoundInfoRoot;
     [SerializeField] private Image compoundInfoIcon;
     [SerializeField] private TMP_Text compoundInfoName;
@@ -114,7 +119,10 @@ public sealed class RecordPanelUI : MonoBehaviour
     private Image skillInfoIcon;
     private TMP_Text skillInfoName;
     private TMP_Text skillInfoDetail;
-    private TMP_Text skillInfoType;
+    private const float SkillFastBadgeGap = 8f;
+    private RectTransform skillInfoFastBadge;
+    private TMP_Text skillInfoFastLabel;
+    private Vector4 skillInfoNameMargin;
     private Image skillInfoRange;
     private Image skillInfoResourceIcon;
     private TMP_Text skillInfoResourceValue;
@@ -125,9 +133,11 @@ public sealed class RecordPanelUI : MonoBehaviour
     private Image[] compoundMaterialIcons;
     private readonly ItemData[] compoundMaterialItems = new ItemData[3];
 
-    public bool IsInfoOpen => infoPanel != null && infoPanel.activeInHierarchy;
+    private bool IsInfoOpen => infoPanel != null && infoPanel.activeInHierarchy;
 
     private RecordIconSlotUI selectedInfoSlot;
+    public Button GamepadSelectedCategory { get; private set; }
+    public bool GamepadStartsInIconGrid => currentTab is RecordTab.Relic or RecordTab.Compound;
 
     private RectTransform hoveredTooltipTarget;
     private Transform nameTooltipOriginalParent;
@@ -163,17 +173,21 @@ public sealed class RecordPanelUI : MonoBehaviour
     private GameObject[] monsterUnknownIndicators;
     private UnitStatusEffectTooltipItemUI monsterEffectTooltip;
     private MonsterSkillEffectLinkTooltip monsterEffectTooltipOwner;
+    private readonly List<(MonsterSkillEffectLinkTooltip Owner, int LinkIndex)> gamepadEffectLinks = new();
+    private readonly ReusableComponentPool<UnitStatusEffectTooltipItemUI> gamepadEffectTooltips = new();
+    public bool ShowingGamepadEffects { get; private set; }
     private readonly Vector3[] monsterEffectTooltipCorners = new Vector3[4];
     private readonly ReusableComponentPool<MonsterInfoSkillItemUI> monsterActionItems = new();
     private bool monsterActionTemplatesResolved;
     private readonly ReusableComponentPool<RectTransform> monsterCharacteristicItems = new();
     private bool monsterCharacteristicTemplatesResolved;
     private RectTransform defaultRecordViewport;
-    private RectTransform monsterListContent;
+    private ScrollRect activeCategoryScroll;
     private Coroutine monsterPreviewAnimation;
     private Vector2? monsterPreviewLayoutPosition;
     private ColorBlock? monsterPhaseOneColors;
     private ColorBlock? monsterPhaseTwoColors;
+    private bool showingMonsterPhaseTwo;
     private UnityEngine.Events.UnityAction showMonsterPhaseOne;
     private UnityEngine.Events.UnityAction showMonsterPhaseTwo;
 
@@ -184,7 +198,6 @@ public sealed class RecordPanelUI : MonoBehaviour
         defaultRecordViewport = recordScrollRect != null ? recordScrollRect.viewport : null;
         BindButtons();
         CacheButtonColors();
-        BindInfoCancelButton();
         initialized = true;
     }
 
@@ -198,15 +211,15 @@ public sealed class RecordPanelUI : MonoBehaviour
             CacheButtonColors();
             initialized = true;
         }
-        BindInfoCancelButton();
-        HideInfo();
         HideNameTooltip();
+        if (TryGetComponent(out GamepadNavigationScope scope)) scope.selected = null;
         ShowSkillTab();
     }
 
     private void OnDisable()
     {
-        HideInfo();
+        ShowingGamepadEffects = false;
+        ClearInfoSelection();
         HideNameTooltip();
         ClearMonsterPreview();
     }
@@ -232,17 +245,94 @@ public sealed class RecordPanelUI : MonoBehaviour
     public void ShowCompoundTab() => ShowTab(RecordTab.Compound);
     public void ShowMonsterTab() => ShowTab(RecordTab.Monster);
 
-    public void OpenInfo()
+    public void ShowPreviousTab() => MoveTab(-1);
+    public void ShowNextTab() => MoveTab(1);
+
+    public GameObject GetFirstGamepadIcon() => FindGamepadIcon(0, 1);
+
+    public GameObject GetAdjacentGamepadIcon(RecordIconSlotUI current, int direction)
     {
-        OpenInfoForSlot(null);
+        if (currentTab == RecordTab.Skill && memoryRoot != null && memoryCoreSlots != null)
+            return GetAdjacentMemoryGamepadIcon(current, direction);
+
+        int index = createdSlots.IndexOf(current);
+        if (index < 0) return null;
+
+        var next = FindGamepadIcon(index + direction, direction);
+        if (next != null || !GamepadStartsInIconGrid) return next;
+
+        return FindGamepadIcon(direction < 0 ? createdSlots.Count - 1 : 0, direction);
     }
 
-    private void OpenInfoForSlot(RecordIconSlotUI slot)
+    private GameObject GetAdjacentMemoryGamepadIcon(RecordIconSlotUI current, int direction)
     {
-        ResolveReferences();
+        IEnumerable<RecordIconSlotUI> InSection(RectTransform section) =>
+            createdSlots.Where(slot => slot != null && slot.transform.parent == section);
+
+        int columns = memoryCoreSlots.TryGetComponent(out GridLayoutGroup grid)
+            ? Mathf.Max(1, grid.constraintCount)
+            : 3;
+        var cores = InSection(memoryCoreSlots).ToArray();
+        var ultimates = InSection(memoryUltimateSlots).ToArray();
+
+        // The ultimate group spans the second and third core rows.
+        if (direction < 0 && current == cores.Skip(columns * 2).Take(columns).FirstOrDefault(IsUsableGamepadIcon))
+        {
+            var lastUltimate = ultimates.LastOrDefault(IsUsableGamepadIcon);
+            if (lastUltimate != null)
+                return lastUltimate.gameObject;
+        }
+
+        var order = InSection(memoryPassiveSlots)
+            .Concat(cores.Take(columns))
+            .Concat(ultimates)
+            .Concat(cores.Skip(columns).Take(columns * 2))
+            .Concat(InSection(memoryAbilitySlots))
+            .Concat(cores.Skip(columns * 3))
+            .Where(IsUsableGamepadIcon)
+            .ToList();
+        int index = order.IndexOf(current);
+        return index >= 0 ? order[(index + direction + order.Count) % order.Count].gameObject : null;
+    }
+
+    private static bool IsUsableGamepadIcon(RecordIconSlotUI slot) =>
+        slot != null && GamepadNavigationScope.IsUsable(slot.gameObject);
+
+    private GameObject FindGamepadIcon(int index, int direction)
+    {
+        for (; index >= 0 && index < createdSlots.Count; index += direction)
+        {
+            var slot = createdSlots[index];
+            if (IsUsableGamepadIcon(slot))
+                return slot.gameObject;
+        }
+
+        return null;
+    }
+
+    public void SelectGamepadIcon(GameObject target)
+    {
+        if (target != null && target.TryGetComponent(out RecordIconSlotUI slot))
+            SelectInfoSlot(slot);
+    }
+
+    private void SelectInfoSlot(RecordIconSlotUI slot)
+    {
+        if (slot == null || slot == selectedInfoSlot || !slot.isActiveAndEnabled || !createdSlots.Contains(slot))
+            return;
+
+        ClearInfoSelection();
+        selectedInfoSlot = slot;
+        selectedInfoSlot.SetSelected(true);
         if (infoPanel == null) return;
-        BindInfoCancelButton();
-        HideNameTooltip();
+
+        if (undiscoveredInfoLabel != null && !slot.IsDiscovered)
+        {
+            undiscoveredInfoLabel.text = slot.DisplayName;
+            undiscoveredInfoLabel.gameObject.SetActive(true);
+        }
+        if (monsterIdsBySlot.TryGetValue(slot, out string monsterId))
+            BindMonsterInfo(monsterId);
 
         (DataManager Manager, CompoundData Compound, Sprite Icon) compoundDetails = default;
         bool showCompound = compoundInfoRoot != null && slot != null &&
@@ -268,29 +358,13 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (skillInfoRoot != null)
             skillInfoRoot.gameObject.SetActive(showSkill);
 
-        if (selectedInfoSlot != null && selectedInfoSlot != slot)
-            selectedInfoSlot.SetSelected(false);
-        selectedInfoSlot = slot;
-        if (selectedInfoSlot != null)
-            selectedInfoSlot.SetSelected(true);
-
-        // Show immediately. Reset any CanvasGroup left by older fade versions.
-        CanvasGroup group = infoPanel.GetComponent<CanvasGroup>();
-        if (group != null)
-        {
-            group.alpha = 1f;
-            group.interactable = true;
-            group.blocksRaycasts = true;
-        }
-        infoPanel.SetActive(true);
-        infoPanel.transform.SetAsLastSibling();
         if (showCompound)
             BindCompoundInfo(compoundDetails.Manager, compoundDetails.Compound, compoundDetails.Icon, slot.DisplayName);
         if (showRelic)
         {
             SetInfoPanelIcon(relicInfoIcon, relicDetails.Icon);
             SetInfoPanelName(relicInfoName, slot.DisplayName);
-            SetInfoPanelEffectDescription(relicInfoDetail, GameDataLocalization.RelicEffectDescription(relicDetails.Relic));
+            SetInfoPanelEffectDescription(relicInfoDetail, GameDataLocalization.RecordRelicEffectDescription(relicDetails.Relic));
             if (relicInfoLore != null)
             {
                 LocalizedTMPText.ProtectDynamicOwnership(relicInfoLore);
@@ -301,17 +375,19 @@ public sealed class RecordPanelUI : MonoBehaviour
             BindFragmentInfo(fragmentDetails.Manager, fragmentDetails.Rune, fragmentDetails.Icon, slot.DisplayName);
         if (showSkill)
             BindSkillInfo(skillDetails.Manager, skillDetails.Skill, skillDetails.Icon, slot.DisplayName);
+
+        RefreshGamepadEffectTooltips();
     }
 
-    public void HideInfo()
+    public void ClearInfoSelection()
     {
         skillInfoOccupiedEntries = 0;
         HandleSkillEntryHover(false);
         if (selectedInfoSlot != null)
             selectedInfoSlot.SetSelected(false);
         selectedInfoSlot = null;
-        if (nameTooltip != null && infoPanel != null && nameTooltip.parent == infoPanel.transform)
-            HideNameTooltip();
+        HideNameTooltip();
+        ClearEffectTooltips();
         if (compoundInfoRoot != null)
             compoundInfoRoot.gameObject.SetActive(false);
         if (relicInfoRoot != null)
@@ -320,23 +396,8 @@ public sealed class RecordPanelUI : MonoBehaviour
             fragmentInfoRoot.gameObject.SetActive(false);
         if (skillInfoRoot != null)
             skillInfoRoot.gameObject.SetActive(false);
-        if (infoPanel == null) return;
-        infoPanel.SetActive(false);
-    }
-
-    public bool TryCloseInfo()
-    {
-        if (!IsInfoOpen) return false;
-        HideInfo();
-        return true;
-    }
-
-    private void BindInfoCancelButton()
-    {
-        ResolveReferences();
-        if (infoCancelButton == null) return;
-        infoCancelButton.onClick.RemoveListener(HideInfo);
-        infoCancelButton.onClick.AddListener(HideInfo);
+        if (undiscoveredInfoLabel != null)
+            undiscoveredInfoLabel.gameObject.SetActive(false);
     }
 
     private void ResolveReferences()
@@ -364,11 +425,6 @@ public sealed class RecordPanelUI : MonoBehaviour
                 if (relicInfoLore == null)
                     relicInfoLore = relicInfoRoot.Find("Lore")?.GetComponent<TMP_Text>();
             }
-        }
-        if (infoCancelButton == null && infoPanel != null)
-        {
-            Transform cancel = infoPanel.transform.Find("Cancel");
-            if (cancel != null) infoCancelButton = cancel.GetComponent<Button>();
         }
         if (nameTooltip == null)
             nameTooltip = transform.Find("NameTooltip") as RectTransform;
@@ -426,7 +482,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             monsterRoot = defaultRecordViewport.Find("Monster") as RectTransform;
         if (monsterRoot != null)
         {
-            monsterButtonViewport ??= monsterRoot.Find("Charbutton") as RectTransform;
+
             monsterPreviewImage ??= monsterRoot.Find("Content/Preview")?.GetComponent<Image>();
             monsterOwnedItemIcon ??= monsterRoot.Find("Content/OwnedItems/Icon")?.GetComponent<Image>();
             if (monsterOwnedItemIcon != null && monsterOwnedItemHoverRelay == null)
@@ -489,19 +545,32 @@ public sealed class RecordPanelUI : MonoBehaviour
         yield return monsterTabButton;
     }
 
+    private void MoveTab(int direction)
+    {
+        Button[] tabs = GetTabButtons().ToArray();
+        int index = (int)currentTab;
+        for (int i = 1; i < tabs.Length; i++)
+        {
+            index = (index + direction + tabs.Length) % tabs.Length;
+            Button tab = tabs[index];
+            if (tab == null || !GamepadNavigationScope.IsUsable(tab.gameObject)) continue;
+            tab.onClick.Invoke();
+            return;
+        }
+    }
+
     private void ShowTab(RecordTab tab)
     {
         ResolveReferences();
-        HideInfo();
         currentTab = tab;
+        GamepadSelectedCategory = null;
         RefreshSelectedButton();
         bool showMemory = tab == RecordTab.Skill && memoryRoot != null;
         bool showFragment = tab == RecordTab.Fragment && fragmentRoot != null;
         bool showMonster = tab == RecordTab.Monster && monsterRoot != null;
-        if (showMonster)
-            EnsureMonsterListContent();
         SetRecordContent(showMemory, showFragment, showMonster);
         ClearSlots();
+        if (infoPanel != null) infoPanel.SetActive(tab != RecordTab.Monster);
         ClearGeneratedButtons(createdMemoryCharacterButtons);
         ClearGeneratedButtons(createdFragmentCategoryButtons);
         ClearGeneratedButtons(createdMonsterButtons);
@@ -614,17 +683,57 @@ public sealed class RecordPanelUI : MonoBehaviour
         ResetRecordScrollPosition();
     }
 
-    private void ResetRecordScrollPosition()
+    private void ResetRecordScrollPosition() => ResetScrollPosition(recordScrollRect);
+
+    private static void ResetScrollPosition(ScrollRect scroll)
     {
-        if (recordScrollRect != null && recordScrollRect.content != null)
+        if (scroll == null || scroll.content == null)
+            return;
+
+        scroll.StopMovement();
+        scroll.verticalNormalizedPosition = 1f;
+    }
+
+    public bool TryGetGamepadScrollEdge(ScrollRect scroll, RectTransform target, out float normalizedPosition)
+    {
+        normalizedPosition = 1f;
+        if (!scroll.vertical) return false;
+
+        IEnumerable<Component> entries;
+        if (scroll == activeCategoryScroll)
+            entries = GamepadCategories;
+        else if (scroll == recordScrollRect && target.TryGetComponent<RecordIconSlotUI>(out _))
+            entries = createdSlots;
+        else
+            return false;
+
+        RectTransform viewport = scroll.viewport;
+        float targetY = viewport.InverseTransformPoint(target.TransformPoint(target.rect.center)).y;
+        bool hasEntryAbove = false;
+        bool hasEntryBelow = false;
+        foreach (var entry in entries)
         {
-            recordScrollRect.StopMovement();
-            recordScrollRect.verticalNormalizedPosition = 1f;
+            if (entry == null || !entry.gameObject.activeInHierarchy || entry.transform is not RectTransform rect ||
+                !rect.IsChildOf(scroll.content))
+                continue;
+
+            float entryY = viewport.InverseTransformPoint(rect.TransformPoint(rect.rect.center)).y;
+            hasEntryAbove |= entryY > targetY + 1f;
+            hasEntryBelow |= entryY < targetY - 1f;
+            if (hasEntryAbove && hasEntryBelow) return false;
         }
+
+        if (hasEntryAbove) normalizedPosition = 0f;
+        return true;
     }
 
     private void SetRecordContent(bool showMemory, bool showFragment, bool showMonster)
     {
+        if (activeCategoryScroll != null)
+        {
+            activeCategoryScroll.StopMovement();
+            activeCategoryScroll.verticalScrollbar = null;
+        }
         if (memoryRoot != null)
             memoryRoot.gameObject.SetActive(showMemory);
         if (fragmentRoot != null)
@@ -633,22 +742,23 @@ public sealed class RecordPanelUI : MonoBehaviour
             monsterRoot.gameObject.SetActive(showMonster);
         if (recordGridContent != null)
             recordGridContent.gameObject.SetActive(!showMemory && !showFragment && !showMonster);
-        if (recordScrollRect == null)
-            return;
+        activeCategoryScroll = showMemory ? memoryCategoryScroll :
+            showFragment ? fragmentCategoryScroll : showMonster ? monsterCategoryScroll : null;
+        if (activeCategoryScroll != null)
+        {
+            activeCategoryScroll.verticalScrollbar = categoryScrollbar;
+            ResetScrollPosition(activeCategoryScroll);
+        }
 
-        recordScrollRect.StopMovement();
-        RectTransform scrollContent = recordGridContent;
-        if (showMemory)
-            scrollContent = memoryScrollContent;
-        else if (showFragment)
-            scrollContent = fragmentScrollContent;
-        else if (showMonster)
-            scrollContent = monsterListContent;
-
-        recordScrollRect.viewport = showMonster ? monsterButtonViewport : defaultRecordViewport;
-        recordScrollRect.content = scrollContent;
-        if (scrollContent == null && recordScrollRect.verticalScrollbar != null)
-            recordScrollRect.verticalScrollbar.gameObject.SetActive(false);
+        if (recordScrollRect != null)
+        {
+            recordScrollRect.StopMovement();
+            recordScrollRect.content = showMonster ? null : showMemory ? memoryScrollContent :
+                showFragment ? fragmentScrollContent : recordGridContent;
+            if (showMonster && recordScrollRect.verticalScrollbar != null)
+                recordScrollRect.verticalScrollbar.gameObject.SetActive(false);
+            ResetRecordScrollPosition();
+        }
     }
 
     private static void ClearGeneratedButtons(List<Button> buttons)
@@ -711,8 +821,9 @@ public sealed class RecordPanelUI : MonoBehaviour
             RefreshListScrollBounds(memoryScrollContent);
     }
 
-    private static void RefreshGeneratedButtonColors(IEnumerable<Button> buttons, Button selectedButton, ColorBlock prefabColors)
+    private void RefreshGeneratedButtonColors(IEnumerable<Button> buttons, Button selectedButton, ColorBlock prefabColors)
     {
+        GamepadSelectedCategory = selectedButton;
         foreach (Button button in buttons)
             ApplyRecordButtonColors(button, button == selectedButton, prefabColors);
     }
@@ -957,44 +1068,6 @@ public sealed class RecordPanelUI : MonoBehaviour
         ResetRecordScrollPosition();
     }
 
-    private void EnsureMonsterListContent()
-    {
-        if (monsterListContent != null || monsterButtonViewport == null)
-            return;
-
-        var list = new GameObject("MonsterButtons", typeof(RectTransform),
-            typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-        monsterListContent = (RectTransform)list.transform;
-        monsterListContent.SetParent(monsterButtonViewport, false);
-        monsterListContent.anchorMin = new Vector2(0f, 1f);
-        monsterListContent.anchorMax = new Vector2(1f, 1f);
-        monsterListContent.pivot = new Vector2(0.5f, 1f);
-        monsterListContent.anchoredPosition = Vector2.zero;
-        monsterListContent.sizeDelta = Vector2.zero;
-
-        ContentSizeFitter fitter = list.GetComponent<ContentSizeFitter>();
-        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        VerticalLayoutGroup source = monsterButtonViewport.GetComponent<VerticalLayoutGroup>();
-        if (source == null)
-            return;
-
-        VerticalLayoutGroup layout = list.GetComponent<VerticalLayoutGroup>();
-        RectOffset padding = source.padding;
-        layout.padding = new RectOffset(padding.left, padding.right,
-            Mathf.Max(8, padding.top), Mathf.Max(8, padding.bottom));
-        layout.childAlignment = source.childAlignment;
-        layout.spacing = source.spacing;
-        layout.childControlWidth = source.childControlWidth;
-        layout.childControlHeight = source.childControlHeight;
-        layout.childForceExpandWidth = source.childForceExpandWidth;
-        layout.childForceExpandHeight = source.childForceExpandHeight;
-        layout.childScaleWidth = source.childScaleWidth;
-        layout.childScaleHeight = source.childScaleHeight;
-        layout.reverseArrangement = source.reverseArrangement;
-        source.enabled = false;
-    }
-
     private static IEnumerable<MonsterMasterData> GetRecordMonsters(MonsterDatabase monsters)
     {
         if (monsters == null)
@@ -1045,10 +1118,7 @@ public sealed class RecordPanelUI : MonoBehaviour
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(monsterListContent);
         Canvas.ForceUpdateCanvases();
-        Vector2 listPosition = monsterListContent.anchoredPosition;
-        listPosition.y = 0f;
-        monsterListContent.anchoredPosition = listPosition;
-        ResetRecordScrollPosition();
+        ResetScrollPosition(monsterCategoryScroll);
 
         if (initialMonster != null)
             SelectRecordMonster(data, initialMonster, initialButton);
@@ -1123,6 +1193,21 @@ public sealed class RecordPanelUI : MonoBehaviour
         RefreshMonsterPhaseButtonColors(false);
     }
 
+    public TMP_Text MonsterPhasePreviousHint => monsterPhasePreviousHint;
+    public TMP_Text MonsterPhaseNextHint => monsterPhaseNextHint;
+    public bool CanCycleMonsterPhase => currentTab == RecordTab.Monster &&
+        monsterPhaseOneButton != null && monsterPhaseOneButton.isActiveAndEnabled && monsterPhaseOneButton.IsInteractable() &&
+        monsterPhaseTwoButton != null && monsterPhaseTwoButton.isActiveAndEnabled && monsterPhaseTwoButton.IsInteractable();
+
+    public void CycleMonsterPhase()
+    {
+        if (!CanCycleMonsterPhase) return;
+
+        // With two phases, both directions wrap to the other phase.
+        var nextPhase = showingMonsterPhaseTwo ? monsterPhaseOneButton : monsterPhaseTwoButton;
+        nextPhase.onClick.Invoke();
+    }
+
     private void SelectMonsterPhase(DataManager data, string monsterId, bool phaseTwo)
     {
         if (currentTab != RecordTab.Monster || !CanShowMonster(data, monsterId))
@@ -1134,6 +1219,7 @@ public sealed class RecordPanelUI : MonoBehaviour
 
     private void RefreshMonsterPhaseButtonColors(bool phaseTwo)
     {
+        showingMonsterPhaseTwo = phaseTwo;
         ApplyRecordButtonColors(monsterPhaseOneButton, !phaseTwo, monsterPhaseOneColors.Value);
         ApplyRecordButtonColors(monsterPhaseTwoButton, phaseTwo, monsterPhaseTwoColors.Value);
     }
@@ -1148,6 +1234,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             RebuildMonsterCharacteristics(data, monster);
         }
 
+        RefreshGamepadEffectTooltips();
         if (data.MonsterPrefabDatabase == null ||
             !data.MonsterPrefabDatabase.TryGetEntry(monsterId, out MonsterPrefabDatabase.Entry entry))
             return;
@@ -1182,7 +1269,7 @@ public sealed class RecordPanelUI : MonoBehaviour
 
     private void ClearMonsterPreview()
     {
-        HideMonsterEffectTooltip(monsterEffectTooltipOwner);
+        ClearEffectTooltips();
         SetMonsterUnknownVisible(false);
         monsterActionItems.DeactivateAll();
         monsterCharacteristicItems.DeactivateAll();
@@ -1282,7 +1369,10 @@ public sealed class RecordPanelUI : MonoBehaviour
             item.Bind(actions[i]);
             MonsterSkillEffectLinkTooltip link = item.GetComponentInChildren<MonsterSkillEffectLinkTooltip>(true);
             if (link != null)
+            {
                 link.UseRecordTooltip(monsterEffectTooltipPrefab != null ? this : null);
+                link.CollectGamepadEffectLinks(gamepadEffectLinks);
+            }
         }
     }
 
@@ -1335,25 +1425,119 @@ public sealed class RecordPanelUI : MonoBehaviour
             {
                 LocalizedTMPText.ProtectDynamicOwnership(description);
                 string name = MonsterInfoDataNameResolver.ResolveEffectName(effect, effect.EffectId);
-                string effectDescription = GameDataLocalization.EffectTooltip(effect);
-                effectDescription = MonsterInnateEffectDescriptionFormatter.Format(
-                    effectDescription, effect.EffectId, data.EffectDatabase, data.GridEffectDatabase);
-                description.text = string.IsNullOrWhiteSpace(effectDescription) ? name : $"{name} : {effectDescription}";
+                string effectDescription = RelicDescriptionFormatter.Format(GameDataLocalization.EffectTooltip(effect));
+                description.richText = true;
+                description.text = SkillDescriptionFormatter.FormatDisplayNumbers(
+                    string.IsNullOrWhiteSpace(effectDescription) ? name : $"{name} : {effectDescription}");
                 if (!description.TryGetComponent(out MonsterSkillEffectLinkTooltip link))
                     link = description.gameObject.AddComponent<MonsterSkillEffectLinkTooltip>();
                 link.UseRecordTooltip(monsterEffectTooltipPrefab != null ? this : null);
                 link.Bind(description);
+                link.CollectGamepadEffectLinks(gamepadEffectLinks);
             }
         }
     }
 
     public bool CanShowMonsterEffectTooltip => isActiveAndEnabled &&
-        ((currentTab == RecordTab.Monster && !IsInfoOpen) ||
+        (currentTab == RecordTab.Monster ||
          (IsInfoOpen &&
           ((currentTab == RecordTab.Compound && compoundInfoRoot != null && compoundInfoRoot.gameObject.activeInHierarchy) ||
            (currentTab == RecordTab.Relic && relicInfoRoot != null && relicInfoRoot.gameObject.activeInHierarchy) ||
            (currentTab == RecordTab.Fragment && fragmentInfoRoot != null && fragmentInfoRoot.gameObject.activeInHierarchy) ||
            (currentTab == RecordTab.Skill && skillInfoRoot != null && skillInfoRoot.gameObject.activeInHierarchy))));
+
+    public bool HasGamepadEffectLinks => gamepadEffectLinks.Count > 0 && CanShowMonsterEffectTooltip;
+
+    public void ToggleGamepadEffectTooltips()
+    {
+        if (ShowingGamepadEffects)
+        {
+            HideGamepadEffectTooltips();
+            return;
+        }
+
+        if (!HasGamepadEffectLinks) return;
+
+        ShowingGamepadEffects = true;
+        HideMonsterEffectTooltip(monsterEffectTooltipOwner);
+        RefreshGamepadEffectTooltips();
+    }
+
+    public void HideGamepadEffectTooltips()
+    {
+        ShowingGamepadEffects = false;
+        gamepadEffectTooltips.DeactivateAll();
+    }
+
+    private void RefreshGamepadEffectTooltips()
+    {
+        if (!ShowingGamepadEffects || !HasGamepadEffectLinks)
+        {
+            gamepadEffectTooltips.DeactivateAll();
+            return;
+        }
+
+        Canvas.ForceUpdateCanvases();
+        var effects = new List<(string EffectId, GridEffectData Grid, Vector2 Anchor)>(gamepadEffectLinks.Count);
+        foreach (var link in gamepadEffectLinks)
+            if (link.Owner != null &&
+                link.Owner.TryGetGamepadEffectLink(link.LinkIndex, out var effectId, out var gridData, out var anchor))
+                effects.Add((effectId, gridData, anchor));
+
+        gamepadEffectTooltips.Prepare(effects.Count, CreateEffectTooltipItem);
+        if (effects.Count == 0) return;
+        for (int i = 0; i < effects.Count; i++)
+            BindEffectTooltip(gamepadEffectTooltips[i], effects[i].EffectId, effects[i].Grid);
+
+        Canvas.ForceUpdateCanvases();
+        var placed = new List<Rect>(effects.Count);
+        if (currentTab != RecordTab.Monster && infoPanel != null && infoPanel.transform is RectTransform infoRect)
+        {
+            PositionGamepadEffectsUnderInfo(infoRect, effects.Count, placed);
+            return;
+        }
+
+        for (int i = 0; i < effects.Count; i++)
+            PositionEffectTooltip(gamepadEffectTooltips[i], effects[i].Anchor + Vector2.down * 8f, placed);
+    }
+
+    private void PositionGamepadEffectsUnderInfo(RectTransform infoRect, int count, List<Rect> placed)
+    {
+        Camera camera = GetEffectTooltipCamera(infoRect);
+        infoRect.GetWorldCorners(monsterEffectTooltipCorners);
+        Vector2 topLeft = RectTransformUtility.WorldToScreenPoint(camera, monsterEffectTooltipCorners[0]);
+        topLeft.y -= 8f;
+        for (int i = 0; i < count; i++)
+        {
+            PositionEffectTooltip(gamepadEffectTooltips[i], topLeft, placed);
+            if (placed.Count > 0)
+                topLeft.y = placed[placed.Count - 1].yMin - 8f;
+        }
+    }
+
+    private void ClearEffectTooltips()
+    {
+        HideMonsterEffectTooltip(monsterEffectTooltipOwner);
+        gamepadEffectTooltips.DeactivateAll();
+        gamepadEffectLinks.Clear();
+    }
+
+    private UnitStatusEffectTooltipItemUI CreateEffectTooltipItem()
+    {
+        var item = Instantiate(monsterEffectTooltipPrefab, transform, false);
+        foreach (Graphic graphic in item.GetComponentsInChildren<Graphic>(true))
+            graphic.raycastTarget = false;
+        return item;
+    }
+
+    private static void BindEffectTooltip(UnitStatusEffectTooltipItemUI item, string effectId, GridEffectData gridEffect)
+    {
+        if (gridEffect != null)
+            item.SetGridEffect(gridEffect);
+        else
+            item.Set(new StatusEffectRuntimeData(effectId, 1), recordEffectTokensOnly: true);
+        item.transform.SetAsLastSibling();
+    }
 
     public bool ShowMonsterEffectTooltip(
         MonsterSkillEffectLinkTooltip owner, string effectId, GridEffectData gridEffect, Vector2 cursor)
@@ -1362,19 +1546,10 @@ public sealed class RecordPanelUI : MonoBehaviour
             return false;
 
         if (monsterEffectTooltip == null)
-        {
-            monsterEffectTooltip = Instantiate(monsterEffectTooltipPrefab, transform, false);
-            foreach (Graphic graphic in monsterEffectTooltip.GetComponentsInChildren<Graphic>(true))
-                graphic.raycastTarget = false;
-        }
+            monsterEffectTooltip = CreateEffectTooltipItem();
 
         monsterEffectTooltipOwner = owner;
-        if (gridEffect != null)
-            monsterEffectTooltip.SetGridEffect(gridEffect);
-        else
-            monsterEffectTooltip.Set(new StatusEffectRuntimeData(effectId, 1));
-
-        monsterEffectTooltip.transform.SetAsLastSibling();
+        BindEffectTooltip(monsterEffectTooltip, effectId, gridEffect);
         Canvas.ForceUpdateCanvases();
         UpdateMonsterEffectTooltipPosition(owner, cursor);
         return true;
@@ -1392,30 +1567,80 @@ public sealed class RecordPanelUI : MonoBehaviour
 
     public void UpdateMonsterEffectTooltipPosition(MonsterSkillEffectLinkTooltip owner, Vector2 cursor)
     {
-        if (monsterEffectTooltipOwner != owner || monsterEffectTooltip == null ||
-            monsterEffectTooltip.transform is not RectTransform tooltipRect ||
-            tooltipRect.parent is not RectTransform parent)
+        if (monsterEffectTooltipOwner == owner && monsterEffectTooltip != null)
+            PositionEffectTooltip(monsterEffectTooltip, cursor + new Vector2(12f, -8f));
+    }
+
+    private void PositionEffectTooltip(UnitStatusEffectTooltipItemUI item, Vector2 topLeft, List<Rect> placed = null)
+    {
+        if (item.transform is not RectTransform rect || rect.parent is not RectTransform parent)
             return;
 
-        Canvas canvas = tooltipRect.GetComponentInParent<Canvas>();
-        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
-            ? (canvas.worldCamera != null ? canvas.worldCamera : Camera.main)
-            : null;
-        Vector2 topLeft = cursor + new Vector2(12f, -8f);
+        Camera camera = GetEffectTooltipCamera(rect);
+        rect.GetWorldCorners(monsterEffectTooltipCorners);
+        Vector2 bottomLeft = RectTransformUtility.WorldToScreenPoint(camera, monsterEffectTooltipCorners[0]);
+        Vector2 topRight = RectTransformUtility.WorldToScreenPoint(camera, monsterEffectTooltipCorners[2]);
+        Vector2 size = topRight - bottomLeft;
+        Rect screen = Rect.MinMaxRect(8f, 8f, Screen.width - 8f, Screen.height - 8f);
+        topLeft = FitEffectTooltip(topLeft, size, screen, placed);
         if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(parent, topLeft, camera, out Vector3 position))
             return;
 
-        tooltipRect.GetWorldCorners(monsterEffectTooltipCorners);
-        tooltipRect.position += position - monsterEffectTooltipCorners[1];
-        tooltipRect.GetWorldCorners(monsterEffectTooltipCorners);
-        Vector2 bottomLeft = RectTransformUtility.WorldToScreenPoint(camera, monsterEffectTooltipCorners[0]);
-        Vector2 topRight = RectTransformUtility.WorldToScreenPoint(camera, monsterEffectTooltipCorners[2]);
-        const float margin = 8f;
-        float x = topRight.x > Screen.width - margin ? Screen.width - margin - topRight.x : Mathf.Max(0f, margin - bottomLeft.x);
-        float y = topRight.y > Screen.height - margin ? Screen.height - margin - topRight.y : Mathf.Max(0f, margin - bottomLeft.y);
-        if (RectTransformUtility.ScreenPointToWorldPointInRectangle(parent, topLeft + new Vector2(x, y), camera, out Vector3 clamped))
-            tooltipRect.position += clamped - position;
+        rect.position += position - monsterEffectTooltipCorners[1];
+        placed?.Add(EffectTooltipBounds(topLeft, size));
     }
+
+    private static Camera GetEffectTooltipCamera(RectTransform rect)
+    {
+        Canvas canvas = rect.GetComponentInParent<Canvas>();
+        return canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? (canvas.worldCamera != null ? canvas.worldCamera : Camera.main)
+            : null;
+    }
+
+    private static Vector2 FitEffectTooltip(Vector2 anchor, Vector2 size, Rect screen, List<Rect> placed)
+    {
+        float maxX = Mathf.Max(screen.xMin, screen.xMax - size.x);
+        float minY = Mathf.Min(screen.yMax, screen.yMin + size.y);
+        Vector2 Clamp(float x, float y) => new(Mathf.Clamp(x, screen.xMin, maxX), Mathf.Clamp(y, minY, screen.yMax));
+
+        Vector2 best = Clamp(anchor.x, anchor.y);
+        if (placed == null || !placed.Any(bounds => bounds.Overlaps(EffectTooltipBounds(best, size))))
+            return best;
+
+        const float gap = 8f;
+        var xs = new List<float> { best.x, screen.xMin, maxX };
+        var ys = new List<float> { best.y, minY, screen.yMax };
+        foreach (Rect bounds in placed)
+        {
+            xs.Add(bounds.xMin - size.x - gap);
+            xs.Add(bounds.xMax + gap);
+            ys.Add(bounds.yMin - gap);
+            ys.Add(bounds.yMax + size.y + gap);
+        }
+
+        float bestDistance = float.PositiveInfinity;
+        foreach (float y in ys)
+            foreach (float x in xs)
+            {
+                Vector2 candidate = Clamp(x, y);
+                Rect bounds = EffectTooltipBounds(candidate, size);
+                if (placed.Any(other => other.Overlaps(bounds))) continue;
+
+                float distance = (candidate - anchor).sqrMagnitude;
+                if (candidate.y > anchor.y) distance += screen.height * screen.height;
+                if (distance >= bestDistance) continue;
+
+                best = candidate;
+                bestDistance = distance;
+            }
+
+        return best;
+    }
+
+    private static Rect EffectTooltipBounds(Vector2 topLeft, Vector2 size) =>
+        new(topLeft.x, topLeft.y - size.y, size.x, size.y);
+
 
     private void RefreshRecordNumber(DataManager data, RecordTab tab)
     {
@@ -1511,15 +1736,6 @@ public sealed class RecordPanelUI : MonoBehaviour
         }
     }
 
-    private void HandleSlotClicked(RecordIconSlotUI slot, string itemName)
-    {
-        // Undiscovered entries have no detail data and must not open Info.
-        if (slot == null || !clickableInfoSlots.Contains(slot)) return;
-        if (monsterIdsBySlot.TryGetValue(slot, out string monsterId))
-            BindMonsterInfo(monsterId);
-        OpenInfoForSlot(slot);
-    }
-
     private void ResolveSkillInfoReferences()
     {
         if (infoPanel == null)
@@ -1533,7 +1749,10 @@ public sealed class RecordPanelUI : MonoBehaviour
         skillInfoIcon = skillInfoRoot.Find("Icon")?.GetComponent<Image>();
         skillInfoName = skillInfoRoot.Find("Name")?.GetComponent<TMP_Text>();
         skillInfoDetail = skillInfoRoot.Find("Detail")?.GetComponent<TMP_Text>();
-        skillInfoType = skillInfoRoot.Find("Type/Type_text")?.GetComponent<TMP_Text>();
+        skillInfoFastBadge = skillInfoRoot.Find("Name/Type") as RectTransform;
+        skillInfoFastLabel = skillInfoFastBadge?.Find("Type_text")?.GetComponent<TMP_Text>();
+        if (skillInfoName != null)
+            skillInfoNameMargin = skillInfoName.margin;
         skillInfoRange = skillInfoRoot.Find("Range")?.GetComponent<Image>();
         skillInfoResourceIcon = skillInfoRoot.Find("Resources/Icon")?.GetComponent<Image>();
         skillInfoResourceValue = skillInfoRoot.Find("Resources/Value")?.GetComponent<TMP_Text>();
@@ -1566,12 +1785,9 @@ public sealed class RecordPanelUI : MonoBehaviour
     private void BindSkillInfo(DataManager data, SkillMasterData skill, Sprite icon, string displayName)
     {
         SetInfoPanelIcon(skillInfoIcon, icon);
-        SetInfoPanelName(skillInfoName, displayName);
-        SetInfoPanelName(skillInfoType, GetRecordSkillTypeName(skill));
+        BindSkillInfoName(displayName, skill.IsFastSkill == 1);
 
-        string description = SkillDescriptionFormatter.Format(
-            GameDataLocalization.SkillDetailsTemplate(skill), skill.ValueRate, skill.CountRate,
-            skill.ScalingType, false, skill.EffectIds, skill.ResourceCostValue);
+        string description = SkillDescriptionFormatter.Format(GameDataLocalization.SkillDetailsTemplate(skill), skill);
         SetInfoPanelEffectDescription(skillInfoDetail, description);
 
         Sprite range = null;
@@ -1593,7 +1809,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         {
             skillInfoResourceValue.gameObject.SetActive(!passive);
             if (!passive)
-                SetInfoPanelName(skillInfoResourceValue, Mathf.Max(0, skill.ResourceCostValue).ToString());
+                SetInfoPanelName(skillInfoResourceValue, SkillDescriptionFormatter.GetResourceCostDisplayText(skill));
         }
 
         skillInfoOccupiedEntries = Mathf.Clamp(skill.Entry, 0, skillInfoEntryBacks.Length);
@@ -1616,23 +1832,33 @@ public sealed class RecordPanelUI : MonoBehaviour
             SetInfoPanelName(skillInfoEntryText, $"{skillInfoOccupiedEntries}칸");
     }
 
-    private static string GetRecordSkillTypeName(SkillMasterData skill)
+    private void BindSkillInfoName(string displayName, bool isFast)
     {
-        if (skill.Category == Category.Passive)
-            return GameLocalization.Get("common.passive");
+        bool showBadge = isFast && skillInfoName != null && skillInfoFastLabel != null;
+        if (skillInfoFastBadge != null)
+            skillInfoFastBadge.gameObject.SetActive(showBadge);
 
-        bool fast = skill.IsFastSkill == 1;
-        return skill.SkillType switch
-        {
-            SkillType.Buff => GameLocalization.Get(fast ? "common.fast_buff" : "common.buff"),
-            SkillType.Debuff => GameLocalization.Get(fast ? "common.fast_debuff" : "common.debuff"),
-            SkillType.Attack => GameLocalization.Get(fast ? "common.fast_attack" : "common.attack"),
-            SkillType.Move => GameLocalization.Get("common.move"),
-            SkillType.Passive => GameLocalization.Get("common.passive"),
-            _ => string.Empty
-        };
+        if (skillInfoName == null)
+            return;
+
+        Vector4 margin = skillInfoNameMargin;
+        if (showBadge)
+            margin.z += skillInfoFastBadge.rect.width + SkillFastBadgeGap;
+        skillInfoName.margin = margin;
+
+        LocaleTMPFontGuard.Prepare(skillInfoName);
+        SetInfoPanelName(skillInfoName, displayName);
+        if (!showBadge)
+            return;
+
+        LocaleTMPFontGuard.Prepare(skillInfoFastLabel);
+        SetInfoPanelName(skillInfoFastLabel, GameLocalization.Get("ui.record.fast_skill"));
+
+        Vector3 position = skillInfoFastBadge.localPosition;
+        position.x = skillInfoName.textBounds.max.x + SkillFastBadgeGap
+            + skillInfoFastBadge.rect.width * skillInfoFastBadge.pivot.x;
+        skillInfoFastBadge.localPosition = position;
     }
-
     private void ResolveFragmentInfoReferences()
     {
         if (infoPanel == null)
@@ -1710,9 +1936,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         SetInfoPanelName(compoundInfoName, displayName);
         if (compoundInfoDetail != null)
         {
-            string description = SkillDescriptionFormatter.Format(
-                GameDataLocalization.CompoundDescription(compound), compound.ValueRate, compound.CountRate);
-            SetInfoPanelEffectDescription(compoundInfoDetail, description);
+            SetInfoPanelEffectDescription(compoundInfoDetail, GameDataLocalization.CompoundEffectDescription(compound));
         }
 
         string[] materialIds = { compound.MaterialId1, compound.MaterialId2, compound.MaterialId3 };
@@ -1747,6 +1971,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         LocalizedTMPText.ProtectDynamicOwnership(detail);
         if (detail.TryGetComponent(out SkillEffectInlineIconRenderer inlineIcons))
             inlineIcons.enabled = false;
+        detail.richText = true;
         detail.text = MonsterInfoSkillItemUI.FormatDetailForEffectHover(description);
 
         if (!detail.TryGetComponent(out MonsterSkillEffectLinkTooltip link))
@@ -1754,6 +1979,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         link.ClearHover();
         link.UseRecordTooltip(monsterEffectTooltipPrefab != null ? this : null);
         link.Bind(detail);
+        link.CollectGamepadEffectLinks(gamepadEffectLinks);
     }
 
     private static void SetInfoPanelIcon(Image image, Sprite sprite)
@@ -1902,8 +2128,7 @@ public sealed class RecordPanelUI : MonoBehaviour
 
     private void ClearSlots()
     {
-        HideInfo();
-        clickableInfoSlots.Clear();
+        ClearInfoSelection();
         monsterIdsBySlot.Clear();
         compoundsBySlot.Clear();
         relicsBySlot.Clear();
@@ -1928,8 +2153,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         string slotDisplayName = discovered
             ? displayName
             : GameLocalization.Get(LocalizationKeys.Record.Undiscovered);
-        slot.Initialize(discovered ? icon : null, slotDisplayName, discovered ? HandleSlotClicked : null, discovered, HandleSlotHover);
-        if (discovered) clickableInfoSlots.Add(slot);
+        slot.Initialize(discovered ? icon : null, slotDisplayName, (selected, _) => SelectInfoSlot(selected), discovered, HandleSlotHover);
         if (backColor.HasValue)
             slot.SetBackColor(backColor.Value);
         else if (!string.IsNullOrWhiteSpace(rarity))

@@ -50,7 +50,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
     [Header("Info Effect Value Color")]
     [Tooltip("도감과 동일하게 설명 안의 ValueRate/CountRate 치환 수치에 적용할 강조 색상입니다.")]
-    [SerializeField, HideInInspector] private Color valueHighlightColor = Color.yellow;
 
     [Header("Shared Info Labels")]
     [SerializeField, HideInInspector] private GameObject skillInfoRangeLabel;
@@ -1901,7 +1900,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         if (string.IsNullOrWhiteSpace(description) || skill == null)
             return string.Empty;
 
-        string result = SkillDescriptionFormatter.Format(
+        return SkillDescriptionFormatter.Format(
             description,
             skill.ValueRate,
             skill.CountRate,
@@ -1909,21 +1908,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             false,
             skill.EffectIds,
             skill.ResourceCostValue);
-        string colorHex = ColorUtility.ToHtmlStringRGB(valueHighlightColor);
-        return HighlightNumericTextPreservingRichTextTags(result, colorHex);
-    }
-
-    private static string HighlightNumericTextPreservingRichTextTags(string source, string colorHex)
-    {
-        if (string.IsNullOrEmpty(source))
-            return source ?? string.Empty;
-
-        return System.Text.RegularExpressions.Regex.Replace(
-            source,
-            @"<[^>]+>|(?<![#A-Za-z0-9])[-+]?\d+(?:\.\d+)?%?",
-            match => match.Value[0] == '<'
-                ? match.Value
-                : $"<color=#{colorHex}>{match.Value}</color>");
     }
 
     private static string ReplaceIndexedHighlightedValues(string source, string tokenName, string values, string colorHex, bool isCount = false)

@@ -4347,6 +4347,10 @@ MonoBehaviour:
     m_Key: ui.record.tab.monster
     m_Metadata:
       m_Items: []
+  - m_Id: 894213760556121
+    m_Key: ui.record.fast_skill
+    m_Metadata:
+      m_Items: []
   - m_Id: 11938458548838477
     m_Key: ui.help.shortcut_title
     m_Metadata:
@@ -6773,6 +6777,722 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 39644867965722630
     m_Key: ui.storagepanel.compoundtext.e006cb2b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822804922368
+    m_Key: data.monster.mon_13_1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671104
+    m_Key: data.monster.mon_13_2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671105
+    m_Key: data.monster_skill.s_monster_43.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671106
+    m_Key: data.monster_skill.s_monster_43.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671107
+    m_Key: data.monster_skill.s_monster_44.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671108
+    m_Key: data.monster_skill.s_monster_44.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671109
+    m_Key: data.monster_skill.s_monster_45.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671110
+    m_Key: data.monster_skill.s_monster_45.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671111
+    m_Key: data.monster_skill.s_monster_46.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671112
+    m_Key: data.monster_skill.s_monster_47.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671113
+    m_Key: data.monster_skill.s_monster_47.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671114
+    m_Key: data.monster_skill.s_monster_48.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671115
+    m_Key: data.monster_skill.s_monster_48.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671116
+    m_Key: data.effect.e_ember.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671117
+    m_Key: data.effect.e_ember.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671118
+    m_Key: data.effect.e_resistance.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671119
+    m_Key: data.effect.e_resistance.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671120
+    m_Key: data.effect.e_raid.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671121
+    m_Key: data.effect.e_raid.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671122
+    m_Key: data.effect.e_wild.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671123
+    m_Key: data.effect.e_wild.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671124
+    m_Key: data.effect.e_trace.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671125
+    m_Key: data.effect.e_trace.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671126
+    m_Key: data.effect.e_frenzy.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671127
+    m_Key: data.effect.e_frenzy.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671128
+    m_Key: data.relic.relic_p_001.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671129
+    m_Key: data.relic.relic_p_001.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671130
+    m_Key: data.relic.relic_p_002.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671131
+    m_Key: data.relic.relic_p_002.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671132
+    m_Key: data.relic.relic_p_003.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671133
+    m_Key: data.relic.relic_p_003.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671134
+    m_Key: data.relic.relic_p_004.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671135
+    m_Key: data.relic.relic_p_004.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671136
+    m_Key: data.relic.relic_p_005.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671137
+    m_Key: data.relic.relic_p_005.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671138
+    m_Key: data.relic.relic_p_006.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671139
+    m_Key: data.relic.relic_p_006.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671140
+    m_Key: data.relic.relic_p_007.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671141
+    m_Key: data.relic.relic_p_007.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671142
+    m_Key: data.relic.relic_p_008.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671143
+    m_Key: data.relic.relic_p_008.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671144
+    m_Key: data.relic.relic_p_009.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671145
+    m_Key: data.relic.relic_p_009.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671146
+    m_Key: data.relic.relic_p_010.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671147
+    m_Key: data.relic.relic_p_010.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671148
+    m_Key: data.relic.relic_p_011.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671149
+    m_Key: data.relic.relic_p_011.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671150
+    m_Key: data.relic.relic_p_012.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671151
+    m_Key: data.relic.relic_p_012.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671152
+    m_Key: data.relic.relic_p_013.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671153
+    m_Key: data.relic.relic_p_013.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865408
+    m_Key: data.relic.relic_p_014.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865409
+    m_Key: data.relic.relic_p_014.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865410
+    m_Key: data.relic.relic_p_015.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865411
+    m_Key: data.relic.relic_p_015.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865412
+    m_Key: data.relic.relic_p_016.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865413
+    m_Key: data.relic.relic_p_016.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865414
+    m_Key: data.relic.relic_p_017.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865415
+    m_Key: data.relic.relic_p_017.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865416
+    m_Key: data.relic.relic_p_018.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865417
+    m_Key: data.relic.relic_p_018.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865418
+    m_Key: data.relic.relic_p_019.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865419
+    m_Key: data.relic.relic_p_019.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865420
+    m_Key: data.relic.relic_p_020.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865421
+    m_Key: data.relic.relic_p_020.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865422
+    m_Key: data.relic.relic_p_021.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865423
+    m_Key: data.relic.relic_p_021.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865424
+    m_Key: data.relic.relic_p_022.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865425
+    m_Key: data.relic.relic_p_022.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865426
+    m_Key: data.relic.relic_p_023.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865427
+    m_Key: data.relic.relic_p_023.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865428
+    m_Key: data.relic.relic_p_024.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865429
+    m_Key: data.relic.relic_p_024.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865430
+    m_Key: data.relic.relic_p_025.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865431
+    m_Key: data.relic.relic_p_025.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865432
+    m_Key: data.relic.relic_p_026.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865433
+    m_Key: data.relic.relic_p_026.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865434
+    m_Key: data.relic.relic_p_027.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865435
+    m_Key: data.relic.relic_p_027.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865436
+    m_Key: data.relic.relic_p_028.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865437
+    m_Key: data.relic.relic_p_028.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865438
+    m_Key: data.relic.relic_p_029.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865439
+    m_Key: data.relic.relic_p_029.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865440
+    m_Key: data.relic.relic_p_030.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865441
+    m_Key: data.relic.relic_p_030.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865442
+    m_Key: data.relic.relic_p_031.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865443
+    m_Key: data.relic.relic_p_031.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865444
+    m_Key: data.relic.relic_p_032.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865445
+    m_Key: data.relic.relic_p_032.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865446
+    m_Key: data.relic.relic_p_033.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865447
+    m_Key: data.relic.relic_p_033.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865448
+    m_Key: data.relic.relic_p_034.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865449
+    m_Key: data.relic.relic_p_034.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865450
+    m_Key: data.relic.relic_p_035.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865451
+    m_Key: data.relic.relic_p_035.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865452
+    m_Key: data.relic.relic_p_036.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865453
+    m_Key: data.relic.relic_p_036.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865454
+    m_Key: data.relic.relic_p_037.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865455
+    m_Key: data.relic.relic_p_037.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865456
+    m_Key: data.relic.relic_p_038.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865457
+    m_Key: data.relic.relic_p_038.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865458
+    m_Key: data.relic.relic_p_039.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865459
+    m_Key: data.relic.relic_p_039.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865460
+    m_Key: data.relic.relic_p_040.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865461
+    m_Key: data.relic.relic_p_040.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865462
+    m_Key: data.relic.relic_p_041.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865463
+    m_Key: data.relic.relic_p_041.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865464
+    m_Key: data.relic.relic_p_042.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865465
+    m_Key: data.relic.relic_p_042.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865466
+    m_Key: data.relic.relic_p_043.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865467
+    m_Key: data.relic.relic_p_043.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865468
+    m_Key: data.relic.relic_p_044.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865469
+    m_Key: data.relic.relic_p_044.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865470
+    m_Key: data.relic.relic_p_045.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865471
+    m_Key: data.relic.relic_p_045.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865472
+    m_Key: data.relic.relic_p_046.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865473
+    m_Key: data.relic.relic_p_046.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865474
+    m_Key: data.relic.relic_p_047.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865475
+    m_Key: data.relic.relic_p_047.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865476
+    m_Key: data.relic.relic_p_048.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865477
+    m_Key: data.relic.relic_p_048.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865478
+    m_Key: data.relic.relic_p_049.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865479
+    m_Key: data.relic.relic_p_049.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865480
+    m_Key: data.relic.relic_p_050.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865481
+    m_Key: data.relic.relic_p_050.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865482
+    m_Key: data.relic.relic_p_051.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059712
+    m_Key: data.relic.relic_p_051.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059713
+    m_Key: data.relic.relic_p_052.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059714
+    m_Key: data.relic.relic_p_052.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059715
+    m_Key: data.relic.relic_p_053.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059716
+    m_Key: data.relic.relic_p_053.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059717
+    m_Key: data.relic.relic_p_054.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059718
+    m_Key: data.relic.relic_p_054.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059719
+    m_Key: data.relic.relic_p_055.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059720
+    m_Key: data.relic.relic_p_055.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059721
+    m_Key: data.relic.relic_p_056.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059722
+    m_Key: data.relic.relic_p_056.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059723
+    m_Key: data.relic.relic_p_057.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059724
+    m_Key: data.relic.relic_p_057.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059725
+    m_Key: data.relic.relic_p_058.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059726
+    m_Key: data.relic.relic_p_058.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059727
+    m_Key: data.relic.relic_p_059.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059728
+    m_Key: data.relic.relic_p_059.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059729
+    m_Key: data.relic.relic_p_060.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059730
+    m_Key: data.relic.relic_p_060.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059731
+    m_Key: data.relic.relic_p_061.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059732
+    m_Key: data.relic.relic_p_061.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059733
+    m_Key: data.relic.relic_p_062.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059734
+    m_Key: data.relic.relic_p_062.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059735
+    m_Key: data.relic.relic_p_063.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059736
+    m_Key: data.relic.relic_p_063.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059737
+    m_Key: data.relic.relic_p_064.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059738
+    m_Key: data.relic.relic_p_064.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059739
+    m_Key: data.relic.relic_p_065.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059740
+    m_Key: data.relic.relic_p_065.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059741
+    m_Key: data.relic.relic_p_066.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059742
+    m_Key: data.relic.relic_p_066.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059743
+    m_Key: data.relic.relic_p_067.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059744
+    m_Key: data.relic.relic_p_067.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059745
+    m_Key: data.relic.relic_p_068.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059746
+    m_Key: data.relic.relic_p_068.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059747
+    m_Key: data.relic.relic_p_069.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059748
+    m_Key: data.relic.relic_p_069.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059749
+    m_Key: data.relic.relic_p_070.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059750
+    m_Key: data.relic.relic_p_070.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059751
+    m_Key: data.relic.relic_p_071.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059752
+    m_Key: data.relic.relic_p_071.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059753
+    m_Key: data.relic.relic_p_072.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059754
+    m_Key: data.relic.relic_p_072.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059755
+    m_Key: data.relic.relic_p_073.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059756
+    m_Key: data.relic.relic_p_073.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059757
+    m_Key: data.relic.relic_p_074.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059758
+    m_Key: data.relic.relic_p_074.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059759
+    m_Key: data.relic.relic_p_075.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059760
+    m_Key: data.relic.relic_p_075.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059761
+    m_Key: data.relic.relic_p_076.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059762
+    m_Key: data.relic.relic_p_076.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059763
+    m_Key: data.item.item_101.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059764
+    m_Key: data.item.item_101.description
     m_Metadata:
       m_Items: []
   m_Metadata:

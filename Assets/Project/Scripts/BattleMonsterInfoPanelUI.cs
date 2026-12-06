@@ -1380,6 +1380,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
 
         targetText.richText = true;
         targetText.raycastTarget = true;
+        EffectLinkUnderline.Bind(targetText);
     }
 
     public void UseRecordTooltip(RecordPanelUI panel)
@@ -1425,6 +1426,83 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         return true;
     }
 
+    internal void CollectGamepadEffectLinks(List<(MonsterSkillEffectLinkTooltip Owner, int LinkIndex)> links)
+    {
+        if (recordPanel == null || targetText == null || !targetText.isActiveAndEnabled) return;
+
+        targetText.ForceMeshUpdate();
+        var textInfo = targetText.textInfo;
+        for (int i = 0; i < textInfo.linkCount; i++)
+            if (TryReadLinkId(textInfo.linkInfo[i].GetLinkID(), out string effectId, out bool gridLink) &&
+                TryResolveEffect(effectId, gridLink, out _))
+                links.Add((this, i));
+    }
+
+    internal bool TryGetGamepadEffectLink(int linkIndex, out string effectId, out GridEffectData gridData, out Vector2 screenAnchor)
+    {
+        effectId = null;
+        gridData = null;
+        screenAnchor = default;
+        if (recordPanel == null || targetText == null || !targetText.isActiveAndEnabled ||
+            targetText.canvasRenderer.cull)
+            return false;
+
+        targetText.ForceMeshUpdate();
+        var textInfo = targetText.textInfo;
+        if (linkIndex >= textInfo.linkCount) return false;
+
+        var link = textInfo.linkInfo[linkIndex];
+        if (!TryReadLinkId(link.GetLinkID(), out effectId, out bool gridLink) ||
+            !TryResolveEffect(effectId, gridLink, out gridData))
+            return false;
+
+        int firstCharacter = link.linkTextfirstCharacterIndex;
+        int lastCharacter = Mathf.Min(firstCharacter + link.linkTextLength, textInfo.characterCount) - 1;
+        int line = -1;
+        Vector2 anchor = new(float.PositiveInfinity, float.PositiveInfinity);
+        for (int i = lastCharacter; i >= firstCharacter; i--)
+        {
+            var character = textInfo.characterInfo[i];
+            if (!character.isVisible) continue;
+            if (line >= 0 && line != character.lineNumber) break;
+            line = character.lineNumber;
+
+            float underlineY = character.fontAsset != null
+                ? character.baseLine + character.fontAsset.faceInfo.underlineOffset * character.scale
+                : character.descender;
+            anchor.x = Mathf.Min(anchor.x, character.bottomLeft.x);
+            anchor.y = Mathf.Min(anchor.y, Mathf.Min(character.descender, underlineY));
+        }
+        if (line < 0) return false;
+
+        Canvas canvas = targetText.canvas;
+        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? (canvas.worldCamera != null ? canvas.worldCamera : Camera.main)
+            : null;
+        screenAnchor = RectTransformUtility.WorldToScreenPoint(camera, targetText.transform.TransformPoint(anchor));
+        return true;
+    }
+
+    private static bool TryReadLinkId(string linkId, out string effectId, out bool gridLink)
+    {
+        gridLink = linkId.StartsWith(GridLinkPrefix, StringComparison.OrdinalIgnoreCase);
+        if (!gridLink) return TryParseEffectId(linkId, out effectId);
+
+        effectId = linkId.Substring(GridLinkPrefix.Length).Trim();
+        return effectId.Length > 0;
+    }
+
+    private static bool TryResolveEffect(string effectId, bool gridLink, out GridEffectData gridData)
+    {
+        gridData = null;
+        DataManager manager = DataManager.Instance;
+        if (manager == null) return false;
+
+        return gridLink
+            ? manager.GridEffectDatabase != null && manager.GridEffectDatabase.TryGet(effectId, out gridData) && gridData != null
+            : manager.EffectDatabase != null && manager.EffectDatabase.TryGet(effectId, out EffectMasterData effect) && effect != null;
+    }
+
     private void Update()
     {
         if (targetText == null || !targetText.gameObject.activeInHierarchy)
@@ -1432,7 +1510,8 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
             ClearHover();
             return;
         }
-        if (recordPanel != null && (!recordPanel.CanShowMonsterEffectTooltip || targetText.canvasRenderer.cull))
+        if (recordPanel != null && (GamepadNavigationRouter.UsingGamepad ||
+            !recordPanel.CanShowMonsterEffectTooltip || targetText.canvasRenderer.cull))
         {
             ClearHover();
             return;
@@ -1461,17 +1540,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
             return;
         }
 
-        string linkId = textInfo.linkInfo[linkIndex].GetLinkID();
-        bool gridLink = linkId.StartsWith(GridLinkPrefix, StringComparison.OrdinalIgnoreCase);
-        string effectId;
-        if (gridLink)
-            effectId = linkId.Substring(GridLinkPrefix.Length).Trim();
-        else if (!TryParseEffectId(linkId, out effectId))
-        {
-            ClearHover();
-            return;
-        }
-        if (string.IsNullOrEmpty(effectId))
+        if (!TryReadLinkId(textInfo.linkInfo[linkIndex].GetLinkID(), out string effectId, out bool gridLink))
         {
             ClearHover();
             return;
@@ -1487,25 +1556,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
             return;
         }
 
-        DataManager manager = DataManager.Instance;
-        if (manager == null)
-        {
-            ClearHover();
-            return;
-        }
-
-        GridEffectData gridData = null;
-        if (gridLink)
-        {
-            if (manager.GridEffectDatabase == null ||
-                !manager.GridEffectDatabase.TryGet(effectId, out gridData) || gridData == null)
-            {
-                ClearHover();
-                return;
-            }
-        }
-        else if (manager.EffectDatabase == null ||
-            !manager.EffectDatabase.TryGet(effectId, out EffectMasterData effectData) || effectData == null)
+        if (!TryResolveEffect(effectId, gridLink, out var gridData))
         {
             ClearHover();
             return;

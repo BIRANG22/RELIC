@@ -2065,12 +2065,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     public static string GetResourceCostDisplayText(SkillMasterData skill)
     {
-        if (skill == null)
-            return string.Empty;
-
-        return string.IsNullOrWhiteSpace(skill.ResourceCostFormula)
-            ? skill.ResourceCostValue.ToString()
-            : skill.ResourceCostFormula.Trim();
+        return SkillDescriptionFormatter.GetResourceCostDisplayText(skill);
     }
 
     private static string GetSkillTypeName(SkillMasterData skill)

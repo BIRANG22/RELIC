@@ -29,11 +29,13 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
     private string displayName;
     private bool isSelected;
     private bool isPointerInside;
+    private bool mouseHoverVisible;
     private Action<RecordIconSlotUI, string> clickedCallback;
     private Action<RecordIconSlotUI, bool> hoverCallback;
 
     public string DisplayName => displayName;
     public bool IsSelected => isSelected;
+    public bool IsDiscovered { get; private set; }
 
     private void Awake()
     {
@@ -46,10 +48,12 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
         EnsureReferences();
 
         displayName = itemName ?? string.Empty;
+        IsDiscovered = showIcon;
         clickedCallback = onClicked;
         hoverCallback = onHover;
         isSelected = false;
         isPointerInside = false;
+        mouseHoverVisible = false;
 
         if (iconImage != null)
         {
@@ -82,24 +86,21 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
     public void SetSelected(bool selected)
     {
         isSelected = selected;
-        SetSelectVisible(isSelected || isPointerInside);
-        RefreshBorderColor();
+        RefreshSelectionVisual();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (GamepadNavigationRouter.Dispatching) return;
         isPointerInside = true;
-        SetSelectVisible(true);
-        RefreshBorderColor();
-        hoverCallback?.Invoke(this, true);
+        RefreshSelectionVisual();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (GamepadNavigationRouter.Dispatching) return;
         isPointerInside = false;
-        SetSelectVisible(isSelected);
-        RefreshBorderColor();
-        hoverCallback?.Invoke(this, false);
+        RefreshSelectionVisual();
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -112,15 +113,29 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     private void OnEnable()
     {
-        SetSelectVisible(isSelected || isPointerInside);
-        RefreshBorderColor();
+        RefreshSelectionVisual();
     }
 
     private void OnDisable()
     {
         isPointerInside = false;
-        SetSelectVisible(false);
+        RefreshSelectionVisual();
+    }
+
+    private void LateUpdate()
+    {
+        if (isPointerInside && mouseHoverVisible == GamepadNavigationRouter.UsingGamepad)
+            RefreshSelectionVisual();
+    }
+
+    private void RefreshSelectionVisual()
+    {
+        bool wasHovered = mouseHoverVisible;
+        mouseHoverVisible = isPointerInside && !GamepadNavigationRouter.UsingGamepad;
+        SetSelectVisible(isActiveAndEnabled && (isSelected || mouseHoverVisible));
         RefreshBorderColor();
+        if (wasHovered != mouseHoverVisible)
+            hoverCallback?.Invoke(this, mouseHoverVisible);
     }
 
     private void EnsureReferences()
@@ -181,6 +196,6 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
             return;
         }
 
-        borderImage.color = isPointerInside ? hoverColor : normalColor;
+        borderImage.color = mouseHoverVisible ? hoverColor : normalColor;
     }
 }

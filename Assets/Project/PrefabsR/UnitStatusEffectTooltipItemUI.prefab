@@ -69,6 +69,7 @@ MonoBehaviour:
   descriptionText: {fileID: 4859964964385404999}
   skullBoneGridIcon: {fileID: 21300000, guid: 40d7b8ea83e8cde48bdb5204d17fb42b, type: 3}
   spiderWebGridIcon: {fileID: 21300000, guid: 6158e9284ba32e74c81bb45530b7431b, type: 3}
+  spiderEggGridIcon: {fileID: 21300000, guid: 54941137540be7643b502a1e52bf59fd, type: 3}
 --- !u!1 &762621031840915382
 GameObject:
   m_ObjectHideFlags: 0
@@ -372,8 +373,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4289901234
-  m_fontColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    rgba: 4292730333
+  m_fontColor: {r: 0.8666667, g: 0.8666667, b: 0.8666667, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

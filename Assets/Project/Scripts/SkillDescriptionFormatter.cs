@@ -18,12 +18,53 @@ namespace Relic.Gameplay.Data
         private static readonly Regex TmpTagRegex = new(@"<[^>]+>", RegexOptions.Compiled);
 
 
-        public static string Format(SkillMasterData data)
+        private const string NumberColor = "#FFC978";
+        private const string NumberSize = "+2";
+        private static readonly Regex DisplayNumberRegex = new(
+            @"<color=#FFC978><size=[^>]+>[^<]*</size></color>|<noparse>.*?</noparse>|\{[^{}]*\}|<[^>]+>|(?<number>[+\-\u2212]?[0-9]+(?:[.,][0-9]+)*%?)",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+        internal static string FormatDisplayNumbers(string source)
+        {
+            return DisplayNumberRegex.Replace(source ?? string.Empty, match => match.Groups["number"].Success
+                ? FormatHighlightedNumber(match.Value)
+                : match.Value);
+        }
+
+        internal static string FormatNumericValue(string value) =>
+            SkillNumericExpression.TryParse(value, out SkillNumericExpression expression) && expression.UsesX
+                ? FormatHighlightedNumber(value.Trim())
+                : FormatDisplayNumbers(value);
+
+        internal static string FormatHighlightedNumber(string value, string size = NumberSize) =>
+            $"<color={NumberColor}><size={size}>{value}</size></color>";
+
+        private static string ColorEffectName(string name, EffectType effectType) => effectType switch
+        {
+            EffectType.Beneficial => $"<color=#7295D6>{name}</color>",
+            EffectType.Harmful => $"<color=#D98A7E>{name}</color>",
+            _ => name
+        };
+
+        public static string Format(SkillMasterData data) => Format(data?.Details, data);
+
+        internal static string Format(string description, SkillMasterData data)
+        {
+            if (data == null || string.IsNullOrWhiteSpace(description))
+                return string.Empty;
+
+            description = description.Replace("{ResourceCostValue}", FormatNumericValue(GetResourceCostDisplayText(data)));
+            return Format(description, data.ValueRate, data.CountRate, data.ScalingType, false, data.EffectIds);
+        }
+
+        internal static string GetResourceCostDisplayText(SkillMasterData data)
         {
             if (data == null)
                 return string.Empty;
 
-            return Format(data.Details, data.ValueRate, data.CountRate, data.ScalingType, false, data.EffectIds, data.ResourceCostValue);
+            return string.IsNullOrWhiteSpace(data.ResourceCostFormula)
+                ? data.ResourceCostValue.ToString(CultureInfo.InvariantCulture)
+                : data.ResourceCostFormula.Trim();
         }
 
         public static string Format(string description, string valueRate, string countRate)
@@ -51,7 +92,7 @@ namespace Relic.Gameplay.Data
             // SkillMaster resource-cost placeholders are authored independently of effect values.
             if (resourceCostValue.HasValue)
                 description = description.Replace("{ResourceCostValue}",
-                    resourceCostValue.Value.ToString(CultureInfo.InvariantCulture));
+                    FormatDisplayNumbers(resourceCostValue.Value.ToString(CultureInfo.InvariantCulture)));
 
             // Add the repetition to the matching clause rather than the whole skill.
             // This also supports independently repeated effects (e.g. Strike;Vulnerable).
@@ -64,7 +105,7 @@ namespace Relic.Gameplay.Data
             {
                 int missingIndex = FindSpecialEffectIndex(effectIds, "E_MissingHPStrike");
                 string resolved = GetByIndexOrFirst(Split(valueRate), missingIndex, "0");
-                description = description.Replace("{E_MissingHPStrike}", GetDisplayValue(resolved));
+                description = description.Replace("{E_MissingHPStrike}", FormatDisplayNumbers(GetDisplayValue(resolved)));
             }
             // ArmorStrike uses the caster's current armor. The battle preview has
             // already resolved that value, including 0 armor -> 0 damage.
@@ -73,7 +114,7 @@ namespace Relic.Gameplay.Data
             {
                 int armorIndex = FindSpecialEffectIndex(effectIds, "E_ArmorStrike");
                 string resolved = GetByIndexOrFirst(Split(valueRate), armorIndex, "0");
-                description = description.Replace("{E_ArmorStrike}", GetDisplayValue(resolved));
+                description = description.Replace("{E_ArmorStrike}", FormatDisplayNumbers(GetDisplayValue(resolved)));
             }
 
             // Use the authored, localized Details sentence as-is. Do not rebuild
@@ -87,7 +128,7 @@ namespace Relic.Gameplay.Data
             result = ReplaceScalingSingle(result, "{ScalingValue}", scalingType, valueRate);
             result = ReplaceSingle(result, "{ValueRate}", valueRate);
             result = ReplaceSingle(result, "{CountRate}", countRate);
-            return ReplaceEffectTokens(result, valueRate);
+            return FormatDisplayNumbers(ReplaceEffectTokens(result, valueRate));
         }
 
 
@@ -253,20 +294,22 @@ namespace Relic.Gameplay.Data
                     {
                         string effectName = GameDataLocalization.EffectName(missingEffect);
                         if (!string.IsNullOrWhiteSpace(effectName) && effectName.Contains("{ValueRate}"))
-                            return effectName.Replace("{ValueRate}", GetDisplayValue(missingHpRate));
+                            return effectName.Replace("{ValueRate}", FormatDisplayNumbers(GetDisplayValue(missingHpRate)));
                     }
                     return global::GameLocalization.FormatWithFallback(
                         "skill.effect.missing_hp_strike.value_format",
                         "¿“¿∫ √º∑¬¿« {0}%",
-                        GetDisplayValue(missingHpRate));
+                        FormatDisplayNumbers(GetDisplayValue(missingHpRate)));
                 }
 
                 string displayName = effectId;
+                EffectType effectType = EffectType.Neutral;
                 DataManager dataManager = DataManager.Instance;
                 if (dataManager?.EffectDatabase != null &&
                     dataManager.EffectDatabase.TryGet(effectId, out EffectMasterData effect) &&
                     effect != null)
                 {
+                    effectType = effect.EffectType;
                     string localizedName = GameDataLocalization.EffectName(effect);
                     if (!string.IsNullOrWhiteSpace(localizedName))
                         displayName = localizedName;
@@ -277,7 +320,7 @@ namespace Relic.Gameplay.Data
                     return displayName;
 
                 string safeId = effectId.Replace("\"", string.Empty);
-                return $"<link=\"effecticon:{safeId}\">{displayName}</link><space=1em>";
+                return $"<link=\"effecticon:{safeId}\">{ColorEffectName(displayName, effectType)}</link><space=1em>";
             });
         }
 
@@ -298,7 +341,7 @@ namespace Relic.Gameplay.Data
 
                 string type = GetByIndexOrFirst(typeArray, i, "None");
                 string value = GetByIndexOrFirst(valueArray, i, "0");
-                source = source.Replace(token, FormatScalingValue(type, value));
+                source = source.Replace(token, FormatScalingText(type, FormatNumericValue(GetDisplayValue(value))));
             }
 
             return source;
@@ -311,12 +354,14 @@ namespace Relic.Gameplay.Data
 
             string type = GetByIndexOrFirst(Split(scalingTypes), 0, "None");
             string value = GetByIndexOrFirst(Split(values), 0, "0");
-            return source.Replace(token, FormatScalingValue(type, value));
+            return source.Replace(token, FormatScalingText(type, FormatNumericValue(GetDisplayValue(value))));
         }
 
-        public static string FormatScalingValue(string scalingType, string value)
+        public static string FormatScalingValue(string scalingType, string value) =>
+            FormatScalingText(scalingType, GetDisplayValue(value));
+
+        private static string FormatScalingText(string scalingType, string displayValue)
         {
-            string displayValue = GetDisplayValue(value);
             string normalized = string.IsNullOrWhiteSpace(scalingType) ? "None" : scalingType.Trim();
 
             if (normalized.Equals("MissingHP", StringComparison.OrdinalIgnoreCase))
@@ -351,18 +396,18 @@ namespace Relic.Gameplay.Data
                 return source;
 
             string first = GetByIndexOrFirst(Split(values), 0, string.Empty);
-            return source.Replace(token, token == "{CountRate}" ? FormatCountValue(first) : GetDisplayValue(first));
+            return source.Replace(token, token == "{CountRate}" ? FormatCountValue(first) : FormatNumericValue(GetDisplayValue(first)));
         }
 
         private static string FormatReplacementValue(string tokenName, string value)
         {
-            return tokenName == "CountRate" ? FormatCountValue(value) : GetDisplayValue(value);
+            return tokenName == "CountRate" ? FormatCountValue(value) : FormatNumericValue(GetDisplayValue(value));
         }
 
         private static string FormatCountValue(string value)
         {
             string display = GetDisplayValue(value);
-            return display == "?" ? display : "x" + display;
+            return display == "?" ? display : "x" + FormatNumericValue(display);
         }
 
         private static string[] Split(string text)

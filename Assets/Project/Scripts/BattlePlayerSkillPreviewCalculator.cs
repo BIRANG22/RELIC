@@ -225,9 +225,9 @@ public static class BattlePlayerSkillPreviewCalculator
             display = $"{display}({formula})";
 
         if (linkId == hoveredLinkId || hoveredLinkId == SkillDetailNumericLinkHandler.AllLinksHoverId)
-            display = $"<size={SkillDetailNumericLinkHandler.HoverScalePercent}%>{display}</size>"; // Skill_Details Hover 시 숫자 1.2배
+            display = SkillDescriptionFormatter.FormatHighlightedNumber(display, $"{SkillDetailNumericLinkHandler.HoverScalePercent}%"); // Skill_Details Hover 시 숫자 1.2배
 
-        return $"<link=\"{linkId}\"><color=#FFEB04>{display}</color></link>";
+        return $"<link=\"{linkId}\">{display}</link>";
     }
 
     private static BattleSkillNumberBreakdown BuildEffectValueBreakdown(

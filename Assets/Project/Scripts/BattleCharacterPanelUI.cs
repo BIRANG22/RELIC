@@ -1687,10 +1687,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
                     return;
                 }
                 name = GameDataLocalization.CompoundName(compound);
-                detail = SkillDescriptionFormatter.Format(
-                    GameDataLocalization.CompoundDescription(compound),
-                    compound.ValueRate,
-                    compound.CountRate);
+                detail = GameDataLocalization.CompoundEffectDescription(compound);
                 ShowEquipmentTooltip(name, detail, compound.Rarity);
                 return;
         }
@@ -5223,7 +5220,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             int resolvedTooltipCost = Mathf.Max(0, preview != null
                 ? preview.PayAmount : skillData.ResourceCostValue);
             tooltipDetail = (tooltipDetail ?? string.Empty).Replace(
-                "{ResourceCostValue}", resolvedTooltipCost.ToString());
+                "{ResourceCostValue}", SkillDescriptionFormatter.FormatDisplayNumbers(resolvedTooltipCost.ToString()));
 
             // TooltipPanel의 Detail도 다른 스킬 설명 UI와 동일하게
             // effecticon 링크를 실제 상태효과 아이콘 이미지로 렌더링합니다.
