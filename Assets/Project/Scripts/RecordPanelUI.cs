@@ -154,6 +154,10 @@ public sealed class RecordPanelUI : MonoBehaviour
         RecordTab.Monster => createdMonsterButtons,
         _ => Array.Empty<Button>()
     };
+    internal bool CanEnterGamepadView(GameObject target) =>
+        (currentTab is RecordTab.Skill or RecordTab.Fragment) &&
+        target != null && target.TryGetComponent(out Button button) && GamepadCategories.Contains(button);
+
     public Button GamepadActiveTab => currentTab switch
     {
         RecordTab.Skill => skillTabButton, RecordTab.Fragment => fragmentTabButton,

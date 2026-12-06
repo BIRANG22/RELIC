@@ -245,20 +245,18 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         { RequestButton(scope.primaryButton, scope.confirmPrimary, scope.primaryLabel + "을 진행할까요?"); RefreshOverlay(pad); return; }
         if (scope.mapScroll != null && pad.rightStick.ReadValue().sqrMagnitude > 0.05f)
             scope.mapScroll.horizontalNormalizedPosition = Mathf.Clamp01(scope.mapScroll.horizontalNormalizedPosition + pad.rightStick.x.ReadValue() * Time.unscaledDeltaTime * 0.6f);
-        bool confirmPressed = profile.Pressed(pad, profile.Confirm);
-        if (step.y != 0) Move(step);
-        if (confirmPressed && options != null && options.GamepadAdjustRow(scope.selected, 1, ActivateOptionArrow))
-        {
-            SetHover(scope.selected);
-            RefreshOverlay(pad);
-            return;
-        }
-        if (step.x != 0 && step.y == 0) Move(step);
+        if (step != Vector2Int.zero) Move(step);
         SetHover(scope.selected);
-        if (confirmPressed && GamepadNavigationScope.IsUsable(scope.selected))
+        bool canConfirm = isRecord
+            ? record.CanEnterGamepadView(scope.selected)
+            : options == null || options.IsGamepadControlTab;
+        if (canConfirm && profile.Pressed(pad, profile.Confirm) && GamepadNavigationScope.IsUsable(scope.selected))
         {
-            if (isRecord && TryEnterRecordIcons(record))
+            if (isRecord)
             {
+                Activate(scope.selected);
+                if (TryFocusFirstRecordIcon(record))
+                    SetHover(scope.selected);
                 RefreshOverlay(pad);
                 return;
             }
@@ -420,6 +418,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         return first;
     }
 
+
     static bool IsOptionContentControl(GameObject target, GameObject content)
     {
         if (target == null || content == null || target == content ||
@@ -502,20 +501,6 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (enterIconGrid && record.GamepadStartsInIconGrid && TryFocusFirstRecordIcon(record)) return;
 
         scope.selected = record.GamepadActiveTab != null ? record.GamepadActiveTab.gameObject : null;
-    }
-
-    bool TryEnterRecordIcons(RecordPanelUI record)
-    {
-        if (!scope.selected.TryGetComponent(out Button button)) return false;
-        bool isCategory = record.GamepadCategories.Contains(button);
-        if (!isCategory && (record.GamepadCategories.Count > 0 || button != record.GamepadActiveTab))
-            return false;
-
-        if (isCategory) Invoke(button);
-        if (!TryFocusFirstRecordIcon(record)) return isCategory;
-
-        SetHover(scope.selected);
-        return true;
     }
 
     bool TryFocusFirstRecordIcon(RecordPanelUI record)
@@ -947,8 +932,16 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             prompt.gameObject.SetActive(!scope.hidePrompt && !scope.directConfirmation);
             string text = pendingConfirmation != null ? confirmationText + "   " : "";
             bool controlTab = options != null && options.IsGamepadControlTab;
-            string confirmLabel = pendingConfirmation != null ? "예" : controlTab ? "변경" : "확인";
-            text += profile.Icon(profile.Confirm, pad) + " " + confirmLabel;
+            bool recordCanConfirm = record == null || record.CanEnterGamepadView(scope.selected);
+            if (pendingConfirmation != null || (options == null && recordCanConfirm) || controlTab)
+            {
+                string confirmLabel = pendingConfirmation != null ? "예" : controlTab ? "변경" : "확인";
+                text += profile.Icon(profile.Confirm, pad) + " " + confirmLabel;
+            }
+            else if (options != null)
+            {
+                text += profile.DpadHorizontalIcon(pad) + " 변경";
+            }
             string cancelLabel = pendingConfirmation != null ? "아니오" :
                 scope.battle != null && !scope.battle.Targeting ? "예약 취소" : "취소";
             if (pendingConfirmation == null && (options != null ||
@@ -956,15 +949,11 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                  (scope.selected != null && scope.selected.TryGetComponent(out Button category) &&
                   record.GamepadCategories.Contains(category))))))
                 cancelLabel = "나가기";
-            text += "   " + profile.Icon(profile.Cancel, pad) + " " + cancelLabel;
+            text += (text.Length > 0 ? "   " : "") + profile.Icon(profile.Cancel, pad) + " " + cancelLabel;
             if (pendingConfirmation == null)
             {
                 if (options != null)
-                {
                     text += "   " + profile.DpadVerticalIcon(pad) + " 이동";
-                    if (!controlTab)
-                        text += "   " + profile.DpadHorizontalIcon(pad) + " 변경";
-                }
                 else if (targets.Count > 1)
                     text += "   " + profile.MovementIcon(pad) + " 이동";
                 if ((scope.tabs.Length > 0 && !hasTabHints) || scope.regions.Length > 1 || scope.battle != null)
