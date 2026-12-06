@@ -21,6 +21,7 @@ public sealed class ChangeBrightness : MonoBehaviour
 
     private readonly List<StepImage> stepImages = new();
     private int currentStep;
+    private Slider slider;
 
     private sealed class StepImage
     {
@@ -30,18 +31,26 @@ public sealed class ChangeBrightness : MonoBehaviour
         public Coroutine FadeCoroutine;
     }
 
-    private void Start()
+    private void Awake()
     {
+        slider = GetComponent<Slider>();
         ResolveRoots();
         BuildStepImages();
         RegisterDragInput();
+    }
 
-        currentStep = BrightnessToStep(GetCurrentBrightness());
-        ApplyStep(currentStep, save: true, animate: false);
+    private void OnEnable()
+    {
+        ApplyStep(BrightnessToStep(GetCurrentBrightness()), save: false, animate: false);
+        if (slider != null)
+            slider.onValueChanged.AddListener(HandleSliderChanged);
     }
 
     private void OnDisable()
     {
+        if (slider != null)
+            slider.onValueChanged.RemoveListener(HandleSliderChanged);
+
         for (int i = 0; i < stepImages.Count; i++)
         {
             StepImage stepImage = stepImages[i];
@@ -230,9 +239,14 @@ public sealed class ChangeBrightness : MonoBehaviour
         ApplyStep(step, save, animate: true);
     }
 
+    private void HandleSliderChanged(float value) =>
+        ApplyStep(Mathf.RoundToInt(value), save: true, animate: true);
+
     private void ApplyStep(int step, bool save, bool animate)
     {
         currentStep = Mathf.Clamp(step, MinStep, MaxStep);
+        if (slider != null)
+            slider.SetValueWithoutNotify(currentStep);
         float brightness = StepToBrightness(currentStep);
 
         if (Settings.Instance != null)

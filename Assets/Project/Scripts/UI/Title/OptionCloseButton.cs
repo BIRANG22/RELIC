@@ -18,7 +18,11 @@ public class OptionCloseButton : MonoBehaviour, IPointerEnterHandler
     {
         PlayClickSound();
 
-        UIManager.Instance.HideOption();
+        OptionPanelUI options = GetComponentInParent<OptionPanelUI>();
+        if (options != null)
+            options.RequestCloseOption();
+        else if (UIManager.Instance != null)
+            UIManager.Instance.HideOption();
     }
 
     private void PlayHoverSound()

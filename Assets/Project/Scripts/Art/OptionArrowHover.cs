@@ -1,8 +1,9 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public class OptionArrowHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class OptionArrowHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     [Header("Scale")]
     [SerializeField] private RectTransform scaleTarget;
@@ -12,10 +13,14 @@ public class OptionArrowHover : MonoBehaviour, IPointerEnterHandler, IPointerExi
     [Header("Hover Sound (Optional)")]
     [SerializeField, SoundId(SoundCategory.Sfx)] private string hoverSfxId;
 
+    private const float PressHoldDuration = 0.12f;
+    private static readonly Vector3 PressScale = new(1.1f, 1.1f, 1f);
+
     private Vector3 originalScale;
     private Vector3 startScale;
     private Vector3 targetScale;
     private float elapsed;
+    private float pressTimeRemaining;
     private bool animating;
     private bool hovered;
 
@@ -25,6 +30,7 @@ public class OptionArrowHover : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (scaleTarget == null) return;
         originalScale = scaleTarget.localScale;
         hovered = animating = false;
+        pressTimeRemaining = 0f;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -33,14 +39,27 @@ public class OptionArrowHover : MonoBehaviour, IPointerEnterHandler, IPointerExi
         hovered = true;
         if (!string.IsNullOrWhiteSpace(hoverSfxId))
             AudioManager.Instance?.PlaySfx(hoverSfxId);
-        BeginScale(Vector3.Scale(originalScale, hoverScale));
+        if (pressTimeRemaining <= 0f) BeginScale(RestScale);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         hovered = false;
-        BeginScale(originalScale);
+        if (pressTimeRemaining <= 0f) BeginScale(RestScale);
     }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (!isActiveAndEnabled || scaleTarget == null || eventData.button != PointerEventData.InputButton.Left ||
+            (TryGetComponent(out Button button) && !button.IsInteractable()))
+            return;
+
+        scaleTarget.localScale = Vector3.Scale(RestScale, PressScale);
+        pressTimeRemaining = PressHoldDuration;
+        animating = false;
+    }
+
+    private Vector3 RestScale => hovered ? Vector3.Scale(originalScale, hoverScale) : originalScale;
 
     private void BeginScale(Vector3 destination)
     {
@@ -54,7 +73,15 @@ public class OptionArrowHover : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     private void Update()
     {
-        if (!animating || scaleTarget == null) return;
+        if (scaleTarget == null) return;
+        if (pressTimeRemaining > 0f)
+        {
+            pressTimeRemaining -= Time.unscaledDeltaTime;
+            if (pressTimeRemaining > 0f) return;
+            BeginScale(RestScale);
+        }
+        if (!animating) return;
+
         elapsed += Time.unscaledDeltaTime;
         float t = transitionDuration <= 0f ? 1f : Mathf.Clamp01(elapsed / transitionDuration);
         scaleTarget.localScale = Vector3.LerpUnclamped(startScale, targetScale, t * t * (3f - 2f * t));
@@ -65,5 +92,6 @@ public class OptionArrowHover : MonoBehaviour, IPointerEnterHandler, IPointerExi
     {
         if (scaleTarget != null) scaleTarget.localScale = originalScale;
         hovered = animating = false;
+        pressTimeRemaining = 0f;
     }
 }

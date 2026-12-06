@@ -46,6 +46,7 @@ public partial class OptionPanelUI : MonoBehaviour
     [SerializeField] private ShortcutRow[] shortcutRows;
     [SerializeField] private Button shortcutResetButton;
     [SerializeField] private TMP_Text shortcutResetText;
+    [SerializeField] private TMP_Text shortcutResetHint;
 
     [Header("Resolution")]
     [SerializeField] private Button resolutionPreviousButton;
@@ -91,6 +92,23 @@ public partial class OptionPanelUI : MonoBehaviour
     private bool languageReady;
     private int languageInitVersion;
 
+    [Header("Settings Confirmation")]
+    [SerializeField] private Button saveOptionsButton;
+    [SerializeField] private TMP_Text saveOptionsHint;
+    private Locale pendingLanguage;
+    private int? pendingResolution;
+    private ResolutionManager.DisplayMode? pendingDisplayMode;
+    private ControlDeviceMode? pendingControlDeviceMode;
+
+    internal bool HasPendingSettings =>
+        pendingLanguage != null || pendingResolution.HasValue ||
+        pendingDisplayMode.HasValue || pendingControlDeviceMode.HasValue;
+    internal Button SaveOptionsButton => saveOptionsButton;
+    internal TMP_Text SaveOptionsHint => saveOptionsHint;
+    internal TMP_Text ShortcutResetHint => shortcutResetHint;
+    internal string SaveOptionsLabel => LocalizedOptionText(
+        "변경 내용 저장", "Save Changes", "変更を保存", "保存更改", "儲存變更", "Guardar cambios");
+
     [Header("Save Toast")]
     [SerializeField] private float saveToastDuration = 1.4f;
     [SerializeField] private int saveToastSortingOrder = 32100;
@@ -126,9 +144,11 @@ public partial class OptionPanelUI : MonoBehaviour
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady += OnLocaleTableReady;
 
         AutoFindReferences();
+        ClearPendingSettings();
+        if (saveOptionsButton != null)
+            saveOptionsButton.onClick.AddListener(RequestSaveSettings);
         BindShortcutRows();
         BindControlDeviceSelectors();
-        RefreshShortcutHoverSound();
         BindArrowSelectors();
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLanguageChanged;
         LocalizationSettings.SelectedLocaleChanged += OnSelectedLanguageChanged;
@@ -149,6 +169,9 @@ public partial class OptionPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        if (saveOptionsButton != null)
+            saveOptionsButton.onClick.RemoveListener(RequestSaveSettings);
+        ClearPendingSettings();
         UnbindControlDeviceSelectors();
         RestoreTabColors();
         languageInitVersion++;
@@ -243,6 +266,35 @@ public partial class OptionPanelUI : MonoBehaviour
         GamepadActiveContent == resolutionContent ? graphicButton :
         GamepadActiveContent == soundContent ? audioButton : controlButton;
 
+    internal bool IsGamepadControlTab => controlContent != null && GamepadActiveContent == controlContent;
+
+    internal bool IsGamepadControlScroll(ScrollRect scroll) =>
+        control != null && scroll.content == control && IsGamepadControlTab;
+
+    public void ShowPreviousTab() => MoveTab(-1);
+    public void ShowNextTab() => MoveTab(1);
+
+    private void MoveTab(int direction)
+    {
+        Button[] tabs = { gameButton, graphicButton, audioButton, controlButton };
+        int current = System.Array.IndexOf(tabs, GamepadActiveTab);
+        if (current < 0 && direction < 0)
+            current = 0;
+
+        for (int offset = 1; offset <= tabs.Length; offset++)
+        {
+            int index = (current + direction * offset + tabs.Length) % tabs.Length;
+            Button tab = tabs[index];
+            if (tab == null || !GamepadNavigationScope.IsUsable(tab.gameObject))
+                continue;
+
+            tab.onClick.Invoke();
+            return;
+        }
+    }
+
+    internal bool IsCapturingKeyboardShortcut => capturingShortcut.HasValue;
+
     public bool GamepadCancelCapture()
     {
         if (capturingPadBinding.HasValue) { EndPadCapture(); return true; }
@@ -258,24 +310,15 @@ public partial class OptionPanelUI : MonoBehaviour
         if (!capturingShortcut.HasValue)
             return;
 
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Backspace))
         {
             capturingShortcut = null;
             RefreshShortcutRows();
             return;
         }
-
-        if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace))
-        {
-            BattleKeyboardShortcutBindings.Set(capturingShortcut.Value, KeyCode.None);
-            capturingShortcut = null;
-            RefreshShortcutRows();
-            return;
-        }
-
         foreach (KeyCode key in System.Enum.GetValues(typeof(KeyCode)))
         {
-            if (key == KeyCode.None || (int)key >= (int)KeyCode.Mouse0 || !Input.GetKeyDown(key))
+            if (key == KeyCode.None || key == KeyCode.Escape || (int)key >= (int)KeyCode.Mouse0 || !Input.GetKeyDown(key))
                 continue;
 
             BattleKeyboardShortcutBindings.Set(capturingShortcut.Value, key);
@@ -283,6 +326,93 @@ public partial class OptionPanelUI : MonoBehaviour
             RefreshShortcutRows();
             return;
         }
+    }
+
+    internal void RequestSaveSettings()
+    {
+        UIManager manager = UIManager.Instance;
+        if (!HasPendingSettings || manager == null || manager.IsConfirmDialogOpen)
+            return;
+
+        string message = LocalizedOptionText(
+            "변경 내용을 저장할까요?", "Save your changes?", "変更を保存しますか？",
+            "要保存更改吗？", "要儲存變更嗎？", "¿Guardar los cambios?");
+        manager.ShowConfirmDialog(message,
+            () =>
+            {
+                manager.HideConfirmDialog();
+                if (isActiveAndEnabled && HasPendingSettings)
+                    ApplyPendingSettings();
+            },
+            manager.HideConfirmDialog);
+    }
+
+    internal void RequestCloseOption()
+    {
+        UIManager manager = UIManager.Instance;
+        if (manager == null || manager.IsConfirmDialogOpen)
+            return;
+
+        if (!HasPendingSettings)
+        {
+            manager.HideOption();
+            return;
+        }
+
+        string message = LocalizedOptionText(
+            "변경 내용을 저장하지 않고 나갈까요?", "Exit without saving your changes?", "変更を保存せずに終了しますか？",
+            "不保存更改就退出吗？", "不儲存變更就離開嗎？", "¿Salir sin guardar los cambios?");
+        manager.ShowConfirmDialog(message,
+            () =>
+            {
+                manager.HideConfirmDialog();
+                if (isActiveAndEnabled)
+                {
+                    ClearPendingSettings();
+                    manager.HideOption();
+                }
+            },
+            manager.HideConfirmDialog);
+    }
+
+    private void ApplyPendingSettings()
+    {
+        Locale language = pendingLanguage;
+        int? resolution = pendingResolution;
+        ResolutionManager.DisplayMode? displayMode = pendingDisplayMode;
+        ControlDeviceMode? deviceMode = pendingControlDeviceMode;
+        ClearPendingSettings();
+
+        if (resolution.HasValue || displayMode.HasValue)
+            ResolutionManager.ApplyDisplaySettings(resolution, displayMode, saveSelection: true);
+        if (deviceMode.HasValue)
+            SelectControlDevice(deviceMode.Value);
+        if (language != null)
+        {
+            LocalizationSettings.SelectedLocale = language;
+            PlayerPrefs.SetString(GameLocalization.SelectedLanguagePreferenceKey, language.Identifier.Code);
+            PlayerPrefs.Save();
+        }
+
+        RefreshLanguageLabel();
+        RefreshResolutionLabel();
+        RefreshDisplayModeLabels();
+        RefreshTabLabels();
+    }
+
+    private void ClearPendingSettings()
+    {
+        pendingLanguage = null;
+        pendingResolution = null;
+        pendingDisplayMode = null;
+        pendingControlDeviceMode = null;
+        UpdateSaveOptionsButton();
+    }
+
+    private void UpdateSaveOptionsButton()
+    {
+        if (saveOptionsButton != null)
+            saveOptionsButton.interactable = HasPendingSettings;
     }
 
     public void SaveProgress()
@@ -365,17 +495,14 @@ public partial class OptionPanelUI : MonoBehaviour
         if (!languageReady) return;
         var locales = GetOrderedLanguageLocales();
         if (locales.Count < 2) return;
-        int index = -1;
-        for (int i = 0; i < locales.Count; i++)
-            if (locales[i] == LocalizationSettings.SelectedLocale) { index = i; break; }
+        int index = locales.IndexOf(pendingLanguage ?? LocalizationSettings.SelectedLocale);
         int next = index < 0 ? (direction < 0 ? locales.Count - 1 : 0)
             : (index + direction + locales.Count) % locales.Count;
         Locale selected = locales[next];
         if (selected == null) return;
-        LocalizationSettings.SelectedLocale = selected;
-        PlayerPrefs.SetString(GameLocalization.SelectedLanguagePreferenceKey, selected.Identifier.Code);
-        PlayerPrefs.Save();
+        pendingLanguage = selected == LocalizationSettings.SelectedLocale ? null : selected;
         RefreshLanguageLabel();
+        UpdateSaveOptionsButton();
     }
 
     private List<Locale> GetOrderedLanguageLocales()
@@ -413,7 +540,7 @@ public partial class OptionPanelUI : MonoBehaviour
         if (!languageReady) return;
         SetLanguageButtonsInteractable(GetOrderedLanguageLocales().Count > 1);
         if (languageValueText == null) return;
-        Locale locale = LocalizationSettings.SelectedLocale;
+        Locale locale = pendingLanguage ?? LocalizationSettings.SelectedLocale;
         languageValueText.text = locale == null ? string.Empty : GetLanguageDisplayName(locale);
         PrepareOptionLocalizedText(languageValueText);
         languageValueText.ForceMeshUpdate();
@@ -440,11 +567,11 @@ public partial class OptionPanelUI : MonoBehaviour
     {
         List<string> labels = ResolutionManager.GetSupportedResolutionLabels();
         if (labels == null || labels.Count == 0) return;
-        int index = Mathf.Clamp(ResolutionManager.CurrentResolutionIndex, 0, labels.Count - 1);
+        int index = Mathf.Clamp(pendingResolution ?? ResolutionManager.CurrentResolutionIndex, 0, labels.Count - 1);
         int next = (index + direction + labels.Count) % labels.Count;
-        if (next != index)
-            ResolutionManager.ApplyResolution(next, true);
+        pendingResolution = next == ResolutionManager.CurrentResolutionIndex ? null : next;
         RefreshResolutionLabel();
+        UpdateSaveOptionsButton();
     }
 
     private void RefreshResolutionLabel()
@@ -456,7 +583,7 @@ public partial class OptionPanelUI : MonoBehaviour
         if (resolutionValueText == null) return;
         LocalizedTMPText.ProtectDynamicOwnership(resolutionValueText);
         resolutionValueText.text = count > 0
-            ? labels[Mathf.Clamp(ResolutionManager.CurrentResolutionIndex, 0, count - 1)]
+            ? labels[Mathf.Clamp(pendingResolution ?? ResolutionManager.CurrentResolutionIndex, 0, count - 1)]
             : string.Empty;
         LocaleTMPFontGuard.Prepare(resolutionValueText);
         LocaleFontDatabase fontDatabase = resolutionFontDatabase != null
@@ -564,12 +691,14 @@ public partial class OptionPanelUI : MonoBehaviour
 
     private void CycleDisplayMode(int direction)
     {
-        int index = System.Array.IndexOf(DisplayModes, ResolutionManager.CurrentDisplayMode);
+        int index = System.Array.IndexOf(DisplayModes, pendingDisplayMode ?? ResolutionManager.CurrentDisplayMode);
         if (index < 0) index = 0;
         index = (index + direction + DisplayModes.Length) % DisplayModes.Length;
-        ResolutionManager.SetDisplayMode(DisplayModes[index], true);
+        ResolutionManager.DisplayMode mode = DisplayModes[index];
+        pendingDisplayMode = mode == ResolutionManager.CurrentDisplayMode ? null : mode;
         RefreshDisplayModeLabels();
         RefreshResolutionLabel();
+        UpdateSaveOptionsButton();
     }
 
     public void CycleTutorial()
@@ -580,7 +709,7 @@ public partial class OptionPanelUI : MonoBehaviour
 
     private void RefreshDisplayModeLabels()
     {
-        switch (ResolutionManager.CurrentDisplayMode)
+        switch (pendingDisplayMode ?? ResolutionManager.CurrentDisplayMode)
         {
             case ResolutionManager.DisplayMode.BorderlessFullscreen:
                 SetDisplayModeName(BorderlessLabelKey, borderlessName);
@@ -742,28 +871,6 @@ public partial class OptionPanelUI : MonoBehaviour
             shortcutResetButton.onClick.RemoveListener(ResetSelectedDeviceBindings);
     }
 
-    private void RefreshShortcutHoverSound()
-    {
-        if (controlContent == null) return;
-
-        string inheritedSfxId = null;
-        // Read the configured sound even from inactive option tabs.
-        foreach (GameObject content in new[] { gameContent, resolutionContent, soundContent })
-        {
-            if (content == null || content == controlContent) continue;
-            foreach (OptionHoverItem source in content.GetComponentsInChildren<OptionHoverItem>(true))
-            {
-                if (string.IsNullOrWhiteSpace(source.HoverSfxId)) continue;
-                inheritedSfxId = source.HoverSfxId;
-                break;
-            }
-            if (!string.IsNullOrWhiteSpace(inheritedSfxId)) break;
-        }
-
-        foreach (OptionHoverItem item in controlContent.GetComponentsInChildren<OptionHoverItem>(true))
-            item.SetHoverSfxId(inheritedSfxId);
-    }
-
     private void BeginShortcutCapture(BattleShortcutAction action)
     {
         if (showPadBindings) { BeginPadCapture(action); return; }
@@ -775,7 +882,15 @@ public partial class OptionPanelUI : MonoBehaviour
 
     private void RefreshShortcutRows()
     {
+        if (!capturingPadBinding.HasValue && !capturingShortcut.HasValue)
+            showPadBindings = ResolvePadBindings();
         RefreshDeviceLabels();
+        if (shortcutResetButton != null)
+        {
+            shortcutResetButton.interactable = showPadBindings
+                ? gamepadProfile != null && gamepadProfile.HasCustomBindings()
+                : BattleKeyboardShortcutBindings.HasCustomBindings();
+        }
         if (shortcutResetText != null)
         {
             shortcutResetText.text = LocalizedOptionText("기본값으로 초기화", "Reset to defaults", "デフォルトに戻す", "恢复默认", "恢復預設", "Restablecer");
@@ -797,7 +912,7 @@ public partial class OptionPanelUI : MonoBehaviour
 
             bool duplicate = BattleKeyboardShortcutBindings.IsDuplicate(action);
             keyText.text = capturingShortcut == action
-                ? LocalizedOptionText("키 입력... (Delete: 해제)", "Press a key...", "キーを入力...", "按下按键...", "按下按鍵...", "Pulsa una tecla...")
+                ? "..."
                 : BattleKeyboardShortcutBindings.GetDisplayName(action);
             if (capturingShortcut == action)
                 PrepareOptionLocalizedText(keyText);
@@ -816,6 +931,7 @@ public partial class OptionPanelUI : MonoBehaviour
         SetButtonText(graphicButton, LocalizedOptionText("그래픽", "Graphics", "グラフィック", "图形", "圖形", "Gráficos"));
         SetButtonText(audioButton, LocalizedOptionText("오디오", "Audio", "オーディオ", "音频", "音訊", "Audio"));
         SetButtonText(controlButton, LocalizedOptionText("조작", "Controls", "操作", "控制", "控制", "Controles"));
+        SetButtonText(saveOptionsButton, SaveOptionsLabel);
     }
 
     private static void SetButtonText(Button button, string value)

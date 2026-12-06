@@ -71,6 +71,17 @@ public static class BattleKeyboardShortcutBindings
 
     public static KeyCode GetDefault(BattleShortcutAction action) => Defaults[action];
 
+    internal static bool HasCustomBindings()
+    {
+        foreach (var binding in Defaults)
+        {
+            if (Get(binding.Key) != binding.Value)
+                return true;
+        }
+
+        return false;
+    }
+
     public static void Set(BattleShortcutAction action, KeyCode key)
     {
         PlayerPrefs.SetInt(GetPreferenceKey(action), (int)key);

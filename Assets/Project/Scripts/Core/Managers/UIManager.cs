@@ -482,6 +482,9 @@ public class UIManager : Singleton<UIManager>
                 confirmDialogSortingOrderOffset);
         }
 
+        if (IsOptionPanelOpen)
+            PlaceConfirmDialogAboveOptions(confirmCanvas);
+
         GraphicRaycaster confirmRaycaster = confirmDialogInstance.GetComponent<GraphicRaycaster>();
         if (confirmRaycaster == null)
             confirmRaycaster = confirmDialogInstance.AddComponent<GraphicRaycaster>();
@@ -503,6 +506,29 @@ public class UIManager : Singleton<UIManager>
                 button.interactable = true;
         }
 
+    }
+
+    private void PlaceConfirmDialogAboveOptions(Canvas confirmCanvas)
+    {
+        // The general modal ceiling can give CHECK and OPTION the same order.
+        int layerId = confirmCanvas.sortingLayerID;
+        int order = confirmCanvas.sortingOrder;
+        foreach (Canvas optionCanvas in optionPanelInstance.GetComponentsInChildren<Canvas>())
+        {
+            if (!optionCanvas.isActiveAndEnabled || !optionCanvas.overrideSorting)
+                continue;
+
+            int layerComparison = SortingLayer.GetLayerValueFromID(optionCanvas.sortingLayerID)
+                .CompareTo(SortingLayer.GetLayerValueFromID(layerId));
+            if (layerComparison > 0 || (layerComparison == 0 && optionCanvas.sortingOrder >= order))
+            {
+                layerId = optionCanvas.sortingLayerID;
+                order = Mathf.Min(optionCanvas.sortingOrder + 1, short.MaxValue);
+            }
+        }
+
+        confirmCanvas.sortingLayerID = layerId;
+        confirmCanvas.sortingOrder = order;
     }
 
     private int GetHighestCanvasSortingOrder(Canvas optionCanvas)
@@ -782,6 +808,13 @@ public class UIManager : Singleton<UIManager>
     {
         if (!IsOptionPanelOpen)
             return false;
+
+        if (closedByEscape && WasEscapePressedThisFrame() &&
+            optionPanelInstance.TryGetComponent(out OptionPanelUI options) && options.IsCapturingKeyboardShortcut)
+        {
+            lastOptionClosedByEscapeFrame = Time.frameCount;
+            return true;
+        }
 
         HideOption();
 

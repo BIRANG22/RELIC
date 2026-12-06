@@ -168,35 +168,38 @@ public class ResolutionManager : MonoBehaviour
 
     public static void ApplyResolution(int index, bool saveSelection)
     {
-        if (!IsValidResolutionIndex(index))
-            index = GetDefaultResolutionIndex();
-
-        CurrentResolutionIndex = index;
-
-        if (saveSelection)
-        {
-            PlayerPrefs.SetInt(ResolutionIndexPrefsKey, index);
-            PlayerPrefs.Save();
-        }
-
-        ApplyCurrentResolution(false);
+        ApplyDisplaySettings(index, null, saveSelection);
     }
 
     public static void SetDisplayMode(DisplayMode mode, bool saveSelection)
     {
-        if (!System.Enum.IsDefined(typeof(DisplayMode), mode))
-            mode = DisplayMode.Windowed;
+        ApplyDisplaySettings(null, mode, saveSelection);
+    }
 
-        CurrentDisplayMode = mode;
-        ApplyCursorForDisplayMode(CurrentDisplayMode);
+    internal static void ApplyDisplaySettings(int? index, DisplayMode? mode, bool saveSelection)
+    {
+        if (index.HasValue)
+        {
+            CurrentResolutionIndex = IsValidResolutionIndex(index.Value) ? index.Value : GetDefaultResolutionIndex();
+            if (saveSelection)
+                PlayerPrefs.SetInt(ResolutionIndexPrefsKey, CurrentResolutionIndex);
+        }
+
+        if (mode.HasValue)
+        {
+            CurrentDisplayMode = System.Enum.IsDefined(typeof(DisplayMode), mode.Value)
+                ? mode.Value
+                : DisplayMode.Windowed;
+            ApplyCursorForDisplayMode(CurrentDisplayMode);
+            if (saveSelection)
+            {
+                PlayerPrefs.SetInt(DisplayModePrefsKey, (int)CurrentDisplayMode);
+                PlayerPrefs.SetInt(FullscreenPrefsKey, CurrentDisplayMode == DisplayMode.Windowed ? 0 : 1);
+            }
+        }
 
         if (saveSelection)
-        {
-            PlayerPrefs.SetInt(DisplayModePrefsKey, (int)mode);
-            // 구버전 옵션과의 호환을 위해 전체화면 여부도 함께 저장합니다.
-            PlayerPrefs.SetInt(FullscreenPrefsKey, mode == DisplayMode.Windowed ? 0 : 1);
             PlayerPrefs.Save();
-        }
 
         ApplyCurrentResolution(false);
     }
