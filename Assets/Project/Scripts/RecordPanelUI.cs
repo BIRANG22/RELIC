@@ -52,6 +52,7 @@ public sealed class RecordPanelUI : MonoBehaviour
     [SerializeField] private RectTransform monsterCharacteristicRoot;
     [SerializeField] private RectTransform monsterCharacteristicItemPrefab;
     [SerializeField] private UnitStatusEffectTooltipItemUI monsterEffectTooltipPrefab;
+    [SerializeField] private RectTransform monsterGamepadTooltipRoot;
     [SerializeField] private Button monsterPhaseOneButton;
     [SerializeField] private Button monsterPhaseTwoButton;
     [SerializeField] private TMP_Text monsterPhasePreviousHint;
@@ -172,9 +173,11 @@ public sealed class RecordPanelUI : MonoBehaviour
     private readonly List<Button> createdMonsterButtons = new();
     private GameObject[] monsterUnknownIndicators;
     private UnitStatusEffectTooltipItemUI monsterEffectTooltip;
+    private RectTransform monsterGamepadTooltipContent;
     private MonsterSkillEffectLinkTooltip monsterEffectTooltipOwner;
     private readonly List<(MonsterSkillEffectLinkTooltip Owner, int LinkIndex)> gamepadEffectLinks = new();
     private readonly ReusableComponentPool<UnitStatusEffectTooltipItemUI> gamepadEffectTooltips = new();
+    private readonly ReusableComponentPool<UnitStatusEffectTooltipItemUI> monsterGamepadEffectTooltips = new();
     public bool ShowingGamepadEffects { get; private set; }
     private readonly Vector3[] monsterEffectTooltipCorners = new Vector3[4];
     private readonly ReusableComponentPool<MonsterInfoSkillItemUI> monsterActionItems = new();
@@ -499,6 +502,8 @@ public sealed class RecordPanelUI : MonoBehaviour
             };
             monsterActionRoot ??= monsterRoot.Find("Content/Action") as RectTransform;
             monsterCharacteristicRoot ??= monsterRoot.Find("Content/Characteristic") as RectTransform;
+            monsterGamepadTooltipRoot ??= monsterRoot.Find("Content/TooltipUI") as RectTransform;
+            monsterGamepadTooltipContent ??= monsterGamepadTooltipRoot?.Find("Text01") as RectTransform;
             monsterPhaseOneButton ??= monsterRoot.Find("Content/Charbutton01")?.GetComponent<Button>();
             monsterPhaseTwoButton ??= monsterRoot.Find("Content/Charbutton02")?.GetComponent<Button>();
             if (monsterPhaseOneButton != null)
@@ -1447,7 +1452,8 @@ public sealed class RecordPanelUI : MonoBehaviour
            (currentTab == RecordTab.Fragment && fragmentInfoRoot != null && fragmentInfoRoot.gameObject.activeInHierarchy) ||
            (currentTab == RecordTab.Skill && skillInfoRoot != null && skillInfoRoot.gameObject.activeInHierarchy))));
 
-    public bool HasGamepadEffectLinks => gamepadEffectLinks.Count > 0 && CanShowMonsterEffectTooltip;
+    public bool HasGamepadEffectLinks => gamepadEffectLinks.Count > 0 && CanShowMonsterEffectTooltip &&
+        (currentTab != RecordTab.Monster || monsterGamepadTooltipContent != null);
 
     public void ToggleGamepadEffectTooltips()
     {
@@ -1467,39 +1473,78 @@ public sealed class RecordPanelUI : MonoBehaviour
     public void HideGamepadEffectTooltips()
     {
         ShowingGamepadEffects = false;
+        DeactivateGamepadEffectTooltips();
+    }
+
+    private void DeactivateGamepadEffectTooltips()
+    {
         gamepadEffectTooltips.DeactivateAll();
+        monsterGamepadEffectTooltips.DeactivateAll();
+        if (monsterGamepadTooltipRoot != null)
+            monsterGamepadTooltipRoot.gameObject.SetActive(false);
     }
 
     private void RefreshGamepadEffectTooltips()
     {
         if (!ShowingGamepadEffects || !HasGamepadEffectLinks)
         {
-            gamepadEffectTooltips.DeactivateAll();
+            DeactivateGamepadEffectTooltips();
             return;
         }
 
+        bool isMonster = currentTab == RecordTab.Monster;
+        var effects = new List<(string EffectId, GridEffectData Grid)>(gamepadEffectLinks.Count);
+        var seen = isMonster ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
         Canvas.ForceUpdateCanvases();
-        var effects = new List<(string EffectId, GridEffectData Grid, Vector2 Anchor)>(gamepadEffectLinks.Count);
         foreach (var link in gamepadEffectLinks)
-            if (link.Owner != null &&
-                link.Owner.TryGetGamepadEffectLink(link.LinkIndex, out var effectId, out var gridData, out var anchor))
-                effects.Add((effectId, gridData, anchor));
-
-        gamepadEffectTooltips.Prepare(effects.Count, CreateEffectTooltipItem);
-        if (effects.Count == 0) return;
-        for (int i = 0; i < effects.Count; i++)
-            BindEffectTooltip(gamepadEffectTooltips[i], effects[i].EffectId, effects[i].Grid);
-
-        Canvas.ForceUpdateCanvases();
-        var placed = new List<Rect>(effects.Count);
-        if (currentTab != RecordTab.Monster && infoPanel != null && infoPanel.transform is RectTransform infoRect)
         {
-            PositionGamepadEffectsUnderInfo(infoRect, effects.Count, placed);
+            if (link.Owner != null &&
+                link.Owner.TryGetGamepadEffectLink(link.LinkIndex, requireVisible: !isMonster, out var effectId, out var gridData) &&
+                (seen == null || seen.Add(effectId)))
+                effects.Add((effectId, gridData));
+        }
+
+        if (effects.Count == 0)
+        {
+            DeactivateGamepadEffectTooltips();
             return;
         }
 
+        if (isMonster)
+            monsterGamepadTooltipRoot.gameObject.SetActive(true);
+
+        var pool = isMonster ? monsterGamepadEffectTooltips : gamepadEffectTooltips;
+        Transform parent = isMonster ? monsterGamepadTooltipContent : transform;
+        pool.Prepare(effects.Count, () => CreateEffectTooltipItem(parent));
         for (int i = 0; i < effects.Count; i++)
-            PositionEffectTooltip(gamepadEffectTooltips[i], effects[i].Anchor + Vector2.down * 8f, placed);
+            BindEffectTooltip(pool[i], effects[i].EffectId, effects[i].Grid);
+
+        if (isMonster)
+        {
+            PositionMonsterGamepadEffects(effects.Count);
+            return;
+        }
+
+        Canvas.ForceUpdateCanvases();
+        if (infoPanel != null && infoPanel.transform is RectTransform infoRect)
+            PositionGamepadEffectsUnderInfo(infoRect, effects.Count, new List<Rect>(effects.Count));
+    }
+
+    private void PositionMonsterGamepadEffects(int count)
+    {
+        const float spacing = 8f;
+        Vector2 topCenter = new(0.5f, 1f);
+        Vector2 bottomCenter = new(0.5f, 0f);
+        float y = -spacing;
+
+        for (int i = 0; i < count; i++)
+        {
+            var rect = (RectTransform)monsterGamepadEffectTooltips[i].transform;
+            rect.anchorMin = rect.anchorMax = bottomCenter;
+            rect.pivot = topCenter;
+            rect.anchoredPosition = new Vector2(0f, y);
+            y -= rect.rect.height + spacing;
+        }
     }
 
     private void PositionGamepadEffectsUnderInfo(RectTransform infoRect, int count, List<Rect> placed)
@@ -1519,13 +1564,13 @@ public sealed class RecordPanelUI : MonoBehaviour
     private void ClearEffectTooltips()
     {
         HideMonsterEffectTooltip(monsterEffectTooltipOwner);
-        gamepadEffectTooltips.DeactivateAll();
+        DeactivateGamepadEffectTooltips();
         gamepadEffectLinks.Clear();
     }
 
-    private UnitStatusEffectTooltipItemUI CreateEffectTooltipItem()
+    private UnitStatusEffectTooltipItemUI CreateEffectTooltipItem(Transform parent)
     {
-        var item = Instantiate(monsterEffectTooltipPrefab, transform, false);
+        var item = Instantiate(monsterEffectTooltipPrefab, parent, false);
         foreach (Graphic graphic in item.GetComponentsInChildren<Graphic>(true))
             graphic.raycastTarget = false;
         return item;
@@ -1547,7 +1592,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             return false;
 
         if (monsterEffectTooltip == null)
-            monsterEffectTooltip = CreateEffectTooltipItem();
+            monsterEffectTooltip = CreateEffectTooltipItem(transform);
 
         monsterEffectTooltipOwner = owner;
         BindEffectTooltip(monsterEffectTooltip, effectId, gridEffect);
