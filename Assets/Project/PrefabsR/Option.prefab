@@ -10232,6 +10232,7 @@ GameObject:
   - component: {fileID: 2029042185599710350}
   - component: {fileID: 956067691102920490}
   - component: {fileID: 4414188384144624720}
+  - component: {fileID: 5002022706376841369}
   m_Layer: 5
   m_Name: Button_L
   m_TagString: Untagged
@@ -10384,6 +10385,31 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+--- !u!114 &5002022706376841369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180216959749001652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5c716a6a45da84bbd6877bc5176356, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  soundId: 
+  volume: 1
+  playDelay: 0
+  playOnEnable: 1
+  playOnHover: 0
+  hoverSoundId: ui.normal.click
+  hoverVolume: 1
+  playOnClick: 1
+  clickSoundId: ui.normal.click
+  clickVolume: 1
+  playOnDisable: 0
+  disableSoundId: ui.normal.click
+  disableVolume: 1
 --- !u!1 &197060290538918412
 GameObject:
   m_ObjectHideFlags: 0
@@ -23591,6 +23617,7 @@ GameObject:
   - component: {fileID: 224916391796550463}
   - component: {fileID: 1009646725641053702}
   - component: {fileID: 368755024989367538}
+  - component: {fileID: 5918719825065779293}
   m_Layer: 5
   m_Name: Button_R
   m_TagString: Untagged
@@ -23743,6 +23770,31 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+--- !u!114 &5918719825065779293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7528229937787989727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5c716a6a45da84bbd6877bc5176356, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  soundId: 
+  volume: 1
+  playDelay: 0
+  playOnEnable: 1
+  playOnHover: 0
+  hoverSoundId: ui.normal.click
+  hoverVolume: 1
+  playOnClick: 1
+  clickSoundId: ui.normal.click
+  clickVolume: 1
+  playOnDisable: 0
+  disableSoundId: ui.normal.click
+  disableVolume: 1
 --- !u!1 &7547392638146811622
 GameObject:
   m_ObjectHideFlags: 0
