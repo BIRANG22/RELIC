@@ -259,7 +259,8 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (index < 0) return null;
 
         var next = FindGamepadIcon(index + direction, direction);
-        if (next != null || !GamepadStartsInIconGrid) return next;
+        if (next != null || currentTab is not (RecordTab.Fragment or RecordTab.Relic or RecordTab.Compound))
+            return next;
 
         return FindGamepadIcon(direction < 0 ? createdSlots.Count - 1 : 0, direction);
     }

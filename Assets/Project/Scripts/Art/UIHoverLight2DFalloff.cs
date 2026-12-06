@@ -67,7 +67,8 @@ public class UIHoverLight2DFalloff : MonoBehaviour, IPointerEnterHandler, IPoint
         GetComponent<LobbyWorldCharacterClickRelay>() != null;
 
     private bool IsHoverBlocked => IsWorldCharacter &&
-        (IsPointerBlockedByUI() || UIPanelButton.IsMenuPanelOpen || LobbyPositionModalInputBlocker.IsBlocked);
+        ((!GamepadNavigationRouter.UsingGamepad && IsPointerBlockedByUI()) ||
+         UIPanelButton.IsMenuPanelOpen || LobbyPositionModalInputBlocker.IsBlocked);
 
     private RectTransform rectTransform;
     private Canvas parentCanvas;
@@ -111,6 +112,11 @@ public class UIHoverLight2DFalloff : MonoBehaviour, IPointerEnterHandler, IPoint
             wasRectHovered = false;
             SetHoverState(false);
         }
+        else if (GamepadNavigationRouter.UsingGamepad)
+        {
+            wasRectHovered = false;
+            SetHoverState(GamepadNavigationRouter.IsGamepadFocused(transform));
+        }
         else
         {
             DetectUIHoverDirectly();
@@ -139,7 +145,8 @@ public class UIHoverLight2DFalloff : MonoBehaviour, IPointerEnterHandler, IPoint
     /// </summary>
     private void OnMouseEnter()
     {
-        SetHoverState(!IsHoverBlocked);
+        if (!GamepadNavigationRouter.UsingGamepad)
+            SetHoverState(!IsHoverBlocked);
     }
 
     /// <summary>
@@ -147,7 +154,8 @@ public class UIHoverLight2DFalloff : MonoBehaviour, IPointerEnterHandler, IPoint
     /// </summary>
     private void OnMouseExit()
     {
-        SetHoverState(false);
+        if (!GamepadNavigationRouter.UsingGamepad)
+            SetHoverState(false);
     }
 
     /// <summary>
