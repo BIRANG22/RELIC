@@ -583,6 +583,11 @@ public class AudioManager : Singleton<AudioManager>
         return false;
     }
 
+    public bool TryGetSkillSfx(string key, out SkillSoundData data)
+    {
+        data = null;
+        return soundDatabase != null && soundDatabase.TryGetSkillSfx(key, out data);
+    }
     public bool TryGetSkillVfxSfx(GameObject vfxPrefab, out VfxSoundData data)
     {
         data = null;

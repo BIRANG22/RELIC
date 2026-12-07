@@ -65,6 +65,17 @@ public class SoundDatabase : ScriptableObject
     [SerializeField] private List<VfxSoundData> gridEffectVfxSfxList = new();
     [SerializeField] private List<VfxSoundData> monsterSkillVfxSfxList = new();
 
+    // Optional additive cues keyed by Character:<SkillId> or Monster:<SkillId>.
+    [SerializeField] private List<SkillSoundData> skillSfxList = new();
+    public bool TryGetSkillSfx(string key, out SkillSoundData data)
+    {
+        data = null;
+        if (string.IsNullOrWhiteSpace(key) || skillSfxList == null) return false;
+        foreach (var entry in skillSfxList)
+            if (entry != null && string.Equals(entry.key?.Trim(), key.Trim(), StringComparison.Ordinal))
+            { data = entry; return true; }
+        return false;
+    }
     private Dictionary<string, SoundData> sfxById;
     private Dictionary<BgmState, BgmData> bgmByState;
     private Dictionary<GameObject, VfxSoundData> skillVfxSfxByPrefab;
@@ -348,6 +359,13 @@ public class BgmClipData
     }
 }
 
+[Serializable]
+public class SkillSoundData
+{
+    public string key;
+    [Min(0.01f)] public float loopDuration = 2f;
+    public List<VfxSoundCue> cues = new();
+}
 [Serializable]
 public class VfxSoundData
 {

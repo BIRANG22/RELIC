@@ -108,7 +108,7 @@ public static class SkillVfxDatabaseIntegrityValidator
         return issues.ToArray();
     }
 
-    [MenuItem("Tools/RELIC/Data/Validate Skill VFX Database")]
+    [MenuItem("Tools/Relic/Data/Validate Skill VFX Database")]
     private static void ValidateFromMenu()
     {
         SkillVfxDatabaseIntegrityIssue[] issues = ValidateAsset(DefaultDatabasePath);

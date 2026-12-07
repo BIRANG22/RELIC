@@ -257,9 +257,8 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
                     string.Equals(skill.SkillType, "이동", System.StringComparison.OrdinalIgnoreCase);
         Sprite icon = null;
         DataManager dataManager = DataManager.Instance;
-        if (dataManager != null && dataManager.MonsterSkillIconDatabase != null &&
-            !string.IsNullOrWhiteSpace(skill.SkillIcon))
-            dataManager.MonsterSkillIconDatabase.TryGetIcon(skill.SkillIcon, out icon);
+        if (dataManager != null && dataManager.MonsterSkillIconDatabase != null)
+            dataManager.MonsterSkillIconDatabase.TryGetSkillIcon(skill.SkillId, skill.SkillIcon, out icon);
         if (icon == null && dataManager != null && dataManager.ActionTypeIconDatabase != null)
             dataManager.ActionTypeIconDatabase.TryGetIcon(skill.TimelineNotation.ToString(), out icon);
         if (move && icon == null) icon = feed.GetMoveIcon();

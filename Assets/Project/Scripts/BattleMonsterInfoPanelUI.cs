@@ -599,10 +599,7 @@ public class BattleMonsterInfoPanelUI : MonoBehaviour
             return null;
 
         string iconKey = GetStringMemberValue(skillData, "SkillIcon");
-        if (IsEmptyDataValue(iconKey))
-            return null;
-
-        return monsterSkillIconDatabase.TryGetIcon(iconKey.Trim(), out Sprite icon)
+        return monsterSkillIconDatabase.TryGetSkillIcon(skillData.SkillId, iconKey, out Sprite icon)
             ? icon
             : null;
     }

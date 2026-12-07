@@ -3,6 +3,28 @@ using UnityEngine;
 
 public static class BattleVfxAudioUtility
 {
+    public static void PlaySkillSfx(GameObject emitter, string skillId, bool monster, bool firstHit = true)
+    {
+        AudioManager manager = AudioManager.Instance;
+        if (manager == null || emitter == null || string.IsNullOrWhiteSpace(skillId) ||
+            !manager.TryGetSkillSfx((monster ? "Monster:" : "Character:") + skillId, out SkillSoundData data) ||
+            data.cues == null) return;
+        foreach (var cue in data.cues)
+            if (cue != null && cue.clip != null && (firstHit || !cue.playOncePerAction))
+                manager.StartCoroutine(PlaySkillCue(manager, emitter, cue, data.loopDuration));
+    }
+    private static IEnumerator PlaySkillCue(AudioManager manager, GameObject emitter, VfxSoundCue cue, float loopDuration)
+    {
+        if (cue.delay > 0)
+            yield return new WaitForSeconds(BattlePresentationSpeedSettings.ScaleDuration(cue.delay));
+        if (manager == null || emitter == null || !emitter.activeInHierarchy) yield break;
+        AudioSource source = manager.PlayVfxSfxCue(cue, emitter.transform.position, emitter.transform.rotation);
+        if (source != null && cue.loop)
+        {
+            yield return new WaitForSeconds(BattlePresentationSpeedSettings.ScaleDuration(Mathf.Max(.01f, loopDuration)));
+            if (manager != null && source != null) manager.StopRoutedSfxSource(source);
+        }
+    }
     public static float CalculatePlaybackPitch(float cuePitch, float presentationSpeed)
     {
         return ResolveVfxPlaybackPitch(cuePitch, presentationSpeed);
