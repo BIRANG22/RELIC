@@ -12,11 +12,14 @@ namespace Relic.Gameplay.Data
         private UnitStatusEffectTooltipUI tooltip;
         private RelicEffectTooltipFallbackUI fallbackTooltip;
         private string hoveredEffectId;
+        private bool hasShopGamepadEffects;
         private readonly List<StatusEffectRuntimeData> hoveredEffect = new(1);
 
         public void Bind(TMP_Text text)
         {
             targetText = text;
+            hasShopGamepadEffects = text != null &&
+                text.GetComponentInParent<GamepadNavigationScope>()?.relicShop != null;
             enabled = targetText != null;
             if (targetText != null)
                 EffectLinkUnderline.Bind(targetText);
@@ -74,7 +77,8 @@ namespace Relic.Gameplay.Data
         // A TMP text rectangle may contain multiple effects and unrelated text.
         private void RefreshRewardEffectHover()
         {
-            if (targetText == null || !isActiveAndEnabled || !targetText.isActiveAndEnabled)
+            if (targetText == null || !isActiveAndEnabled || !targetText.isActiveAndEnabled ||
+                (hasShopGamepadEffects && GamepadNavigationRouter.UsingGamepad))
             {
                 ClearRewardEffectHover();
                 return;

@@ -45,6 +45,7 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
     [SerializeField]
     private bool playOnClick = false;
 
+
     [SerializeField, SoundId(SoundCategory.Sfx)]
     private string clickSoundId = AudioIds.Sfx.NormalButtonClick;
 
@@ -54,6 +55,9 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
     [Header("Disable Sound")]
     [Tooltip("오브젝트 또는 이 컴포넌트가 비활성화될 때 SFX를 재생합니다.")]
     [SerializeField] private bool playOnDisable = false;
+
+    [Tooltip("Let the button report the result of a press. Use Disable Sound for a rejected press.")]
+    [SerializeField] private bool playDisableSoundOnRejectedPress;
 
     [SerializeField, SoundId(SoundCategory.Sfx)]
     private string disableSoundId = AudioIds.Sfx.NormalButtonClick;
@@ -99,7 +103,13 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
 
         // 비활성화된 MonoBehaviour에서는 코루틴을 사용할 수 없으므로 즉시 재생합니다.
         // 오브젝트와 독립된 AudioManager를 통해 재생하여 오브젝트가 꺼져도 소리가 유지됩니다.
-        if (Application.isPlaying && playOnDisable)
+        if (Application.isPlaying && playOnDisable && !playDisableSoundOnRejectedPress)
+            PlayDisableSound();
+    }
+
+    internal void PlayRejectedPressSound()
+    {
+        if (isActiveAndEnabled && interactionEnabled && playOnDisable && playDisableSoundOnRejectedPress)
             PlayDisableSound();
     }
 
@@ -141,9 +151,10 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
         PlayClickSound();
     }
 
-    internal void PlayClickSound()
+    internal void PlayClickSound(bool pressAccepted = false)
     {
-        if (!isActiveAndEnabled || !interactionEnabled || !playOnClick)
+        if (!isActiveAndEnabled || !interactionEnabled || !playOnClick ||
+            (playDisableSoundOnRejectedPress && !pressAccepted))
             return;
 
         PlaySound(clickSoundId, clickVolume);

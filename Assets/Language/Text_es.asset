@@ -6283,6 +6283,14 @@ MonoBehaviour:
     m_Localized: "Incisi\xF3n"
     m_Metadata:
       m_Items: []
+  - m_Id: 62491206725861376
+    m_Localized: No quedan artefactos con los que resonar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62491206725861377
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

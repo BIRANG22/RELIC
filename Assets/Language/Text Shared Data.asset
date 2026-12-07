@@ -123,6 +123,10 @@ MonoBehaviour:
     m_Key: common.fast_debuff
     m_Metadata:
       m_Items: []
+  - m_Id: 62491206725861377
+    m_Key: common.cancel
+    m_Metadata:
+      m_Items: []
   - m_Id: 41387432259100721
     m_Key: lobby.invite
     m_Metadata:
@@ -5805,6 +5809,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31945341519765505
     m_Key: warning.relic.already_owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62491206725861376
+    m_Key: warning.relic.no_offers_to_resonate
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019529

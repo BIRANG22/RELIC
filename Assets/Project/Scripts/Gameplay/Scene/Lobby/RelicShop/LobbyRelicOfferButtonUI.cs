@@ -1,4 +1,5 @@
 ﻿using System;
+using Coffee.UIExtensions;
 using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
@@ -11,6 +12,7 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
     [SerializeField] private Button button;
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text priceText;
+    [SerializeField] private RectTransform priceRoot;
     [SerializeField, Min(1f)] private float hoverScale = 1.05f;
     [SerializeField, Min(0.01f)] private float hoverLerpSpeed = 14f;
 
@@ -29,6 +31,7 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
     [SerializeField] private Transform rarityVfxRoot;
     [SerializeField] private Vector3 rarityVfxOffset = Vector3.zero;
     [SerializeField] private Vector3 rarityVfxScale = Vector3.one;
+    [SerializeField, Min(0f)] private float rarityVfxParticleScale = 12f;
     [Tooltip("Place the VFX as the last UI sibling, as in GoodsIconItem.")]
     [SerializeField] private bool rarityVfxAsLastSibling = true;
 
@@ -63,6 +66,8 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
     private RectTransform hoverPointerRect;
     private Canvas hoverCanvas;
     private Vector3 originalScale = Vector3.one;
+    private Vector3 originalPriceScale = Vector3.one;
+    private Vector3 originalPricePosition;
     private bool originalScaleCached;
     private bool isHovered;
     private bool pointerHovered;
@@ -123,6 +128,7 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
         iconImage.enabled = icon != null;
 
         priceText.text = offer.Price.ToString();
+        SetPriceVisible(true);
         button.interactable = true;
 
         ShowRarityRing(rarity);
@@ -137,9 +143,7 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
         ResetHoverState();
         SetTemporaryHidden(false);
         button.interactable = false;
-
-        // 구매 완료 후에도 진열 정보와 가격 표시는 그대로 유지한다.
-        // 판매 완료 상태는 재구매/리롤 가능 여부로만 구분한다.
+        SetPriceVisible(false);
         UIBlurBackgroundManager.MarkReplicaDirty();
     }
 
@@ -161,8 +165,15 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
         iconImage.enabled = false;
 
         priceText.text = string.Empty;
+        SetPriceVisible(false);
         button.interactable = false;
         UIBlurBackgroundManager.MarkReplicaDirty();
+    }
+
+    private void SetPriceVisible(bool visible)
+    {
+        if (priceRoot != null)
+            priceRoot.gameObject.SetActive(visible);
     }
 
     public void SetInteractable(bool interactable)
@@ -198,6 +209,11 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
         if (!originalScaleCached && hoverScaleTarget != null)
         {
             originalScale = hoverScaleTarget.localScale;
+            if (priceRoot != null)
+            {
+                originalPriceScale = priceRoot.localScale;
+                originalPricePosition = priceRoot.localPosition;
+            }
             originalScaleCached = true;
         }
 
@@ -275,10 +291,33 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
             : originalScale;
 
         float t = 1f - Mathf.Exp(-Mathf.Max(0.01f, hoverLerpSpeed) * Time.unscaledDeltaTime);
-        hoverScaleTarget.localScale = Vector3.Lerp(hoverScaleTarget.localScale, targetScale, t);
+        Vector3 scale = Vector3.Lerp(hoverScaleTarget.localScale, targetScale, t);
+        if ((scale - targetScale).sqrMagnitude < 0.000001f)
+            scale = targetScale;
 
-        if ((hoverScaleTarget.localScale - targetScale).sqrMagnitude < 0.000001f)
-            hoverScaleTarget.localScale = targetScale;
+        SetCardScale(scale);
+    }
+
+    private void SetCardScale(Vector3 scale)
+    {
+        hoverScaleTarget.localScale = scale;
+        if (priceRoot == null)
+            return;
+
+        // Preserve both the price's size and its offset from the card pivot.
+        Vector3 priceScale = originalPriceScale;
+        Vector3 pricePosition = originalPricePosition;
+        for (int axis = 0; axis < 3; axis++)
+        {
+            if (scale[axis] == 0f)
+                continue;
+
+            float compensation = originalScale[axis] / scale[axis];
+            priceScale[axis] *= compensation;
+            pricePosition[axis] *= compensation;
+        }
+        priceRoot.localScale = priceScale;
+        priceRoot.localPosition = pricePosition;
     }
 
     private void EnsureHoverScaleTarget()
@@ -463,6 +502,8 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
         activeRarityVfx.transform.localPosition = rarityVfxOffset;
         activeRarityVfx.transform.localRotation = Quaternion.identity;
         activeRarityVfx.transform.localScale = rarityVfxScale;
+        if (activeRarityVfx.TryGetComponent(out UIParticle uiParticle))
+            uiParticle.scale = rarityVfxParticleScale;
         if (rarityVfxAsLastSibling)
             activeRarityVfx.transform.SetAsLastSibling();
 
@@ -559,6 +600,8 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
     private void OnDisable()
     {
         ResetHoverState();
+        if (originalScaleCached && hoverScaleTarget != null)
+            SetCardScale(originalScale);
         HideRarityRingImmediately();
     }
 }

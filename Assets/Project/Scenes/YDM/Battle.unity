@@ -163193,6 +163193,7 @@ MonoBehaviour:
   nextTabHint: {fileID: 0}
   horizontalList: 0
   verticalList: 1
+  showVerticalDpadHint: 1
   selectOnMove: 0
   allowShortcuts: 0
   hidePrompt: 0

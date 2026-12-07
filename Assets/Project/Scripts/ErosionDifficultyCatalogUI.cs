@@ -14,8 +14,8 @@ using UnityEngine.UI;
 /// <summary>Builds the lobby erosion catalog from the GameData Erosion sheet.</summary>
 public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 {
-    // ·Îºñ Erosion_Catalog¿¡ ½ÇÁ¦·Î Ç¥½ÃµÈ ÃÖÁ¾ ¾ÆÀÌÄÜÀ» ¾À ÀüÈ¯ ÈÄ¿¡µµ Àç»ç¿ëÇÕ´Ï´Ù.
-    // ¹èÆ² ErosionSlotÀº DB¸¦ ´Ù½Ã ÃßÃøÇÏÁö ¾Ê°í ÀÌ ÃÖÁ¾ Ç¥½Ã °á°ú¸¦ ¿ì¼± »ç¿ëÇÕ´Ï´Ù.
+    // ï¿½Îºï¿½ Erosion_Catalogï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½Ãµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½È¯ ï¿½Ä¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+    // ï¿½ï¿½Æ² ErosionSlotï¿½ï¿½ DBï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ì¼± ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     private static readonly Dictionary<string, Sprite> displayedErosionIcons =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -27,9 +27,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField, Min(0f)] private float columnSpacing = 50f;
     [SerializeField, Min(1f)] private float rowHeight = 140f;
     [SerializeField, Min(0f)] private float catalogSidePadding = 15f;
-    [Tooltip("ErosionSelectPanel/Erosion_ValueÀÔ´Ï´Ù. ÃÑ ³­ÀÌµµ Á¡¼ö 1Á¡´ç ÀçÈ­/°æÇèÄ¡ È¹µæ·®ÀÌ 1%¾¿ Áõ°¡ÇÕ´Ï´Ù.")]
+    [Tooltip("ErosionSelectPanel/Erosion_Valueï¿½Ô´Ï´ï¿½. ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½ï¿½ï¿½ï¿½ 1ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È­/ï¿½ï¿½ï¿½ï¿½Ä¡ È¹ï¿½æ·®ï¿½ï¿½ 1%ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
     [SerializeField] private TMP_Text erosionValueText;
-    [Tooltip("ErosionSelectPanel/Select/Erosion_ValueÀÔ´Ï´Ù. ÇöÀç ¼±ÅÃÇÑ ³­ÀÌµµ Á¡¼öÀÇ ÇÕ°è¸¦ Ç¥½ÃÇÕ´Ï´Ù.")]
+    [Tooltip("ErosionSelectPanel/Select/Erosion_Valueï¿½Ô´Ï´ï¿½. ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Õ°è¸¦ Ç¥ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
     [SerializeField] private TMP_Text selectedScoreValueText;
     [SerializeField] private bool autoBindOnAwake = true;
 
@@ -56,18 +56,18 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private TMP_Text clearErosionHint;
 
     [Header("Erosion Tooltip")]
-    [Tooltip("°¢ Ä§½Äµµ Level¿¡ ¸¶¿ì½º¸¦ ¿Ã·ÈÀ» ¶§ Ç¥½ÃÇÒ TooltipPanelÀÔ´Ï´Ù. ºñ¿öµÎ¸é ¾À¿¡¼­ ÀÚµ¿À¸·Î Ã£½À´Ï´Ù.")]
+    [Tooltip("ï¿½ï¿½ Ä§ï¿½Äµï¿½ Levelï¿½ï¿½ ï¿½ï¿½ï¿½ì½ºï¿½ï¿½ ï¿½Ã·ï¿½ï¿½ï¿½ ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½ï¿½ TooltipPanelï¿½Ô´Ï´ï¿½. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.")]
     [SerializeField] private GameObject tooltipPanel;
-    [Tooltip("TooltipPanel ¾Æ·¡¿¡¼­ Ä§½Ä È¿°ú ¹®±¸¸¦ Ç¥½ÃÇÒ ErosionTextÀÔ´Ï´Ù. ºñ¿öµÎ¸é ÀÚµ¿À¸·Î Ã£½À´Ï´Ù.")]
+    [Tooltip("TooltipPanel ï¿½Æ·ï¿½ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½ï¿½ È¿ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½ï¿½ ErosionTextï¿½Ô´Ï´ï¿½. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.")]
     [SerializeField] private TMP_Text tooltipErosionText;
-    [Tooltip("È£¹öÇÑ Ä§½Äµµ ¾ÆÀÌÄÜ ±âÁØ ÅøÆÁ X ¿ÀÇÁ¼ÂÀÔ´Ï´Ù.")]
+    [Tooltip("È£ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ X ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.")]
     [SerializeField] private float tooltipOffsetX = 120f;
-    [Tooltip("È£¹öÇÑ Ä§½Äµµ ¾ÆÀÌÄÜ ±âÁØ ÅøÆÁ Y ¿ÀÇÁ¼ÂÀÔ´Ï´Ù.")]
+    [Tooltip("È£ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Y ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.")]
     [SerializeField] private float tooltipOffsetY = 0f;
-    [Tooltip("ÅøÆÁÀÌ ³ªÅ¸³ª´Â ÆäÀÌµå ½Ã°£ÀÔ´Ï´Ù.")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å¸ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½Ã°ï¿½ï¿½Ô´Ï´ï¿½.")]
     [Min(0f)]
     [SerializeField] private float tooltipFadeInDuration = 0.12f;
-    [Tooltip("ÅøÆÁÀÌ »ç¶óÁö´Â ÆäÀÌµå ½Ã°£ÀÔ´Ï´Ù.")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½Ã°ï¿½ï¿½Ô´Ï´ï¿½.")]
     [Min(0f)]
     [SerializeField] private float tooltipFadeOutDuration = 0.10f;
 
@@ -78,7 +78,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private float hoverScaleDuration = 0.12f;
 
     [Header("Score Animation")]
-    [Tooltip("Á¡¼ö°¡ 1¾¿ Áõ°¡/°¨¼ÒÇÏ´Â °£°ÝÀÔ´Ï´Ù.")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 1ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.")]
     [Min(0.01f)]
     [SerializeField] private float scoreStepInterval = 0.06f;
     [SerializeField] private bool useUnscaledTime = true;
@@ -92,7 +92,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     private int targetScore;
     private int displayedScore;
     private Coroutine scoreRoutine;
-    private ErosionDifficultyLevelItemUI tooltipOwnerItem;
+    private Transform tooltipAnchor;
+    internal bool ShowingGamepadEffects { get; private set; }
     private CanvasGroup tooltipCanvasGroup;
     private Coroutine tooltipFadeRoutine;
 
@@ -103,8 +104,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private void Awake()
     {
-        // Inspector¿¡ ÀûÈù ±âº» ¹®±¸°¡ ·±Å¸ÀÓ ÃÊ±âÈ­ Àü¿¡ ³ëÃâµÇÁö ¾Êµµ·Ï
-        // °¡Àå ¸ÕÀú Erosion_ValueÀÇ ¼ÒÀ¯±ÇÀ» È®º¸ÇÏ°í 0% »óÅÂ·Î ÃÊ±âÈ­ÇÕ´Ï´Ù.
+        // Inspectorï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½âº» ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å¸ï¿½ï¿½ ï¿½Ê±ï¿½È­ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Êµï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Erosion_Valueï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½ï¿½Ï°ï¿½ 0% ï¿½ï¿½ï¿½Â·ï¿½ ï¿½Ê±ï¿½È­ï¿½Õ´Ï´ï¿½.
         ResolveErosionValueText();
         EnsureDynamicErosionValueTextOwnership();
         ApplyDisplayedScoreImmediately(0);
@@ -128,14 +129,14 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         UpdateClearErosionAvailability();
         ResolveErosionValueText();
         EnsureDynamicErosionValueTextOwnership();
-        // ÆÐ³ÎÀÌ ´Ù½Ã ÄÑÁú ¶§ Inspector ±âº» ÅØ½ºÆ®°¡ Àá±ñ º¸ÀÌÁö ¾Êµµ·Ï ¸ÕÀú 0%·Î µ¤½À´Ï´Ù.
+        // ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ Inspector ï¿½âº» ï¿½Ø½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Êµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ 0%ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
         ApplyDisplayedScoreImmediately(0);
 
         AutoBindTooltipIfNeeded();
         HideErosionTooltipImmediate();
         RefreshAllVisuals();
 
-        // AutoBind/·±Å¸ÀÓ º¹¿ø ÀüÀÌ¶ó¸é 0, ÀÌ¹Ì º¹¿øµÈ »óÅÂ¶ó¸é ÇöÀç ¼±ÅÃ Á¡¼ö¸¦ Ç¥½ÃÇÕ´Ï´Ù.
+        // AutoBind/ï¿½ï¿½Å¸ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì¶ï¿½ï¿½ 0, ï¿½Ì¹ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Â¶ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         ApplyDisplayedScoreImmediately(targetScore);
     }
 
@@ -209,7 +210,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
         if (DataManager.Instance == null || DataManager.Instance.ErosionDatabase == null)
         {
-            Debug.LogWarning("[ErosionDifficultyCatalogUI] ErosionDatabase°¡ ÁØºñµÇÁö ¾Ê¾Ò½À´Ï´Ù.", this);
+            Debug.LogWarning("[ErosionDifficultyCatalogUI] ErosionDatabaseï¿½ï¿½ ï¿½Øºï¿½ï¿½ï¿½ï¿½ ï¿½Ê¾Ò½ï¿½ï¿½Ï´ï¿½.", this);
             return;
         }
 
@@ -333,7 +334,58 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         RefreshErosionSlotInstances();
     }
 
+    internal void ToggleGamepadEffects(GameObject selection)
+    {
+        if (ShowingGamepadEffects)
+        {
+            ShowingGamepadEffects = false;
+            HideErosionTooltip();
+            return;
+        }
+
+        ShowingGamepadEffects = true;
+        UpdateGamepadEffects(selection);
+    }
+
+    internal void UpdateGamepadEffects(GameObject selection)
+    {
+        if (!ShowingGamepadEffects)
+            return;
+
+        ErosionDifficultyLevelItemUI item = GetGamepadEffectItem(selection);
+        if (item != null)
+        {
+            if (tooltipAnchor != selection.transform)
+                ShowErosionTooltipAtItem(item);
+        }
+        else if (tooltipAnchor != null)
+        {
+            HideErosionTooltip();
+        }
+    }
+
+    internal void HideGamepadEffects()
+    {
+        if (ShowingGamepadEffects)
+            HideErosionTooltipImmediate();
+    }
+
+    private static ErosionDifficultyLevelItemUI GetGamepadEffectItem(GameObject selection)
+    {
+        if (selection == null || !selection.activeInHierarchy)
+            return null;
+
+        return selection.TryGetComponent(out ErosionDifficultyLevelItemUI item) &&
+            item.IsSelectable && item.DifficultyData != null ? item : null;
+    }
+
     internal void ShowErosionTooltip(ErosionDifficultyLevelItemUI item)
+    {
+        if (!GamepadNavigationRouter.UsingGamepad && item != null)
+            ShowErosionTooltipAtItem(item);
+    }
+
+    private void ShowErosionTooltipAtItem(ErosionDifficultyLevelItemUI item)
     {
         if (item == null || item.DifficultyData == null)
             return;
@@ -342,24 +394,24 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         if (tooltipPanel == null || tooltipErosionText == null)
             return;
 
-        // TooltipPanelÀÇ ErosionText´Â µ¿ÀûÀ¸·Î °»½ÅµÇ´Â ÅØ½ºÆ®ÀÔ´Ï´Ù.
-        // °íÁ¤ LocalizedTMPText°¡ ¾Æ´Ï¶ó ÇöÀç È£¹öÇÑ ErosionDataÀÇ ·ÎÄÃ¶óÀÌÂ¡ °á°ú¸¦ Á÷Á¢ »ç¿ëÇÕ´Ï´Ù.
+        // TooltipPanelï¿½ï¿½ ErosionTextï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ÅµÇ´ï¿½ ï¿½Ø½ï¿½Æ®ï¿½Ô´Ï´ï¿½.
+        // ï¿½ï¿½ï¿½ï¿½ LocalizedTMPTextï¿½ï¿½ ï¿½Æ´Ï¶ï¿½ ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½ï¿½ ErosionDataï¿½ï¿½ ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½ï¿½Â¡ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         string effectText = GameDataLocalization.ErosionDescription(item.DifficultyData);
         if (string.IsNullOrWhiteSpace(effectText))
         {
-            HideErosionTooltip(item);
+            HideErosionTooltip();
             return;
         }
 
-        tooltipOwnerItem = item;
+        tooltipAnchor = item.transform;
         tooltipErosionText.text = effectText;
-        UpdateTooltipPosition(item);
+        UpdateTooltipPosition(tooltipAnchor);
         FadeTooltipToVisible();
     }
 
-    private void UpdateTooltipPosition(ErosionDifficultyLevelItemUI item)
+    private void UpdateTooltipPosition(Transform anchor)
     {
-        if (tooltipPanel == null || item == null)
+        if (tooltipPanel == null || anchor == null)
             return;
 
         RectTransform tooltipRect = tooltipPanel.transform as RectTransform;
@@ -367,18 +419,18 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         if (tooltipRect == null || parentRect == null)
             return;
 
-        // Level01_1~8 / Level02_1~8 / Level03_1~8 ¾ÈÀÇ ½ÇÁ¦ IconÀ» ±âÁØÁ¡À¸·Î »ç¿ëÇÕ´Ï´Ù.
-        // Screen ÁÂÇ¥¸¦ °ÅÄ¡Áö ¾Ê°í °°Àº Canvas °èÃþÀÇ World -> Parent Local ÁÂÇ¥·Î Á÷Á¢ º¯È¯ÇÏ¿©
-        // ÇØ»óµµ ¹× CanvasScaler ¼³Á¤ÀÌ ´Þ¶óÁ®µµ ¾ÆÀÌÄÜ°ú ÅøÆÁ »çÀÌÀÇ UI °£°ÝÀ» ÀÏÁ¤ÇÏ°Ô À¯ÁöÇÕ´Ï´Ù.
-        Transform iconTransform = FindTransformRecursive(item.transform, "Icon");
-        RectTransform anchorRect = iconTransform as RectTransform ?? item.transform as RectTransform;
+        // Level01_1~8 / Level02_1~8 / Level03_1~8 ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Iconï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // Screen ï¿½ï¿½Ç¥ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½ï¿½ï¿½ Canvas ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ World -> Parent Local ï¿½ï¿½Ç¥ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¯ï¿½Ï¿ï¿½
+        // ï¿½Ø»ï¿½ ï¿½ï¿½ CanvasScaler ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Þ¶ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ü°ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ UI ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        Transform iconTransform = FindTransformRecursive(anchor, "Icon");
+        RectTransform anchorRect = iconTransform as RectTransform ?? anchor as RectTransform;
         if (anchorRect == null)
             return;
 
         Vector3[] corners = new Vector3[4];
         anchorRect.GetWorldCorners(corners);
 
-        // IconÀÇ ¿À¸¥ÂÊ Áß¾ÓÀ» ÅøÆÁ ±âÁØÁ¡À¸·Î »ç¿ëÇÕ´Ï´Ù.
+        // Iconï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ß¾ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         Vector3 anchorWorldPosition = (corners[2] + corners[3]) * 0.5f;
         Vector3 anchorLocalPosition = parentRect.InverseTransformPoint(anchorWorldPosition);
         anchorLocalPosition.x += tooltipOffsetX;
@@ -390,7 +442,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     internal void HideErosionTooltip(ErosionDifficultyLevelItemUI item)
     {
-        if (tooltipOwnerItem != null && tooltipOwnerItem != item)
+        if ((GamepadNavigationRouter.UsingGamepad && ShowingGamepadEffects) ||
+            (tooltipAnchor != null && (item == null || tooltipAnchor != item.transform)))
             return;
 
         HideErosionTooltip();
@@ -398,11 +451,11 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private void HideErosionTooltip()
     {
-        tooltipOwnerItem = null;
+        tooltipAnchor = null;
 
-        // Erosion_Catalog ÀÚÃ¼°¡ ´ÝÈ÷´Â Áß¿¡´Â ÀÌ MonoBehaviour°¡ ÀÌ¹Ì
-        // ºñÈ°¼º »óÅÂÀÌ¹Ç·Î ÄÚ·çÆ¾À» ½ÃÀÛÇÒ ¼ö ¾ø½À´Ï´Ù. ÀÌ °æ¿ì¿¡´Â
-        // ÆäÀÌµå¾Æ¿ô ´ë½Å Áï½Ã ¼û°Ü Coroutine couldn't be started ¿À·ù¸¦ ¸·½À´Ï´Ù.
+        // Erosion_Catalog ï¿½ï¿½Ã¼ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ß¿ï¿½ï¿½ï¿½ ï¿½ï¿½ MonoBehaviourï¿½ï¿½ ï¿½Ì¹ï¿½
+        // ï¿½ï¿½È°ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ì¹Ç·ï¿½ ï¿½Ú·ï¿½Æ¾ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½. ï¿½ï¿½ ï¿½ï¿½ì¿¡ï¿½ï¿½
+        // ï¿½ï¿½ï¿½Ìµï¿½Æ¿ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Coroutine couldn't be started ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
         if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
         {
             HideErosionTooltipImmediate();
@@ -492,7 +545,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         if (tooltipCanvasGroup != null)
             tooltipCanvasGroup.alpha = targetAlpha;
 
-        if (deactivateWhenDone && tooltipPanel != null && tooltipOwnerItem == null)
+        if (deactivateWhenDone && tooltipPanel != null && tooltipAnchor == null)
             tooltipPanel.SetActive(false);
 
         tooltipFadeRoutine = null;
@@ -500,7 +553,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private void HideErosionTooltipImmediate()
     {
-        tooltipOwnerItem = null;
+        ShowingGamepadEffects = false;
+        tooltipAnchor = null;
 
         if (tooltipFadeRoutine != null)
         {
@@ -552,8 +606,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     }
 
     /// <summary>
-    /// ErosionText´Â ÇöÀç È£¹öÇÑ Ä§½Äµµ¿¡ µû¶ó ³»¿ëÀÌ ¹Ù²î´Â µ¿Àû ÅØ½ºÆ®ÀÔ´Ï´Ù.
-    /// Inspector¿¡ ³²¾Æ ÀÖ´Â °íÁ¤ LocalizedTMPText°¡ ³»¿ëÀ» ´Ù½Ã µ¤¾î¾²Áö ¾Êµµ·Ï Á¤¸®ÇÕ´Ï´Ù.
+    /// ErosionTextï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ù²ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ø½ï¿½Æ®ï¿½Ô´Ï´ï¿½.
+    /// Inspectorï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ö´ï¿½ ï¿½ï¿½ï¿½ï¿½ LocalizedTMPTextï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½î¾²ï¿½ï¿½ ï¿½Êµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     private void EnsureDynamicTooltipTextOwnership()
     {
@@ -757,8 +811,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     }
 
     /// <summary>
-    /// ·Îºñ Erosion_Catalog¿¡ ½ÇÁ¦·Î Ç¥½ÃµÈ ÃÖÁ¾ Sprite¸¦ ¹ÝÈ¯ÇÕ´Ï´Ù.
-    /// ¾À ÀüÈ¯ µÚ ¹èÆ² ErosionSlot¿¡¼­ µ¿ÀÏÇÑ ¾ÆÀÌÄÜÀ» ±×´ë·Î »ç¿ëÇÏ±â À§ÇÑ Ä³½ÃÀÔ´Ï´Ù.
+    /// ï¿½Îºï¿½ Erosion_Catalogï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½Ãµï¿½ ï¿½ï¿½ï¿½ï¿½ Spriteï¿½ï¿½ ï¿½ï¿½È¯ï¿½Õ´Ï´ï¿½.
+    /// ï¿½ï¿½ ï¿½ï¿½È¯ ï¿½ï¿½ ï¿½ï¿½Æ² ErosionSlotï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½×´ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ï±ï¿½ ï¿½ï¿½ï¿½ï¿½ Ä³ï¿½ï¿½ï¿½Ô´Ï´ï¿½.
     /// </summary>
     public static bool TryGetDisplayedErosionIcon(string difficultyId, out Sprite icon)
     {
@@ -770,8 +824,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     }
 
     /// <summary>
-    /// ·Îºñ ÆÐ³ÎÀ» ÇÑ ¹øµµ ¿­Áö ¾Ê¾Ò´õ¶óµµ ÀüÅõ ÁøÀÔ Á÷Àü¿¡ ·ÎµåµÈ Ä«Å»·Î±×ÀÇ
-    /// ½ÇÁ¦ Icon Sprite¸¦ Ä³½Ã¿¡ ÀúÀåÇÕ´Ï´Ù. ºñÈ°¼º ¿ÀºêÁ§Æ®µµ Æ÷ÇÔÇÕ´Ï´Ù.
+    /// ï¿½Îºï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê¾Ò´ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Îµï¿½ï¿½ Ä«Å»ï¿½Î±ï¿½ï¿½ï¿½
+    /// ï¿½ï¿½ï¿½ï¿½ Icon Spriteï¿½ï¿½ Ä³ï¿½Ã¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½. ï¿½ï¿½È°ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static void PrepareLoadedCatalogIconCacheForBattleStart()
     {
@@ -803,8 +857,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     }
 
     /// <summary>
-    /// ·Îºñ Ä«Å»·Î±×¿¡ Ç¥½ÃµÈ Sprite¸¦ »ç¿ëÇÒ ¼ö ¾ø´Â Æ¯¼ö ÁøÀÔ °æ·Î¿¡¼­¸¸
-    /// DataManager¿¡ ¿¬°áµÈ ErosionIconDatabase¸¦ º¸Á¶ fallbackÀ¸·Î Á¶È¸ÇÕ´Ï´Ù.
+    /// ï¿½Îºï¿½ Ä«Å»ï¿½Î±×¿ï¿½ Ç¥ï¿½Ãµï¿½ Spriteï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Æ¯ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Î¿ï¿½ï¿½ï¿½ï¿½ï¿½
+    /// DataManagerï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ErosionIconDatabaseï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ fallbackï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¸ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static bool TryResolveErosionIcon(ErosionData data, out Sprite icon)
     {
@@ -842,7 +896,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
                 : "null";
 
             Debug.LogWarning(
-                $"[ErosionDifficultyCatalogUI] ErosionIconDatabase¿¡¼­ Ä§½Äµµ ¾ÆÀÌÄÜÀ» Ã£Áö ¸øÇß½À´Ï´Ù. " +
+                $"[ErosionDifficultyCatalogUI] ErosionIconDatabaseï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ ï¿½ï¿½ï¿½ß½ï¿½ï¿½Ï´ï¿½. " +
                 $"Database={databaseInfo}, IconKey='{data.IconKey}', DifficultyId='{data.DifficultyId}', " +
                 $"GroupId='{data.GroupId}', CatalogId='{data.CatalogId}'.");
         }
@@ -908,8 +962,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
             GameObject slotInstance = Instantiate(erosionSlotPrefab, erosionSlotContent);
             slotInstance.name = $"ErosionSlot_{item.DifficultyId}";
-            // ErosionSlot ¿øº» ÇÁ¸®ÆÕ/ÅÛÇÃ¸´ÀÌ ºñÈ°¼º »óÅÂ¿©µµ
-            // ·ÎºñÀÇ ¼±ÅÃ ¸ñ·Ï¿¡ »ý¼ºµÇ´Â ½ÇÁ¦ ½½·ÔÀº Ç×»ó Ç¥½ÃÇÕ´Ï´Ù.
+            // ErosionSlot ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½Ã¸ï¿½ï¿½ï¿½ ï¿½ï¿½È°ï¿½ï¿½ ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½
+            // ï¿½Îºï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ï¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç´ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½×»ï¿½ Ç¥ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
             slotInstance.SetActive(true);
             BindErosionSlot(slotInstance.transform, item);
             erosionSlotInstances[slotKey] = slotInstance;
@@ -925,8 +979,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private IEnumerator RebindErosionSlotNextFrame(string slotKey, GameObject slotInstance)
     {
-        // ÇÁ¸®ÆÕÀÌ Ã³À½ È°¼ºÈ­µÇ´Â ÇÁ·¹ÀÓ¿¡´Â Localization/TMP ÃÊ±âÈ­°¡
-        // Inspector ±âº» ÅØ½ºÆ®¸¦ ´Ù½Ã Àû¿ëÇÒ ¼ö ÀÖ¾î ´ÙÀ½ ÇÁ·¹ÀÓ¿¡ ÃÖÁ¾ µ¥ÀÌÅÍ¸¦ ÀçÀû¿ëÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ È°ï¿½ï¿½È­ï¿½Ç´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ Localization/TMP ï¿½Ê±ï¿½È­ï¿½ï¿½
+        // Inspector ï¿½âº» ï¿½Ø½ï¿½Æ®ï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ö¾ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Í¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         yield return null;
 
         if (slotInstance == null || !erosionSlotInstances.TryGetValue(slotKey, out GameObject currentSlot) ||
@@ -973,8 +1027,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         if (slotRoot == null || item == null || item.DifficultyData == null)
             return;
 
-        // ·Îºñ¿Í ÀüÅõ¾ÀÀÇ ErosionSlotÀÌ µ¿ÀÏÇÑ µ¥ÀÌÅÍ Ç¥½Ã ±ÔÄ¢À» »ç¿ëÇÏµµ·Ï
-        // °ø¿ë ¹ÙÀÎµù ÇÔ¼ö¸¦ ÅëÇØ ¾ÆÀÌÄÜ / Á¡¼ö / ÀÌ¸§ / È¿°ú¸¦ Àû¿ëÇÕ´Ï´Ù.
+        // ï¿½Îºï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ErosionSlotï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ ï¿½ï¿½Ä¢ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Îµï¿½ ï¿½Ô¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ / ï¿½ï¿½ï¿½ï¿½ / ï¿½Ì¸ï¿½ / È¿ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         BindErosionSlotView(slotRoot, item.DifficultyData, item.IconSprite);
 
         ErosionSelectedSlotInteractionUI interaction =
@@ -990,8 +1044,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     }
 
     /// <summary>
-    /// ErosionSlot¿¡ ¿øº» Erosion µ¥ÀÌÅÍ¿Í ¾ÆÀÌÄÜÀ» Àû¿ëÇÕ´Ï´Ù.
-    /// ·Îºñ¿Í ÀüÅõ¾À¿¡¼­ µ¿ÀÏÇÑ Ç¥½Ã ±ÔÄ¢À» °øÀ¯ÇÏ±â À§ÇÑ °ø¿ë ÇÔ¼öÀÔ´Ï´Ù.
+    /// ErosionSlotï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Erosion ï¿½ï¿½ï¿½ï¿½ï¿½Í¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+    /// ï¿½Îºï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ ï¿½ï¿½Ä¢ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï±ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ô¼ï¿½ï¿½Ô´Ï´ï¿½.
     /// </summary>
     public static void BindErosionSlotView(Transform slotRoot, ErosionData data, Sprite iconSprite)
     {
@@ -1016,7 +1070,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         if (item == null || !item.IsSelectable || !item.IsSelected)
             return;
 
-        // ¼±ÅÃ ¸ñ·ÏÀÇ ½½·ÔÀ» Å¬¸¯ÇÏ¸é Ä«Å»·Î±×¿¡¼­ °°Àº Ç×¸ñÀ» ´Ù½Ã ´©¸¥ °Í°ú µ¿ÀÏÇÏ°Ô ÇØÁ¦ÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Å¬ï¿½ï¿½ï¿½Ï¸ï¿½ Ä«Å»ï¿½Î±×¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½×¸ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Í°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         OnLevelClicked(item);
     }
 
@@ -1045,9 +1099,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     {
         return tier switch
         {
-            1 => "¥°",
-            2 => "¥±",
-            3 => "¥²",
+            1 => "I",
+            2 => "II",
+            3 => "III",
             _ => string.Empty
         };
     }
@@ -1240,7 +1294,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             LocaleTMPFontGuard.PrepareLocalized(erosionValueText, LocalizationSettings.SelectedLocale);
             erosionValueText.text = GameLocalization.FormatWithFallback(
                 "lobby.erosion.reward_bonus_format",
-                "ÀçÈ­ È¹µæ·® +{0}% / °æÇèÄ¡ È¹µæ·® +{0}%",
+                "ï¿½ï¿½È­ È¹ï¿½æ·® +{0}% / ï¿½ï¿½ï¿½ï¿½Ä¡ È¹ï¿½æ·® +{0}%",
                 value);
         }
 
@@ -1259,21 +1313,21 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private void AutoBindSelectedSlotScroll()
     {
-        // È°¼º Ä§½Ä ½½·Ô Content´Â Inspector¿¡¼­ ¸í½ÃÀûÀ¸·Î ¿¬°áµÈ ´ë»ó¸¸ »ç¿ëÇÕ´Ï´Ù.
-        // "Scroll View / Viewport / Content" ÀÌ¸§À» Àç±Í °Ë»öÇÏ¸é Erosion_CatalogÀÇ
-        // °¡·Î ½ºÅ©·Ñ Content¸¦ Àß¸ø Àâ¾Æ Ä«Å»·Î±× ½ºÅ©·ÑÀÌ ÃÊ±âÈ­µÉ ¼ö ÀÖ½À´Ï´Ù.
+        // È°ï¿½ï¿½ Ä§ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Contentï¿½ï¿½ Inspectorï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // "Scroll View / Viewport / Content" ï¿½Ì¸ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½Ë»ï¿½ï¿½Ï¸ï¿½ Erosion_Catalogï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å©ï¿½ï¿½ Contentï¿½ï¿½ ï¿½ß¸ï¿½ ï¿½ï¿½ï¿½ Ä«Å»ï¿½Î±ï¿½ ï¿½ï¿½Å©ï¿½ï¿½ï¿½ï¿½ ï¿½Ê±ï¿½È­ï¿½ï¿½ ï¿½ï¿½ ï¿½Ö½ï¿½ï¿½Ï´ï¿½.
         if (erosionSlotContent == null)
         {
             erosionSlotScrollRect = null;
             return;
         }
 
-        // Ä«Å»·Î±× ³»ºÎ Content°¡ Àß¸ø ¿¬°áµÇ¾î ÀÖÀ¸¸é ¼±ÅÃ ½½·Ô ´ë»óÀ¸·Î »ç¿ëÇÏÁö ¾Ê½À´Ï´Ù.
+        // Ä«Å»ï¿½Î±ï¿½ ï¿½ï¿½ï¿½ï¿½ Contentï¿½ï¿½ ï¿½ß¸ï¿½ ï¿½ï¿½ï¿½ï¿½Ç¾ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         if (IsUnderNamedAncestor(erosionSlotContent, "Erosion_Catalog"))
         {
             Debug.LogWarning(
-                "[ErosionDifficultyCatalogUI] erosionSlotContent°¡ Erosion_Catalog ³»ºÎ¸¦ °¡¸®Å°°í ÀÖ¾î ¿¬°áÀ» ÇØÁ¦ÇÕ´Ï´Ù. " +
-                "È°¼º Ä§½Ä ½½·Ô¿ë Content¸¦ Inspector¿¡ Á÷Á¢ ¿¬°áÇØ ÁÖ¼¼¿ä.",
+                "[ErosionDifficultyCatalogUI] erosionSlotContentï¿½ï¿½ Erosion_Catalog ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ï¿½Å°ï¿½ï¿½ ï¿½Ö¾ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½. " +
+                "È°ï¿½ï¿½ Ä§ï¿½ï¿½ ï¿½ï¿½ï¿½Ô¿ï¿½ Contentï¿½ï¿½ Inspectorï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½.",
                 this);
             erosionSlotContent = null;
             erosionSlotScrollRect = null;
@@ -1342,9 +1396,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     }
 
     /// <summary>
-    /// Erosion_Value´Â ¼±ÅÃÇÑ Ä§½ÄµµÀÇ ÇÕ°è¿¡ µû¶ó °è¼Ó ¹Ù²î´Â µ¿Àû ÅØ½ºÆ®ÀÔ´Ï´Ù.
-    /// Inspector ±âº» ÅØ½ºÆ®³ª Á¤Àû ·ÎÄÃ¶óÀÌÂ¡ ÄÄÆ÷³ÍÆ®°¡ ³ªÁß¿¡ °ªÀ» µ¤¾î¾²Áö ¸øÇÏµµ·Ï
-    /// ÀÌ UI°¡ ·±Å¸ÀÓ °ªÀ» Àü´ãÇÕ´Ï´Ù.
+    /// Erosion_Valueï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ï¿½ï¿½ ï¿½Õ°è¿¡ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½Ù²ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ø½ï¿½Æ®ï¿½Ô´Ï´ï¿½.
+    /// Inspector ï¿½âº» ï¿½Ø½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½ï¿½Â¡ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ß¿ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½î¾²ï¿½ï¿½ ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½
+    /// ï¿½ï¿½ UIï¿½ï¿½ ï¿½ï¿½Å¸ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     private void EnsureDynamicErosionValueTextOwnership()
     {
@@ -1390,7 +1444,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
         if (erosionSelectPanel != null)
         {
-            // ÆÐ³Î Á÷¼Ó Erosion_Value = º¸»ó Áõ°¡À² Ç¥½Ã
+            // ï¿½Ð³ï¿½ ï¿½ï¿½ï¿½ï¿½ Erosion_Value = ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½
             Transform rewardValueTransform = erosionSelectPanel.Find("Erosion_Value");
             if (rewardValueTransform != null)
             {
@@ -1400,7 +1454,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
                     erosionValueText = resolvedRewardText;
             }
 
-            // Select/Erosion_Value = ÇöÀç ¼±ÅÃÇÑ ³­ÀÌµµ Á¡¼ö ÇÕ°è
+            // Select/Erosion_Value = ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Õ°ï¿½
             Transform selectRoot = erosionSelectPanel.Find("Select") ??
                                    FindDirectChild(erosionSelectPanel, "Select");
             Transform scoreValueTransform = selectRoot != null
@@ -1416,7 +1470,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             }
         }
 
-        // ¿¹Àü ¾À ±¸Á¶¸¦ À§ÇÑ fallbackÀÔ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ fallbackï¿½Ô´Ï´ï¿½.
         if (erosionValueText == null)
             erosionValueText = FindTextAnywhereInRoot("Erosion_Value");
     }
@@ -1485,7 +1539,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 }
 
 /// <summary>
-/// Erosion_Select ¸ñ·Ï¿¡ »ý¼ºµÇ´Â ¼±ÅÃ ¿Ï·á ½½·ÔÀÇ È£¹ö¿Í ÇØÁ¦ ÀÔ·ÂÀ» ´ã´çÇÕ´Ï´Ù.
+/// Erosion_Select ï¿½ï¿½Ï¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç´ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ï·ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ô·ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 public sealed class ErosionSelectedSlotInteractionUI : MonoBehaviour,
     IPointerEnterHandler,
@@ -1642,7 +1696,7 @@ public sealed class ErosionSelectedSlotInteractionUI : MonoBehaviour,
 }
 
 /// <summary>
-/// Level01_1 °°Àº °³º° ³­ÀÌµµ ½½·ÔÀÇ ÀÔ·Â°ú ½Ã°¢ »óÅÂ¸¦ ´ã´çÇÕ´Ï´Ù.
+/// Level01_1 ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ô·Â°ï¿½ ï¿½Ã°ï¿½ ï¿½ï¿½ï¿½Â¸ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
     IPointerEnterHandler,
@@ -1781,8 +1835,8 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        // ½ÇÁ¦·Î ¼±ÅÃ °¡´ÉÇÑ Ä§½Äµµ µ¥ÀÌÅÍ°¡ ¿¬°áµÈ ¾ÆÀÌÄÜ¿¡¼­¸¸ ÅøÆÁÀ» Ç¥½ÃÇÕ´Ï´Ù.
-        // µ¥ÀÌÅÍ°¡ ¾ø°Å³ª ºñÈ°¼º ³­ÀÌµµ ½½·ÔÀº È£¹öÇØµµ TooltipPanelÀ» ¿­Áö ¾Ê½À´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Í°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ü¿ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // ï¿½ï¿½ï¿½ï¿½ï¿½Í°ï¿½ ï¿½ï¿½ï¿½Å³ï¿½ ï¿½ï¿½È°ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½Øµï¿½ TooltipPanelï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         if (!isSelectable || difficultyData == null)
         {
             owner?.HideErosionTooltip(this);
@@ -1817,7 +1871,7 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
 
     public void RefreshVisuals()
     {
-        // Bask´Â ¼±ÅÃ ¿©ºÎ¸¸ Ç¥ÇöÇÏ°í ±×·ì ºñÈ°¼º »ö»ó¿¡´Â Æ÷ÇÔÇÏÁö ¾Ê½À´Ï´Ù.
+        // Baskï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Î¸ï¿½ Ç¥ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½×·ï¿½ ï¿½ï¿½È°ï¿½ï¿½ ï¿½ï¿½ï¿½ó¿¡´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         if (backGraphic != null)
         {
             if (isSelectable && isSelected)
@@ -1837,7 +1891,7 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
 
         if (isGroupDimmed)
         {
-            // RGB¸¸ º¯°æÇÏ°í ±âÁ¸ Alpha´Â À¯ÁöÇÕ´Ï´Ù.
+            // RGBï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ Alphaï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
             ApplyRgbPreserveCurrentAlpha(lineGraphic, groupDimmedColor);
             ApplyRgbPreserveCurrentAlpha(iconGraphic, groupDimmedColor);
             ApplyRgbPreserveCurrentAlpha(valueGraphic, groupDimmedColor);

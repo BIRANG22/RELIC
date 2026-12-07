@@ -6198,6 +6198,14 @@ MonoBehaviour:
     m_Localized: Incision
     m_Metadata:
       m_Items: []
+  - m_Id: 62491206725861376
+    m_Localized: No relics left to resonate with.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62491206725861377
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
