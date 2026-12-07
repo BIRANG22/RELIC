@@ -28,6 +28,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public bool confirmCancel;
     public Button[] tabs = System.Array.Empty<Button>();
     public bool tabsSelectImmediately = true;
+    public GamepadNavigationScope lobbyIconBar;
+    public Button lobbyPanelIcon;
     public Button previousTabButton;
     public Button nextTabButton;
     public TMPro.TMP_Text previousTabHint;

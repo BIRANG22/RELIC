@@ -31,6 +31,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     [SerializeField] private bool resetTargetsOnDisable;
     private Button button;
     private bool pointerInside;
+    private bool selectionHidden;
     private readonly HashSet<GameObject> clickedTargets = new HashSet<GameObject>();
     private readonly Dictionary<GameObject, Coroutine> runningTransitions = new Dictionary<GameObject, Coroutine>();
     private readonly Dictionary<GameObject, Vector3> originalLocalPositions = new Dictionary<GameObject, Vector3>();
@@ -53,6 +54,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     {
         if (button != null) button.onClick.RemoveListener(OnButtonClicked);
         pointerInside = false;
+        selectionHidden = false;
         foreach (var pair in runningTransitions)
             if (pair.Value != null) StopCoroutine(pair.Value);
         runningTransitions.Clear();
@@ -88,7 +90,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     private void OnButtonClicked()
     {
-        if (!isActiveAndEnabled || !activateOnClick || !CanInteract() || targetObjects == null) return;
+        if (!isActiveAndEnabled || !activateOnClick || selectionHidden || !CanInteract() || targetObjects == null) return;
 
         // 호버 중 클릭하면 호버 표시를 닫습니다. 다음 포인터 진입까지 재표시하지 않습니다.
         if (activateOnHover && pointerInside)
@@ -112,14 +114,48 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.Dispatching)
+            return;
+
         pointerInside = true;
-        if (activateOnHover && CanInteract()) ActivateObjects();
+        if (activateOnHover && !selectionHidden && CanInteract()) ActivateObjects();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.Dispatching)
+            return;
+
+        ClearPointerHover();
+    }
+
+    internal void ClearPointerHover()
+    {
         pointerInside = false;
-        if (!activateOnHover || targetObjects == null) return;
+        if (!activateOnHover || selectionHidden || targetObjects == null) return;
+        foreach (GameObject target in targetObjects)
+        {
+            if (target != null && target != gameObject && !clickedTargets.Contains(target))
+                TransitionTarget(target, false, true);
+        }
+    }
+
+    internal void SetSelectionHidden(bool hidden)
+    {
+        if (selectionHidden == hidden || !isActiveAndEnabled)
+            return;
+
+        selectionHidden = hidden;
+        if (!hidden)
+        {
+            if (activateOnHover && pointerInside && CanInteract())
+                ActivateObjects();
+            return;
+        }
+
+        if (targetObjects == null)
+            return;
+
         foreach (GameObject target in targetObjects)
         {
             if (target != null && target != gameObject && !clickedTargets.Contains(target))
@@ -130,7 +166,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     // 기존 외부 호출 호환: 호버로 활성화하는 메서드입니다.
     public void ActivateObjects()
     {
-        if (targetObjects == null) return;
+        if (selectionHidden || targetObjects == null) return;
         foreach (GameObject target in targetObjects)
         {
             if (target == null || target == gameObject || clickedTargets.Contains(target)) continue;

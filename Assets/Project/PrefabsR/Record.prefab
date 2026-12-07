@@ -1031,6 +1031,8 @@ MonoBehaviour:
   - {fileID: 174488669260118084}
   - {fileID: 5775821375924963743}
   tabsSelectImmediately: 1
+  lobbyIconBar: {fileID: 0}
+  lobbyPanelIcon: {fileID: 0}
   previousTabButton: {fileID: 7345832040907530691}
   nextTabButton: {fileID: 7345832040907530692}
   previousTabHint: {fileID: 7345832040907530713}
@@ -2038,6 +2040,8 @@ MonoBehaviour:
   confirmCancel: 0
   tabs: []
   tabsSelectImmediately: 1
+  lobbyIconBar: {fileID: 0}
+  lobbyPanelIcon: {fileID: 0}
   previousTabButton: {fileID: 0}
   nextTabButton: {fileID: 0}
   previousTabHint: {fileID: 0}
