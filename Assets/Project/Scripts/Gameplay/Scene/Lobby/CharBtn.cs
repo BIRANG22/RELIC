@@ -52,10 +52,8 @@ public class CharBtn : MonoBehaviour,
     [Header("Info Panel Character Button")]
     [Tooltip("Char/Image. 비워두면 새 Info_Panel 구조에서 자동으로 찾습니다.")]
     [SerializeField] private Image infoPanelCharacterImage;
-    [Tooltip("Idle / Battle Idle 프레임은 CharacterIconDatabase에서 CharacterId 기준으로 자동으로 불러옵니다.")]
-    [SerializeField] private bool useCharacterIconDatabaseIdleFrames = true;
-    [Tooltip("Idle / Battle Idle 애니메이션의 한 프레임 유지 시간입니다.")]
-    [SerializeField, Min(0.01f)] private float infoPanelIdleFrameInterval = 0.12f;
+    [FormerlySerializedAs("useCharacterIconDatabaseIdleFrames")]
+    [SerializeField] private bool useReadyCharacterClips = true;
     [Tooltip("CharBtn/Relic. 파티 선택 전에는 비활성화되고 선택되면 활성화됩니다.")]
     [SerializeField] private GameObject infoPanelRelicRoot;
     [Tooltip("CharBtn/Compound. 파티 선택 전에는 비활성화되고 선택되면 활성화됩니다.")]
@@ -144,7 +142,7 @@ public class CharBtn : MonoBehaviour,
     private Image infoPanelHoverBackgroundImage;
     private Color infoPanelHoverBackgroundOriginalColor = Color.white;
     private bool hasInfoPanelHoverBackgroundOriginalColor;
-    private Coroutine infoPanelIdleAnimationCoroutine;
+    private readonly ReadyCharacterClipPlayer readyClipPlayer = new();
     private bool infoPanelSelectedForParty;
 
     public CharacterType CharacterType => characterType;
@@ -164,17 +162,12 @@ public class CharBtn : MonoBehaviour,
 
         AutoPrepareInfoPanelCharacterButtonReferences();
 
-        CharacterIconDatabase database = DataManager.Instance?.CharacterIconDatabase;
-        if (database == null || !database.TryGetLobbyIdleFrames(characterId, out Sprite[] frames))
-            return false;
-
-        for (int i = 0; i < frames.Length; i++)
+        sprite = readyClipPlayer.InitialSprite;
+        if (sprite == null &&
+            TryResolveInfoPanelCharacterId(out string resolvedCharacterId) &&
+            DataManager.Instance.CharacterIconDatabase.TryGetReadyClips(resolvedCharacterId, out AnimationClip idle, out _))
         {
-            if (frames[i] == null)
-                continue;
-
-            sprite = frames[i];
-            break;
+            sprite = ReadyCharacterClipPlayer.SampleInitialSprite(transform, idle);
         }
 
         if (sprite == null)
@@ -314,7 +307,6 @@ public class CharBtn : MonoBehaviour,
         AutoPrepareInfoPanelHoverBackground();
         CacheInfoPanelHoverBackgroundColor();
         AutoPrepareInfoPanelCharacterButtonReferences();
-        CacheInfoPanelIdleImage();
         CacheCharBtnOriginalScale();
         AutoPrepareViewedCharacterBorder();
         CacheViewedCharacterOriginalValues();
@@ -332,7 +324,6 @@ public class CharBtn : MonoBehaviour,
         AutoPrepareInfoPanelHoverBackground();
         CacheInfoPanelHoverBackgroundColor();
         AutoPrepareInfoPanelCharacterButtonReferences();
-        CacheInfoPanelIdleImage();
         CacheCharBtnOriginalScale();
         isCharBtnHovered = false;
         AutoPrepareViewedCharacterBorder();
@@ -1296,19 +1287,12 @@ public class CharBtn : MonoBehaviour,
         }
     }
 
-    private void CacheInfoPanelIdleImage()
-    {
-        // Idle / Battle Idle 프레임은 CharacterIconDatabase에서 CharacterId 기준으로 관리합니다.
-        // CharBtn 인스펙터에는 프레임을 직접 보관하지 않습니다.
-    }
-
     private void RefreshInfoPanelPartyEditVisualState(bool isSelectedForParty)
     {
         if (!IsInfoPanelPartyEditButton())
             return;
 
         AutoPrepareInfoPanelCharacterButtonReferences();
-        CacheInfoPanelIdleImage();
 
         UpdateEquipmentSlotVisual(relicSlotVisual, infoPanelRelicRoot, isSelectedForParty);
         UpdateEquipmentSlotVisual(compoundSlotVisual, infoPanelCompoundRoot, isSelectedForParty);
@@ -1320,7 +1304,7 @@ public class CharBtn : MonoBehaviour,
         // 선택 중이면 3C4476(기본 선택/호버 색), 해제되면 원래 색으로 복귀합니다.
         ApplyInfoPanelHoverBackground(false);
 
-        RestartInfoPanelIdleAnimation();
+        RefreshInfoPanelAnimation(isSelectedForParty);
     }
 
     private void UpdateEquipmentSlotVisual(EquipmentSlotVisual visual, GameObject root, bool visible)
@@ -1423,58 +1407,20 @@ public class CharBtn : MonoBehaviour,
             visual.Root.SetActive(visual.TargetVisible);
     }
 
-    private void RestartInfoPanelIdleAnimation()
+    private void RefreshInfoPanelAnimation(bool isSelectedForParty)
     {
+        if (infoPanelCharacterImage != null && useReadyCharacterClips &&
+            TryResolveInfoPanelCharacterId(out string resolvedCharacterId) &&
+            DataManager.Instance.CharacterIconDatabase.TryGetReadyClips(
+                resolvedCharacterId, out AnimationClip idle, out AnimationClip idleEvent))
+        {
+            AnimationClip clip = isSelectedForParty && idleEvent != null ? idleEvent : idle;
+            if (readyClipPlayer.TryPlay(this, infoPanelCharacterImage, clip))
+                return;
+        }
+
         StopInfoPanelIdleAnimation();
-
-        if (infoPanelCharacterImage == null)
-            return;
-
-        // Inspector에 임시로 들어 있던 Sprite가 남지 않도록 매번 먼저 비웁니다.
-        // 실제 CharacterDatabase에 캐릭터 데이터가 있고 Idle 프레임까지 확인된 경우에만 다시 켭니다.
         HideInfoPanelCharacterImage();
-
-        if (!isActiveAndEnabled)
-            return;
-
-        Sprite[] frames = ResolveInfoPanelIdleFrames(infoPanelSelectedForParty);
-        Sprite firstFrame = GetFirstValidFrame(frames);
-
-        if (firstFrame == null && infoPanelSelectedForParty)
-        {
-            // Battle Idle이 비어 있으면 같은 캐릭터의 일반 Idle을 사용합니다.
-            frames = ResolveInfoPanelIdleFrames(false);
-            firstFrame = GetFirstValidFrame(frames);
-        }
-
-        if (firstFrame == null)
-            return;
-
-        if (!infoPanelCharacterImage.gameObject.activeSelf)
-            infoPanelCharacterImage.gameObject.SetActive(true);
-
-        infoPanelCharacterImage.sprite = firstFrame;
-        infoPanelCharacterImage.enabled = true;
-
-        if (CountValidFrames(frames) > 1)
-            infoPanelIdleAnimationCoroutine = StartCoroutine(PlayInfoPanelIdleAnimation(frames));
-    }
-
-    private Sprite[] ResolveInfoPanelIdleFrames(bool battleIdle)
-    {
-        if (!useCharacterIconDatabaseIdleFrames ||
-            !TryResolveInfoPanelCharacterId(out string resolvedCharacterId))
-        {
-            return null;
-        }
-
-        CharacterIconDatabase database = DataManager.Instance.CharacterIconDatabase;
-        Sprite[] frames;
-        bool found = battleIdle
-            ? database.TryGetLobbyBattleIdleFrames(resolvedCharacterId, out frames)
-            : database.TryGetLobbyIdleFrames(resolvedCharacterId, out frames);
-
-        return found ? frames : null;
     }
 
     private bool TryResolveInfoPanelCharacterId(out string resolvedCharacterId)
@@ -1510,72 +1456,9 @@ public class CharBtn : MonoBehaviour,
             infoPanelCharacterImage.gameObject.SetActive(false);
     }
 
-    private IEnumerator PlayInfoPanelIdleAnimation(Sprite[] frames)
-    {
-        int frameIndex = 0;
-        float interval = Mathf.Max(0.01f, infoPanelIdleFrameInterval);
-
-        while (isActiveAndEnabled)
-        {
-            if (frames == null || frames.Length == 0 || infoPanelCharacterImage == null)
-                yield break;
-
-            Sprite frame = frames[frameIndex % frames.Length];
-            if (frame != null)
-            {
-                if (!infoPanelCharacterImage.gameObject.activeSelf)
-                    infoPanelCharacterImage.gameObject.SetActive(true);
-
-                infoPanelCharacterImage.sprite = frame;
-                infoPanelCharacterImage.enabled = true;
-            }
-
-            frameIndex = (frameIndex + 1) % frames.Length;
-            yield return new WaitForSecondsRealtime(interval);
-        }
-    }
-
     private void StopInfoPanelIdleAnimation()
     {
-        if (infoPanelIdleAnimationCoroutine == null)
-            return;
-
-        StopCoroutine(infoPanelIdleAnimationCoroutine);
-        infoPanelIdleAnimationCoroutine = null;
-    }
-
-    private static bool HasAnyFrame(Sprite[] frames)
-    {
-        return GetFirstValidFrame(frames) != null;
-    }
-
-    private static Sprite GetFirstValidFrame(Sprite[] frames)
-    {
-        if (frames == null)
-            return null;
-
-        for (int i = 0; i < frames.Length; i++)
-        {
-            if (frames[i] != null)
-                return frames[i];
-        }
-
-        return null;
-    }
-
-    private static int CountValidFrames(Sprite[] frames)
-    {
-        if (frames == null)
-            return 0;
-
-        int count = 0;
-        for (int i = 0; i < frames.Length; i++)
-        {
-            if (frames[i] != null)
-                count++;
-        }
-
-        return count;
+        readyClipPlayer.Stop(this);
     }
 
     private static Color WithPreservedAlpha(Color rgbSource, float alpha)

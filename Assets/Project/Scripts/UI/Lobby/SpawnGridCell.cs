@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using Relic.Gameplay.Data;
@@ -15,10 +14,8 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     [SerializeField] private Image backImage;
     [Tooltip("GridXX/Line. 비워두면 자동 연결합니다.")]
     [SerializeField] private GameObject lineObject;
-    [Tooltip("GridXX/Char. 배치된 캐릭터의 Battle Idle 애니메이션을 표시합니다.")]
+    [Tooltip("GridXX/Char. 배치된 캐릭터의 Ready 애니메이션을 표시합니다.")]
     [SerializeField] private Image characterImage;
-    [Tooltip("Battle Idle 애니메이션의 한 프레임 유지 시간입니다.")]
-    [SerializeField, Min(0.01f)] private float battleIdleFrameInterval = 0.12f;
 
     [Header("Colors")]
     [Tooltip("이전 SpawnGrid 색상 변경 방식을 사용할 때만 켭니다. 새 Ready_Panel에서는 Back 원래 색을 유지합니다.")]
@@ -34,9 +31,8 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Image cellImage;
     private SpawnGridPanel owner;
     private int gridIndex;
-    private Coroutine battleIdleCoroutine;
-    private string currentBattleIdleCharacterId;
-    private Sprite[] currentBattleIdleFrames;
+    private readonly ReadyCharacterClipPlayer readyClipPlayer = new();
+    private string currentReadyCharacterId;
     private Color originalBackColor = Color.white;
     private bool hasOriginalBackColor;
     private bool isPointerHovering;
@@ -44,6 +40,7 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private int suppressClickUntilFrame = -1;
 
     public int GridIndex => gridIndex;
+    public Sprite ReadyDragPreviewSprite => readyClipPlayer.InitialSprite;
 
     public void Init(SpawnGridPanel panel, int index)
     {
@@ -97,7 +94,7 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         isPointerHovering = false;
         if (lineObject != null) lineObject.SetActive(false);
-        StopBattleIdleAnimation();
+        StopReadyAnimation();
     }
 
     public void Execute()
@@ -319,71 +316,25 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             return;
         }
 
-        if (!DataManager.Instance.CharacterIconDatabase.TryGetLobbyBattleIdleFrames(characterId, out Sprite[] frames) ||
-            !HasAnySprite(frames))
+        if (readyClipPlayer.IsPlaying &&
+            string.Equals(currentReadyCharacterId, characterId, System.StringComparison.OrdinalIgnoreCase))
+            return;
+
+        CharacterIconDatabase icons = DataManager.Instance.CharacterIconDatabase;
+        StopReadyAnimation();
+        if (icons.TryGetReadyClips(characterId, out AnimationClip idle, out AnimationClip idleEvent) &&
+            readyClipPlayer.TryPlay(this, characterImage, idleEvent != null ? idleEvent : idle))
         {
-            ClearCharacterImage();
+            currentReadyCharacterId = characterId;
             return;
         }
 
-        if (string.Equals(currentBattleIdleCharacterId, characterId, System.StringComparison.OrdinalIgnoreCase) &&
-            currentBattleIdleFrames == frames &&
-            battleIdleCoroutine != null)
-        {
-            if (!characterImage.gameObject.activeSelf)
-                characterImage.gameObject.SetActive(true);
-
-            characterImage.enabled = true;
-            return;
-        }
-
-        StartBattleIdleAnimation(characterId, frames);
-    }
-
-    private void StartBattleIdleAnimation(string characterId, Sprite[] frames)
-    {
-        StopBattleIdleAnimation();
-
-        currentBattleIdleCharacterId = characterId;
-        currentBattleIdleFrames = frames;
-
-        Sprite firstFrame = FindFirstValidFrame(frames);
-        if (firstFrame == null)
-        {
-            ClearCharacterImage();
-            return;
-        }
-
-        characterImage.sprite = firstFrame;
-        characterImage.enabled = true;
-        if (!characterImage.gameObject.activeSelf)
-            characterImage.gameObject.SetActive(true);
-
-        battleIdleCoroutine = StartCoroutine(PlayBattleIdleAnimation());
-    }
-
-    private IEnumerator PlayBattleIdleAnimation()
-    {
-        int frameIndex = 0;
-
-        while (currentBattleIdleFrames != null && currentBattleIdleFrames.Length > 0)
-        {
-            Sprite frame = FindNextValidFrame(currentBattleIdleFrames, ref frameIndex);
-            if (frame != null && characterImage != null)
-            {
-                characterImage.sprite = frame;
-                characterImage.enabled = true;
-            }
-
-            yield return new WaitForSecondsRealtime(Mathf.Max(0.01f, battleIdleFrameInterval));
-        }
-
-        battleIdleCoroutine = null;
+        ClearCharacterImage();
     }
 
     private void ClearCharacterImage()
     {
-        StopBattleIdleAnimation();
+        StopReadyAnimation();
 
         if (characterImage == null)
             return;
@@ -394,52 +345,10 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             characterImage.gameObject.SetActive(false);
     }
 
-    private void StopBattleIdleAnimation()
+    private void StopReadyAnimation()
     {
-        if (battleIdleCoroutine != null)
-        {
-            StopCoroutine(battleIdleCoroutine);
-            battleIdleCoroutine = null;
-        }
-
-        currentBattleIdleCharacterId = null;
-        currentBattleIdleFrames = null;
-    }
-
-    private static bool HasAnySprite(Sprite[] frames)
-    {
-        return FindFirstValidFrame(frames) != null;
-    }
-
-    private static Sprite FindFirstValidFrame(Sprite[] frames)
-    {
-        if (frames == null)
-            return null;
-
-        for (int i = 0; i < frames.Length; i++)
-        {
-            if (frames[i] != null)
-                return frames[i];
-        }
-
-        return null;
-    }
-
-    private static Sprite FindNextValidFrame(Sprite[] frames, ref int frameIndex)
-    {
-        if (frames == null || frames.Length == 0)
-            return null;
-
-        for (int checkedCount = 0; checkedCount < frames.Length; checkedCount++)
-        {
-            int index = frameIndex % frames.Length;
-            frameIndex = (frameIndex + 1) % frames.Length;
-
-            if (frames[index] != null)
-                return frames[index];
-        }
-
-        return null;
+        readyClipPlayer.Stop(this);
+        currentReadyCharacterId = null;
     }
 
     private int GetPartySlotIndexOnThisGrid()
