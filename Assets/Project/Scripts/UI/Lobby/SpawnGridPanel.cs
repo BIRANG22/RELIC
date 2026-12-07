@@ -420,12 +420,11 @@ public class SpawnGridPanel : MonoBehaviour
         selectedPartySlotIndex = partySlotIndex;
         BeginCharacterDragSfx();
 
-        string characterId = DataManager.Instance?.PartyRuntimeStore?.GetCharacterId(partySlotIndex);
-        Vector2 previewSize = IsValidGridIndex(sourceGridIndex)
-            ? cells[sourceGridIndex].GetCharacterImageRectSize()
-            : new Vector2(96f, 96f);
-        if (TryResolveBattleIdleFrameZero(characterId, out Sprite previewSprite))
-            ShowDragPreview(previewSprite, previewSize, eventData);
+        if (IsValidGridIndex(sourceGridIndex))
+        {
+            SpawnGridCell sourceCell = cells[sourceGridIndex];
+            ShowDragPreview(sourceCell.ReadyDragPreviewSprite, sourceCell.GetCharacterImageRectSize(), eventData);
+        }
 
         Refresh();
         return true;
@@ -533,28 +532,6 @@ public class SpawnGridPanel : MonoBehaviour
             return;
 
         UpdateDragPreviewPosition(eventData);
-    }
-
-    private bool TryResolveBattleIdleFrameZero(string characterId, out Sprite sprite)
-    {
-        sprite = null;
-        if (string.IsNullOrWhiteSpace(characterId))
-            return false;
-
-        CharacterIconDatabase database = DataManager.Instance?.CharacterIconDatabase;
-        if (database == null || !database.TryGetLobbyBattleIdleFrames(characterId.Trim(), out Sprite[] frames))
-            return false;
-
-        for (int i = 0; i < frames.Length; i++)
-        {
-            if (frames[i] == null)
-                continue;
-
-            sprite = frames[i];
-            return true;
-        }
-
-        return false;
     }
 
     private void ShowDragPreview(Sprite sprite, Vector2 size, PointerEventData eventData)
