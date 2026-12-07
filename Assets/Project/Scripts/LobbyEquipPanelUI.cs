@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Relic.Gameplay.Data;
@@ -2253,6 +2253,8 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
         sourceRuntime.EquippedRelicIds[sourceRuntimeSlotIndex] = targetItem;
         targetRuntime.EquippedRelicIds[targetRuntimeSlotIndex] = sourceItem;
+        RelicEquipService.FillEmptySlotsOnEquip(sourceRuntime, targetItem, DataManager.Instance?.RelicDatabase);
+        RelicEquipService.FillEmptySlotsOnEquip(targetRuntime, sourceItem, DataManager.Instance?.RelicDatabase);
 
         if (isCompound && DataManager.Instance?.CompoundDatabase != null)
         {

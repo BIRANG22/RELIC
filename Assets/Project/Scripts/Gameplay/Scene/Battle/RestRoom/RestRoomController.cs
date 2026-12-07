@@ -351,7 +351,8 @@ public class RestRoomController : MonoBehaviour
                 continue;
 
             int healAmount = Mathf.CeilToInt(maxHp * safeRatio);
-            healAmount = BattleEquipmentEffectService.ModifyRestHealAmountForParty(healAmount);
+            healAmount = BattleEquipmentEffectService.ModifyRestHealAmountForParty(healAmount)
+                + BattleEquipmentEffectService.GetRelicRestFlatHeal(runtimeData);
             runtimeData.CurrentHP = Mathf.Clamp(runtimeData.CurrentHP + healAmount, 0, maxHp);
         }
 
@@ -1102,7 +1103,8 @@ public class RestRoomController : MonoBehaviour
             if (maxHp > 0)
             {
                 int healAmount = Mathf.CeilToInt(maxHp * Mathf.Clamp01(healHpRatio));
-                healAmount = BattleEquipmentEffectService.ModifyRestHealAmountForParty(healAmount);
+                healAmount = BattleEquipmentEffectService.ModifyRestHealAmountForParty(healAmount)
+                + BattleEquipmentEffectService.GetRelicRestFlatHeal(character);
                 if (healAmount > 0)
                     BattleDamageTextPopupUI.ShowEventHealthRecovery(anchors[i], healAmount, canvas, 48f);
             }

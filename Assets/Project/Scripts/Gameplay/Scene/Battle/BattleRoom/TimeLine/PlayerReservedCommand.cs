@@ -11,6 +11,9 @@ public enum BattleDirection
 
 public class PlayerReservedCommand
 {
+    public bool RelicFirstMemoryInSlot;
+    public bool RelicHasOtherAllyReservation;
+    public bool RelicExecutionRecorded;
     public string ReservationId { get; }
     public CharacterRuntimeData UserRuntime { get; private set; }
     public SkillMasterData SkillData { get; private set; }
@@ -25,7 +28,25 @@ public class PlayerReservedCommand
     public int MinimumSkillCost { get; private set; }
     public IReadOnlyList<int> ResolvedEffectValues => resolvedEffectValues;
     public IReadOnlyList<int> ResolvedEffectCounts => resolvedEffectCounts;
-    public SkillExecutionResult ExecutionResult { get; }
+    private readonly SkillExecutionResult executionResult;
+    private SkillExecutionResult relicRepeatResult;
+    public SkillExecutionResult ExecutionResult => relicRepeatResult ?? executionResult;
+
+    public void BeginRelicEffectRepeat()
+    {
+        relicRepeatResult = new SkillExecutionResult
+        {
+            CasterCharacterId = CharacterId, SkillId = SkillId,
+            WasValidExecution = executionResult.WasValidExecution
+        };
+    }
+
+    public void EndRelicEffectRepeat()
+    {
+        if (relicRepeatResult == null) return;
+        foreach (var impact in relicRepeatResult.Impacts) executionResult.RecordImpact(impact);
+        relicRepeatResult = null;
+    }
     private readonly List<int> resolvedEffectValues = new();
     private readonly List<int> resolvedEffectCounts = new();
 
@@ -197,7 +218,7 @@ public class PlayerReservedCommand
             : reservationId;
         UserRuntime = userRuntime;
         SkillData = skillData;
-        ExecutionResult = new SkillExecutionResult
+        executionResult = new SkillExecutionResult
         {
             CasterCharacterId = userRuntime?.CharacterId,
             SkillId = skillData?.SkillId

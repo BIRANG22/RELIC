@@ -11,12 +11,14 @@ public class ArmorEffect : BattleEffectBase
 
         if (context.PlayerTarget != null)
         {
+            value = BattleEquipmentEffectService.ModifyFirstMemoryArmor(context, context.PlayerTarget.RuntimeData, value);
             BattleEffectUtility.AddShieldToPlayer(context.PlayerTarget, value);
             return;
         }
 
         if (context.PlayerCaster != null)
         {
+            value = BattleEquipmentEffectService.ModifyFirstMemoryArmor(context, context.PlayerCaster.RuntimeData, value);
             BattleEffectUtility.AddShieldToPlayer(context.PlayerCaster, value);
             return;
         }

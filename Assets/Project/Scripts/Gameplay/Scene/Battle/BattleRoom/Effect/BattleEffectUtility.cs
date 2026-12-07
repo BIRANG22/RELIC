@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Relic.Gameplay.Battle;
 using Relic.Gameplay.Data;
@@ -232,6 +232,7 @@ public static class BattleEffectUtility
             return;
 
         damage = ConfiguredDamageRules.ApplyIncoming(damage, target.RuntimeData.StatusEffects);
+        damage = BattleEquipmentEffectService.ReduceAllRelicDamage(target.RuntimeData, damage);
 
         if (damage > 0)
             BattleDamageTextPopupUI.PrepareTargetHud(target.transform);
@@ -266,6 +267,7 @@ public static class BattleEffectUtility
                 BattleErosionRuntimeService.CountDirectMonsterHit();
         }
 
+        if (target.RuntimeData.CurrentHP < hpBefore) target.RuntimeData.RelicLostHP = true;
         BattlePlayerIncapacitationService.Resolve(target.RuntimeData, hpBefore);
         BattleDamageTextPopupUI.Show(target.transform, shownDamage);
 
@@ -366,6 +368,7 @@ public static class BattleEffectUtility
             return;
 
         damage = ConfiguredDamageRules.ApplyIncoming(damage, target.RuntimeData.StatusEffects);
+        damage = BattleEquipmentEffectService.ReduceAllRelicDamage(target.RuntimeData, damage);
 
         if (damage > 0)
             BattleDamageTextPopupUI.PrepareTargetHud(target.transform);
@@ -392,6 +395,7 @@ public static class BattleEffectUtility
                 BattleErosionRuntimeService.CountDirectMonsterHit();
         }
 
+        if (target.RuntimeData.CurrentHP < hpBefore) target.RuntimeData.RelicLostHP = true;
         BattlePlayerIncapacitationService.Resolve(target.RuntimeData, hpBefore);
         BattleDamageTextPopupUI.Show(target.transform, shownDamage);
 
@@ -550,6 +554,7 @@ public static class BattleEffectUtility
             return;
 
         damage = ConfiguredDamageRules.ApplyIncoming(damage, target.RuntimeData.StatusEffects);
+        damage = BattleEquipmentEffectService.ReduceAllRelicDamage(target.RuntimeData, damage);
 
         if (damage > 0)
             BattleDamageTextPopupUI.PrepareTargetHud(target.transform);
@@ -568,6 +573,7 @@ public static class BattleEffectUtility
         if (shownDamage > 0)
             BattleEquipmentEffectService.MarkPlayerDamagedThisTurn(target.RuntimeData);
 
+        if (target.RuntimeData.CurrentHP < hpBefore) target.RuntimeData.RelicLostHP = true;
         BattlePlayerIncapacitationService.Resolve(target.RuntimeData, hpBefore);
         if (isPoison)
             BattleDamageTextPopupUI.ShowPoisonDamage(target.transform, shownDamage);

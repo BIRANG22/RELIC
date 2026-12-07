@@ -3913,6 +3913,9 @@ public class BattleTimelineController : MonoBehaviour
         if (BattleEquipmentEffectService.IsSlotBlockedByEquipment(runtime, slotIndex))
             return GameLocalization.Get(LocalizationKeys.Battle.SkillSlotBlocked);
 
+        if (BattleEquipmentEffectService.ConflictsWithRelicMoveSlot(command, GetPlayerCommands(slotIndex)))
+            return "이 유물을 장착하면 같은 슬롯에 이동과 기억을 함께 예약할 수 없습니다.";
+
         int maxSlotCount = BattleEquipmentEffectService.GetMaxRegistrableSlotCount(runtime);
 
         if (maxSlotCount == int.MaxValue)
@@ -5241,6 +5244,8 @@ public class BattleTimelineController : MonoBehaviour
 
             if (slot == null || slot.Commands == null)
                 continue;
+
+            BattleEquipmentEffectService.PrepareRelicSlot(slot.Commands);
 
             bool isLastTimelineSlot = slotIndex == reserveSlots.Length - 1;
 

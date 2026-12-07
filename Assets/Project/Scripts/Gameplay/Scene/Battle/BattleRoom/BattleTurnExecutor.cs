@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Relic.Gameplay.Data;
@@ -530,6 +530,7 @@ public class BattleTurnExecutor : MonoBehaviour
         timelineController.SetSelectedCharacterScaleFeedbackActive(false);
         timelineController.SetSlotSelectionLocked(true);
 
+        BattleEquipmentEffectService.PrepareRelicTurn(timelineController, playerTurnNumber);
         ApplyPlayerReservationTurnStartEquipmentEffects();
         RefreshBattleHUDs();
 

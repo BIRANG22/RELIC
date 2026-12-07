@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using Relic.Gameplay.Data;
 using TMPro;
@@ -1560,6 +1560,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
         // Update the actual equipped slot before playing its VFX.
         runtime.EquippedRelicIds[destination] = current.RewardId.Trim();
+        RelicEquipService.FillEmptySlotsOnEquip(runtime, current.RewardId.Trim(), DataManager.Instance.RelicDatabase);
         if (firstTutorialRelicGuideActive && characterIndex == tutorialRequiredCharacterIndex)
         {
             // Restore normal canvas ordering before the original equipped-slot
