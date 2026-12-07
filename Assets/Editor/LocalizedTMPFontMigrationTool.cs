@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class LocalizedTMPFontMigrationTool
 {
-    [MenuItem("Tools/RELIC/Localization/Add Locale Font Role To Selection")]
+    [MenuItem("Tools/Relic/Localization/Add Locale Font Role To Selection")]
     private static void AddToSelection()
     {
         GameObject[] roots = Selection.gameObjects;
@@ -40,7 +40,7 @@ public static class LocalizedTMPFontMigrationTool
         Debug.Log($"[LocalizedTMPFontMigration] Added {changed} body-role component(s) in the selection.");
     }
 
-    [MenuItem("Tools/RELIC/Localization/Audit Selected Font Ownership")]
+    [MenuItem("Tools/Relic/Localization/Audit Selected Font Ownership")]
     private static void AuditSelection()
     {
         GameObject[] roots = Selection.gameObjects;

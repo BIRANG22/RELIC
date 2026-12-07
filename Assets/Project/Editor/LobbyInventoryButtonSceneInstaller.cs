@@ -21,7 +21,7 @@ public static class LobbyInventoryButtonSceneInstaller
         EditorApplication.delayCall += InstallIfNeeded;
     }
 
-    [MenuItem("Tools/RELIC/UI/Install Lobby Inventory Button")]
+    [MenuItem("Tools/Relic/UI/Install Lobby Inventory Button")]
     public static void InstallIfNeeded()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
