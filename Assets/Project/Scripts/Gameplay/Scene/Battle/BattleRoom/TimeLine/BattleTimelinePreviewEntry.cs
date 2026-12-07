@@ -409,12 +409,12 @@ public class BattleTimelinePreviewEntry
             return null;
 
         DataManager dataManager = DataManager.Instance;
-        if (dataManager != null && !string.IsNullOrWhiteSpace(skillData.SkillIcon))
+        if (dataManager != null)
         {
             MonsterSkillIconDatabase iconDatabase = dataManager.MonsterSkillIconDatabase;
             if (iconDatabase != null)
             {
-                if (iconDatabase.TryGetIcon(skillData.SkillIcon, out Sprite skillIcon))
+                if (iconDatabase.TryGetSkillIcon(skillData.SkillId, skillData.SkillIcon, out Sprite skillIcon))
                     return skillIcon;
 
                 Debug.LogWarning($"[TimelineIcon] MonsterSkillIconDatabase에서 스킬 아이콘 ID '{skillData.SkillIcon}'를 찾지 못했습니다. SkillId: {skillData.SkillId}");

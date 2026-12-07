@@ -18,6 +18,21 @@ public class MonsterSkillIconDatabase : ScriptableObject
 
     [SerializeField] private List<Entry> entries = new();
 
+    [Serializable] public class SkillOverride { public string skillId; public Sprite sprite; }
+    [SerializeField] private List<SkillOverride> skillOverrides = new();
+    public bool TryGetSkillIcon(string skillId, string sharedIconId, out Sprite sprite)
+    {
+        sprite = null;
+        if (!string.IsNullOrWhiteSpace(skillId) && skillOverrides != null)
+            for (int i = skillOverrides.Count - 1; i >= 0; i--)
+            {
+                var entry = skillOverrides[i];
+                if (entry != null && entry.sprite != null &&
+                    string.Equals(entry.skillId?.Trim(), skillId.Trim(), StringComparison.OrdinalIgnoreCase))
+                { sprite = entry.sprite; return true; }
+            }
+        return TryGetIcon(sharedIconId, out sprite);
+    }
     private Dictionary<string, Sprite> iconMap;
 
     private void OnEnable()

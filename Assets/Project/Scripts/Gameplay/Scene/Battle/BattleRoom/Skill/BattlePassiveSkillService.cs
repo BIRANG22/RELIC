@@ -5,6 +5,8 @@ using UnityEngine;
 
 public class BattlePassiveSkillService
 {
+    public static event System.Action<string, string> PassiveApplied;
+
     private const string PassiveLoseHpEffectId = "E_Passive_Lose_HP";
     private static readonly HashSet<string> appliedBattleStartPassives = new HashSet<string>();
 
@@ -109,6 +111,7 @@ public class BattlePassiveSkillService
         }
 
         BattleEquipmentEffectService.ApplyPassiveExtras(runtime);
+        PassiveApplied?.Invoke(runtime.CharacterId, passiveSkill.SkillId);
     }
 
     public static bool ShouldApplyPassive(

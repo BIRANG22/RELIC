@@ -150,14 +150,14 @@ public sealed class MonsterInfoSkillItemUI : MonoBehaviour
 
     private static Sprite ResolveSkillIcon(MonsterSkillData skillData)
     {
-        if (skillData == null || string.IsNullOrWhiteSpace(skillData.SkillIcon))
+        if (skillData == null)
             return null;
 
         DataManager dataManager = DataManager.Instance;
         if (dataManager == null || dataManager.MonsterSkillIconDatabase == null)
             return null;
 
-        return dataManager.MonsterSkillIconDatabase.TryGetIcon(skillData.SkillIcon.Trim(), out Sprite icon)
+        return dataManager.MonsterSkillIconDatabase.TryGetSkillIcon(skillData.SkillId, skillData.SkillIcon, out Sprite icon)
             ? icon
             : null;
     }

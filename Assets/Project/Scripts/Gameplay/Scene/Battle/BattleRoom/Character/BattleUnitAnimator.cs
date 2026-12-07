@@ -226,6 +226,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     private void OnEnable()
     {
+        BattlePassiveSkillService.PassiveApplied += OnPassiveApplied;
         if (animator != null)
             RefreshPersistentIdleVfx();
     }
@@ -244,6 +245,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     private void OnDisable()
     {
+        BattlePassiveSkillService.PassiveApplied -= OnPassiveApplied;
         StopPersistentIdleVfx();
         if (lastCombatActionAnimator == this)
             lastCombatActionAnimator = null;
@@ -255,6 +257,14 @@ public class BattleUnitAnimator : MonoBehaviour
         }
 
         SetHitFlash(defaultHitFlashValue);
+    }
+
+    private void OnPassiveApplied(string characterId, string skillId)
+    {
+        if (GetOwnerCharacterId() != characterId) return;
+        var data = DataManager.Instance?.SkillDatabase;
+        if (data != null && data.TryGet(skillId, out SkillMasterData skill))
+            PlaySkillVfx(skill);
     }
 
     private void OnValidate()
@@ -659,6 +669,7 @@ public class BattleUnitAnimator : MonoBehaviour
         // 별도 연출이 없는 실제 이동은 공통 이동 연출을 사용합니다.
         if (IsActualMonsterMove(command))
         {
+            BattleVfxAudioUtility.PlaySkillSfx(gameObject, command.SkillId, true);
             PlayMove();
             return;
         }
@@ -718,6 +729,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     public void PlayMonsterSkillActionStatePhase(MonsterReservedCommand command)
     {
+        if (command != null) BattleVfxAudioUtility.PlaySkillSfx(gameObject, command.SkillId, true);
         if (!TryGetMonsterActionPresentation(command, out BattleUnitActionPresentation presentation) ||
             presentation == null)
         {
@@ -825,6 +837,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     public void PlayMonsterSkillAction(MonsterSkillData skillData)
     {
+        BattleVfxAudioUtility.PlaySkillSfx(gameObject, skillData?.SkillId, true);
         if (skillData == null)
         {
             PlayIdle();
@@ -1029,6 +1042,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     private void PlaySkillVfx(SkillMasterData skillData, PlayerReservedCommand command)
     {
+        BattleVfxAudioUtility.PlaySkillSfx(gameObject, skillData?.SkillId, false);
         if (!TryResolveSkillVfx(skillData, out BattleVfxEntry vfx))
             return;
 
@@ -1040,6 +1054,7 @@ public class BattleUnitAnimator : MonoBehaviour
         PlayerReservedCommand command,
         int hitIndex)
     {
+        BattleVfxAudioUtility.PlaySkillSfx(gameObject, skillData?.SkillId, false, hitIndex <= 0);
         if (!TryResolveSkillVfx(skillData, out BattleVfxEntry vfx))
             return;
 
@@ -1185,6 +1200,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
         ApplyPresentationPlaybackSpeed();
         lastCombatActionAnimator = this;
+        if (command != null) BattleVfxAudioUtility.PlaySkillSfx(gameObject, command.SkillId, true);
         PlayState(presentation.stateName);
 
         PlayPresentationActionVfx(presentation, command);
