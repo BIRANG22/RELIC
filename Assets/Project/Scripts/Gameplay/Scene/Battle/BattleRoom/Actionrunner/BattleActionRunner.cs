@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Data;
+using Relic.Gameplay.Data;
 using Relic.Gameplay.Battle;
 using Relic.Gameplay.Monster;
 using System.Collections;
@@ -2022,6 +2022,7 @@ public class BattleActionRunner
             // Target interaction is an outcome (miss/empty range/zero impact), not a
             // cancellation. Commands skipped before this point remain invalid.
             command.MarkValidExecution();
+            BattleEquipmentEffectService.HandleRelicMemoryExecuted(command);
 
             // Consume once after the attack action, including misses and zero damage.
             // Keep the status through the action so all hits use the same lifesteal effect.
@@ -2356,6 +2357,24 @@ public class BattleActionRunner
     }
 
     private IEnumerator ExecutePlayerSkillEffectsToMonsters(
+        BattleCharacter caster, List<MonsterUnit> monsterTargets, List<int> gridEffectTargets,
+        PlayerReservedCommand command, BattleUnitAnimator attackerAnimator)
+    {
+        int repetitions = BattleEquipmentEffectService.RelicEffectRepeatCount(command);
+        for (int repeat = 0; repeat < repetitions; repeat++)
+        {
+            if (caster == null || caster.RuntimeData == null || caster.RuntimeData.IsDead) yield break;
+            if (repeat > 0) command.BeginRelicEffectRepeat();
+            try
+            {
+                yield return ExecutePlayerSkillEffectsToMonstersOnce(caster, monsterTargets,
+                    gridEffectTargets, command, attackerAnimator);
+            }
+            finally { if (repeat > 0) command.EndRelicEffectRepeat(); }
+        }
+    }
+
+    private IEnumerator ExecutePlayerSkillEffectsToMonstersOnce(
         BattleCharacter caster,
         List<MonsterUnit> monsterTargets,
         List<int> gridEffectTargets,
@@ -3706,6 +3725,20 @@ public class BattleActionRunner
     }
 
     private void ExecutePlayerSkillEffectsToPlayer(
+        BattleCharacter caster, BattleCharacter playerTarget, PlayerReservedCommand command,
+        Dictionary<SkillEffectEntry, int> deadTargetCounts = null)
+    {
+        int repetitions = BattleEquipmentEffectService.RelicEffectRepeatCount(command);
+        for (int repeat = 0; repeat < repetitions; repeat++)
+        {
+            if (caster == null || caster.RuntimeData == null || caster.RuntimeData.IsDead) return;
+            if (repeat > 0) command.BeginRelicEffectRepeat();
+            try { ExecutePlayerSkillEffectsToPlayerOnce(caster, playerTarget, command, deadTargetCounts); }
+            finally { if (repeat > 0) command.EndRelicEffectRepeat(); }
+        }
+    }
+
+    private void ExecutePlayerSkillEffectsToPlayerOnce(
     BattleCharacter caster,
     BattleCharacter playerTarget,
     PlayerReservedCommand command,
@@ -3744,7 +3777,7 @@ public class BattleActionRunner
                 continue;
             if (acceptsDead && deadTargetCounts != null &&
                 deadTargetCounts.TryGetValue(entry, out int usedTargets) &&
-                usedTargets >= GetPlayerEffectCount(command, entry))
+                usedTargets >= GetPlayerEffectCount(command, entry) * BattleEquipmentEffectService.RelicEffectRepeatCount(command))
                 continue;
             BattleEffectContext context = new BattleEffectContext
             {
@@ -6321,7 +6354,22 @@ public class BattleActionRunner
         if (command == null || caster == null || caster.RuntimeData == null)
             return;
 
-        caster.RuntimeData.ApplyReservedCosts();
+        CharacterRuntimeData runtime = caster.RuntimeData;
+        KarmaFixedPoint.EnsureMigrated(runtime, UniqueResourceRuntimeUtility.IsKarma(runtime));
+        int hp = runtime.CurrentHP, mana = runtime.CurrentCost, resource = runtime.CurrentResource, shield = runtime.CurrentShield;
+        // Pay only this memory. Other reservations remain reserved for their own execution.
+        runtime.RemoveReservedHP(command.HPCost);
+        runtime.RemoveReservedCost(command.Cost);
+        runtime.RemoveReservedResource(command.ResourceCost);
+        runtime.RemoveReservedShield(command.ShieldCost);
+        runtime.CurrentHP = Mathf.Max(0, runtime.CurrentHP - Mathf.Max(0, command.HPCost));
+        runtime.CurrentCost = Mathf.Max(0, runtime.CurrentCost - Mathf.Max(0, command.Cost));
+        KarmaFixedPoint.SpendDisplayUnits(runtime, command.ResourceCost, UniqueResourceRuntimeUtility.IsKarma(runtime));
+        runtime.CurrentShield = Mathf.Max(0, runtime.CurrentShield - Mathf.Max(0, command.ShieldCost));
+        BattleEquipmentEffectService.HandleRelicMemoryCost(command,
+            Mathf.Max(0, hp - runtime.CurrentHP), Mathf.Max(0, mana - runtime.CurrentCost),
+            Mathf.Max(0, resource - runtime.CurrentResource), Mathf.Max(0, shield - runtime.CurrentShield), deathService.HandleMonsterDead);
+        if (runtime.IsDead) runtime.HandleDeath();
     }
 
     private void UpdatePartyGridIndex(string characterId, int gridIndex)

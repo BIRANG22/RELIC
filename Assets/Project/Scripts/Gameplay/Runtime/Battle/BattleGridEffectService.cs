@@ -248,6 +248,7 @@ namespace Relic.Gameplay.Battle
                 return false;
 
             int damage = ConfiguredDamageRules.ApplyIncoming(value, runtimeData.StatusEffects);
+            damage = BattleEquipmentEffectService.ReduceAllRelicDamage(runtimeData, damage);
 
             if (damage <= 0)
                 return false;
@@ -263,6 +264,7 @@ namespace Relic.Gameplay.Battle
                 runtimeData.CurrentHP = Mathf.Max(0, runtimeData.CurrentHP - damage);
 
             int hpDamage = Mathf.Max(0, hpBefore - runtimeData.CurrentHP);
+            if (hpDamage > 0) runtimeData.RelicLostHP = true;
             int appliedDamage = Mathf.Max(0, shieldBefore - runtimeData.CurrentShield) + hpDamage;
 
             if (appliedDamage > 0)

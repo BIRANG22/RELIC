@@ -28,6 +28,10 @@ public abstract class BattleEffectBase
 
         Apply(context);
 
+        if (context.PlayerCaster?.RuntimeData != null && affectedMonster != null &&
+            (affectedMonster.CurrentHP < hpBefore || affectedMonster.CurrentShield < shieldBefore))
+            context.PlayerCaster.RuntimeData.RelicDealtDamage = true;
+
         if (affectedMonster != null && !affectedMonster.IsDead &&
             (affectedMonster.CurrentHP != hpBefore ||
              affectedMonster.CurrentShield != shieldBefore ||

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -69,6 +69,15 @@ namespace Relic.Gameplay.Data
         public int PendingUniqueResourceMaxSelfLowestAllyArmor;
         public bool RuneNextTurnFirstSkillFreePending;
         public bool RuneNextTurnFirstSkillFreeActive;
+
+        public int RelicPreviousMemorySlotMask;
+        public int RelicUsedMemorySlotMask;
+        public int RelicPendingArmor;
+        public int[] RelicMemoryUseCounts = new int[5];
+        public int[] RelicAllyArmorAwardCounts = new int[5];
+        public bool RelicDealtDamage;
+        public bool RelicLostHP;
+        public bool RelicMemoryArmorGained;
 
         public bool IsUnlocked;
 

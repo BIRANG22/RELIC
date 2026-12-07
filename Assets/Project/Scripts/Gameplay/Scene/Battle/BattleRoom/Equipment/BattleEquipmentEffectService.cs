@@ -3,7 +3,7 @@ using Relic.Gameplay.Data;
 using Relic.Gameplay.Monster;
 using UnityEngine;
 
-public static class BattleEquipmentEffectService
+public static partial class BattleEquipmentEffectService
 {
     private const int LastTimelineSlotIndex = 4;
     private const string MoveSkillLevelOneId = "S_Move_1";
@@ -215,6 +215,8 @@ public static class BattleEquipmentEffectService
 
         int battleStartResource = GetBattleStartUniqueResource(runtime, masterData);
         UniqueResourceRuntimeUtility.SetAtLeastDisplay(runtime, battleStartResource, maxResource);
+        KarmaFixedPoint.AddHalfUnits(runtime, SumConfiguredEffectValues(runtime, StartHalfKarma),
+            maxResource, UniqueResourceRuntimeUtility.IsKarma(runtime));
         runtime.CurrentMoveLevel = Mathf.Max(0, GetEffectiveMoveValue(runtime, masterData));
         SyncMoveSkillForMoveValue(runtime);
         runtime.ClearReservedCosts();
@@ -296,6 +298,14 @@ public static class BattleEquipmentEffectService
         else
             runtime.AppliedBattleEquipmentEffectIds.Clear();
 
+        runtime.RelicPreviousMemorySlotMask = 0;
+        runtime.RelicUsedMemorySlotMask = 0;
+        runtime.RelicPendingArmor = 0;
+        runtime.RelicMemoryUseCounts = new int[5];
+        runtime.RelicAllyArmorAwardCounts = new int[5];
+        runtime.RelicDealtDamage = false;
+        runtime.RelicLostHP = false;
+        runtime.RelicMemoryArmorGained = false;
         runtime.PendingNextTurnSmiteStack = 0;
         runtime.PendingNextTurnSmiteTurn = 0;
         runtime.PendingNextTurnBoostStack = 0;
@@ -432,6 +442,7 @@ public static class BattleEquipmentEffectService
         if (runtime == null)
             return;
 
+        BeginRelicTurn(runtime);
         runtime.RuneNextTurnFirstSkillFreeActive = runtime.RuneNextTurnFirstSkillFreePending;
         runtime.RuneNextTurnFirstSkillFreePending = false;
         ResetSmiteTurnUsage(runtime);
@@ -688,7 +699,8 @@ public static class BattleEquipmentEffectService
         int resourceCost = command.ResourceCost;
         int shieldCost = command.ShieldCost;
 
-        if (IsMoveCommand(command) && SumConfiguredEffectValues(command.UserRuntime, MoveCostZeroEffectId) > 0)
+        if (IsMoveCommand(command) && (SumConfiguredEffectValues(command.UserRuntime, MoveCostZeroEffectId) > 0 ||
+            SumConfiguredEffectValues(command.UserRuntime, ExclusiveFreeMove) > 0))
         {
             command.SetCosts(0, 0, 0, 0);
             command.MarkReservationCostModifiersApplied();
@@ -928,6 +940,7 @@ public static class BattleEquipmentEffectService
         }
 
         CharacterRuntimeData runtime = context.PlayerCaster.RuntimeData;
+        runtime.RelicDealtDamage = true;
         MonsterUnit target = context.MonsterTarget;
 
         ApplyTargetStatusDamageExtras(runtime, context.PlayerCaster, target);
@@ -1157,6 +1170,7 @@ public static class BattleEquipmentEffectService
         if (runtime == null)
             return;
 
+        EndRelicTurn(runtime);
         int remainingCost = Mathf.Max(0, runtime.CurrentCost - runtime.ReservedCost);
 
         runtime.RuneNextTurnFirstSkillFreePending =
@@ -1500,6 +1514,10 @@ public static class BattleEquipmentEffectService
             value += 1;
         }
 
+        value = Mathf.Max(0, value + RelicMemoryValueDelta(runtime, command, entry));
+        if (IsRelicMemory(command) && IsPlayerDamageEffect(entry.EffectId))
+            value = Mathf.Max(value, SumConfiguredEffectValues(runtime, MinimumMemoryDamage));
+
         // 전투 중 획득한 적용량 변경 상태는 파편/유물 계산 이후에 반영합니다.
         // 같은 종류가 여러 개라면 StatusEffects에 기록된 부여 순서를 그대로 따릅니다.
         if (runtime.StatusEffects != null)
@@ -1824,6 +1842,7 @@ public static class BattleEquipmentEffectService
         int boost = SumConfiguredEffectValues(runtime, RuneTurnStartLoseHpBoostEffectId);
         if (boost > 0)
         {
+            if (runtime.CurrentHP > 1) runtime.RelicLostHP = true;
             runtime.CurrentHP = Mathf.Max(1, runtime.CurrentHP - 3);
             AddTemporaryStatus(runtime, "E_Boost", boost, RuneTurnStartLoseHpBoostEffectId);
         }
@@ -2163,7 +2182,7 @@ public static class BattleEquipmentEffectService
 
         CharacterRuntimeData runtime = command.UserRuntime;
         SkillType skillType = command.SkillData.SkillType;
-        int delta = SumConfiguredRuneEffectValues(
+        int delta = RelicMemoryCostDelta(command, slotIndex) + SumConfiguredRuneEffectValues(
             runtime, RuneTargetSkillCostDeltaEffectId);
 
         if (skillType == SkillType.Buff)

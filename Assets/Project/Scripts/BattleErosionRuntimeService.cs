@@ -132,6 +132,7 @@ public static class BattleErosionRuntimeService
             int before = data.CurrentHP;
             data.CurrentHP = Mathf.Max(0, before - 10);
             int loss = before - data.CurrentHP;
+            if (loss > 0) data.RelicLostHP = true;
             if (loss <= 0)
                 continue;
 
