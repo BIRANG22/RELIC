@@ -14,8 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entries:
   - CharacterId: Char_01
-    UnselectedNormalIdleClip: {fileID: 7400000, guid: d01a53193f7181b42a03bcdeee1a0d8a, type: 2}
-    SelectedBattleIdleClip: {fileID: 7400000, guid: f9a11f3e3842ddd46b2dda6c983f0158, type: 2}
     Icon: {fileID: 21300000, guid: ca7df79403e4f7a438ba7ddaf6844795, type: 3}
     Portrait: {fileID: 21300000, guid: ca7df79403e4f7a438ba7ddaf6844795, type: 3}
     TimelineIcon: {fileID: 21300000, guid: adef57af37515fb4c923107c53a46572, type: 3}
@@ -24,12 +22,12 @@ MonoBehaviour:
     SkillCutsceneImage: {fileID: 21300000, guid: adb220ede8a2c4a4ca43934f3d6aaafe, type: 3}
     HUDPortraitImage: {fileID: 21300000, guid: b74a0836e04ccec499c66af5221b322b, type: 3}
     HUDSelectedPortraitImage: {fileID: 21300000, guid: adb220ede8a2c4a4ca43934f3d6aaafe, type: 3}
+    UnselectedNormalIdleClip: {fileID: 7400000, guid: d01a53193f7181b42a03bcdeee1a0d8a, type: 2}
+    SelectedBattleIdleClip: {fileID: 7400000, guid: f9a11f3e3842ddd46b2dda6c983f0158, type: 2}
     ProfilePrefab: {fileID: 1537779598541543804, guid: 7787512a9732ca14da3b69b70df8bd00, type: 3}
     Mark: {fileID: 21300000, guid: 80d22705c1ab33f4cbbfc2adf849d6cf, type: 3}
     Mark2: {fileID: 0}
   - CharacterId: Char_02
-    UnselectedNormalIdleClip: {fileID: 7400000, guid: 5b3a9836911b26a408ac70fff78bdd7c, type: 2}
-    SelectedBattleIdleClip: {fileID: 7400000, guid: 68966a0848c8f1b40ad005f74928923e, type: 2}
     Icon: {fileID: 21300000, guid: 3eacb527057bd04439c68db2c695a7bf, type: 3}
     Portrait: {fileID: 21300000, guid: 3eacb527057bd04439c68db2c695a7bf, type: 3}
     TimelineIcon: {fileID: 21300000, guid: 338a7310eaffd10469c955d1e1e43643, type: 3}
@@ -38,12 +36,12 @@ MonoBehaviour:
     SkillCutsceneImage: {fileID: 21300000, guid: f51093b6e204d1f40b7cab30ebbc3fda, type: 3}
     HUDPortraitImage: {fileID: 21300000, guid: bbc1ed1ef0d815448936fc96a57f11da, type: 3}
     HUDSelectedPortraitImage: {fileID: 21300000, guid: f51093b6e204d1f40b7cab30ebbc3fda, type: 3}
+    UnselectedNormalIdleClip: {fileID: 7400000, guid: 5b3a9836911b26a408ac70fff78bdd7c, type: 2}
+    SelectedBattleIdleClip: {fileID: 7400000, guid: 68966a0848c8f1b40ad005f74928923e, type: 2}
     ProfilePrefab: {fileID: 580821249305318256, guid: 4a069704edffd2d4392079be4369fa4d, type: 3}
     Mark: {fileID: 21300000, guid: 3d1cfdd4679cdd545a7e1541a076736e, type: 3}
     Mark2: {fileID: 0}
   - CharacterId: Char_03
-    UnselectedNormalIdleClip: {fileID: 7400000, guid: 49be45bd54eb4ee429c108e94b3951a0, type: 2}
-    SelectedBattleIdleClip: {fileID: 7400000, guid: 0ef2badf977f92b42a46772869ae942d, type: 2}
     Icon: {fileID: 21300000, guid: 691c3146b0c44a9408c6706617f03f05, type: 3}
     Portrait: {fileID: 21300000, guid: 691c3146b0c44a9408c6706617f03f05, type: 3}
     TimelineIcon: {fileID: 21300000, guid: e36088fa640749445a36aab0f0327287, type: 3}
@@ -52,12 +50,12 @@ MonoBehaviour:
     SkillCutsceneImage: {fileID: 21300000, guid: 78d9b4bb5ab638f40a7ed763945fd732, type: 3}
     HUDPortraitImage: {fileID: 21300000, guid: a2a14fed21485f24eaf85968c366f6c8, type: 3}
     HUDSelectedPortraitImage: {fileID: 21300000, guid: 78d9b4bb5ab638f40a7ed763945fd732, type: 3}
+    UnselectedNormalIdleClip: {fileID: 7400000, guid: 49be45bd54eb4ee429c108e94b3951a0, type: 2}
+    SelectedBattleIdleClip: {fileID: 7400000, guid: 0ef2badf977f92b42a46772869ae942d, type: 2}
     ProfilePrefab: {fileID: 2014469434693484797, guid: 3fb1feea14360f748a0cdfddfad64ef8, type: 3}
     Mark: {fileID: 21300000, guid: e27844ec0bb5fe94abcbaec30f9794e1, type: 3}
     Mark2: {fileID: 0}
   - CharacterId: Char_04
-    UnselectedNormalIdleClip: {fileID: 7400000, guid: 0acd8ccad8b59b544b5f8c39812dba16, type: 2}
-    SelectedBattleIdleClip: {fileID: 7400000, guid: 661420413a9c594468313c510d8f0e4b, type: 2}
     Icon: {fileID: 21300000, guid: 7893dc701a1d34941804dde0a83f5ef6, type: 3}
     Portrait: {fileID: 21300000, guid: 7893dc701a1d34941804dde0a83f5ef6, type: 3}
     TimelineIcon: {fileID: 21300000, guid: 3a4b172437a6aec47b17bc45e999cc4d, type: 3}
@@ -66,6 +64,8 @@ MonoBehaviour:
     SkillCutsceneImage: {fileID: 21300000, guid: 2e7f22c3b155eac4a8a467e694ad7db0, type: 3}
     HUDPortraitImage: {fileID: 21300000, guid: 235e3bc7c2e71a94b9f6d7b0a6331bfe, type: 3}
     HUDSelectedPortraitImage: {fileID: 21300000, guid: 2e7f22c3b155eac4a8a467e694ad7db0, type: 3}
+    UnselectedNormalIdleClip: {fileID: 7400000, guid: b868f44debc419b48818c8a3d6d8c951, type: 2}
+    SelectedBattleIdleClip: {fileID: 7400000, guid: 8a3f8f46cf5f00d4ea5f9a4f5aab4a4a, type: 2}
     ProfilePrefab: {fileID: 8282892635831140106, guid: d03dc8cfc00f48f44afb94e495f076d4, type: 3}
     Mark: {fileID: 21300000, guid: 7f0c862d16fc9d04ebf2bc3a94a25113, type: 3}
     Mark2: {fileID: 0}
