@@ -2089,7 +2089,7 @@ MonoBehaviour:
   skillVfxDatabase: {fileID: 11400000, guid: 64d6b86b66c94a0fa7609aa53000565e, type: 2}
   skillRewardPoolDatabase: {fileID: 11400000, guid: 3d6d0559fac6432f91912eab4d583f92, type: 2}
   mapVisualDatabase: {fileID: 11400000, guid: 3686190205ec417ca06c680bcf53da8c, type: 2}
-  erosionIconDatabase: {fileID: 0}
+  erosionIconDatabase: {fileID: 11400000, guid: 4da5ff968ff75444d85a86ede406a780, type: 2}
 --- !u!1 &1726247874
 GameObject:
   m_ObjectHideFlags: 0

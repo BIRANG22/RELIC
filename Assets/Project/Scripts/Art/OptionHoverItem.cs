@@ -35,6 +35,12 @@ public class OptionHoverItem : MonoBehaviour, IPointerEnterHandler, IPointerExit
         else graphic.raycastTarget = true;
     }
 
+    internal void PulseGamepadPress(float duration)
+    {
+        if (highlight != null)
+            highlight.Pulse(rectTransform, overrideHighlightSize, duration);
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         hovered = true;

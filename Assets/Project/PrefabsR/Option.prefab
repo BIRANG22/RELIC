@@ -8220,7 +8220,9 @@ GameObject:
   - component: {fileID: 890100290}
   - component: {fileID: 890100291}
   - component: {fileID: 890100292}
+  - component: {fileID: 2157747507312644228}
   - component: {fileID: 890100293}
+  - component: {fileID: 880123402100000015}
   m_Layer: 5
   m_Name: ResetShortcuts
   m_TagString: Untagged
@@ -8277,8 +8279,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: e782ff5061f7c5d428d314f83452d5a5, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -8331,6 +8333,31 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2157747507312644228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 890100288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5c716a6a45da84bbd6877bc5176356, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  soundId: 
+  volume: 1
+  playDelay: 0
+  playOnEnable: 1
+  playOnHover: 0
+  hoverSoundId: ui.normal.click
+  hoverVolume: 1
+  playOnClick: 1
+  clickSoundId: ui.normal.click
+  clickVolume: 1
+  playOnDisable: 0
+  disableSoundId: ui.normal.click
+  disableVolume: 1
 --- !u!114 &890100293
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8345,6 +8372,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   highlight: {fileID: 3201822896671670590}
   respondToSelection: 1
+--- !u!114 &880123402100000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 890100288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd5b4b3b8ea428a93be6ba190faedd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &890100294
 GameObject:
   m_ObjectHideFlags: 0
@@ -16485,6 +16524,8 @@ MonoBehaviour:
   - {fileID: 1503607517983760720}
   - {fileID: 7237603067498166156}
   tabsSelectImmediately: 1
+  lobbyIconBar: {fileID: 0}
+  lobbyPanelIcon: {fileID: 0}
   previousTabButton: {fileID: 956067691102920490}
   nextTabButton: {fileID: 1009646725641053702}
   previousTabHint: {fileID: 6751885278859562869}
@@ -16511,6 +16552,7 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
+  erosionCatalog: {fileID: 0}
   slidingPanelButton: {fileID: 0}
   equipmentSelection: {fileID: 0}
   characterSetting: {fileID: 0}
@@ -19761,6 +19803,9 @@ GameObject:
   - component: {fileID: 6230209345178863002}
   - component: {fileID: 6230209345178863003}
   - component: {fileID: 6230209345178863004}
+  - component: {fileID: 6119447565161688198}
+  - component: {fileID: 7946977533831973309}
+  - component: {fileID: 880123402100000016}
   m_Layer: 5
   m_Name: SaveOptionChanges
   m_TagString: Untagged
@@ -19817,8 +19862,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: e782ff5061f7c5d428d314f83452d5a5, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -19871,6 +19916,57 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6119447565161688198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6230209345178863000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5c716a6a45da84bbd6877bc5176356, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  soundId: 
+  volume: 1
+  playDelay: 0
+  playOnEnable: 1
+  playOnHover: 0
+  hoverSoundId: ui.normal.click
+  hoverVolume: 1
+  playOnClick: 1
+  clickSoundId: ui.normal.click
+  clickVolume: 1
+  playOnDisable: 0
+  disableSoundId: ui.normal.click
+  disableVolume: 1
+--- !u!114 &7946977533831973309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6230209345178863000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57e77e3843de0334fa764325735410aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  highlight: {fileID: 0}
+  respondToSelection: 1
+--- !u!114 &880123402100000016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6230209345178863000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd5b4b3b8ea428a93be6ba190faedd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6230209345178863005
 GameObject:
   m_ObjectHideFlags: 0

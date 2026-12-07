@@ -4,6 +4,8 @@ public sealed class GamepadFocusIndicator : MonoBehaviour
 {
     [SerializeField] private GameObject indicator;
 
+    internal RectTransform IndicatorRect => indicator != null ? indicator.transform as RectTransform : null;
+
     private void LateUpdate()
     {
         SetVisible(GamepadNavigationRouter.IsGamepadFocused(transform));

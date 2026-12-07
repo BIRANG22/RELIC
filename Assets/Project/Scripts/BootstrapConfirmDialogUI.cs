@@ -44,6 +44,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         ResolveReferencesIfNeeded();
         RegisterButtonEvents();
         ApplyGamepadDialogLayout();
+        HideGamepadHints();
         ReapplyConfiguredTexts();
 
         if (delayedTextRefreshCoroutine != null)
@@ -54,11 +55,23 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     private void OnDisable()
     {
+        HideGamepadHints();
         if (delayedTextRefreshCoroutine == null)
             return;
 
         StopCoroutine(delayedTextRefreshCoroutine);
         delayedTextRefreshCoroutine = null;
+    }
+
+    private void HideGamepadHints()
+    {
+        if (gamepadScope == null)
+            return;
+
+        if (gamepadScope.yesHint != null)
+            gamepadScope.yesHint.gameObject.SetActive(false);
+        if (gamepadScope.noHint != null)
+            gamepadScope.noHint.gameObject.SetActive(false);
     }
 
     private void OnDestroy()

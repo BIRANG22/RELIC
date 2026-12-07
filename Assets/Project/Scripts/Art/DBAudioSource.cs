@@ -138,7 +138,12 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (!interactionEnabled || !playOnClick)
+        PlayClickSound();
+    }
+
+    internal void PlayClickSound()
+    {
+        if (!isActiveAndEnabled || !interactionEnabled || !playOnClick)
             return;
 
         PlaySound(clickSoundId, clickVolume);

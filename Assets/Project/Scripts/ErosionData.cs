@@ -12,6 +12,10 @@ namespace Relic.Gameplay.Data
         public string DifficultyId;
         public string ErosionName;
         public string SlotName;
+        // Optional display column. GroupId continues to control exclusive selection.
+        public string CatalogId;
+        // Optional explicit key in the Erosion Icon Database.
+        public string IconKey;
         public int Tier;
         public int Score;
         public string GroupId;

@@ -326,8 +326,24 @@ public partial class OptionPanelUI
         captureEndFrame = Time.frameCount;
         RefreshShortcutRows();
     }
+    private bool HasCustomBindingsForSelectedDevice()
+    {
+        return showPadBindings
+            ? gamepadProfile != null && gamepadProfile.HasCustomBindings()
+            : BattleKeyboardShortcutBindings.HasCustomBindings();
+    }
+
     private void ResetSelectedDeviceBindings()
     {
+        if (!HasCustomBindingsForSelectedDevice())
+        {
+            ShowOptionWarning(LocalizedOptionText(
+                "이미 기본값으로 설정되어 있습니다.", "Controls are already at their defaults.",
+                "すでにデフォルト設定です。", "当前已是默认设置。", "目前已是預設設定。",
+                "Los controles ya tienen sus valores predeterminados."));
+            return;
+        }
+
         capturingPadBinding = null;
         capturingShortcut = null;
         captureEndFrame = Time.frameCount;

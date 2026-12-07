@@ -331,7 +331,18 @@ public partial class OptionPanelUI : MonoBehaviour
     internal void RequestSaveSettings()
     {
         UIManager manager = UIManager.Instance;
-        if (!HasPendingSettings || manager == null || manager.IsConfirmDialogOpen)
+        if (manager != null && manager.IsConfirmDialogOpen)
+            return;
+
+        if (!HasPendingSettings)
+        {
+            ShowOptionWarning(LocalizedOptionText(
+                "저장할 변경 내용이 없습니다.", "There are no changes to save.", "保存する変更がありません。",
+                "没有要保存的更改。", "沒有要儲存的變更。", "No hay cambios que guardar."));
+            return;
+        }
+
+        if (manager == null)
             return;
 
         string message = LocalizedOptionText(
@@ -345,6 +356,19 @@ public partial class OptionPanelUI : MonoBehaviour
                     ApplyPendingSettings();
             },
             manager.HideConfirmDialog);
+    }
+
+    private void ShowOptionWarning(string message)
+    {
+        if (SettingWarningUI.ShowMessage(message))
+            return;
+
+        TitleWarningUI titleWarning = TitleWarningUI.Instance;
+        if (titleWarning == null)
+            titleWarning = FindFirstObjectByType<TitleWarningUI>(FindObjectsInactive.Include);
+
+        if (titleWarning != null)
+            titleWarning.ShowAbove(message, GetComponentInParent<Canvas>());
     }
 
     internal void RequestCloseOption()
@@ -887,9 +911,7 @@ public partial class OptionPanelUI : MonoBehaviour
         RefreshDeviceLabels();
         if (shortcutResetButton != null)
         {
-            shortcutResetButton.interactable = showPadBindings
-                ? gamepadProfile != null && gamepadProfile.HasCustomBindings()
-                : BattleKeyboardShortcutBindings.HasCustomBindings();
+            shortcutResetButton.interactable = HasCustomBindingsForSelectedDevice();
         }
         if (shortcutResetText != null)
         {

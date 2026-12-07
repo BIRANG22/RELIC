@@ -67,6 +67,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public GamepadBattleNavigation battle;
     public SpawnGridPanel placement;
     public LobbyEquipPanelUI readyPanel;
+    public ErosionDifficultyCatalogUI erosionCatalog;
     public UIPanelButton slidingPanelButton;
     public LobbyInfoPanelUI equipmentSelection;
     public Setting characterSetting;
@@ -79,6 +80,11 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     void OnEnable()
     {
         Active.Remove(this); Active.Add(this); opened = ++sequence;
+        if (erosionCatalog != null && regionIndex == 1)
+        {
+            regionIndex = 0;
+            selected = returnSelection;
+        }
         if (directConfirmation) selected = cancelButton != null ? cancelButton.gameObject : null;
     }
     void OnDisable() { Active.Remove(this); }
