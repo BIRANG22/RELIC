@@ -101,7 +101,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1024
+        y: 2048
         width: 1024
         height: 1024
       alignment: 9
@@ -123,7 +123,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1024
-        y: 1024
+        y: 2048
         width: 1024
         height: 1024
       alignment: 9
@@ -145,7 +145,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2048
-        y: 1024
+        y: 2048
         width: 1024
         height: 1024
       alignment: 9
@@ -166,8 +166,8 @@ TextureImporter:
       name: Cha_02_idle_3
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 3072
+        y: 2048
         width: 1024
         height: 1024
       alignment: 9
@@ -188,8 +188,8 @@ TextureImporter:
       name: Cha_02_idle_4
       rect:
         serializedVersion: 2
-        x: 1024
-        y: 0
+        x: 0
+        y: 1024
         width: 1024
         height: 1024
       alignment: 9
@@ -210,8 +210,8 @@ TextureImporter:
       name: Cha_02_idle_5
       rect:
         serializedVersion: 2
-        x: 2048
-        y: 0
+        x: 1024
+        y: 1024
         width: 1024
         height: 1024
       alignment: 9
@@ -224,6 +224,138 @@ TextureImporter:
       bones: []
       spriteID: 2c822b0f60b747e439be385588b56ba5
       internalID: 1422746811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cha_02_idle_6
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 1024
+        width: 1024
+        height: 1024
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1898cedcd207b194e93df937600eb6da
+      internalID: 976516384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cha_02_idle_7
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 1024
+        width: 1024
+        height: 1024
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9215aed19e91605479827390b45bd8ad
+      internalID: -1490444844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cha_02_idle_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1024
+        height: 1024
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b50edf9d575ab3b4f82e671d1d819ac3
+      internalID: 515464536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cha_02_idle_9
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 1024
+        height: 1024
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0855d0460d6321c4fbc2ee7d6a9c9481
+      internalID: 136714693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cha_02_idle_10
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 0
+        width: 1024
+        height: 1024
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 215386b5bb6b9ea40a325d40b79c9243
+      internalID: -1495190558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cha_02_idle_11
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 0
+        width: 1024
+        height: 1024
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0eccc70229196834a82af453e6aac683
+      internalID: -406229330
       vertices: []
       indices: 
       edges: []
@@ -244,10 +376,16 @@ TextureImporter:
     nameFileIdTable:
       Cha_02_idle_0: 1010498033
       Cha_02_idle_1: -1133518326
+      Cha_02_idle_10: -1495190558
+      Cha_02_idle_11: -406229330
       Cha_02_idle_2: 1388716399
       Cha_02_idle_3: 2092680725
       Cha_02_idle_4: -1479879830
       Cha_02_idle_5: 1422746811
+      Cha_02_idle_6: 976516384
+      Cha_02_idle_7: -1490444844
+      Cha_02_idle_8: 515464536
+      Cha_02_idle_9: 136714693
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
