@@ -191,6 +191,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
         if (playButton != null) playButton.onClick.RemoveListener(Play);
         if (backButton != null) backButton.onClick.RemoveListener(Back);
         StopPanelSequence();
+        SetReadyIconSelected(false);
         SetBackButtonColorLock(false, true);
     }
 
@@ -216,6 +217,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
         SetReadyBackButtonAlpha(readyBackButtonCanvasGroup != null ? readyBackButtonCanvasGroup.alpha : 0f, false);
         SetReadyParticleActive(true);
         ResolveLobbyIconRoot();
+        SetReadyIconSelected(true);
         panelSequence = StartCoroutine(RunSequence(playTransition, playPanel, onComplete));
     }
 
@@ -235,6 +237,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
         SetReadyBackButtonAlpha(readyBackButtonCanvasGroup != null ? readyBackButtonCanvasGroup.alpha : 1f, false);
         SetReadyParticleActive(false);
         ResolveLobbyIconRoot();
+        SetReadyIconSelected(false);
         panelSequence = StartCoroutine(RunSequence(backTransition, backPanel, onComplete));
     }
 
@@ -272,6 +275,12 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
 
         if (backgroundPanel != null && backgroundPanel.activeSelf)
             backgroundPanel.SetActive(false);
+    }
+
+    private void SetReadyIconSelected(bool selected)
+    {
+        if (playButton != null)
+            playButton.GetComponentInParent<LobbyPositionPanelShortcutUI>(true)?.SetReadySelected(selected);
     }
 
     private void ResolveLobbyIconRoot()

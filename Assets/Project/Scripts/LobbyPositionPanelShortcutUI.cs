@@ -35,6 +35,7 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
 
     [Header("Lobby Icon Shortcuts")]
     [SerializeField] private ShortcutEntry[] shortcuts = Array.Empty<ShortcutEntry>();
+    [SerializeField] private Button readyButton;
 
     [Header("Current Selection Display")]
     [Tooltip("현재 선택된 Shortcut의 Sprite를 표시할 Mainicon/Icon 이미지입니다.")]
@@ -45,30 +46,40 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     private const float LobbyChildIconHoverSelectedScale = 1.1f;
 
     [Header("Lobby Icon Selection Scale")]
-    [Tooltip("선택된 Icon_01~05 버튼 자체의 확대 배율입니다.")]
-    [SerializeField] private float selectedButtonScale = 1.2f;
     [Tooltip("Lobby_Icon의 선택/호버 스케일 전환에 걸리는 시간(초)입니다.")]
     [SerializeField] private float iconScaleDuration = 0.15f;
 
     private readonly Dictionary<Button, UnityAction> boundListeners = new();
-    private readonly Dictionary<Transform, Vector3> buttonBaseScales = new();
     private readonly Dictionary<Transform, Vector3> iconBaseScales = new();
     private readonly Dictionary<Button, LobbyPositionShortcutHoverRelay> hoverRelays = new();
     private readonly HashSet<Button> hoveredButtons = new();
     private readonly Dictionary<Transform, Coroutine> iconScaleRoutines = new();
     private Coroutine deferredMainDisplayRoutine;
     private GameObject selectedTargetPanel;
+    private GameObject focusedTarget;
+    private bool readySelected;
 
     private void OnEnable()
     {
         CacheIconBaseScales();
         BindButtons();
         BindHoverRelays();
+        GamepadNavigationRouter.InputDeviceChanged += ClearMouseHoverOnGamepad;
+        RefreshShortcutVisuals(false);
         RefreshMainDisplayFromCurrentPanel();
     }
 
     private void Update()
     {
+        GameObject currentFocus = GamepadNavigationRouter.UsingGamepad && EventSystem.current != null
+            ? EventSystem.current.currentSelectedGameObject
+            : null;
+        if (focusedTarget != currentFocus)
+        {
+            focusedTarget = currentFocus;
+            RefreshSelectionIndicators();
+        }
+
         // Lobby_Icon remains active outside BackgroundPanel, so OnDisable no longer
         // resets its selection when the shared modal closes via BackButton.
         if (selectedTargetPanel == null)
@@ -80,19 +91,19 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         if (controller != null && controller.ActivePanel == selectedTargetPanel && controller.IsShowing)
             return;
 
-        // Restore the original size when the selected modal is closed.
+        // Closing the modal clears selection while preserving the current hover.
         selectedTargetPanel = null;
-        hoveredButtons.Clear();
         if (deferredMainDisplayRoutine != null)
         {
             StopCoroutine(deferredMainDisplayRoutine);
             deferredMainDisplayRoutine = null;
         }
-        RefreshAllIconScales(true);
+        RefreshShortcutVisuals(true);
     }
 
     private void OnDisable()
     {
+        GamepadNavigationRouter.InputDeviceChanged -= ClearMouseHoverOnGamepad;
         if (deferredMainDisplayRoutine != null)
         {
             StopCoroutine(deferredMainDisplayRoutine);
@@ -102,7 +113,9 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         StopAllIconScaleRoutines();
         hoveredButtons.Clear();
         selectedTargetPanel = null;
-        ResetAllIconScalesImmediate();
+        focusedTarget = null;
+        readySelected = false;
+        RefreshShortcutVisuals(false);
         UnbindHoverRelays();
         UnbindButtons();
     }
@@ -279,7 +292,7 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             }
 
             selectedTargetPanel = targetPanel;
-            AnimateIconSelection(targetPanel);
+            RefreshShortcutVisuals(true);
             return;
         }
     }
@@ -295,26 +308,15 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             if (entry == null)
                 continue;
 
-            Transform buttonTransform = entry.iconButton != null
-                ? entry.iconButton.transform
-                : null;
-            if (buttonTransform != null && !buttonBaseScales.ContainsKey(buttonTransform))
-                buttonBaseScales.Add(buttonTransform, buttonTransform.localScale);
-
             Transform iconTransform = GetShortcutChildIconTransform(entry);
             if (iconTransform != null && !iconBaseScales.ContainsKey(iconTransform))
                 iconBaseScales.Add(iconTransform, iconTransform.localScale);
         }
     }
 
-    private void AnimateIconSelection(GameObject targetPanel)
+    private void RefreshShortcutVisuals(bool animate)
     {
-        selectedTargetPanel = targetPanel;
-        RefreshAllIconScales(true);
-    }
-
-    private void RefreshAllIconScales(bool animate)
-    {
+        RefreshSelectionIndicators();
         CacheIconBaseScales();
 
         if (shortcuts == null)
@@ -326,28 +328,10 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             if (entry == null)
                 continue;
 
-            bool selected = entry.targetPanel == selectedTargetPanel;
+            bool selected = selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
             bool hovered = entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
-
-            // 기존 효과: Icon_01~05 버튼 자체는 선택된 동안 1.2배를 유지합니다.
-            Transform buttonTransform = entry.iconButton != null
-                ? entry.iconButton.transform
-                : null;
-            if (buttonTransform != null)
-            {
-                if (!buttonBaseScales.TryGetValue(buttonTransform, out Vector3 buttonBaseScale))
-                {
-                    buttonBaseScale = buttonTransform.localScale;
-                    buttonBaseScales[buttonTransform] = buttonBaseScale;
-                }
-
-                Vector3 buttonTargetScale = selected
-                    ? buttonBaseScale * selectedButtonScale
-                    : buttonBaseScale;
-                StartIconScaleTransition(buttonTransform, buttonTargetScale, animate);
-            }
-
-            // 추가 효과: 자식 Icon은 호버 또는 선택 상태에서 1.1배를 유지합니다.
+            if (entry.iconButton != null && entry.iconButton.TryGetComponent(out ActivateObjectsOnClick nameDisplay))
+                nameDisplay.SetSelectionHidden(selected);
             Transform iconTransform = GetShortcutChildIconTransform(entry);
             if (iconTransform == null)
                 continue;
@@ -443,6 +427,23 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         hoverRelays.Clear();
     }
 
+    private void ClearMouseHoverOnGamepad()
+    {
+        if (!GamepadNavigationRouter.UsingGamepad)
+            return;
+
+        hoveredButtons.Clear();
+        foreach (Button button in hoverRelays.Keys)
+        {
+            if (button != null && button.TryGetComponent(out ActivateObjectsOnClick nameDisplay))
+                nameDisplay.ClearPointerHover();
+        }
+        if (readyButton != null && readyButton.TryGetComponent(out ActivateObjectsOnClick readyNameDisplay))
+            readyNameDisplay.ClearPointerHover();
+
+        RefreshShortcutVisuals(true);
+    }
+
     private void HandleShortcutHoverChanged(Button button, bool hovering)
     {
         if (button == null)
@@ -457,11 +458,11 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         // 이 시점에는 코루틴을 시작하지 않고 현재 선택 상태에 맞춰 즉시 정리합니다.
         if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
         {
-            RefreshAllIconScales(false);
+            RefreshShortcutVisuals(false);
             return;
         }
 
-        RefreshAllIconScales(true);
+        RefreshShortcutVisuals(true);
     }
 
     private void StopAllIconScaleRoutines()
@@ -475,21 +476,58 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         iconScaleRoutines.Clear();
     }
 
-    private void ResetAllIconScalesImmediate()
+    internal void SetReadySelected(bool selected)
     {
-        StopAllIconScaleRoutines();
+        readySelected = selected;
+        if (readyButton != null && readyButton.TryGetComponent(out ActivateObjectsOnClick nameDisplay))
+            nameDisplay.SetSelectionHidden(selected);
+        RefreshSelectionIndicators();
+    }
 
-        foreach (KeyValuePair<Transform, Vector3> pair in buttonBaseScales)
+    private void RefreshSelectionIndicators()
+    {
+        if (shortcuts != null)
         {
-            if (pair.Key != null)
-                pair.Key.localScale = pair.Value;
+            foreach (ShortcutEntry entry in shortcuts)
+            {
+                if (entry == null)
+                    continue;
+
+                bool selected = selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
+                RefreshSelectionIndicator(entry.iconButton, selected);
+            }
         }
 
-        foreach (KeyValuePair<Transform, Vector3> pair in iconBaseScales)
+        RefreshSelectionIndicator(readyButton, readySelected);
+    }
+
+    private void RefreshSelectionIndicator(Button button, bool selected)
+    {
+        if (button == null)
+            return;
+
+        SetIndicatorVisible(button.transform.Find("Select"), focusedTarget == button.gameObject);
+        SetIndicatorVisible(button.transform.Find("Frame"), selected, forceOpaque: true);
+    }
+
+    private static void SetIndicatorVisible(Transform indicator, bool visible, bool forceOpaque = false)
+    {
+        if (indicator == null)
+            return;
+
+        if (indicator.TryGetComponent(out Graphic graphic))
         {
-            if (pair.Key != null)
-                pair.Key.localScale = pair.Value;
+            graphic.raycastTarget = false;
+            if (forceOpaque && graphic.color.a != 1f)
+            {
+                Color color = graphic.color;
+                color.a = 1f;
+                graphic.color = color;
+            }
         }
+
+        if (indicator.gameObject.activeSelf != visible)
+            indicator.gameObject.SetActive(visible);
     }
 
     private static Transform GetShortcutChildIconTransform(ShortcutEntry entry)
@@ -625,12 +663,14 @@ public sealed class LobbyPositionShortcutHoverRelay : MonoBehaviour, IPointerEnt
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        onEnter?.Invoke();
+        if (!GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.Dispatching)
+            onEnter?.Invoke();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        onExit?.Invoke();
+        if (!GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.Dispatching)
+            onExit?.Invoke();
     }
 
     private void OnDisable()

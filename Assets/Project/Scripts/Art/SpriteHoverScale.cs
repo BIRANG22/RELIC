@@ -130,12 +130,13 @@ public class SpriteHoverScale : MonoBehaviour
     /// </summary>
     public void HandleHoverEnter()
     {
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || GamepadNavigationRouter.UsingGamepad)
             return;
 
         if (UIPanelButton.IsMenuPanelOpen || LobbyPositionModalInputBlocker.IsBlocked)
         {
-            ResetHoverImmediate();
+            if (isHovering)
+                ResetHoverImmediate();
             return;
         }
 
@@ -183,7 +184,8 @@ public class SpriteHoverScale : MonoBehaviour
     {
         // 메뉴가 열리면 월드 오브젝트의 크기 및 위치 호버 효과는 해제합니다.
         // 단, 해당 버튼의 패널이 열려 있으면 표시 오브젝트는 유지됩니다.
-        if (isHovering && (UIPanelButton.IsMenuPanelOpen || LobbyPositionModalInputBlocker.IsBlocked))
+        if (isHovering && (GamepadNavigationRouter.UsingGamepad ||
+            UIPanelButton.IsMenuPanelOpen || LobbyPositionModalInputBlocker.IsBlocked))
             ResetHoverImmediate();
 
         bool isTargetPanelOpen = IsTargetPanelOpen();
@@ -438,7 +440,7 @@ public class SpriteHoverAreaRelay : MonoBehaviour
             owner = null;
     }
 
-    private void OnMouseEnter()
+    private void OnMouseOver()
     {
         if (owner != null)
             owner.HandleHoverEnter();

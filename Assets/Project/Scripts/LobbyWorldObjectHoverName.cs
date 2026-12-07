@@ -141,6 +141,9 @@ public sealed class LobbyWorldObjectHoverName : MonoBehaviour
 
     private void OnMouseEnter()
     {
+        if (GamepadNavigationRouter.UsingGamepad)
+            return;
+
         AutoBindIfNeeded();
 
         if (targetCollider == null || objectNameText == null || worldObjectNamePanel == null)
@@ -154,7 +157,7 @@ public sealed class LobbyWorldObjectHoverName : MonoBehaviour
 
     private void OnMouseOver()
     {
-        if (IsAnyBlockingPanelActive())
+        if (GamepadNavigationRouter.UsingGamepad || IsAnyBlockingPanelActive())
             return;
 
         AutoBindIfNeeded();
@@ -230,6 +233,18 @@ public sealed class LobbyWorldObjectHoverName : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (GamepadNavigationRouter.UsingGamepad)
+        {
+            if (currentOwner == this || (fadeDriver == this && worldObjectNamePanel != null && worldObjectNamePanel.activeSelf))
+            {
+                isHovered = false;
+                if (currentOwner == this)
+                    currentOwner = null;
+                SetNameVisibleImmediately(false);
+            }
+            return;
+        }
+
         UpdatePanelFade();
 
         if (!isHovered || currentOwner != this)
