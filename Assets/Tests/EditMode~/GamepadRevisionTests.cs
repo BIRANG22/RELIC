@@ -44,6 +44,7 @@ public sealed class GamepadRevisionTests
         dispatch.Invoke(router,new object[]{true,false}); Assert.AreEqual(0,accepts); Assert.AreEqual(1,rejects);
         scope.selected=yes.gameObject; dispatch.Invoke(router,new object[]{true,false});
         dispatch.Invoke(router,new object[]{true,true});Assert.AreEqual(1,accepts);Assert.AreEqual(2,rejects);
+
     }
     [Test] public void SettingsLeftRightInvokeValueChangeWithoutSelectingOppositeArrow()
     {

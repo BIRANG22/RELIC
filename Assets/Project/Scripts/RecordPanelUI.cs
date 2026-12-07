@@ -1467,8 +1467,6 @@ public sealed class RecordPanelUI : MonoBehaviour
             return;
         }
 
-        if (!HasGamepadEffectLinks) return;
-
         ShowingGamepadEffects = true;
         HideMonsterEffectTooltip(monsterEffectTooltipOwner);
         RefreshGamepadEffectTooltips();

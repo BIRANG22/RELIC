@@ -8382,6 +8382,14 @@ MonoBehaviour:
       \uD798\uC774 \uC751\uCD95\uB41C \uD575."
     m_Metadata:
       m_Items: []
+  - m_Id: 62491206725861376
+    m_Localized: "\uACF5\uBA85\uD560 \uC720\uBB3C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62491206725861377
+    m_Localized: "\uCDE8\uC18C"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

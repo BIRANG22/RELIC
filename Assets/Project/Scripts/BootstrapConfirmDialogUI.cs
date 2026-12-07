@@ -3,6 +3,8 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
 
 public class BootstrapConfirmDialogUI : MonoBehaviour
@@ -21,6 +23,8 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     [Header("Gamepad")]
     [SerializeField] private GamepadNavigationScope gamepadScope;
+    [SerializeField] private RawImage confirmGamepadIcon;
+    [SerializeField] private RawImage cancelGamepadIcon;
 
     [Header("Auto Bind")]
     [SerializeField] private bool autoBindReferences = true;
@@ -31,6 +35,8 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     private string configuredYesText = string.Empty;
     private string configuredNoText = string.Empty;
     private Coroutine delayedTextRefreshCoroutine;
+    internal bool HasGamepadChoiceImages => confirmGamepadIcon != null && cancelGamepadIcon != null;
+    internal int ConfigurationVersion { get; private set; }
 
     private void Awake()
     {
@@ -45,6 +51,8 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         RegisterButtonEvents();
         ApplyGamepadDialogLayout();
         HideGamepadHints();
+        GamepadNavigationRouter.InputDeviceChanged += OnInputDeviceChanged;
+        OnInputDeviceChanged();
         ReapplyConfiguredTexts();
 
         if (delayedTextRefreshCoroutine != null)
@@ -55,6 +63,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     private void OnDisable()
     {
+        GamepadNavigationRouter.InputDeviceChanged -= OnInputDeviceChanged;
         HideGamepadHints();
         if (delayedTextRefreshCoroutine == null)
             return;
@@ -63,15 +72,29 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         delayedTextRefreshCoroutine = null;
     }
 
+    private void OnInputDeviceChanged()
+    {
+        if (!GamepadNavigationRouter.UsingGamepad)
+        {
+            HideGamepadHints();
+            ClearButtonAnimationState();
+        }
+    }
+
     private void HideGamepadHints()
     {
-        if (gamepadScope == null)
-            return;
+        if (gamepadScope != null)
+        {
+            if (gamepadScope.yesHint != null)
+                gamepadScope.yesHint.gameObject.SetActive(false);
+            if (gamepadScope.noHint != null)
+                gamepadScope.noHint.gameObject.SetActive(false);
+        }
 
-        if (gamepadScope.yesHint != null)
-            gamepadScope.yesHint.gameObject.SetActive(false);
-        if (gamepadScope.noHint != null)
-            gamepadScope.noHint.gameObject.SetActive(false);
+        if (confirmGamepadIcon != null)
+            confirmGamepadIcon.gameObject.SetActive(false);
+        if (cancelGamepadIcon != null)
+            cancelGamepadIcon.gameObject.SetActive(false);
     }
 
     private void OnDestroy()
@@ -85,6 +108,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         RegisterButtonEvents();
         ApplyGamepadDialogLayout();
 
+        ConfigurationVersion++;
         onYes = yesAction;
         onNo = noAction;
         configuredMessage = message ?? string.Empty;
@@ -149,6 +173,25 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         {
             eventSystem.SetSelectedGameObject(null);
         }
+
+        ResetButtonTint(yesButton, eventSystem);
+        ResetButtonTint(noButton, eventSystem);
+    }
+
+    private static void ResetButtonTint(Button button, EventSystem eventSystem)
+    {
+        if (button == null)
+            return;
+
+        if (eventSystem != null)
+            button.OnPointerExit(new PointerEventData(eventSystem));
+
+        if (button.transition != Selectable.Transition.ColorTint || button.targetGraphic == null)
+            return;
+
+        ColorBlock colors = button.colors;
+        Color color = button.IsInteractable() ? colors.normalColor : colors.disabledColor;
+        button.targetGraphic.CrossFadeColor(color * colors.colorMultiplier, 0f, true, true);
     }
 
     private void SetMessage(string message)
@@ -158,6 +201,50 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
         if (legacyMessageText != null)
             legacyMessageText.text = message;
+    }
+
+    internal void RefreshGamepadChoiceIndicator(GamepadControlProfile profile, Gamepad pad, GameObject focused)
+    {
+        TMP_SpriteAsset icons = profile.Icons(pad);
+        if (icons == null)
+            icons = profile.xboxIcons;
+
+        SetGamepadIcon(confirmGamepadIcon, icons, profile.Confirm,
+            focused != null && yesButton != null && yesButton.gameObject == focused);
+        SetGamepadIcon(cancelGamepadIcon, icons, profile.Confirm,
+            focused != null && noButton != null && noButton.gameObject == focused);
+    }
+
+    private static void SetGamepadIcon(RawImage icon, TMP_SpriteAsset icons, GamepadButton button, bool focused)
+    {
+        if (icon == null)
+            return;
+
+        int index = Array.IndexOf(GamepadControlProfile.RebindableButtons, button);
+        if (focused && icons != null && icons.spriteSheet != null && index >= 0 && index < icons.spriteCharacterTable.Count)
+        {
+            uint glyphIndex = icons.spriteCharacterTable[index].glyphIndex;
+            foreach (var glyph in icons.spriteGlyphTable)
+            {
+                if (glyph.index != glyphIndex)
+                    continue;
+
+                Texture atlas = icons.spriteSheet;
+                var rect = glyph.glyphRect;
+                Rect uv = new Rect((float)rect.x / atlas.width, (float)rect.y / atlas.height,
+                    (float)rect.width / atlas.width, (float)rect.height / atlas.height);
+                if (icon.texture != atlas)
+                    icon.texture = atlas;
+                if (icon.uvRect != uv)
+                    icon.uvRect = uv;
+                if (!icon.gameObject.activeSelf)
+                    icon.gameObject.SetActive(true);
+                return;
+            }
+        }
+
+        if (icon.gameObject.activeSelf)
+            icon.gameObject.SetActive(false);
     }
 
     private void SetButtonTexts(string yesText, string noText)

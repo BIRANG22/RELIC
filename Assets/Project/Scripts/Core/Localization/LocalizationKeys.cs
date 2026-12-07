@@ -52,6 +52,7 @@ public static class LocalizationKeys
         public const string SkillDataNotFound = "warning.skill.data_not_found";
         public const string TimelineControllerMissing = "warning.timeline.controller_missing";
         public const string RelicUnavailableNow = "warning.relic.unavailable_now";
+        public const string NoRelicOffersToResonate = "warning.relic.no_offers_to_resonate";
         public const string TargetSelectionUnavailable = "warning.target_selection.unavailable";
         public const string SkillReservationMissing = "warning.skill.reservation_missing";
         public const string SlotOccupiedByOtherCharacter = "warning.timeline.slot_occupied_by_other_character";

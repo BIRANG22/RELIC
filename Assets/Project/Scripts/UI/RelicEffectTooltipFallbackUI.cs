@@ -66,6 +66,8 @@ namespace Relic.Gameplay.Data
         {
             if (prefabFadeRoutine != null) StopCoroutine(prefabFadeRoutine);
             prefabFadeRoutine = null;
+            owner = null;
+            ClearCards();
             ClearPrefabItem();
         }
 
@@ -149,6 +151,58 @@ namespace Relic.Gameplay.Data
             }
 
             ClampCardsInsideCanvas();
+        }
+
+        public void ShowToRightOfOffer(Object sourceOwner, IReadOnlyList<StatusEffectRuntimeData> effects,
+            RectTransform anchor)
+        {
+            if (effectItemPrefab == null || effects == null || effects.Count == 0 || anchor == null)
+                return;
+
+            ClearCards();
+            if (prefabFadeRoutine != null) StopCoroutine(prefabFadeRoutine);
+            prefabFadeRoutine = null;
+            ClearPrefabItem();
+            EnsurePrefabOverlay();
+            owner = sourceOwner;
+
+            Canvas.ForceUpdateCanvases();
+            Canvas anchorCanvas = anchor.GetComponentInParent<Canvas>();
+            Camera camera = anchorCanvas != null && anchorCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? anchorCanvas.worldCamera : null;
+            anchor.GetWorldCorners(prefabCorners);
+            Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(camera, prefabCorners[2]);
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    prefabOverlayRect, screenPoint, null, out Vector2 topLeft))
+                return;
+
+            float width = 0f;
+            float height = 0f;
+            foreach (StatusEffectRuntimeData effect in effects)
+            {
+                UnitStatusEffectTooltipItemUI item = Instantiate(effectItemPrefab, prefabOverlayRect, false);
+                RectTransform rect = (RectTransform)item.transform;
+                rect.anchorMin = rect.anchorMax = prefabOverlayRect.pivot;
+                rect.pivot = new Vector2(0f, 1f);
+                item.Set(effect);
+                item.gameObject.SetActive(true);
+                foreach (Graphic graphic in item.GetComponentsInChildren<Graphic>(true))
+                    graphic.raycastTarget = false;
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+                rect.anchoredPosition = new Vector2(0f, -height);
+                width = Mathf.Max(width, rect.rect.width);
+                height += rect.rect.height + DefaultSpacing;
+                cards.Add(item.gameObject);
+            }
+
+            Rect bounds = prefabOverlayRect.rect;
+            topLeft.x = Mathf.Clamp(topLeft.x + DefaultSpacing, bounds.xMin + prefabScreenPadding,
+                Mathf.Max(bounds.xMin + prefabScreenPadding, bounds.xMax - prefabScreenPadding - width));
+            topLeft.y = Mathf.Clamp(topLeft.y,
+                Mathf.Min(bounds.yMax - prefabScreenPadding, bounds.yMin + prefabScreenPadding + height - DefaultSpacing),
+                bounds.yMax - prefabScreenPadding);
+            foreach (GameObject card in cards)
+                ((RectTransform)card.transform).anchoredPosition += topLeft;
         }
 
         // Backup UI when the normal effect tooltip prefab is not available.
@@ -354,7 +408,12 @@ namespace Relic.Gameplay.Data
         private void ClearCards()
         {
             foreach (GameObject card in cards)
-                if (card != null) Destroy(card);
+            {
+                if (card == null)
+                    continue;
+                card.SetActive(false);
+                Destroy(card);
+            }
             cards.Clear();
         }
     }

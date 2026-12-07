@@ -19,6 +19,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     [SerializeField] private GameObject panelRoot;
     [SerializeField] private LobbyRelicOfferButtonUI[] offerButtons = new LobbyRelicOfferButtonUI[3];
     [SerializeField] private LobbyRelicRefreshButtonUI refreshButton;
+    [SerializeField] private RelicEffectTooltipFallbackUI effectTooltip;
     [SerializeField, HideInInspector] private LobbyRelicRefreshButtonUI[] refreshButtons = Array.Empty<LobbyRelicRefreshButtonUI>();
     [SerializeField] private GameObject[] relicDescriptionRoots = new GameObject[RelicDescriptionSlotCount];
 
@@ -35,12 +36,16 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     private readonly TMP_Text[] relicDescriptionNameTexts = new TMP_Text[RelicDescriptionSlotCount];
     private readonly TMP_Text[] relicDescriptionRarityTexts = new TMP_Text[RelicDescriptionSlotCount];
     private readonly TMP_Text[] relicDescriptionBodyTexts = new TMP_Text[RelicDescriptionSlotCount];
-    private readonly Image[] relicDescriptionBackImages = new Image[RelicDescriptionSlotCount];
+    private readonly List<string>[] relicDescriptionEffectIds = new List<string>[RelicDescriptionSlotCount];
+    private readonly List<StatusEffectRuntimeData> gamepadEffectPreview = new();
+    private int shownGamepadEffectSlot = -1;
+    internal bool ShowingGamepadEffects { get; private set; }
+    private readonly Image[] relicDescriptionNameBackImages = new Image[RelicDescriptionSlotCount];
     private readonly GameObject[] relicOfferRoots = new GameObject[RelicDescriptionSlotCount];
     private readonly GameObject[] relicCompletedRoots = new GameObject[RelicDescriptionSlotCount];
     private readonly Image[] relicBacklineImages = new Image[RelicDescriptionSlotCount];
     private readonly Transform[] relicSlotRoots = new Transform[RelicDescriptionSlotCount];
-    private readonly bool[] relicDescriptionInteractionsBound = new bool[RelicDescriptionSlotCount];
+    private readonly bool[] offerCardInteractionsBound = new bool[RelicDescriptionSlotCount];
 
     [Header("Purchase Transfer Sound")]
     [SerializeField, SoundId(SoundCategory.Sfx)] private string purchaseTransferStartSoundId = "";
@@ -175,6 +180,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         }
 
         ClearPurchaseConfirmSelection();
+        HideGamepadEffects();
 
         if (panelRoot != null)
             panelRoot.SetActive(false);
@@ -196,6 +202,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     {
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleTableReady;
         ClearPurchaseConfirmSelection();
+        HideGamepadEffects();
 
         if (initialTextRefreshCoroutine != null)
         {
@@ -228,6 +235,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     public void RefreshOffers()
     {
+        ClearGamepadEffectPreview();
         EnsureShopPanelReady();
         if (buttons.Count == 0)
             return;
@@ -350,6 +358,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         string confirmedRelicId = relicId.Trim();
         LobbyRelicOfferButtonUI selectedButton = FindBoundOfferButton(confirmedRelicId);
         SetPurchaseConfirmSelection(selectedButton);
+        HideGamepadEffects();
 
         UIManager.Instance.ShowConfirmDialog(
             GameLocalization.Get(LocalizationKeys.Dialog.RelicPurchaseConfirm),
@@ -632,9 +641,16 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             Debug.LogWarning(
                 $"[LobbyRelicShopPresenter] Relic offers refresh failed. Failure={result.Failure}");
             RefreshRefreshButton(runtime);
+            refreshButton?.ShowUnavailableWarning(result.Failure switch
+            {
+                LobbyRelicRefreshFailure.AllOffersPurchased => LocalizationKeys.Warning.NoRelicOffersToResonate,
+                LobbyRelicRefreshFailure.InsufficientBlueDustium => LocalizationKeys.Warning.InsufficientBlueDustium,
+                _ => LocalizationKeys.Warning.FeatureUnavailable
+            });
             return;
         }
 
+        refreshButton?.PlayAcceptedPressSound();
         RefreshOffers();
         PublishHostSnapshotAfterLocalMutation();
     }
@@ -651,7 +667,9 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             CanLocalPlayerMutateHostOnlyState() &&
             !allPurchased;
 
-        refreshButton.SetState(price, interactable);
+        refreshButton.SetState(price, interactable, allPurchased
+            ? LocalizationKeys.Warning.NoRelicOffersToResonate
+            : LocalizationKeys.Warning.FeatureUnavailable);
     }
 
     private static bool CanLocalPlayerMutateHostOnlyState()
@@ -709,7 +727,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         TMP_Text nameText = relicDescriptionNameTexts[slotIndex];
         TMP_Text rarityText = relicDescriptionRarityTexts[slotIndex];
         TMP_Text bodyText = relicDescriptionBodyTexts[slotIndex];
-        Image backImage = relicDescriptionBackImages[slotIndex];
+        Image backImage = relicDescriptionNameBackImages[slotIndex];
         Color rarityColor = ResolveRecordRarityColor(relic.Rarity);
 
         if (nameText != null)
@@ -736,11 +754,72 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         }
 
         if (bodyText != null)
+        {
             RelicDescriptionPresenter.Set(bodyText, GameDataLocalization.RelicEffectDescription(relic));
+            relicDescriptionEffectIds[slotIndex] = RelicDescriptionFormatter.ExtractEffectIds(bodyText.text);
+        }
+    }
 
-        LobbyRuntimeData runtime = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
-        bool purchased = runtime != null && Contains(runtime.OwnedRelicIds, relicId);
-        root.SetActive(!purchased);
+
+    internal void ToggleGamepadEffects(GameObject selection)
+    {
+        if (ShowingGamepadEffects)
+        {
+            HideGamepadEffects();
+            return;
+        }
+
+        ShowingGamepadEffects = true;
+        UpdateGamepadEffects(selection);
+    }
+
+    internal void UpdateGamepadEffects(GameObject selection)
+    {
+        if (!ShowingGamepadEffects || effectTooltip == null)
+            return;
+
+        int slot = GetGamepadEffectSlot(selection);
+        if (slot == shownGamepadEffectSlot)
+            return;
+
+        ClearGamepadEffectPreview();
+        shownGamepadEffectSlot = slot;
+        if (slot < 0)
+            return;
+
+        foreach (string effectId in relicDescriptionEffectIds[slot])
+            gamepadEffectPreview.Add(new StatusEffectRuntimeData(effectId, 1));
+
+        effectTooltip.ShowToRightOfOffer(this, gamepadEffectPreview, selection.transform as RectTransform);
+    }
+
+    internal void HideGamepadEffects()
+    {
+        if (!ShowingGamepadEffects)
+            return;
+
+        ShowingGamepadEffects = false;
+        ClearGamepadEffectPreview();
+    }
+
+    private void ClearGamepadEffectPreview()
+    {
+        if (shownGamepadEffectSlot >= 0)
+            effectTooltip?.Hide(this);
+        shownGamepadEffectSlot = -1;
+        gamepadEffectPreview.Clear();
+    }
+
+    private int GetGamepadEffectSlot(GameObject selection)
+    {
+        if (selection == null || effectTooltip == null || !effectTooltip.isActiveAndEnabled ||
+            !effectTooltip.HasAssignedPrefab)
+            return -1;
+
+        int slot = Array.IndexOf(relicOfferRoots, selection);
+        return slot >= 0 && relicDescriptionBodyTexts[slot] != null &&
+            relicDescriptionBodyTexts[slot].isActiveAndEnabled &&
+            relicDescriptionEffectIds[slot] is { Count: > 0 } ? slot : -1;
     }
 
     private void HideRelicDescription(int slotIndex)
@@ -748,6 +827,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         if (!IsValidDescriptionSlot(slotIndex))
             return;
 
+        relicDescriptionEffectIds[slotIndex] = null;
         TMP_Text nameText = relicDescriptionNameTexts[slotIndex];
         TMP_Text rarityText = relicDescriptionRarityTexts[slotIndex];
         TMP_Text bodyText = relicDescriptionBodyTexts[slotIndex];
@@ -811,14 +891,14 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
                     relicDescriptionBodyTexts[i] = effectTransform.GetComponent<TMP_Text>();
             }
 
-            if (relicDescriptionBackImages[i] == null)
+            if (relicDescriptionNameBackImages[i] == null)
             {
-                Transform backTransform = FindDescendant(root.transform, "Back");
+                Transform backTransform = FindDescendant(root.transform, "NameBack") ??
+                    FindDescendant(root.transform, "Back");
                 if (backTransform != null)
-                    relicDescriptionBackImages[i] = backTransform.GetComponent<Image>();
+                    relicDescriptionNameBackImages[i] = backTransform.GetComponent<Image>();
             }
 
-            BindDescriptionInteractions(i, root);
             ProtectDynamicDescriptionText(relicDescriptionNameTexts[i]);
             ProtectDynamicDescriptionText(relicDescriptionRarityTexts[i]);
             ProtectDynamicDescriptionText(relicDescriptionBodyTexts[i]);
@@ -888,6 +968,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             }
 
             relicSlotRoots[i] = slotRoot;
+            BindOfferCardInteractions(i, slotRoot.gameObject);
 
             string infoName = $"relic0{i + 1}_info";
             Transform info = slotRoot.Find(infoName);
@@ -932,18 +1013,6 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
         // 구매 상태 갱신 때마다 현재 슬롯 아래의 정확한 relic##_info를 다시 찾는다.
         // Inspector의 오래된 참조나 이전 초기화 순서와 관계없이 해당 슬롯만 제어한다.
-        Transform slotRoot = relicSlotRoots[slotIndex];
-        if (slotRoot != null)
-        {
-            string infoName = $"relic0{slotIndex + 1}_info";
-            Transform info = slotRoot.Find(infoName);
-            if (info == null)
-                info = FindDescendant(slotRoot, infoName);
-
-            if (info != null)
-                relicDescriptionRoots[slotIndex] = info.gameObject;
-        }
-
         if (relicDescriptionRoots[slotIndex] != null)
             relicDescriptionRoots[slotIndex].SetActive(!purchased);
 
@@ -969,11 +1038,11 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         }
     }
 
-    private void BindDescriptionInteractions(int slotIndex, GameObject root)
+    private void BindOfferCardInteractions(int slotIndex, GameObject root)
     {
         if (!IsValidDescriptionSlot(slotIndex) ||
             root == null ||
-            relicDescriptionInteractionsBound[slotIndex])
+            offerCardInteractionsBound[slotIndex])
         {
             return;
         }
@@ -985,23 +1054,27 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         trigger.triggers ??= new List<EventTrigger.Entry>();
 
         int capturedSlotIndex = slotIndex;
-        AddDescriptionTrigger(
+        AddCardTrigger(
             trigger,
             EventTriggerType.PointerEnter,
-            _ => SetDescriptionHover(capturedSlotIndex, true));
-        AddDescriptionTrigger(
+            _ => SetOfferCardHover(capturedSlotIndex, true));
+        AddCardTrigger(
             trigger,
             EventTriggerType.PointerExit,
-            _ => SetDescriptionHover(capturedSlotIndex, false));
-        AddDescriptionTrigger(
+            _ => SetOfferCardHover(capturedSlotIndex, false));
+        AddCardTrigger(
             trigger,
             EventTriggerType.PointerClick,
-            _ => RequestDescriptionPurchase(capturedSlotIndex));
+            eventData =>
+            {
+                if (eventData is PointerEventData { button: PointerEventData.InputButton.Left })
+                    GetOfferButton(capturedSlotIndex)?.RequestPurchaseFromExternal();
+            });
 
-        relicDescriptionInteractionsBound[slotIndex] = true;
+        offerCardInteractionsBound[slotIndex] = true;
     }
 
-    private static void AddDescriptionTrigger(
+    private static void AddCardTrigger(
         EventTrigger trigger,
         EventTriggerType eventType,
         UnityEngine.Events.UnityAction<BaseEventData> callback)
@@ -1017,17 +1090,12 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         trigger.triggers.Add(entry);
     }
 
-    private void SetDescriptionHover(int slotIndex, bool hovered)
+    private void SetOfferCardHover(int slotIndex, bool hovered)
     {
         LobbyRelicOfferButtonUI button = GetOfferButton(slotIndex);
         button?.SetExternalHover(hovered);
     }
 
-    private void RequestDescriptionPurchase(int slotIndex)
-    {
-        LobbyRelicOfferButtonUI button = GetOfferButton(slotIndex);
-        button?.RequestPurchaseFromExternal();
-    }
 
     private LobbyRelicOfferButtonUI GetOfferButton(int slotIndex)
     {

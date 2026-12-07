@@ -24,6 +24,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public UnityEvent onCancel = new UnityEvent();
     public Button primaryButton;
     public string primaryLabel;
+    public TMPro.TMP_Text primaryHint;
     public bool confirmPrimary;
     public bool confirmCancel;
     public Button[] tabs = System.Array.Empty<Button>();
@@ -36,6 +37,9 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public TMPro.TMP_Text nextTabHint;
     public bool horizontalList;
     public bool verticalList;
+    public bool showHorizontalDpadHint;
+    public bool showVerticalDpadHint;
+    public string confirmLabel;
     public bool selectOnMove;
     public bool allowShortcuts;
     public bool hidePrompt;
@@ -43,6 +47,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public Button yesButton;
     public Button secondaryButton;
     public string secondaryLabel;
+    public TMPro.TMP_Text secondaryHint;
     public bool confirmSecondary;
     public bool primaryUsesCancel;
     public bool cancelInnerOnTab;
@@ -68,6 +73,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public SpawnGridPanel placement;
     public LobbyEquipPanelUI readyPanel;
     public ErosionDifficultyCatalogUI erosionCatalog;
+    public LobbyRelicShopPresenter relicShop;
     public UIPanelButton slidingPanelButton;
     public LobbyInfoPanelUI equipmentSelection;
     public Setting characterSetting;
@@ -85,9 +91,17 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             regionIndex = 0;
             selected = returnSelection;
         }
-        if (directConfirmation) selected = cancelButton != null ? cancelButton.gameObject : null;
+        if (directConfirmation)
+            selected = cancelButton != null ? cancelButton.gameObject : null;
     }
-    void OnDisable() { Active.Remove(this); }
+    void OnDisable()
+    {
+        Active.Remove(this);
+        if (primaryHint != null)
+            primaryHint.gameObject.SetActive(false);
+        if (secondaryHint != null)
+            secondaryHint.gameObject.SetActive(false);
+    }
     public bool Visible
     {
         get

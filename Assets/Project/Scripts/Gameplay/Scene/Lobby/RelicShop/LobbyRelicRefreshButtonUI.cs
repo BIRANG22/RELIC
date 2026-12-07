@@ -14,11 +14,13 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float disabledImageBrightness = 0.7f;
 
     private Action<int> refreshRequested;
+    private string disabledWarningKey = LocalizationKeys.Warning.FeatureUnavailable;
     private int slotIndex;
     private bool clickListenerRegistered;
     private bool missingViewWarningLogged;
     private Image[] refreshImages = Array.Empty<Image>();
     private Color[] refreshImageOriginalColors = Array.Empty<Color>();
+    private Color? originalPriceColor;
     private bool refreshImageColorsCached;
     private UIChildHoverTransform childHoverTransform;
     private ButtonAnimationCoroutine[] buttonEffects = Array.Empty<ButtonAnimationCoroutine>();
@@ -27,6 +29,7 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
     private bool lastMenuPanelOpen;
     private bool menuPanelStateInitialized;
     private Coroutine clickVisualResetCoroutine;
+    private Coroutine gamepadPressCoroutine;
     private bool selectionColorsNormalized;
 
     private void Awake()
@@ -40,6 +43,39 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
         RefreshMenuPanelInteractionState(false);
     }
 
+    private void OnDisable()
+    {
+        if (gamepadPressCoroutine == null)
+            return;
+
+        StopCoroutine(gamepadPressCoroutine);
+        gamepadPressCoroutine = null;
+        ApplyRestingButtonColor();
+    }
+
+    public void PulseGamepadPress(float duration)
+    {
+        if (!isActiveAndEnabled || button == null || button.targetGraphic == null)
+            return;
+
+        if (gamepadPressCoroutine != null)
+            StopCoroutine(gamepadPressCoroutine);
+
+        ColorBlock colors = button.colors;
+        Color pressColor = button.IsInteractable()
+            ? colors.highlightedColor
+            : colors.disabledColor * colors.pressedColor;
+        button.targetGraphic.CrossFadeColor(pressColor * colors.colorMultiplier, 0f, true, true);
+        gamepadPressCoroutine = StartCoroutine(RestoreColorAfterGamepadPress(duration));
+    }
+
+    private IEnumerator RestoreColorAfterGamepadPress(float duration)
+    {
+        yield return new WaitForSecondsRealtime(duration);
+        gamepadPressCoroutine = null;
+        ApplyRestingButtonColor();
+    }
+
     public void Initialize(int index, Action<int> callback)
     {
         slotIndex = Mathf.Max(0, index);
@@ -47,14 +83,21 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
         EnsureView();
     }
 
-    public void SetState(int price, bool interactable)
+    public void SetState(int price, bool interactable, string warningKey = LocalizationKeys.Warning.FeatureUnavailable)
     {
         if (!EnsureView())
             return;
 
+        disabledWarningKey = warningKey;
         priceText.text = Mathf.Max(0, price).ToString();
+        bool availabilityChanged = button.interactable != interactable;
         button.interactable = interactable;
+        if (availabilityChanged)
+            ApplyRestingButtonColor();
+
         ApplyRefreshImageBrightness(!interactable);
+        Color priceColor = originalPriceColor ?? priceText.color;
+        priceText.color = interactable ? priceColor : GetDimmedColor(priceColor);
 
         bool effectsInteractable = interactable && !UIPanelButton.IsMenuPanelOpen;
         ApplyHoverInteractable(effectsInteractable);
@@ -78,6 +121,8 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
         if (priceText == null)
             priceText = transform.Find("Price")?.GetComponent<TMP_Text>();
 
+        if (priceText != null)
+            originalPriceColor ??= priceText.color;
         EnsureRefreshImages();
         EnsureHoverTransform();
         EnsureButtonEffects();
@@ -123,13 +168,16 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
                 continue;
 
             Color original = refreshImageOriginalColors[i];
-            image.color = disabled
-                ? new Color(original.r * disabledImageBrightness,
-                            original.g * disabledImageBrightness,
-                            original.b * disabledImageBrightness,
-                            original.a)
-                : original;
+            image.color = disabled ? GetDimmedColor(original) : original;
         }
+    }
+
+    private Color GetDimmedColor(Color color)
+    {
+        return new Color(color.r * disabledImageBrightness,
+                         color.g * disabledImageBrightness,
+                         color.b * disabledImageBrightness,
+                         color.a);
     }
 
     public static bool ShouldApplyBrightness(Image image, Graphic buttonTargetGraphic)
@@ -225,13 +273,34 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
 
     private void RequestRefresh()
     {
-        if (button != null && button.interactable && !UIPanelButton.IsMenuPanelOpen)
+        if (button == null || UIPanelButton.IsMenuPanelOpen ||
+            (UIManager.Instance != null && UIManager.Instance.IsConfirmDialogOpen))
+            return;
+
+        if (!button.IsInteractable())
         {
-            refreshRequested?.Invoke(slotIndex);
-            if (clickVisualResetCoroutine != null)
-                StopCoroutine(clickVisualResetCoroutine);
-            clickVisualResetCoroutine = StartCoroutine(ResetClickVisualStateAfterClick());
+            ShowUnavailableWarning(disabledWarningKey);
+            return;
         }
+
+        refreshRequested?.Invoke(slotIndex);
+        if (clickVisualResetCoroutine != null)
+            StopCoroutine(clickVisualResetCoroutine);
+        clickVisualResetCoroutine = StartCoroutine(ResetClickVisualStateAfterClick());
+    }
+
+    internal void PlayAcceptedPressSound()
+    {
+        foreach (DBAudioSource audioSource in button.GetComponents<DBAudioSource>())
+            audioSource.PlayClickSound(pressAccepted: true);
+    }
+
+    internal void ShowUnavailableWarning(string key)
+    {
+        foreach (DBAudioSource audioSource in button.GetComponents<DBAudioSource>())
+            audioSource.PlayRejectedPressSound();
+
+        SettingWarningUI.ShowKey(key);
     }
 
     private IEnumerator ResetClickVisualStateAfterClick()
@@ -269,10 +338,13 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
         Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
             ? canvas.worldCamera
             : null;
-        bool pointerInside = rect != null && RectTransformUtility.RectangleContainsScreenPoint(
-            rect, Input.mousePosition, camera);
-        button.targetGraphic.CrossFadeColor(
-            GetRestingColor(button.colors, pointerInside), 0f, true, true);
+        bool pointerInside = !GamepadNavigationRouter.UsingGamepad && rect != null &&
+            RectTransformUtility.RectangleContainsScreenPoint(rect, Input.mousePosition, camera);
+        ColorBlock colors = button.colors;
+        Color restingColor = button.IsInteractable()
+            ? GetRestingColor(colors, pointerInside)
+            : colors.disabledColor * colors.colorMultiplier;
+        button.targetGraphic.CrossFadeColor(restingColor, 0f, true, true);
     }
 
     public static Color GetRestingColor(ColorBlock colors, bool pointerInside)
