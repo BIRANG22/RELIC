@@ -2858,7 +2858,7 @@ MonoBehaviour:
   canvasGroup: {fileID: 757439507}
   messageText: {fileID: 1588282838}
   moveTarget: {fileID: 757439505}
-  showDuration: 1.2
+  showDuration: 0.67
   fadeInTime: 0.08
   fadeOutTime: 0.25
   useMoveEffect: 1

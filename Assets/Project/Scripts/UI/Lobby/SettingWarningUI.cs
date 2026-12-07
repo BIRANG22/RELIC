@@ -16,7 +16,7 @@ public class SettingWarningUI : MonoBehaviour
     [SerializeField] private Image backgroundImage;
 
     [Header("Timing")]
-    [SerializeField] private float showDuration = 1.2f;
+    [SerializeField] private float showDuration = 0.67f;
     [SerializeField] private float fadeInTime = 0.08f;
     [SerializeField] private float fadeOutTime = 0.25f;
 

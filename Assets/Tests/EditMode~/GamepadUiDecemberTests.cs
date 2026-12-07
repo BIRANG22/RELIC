@@ -107,6 +107,22 @@ public sealed class GamepadUiDecemberTests
         { SlotName = root.name, Tier = tier, Selectable = selectable });
         return root;
     }
+    [Test] public void ErosionGeneratedColumnUsesAssignedPositionWithoutSlotName()
+    {
+        var generated = Make("new-condition").AddComponent<ErosionDifficultyLevelItemUI>();
+        var data = new Relic.Gameplay.Data.ErosionData
+        {
+            DifficultyId = "new-condition",
+            CatalogId = "new-catalog",
+            Tier = 3,
+            Selectable = true
+        };
+        generated.Initialize(null, data, null, Color.white, Color.gray, 1f, 0f, new Vector2Int(9, -3));
+        var targets = new List<GameObject> { generated.gameObject };
+
+        Assert.AreSame(generated.gameObject,
+            GamepadNavigationRouter.FindErosionTarget(targets, new Vector2Int(8, -3), Vector2Int.right));
+    }
     [Test] public void ErosionBottomXMovesToAdjacentValidCellNotAuxiliaryUi()
     {
         var current = ErosionCell(5, 2);

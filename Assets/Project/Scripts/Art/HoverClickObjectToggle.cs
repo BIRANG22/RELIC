@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -22,6 +23,7 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
     private bool isHovered;
     private bool isSelected;
+    private Coroutine gamepadPress;
 
     private void Awake()
     {
@@ -42,6 +44,11 @@ public class HoverClickObjectToggle : MonoBehaviour,
     {
         isHovered = false;
         isSelected = false;
+        if (gamepadPress != null)
+        {
+            StopCoroutine(gamepadPress);
+            gamepadPress = null;
+        }
         SetTargetsActive(false);
     }
 
@@ -89,9 +96,27 @@ public class HoverClickObjectToggle : MonoBehaviour,
         RefreshTargetState();
     }
 
+    internal void PulseGamepadPress(float duration)
+    {
+        if (!isActiveAndEnabled)
+            return;
+
+        if (gamepadPress != null)
+            StopCoroutine(gamepadPress);
+        gamepadPress = StartCoroutine(ShowGamepadPress(duration));
+    }
+
+    private IEnumerator ShowGamepadPress(float duration)
+    {
+        SetTargetsActive(true);
+        yield return new WaitForSecondsRealtime(duration);
+        gamepadPress = null;
+        RefreshTargetState();
+    }
+
     private void RefreshTargetState()
     {
-        bool active = isHovered || (keepActiveOnClick && isSelected);
+        bool active = isHovered || gamepadPress != null || (keepActiveOnClick && isSelected);
         SetTargetsActive(active);
     }
 

@@ -8,12 +8,10 @@ using UnityEngine.EventSystems;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Components;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-/// <summary>
-/// Erosion 시트와 ErosionIconDatabase를 기준으로 침식 난이도 UI를 구성합니다.
-/// 씬의 LevelXX_X 오브젝트 이름은 Erosion.SlotName과 연결됩니다.
-/// </summary>
+/// <summary>Builds the lobby erosion catalog from the GameData Erosion sheet.</summary>
 public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 {
     // 로비 Erosion_Catalog에 실제로 표시된 최종 아이콘을 씬 전환 후에도 재사용합니다.
@@ -23,23 +21,39 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     [Header("Auto Bind")]
     [SerializeField] private Transform catalogGroup;
+    [SerializeField] private RectTransform levelPrefab;
+    [SerializeField] private TMP_Text[] catalogHeaders;
+    [SerializeField, Min(1)] private int finalHeaderColumnSpan = 1;
+    [SerializeField, Min(0f)] private float columnSpacing = 50f;
+    [SerializeField, Min(1f)] private float rowHeight = 140f;
+    [SerializeField, Min(0f)] private float catalogSidePadding = 15f;
     [Tooltip("ErosionSelectPanel/Erosion_Value입니다. 총 난이도 점수 1점당 재화/경험치 획득량이 1%씩 증가합니다.")]
     [SerializeField] private TMP_Text erosionValueText;
     [Tooltip("ErosionSelectPanel/Select/Erosion_Value입니다. 현재 선택한 난이도 점수의 합계를 표시합니다.")]
     [SerializeField] private TMP_Text selectedScoreValueText;
     [SerializeField] private bool autoBindOnAwake = true;
 
+    [Header("Region Focus")]
+    [SerializeField] private Graphic catalogRegionLine;
+    [SerializeField] private Graphic selectedRegionLine;
+    private static readonly Color InactiveRegionLineColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
+
     [Header("Colors")]
-    [SerializeField] private Color selectedBaskColor = new Color32(0x76, 0x00, 0x00, 0xFF);
+    [FormerlySerializedAs("selectedBaskColor")]
+    [SerializeField] private Color selectedBackColor = new Color32(0x76, 0x00, 0x00, 0xFF);
     [SerializeField] private Color groupDimmedColor = new Color32(0x77, 0x77, 0x77, 0xFF);
 
-    [SerializeField] private Color hoverBaskColor = new Color32(0x45, 0x45, 0x45, 0xFF);
-    internal Color HoverBaskColor => hoverBaskColor;
+    [FormerlySerializedAs("hoverBaskColor")]
+    [SerializeField] private Color hoverBackColor = new Color32(0x19, 0x2B, 0x46, 0xFF);
+    internal Color HoverBackColor => hoverBackColor;
 
     [Header("Selected Erosion Slots")]
     [SerializeField] private GameObject erosionSlotPrefab;
     [SerializeField] private Transform erosionSlotContent;
     [SerializeField] private ScrollRect erosionSlotScrollRect;
+    [SerializeField] private Button clearErosionButton;
+    [SerializeField] private TMP_Text clearErosionLabel;
+    [SerializeField] private TMP_Text clearErosionHint;
 
     [Header("Erosion Tooltip")]
     [Tooltip("각 침식도 Level에 마우스를 올렸을 때 표시할 TooltipPanel입니다. 비워두면 씬에서 자동으로 찾습니다.")]
@@ -69,7 +83,10 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private float scoreStepInterval = 0.06f;
     [SerializeField] private bool useUnscaledTime = true;
 
+    private const int ScoreRowCount = 3;
     private readonly List<ErosionDifficultyLevelItemUI> levelItems = new();
+    private readonly List<RectTransform> generatedRows = new();
+    private readonly List<(TMP_Text Label, ErosionData Data)> generatedHeaders = new();
     private readonly Dictionary<string, GameObject> erosionSlotInstances = new(StringComparer.OrdinalIgnoreCase);
 
     private int targetScore;
@@ -80,6 +97,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     private Coroutine tooltipFadeRoutine;
 
     public int CurrentScore => targetScore;
+    internal bool HasSelectedErosionSlots => erosionSlotInstances.Count > 0;
+    internal TMP_Text ClearErosionHint => clearErosionHint;
+    internal Button ClearErosionButton => clearErosionButton;
 
     private void Awake()
     {
@@ -91,6 +111,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
         AutoBindTooltipIfNeeded();
         HideErosionTooltipImmediate();
+        ProtectDynamicErosionText(clearErosionLabel);
+        ProtectDynamicErosionText(clearErosionHint);
 
         if (autoBindOnAwake)
             AutoBind();
@@ -100,6 +122,10 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     {
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
         LocalizationSettings.SelectedLocaleChanged += OnSelectedLocaleChanged;
+        if (clearErosionButton != null)
+            clearErosionButton.onClick.AddListener(RequestClearSelectedErosions);
+        RefreshClearErosionLabel();
+        UpdateClearErosionAvailability();
         ResolveErosionValueText();
         EnsureDynamicErosionValueTextOwnership();
         // 패널이 다시 켜질 때 Inspector 기본 텍스트가 잠깐 보이지 않도록 먼저 0%로 덮습니다.
@@ -113,10 +139,33 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         ApplyDisplayedScoreImmediately(targetScore);
     }
 
+    private void LateUpdate()
+    {
+        SetRegionLineFocused(catalogRegionLine, GamepadNavigationRouter.IsGamepadFocused(catalogGroup));
+        SetRegionLineFocused(selectedRegionLine, GamepadNavigationRouter.IsGamepadFocused(erosionSlotContent));
+    }
+
     private void OnDisable()
     {
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
+        if (clearErosionButton != null)
+            clearErosionButton.onClick.RemoveListener(RequestClearSelectedErosions);
+        if (clearErosionHint != null)
+            clearErosionHint.gameObject.SetActive(false);
         HideErosionTooltipImmediate();
+        SetRegionLineFocused(catalogRegionLine, false);
+        SetRegionLineFocused(selectedRegionLine, false);
+    }
+
+    private static void SetRegionLineFocused(Graphic line, bool focused)
+    {
+        if (line == null)
+            return;
+
+        Color color = focused ? Color.white : InactiveRegionLineColor;
+        color.a = line.color.a;
+        if (line.color != color)
+            line.color = color;
     }
 
     private void OnDestroy()
@@ -133,11 +182,17 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         // Keep the current animated value: language changes must not reset the score.
         ResolveErosionValueText();
         ApplyErosionValueTexts(displayedScore);
+        RefreshClearErosionLabel();
+        foreach (var (label, data) in generatedHeaders)
+            label.text = GameDataLocalization.ErosionName(data);
     }
 
     [ContextMenu("Auto Bind Erosion Difficulty UI")]
     public void AutoBind()
     {
+        if (!Application.isPlaying)
+            return;
+
         if (catalogGroup == null)
             catalogGroup = FindTransformRecursive(transform, "CatalogGroup");
 
@@ -146,12 +201,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
         AutoBindSelectedSlotScroll();
 
-        levelItems.Clear();
-        ClearAllErosionSlotInstances();
-
-        if (catalogGroup == null)
+        if (catalogGroup == null || levelPrefab == null)
         {
-            Debug.LogWarning("[ErosionDifficultyCatalogUI] CatalogGroup을 찾지 못했습니다.", this);
+            Debug.LogWarning("[ErosionDifficultyCatalogUI] Catalog Group or Level Prefab is missing.", this);
             return;
         }
 
@@ -161,9 +213,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             return;
         }
 
-        BindCatalog("Catalog01");
-        BindCatalog("Catalog02");
-        BindCatalog("Catalog03");
+        BuildCatalog(DataManager.Instance.ErosionDatabase.GetAll());
 
         RestoreSelectedErosionsFromRuntime();
         UpdateAllGroupDimStates();
@@ -171,6 +221,80 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         RefreshAllVisuals();
         RefreshErosionSlotInstances();
         ApplyDisplayedScoreImmediately(targetScore);
+    }
+
+    internal void RequestClearSelectedErosions()
+    {
+        UIManager manager = UIManager.Instance;
+        if (manager != null && manager.IsConfirmDialogOpen)
+            return;
+
+        if (!HasSelectedErosionSlots)
+        {
+            SettingWarningUI.ShowMessage(GetResetText("warning.erosion.no_conditions_to_reset",
+                "\uCD08\uAE30\uD654\uD560 \uCE68\uC2DD \uC870\uAC74\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+                "There are no erosion conditions to reset."));
+            return;
+        }
+
+        if (manager == null)
+            return;
+
+        string message = GetResetText("ui.erosion.confirm_reset",
+            "\uC120\uD0DD\uD55C \uCE68\uC2DD \uC870\uAC74\uC744 \uCD08\uAE30\uD654\uD560\uAE4C\uC694?",
+            "Reset the selected erosion conditions?");
+        manager.ShowConfirmDialog(message,
+            () =>
+            {
+                manager.HideConfirmDialog();
+                if (isActiveAndEnabled)
+                    ClearSelectedErosions();
+            },
+            manager.HideConfirmDialog);
+    }
+
+    private void ClearSelectedErosions()
+    {
+        foreach (ErosionDifficultyLevelItemUI item in levelItems)
+            if (item.IsSelected)
+                item.SetSelected(false);
+
+        UpdateAllGroupDimStates();
+        RecalculateTargetScore(false);
+        SaveSelectedErosionsToRuntime();
+        RefreshErosionSlotInstances();
+    }
+
+    private void RefreshClearErosionLabel()
+    {
+        if (clearErosionLabel == null)
+            return;
+
+        LocaleTMPFontGuard.PrepareLocalized(clearErosionLabel, LocalizationSettings.SelectedLocale);
+        clearErosionLabel.text = GetResetText("ui.erosion.reset", "\uCD08\uAE30\uD654", "Reset");
+    }
+
+    private static string GetResetText(string key, string korean, string english)
+    {
+        Locale locale = LocalizationSettings.SelectedLocale;
+        string localized = GameLocalization.GetForLocale(key, string.Empty, locale);
+        if (!string.IsNullOrEmpty(localized))
+            return localized;
+
+        return locale == null || locale.Identifier.Code.StartsWith("ko", StringComparison.OrdinalIgnoreCase)
+            ? korean
+            : english;
+    }
+
+    private void UpdateClearErosionAvailability()
+    {
+        bool available = HasSelectedErosionSlots;
+        if (clearErosionButton != null)
+            clearErosionButton.interactable = available;
+        if (clearErosionLabel != null)
+            clearErosionLabel.color = available ? Color.white : InactiveRegionLineColor;
+        if (clearErosionHint != null)
+            clearErosionHint.color = available ? Color.white : InactiveRegionLineColor;
     }
 
     public void OnLevelClicked(ErosionDifficultyLevelItemUI item)
@@ -464,44 +588,164 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         }
     }
 
-    private void BindCatalog(string catalogName)
+    private void BuildCatalog(IReadOnlyList<ErosionData> entries)
     {
-        Transform catalog = FindDirectChild(catalogGroup, catalogName) ??
-                            FindTransformRecursive(catalogGroup, catalogName);
-        if (catalog == null)
-        {
-            Debug.LogWarning($"[ErosionDifficultyCatalogUI] {catalogName}을 찾지 못했습니다.", this);
-            return;
-        }
+        HideErosionTooltipImmediate();
+        levelItems.Clear();
+        ClearAllErosionSlotInstances();
+        foreach (RectTransform row in generatedRows)
+            RetireGeneratedObject(row);
+        generatedRows.Clear();
+        foreach (var (label, _) in generatedHeaders)
+            RetireGeneratedObject(label.transform);
+        generatedHeaders.Clear();
 
-        for (int i = 0; i < catalog.childCount; i++)
+        int headerCount = catalogHeaders != null ? catalogHeaders.Length : 0;
+        int namedColumns = headerCount > 0 ? headerCount - 1 + finalHeaderColumnSpan : 0;
+        var columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (int column = 1; column <= namedColumns; column++)
+            columns.Add(GetLegacyCatalogId(column), column);
+
+        var slots = new Dictionary<Vector2Int, ErosionData>();
+        foreach (ErosionData data in entries)
         {
-            Transform child = catalog.GetChild(i);
-            if (child == null || !child.name.StartsWith("Level", StringComparison.OrdinalIgnoreCase))
+            if (data == null || string.IsNullOrWhiteSpace(data.DifficultyId) ||
+                data.Tier < 1 || data.Tier > ScoreRowCount)
                 continue;
 
-            DataManager.Instance.ErosionDatabase.TryGetBySlotName(child.name, out ErosionData data);
+            string catalogId = GetCatalogId(data);
+            if (!columns.TryGetValue(catalogId, out int column))
+            {
+                column = columns.Count + 1;
+                columns.Add(catalogId, column);
+            }
 
-            ErosionDifficultyLevelItemUI item = child.GetComponent<ErosionDifficultyLevelItemUI>();
-            if (item == null)
-                item = child.gameObject.AddComponent<ErosionDifficultyLevelItemUI>();
-
-            Sprite icon = ResolveLevelIcon(data, item.CurrentIconSprite);
-            item.Initialize(
-                this,
-                data,
-                icon,
-                selectedBaskColor,
-                groupDimmedColor,
-                hoverIconScale,
-                hoverScaleDuration);
-
-            CacheDisplayedErosionIcon(data, item.CurrentIconSprite != null ? item.CurrentIconSprite : icon);
-            levelItems.Add(item);
-
-            if (data == null)
-                Debug.LogWarning($"[ErosionDifficultyCatalogUI] Erosion 시트에 SlotName '{child.name}' 데이터가 없습니다.", child);
+            var position = new Vector2Int(column, -data.Tier);
+            if (!slots.TryAdd(position, data))
+                Debug.LogWarning($"[ErosionDifficultyCatalogUI] Duplicate cell for {catalogId}, tier {data.Tier}: {data.DifficultyId}.", this);
         }
+
+        float cellWidth = levelPrefab.rect.width;
+        float columnPitch = cellWidth + columnSpacing;
+        float rowWidth = Mathf.Max(0f, columns.Count * columnPitch - columnSpacing);
+        var group = (RectTransform)catalogGroup;
+        var layout = group.GetComponent<VerticalLayoutGroup>();
+        float leftPadding = layout != null ? layout.padding.left : 0f;
+        float rightPadding = layout != null ? layout.padding.right : 0f;
+        float groupWidth = leftPadding + rowWidth + rightPadding;
+        group.anchorMin = new Vector2(0f, group.anchorMin.y);
+        group.anchorMax = new Vector2(0f, group.anchorMax.y);
+        group.anchoredPosition = new Vector2(catalogSidePadding + groupWidth * group.pivot.x, group.anchoredPosition.y);
+        group.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, groupWidth);
+        var content = (RectTransform)group.parent;
+        ScrollRect scroll = content.GetComponentInParent<ScrollRect>();
+        float viewportWidth = scroll != null && scroll.viewport != null
+            ? scroll.viewport.rect.width
+            : content.rect.width;
+        content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+            Mathf.Max(viewportWidth, groupWidth + catalogSidePadding * 2f));
+
+        var columnTitles = new ErosionData[columns.Count];
+        for (int tier = 1; tier <= ScoreRowCount; tier++)
+        {
+            var row = new GameObject($"Tier{tier:00}", typeof(RectTransform)).GetComponent<RectTransform>();
+            row.gameObject.layer = catalogGroup.gameObject.layer;
+            row.SetParent(catalogGroup, false);
+            row.sizeDelta = new Vector2(rowWidth, rowHeight);
+            generatedRows.Add(row);
+
+            for (int column = 1; column <= columns.Count; column++)
+            {
+                var position = new Vector2Int(column, -tier);
+                if (!slots.TryGetValue(position, out ErosionData data))
+                    continue;
+
+                ErosionData title = columnTitles[column - 1];
+                if (title == null || (!title.Selectable && data.Selectable))
+                    columnTitles[column - 1] = data;
+
+                RectTransform cell = Instantiate(levelPrefab, row, false);
+                cell.name = data.DifficultyId;
+                cell.anchorMin = cell.anchorMax = new Vector2(0f, 1f);
+                cell.anchoredPosition = new Vector2(cellWidth * 0.5f + (column - 1) * columnPitch, -rowHeight * 0.5f);
+
+                if (!cell.TryGetComponent(out ErosionDifficultyLevelItemUI item))
+                    item = cell.gameObject.AddComponent<ErosionDifficultyLevelItemUI>();
+
+                Sprite icon = ResolveErosionIcon(data);
+                item.Initialize(this, data, icon, selectedBackColor, groupDimmedColor,
+                    hoverIconScale, hoverScaleDuration, position);
+                CacheDisplayedErosionIcon(data, item.IconSprite);
+                levelItems.Add(item);
+            }
+        }
+
+        if (headerCount > 0 && catalogHeaders[0] != null)
+        {
+            TMP_Text template = catalogHeaders[0];
+            var headerRoot = (RectTransform)template.transform.parent;
+            for (int column = namedColumns + 1; column <= columns.Count; column++)
+            {
+                ErosionData data = columnTitles[column - 1];
+                if (data == null)
+                    continue;
+
+                TMP_Text label = Instantiate(template, headerRoot, false);
+                label.name = GetCatalogId(data);
+                if (label.TryGetComponent(out LocalizedTMPText localizer))
+                    localizer.enabled = false;
+                Vector2 position = label.rectTransform.anchoredPosition;
+                position.x = catalogSidePadding + leftPadding + cellWidth * 0.5f +
+                             (column - 1) * columnPitch - headerRoot.anchoredPosition.x;
+                label.rectTransform.anchoredPosition = position;
+                label.text = GameDataLocalization.ErosionName(data);
+                generatedHeaders.Add((label, data));
+            }
+
+            for (int index = 0; index < headerCount; index++)
+            {
+                TMP_Text label = catalogHeaders[index];
+                if (label == null)
+                    continue;
+
+                int lastColumn = index == headerCount - 1 ? namedColumns : index + 1;
+                bool hasEntries = false;
+                for (int column = index + 1; column <= lastColumn; column++)
+                    hasEntries |= columnTitles[column - 1] != null;
+                label.gameObject.SetActive(hasEntries);
+            }
+
+            foreach (var (label, _) in generatedHeaders)
+                label.gameObject.SetActive(true);
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(group);
+    }
+
+    private static string GetCatalogId(ErosionData data)
+    {
+        if (!string.IsNullOrWhiteSpace(data.CatalogId))
+            return data.CatalogId.Trim();
+
+        // Existing workbook rows use LevelXX_N to identify their display column.
+        // SelectionMode and GroupId still control which entries can be combined.
+        if (!string.IsNullOrEmpty(data.SlotName))
+        {
+            int separator = data.SlotName.LastIndexOf('_');
+            if (separator >= 0 && int.TryParse(data.SlotName.Substring(separator + 1), out int column) && column > 0)
+                return GetLegacyCatalogId(column);
+        }
+
+        return string.IsNullOrWhiteSpace(data.GroupId) ? data.DifficultyId.Trim() : data.GroupId.Trim();
+    }
+
+    private static string GetLegacyCatalogId(int column) => $"Catalog{column:00}";
+
+    private static void RetireGeneratedObject(Transform target)
+    {
+        target.gameObject.SetActive(false);
+        target.SetParent(null, false);
+        Destroy(target.gameObject);
     }
 
     private static void CacheDisplayedErosionIcon(ErosionData data, Sprite icon)
@@ -545,65 +789,17 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private void PrepareIconCacheForBattleStart()
     {
-        // 전투 진입 직전에는 Erosion_Catalog이 비활성 상태일 수 있습니다.
-        // 이 경로에서는 AutoBind()를 호출하지 않습니다. AutoBind()는 슬롯 생성과
-        // 코루틴을 포함하므로 비활성 GameObject에서 실행하면 StartCoroutine 오류가 발생합니다.
-        // 대신 현재 계층에 이미 배치된 LevelXX_X 오브젝트의 Sprite만 읽어 캐시합니다.
-        Transform root = catalogGroup != null
-            ? catalogGroup
-            : FindTransformRecursive(transform, "CatalogGroup");
-
-        if (root == null || DataManager.Instance == null || DataManager.Instance.ErosionDatabase == null)
+        ErosionDatabase database = DataManager.Instance != null ? DataManager.Instance.ErosionDatabase : null;
+        if (database == null)
             return;
 
-        CacheCatalogIconsWithoutBinding(root, "Catalog01");
-        CacheCatalogIconsWithoutBinding(root, "Catalog02");
-        CacheCatalogIconsWithoutBinding(root, "Catalog03");
-    }
-
-    private static void CacheCatalogIconsWithoutBinding(Transform catalogGroupRoot, string catalogName)
-    {
-        if (catalogGroupRoot == null || DataManager.Instance == null || DataManager.Instance.ErosionDatabase == null)
-            return;
-
-        Transform catalog = FindDirectChild(catalogGroupRoot, catalogName) ??
-                            FindTransformRecursive(catalogGroupRoot, catalogName);
-        if (catalog == null)
-            return;
-
-        for (int i = 0; i < catalog.childCount; i++)
+        foreach (ErosionData data in database.GetAll())
         {
-            Transform child = catalog.GetChild(i);
-            if (child == null || !child.name.StartsWith("Level", StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            if (!DataManager.Instance.ErosionDatabase.TryGetBySlotName(child.name, out ErosionData data) || data == null)
-                continue;
-
-            Sprite icon = null;
-            ErosionDifficultyLevelItemUI item = child.GetComponent<ErosionDifficultyLevelItemUI>();
-            if (item != null)
-                icon = item.CurrentIconSprite;
-
-            if (icon == null)
-            {
-                Transform iconTransform = FindTransformRecursive(child, "Icon");
-                Image iconImage = iconTransform != null ? iconTransform.GetComponent<Image>() : null;
-                icon = iconImage != null ? iconImage.sprite : null;
-            }
-
-            CacheDisplayedErosionIcon(data, icon);
+            if (data != null && data.Selectable &&
+                !TryGetDisplayedErosionIcon(data.DifficultyId, out _) &&
+                TryResolveErosionIcon(data, out Sprite icon))
+                CacheDisplayedErosionIcon(data, icon);
         }
-    }
-
-    private Sprite ResolveLevelIcon(ErosionData data, Sprite fallback)
-    {
-        // 로비 Erosion_Catalog의 Level 오브젝트에 이미 설정된 Sprite가 최종 표시 기준입니다.
-        // 정상적으로 보이는 로비 아이콘이 있다면 DataManager의 DB를 다시 조회하지 않습니다.
-        if (fallback != null)
-            return fallback;
-
-        return ResolveErosionIcon(data);
     }
 
     /// <summary>
@@ -647,8 +843,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
             Debug.LogWarning(
                 $"[ErosionDifficultyCatalogUI] ErosionIconDatabase에서 침식도 아이콘을 찾지 못했습니다. " +
-                $"Database={databaseInfo}, DifficultyId='{data.DifficultyId}', GroupId='{data.GroupId}'. " +
-                "Erosion_XX_YY 개별 키 또는 Group_XX 공용 키를 확인하세요.");
+                $"Database={databaseInfo}, IconKey='{data.IconKey}', DifficultyId='{data.DifficultyId}', " +
+                $"GroupId='{data.GroupId}', CatalogId='{data.CatalogId}'.");
         }
 
         return iconDatabase != null ? iconDatabase.UnavailableIcon : null;
@@ -687,7 +883,10 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
                 continue;
 
             if (slot != null)
+            {
+                slot.SetActive(false);
                 Destroy(slot);
+            }
 
             erosionSlotInstances.Remove(key);
         }
@@ -718,6 +917,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             createdNewSlot = true;
         }
 
+        UpdateClearErosionAvailability();
         if (createdNewSlot)
             ScrollErosionSlotsToBottom();
     }
@@ -785,7 +985,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         Transform lineTransform = FindTransformRecursive(slotRoot, "Line");
         Graphic lineGraphic = lineTransform != null ? lineTransform.GetComponent<Graphic>() : null;
         Transform iconTransform = FindTransformRecursive(slotRoot, "Icon");
-        interaction.Initialize(this, item, lineGraphic, iconTransform);
+        Graphic backGraphic = slotRoot.Find("Back")?.GetComponent<Graphic>();
+        interaction.Initialize(this, item, lineGraphic, iconTransform, backGraphic);
     }
 
     /// <summary>
@@ -1116,6 +1317,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     {
         yield return null;
 
+        if (erosionSlotScrollRect == null || GamepadNavigationRouter.IsGamepadFocused(erosionSlotContent))
+            yield break;
+
         Canvas.ForceUpdateCanvases();
 
         if (erosionSlotContent is RectTransform contentRect)
@@ -1296,6 +1500,9 @@ public sealed class ErosionSelectedSlotInteractionUI : MonoBehaviour,
     private ErosionDifficultyCatalogUI owner;
     private ErosionDifficultyLevelItemUI item;
     private Graphic lineGraphic;
+    private Graphic backGraphic;
+    private Color originalBackColor;
+    private bool isHovered;
     private Transform iconTransform;
     private Vector3 originalIconScale = Vector3.one;
     private bool iconScaleCaptured;
@@ -1305,12 +1512,19 @@ public sealed class ErosionSelectedSlotInteractionUI : MonoBehaviour,
         ErosionDifficultyCatalogUI owner,
         ErosionDifficultyLevelItemUI item,
         Graphic lineGraphic,
-        Transform iconTransform)
+        Transform iconTransform,
+        Graphic backGraphic)
     {
         this.owner = owner;
         this.item = item;
         this.lineGraphic = lineGraphic;
         this.iconTransform = iconTransform;
+        if (this.backGraphic != backGraphic)
+        {
+            this.backGraphic = backGraphic;
+            if (backGraphic != null)
+                originalBackColor = backGraphic.color;
+        }
 
         if (!iconScaleCaptured && iconTransform != null)
         {
@@ -1318,7 +1532,7 @@ public sealed class ErosionSelectedSlotInteractionUI : MonoBehaviour,
             iconScaleCaptured = true;
         }
 
-        RestoreHoverVisuals();
+        SetHoverVisuals(isHovered || GamepadNavigationRouter.IsGamepadFocused(transform));
     }
 
     private void OnDisable()
@@ -1329,21 +1543,17 @@ public sealed class ErosionSelectedSlotInteractionUI : MonoBehaviour,
             iconScaleRoutine = null;
         }
 
-        SetLineColor(NormalLineColor);
-
-        if (iconTransform != null)
-            iconTransform.localScale = iconScaleCaptured ? originalIconScale : Vector3.one;
+        SetHoverVisuals(false);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        SetLineColor(HoverLineColor);
-        SetIconScale(true);
+        SetHoverVisuals(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        RestoreHoverVisuals();
+        SetHoverVisuals(false);
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -1351,14 +1561,22 @@ public sealed class ErosionSelectedSlotInteractionUI : MonoBehaviour,
         if (eventData == null || eventData.button != PointerEventData.InputButton.Left)
             return;
 
-        RestoreHoverVisuals();
+        SetHoverVisuals(false);
         owner?.OnSelectedErosionSlotClicked(item);
     }
 
-    private void RestoreHoverVisuals()
+    private void SetHoverVisuals(bool hovered)
     {
-        SetLineColor(NormalLineColor);
-        SetIconScale(false);
+        isHovered = hovered;
+        SetLineColor(hovered ? HoverLineColor : NormalLineColor);
+        SetIconScale(hovered);
+
+        if (backGraphic != null)
+        {
+            Color color = hovered && owner != null ? owner.HoverBackColor : originalBackColor;
+            color.a = originalBackColor.a;
+            backGraphic.color = color;
+        }
     }
 
     private void SetLineColor(Color color)
@@ -1431,21 +1649,22 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
     IPointerExitHandler,
     IPointerClickHandler
 {
-    private const byte BaskAlpha = 200;
+    private const byte BackAlpha = 200;
+    private static readonly Color UnavailableColor = new Color32(0x77, 0x77, 0x77, 0xFF);
 
     private ErosionDifficultyCatalogUI owner;
-    private Graphic baskGraphic;
+    private Graphic backGraphic;
     private Graphic lineGraphic;
     private Graphic iconGraphic;
     private Graphic valueGraphic;
     private TMP_Text valueText;
     private Transform iconTransform;
 
-    private Color originalBaskColor = Color.white;
+    private Color originalBackColor = Color.white;
     private Color originalLineColor = Color.white;
     private Color originalIconColor = Color.white;
     private Color originalValueColor = Color.white;
-    private Color selectedBaskColor;
+    private Color selectedBackColor;
     private Color groupDimmedColor;
     private Vector3 originalIconScale = Vector3.one;
 
@@ -1467,43 +1686,33 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
     public string GroupId => difficultyData?.GroupId;
     public string SelectionMode => difficultyData?.SelectionMode;
     public ErosionData DifficultyData => difficultyData;
+    public Vector2Int? CatalogPosition { get; private set; }
     public Sprite IconSprite => iconGraphic is Image image ? image.sprite : null;
-    public Sprite CurrentIconSprite
-    {
-        get
-        {
-            if (iconGraphic is Image image && image.sprite != null)
-                return image.sprite;
-
-            Transform icon = FindTransformRecursive(transform, "Icon");
-            Image iconImage = icon != null ? icon.GetComponent<Image>() : null;
-            return iconImage != null ? iconImage.sprite : null;
-        }
-    }
-
     public void Initialize(
         ErosionDifficultyCatalogUI owner,
         ErosionData data,
         Sprite iconSprite,
-        Color selectedBaskColor,
+        Color selectedBackColor,
         Color groupDimmedColor,
         float hoverIconScale,
-        float hoverScaleDuration)
+        float hoverScaleDuration,
+        Vector2Int? catalogPosition = null)
     {
         this.owner = owner;
         difficultyData = data;
+        CatalogPosition = catalogPosition;
         isSelectable = data != null && data.Selectable;
-        this.selectedBaskColor = selectedBaskColor;
+        this.selectedBackColor = selectedBackColor;
         this.groupDimmedColor = groupDimmedColor;
         this.hoverIconScale = Mathf.Max(1f, hoverIconScale);
         this.hoverScaleDuration = Mathf.Max(0f, hoverScaleDuration);
 
-        Transform bask = FindTransformRecursive(transform, "Bask");
+        Transform back = FindTransformRecursive(transform, "Back") ?? FindTransformRecursive(transform, "Bask");
         Transform line = FindTransformRecursive(transform, "Line");
         Transform icon = FindTransformRecursive(transform, "Icon");
         Transform value = FindTransformRecursive(transform, "Value");
 
-        baskGraphic = bask != null ? bask.GetComponent<Graphic>() : null;
+        backGraphic = back != null ? back.GetComponent<Graphic>() : null;
         lineGraphic = line != null ? line.GetComponent<Graphic>() : null;
         iconGraphic = icon != null ? icon.GetComponent<Graphic>() : null;
         valueGraphic = value != null ? value.GetComponent<Graphic>() : null;
@@ -1512,11 +1721,11 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
 
         if (!initialized)
         {
-            if (baskGraphic != null)
+            if (backGraphic != null)
             {
-                Color baseBaskColor = baskGraphic.color;
-                baseBaskColor.a = BaskAlpha / 255f;
-                originalBaskColor = baseBaskColor;
+                Color baseBackColor = backGraphic.color;
+                baseBackColor.a = BackAlpha / 255f;
+                originalBackColor = baseBackColor;
             }
 
             if (lineGraphic != null)
@@ -1609,20 +1818,20 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
     public void RefreshVisuals()
     {
         // Bask는 선택 여부만 표현하고 그룹 비활성 색상에는 포함하지 않습니다.
-        if (baskGraphic != null)
+        if (backGraphic != null)
         {
             if (isSelectable && isSelected)
             {
-                Color selectedColor = selectedBaskColor;
-                selectedColor.a = BaskAlpha / 255f;
-                baskGraphic.color = selectedColor;
+                Color selectedColor = selectedBackColor;
+                selectedColor.a = BackAlpha / 255f;
+                backGraphic.color = selectedColor;
             }
             else
             {
                 Color originalColor = isSelectable && isHovered && owner != null
-                    ? owner.HoverBaskColor : originalBaskColor;
-                originalColor.a = BaskAlpha / 255f;
-                baskGraphic.color = originalColor;
+                    ? owner.HoverBackColor : originalBackColor;
+                originalColor.a = BackAlpha / 255f;
+                backGraphic.color = originalColor;
             }
         }
 
@@ -1635,8 +1844,8 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
             return;
         }
 
-        ApplyRgbPreserveCurrentAlpha(lineGraphic, originalLineColor);
-        ApplyRgbPreserveCurrentAlpha(iconGraphic, originalIconColor);
+        ApplyRgbPreserveCurrentAlpha(lineGraphic, isSelectable ? originalLineColor : UnavailableColor);
+        ApplyRgbPreserveCurrentAlpha(iconGraphic, isSelectable ? originalIconColor : UnavailableColor);
         ApplyRgbPreserveCurrentAlpha(valueGraphic, originalValueColor);
     }
 

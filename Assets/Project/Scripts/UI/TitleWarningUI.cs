@@ -1,5 +1,7 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Components;
+using UnityEngine.Localization.Settings;
 
 public class TitleWarningUI : MonoBehaviour
 {
@@ -11,7 +13,7 @@ public class TitleWarningUI : MonoBehaviour
     [SerializeField] private RectTransform moveTarget;
 
     [Header("Timing")]
-    [SerializeField] private float showDuration = 1.2f;
+    [SerializeField] private float showDuration = 0.67f;
     [SerializeField] private float fadeInTime = 0.08f;
     [SerializeField] private float fadeOutTime = 0.25f;
 
@@ -25,6 +27,7 @@ public class TitleWarningUI : MonoBehaviour
     [SerializeField] private Vector3 startScale = new Vector3(0.92f, 0.92f, 1f);
     [SerializeField] private Vector3 endScale = Vector3.one;
 
+    private Canvas warningCanvas;
     private Vector2 baseAnchoredPosition;
     private float timer;
     private bool isShowing;
@@ -32,6 +35,7 @@ public class TitleWarningUI : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        EnsureRuntimeOwnedMessageText();
 
         if (canvasGroup == null)
             canvasGroup = GetComponent<CanvasGroup>();
@@ -97,16 +101,23 @@ public class TitleWarningUI : MonoBehaviour
 
     public void Show(string message)
     {
+        ShowAbove(message, null);
+    }
+
+    internal void ShowAbove(string message, Canvas foreground)
+    {
         if (string.IsNullOrEmpty(message))
             return;
 
-        if (moveTarget != null)
-            baseAnchoredPosition = moveTarget.anchoredPosition - endOffset;
+        gameObject.SetActive(true);
+        ApplyForegroundSorting(foreground);
 
         if (messageText != null)
+        {
+            LocaleTMPFontGuard.PrepareLocalized(messageText, LocalizationSettings.SelectedLocale);
             messageText.text = message;
-
-        gameObject.SetActive(true);
+            messageText.ForceMeshUpdate();
+        }
 
         timer = 0f;
         isShowing = true;
@@ -120,6 +131,62 @@ public class TitleWarningUI : MonoBehaviour
 
             if (useScalePop)
                 moveTarget.localScale = startScale;
+        }
+    }
+
+    private void ApplyForegroundSorting(Canvas foreground)
+    {
+        if (foreground != null)
+        {
+            Canvas topCanvas = foreground;
+            foreach (Canvas child in foreground.GetComponentsInChildren<Canvas>())
+            {
+                if (!child.overrideSorting)
+                    continue;
+
+                int layer = SortingLayer.GetLayerValueFromID(child.sortingLayerID);
+                int topLayer = SortingLayer.GetLayerValueFromID(topCanvas.sortingLayerID);
+                if (layer > topLayer || (layer == topLayer && child.sortingOrder > topCanvas.sortingOrder))
+                    topCanvas = child;
+            }
+
+            if (warningCanvas == null)
+                warningCanvas = gameObject.AddComponent<Canvas>();
+
+            warningCanvas.overrideSorting = true;
+            warningCanvas.sortingLayerID = topCanvas.sortingLayerID;
+            warningCanvas.sortingOrder = topCanvas.sortingOrder + 1;
+        }
+        else if (warningCanvas != null)
+        {
+            warningCanvas.overrideSorting = false;
+            warningCanvas.sortingOrder = 0;
+        }
+    }
+
+    private void EnsureRuntimeOwnedMessageText()
+    {
+        if (messageText == null)
+            return;
+
+        GameObject target = messageText.gameObject;
+        if (target.GetComponent<LocalizationAutoBindingIgnore>() == null)
+            target.AddComponent<LocalizationAutoBindingIgnore>();
+
+        if (target.TryGetComponent(out LocalizedTMPText fixedLocalizer))
+            fixedLocalizer.enabled = false;
+        if (target.TryGetComponent(out DynamicLocalizedTMPText dynamicLocalizer))
+            dynamicLocalizer.enabled = false;
+        if (target.TryGetComponent(out LocalizeStringEvent stringEvent))
+            stringEvent.enabled = false;
+    }
+
+    private void OnDisable()
+    {
+        if (warningCanvas != null)
+        {
+            warningCanvas.overrideSorting = false;
+            warningCanvas.sortingOrder = 0;
         }
     }
 
