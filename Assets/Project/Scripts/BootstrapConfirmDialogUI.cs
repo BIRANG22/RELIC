@@ -24,7 +24,6 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     [Header("Gamepad")]
     [SerializeField] private GamepadNavigationScope gamepadScope;
     [SerializeField] private RawImage confirmGamepadIcon;
-    [SerializeField] private RawImage cancelGamepadIcon;
 
     [Header("Auto Bind")]
     [SerializeField] private bool autoBindReferences = true;
@@ -35,7 +34,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     private string configuredYesText = string.Empty;
     private string configuredNoText = string.Empty;
     private Coroutine delayedTextRefreshCoroutine;
-    internal bool HasGamepadChoiceImages => confirmGamepadIcon != null && cancelGamepadIcon != null;
+    internal bool HasGamepadConfirmIcon => confirmGamepadIcon != null;
     internal int ConfigurationVersion { get; private set; }
 
     private void Awake()
@@ -93,8 +92,6 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
         if (confirmGamepadIcon != null)
             confirmGamepadIcon.gameObject.SetActive(false);
-        if (cancelGamepadIcon != null)
-            cancelGamepadIcon.gameObject.SetActive(false);
     }
 
     private void OnDestroy()
@@ -203,25 +200,22 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
             legacyMessageText.text = message;
     }
 
-    internal void RefreshGamepadChoiceIndicator(GamepadControlProfile profile, Gamepad pad, GameObject focused)
+    internal void RefreshGamepadConfirmIcon(GamepadControlProfile profile, Gamepad pad)
     {
         TMP_SpriteAsset icons = profile.Icons(pad);
         if (icons == null)
             icons = profile.xboxIcons;
 
-        SetGamepadIcon(confirmGamepadIcon, icons, profile.Confirm,
-            focused != null && yesButton != null && yesButton.gameObject == focused);
-        SetGamepadIcon(cancelGamepadIcon, icons, profile.Confirm,
-            focused != null && noButton != null && noButton.gameObject == focused);
+        SetGamepadIcon(confirmGamepadIcon, icons, profile.Confirm);
     }
 
-    private static void SetGamepadIcon(RawImage icon, TMP_SpriteAsset icons, GamepadButton button, bool focused)
+    private static void SetGamepadIcon(RawImage icon, TMP_SpriteAsset icons, GamepadButton button)
     {
         if (icon == null)
             return;
 
         int index = Array.IndexOf(GamepadControlProfile.RebindableButtons, button);
-        if (focused && icons != null && icons.spriteSheet != null && index >= 0 && index < icons.spriteCharacterTable.Count)
+        if (icons != null && icons.spriteSheet != null && index >= 0 && index < icons.spriteCharacterTable.Count)
         {
             uint glyphIndex = icons.spriteCharacterTable[index].glyphIndex;
             foreach (var glyph in icons.spriteGlyphTable)

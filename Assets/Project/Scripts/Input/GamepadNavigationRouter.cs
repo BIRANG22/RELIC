@@ -1457,13 +1457,13 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         SetHint(characterHint, shortcuts && characterButton != null && GamepadNavigationScope.IsUsable(characterButton.gameObject), profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Secondary), pad), pad);
         SetHint(bagHint, shortcuts && bagButton != null && GamepadNavigationScope.IsUsable(bagButton.gameObject), profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Primary), pad), pad);
         BootstrapConfirmDialogUI dialog = null;
-        bool hasConfirmationImages = scope.directConfirmation &&
-            scope.TryGetComponent(out dialog) && dialog.HasGamepadChoiceImages;
-        bool showConfirmationFocusHints = scope.directConfirmation && !hasConfirmationImages;
+        bool hasConfirmIcon = scope.directConfirmation &&
+            scope.TryGetComponent(out dialog) && dialog.HasGamepadConfirmIcon;
+        bool showConfirmationFocusHints = scope.directConfirmation && !hasConfirmIcon;
         SetHint(scope.yesHint, showConfirmationFocusHints && scope.yesButton != null && scope.selected == scope.yesButton.gameObject, profile.Icon(profile.Confirm, pad), pad, allowFade: false);
         SetHint(scope.noHint, showConfirmationFocusHints && scope.cancelButton != null && scope.selected == scope.cancelButton.gameObject, profile.Icon(profile.Confirm, pad), pad, allowFade: false);
-        if (hasConfirmationImages)
-            dialog.RefreshGamepadChoiceIndicator(profile, pad, scope.selected);
+        if (hasConfirmIcon)
+            dialog.RefreshGamepadConfirmIcon(profile, pad);
         if (scope.primaryHint != null)
         {
             bool visible = pendingConfirmation == null && !scope.directConfirmation && focusedLobbyIcon == null &&
@@ -1585,9 +1585,9 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                     text += "   " + profile.Icon(GamepadButton.LeftStick, pad) + " 영역 전환";
                 if (scope.battle != null) text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.ChangeRegion), pad) + " 영역 전환";
                 if (scope.allowShortcuts) text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Modifier), pad) + " 패널";
-                if (menuButtonHint == null && showMenuHint)
-                    text += "   " + menuIcon + " 일시정지";
             }
+            if (menuButtonHint == null && showMenuHint)
+                text += (text.Length > 0 ? "   " : "") + menuIcon + " 메뉴";
             if (pendingConfirmation == null && record != null)
                 text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Primary), pad) + (record.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
             if (pendingConfirmation == null && inErosionRegion)
