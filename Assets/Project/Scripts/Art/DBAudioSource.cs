@@ -143,6 +143,9 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
         if (!interactionEnabled || !playOnHover)
             return;
 
+        if (UIManager.Instance != null && UIManager.Instance.SuppressModalOpenerHoverSound(gameObject))
+            return;
+
         PlaySound(hoverSoundId, hoverVolume);
     }
 

@@ -5,10 +5,11 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IPointerClickHandler
+public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, IPointerClickHandler
 {
     private static readonly Color NormalIconColor = Color.white;
-    private static readonly Color HighlightBorderColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    internal static readonly Color32 FocusBackColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    [SerializeField] private GameObject gamepadFocusIndicator;
 
     [Header("UI")]
     [SerializeField] private Image borderImage;
@@ -333,7 +334,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
         quantityText.ForceMeshUpdate();
     }
 
-    private void RefreshHighlight()
+    private void RefreshHighlight(bool ignoreGamepadFocus = false)
     {
         if (iconImage != null)
             iconImage.color = NormalIconColor;
@@ -341,10 +342,15 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
         if (selectLine != null)
             selectLine.SetActive(HasItem && isSelected);
 
+        bool showGamepadFocus = !ignoreGamepadFocus && gamepadFocusIndicator != null &&
+            GamepadNavigationRouter.IsGamepadFocused(transform);
+        if (gamepadFocusIndicator != null)
+            gamepadFocusIndicator.SetActive(showGamepadFocus);
+
         if (borderImage == null)
             return;
 
-        borderImage.color = HasItem && isHovered ? HighlightBorderColor : normalBorderColor;
+        borderImage.color = showGamepadFocus || (HasItem && isHovered) ? (Color)FocusBackColor : normalBorderColor;
     }
 
     private void AutoBind()
@@ -503,6 +509,8 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
         if (UIPanelButton.IsMenuPanelOpen)
             return;
 
+        if (gamepadFocusIndicator != null)
+            RefreshHighlight();
         if (!HasItem)
             return;
 
@@ -512,6 +520,8 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (gamepadFocusIndicator != null)
+            RefreshHighlight();
         if (!HasItem)
             return;
 
@@ -521,8 +531,14 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void OnSelect(BaseEventData eventData)
     {
-        // 버튼 선택/클릭으로는 툴팁을 띄우지 않습니다.
-        // 가방 툴팁은 PointerEnter 상태에서만 표시합니다.
+        if (gamepadFocusIndicator != null)
+            RefreshHighlight();
+    }
+
+    public void OnDeselect(BaseEventData eventData)
+    {
+        if (gamepadFocusIndicator != null)
+            RefreshHighlight(ignoreGamepadFocus: true);
     }
 
     public void OnPointerClick(PointerEventData eventData)

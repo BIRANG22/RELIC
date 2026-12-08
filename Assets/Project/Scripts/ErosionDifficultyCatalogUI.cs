@@ -294,8 +294,6 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             clearErosionButton.interactable = available;
         if (clearErosionLabel != null)
             clearErosionLabel.color = available ? Color.white : InactiveRegionLineColor;
-        if (clearErosionHint != null)
-            clearErosionHint.color = available ? Color.white : InactiveRegionLineColor;
     }
 
     public void OnLevelClicked(ErosionDifficultyLevelItemUI item)

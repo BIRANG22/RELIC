@@ -11,6 +11,9 @@ public class OptionOpenButton : MonoBehaviour, IPointerEnterHandler
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (UIManager.Instance != null && UIManager.Instance.SuppressModalOpenerHoverSound(gameObject))
+            return;
+
         PlayHoverSound();
     }
 
@@ -26,6 +29,7 @@ public class OptionOpenButton : MonoBehaviour, IPointerEnterHandler
             return;
         }
 
+        uiManager.KeepModalOpenerHighlight(gameObject);
         uiManager.ShowOption();
     }
 

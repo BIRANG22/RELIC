@@ -291,7 +291,7 @@ public class UIPanelButton : MonoBehaviour
             return;
         }
 
-        UIManager.Instance.ShowGiveUpConfirm();
+        UIManager.Instance.ShowMenuGiveUpConfirm(gameObject);
     }
 
     public void ExecuteRecord()
@@ -308,6 +308,7 @@ public class UIPanelButton : MonoBehaviour
             return;
         }
 
+        UIManager.Instance.KeepModalOpenerHighlight(gameObject);
         UIManager.Instance.ShowRecord();
     }
 

@@ -80,6 +80,7 @@ public class ButtonAnimationCoroutine :
     private Quaternion originHoverRotation;
 
     private bool isPointerInside;
+    private bool modalHighlight;
     private bool isClicked;
     private bool hasCachedOriginValues;
     private bool hasCachedHoverRotation;
@@ -234,6 +235,24 @@ public class ButtonAnimationCoroutine :
         isPointerInside = true;
 
         StartVisualAnimationIfNeeded();
+    }
+
+    internal void KeepModalHighlight()
+    {
+        modalHighlight = true;
+        StartVisualAnimationIfNeeded();
+    }
+
+    internal void RestoreModalHover(bool hovered, PointerEventData pointer)
+    {
+        modalHighlight = false;
+        isClicked = false;
+        if (currentClickedButton == this)
+            currentClickedButton = null;
+        if (hovered)
+            OnPointerEnter(pointer);
+        else
+            ApplyPointerExitState();
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -760,7 +779,7 @@ public class ButtonAnimationCoroutine :
 
     private Quaternion GetTargetHoverRotation()
     {
-        if (isPointerInside)
+        if (isPointerInside || modalHighlight)
         {
             return originHoverRotation *
                    Quaternion.Euler(0f, 0f, hoverZRotationAngle);
@@ -771,7 +790,7 @@ public class ButtonAnimationCoroutine :
 
     private Vector3 GetTargetButtonPosition()
     {
-        if (isPointerInside || isClicked)
+        if (isPointerInside || isClicked || modalHighlight)
         {
             return originButtonPosition +
                    hoverButtonMoveOffset;
@@ -782,7 +801,7 @@ public class ButtonAnimationCoroutine :
 
     private Vector3 GetTargetButtonScale()
     {
-        if (isPointerInside || isClicked)
+        if (isPointerInside || isClicked || modalHighlight)
         {
             return hoverButtonScale;
         }

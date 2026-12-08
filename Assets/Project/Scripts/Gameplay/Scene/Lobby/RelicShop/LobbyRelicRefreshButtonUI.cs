@@ -10,6 +10,7 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
     [SerializeField] private Button button;
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text priceText;
+    [SerializeField] private TMP_Text labelText;
     [Header("Disabled Visual")]
     [SerializeField, Range(0f, 1f)] private float disabledImageBrightness = 0.7f;
 
@@ -21,6 +22,7 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
     private Image[] refreshImages = Array.Empty<Image>();
     private Color[] refreshImageOriginalColors = Array.Empty<Color>();
     private Color? originalPriceColor;
+    private Color? originalLabelColor;
     private bool refreshImageColorsCached;
     private UIChildHoverTransform childHoverTransform;
     private ButtonAnimationCoroutine[] buttonEffects = Array.Empty<ButtonAnimationCoroutine>();
@@ -98,6 +100,8 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
         ApplyRefreshImageBrightness(!interactable);
         Color priceColor = originalPriceColor ?? priceText.color;
         priceText.color = interactable ? priceColor : GetDimmedColor(priceColor);
+        if (labelText != null && originalLabelColor is Color labelColor)
+            labelText.color = interactable ? labelColor : GetDimmedColor(labelColor);
 
         bool effectsInteractable = interactable && !UIPanelButton.IsMenuPanelOpen;
         ApplyHoverInteractable(effectsInteractable);
@@ -123,6 +127,8 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
 
         if (priceText != null)
             originalPriceColor ??= priceText.color;
+        if (labelText != null)
+            originalLabelColor ??= labelText.color;
         EnsureRefreshImages();
         EnsureHoverTransform();
         EnsureButtonEffects();

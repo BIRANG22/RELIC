@@ -25,7 +25,8 @@ public sealed class CompoundReferenceNameTooltip : MonoBehaviour
         ResolveReferences();
         MarkNameTextAsDynamic();
         DisableRaycastTargets();
-        Hide();
+        if (currentTarget == null)
+            Hide();
     }
 
     private void LateUpdate()

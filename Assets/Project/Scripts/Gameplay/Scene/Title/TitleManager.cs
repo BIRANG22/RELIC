@@ -158,6 +158,8 @@ public class TitleManager : MonoBehaviour
 
         if (UIManager.Instance != null)
         {
+            if (exitButton != null)
+                UIManager.Instance.KeepModalOpenerHighlight(exitButton.gameObject);
             UIManager.Instance.ShowQuitConfirm();
             return;
         }
