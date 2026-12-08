@@ -7503,6 +7503,206 @@ MonoBehaviour:
     m_Key: data.item.item_101.description
     m_Metadata:
       m_Items: []
+  - m_Id: 43116918829080576
+    m_Key: data.effect.e_slot3_first_memory_repeat.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440704
+    m_Key: data.effect.e_slot3_first_memory_repeat.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440705
+    m_Key: data.effect.e_slot3_debuff_value_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440706
+    m_Key: data.effect.e_slot3_debuff_value_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440707
+    m_Key: data.effect.e_free_move_exclusive_memory_slot.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440708
+    m_Key: data.effect.e_free_move_exclusive_memory_slot.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440709
+    m_Key: data.effect.e_alone_slot_damage_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440710
+    m_Key: data.effect.e_alone_slot_damage_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440711
+    m_Key: data.effect.e_odd_memory_slots_empty_next_smite.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440712
+    m_Key: data.effect.e_odd_memory_slots_empty_next_smite.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440713
+    m_Key: data.effect.e_even_memory_slots_empty_next_boost.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440714
+    m_Key: data.effect.e_even_memory_slots_empty_next_boost.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440715
+    m_Key: data.effect.e_odd_slot_buff_mana_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440716
+    m_Key: data.effect.e_odd_slot_buff_mana_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440717
+    m_Key: data.effect.e_even_slot_damage_mana_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440718
+    m_Key: data.effect.e_even_slot_damage_mana_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440719
+    m_Key: data.effect.e_all_slots_memory_party_charge.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440720
+    m_Key: data.effect.e_all_slots_memory_party_charge.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440721
+    m_Key: data.effect.e_previous_turn_memory_slot_value_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440722
+    m_Key: data.effect.e_previous_turn_memory_slot_value_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440723
+    m_Key: data.effect.e_ally_same_slot_memory_armor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440724
+    m_Key: data.effect.e_ally_same_slot_memory_armor.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440725
+    m_Key: data.effect.e_battle_start_karma_half.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440726
+    m_Key: data.effect.e_battle_start_karma_half.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440727
+    m_Key: data.effect.e_no_damage_dealt_next_armor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440728
+    m_Key: data.effect.e_no_damage_dealt_next_armor.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440729
+    m_Key: data.effect.e_hp_lost_next_armor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440730
+    m_Key: data.effect.e_hp_lost_next_armor.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440731
+    m_Key: data.effect.e_memory_hp_cost_all_enemy_damage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440732
+    m_Key: data.effect.e_memory_hp_cost_all_enemy_damage.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440733
+    m_Key: data.effect.e_end_turn_remaining_mana_armor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440734
+    m_Key: data.effect.e_end_turn_remaining_mana_armor.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440735
+    m_Key: data.effect.e_rest_heal_flat.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440736
+    m_Key: data.effect.e_rest_heal_flat.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440737
+    m_Key: data.effect.e_all_damage_flat_reduction.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440738
+    m_Key: data.effect.e_all_damage_flat_reduction.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440739
+    m_Key: data.effect.e_memory_resource_armor_threshold.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440740
+    m_Key: data.effect.e_memory_resource_armor_threshold.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440741
+    m_Key: data.effect.e_memory_resource_armor_amount.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440742
+    m_Key: data.effect.e_memory_resource_armor_amount.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440743
+    m_Key: data.effect.e_first_memory_armor_multiplier.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440744
+    m_Key: data.effect.e_first_memory_armor_multiplier.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440745
+    m_Key: data.effect.e_memory_minimum_damage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440746
+    m_Key: data.effect.e_memory_minimum_damage.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440747
+    m_Key: data.effect.e_equip_fill_empty_relic_slots.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440748
+    m_Key: data.effect.e_equip_fill_empty_relic_slots.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440749
+    m_Key: data.effect.e_karma_cost_armor_multiplier.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440750
+    m_Key: data.effect.e_karma_cost_armor_multiplier.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440751
+    m_Key: data.effect.e_spider_web.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440752
+    m_Key: data.effect.e_spider_web.tooltip
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
