@@ -18,6 +18,7 @@ namespace Relic.Editor.SkillWorkbench
         readonly HashSet<int> playedCues = new();
         GameObject actor;
         GameObject sampleRoot;
+        Transform vfxSpawnPoint;
         AnimationClip action;
         AnimationClip prepare;
         float prepareTime;
@@ -42,13 +43,17 @@ namespace Relic.Editor.SkillWorkbench
             EditorApplication.update += Update;
         }
 
-        GameObject Spawn(GameObject prefab)
+        GameObject Spawn(GameObject prefab, Transform parent = null)
         {
             if (prefab == null) return null;
-            var parent = new GameObject("PreviewInactiveRoot") { hideFlags = HideFlags.HideAndDontSave };
-            parent.SetActive(false); render.AddSingleGO(parent); instances.Add(parent);
-            var instance = Object.Instantiate(prefab, parent.transform, false);
+            GameObject previewRoot = parent != null ? parent.root.gameObject :
+                new GameObject("PreviewInactiveRoot") { hideFlags = HideFlags.HideAndDontSave };
+            bool wasActive = previewRoot.activeSelf;
+            previewRoot.SetActive(false);
+            if (parent == null) { render.AddSingleGO(previewRoot); instances.Add(previewRoot); }
+            var instance = Object.Instantiate(prefab, parent != null ? parent : previewRoot.transform, false);
             instance.hideFlags = HideFlags.HideAndDontSave;
+            if (parent == null) vfxSpawnPoint = ResolveVfxSpawnPoint(instance);
             foreach (var behaviour in instance.GetComponentsInChildren<MonoBehaviour>(true))
                 if (behaviour != null) Object.DestroyImmediate(behaviour);
             foreach (var audio in instance.GetComponentsInChildren<AudioSource>(true)) Object.DestroyImmediate(audio);
@@ -57,28 +62,39 @@ namespace Relic.Editor.SkillWorkbench
             foreach (var animator in instance.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
             foreach (var particle in instance.GetComponentsInChildren<ParticleSystem>(true))
             { particle.useAutoRandomSeed = false; particle.randomSeed = 1; particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); }
-            parent.SetActive(true);
+            previewRoot.SetActive(parent == null || wasActive);
             return instance;
         }
+
+        internal static Transform ResolveVfxSpawnPoint(GameObject previewActor)
+        {
+            if (previewActor == null) return null;
+            var unitAnimator = previewActor.GetComponentInChildren<BattleUnitAnimator>(true);
+            if (unitAnimator == null) return previewActor.transform;
+            var property = new SerializedObject(unitAnimator).FindProperty("vfxSpawnPoint");
+            return property?.objectReferenceValue as Transform ?? unitAnimator.transform;
+        }
+
+        internal GameObject SpawnVfxForTest(GameObject prefab, Transform parent) => Spawn(prefab, parent);
 
         public void Load(SkillEditorResolver resolver, AnimationClip clip = null, GameObject vfx = null)
         {
             Clear(); Time = 0; lastUpdate = EditorApplication.timeSinceStartup;
-            if (vfx != null)
-            {
-                effects.Add((Spawn(resolver.Workspace.Current(vfx) as GameObject ?? vfx), 0));
-                Duration = 5; Label = vfx.name; return;
-            }
             actor = Spawn(resolver.Workspace.Current(resolver.PreviewPrefab) as GameObject ?? resolver.PreviewPrefab);
             sampleRoot = actor != null ? actor.GetComponentInChildren<Animator>(true)?.gameObject ?? actor : null;
+            if (vfx != null)
+            {
+                effects.Add((Spawn(resolver.Workspace.Current(vfx) as GameObject ?? vfx, vfxSpawnPoint), 0));
+                Duration = 5; Label = vfx.name; return;
+            }
             action = clip != null ? clip : resolver.ActionClip;
             prepare = clip != null ? null : resolver.PrepareClip;
             prepareTime = clip != null ? 0 : resolver.PrepareDuration;
             if (clip == null)
             {
                 cues.AddRange(resolver.SoundCues);
-                foreach (var prefab in resolver.PrepareVfx.Distinct()) effects.Add((Spawn(resolver.Workspace.Current(prefab) as GameObject ?? prefab), 0));
-                foreach (var prefab in resolver.ActionVfx.Distinct()) effects.Add((Spawn(resolver.Workspace.Current(prefab) as GameObject ?? prefab), prepareTime));
+                foreach (var prefab in resolver.PrepareVfx.Distinct()) effects.Add((Spawn(resolver.Workspace.Current(prefab) as GameObject ?? prefab, vfxSpawnPoint), 0));
+                foreach (var prefab in resolver.ActionVfx.Distinct()) effects.Add((Spawn(resolver.Workspace.Current(prefab) as GameObject ?? prefab, vfxSpawnPoint), prepareTime));
             }
             Duration = Mathf.Max(prepareTime + (action != null ? action.length : 2), 1);
             Label = clip != null ? clip.name : resolver.Record?.Id + " / 준비·행동 연출";
@@ -137,7 +153,7 @@ namespace Relic.Editor.SkillWorkbench
         void Clear()
         {
             foreach (var instance in instances) if (instance != null) Object.DestroyImmediate(instance);
-            instances.Clear(); effects.Clear(); actor = null; sampleRoot = null;
+            instances.Clear(); effects.Clear(); actor = null; sampleRoot = null; vfxSpawnPoint = null;
             cues.Clear(); playedCues.Clear(); StopAudio();
             action = null; prepare = null; Playing = false;
         }

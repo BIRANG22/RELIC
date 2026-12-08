@@ -137,4 +137,32 @@ public class SkillWorkbenchTests
         Assert.That(SkillEditorCatalog.Hash(UnityEditor.AssetDatabase.GetAssetPath(source)), Is.EqualTo(hash));
         Assert.That(EditorJsonUtility.ToJson(source), Is.EqualTo(before));
     }
+
+    [Test]
+    public void PreviewVfxUsesSerializedBattleSpawnPointAndInheritsItsScale()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/PrefabsR/Character/A/A_BattlePrefab.prefab");
+        var actor = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
+        var vfxPrefab = new GameObject("PreviewVfxTestPrefab");
+        SkillEditorPreview preview = null;
+        try
+        {
+            Transform spawn = SkillEditorPreview.ResolveVfxSpawnPoint(actor);
+            Assert.That(spawn, Is.Not.Null);
+            Assert.That(spawn.name, Is.EqualTo("VfxSpawnPoint"));
+            Assert.That(spawn.lossyScale.x, Is.EqualTo(.18f).Within(.001f));
+
+            preview = new SkillEditorPreview();
+            GameObject instance = preview.SpawnVfxForTest(vfxPrefab, spawn);
+            Assert.That(instance.transform.parent, Is.SameAs(spawn));
+            Assert.That(instance.transform.lossyScale.x, Is.EqualTo(.18f).Within(.001f));
+        }
+        finally
+        {
+            preview?.Dispose();
+            Object.DestroyImmediate(vfxPrefab);
+            Object.DestroyImmediate(actor);
+        }
+    }
 }
