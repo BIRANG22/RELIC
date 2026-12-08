@@ -78,6 +78,10 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public UIPanelButton slidingPanelButton;
     public LobbyInfoPanelUI equipmentSelection;
     public Setting characterSetting;
+    public Graphic skillRegionLine;
+    public Graphic runeRegionLine;
+    public TMPro.TMP_Text characterPreviousHint;
+    public TMPro.TMP_Text characterNextHint;
     public BattleSettingPanelUI battleSetting;
     [System.NonSerialized] public GameObject selected;
     [System.NonSerialized] public int regionIndex;
@@ -104,11 +108,25 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     void OnDisable()
     {
         Active.Remove(this);
+        SetCharacterRegionHighlight(false);
+        if (characterPreviousHint != null)
+            characterPreviousHint.transform.parent.gameObject.SetActive(false);
+        if (characterNextHint != null)
+            characterNextHint.transform.parent.gameObject.SetActive(false);
         if (primaryHint != null)
             primaryHint.gameObject.SetActive(false);
         if (secondaryHint != null)
             secondaryHint.gameObject.SetActive(false);
     }
+    internal void SetCharacterRegionHighlight(bool visible)
+    {
+        Color inactiveColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
+        if (skillRegionLine != null)
+            skillRegionLine.color = visible && regionIndex == 0 ? Color.white : inactiveColor;
+        if (runeRegionLine != null)
+            runeRegionLine.color = visible && regionIndex == 1 ? Color.white : inactiveColor;
+    }
+
     public bool Visible
     {
         get
@@ -205,10 +223,12 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 !(component is CompoundRecipeMaterialInteraction)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
-            if (switchRegionsWithLeftStick &&
+            if (switchRegionsWithLeftStick && characterSetting == null &&
                 !component.TryGetComponent<CompoundRecipeMaterialInteraction>(out _) &&
                 !component.TryGetComponent<BattleBagItemSlotUI>(out _)) continue;
             if (component.gameObject == optionsPrimary || component.gameObject == optionsSave ||
+                (characterPreviousHint != null && component.transform == characterPreviousHint.transform.parent) ||
+                (characterNextHint != null && component.transform == characterNextHint.transform.parent) ||
                 (previousTabButton != null && component.gameObject == previousTabButton.gameObject) ||
                 (nextTabButton != null && component.gameObject == nextTabButton.gameObject)) continue;
             if (equipmentSelection != null && equipmentSelection.GamepadHasSelection &&

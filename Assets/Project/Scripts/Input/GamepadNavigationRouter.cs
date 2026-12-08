@@ -141,7 +141,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             transitionFrame = Time.frameCount;
             leftTriggerHeld = rightTriggerHeld = false;
         }
-        bool triggerPressed = ReadTriggerPress(pad);
+        bool triggerPressed = ReadTriggerPress(pad, out int characterDirection);
         var direction = pad == null ? Vector2Int.zero : Quantize(pad.dpad.ReadValue() + pad.leftStick.ReadValue(), profile.deadzone);
         bool padActivity = pad != null && (triggerPressed || direction != Vector2Int.zero || pad.rightStick.ReadValue().sqrMagnitude > profile.deadzone * profile.deadzone || pad.allControls.ExistsButtonPress());
         bool pointerActivity = (Mouse.current != null && (Mouse.current.delta.ReadValue().sqrMagnitude > 4f || Mouse.current.scroll.ReadValue().sqrMagnitude > 0f || Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.rightButton.wasPressedThisFrame || Mouse.current.middleButton.wasPressedThisFrame)) || (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame);
@@ -195,7 +195,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         scope.Collect(targets);
         if (scope.erosionCatalog != null && scope.regionIndex == 1 && targets.Count == 0)
             FocusErosionRegion(0);
-        if (scope.switchRegionsWithLeftStick && targets.Count == 0)
+        if (scope.switchRegionsWithLeftStick && scope.characterSetting == null && targets.Count == 0)
             TryFocusPanelRegion(scope.regionIndex == 0 ? 1 : 0);
         bool isRecord = scope.TryGetComponent(out RecordPanelUI record);
         if (isRecord && (scopeChanged || !wasUsingGamepad || !targets.Contains(scope.selected)))
@@ -216,6 +216,19 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (!wasUsingGamepad || isTransitionFrame)
             SetHover(scope.battle != null && scope.battle.Targeting ? null : scope.selected);
         bool monsterPhaseTriggers = isRecord && record.CanCycleMonsterPhase;
+        if (scope.characterSetting != null && pendingConfirmation == null && focusedLobbyIcon == null &&
+            characterDirection != 0)
+        {
+            scope.characterSetting.CycleGamepadCharacter(characterDirection);
+            scope.Collect(targets);
+            if (!targets.Contains(scope.selected))
+                scope.selected = targets.Count > 0 ? targets[0] : null;
+            if (hovered == scope.selected && !deferHoverUntilLateUpdate)
+                scope.characterSetting.RefreshGamepadEffectTooltip(scope.selected);
+            SetHover(scope.selected);
+            RefreshOverlay(pad);
+            return;
+        }
         if (monsterPhaseTriggers && pendingConfirmation == null && triggerPressed)
         {
             record.CycleMonsterPhase();
@@ -241,9 +254,11 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
              profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary)));
         bool recordEffectOnDeviceSwitch = !wasUsingGamepad && isRecord &&
             profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary));
+        bool characterEffectOnDeviceSwitch = !wasUsingGamepad && scope.characterSetting != null &&
+            profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary));
         if (isTransitionFrame && !optionShortcutOnDeviceSwitch &&
             !relicShortcutOnDeviceSwitch && !erosionShortcutOnDeviceSwitch && !recordEffectOnDeviceSwitch &&
-            !regionShortcutOnDeviceSwitch)
+            !characterEffectOnDeviceSwitch && !regionShortcutOnDeviceSwitch)
         {
             RefreshOverlay(pad);
             return;
@@ -257,7 +272,11 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (regionSwitchPressed)
         {
             focusedLobbyIcon = null;
-            TryFocusPanelRegion(scope.regionIndex == 0 ? 1 : 0);
+            int nextRegion = scope.regionIndex == 0 ? 1 : 0;
+            if (scope.characterSetting != null)
+                FocusSecondaryRegion(nextRegion);
+            else
+                TryFocusPanelRegion(nextRegion);
             SetHover(scope.selected);
             RefreshOverlay(pad);
             return;
@@ -424,6 +443,13 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             RefreshOverlay(pad);
             return;
         }
+        if (scope.characterSetting != null &&
+            profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary)))
+        {
+            scope.characterSetting.ToggleGamepadEffects(deferHoverUntilLateUpdate ? null : scope.selected);
+            RefreshOverlay(pad);
+            return;
+        }
         if (scope.TryGetComponent(out LobbyCultureTankPanelPresenter storagePanel) &&
             profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary)))
         {
@@ -520,17 +546,19 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
         RefreshOverlay(pad);
     }
-    bool ReadTriggerPress(Gamepad pad)
+    bool ReadTriggerPress(Gamepad pad, out int direction)
     {
+        direction = 0;
         if (pad == null) return false;
 
         bool leftHeld = pad.leftTrigger.isPressed;
         bool rightHeld = pad.rightTrigger.isPressed;
-        bool pressed = pad.leftTrigger.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame ||
-            (leftHeld && !leftTriggerHeld) || (rightHeld && !rightTriggerHeld);
+        bool leftPressed = pad.leftTrigger.wasPressedThisFrame || (leftHeld && !leftTriggerHeld);
+        bool rightPressed = pad.rightTrigger.wasPressedThisFrame || (rightHeld && !rightTriggerHeld);
+        direction = (rightPressed ? 1 : 0) - (leftPressed ? 1 : 0);
         leftTriggerHeld = leftHeld;
         rightTriggerHeld = rightHeld;
-        return pressed;
+        return leftPressed || rightPressed;
     }
 
     void HideScopedEffectTooltips()
@@ -542,6 +570,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             record.HideGamepadEffectTooltips();
         scope.relicShop?.HideGamepadEffects();
         scope.erosionCatalog?.HideGamepadEffects();
+        scope.characterSetting?.ResetGamepadEffects();
         if (scope.TryGetComponent(out LobbyCultureTankPanelPresenter cultureTank))
             cultureTank.HideStorageEffects();
     }
@@ -816,7 +845,12 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         { slider.value += direction.x * (slider.wholeNumbers ? 1f : (slider.maxValue - slider.minValue) / 20f); return; }
         GameObject next = null;
 
-        if (scope.switchRegionsWithLeftStick && direction.x != 0 &&
+        if (scope.characterSetting != null && scope.regionIndex == 1 && direction.x != 0 &&
+            scope.characterSetting.GetAdjacentGamepadRune(targets, scope.selected, direction.x) is GameObject rune)
+        {
+            next = rune;
+        }
+        else if (scope.switchRegionsWithLeftStick && direction.x != 0 &&
             scope.selected != null && scope.selected.TryGetComponent<CultureTankInventorySlotClickRelay>(out _))
         {
             int index = targets.IndexOf(scope.selected);
@@ -846,7 +880,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             {
                 if (target == scope.selected || (record != null && IsRecordIcon(target) != inRecordIcons)) continue;
                 Vector2 offset = Position(target) - origin;
-                if (scope.switchRegionsWithLeftStick && direction.x != 0 &&
+                if (scope.switchRegionsWithLeftStick && scope.characterSetting == null && direction.x != 0 &&
                     !IsSamePanelRow(scope.selected, target, offset.y)) continue;
                 float forward = Vector2.Dot(offset, direction);
                 if (forward < 1f) continue;
@@ -1132,7 +1166,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         var record = scroll.GetComponentInParent<RecordPanelUI>();
         if (record != null && !rect.IsChildOf(scroll.content)) return;
         Canvas.ForceUpdateCanvases();
-        if (scope.switchRegionsWithLeftStick && scroll.vertical && rect.IsChildOf(scroll.content))
+        if (scope.switchRegionsWithLeftStick && scope.characterSetting == null && scroll.vertical && rect.IsChildOf(scroll.content))
         {
             RevealPanelListItem(scroll, rect, verticalDirection);
             return;
@@ -1460,6 +1494,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     void HideLocalHints()
     {
         if (scope == null) return;
+        SetCharacterTriggerHints(null, false);
+        scope.SetCharacterRegionHighlight(false);
         if (scope.TryGetComponent(out LobbyCultureTankPanelPresenter cultureTank))
             cultureTank.SetGamepadRegionHighlight(-1);
         SetHint(scope.yesHint, false, "", null);
@@ -1614,8 +1650,27 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         profile.ApplyIcons(label, pad);
         if (label.text != value) label.text = value;
     }
+    void SetCharacterTriggerHints(Gamepad pad, bool visible)
+    {
+        SetCharacterTriggerHint(scope.characterPreviousHint, GamepadButton.LeftTrigger, pad, visible);
+        SetCharacterTriggerHint(scope.characterNextHint, GamepadButton.RightTrigger, pad, visible);
+    }
+
+    void SetCharacterTriggerHint(TMP_Text hint, GamepadButton trigger, Gamepad pad, bool visible)
+    {
+        if (hint == null)
+            return;
+
+        GameObject arrow = hint.transform.parent.gameObject;
+        if (arrow.activeSelf != visible)
+            arrow.SetActive(visible);
+        SetHint(hint, visible, visible ? profile.Icon(trigger, pad) : string.Empty, pad, allowFade: false);
+    }
+
     void RefreshOverlay(Gamepad pad)
     {
+        SetCharacterTriggerHints(pad, scope.characterSetting != null);
+        scope.SetCharacterRegionHighlight(scope.characterSetting != null && focusedLobbyIcon == null);
         if (scope.TryGetComponent(out LobbyCultureTankPanelPresenter cultureTankPanel))
         {
             cultureTankPanel.SetGamepadRegionHighlight(focusedLobbyIcon == null ? scope.regionIndex : -1);
@@ -1812,6 +1867,9 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             if (pendingConfirmation == null && focusedLobbyIcon == null && cultureTankPanel != null)
                 text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Primary), pad) +
                     (cultureTankPanel.ShowingStorageEffects ? " 효과 끄기" : " 효과 보기");
+            if (pendingConfirmation == null && focusedLobbyIcon == null && scope.characterSetting != null)
+                text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Primary), pad) +
+                    (scope.characterSetting.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
             if (prompt.text != text) prompt.text = text;
         }
         if (focusFrame == null) return;

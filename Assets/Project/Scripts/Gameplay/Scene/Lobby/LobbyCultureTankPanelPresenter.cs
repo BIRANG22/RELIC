@@ -27,6 +27,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     private RectTransform storageEffectTooltip;
     private TMP_Text storageEffectName;
     private TMP_Text storageEffectDescription;
+    private Image storageEffectLine;
+    private Color storageEffectDefaultLineColor;
     private BattleBagItemSlotUI mouseHoveredStorageSlot;
     internal bool ShowingStorageEffects { get; private set; }
     [SerializeField] private TankRow[] rows = new TankRow[3];
@@ -193,6 +195,9 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             storageEffectTooltip = Instantiate(storageEffectTooltipPrefab, parent, false).GetComponent<RectTransform>();
             storageEffectName = storageEffectTooltip.Find("NameText")?.GetComponent<TMP_Text>();
             storageEffectDescription = storageEffectTooltip.Find("DescriptionText")?.GetComponent<TMP_Text>();
+            storageEffectLine = storageEffectTooltip.Find("Line")?.GetComponent<Image>();
+            if (storageEffectLine != null)
+                storageEffectDefaultLineColor = storageEffectLine.color;
             LocalizedTMPText.ProtectDynamicOwnership(storageEffectName);
             LocalizedTMPText.ProtectDynamicOwnership(storageEffectDescription);
             foreach (Graphic graphic in storageEffectTooltip.GetComponentsInChildren<Graphic>(true))
@@ -211,16 +216,22 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         var item = data?.ItemDatabase?.Get(slot.ItemId);
         string name = slot.ItemId;
         string description = string.Empty;
+        string rarity = null;
         if (item != null)
         {
             name = GameDataLocalization.ItemName(item);
             description = GameDataLocalization.ItemDescription(item);
+            rarity = item.Rarity;
         }
         else if (data?.CompoundDatabase != null && data.CompoundDatabase.TryGet(slot.ItemId, out var compound))
         {
             name = GameDataLocalization.CompoundName(compound);
             description = GameDataLocalization.CompoundEffectDescription(compound);
+            rarity = compound.Rarity;
         }
+
+        if (storageEffectLine != null)
+            storageEffectLine.color = LobbyTooltipRarityColor.Resolve(rarity, storageEffectDefaultLineColor);
 
         bool nameChanged = SetStorageEffectText(storageEffectName, name);
         bool descriptionChanged = SetStorageEffectText(storageEffectDescription, description);

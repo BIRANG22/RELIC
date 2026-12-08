@@ -46,13 +46,6 @@ public class RuneSettingPanel : MonoBehaviour
     private string emptyRuneInfoTitle;
     private string emptyRuneInfoEffect;
 
-    private Color commonRarityColor = Color.white;
-    private Color rareRarityColor = Color.white;
-    private Color epicRarityColor = Color.white;
-    private Color uniqueRarityColor = Color.white;
-    private Color exclusiveRarityColor = new Color(1f, 0.82f, 0.2f, 1f);
-
-
     [Header("Warning UI")]
     [SerializeField] private SettingWarningUI warningUI;
 
@@ -63,16 +56,13 @@ public class RuneSettingPanel : MonoBehaviour
     [SerializeField] private Image runeTooltipLineImage;
     [SerializeField] private float runeTooltipFadeInDuration = 0.25f;
     [SerializeField] private float runeTooltipFadeOutDuration = 0.05f;
-    [SerializeField] private float runeTooltipOffsetX = 50f;
-    [SerializeField] private float runeTooltipOffsetY = 50f;
-    [SerializeField] private float runeTooltipScreenPadding = 20f;
 
     private CanvasGroup runeTooltipCanvasGroup;
-    private RectTransform runeTooltipRectTransform;
     private Coroutine runeTooltipFadeCoroutine;
 
     private Setting settingController;
-    private RecordPanelUI recordPanelUI;
+    private Color runeTooltipDefaultLineColor;
+    private bool hasRuneTooltipDefaultLineColor;
     private string currentCharacterId;
     private CharacterMasterData currentMasterData;
     private CharacterRuntimeData currentRuntimeData;
@@ -306,7 +296,7 @@ public class RuneSettingPanel : MonoBehaviour
             if (runeTooltipNameText != null)
                 runeTooltipNameText.text = GameDataLocalization.RuneName(currentDisplayedRune);
             if (runeTooltipDescriptionText != null)
-                runeTooltipDescriptionText.text = BuildRuneEffectText(currentDisplayedRune);
+                SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(runeTooltipDescriptionText, BuildRuneEffectText(currentDisplayedRune));
         }
     }
 
@@ -560,6 +550,29 @@ public class RuneSettingPanel : MonoBehaviour
     {
         BindDynamicRuneListLayout();
         return runeIconButtonSlotPrefab != null && exclusiveRuneRoot != null && sharedRuneRoot != null;
+    }
+
+    internal GameObject GetAdjacentGamepadRune(IReadOnlyList<GameObject> targets, GameObject current, int direction)
+    {
+        if (current == null)
+            return null;
+
+        var orderedSlots = new List<GameObject>();
+        AddGamepadRuneTargets(exclusiveRuneRoot, targets, orderedSlots);
+        AddGamepadRuneTargets(sharedRuneRoot, targets, orderedSlots);
+
+        int index = orderedSlots.IndexOf(current);
+        return index < 0 ? null : orderedSlots[(index + direction + orderedSlots.Count) % orderedSlots.Count];
+    }
+
+    private static void AddGamepadRuneTargets(Transform root, IReadOnlyList<GameObject> targets, List<GameObject> orderedSlots)
+    {
+        if (root == null)
+            return;
+
+        foreach (var target in targets)
+            if (target != null && target.transform.IsChildOf(root) && target.GetComponentInParent<RuneIconButton>() != null)
+                orderedSlots.Add(target);
     }
 
     private void RebuildDynamicRuneIconButtons(RuneData[] candidates)
@@ -1816,6 +1829,9 @@ public class RuneSettingPanel : MonoBehaviour
 
     public void ShowRuneTooltip(RuneData runeData, RectTransform sourceRect)
     {
+        if (GamepadNavigationRouter.Dispatching && settingController != null && !settingController.ShowingGamepadEffects)
+            return;
+
         if (runeData == null)
         {
             HideRuneTooltip();
@@ -1832,102 +1848,15 @@ public class RuneSettingPanel : MonoBehaviour
             runeTooltipNameText.text = GameDataLocalization.RuneName(runeData);
 
         if (runeTooltipDescriptionText != null)
-            runeTooltipDescriptionText.text = BuildRuneEffectText(runeData);
+            SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(runeTooltipDescriptionText, BuildRuneEffectText(runeData));
 
         ApplyRuneTooltipLineColor(runeData.Rarity);
 
         if (!runeTooltipPanel.activeSelf)
             runeTooltipPanel.SetActive(true);
 
-        PositionRuneTooltip(sourceRect);
+        LobbySlotTooltipPosition.Place(runeTooltipPanel.transform as RectTransform, sourceRect);
         StartRuneTooltipFade(1f, runeTooltipFadeInDuration, false);
-    }
-
-    private void PositionRuneTooltip(RectTransform sourceRect)
-    {
-        if (sourceRect == null || runeTooltipRectTransform == null)
-            return;
-
-        RectTransform tooltipParent = runeTooltipRectTransform.parent as RectTransform;
-        if (tooltipParent == null)
-            return;
-
-        Vector3 sourceWorldCenter = sourceRect.TransformPoint(sourceRect.rect.center);
-        Vector3 sourceLocalCenter = tooltipParent.InverseTransformPoint(sourceWorldCenter);
-        Vector3 currentLocalPosition = runeTooltipRectTransform.localPosition;
-
-        runeTooltipRectTransform.localPosition = new Vector3(
-            sourceLocalCenter.x + runeTooltipOffsetX,
-            sourceLocalCenter.y + runeTooltipOffsetY,
-            currentLocalPosition.z);
-
-        // 텍스트 변경 직후 실제 툴팁 크기를 반영합니다.
-        Canvas.ForceUpdateCanvases();
-        LayoutRebuilder.ForceRebuildLayoutImmediate(runeTooltipRectTransform);
-
-        // 화면 밖으로 벗어나는 경우에는 별도의 Overflow 오프셋을 사용하지 않고
-        // 현재 위치를 Screen Padding 범위 안으로만 보정합니다.
-        ClampRuneTooltipToCanvas(tooltipParent);
-    }
-
-    private void ClampRuneTooltipToCanvas(RectTransform tooltipParent)
-    {
-        if (runeTooltipRectTransform == null || tooltipParent == null)
-            return;
-
-        Canvas rootCanvas = runeTooltipRectTransform.GetComponentInParent<Canvas>();
-        if (rootCanvas == null)
-            return;
-
-        rootCanvas = rootCanvas.rootCanvas;
-        RectTransform canvasRect = rootCanvas.transform as RectTransform;
-        if (canvasRect == null)
-            return;
-
-        Vector3[] tooltipCorners = new Vector3[4];
-        runeTooltipRectTransform.GetWorldCorners(tooltipCorners);
-
-        float minX = float.PositiveInfinity;
-        float maxX = float.NegativeInfinity;
-        float minY = float.PositiveInfinity;
-        float maxY = float.NegativeInfinity;
-
-        for (int i = 0; i < tooltipCorners.Length; i++)
-        {
-            Vector3 localCorner = canvasRect.InverseTransformPoint(tooltipCorners[i]);
-            minX = Mathf.Min(minX, localCorner.x);
-            maxX = Mathf.Max(maxX, localCorner.x);
-            minY = Mathf.Min(minY, localCorner.y);
-            maxY = Mathf.Max(maxY, localCorner.y);
-        }
-
-        Rect bounds = canvasRect.rect;
-        float padding = Mathf.Max(0f, runeTooltipScreenPadding);
-        float left = bounds.xMin + padding;
-        float right = bounds.xMax - padding;
-        float bottom = bounds.yMin + padding;
-        float top = bounds.yMax - padding;
-
-        float deltaX = 0f;
-        float deltaY = 0f;
-
-        if (minX < left)
-            deltaX = left - minX;
-        else if (maxX > right)
-            deltaX = right - maxX;
-
-        if (minY < bottom)
-            deltaY = bottom - minY;
-        else if (maxY > top)
-            deltaY = top - maxY;
-
-        if (Mathf.Approximately(deltaX, 0f) && Mathf.Approximately(deltaY, 0f))
-            return;
-
-        // Canvas 로컬 보정량을 툴팁 부모의 로컬 축으로 변환해 현재 위치에 더합니다.
-        Vector3 worldDelta = canvasRect.TransformVector(new Vector3(deltaX, deltaY, 0f));
-        Vector3 parentLocalDelta = tooltipParent.InverseTransformVector(worldDelta);
-        runeTooltipRectTransform.localPosition += parentLocalDelta;
     }
 
     public void HideRuneTooltip()
@@ -1956,9 +1885,6 @@ public class RuneSettingPanel : MonoBehaviour
 
         if (runeTooltipPanel == null)
             return;
-
-        if (runeTooltipRectTransform == null)
-            runeTooltipRectTransform = runeTooltipPanel.transform as RectTransform;
 
         if (runeTooltipCanvasGroup == null)
         {
@@ -1989,6 +1915,12 @@ public class RuneSettingPanel : MonoBehaviour
             Transform lineTransform = FindDeepChild(runeTooltipPanel.transform, "Line");
             if (lineTransform != null)
                 runeTooltipLineImage = lineTransform.GetComponent<Image>();
+        }
+
+        if (runeTooltipLineImage != null && !hasRuneTooltipDefaultLineColor)
+        {
+            runeTooltipDefaultLineColor = runeTooltipLineImage.color;
+            hasRuneTooltipDefaultLineColor = true;
         }
 
         EnsureDynamicInfoTextOwnership(runeTooltipNameText);
@@ -2302,35 +2234,9 @@ public class RuneSettingPanel : MonoBehaviour
         if (runeTooltipLineImage == null)
             return;
 
-        Color color = GetRuneInfoRarityColor(rarity);
-        color.a = runeTooltipLineImage.color.a;
-        runeTooltipLineImage.color = color;
+        runeTooltipLineImage.color = LobbyTooltipRarityColor.Resolve(rarity, runeTooltipDefaultLineColor);
     }
 
-    private Color GetRuneInfoRarityColor(string rarity)
-    {
-        // 로비의 파편 레어리티 색상은 도감에서 실제로 사용하는 색상을 그대로 가져옵니다.
-        // 이렇게 하면 도감 프리팹에서 색상을 수정해도 로비 InfoArea가 자동으로 동일한 색상을 사용합니다.
-        if (recordPanelUI == null)
-        {
-            recordPanelUI = FindFirstObjectByType<RecordPanelUI>(FindObjectsInactive.Include);
-        }
-
-        if (recordPanelUI != null)
-            return recordPanelUI.GetRarityDisplayColor(rarity);
-
-        // 도감 패널을 찾을 수 없는 경우에만 기존 인스펙터 색상을 예비값으로 사용합니다.
-        if (string.Equals(rarity, "Exclusive", StringComparison.OrdinalIgnoreCase))
-            return exclusiveRarityColor;
-        if (string.Equals(rarity, "Rare", StringComparison.OrdinalIgnoreCase))
-            return rareRarityColor;
-        if (string.Equals(rarity, "Epic", StringComparison.OrdinalIgnoreCase))
-            return epicRarityColor;
-        if (string.Equals(rarity, "Unique", StringComparison.OrdinalIgnoreCase))
-            return uniqueRarityColor;
-
-        return commonRarityColor;
-    }
 
     private string BuildRuneEffectText(RuneData runeData)
     {
@@ -2342,8 +2248,7 @@ public class RuneSettingPanel : MonoBehaviour
         {
             string effectDesc = NormalizeRuneEffectDesc(localizedDescription);
             string description = ReplaceRuneEffectTokens(effectDesc, runeData.ValueRate, runeData.CountRate);
-            return SkillDescriptionFormatter.FormatDisplayNumbers(
-                SkillDescriptionFormatter.ReplaceEffectTokens(description, runeData.ValueRate));
+            return SkillDescriptionFormatter.ReplaceEffectTokens(description, runeData.ValueRate);
         }
 
         return GameLocalization.Get(LocalizationKeys.Rune.NoEffectDescription);
