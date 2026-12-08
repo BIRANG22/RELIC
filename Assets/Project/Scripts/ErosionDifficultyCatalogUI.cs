@@ -44,7 +44,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private Color groupDimmedColor = new Color32(0x77, 0x77, 0x77, 0xFF);
 
     [FormerlySerializedAs("hoverBaskColor")]
-    [SerializeField] private Color hoverBackColor = new Color32(0x19, 0x2B, 0x46, 0xFF);
+    [SerializeField] private Color hoverBackColor = UIHoverColor.LobbyBackHighlight;
     internal Color HoverBackColor => hoverBackColor;
 
     [Header("Selected Erosion Slots")]

@@ -56,7 +56,6 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     private readonly Dictionary<Transform, Coroutine> iconScaleRoutines = new();
     private Coroutine deferredMainDisplayRoutine;
     private GameObject selectedTargetPanel;
-    private GameObject focusedTarget;
     private bool readySelected;
 
     private void OnEnable()
@@ -71,15 +70,6 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
 
     private void Update()
     {
-        GameObject currentFocus = GamepadNavigationRouter.UsingGamepad && EventSystem.current != null
-            ? EventSystem.current.currentSelectedGameObject
-            : null;
-        if (focusedTarget != currentFocus)
-        {
-            focusedTarget = currentFocus;
-            RefreshSelectionIndicators();
-        }
-
         // Lobby_Icon remains active outside BackgroundPanel, so OnDisable no longer
         // resets its selection when the shared modal closes via BackButton.
         if (selectedTargetPanel == null)
@@ -113,7 +103,6 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         StopAllIconScaleRoutines();
         hoveredButtons.Clear();
         selectedTargetPanel = null;
-        focusedTarget = null;
         readySelected = false;
         RefreshShortcutVisuals(false);
         UnbindHoverRelays();
@@ -506,7 +495,6 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         if (button == null)
             return;
 
-        SetIndicatorVisible(button.transform.Find("Select"), focusedTarget == button.gameObject);
         SetIndicatorVisible(button.transform.Find("Frame"), selected, forceOpaque: true);
     }
 
@@ -663,7 +651,7 @@ public sealed class LobbyPositionShortcutHoverRelay : MonoBehaviour, IPointerEnt
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (!GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.Dispatching)
+        if (!GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.Dispatching)
             onEnter?.Invoke();
     }
 

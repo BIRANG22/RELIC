@@ -33,6 +33,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     internal bool ShowingStorageEffects { get; private set; }
     [SerializeField] private TankRow[] rows = new TankRow[3];
     [SerializeField] private Button combineButton;
+    [SerializeField] private TMP_Text combineLabel;
     [SerializeField] private GameObject completionRoot;
     [SerializeField] private Button completionButton;
     [SerializeField] private Image completionIcon;
@@ -356,9 +357,12 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             if (row.Button != null) row.Button.interactable = filled && CanMutate();
         }
         if (emptyText != null) emptyText.gameObject.SetActive(false);
+        bool canCombine = CanMutate() && lobby != null && lobby.CultureTankResearches.Count == 3 &&
+                          string.IsNullOrEmpty(lobby.CompletedCultureTankCombinationId);
         if (combineButton != null)
-            combineButton.interactable = CanMutate() && lobby != null && lobby.CultureTankResearches.Count == 3 &&
-                                         string.IsNullOrEmpty(lobby.CompletedCultureTankCombinationId);
+            combineButton.interactable = canCombine;
+        if (combineLabel != null)
+            combineLabel.color = canCombine ? Color.white : InactiveRegionLineColor;
     }
 
     private void SelectRow(int index)
@@ -580,13 +584,16 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     private void Combine()
     {
-        if (!CanMutate())
+        if (UIPanelButton.IsMenuPanelOpen || (UIManager.Instance != null && UIManager.Instance.IsConfirmDialogOpen))
             return;
 
         DataManager data = DataManager.Instance;
         LobbyRuntimeData lobby = GetLobby();
-        if (IsCraftResultPending || !string.IsNullOrWhiteSpace(lobby?.CompletedCultureTankCombinationId))
+        if (!CanMutate() || IsCraftResultPending || !string.IsNullOrWhiteSpace(lobby?.CompletedCultureTankCombinationId))
+        {
+            ShowCraftWarning(GameLocalization.Get("lobby.cannot_combine", "\uC9C0\uAE08\uC740 \uC870\uD569\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."));
             return;
+        }
 
         if (lobby != null && lobby.CultureTankResearches.Count < 3)
         {
@@ -1279,6 +1286,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             if (slot == null)
                 continue;
 
+            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             storageSlots.Add(slot);
         }
     }
@@ -1297,6 +1305,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             slot.name = $"{storageSlotPrefab.name}_{index}";
             slot.gameObject.SetActive(true);
             slot.Clear(null, null, null);
+            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             storageSlots.Add(slot);
         }
 

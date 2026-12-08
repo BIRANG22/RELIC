@@ -22,7 +22,6 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private static readonly Color32 LockedVisualColor = new Color32(0x77, 0x77, 0x77, 0xFF);
     private static readonly Color32 DefaultLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-    private static readonly Color32 HoverButtonColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
 
     private Color originalIconColor = Color.white;
     private Color originalButtonColor = Color.white;
@@ -261,7 +260,7 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (buttonImage != null)
         {
             Color target = (hovered && !isLocked)
-                ? (Color)HoverButtonColor
+                ? (Color)UIHoverColor.LobbyBackHighlight
                 : originalButtonColor;
             SetRgbPreserveAlpha(buttonImage, target);
         }

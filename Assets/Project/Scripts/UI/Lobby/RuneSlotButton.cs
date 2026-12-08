@@ -301,8 +301,8 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         Color target = originalBackColor;
         // 잠긴 슬롯은 호버 시 스케일만 반응하고 Back 색상은 변경하지 않습니다.
-        if (hovered && !isLocked && ColorUtility.TryParseHtmlString("#3C4476", out Color hoverColor))
-            target = hoverColor;
+        if (hovered && !isLocked)
+            target = UIHoverColor.LobbyBackHighlight;
 
         Color color = backImage.color;
         color.r = target.r;

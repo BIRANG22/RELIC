@@ -60,8 +60,8 @@ public sealed class LobbyErosionMirrorButton : MonoBehaviour
 
     private void OnMouseUpAsButton()
     {
-        // ¿ùµå ¿ÀºêÁ§Æ® Å¬¸¯¿¡¼­¸¸ UI À§ Æ÷ÀÎÅÍ¸¦ Â÷´ÜÇÕ´Ï´Ù.
-        // Lobby_Icon °°Àº UI°¡ OpenErosionSelectPanel()À» Á÷Á¢ È£ÃâÇÏ´Â °æ¿ì´Â Çã¿ëÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ® Å¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ UI ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Í¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // Lobby_Icon ï¿½ï¿½ï¿½ï¿½ UIï¿½ï¿½ OpenErosionSelectPanel()ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½Ï´ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (ignoreClickWhenPointerOverUi &&
             EventSystem.current != null &&
             EventSystem.current.IsPointerOverGameObject())
@@ -80,7 +80,8 @@ public sealed class LobbyErosionMirrorButton : MonoBehaviour
         if (!ResolveReferences())
             return;
 
-        PlayClickSfx();
+        if (!GamepadNavigationRouter.Dispatching)
+            PlayClickSfx();
         TitleManager.CloseTitleModePanelsExceptInScene(erosionSelectPanel);
 
         LobbyPositionSharedModalBackground.ShowForPanel(
@@ -155,8 +156,8 @@ public sealed class LobbyErosionMirrorButton : MonoBehaviour
         if (panel == null || !forcePanelCanvasSorting)
             return;
 
-        // °ø¿ë BackgroundPanelÀÇ Presentation Canvas·Î Ç¥½Ã ÁßÀÏ ¶§´Â
-        // UIBlurBackgroundManager°¡ SharedBlurCanvas À§ÀÇ Á¤·Ä ¼ø¼­¸¦ °ü¸®ÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ BackgroundPanelï¿½ï¿½ Presentation Canvasï¿½ï¿½ Ç¥ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+        // UIBlurBackgroundManagerï¿½ï¿½ SharedBlurCanvas ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (LobbyPositionSharedModalBackground.IsPanelPresented(panel))
             return;
 

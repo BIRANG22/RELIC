@@ -273,8 +273,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
             }
         }
 
-        if (backgroundPanel != null && backgroundPanel.activeSelf)
-            backgroundPanel.SetActive(false);
+        LobbyBackgroundChainMotion.Hide(backgroundPanel);
     }
 
     private void SetReadyIconSelected(bool selected)
