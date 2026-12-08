@@ -5,9 +5,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// PositionPanel ¾Æ·¡ÀÇ °ø¿ë BackgroundPanelÀ» ErosionSelectPanel, RelicShopPanel,
-/// CultureTankPanelÀÌ ÇÔ²² »ç¿ëÇÏµµ·Ï °ü¸®ÇÕ´Ï´Ù. Blur´Â BackgroundPanel ÀÚÃ¼°¡ ´ã´çÇÕ´Ï´Ù.
-/// °ø¿ë BackButtonÀº ÇöÀç ¿­¸° ÆÐ³ÎÀÇ Á¤»ó Close °æ·Î¸¸ È£ÃâÇÕ´Ï´Ù.
+/// PositionPanel ï¿½Æ·ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ BackgroundPanelï¿½ï¿½ ErosionSelectPanel, RelicShopPanel,
+/// CultureTankPanelï¿½ï¿½ ï¿½Ô²ï¿½ ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½. Blurï¿½ï¿½ BackgroundPanel ï¿½ï¿½Ã¼ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+/// ï¿½ï¿½ï¿½ï¿½ BackButtonï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Close ï¿½ï¿½Î¸ï¿½ È£ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
@@ -31,6 +31,7 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
 
     [Header("Lobby Button Visibility")]
     [SerializeField] private GameObject lobbyButtonRoot;
+    [SerializeField] private GameObject lobbyReadyButton;
     [SerializeField] private GameObject[] lobbyButtonBlockingPanels = Array.Empty<GameObject>();
     private bool lobbyButtonsHidden;
     private bool lobbyButtonsWereActive;
@@ -81,8 +82,8 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         BindBackButton();
         BindInfoBackButton();
 
-        // Info_PanelÀÇ BackButtonÀº Å½»ç ÁØºñ È­¸é Àü¿ëÀÔ´Ï´Ù.
-        // ÀÏ¹Ý PositionPanel È­¸é¿¡¼­´Â °ø¿ë BackgroundPanel/BackButton¸¸ »ç¿ëÇÕ´Ï´Ù.
+        // Info_Panelï¿½ï¿½ BackButtonï¿½ï¿½ Å½ï¿½ï¿½ ï¿½Øºï¿½ È­ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.
+        // ï¿½Ï¹ï¿½ PositionPanel È­ï¿½é¿¡ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ BackgroundPanel/BackButtonï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (!readyPresentationActive)
             SetActiveIfNeeded(infoBackButton != null ? infoBackButton.gameObject : null, false);
     }
@@ -101,6 +102,17 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
     private void LateUpdate()
     {
         RefreshLobbyButtonVisibility();
+        RefreshLobbyReadyButtonVisibility();
+    }
+
+    private void RefreshLobbyReadyButtonVisibility()
+    {
+        if (lobbyReadyButton == null)
+            return;
+
+        bool panelOpen = IsShowing || (activePanel != null && activePanel.activeInHierarchy) ||
+            LobbyEquipPanelUI.IsAnyReadyPanelBlockingWorldInput;
+        SetActiveIfNeeded(lobbyReadyButton, !panelOpen);
     }
 
     private void RefreshLobbyButtonVisibility()
@@ -145,13 +157,20 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         if (controller == null)
         {
             Debug.LogWarning(
-                "[LobbyPositionSharedModalBackground] PositionPanel/BackgroundPanelÀ» Ã£Áö ¸øÇß½À´Ï´Ù. " +
-                "°ø¿ë Background ÇÏÀÌ¾î¶óÅ°¸¦ È®ÀÎÇØ ÁÖ¼¼¿ä.",
+                "[LobbyPositionSharedModalBackground] PositionPanel/BackgroundPanelï¿½ï¿½ Ã£ï¿½ï¿½ ï¿½ï¿½ï¿½ß½ï¿½ï¿½Ï´ï¿½. " +
+                "ï¿½ï¿½ï¿½ï¿½ Background ï¿½ï¿½ï¿½Ì¾ï¿½ï¿½Å°ï¿½ï¿½ È®ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½.",
                 panel);
             return;
         }
 
         controller.Show(panel, owner, closeAction);
+    }
+
+    internal static void BeginBackgroundCloseForOwner(object owner)
+    {
+        LobbyPositionSharedModalBackground controller = FindController();
+        if (controller != null && ReferenceEquals(controller.activeOwner, owner) && !controller.keepBackgroundActiveDuringSwitch)
+            LobbyBackgroundChainMotion.Hide(controller.backgroundRoot);
     }
 
     public static void HideForOwner(object owner)
@@ -164,8 +183,8 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
     }
 
     /// <summary>
-    /// ESC µî °ø¿ë ÀÔ·Â¿¡¼­ ÇöÀç PositionPanel ¸ð´ÞÀ» ÆÐ³Îº° Close °æ·Î·Î ´Ý½À´Ï´Ù.
-    /// °ø¿ë BackButton°ú µ¿ÀÏÇÑ closeActionÀ» »ç¿ëÇÕ´Ï´Ù.
+    /// ESC ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ô·Â¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ PositionPanel ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ð³Îºï¿½ Close ï¿½ï¿½Î·ï¿½ ï¿½Ý½ï¿½ï¿½Ï´ï¿½.
+    /// ï¿½ï¿½ï¿½ï¿½ BackButtonï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ closeActionï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static bool TryCloseActivePanel()
     {
@@ -187,9 +206,9 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
     }
 
     /// <summary>
-    /// Lobby_Icon shortcut¿¡¼­ ´Ù¸¥ PositionPanel ¸ð´Þ·Î ÀüÈ¯ÇÏ±â Àü¿¡
-    /// ÇöÀç ÆÐ³ÎÀÇ Á¤»ó Close °æ·Î¸¦ ½ÇÇàÇÕ´Ï´Ù. ÀüÈ¯ Áß¿¡´Â BackgroundPanelÀ» À¯ÁöÇÕ´Ï´Ù.
-    /// ÇöÀç ÆÐ³ÎÀÌ ´Ý±â¸¦ °ÅºÎÇÏ¸é false¸¦ ¹ÝÈ¯ÇÕ´Ï´Ù.
+    /// Lobby_Icon shortcutï¿½ï¿½ï¿½ï¿½ ï¿½Ù¸ï¿½ PositionPanel ï¿½ï¿½Þ·ï¿½ ï¿½ï¿½È¯ï¿½Ï±ï¿½ ï¿½ï¿½ï¿½ï¿½
+    /// ï¿½ï¿½ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Close ï¿½ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½. ï¿½ï¿½È¯ ï¿½ß¿ï¿½ï¿½ï¿½ BackgroundPanelï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+    /// ï¿½ï¿½ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½Ý±â¸¦ ï¿½Åºï¿½ï¿½Ï¸ï¿½ falseï¿½ï¿½ ï¿½ï¿½È¯ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static bool PrepareForPanelSwitch(GameObject targetPanel)
     {
@@ -207,21 +226,21 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         object previousOwner = controller.activeOwner;
         Action closeAction = controller.activeCloseAction;
 
-        // CharacterSettingPanelÀº CanvasGroup ÆäÀÌµå¾Æ¿ô ÈÄ ºñÈ°¼ºÈ­µÇ´Â ºñµ¿±â Close¸¦ »ç¿ëÇÕ´Ï´Ù.
-        // ±âÁ¸ ¹æ½ÄÃ³·³ Close Á÷ÈÄ activePanel == nullÀ» °Ë»çÇÏ¸é ÀüÈ¯ÀÌ Ãë¼ÒµÇ°í,
-        // ´Ê°Ô ³¡³­ OnDisableÀÌ »õ ÆÐ³ÎÀÇ °ø¿ë Background »óÅÂ±îÁö Á¤¸®ÇÒ ¼ö ÀÖ½À´Ï´Ù.
-        // µû¶ó¼­ CharacterSettingPanel¿¡¼­ ´Ù¸¥ Lobby_Icon ÆÐ³Î·Î ³Ñ¾î°¥ ¶§´Â
-        // ¸ÕÀú °ø¿ë ¸ð´Þ ¼ÒÀ¯±Ç¸¸ ³Ñ±æ ÁØºñ¸¦ ÇÏ°í ±âÁ¸ ÆÐ³ÎÀÇ ÆäÀÌµå¾Æ¿ôÀº µ¶¸³ÀûÀ¸·Î ³¡³À´Ï´Ù.
+        // CharacterSettingPanelï¿½ï¿½ CanvasGroup ï¿½ï¿½ï¿½Ìµï¿½Æ¿ï¿½ ï¿½ï¿½ ï¿½ï¿½È°ï¿½ï¿½È­ï¿½Ç´ï¿½ ï¿½ñµ¿±ï¿½ Closeï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ã³ï¿½ï¿½ Close ï¿½ï¿½ï¿½ï¿½ activePanel == nullï¿½ï¿½ ï¿½Ë»ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½È¯ï¿½ï¿½ ï¿½ï¿½ÒµÇ°ï¿½,
+        // ï¿½Ê°ï¿½ ï¿½ï¿½ï¿½ï¿½ OnDisableï¿½ï¿½ ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Background ï¿½ï¿½ï¿½Â±ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ö½ï¿½ï¿½Ï´ï¿½.
+        // ï¿½ï¿½ï¿½ï¿½ CharacterSettingPanelï¿½ï¿½ï¿½ï¿½ ï¿½Ù¸ï¿½ Lobby_Icon ï¿½Ð³Î·ï¿½ ï¿½Ñ¾î°¥ ï¿½ï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç¸ï¿½ ï¿½Ñ±ï¿½ ï¿½Øºï¿½ ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½Æ¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
         bool asynchronousCharacterSettingClose =
             previousPanel != null &&
             string.Equals(previousPanel.name, "CharacterSettingPanel", StringComparison.Ordinal);
 
         if (asynchronousCharacterSettingClose)
         {
-            // CharacterSettingPanelÀº ÆäÀÌµå ¾Æ¿ô µ¿¾È GameObject°¡ Àá½Ã È°¼º »óÅÂ·Î ³²½À´Ï´Ù.
-            // »õ Lobby_Icon ÆÐ³ÎÀÌ Áï½Ã OpenµÉ ¼ö ÀÖµµ·Ï ÀÌÀü ÀÔ·Â Â÷´Ü ¼ÒÀ¯±Ç¸¸ ¸ÕÀú ÇØÁ¦ÇÕ´Ï´Ù.
-            // ÀÌÈÄ »õ ÆÐ³ÎÀÌ Block(...)À» °¡Á®°¡¹Ç·Î ´Ê°Ô ½ÇÇàµÇ´Â ±âÁ¸ OnDisableÀÇ Unblock(this)´Â
-            // »õ ¼ÒÀ¯±ÇÀ» °Çµå¸®Áö ¾Ê½À´Ï´Ù.
+            // CharacterSettingPanelï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½Æ¿ï¿½ ï¿½ï¿½ï¿½ï¿½ GameObjectï¿½ï¿½ ï¿½ï¿½ï¿½ È°ï¿½ï¿½ ï¿½ï¿½ï¿½Â·ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
+            // ï¿½ï¿½ Lobby_Icon ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ Openï¿½ï¿½ ï¿½ï¿½ ï¿½Öµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ô·ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç¸ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+            // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ Block(...)ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½ï¿½ï¿½Ç´ï¿½ ï¿½ï¿½ï¿½ï¿½ OnDisableï¿½ï¿½ Unblock(this)ï¿½ï¿½
+            // ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Çµå¸®ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
             LobbyPositionModalInputBlocker.Unblock(previousOwner);
 
             controller.activeOwner = null;
@@ -262,15 +281,15 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
             controller.keepBackgroundActiveDuringSwitch = false;
         }
 
-        // Close°¡ ½ÇÁ¦·Î ¿Ï·áµÇ¾ú´Ù¸é activePanelÀÌ ºñ¿öÁý´Ï´Ù.
-        // ±¸¸Å ¿¬Ãâ µîÀ¸·Î Close°¡ °ÅºÎµÈ °æ¿ì¿¡´Â ±âÁ¸ ÆÐ³ÎÀÌ ±×´ë·Î ³²½À´Ï´Ù.
+        // Closeï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ï·ï¿½Ç¾ï¿½ï¿½Ù¸ï¿½ activePanelï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Closeï¿½ï¿½ ï¿½ÅºÎµï¿½ ï¿½ï¿½ì¿¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½×´ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
         return controller.activePanel == null;
     }
 
     /// <summary>
-    /// Å½»ç ÁØºñ È­¸éÀ» ¿­±â Àü¿¡ ±âÁ¸ PositionPanel ¸ð´ÞÀ» ºÎµå·´°Ô Á¤¸®ÇÕ´Ï´Ù.
-    /// BackgroundPanel ÀÚÃ¼´Â À¯ÁöÇÏ°í Back / Lobby_Icon / Mainicon¸¸ ¼û±é´Ï´Ù.
-    /// ±âÁ¸ ÆÐ³ÎÀÇ ÆäÀÌµå¾Æ¿ôÀÌ ³¡³­ µÚ onPrepared¸¦ È£ÃâÇÕ´Ï´Ù.
+    /// Å½ï¿½ï¿½ ï¿½Øºï¿½ È­ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ PositionPanel ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Îµå·´ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+    /// BackgroundPanel ï¿½ï¿½Ã¼ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ Back / Lobby_Icon / Mainiconï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
+    /// ï¿½ï¿½ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½Æ¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ onPreparedï¿½ï¿½ È£ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static void PrepareForReadyPanel(GameObject readyPanel, Action onPrepared = null)
     {
@@ -286,7 +305,7 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
     }
 
     /// <summary>
-    /// Å½»ç ÁØºñ È­¸éÀ» ´ÝÀ» ¶§ ¼û°ÜµÐ °ø¿ë UI »óÅÂ¸¦ º¹±¸ÇÑ µÚ BackgroundPanel ÀüÃ¼¸¦ ²ü´Ï´Ù.
+    /// Å½ï¿½ï¿½ ï¿½Øºï¿½ È­ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½Üµï¿½ ï¿½ï¿½ï¿½ï¿½ UI ï¿½ï¿½ï¿½Â¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ BackgroundPanel ï¿½ï¿½Ã¼ï¿½ï¿½ ï¿½ï¿½ï¿½Ï´ï¿½.
     /// </summary>
     public static void HideAfterReadyPanel()
     {
@@ -295,7 +314,7 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
     }
 
     /// <summary>
-    /// ÀÌÀü È£ÃâºÎ È£È¯¿ëÀÔ´Ï´Ù. Å½»ç ÁØºñ°¡ ¾Æ´Ñ ÀÏ¹Ý º¹±¸°¡ ÇÊ¿äÇÒ ¶§¸¸ »ç¿ëÇÕ´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½ È£È¯ï¿½ï¿½ï¿½Ô´Ï´ï¿½. Å½ï¿½ï¿½ ï¿½Øºï¿½ ï¿½Æ´ï¿½ ï¿½Ï¹ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static void RestoreAfterReadyPanel()
     {
@@ -327,8 +346,8 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
 
         yield return FadeOutPanels(panelsToFade);
 
-        // ÆÐ³Îº° Á¤¸® ·ÎÁ÷Àº ÆäÀÌµå°¡ ³¡³­ µÚ ½ÇÇàÇÕ´Ï´Ù.
-        // ÀÌ µ¿¾È BackgroundPanelÀº À¯ÁöÇØ¾ß ÇÏ¹Ç·Î ÀüÈ¯ ÇÃ·¡±×¸¦ »ç¿ëÇÕ´Ï´Ù.
+        // ï¿½Ð³Îºï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµå°¡ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ BackgroundPanelï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ø¾ï¿½ ï¿½Ï¹Ç·ï¿½ ï¿½ï¿½È¯ ï¿½Ã·ï¿½ï¿½×¸ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         keepBackgroundActiveDuringSwitch = true;
         try
         {
@@ -449,7 +468,7 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
             readyPresentationActive = true;
         }
 
-        // Å½»ç ÁØºñ È­¸é¿¡¼­´Â ÁÂ¿ì ÀÌµ¿ ÆÐ³Î°ú ÇÔ²² ¿òÁ÷ÀÌ´Â Info_Panel/BackButtonÀ» »ç¿ëÇÕ´Ï´Ù.
+        // Å½ï¿½ï¿½ ï¿½Øºï¿½ È­ï¿½é¿¡ï¿½ï¿½ï¿½ï¿½ ï¿½Â¿ï¿½ ï¿½Ìµï¿½ ï¿½Ð³Î°ï¿½ ï¿½Ô²ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ì´ï¿½ Info_Panel/BackButtonï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         SetActiveIfNeeded(readyBackRoot, false);
         SetActiveIfNeeded(backButton != null ? backButton.gameObject : null, false);
         SetActiveIfNeeded(infoBackButton != null ? infoBackButton.gameObject : null, true);
@@ -543,7 +562,7 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         UIBlurBackground sharedBlur = backgroundRoot.GetComponent<UIBlurBackground>();
         if (sharedBlur != null)
         {
-            // BackgroundPanel/Background¿¡ °ø¿ë Blur°¡ ±¸¼ºµÇ¾î ÀÖÀ¸¸é ±âÁ¸ °¢ ÆÐ³ÎÀÇ Blur ¿äÃ»Àº ²ü´Ï´Ù.
+            // BackgroundPanel/Backgroundï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Blurï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç¾ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ð³ï¿½ï¿½ï¿½ Blur ï¿½ï¿½Ã»ï¿½ï¿½ ï¿½ï¿½ï¿½Ï´ï¿½.
             UIBlurBackground legacyPanelBlur = panel.GetComponent<UIBlurBackground>();
             if (legacyPanelBlur != null && legacyPanelBlur.enabled)
                 legacyPanelBlur.enabled = false;
@@ -553,24 +572,26 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         else
         {
             Debug.LogWarning(
-                "[LobbyPositionSharedModalBackground] BackgroundPanel¿¡ UIBlurBackground°¡ ¾ø½À´Ï´Ù. " +
-                "°ø¿ë Blur¸¦ »ç¿ëÇÏ·Á¸é BackgroundPanel ¿ÀºêÁ§Æ®¿¡ UIBlurBackground¸¦ ¼³Á¤ÇØ ÁÖ¼¼¿ä.",
+                "[LobbyPositionSharedModalBackground] BackgroundPanelï¿½ï¿½ UIBlurBackgroundï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½. " +
+                "ï¿½ï¿½ï¿½ï¿½ Blurï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ï·ï¿½ï¿½ï¿½ BackgroundPanel ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ UIBlurBackgroundï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¼ï¿½ï¿½ï¿½.",
                 backgroundRoot);
         }
 
         if (!backgroundRoot.activeSelf)
             backgroundRoot.SetActive(true);
-
+        else if (backgroundRoot.TryGetComponent(out LobbyBackgroundChainMotion chains))
+            chains.CancelClose();
+        RefreshLobbyReadyButtonVisibility();
 
         LobbyInfoPanelUI.RefreshAll();
 
-        // ÆÐ³ÎÀ» ¿¬ °æ·Î¿Í °ü°è¾øÀÌ ÇöÀç ShortcutÀÇ Inspector Display Name/IconÀ¸·Î
-        // BackgroundPanelÀÇ Mainicon Ç¥½Ã¸¦ µ¿±âÈ­ÇÕ´Ï´Ù.
+        // ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½Î¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Shortcutï¿½ï¿½ Inspector Display Name/Iconï¿½ï¿½ï¿½ï¿½
+        // BackgroundPanelï¿½ï¿½ Mainicon Ç¥ï¿½Ã¸ï¿½ ï¿½ï¿½ï¿½ï¿½È­ï¿½Õ´Ï´ï¿½.
         LobbyPositionPanelShortcutUI.RefreshForPanel(panel);
 
-        // ÆÐ³Î ÁøÀÔ ½Ã ÇÑ ¹ø¸¸ ÃÊ±âÈ­ÇÕ´Ï´Ù.
-        // ´ÙÀ½ ÇÁ·¹ÀÓ¿¡ ´Ù½Ã ÃÊ±âÈ­ÇÏ¸é »ç¿ëÀÚ°¡ ½ºÅ©·ÑÇÑ Á÷ÈÄ À§Ä¡°¡ µÇµ¹¾Æ°¡
-        // Å¬¸¯À» ¹æÇØÇÒ ¼ö ÀÖÀ¸¹Ç·Î Áö¿¬ ÃÊ±âÈ­´Â »ç¿ëÇÏÁö ¾Ê½À´Ï´Ù.
+        // ï¿½Ð³ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê±ï¿½È­ï¿½Õ´Ï´ï¿½.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ ï¿½Ù½ï¿½ ï¿½Ê±ï¿½È­ï¿½Ï¸ï¿½ ï¿½ï¿½ï¿½ï¿½Ú°ï¿½ ï¿½ï¿½Å©ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½Çµï¿½ï¿½Æ°ï¿½
+        // Å¬ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê±ï¿½È­ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         ResetPanelScrolls(panel);
     }
 
@@ -619,25 +640,21 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         activeCloseAction = null;
 
         if (!keepBackgroundActiveDuringSwitch)
-        {
-            if (backgroundRoot != null && backgroundRoot.activeSelf)
-                backgroundRoot.SetActive(false);
-
-        }
+            LobbyBackgroundChainMotion.Hide(backgroundRoot);
     }
 
     private void HandleBackButtonClicked()
     {
-        // Å½»ç ÁØºñ È­¸é¿¡¼­´Â BackgroundPanelÀ» ¹Ù·Î ´ÝÁö ¾Ê°í
-        // LobbyEquipPanelUIÀÇ Á¤»ó Close °æ·Î¸¦ »ç¿ëÇØ Info/Ready ÅðÀå ½½¶óÀÌµå¸¦ Àç»ýÇÕ´Ï´Ù.
+        // Å½ï¿½ï¿½ ï¿½Øºï¿½ È­ï¿½é¿¡ï¿½ï¿½ï¿½ï¿½ BackgroundPanelï¿½ï¿½ ï¿½Ù·ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½
+        // LobbyEquipPanelUIï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Close ï¿½ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ Info/Ready ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ìµå¸¦ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (readyPresentationActive && LobbyEquipPanelUI.TryCloseOpenReadyPanel())
             return;
 
         Action closeAction = activeCloseAction;
         GameObject panelToClose = activePanel;
 
-        // ÆÐ³Îº° Close¿¡´Â ±¸¸Å ¿¬Ãâ Áß ´Ý±â ±ÝÁö °°Àº °íÀ¯ Á¶°ÇÀÌ ÀÖÀ» ¼ö ÀÖÀ¸¹Ç·Î
-        // Close°¡ µî·ÏµÇ¾î ÀÖÀ¸¸é °á°ú¸¦ °­Á¦·Î µ¤¾î¾²Áö ¾Ê°í ÇØ´ç °æ·Î¸¸ ½ÇÇàÇÕ´Ï´Ù.
+        // ï¿½Ð³Îºï¿½ Closeï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ý±ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½
+        // Closeï¿½ï¿½ ï¿½ï¿½ÏµÇ¾ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½î¾²ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½Ø´ï¿½ ï¿½ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (closeAction != null)
         {
             closeAction.Invoke();

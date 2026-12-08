@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, IPointerClickHandler
 {
     private static readonly Color NormalIconColor = Color.white;
-    internal static readonly Color32 FocusBackColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    private Color32 focusBackColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
     [SerializeField] private GameObject gamepadFocusIndicator;
 
     [Header("UI")]
@@ -164,6 +164,12 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
     public void SetSelected(bool selected)
     {
         isSelected = selected && HasItem;
+        RefreshHighlight();
+    }
+
+    internal void SetFocusBackColor(Color32 color)
+    {
+        focusBackColor = color;
         RefreshHighlight();
     }
 
@@ -350,7 +356,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
         if (borderImage == null)
             return;
 
-        borderImage.color = showGamepadFocus || (HasItem && isHovered) ? (Color)FocusBackColor : normalBorderColor;
+        borderImage.color = showGamepadFocus || (HasItem && isHovered) ? (Color)focusBackColor : normalBorderColor;
     }
 
     private void AutoBind()

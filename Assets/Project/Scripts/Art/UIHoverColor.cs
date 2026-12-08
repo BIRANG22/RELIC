@@ -7,6 +7,8 @@ public class UIHoverColor : MonoBehaviour,
     IPointerEnterHandler,
     IPointerExitHandler
 {
+    internal static readonly Color32 LobbyBackHighlight = new Color32(0x19, 0x2B, 0x46, 0xFF);
+
     [Header("Target")]
     [SerializeField] private Image targetImage;
 

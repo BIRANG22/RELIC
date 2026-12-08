@@ -269,7 +269,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         // 전용 파편은 해금된 경우에만, 공용 파편은 구매한 경우에만 Back 호버 색상을 사용합니다.
         // 잠금/미구매 상태에서도 스케일 호버는 별도로 정상 동작합니다.
         bool canChangeBackColor = hovered && !isLocked && (!isCommonRune || isPurchased);
-        Color target = canChangeBackColor ? ParseColorOrWhite("#3C4476") : originalBackColor;
+        Color target = canChangeBackColor ? (Color)UIHoverColor.LobbyBackHighlight : originalBackColor;
         color.r = target.r;
         color.g = target.g;
         color.b = target.b;

@@ -17,6 +17,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     [Header("활성화 조건")]
     [SerializeField] private bool activateOnClick = true;
     [SerializeField] private bool activateOnHover = true;
+    [SerializeField] private bool mouseOnly;
 
     [Header("페이드 설정")]
     [SerializeField, Min(0f)] private float fadeInDuration = 0.2f;
@@ -48,17 +49,44 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     {
         if (button == null) button = GetComponent<Button>();
         if (button != null) button.onClick.AddListener(OnButtonClicked);
+        if (mouseOnly)
+        {
+            GamepadNavigationRouter.InputDeviceChanged += HideTargetsInGamepadMode;
+            HideTargetsInGamepadMode();
+        }
     }
 
     private void OnDisable()
     {
         if (button != null) button.onClick.RemoveListener(OnButtonClicked);
+        GamepadNavigationRouter.InputDeviceChanged -= HideTargetsInGamepadMode;
         pointerInside = false;
         selectionHidden = false;
+        StopTransitions();
+        if (resetTargetsOnDisable || mouseOnly)
+            ResetTargets();
+    }
+
+    private void HideTargetsInGamepadMode()
+    {
+        if (!GamepadNavigationRouter.UsingGamepad)
+            return;
+
+        pointerInside = false;
+        StopTransitions();
+        ResetTargets();
+    }
+
+    private void StopTransitions()
+    {
         foreach (var pair in runningTransitions)
             if (pair.Value != null) StopCoroutine(pair.Value);
         runningTransitions.Clear();
-        if (!resetTargetsOnDisable || targetObjects == null) return;
+    }
+
+    private void ResetTargets()
+    {
+        if (targetObjects == null) return;
         clickedTargets.Clear();
         foreach (var target in targetObjects)
         {
@@ -114,7 +142,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.Dispatching)
+        if (GamepadNavigationRouter.UsingGamepad && (mouseOnly || !GamepadNavigationRouter.Dispatching))
             return;
 
         pointerInside = true;
@@ -176,7 +204,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     private void TransitionTarget(GameObject target, bool show, bool hoverTransition)
     {
-        if (target == null) return;
+        if (target == null || (show && mouseOnly && GamepadNavigationRouter.UsingGamepad)) return;
         Vector3 original = OriginalPosition(target);
         if (runningTransitions.TryGetValue(target, out Coroutine old) && old != null)
             StopCoroutine(old);

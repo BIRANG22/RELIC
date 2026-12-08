@@ -325,7 +325,7 @@ public class Setting : MonoBehaviour
             return;
 
         characterSettingClosing = true;
-
+        LobbyPositionSharedModalBackground.BeginBackgroundCloseForOwner(this);
         if (characterSettingFadeCoroutine != null)
             StopCoroutine(characterSettingFadeCoroutine);
 

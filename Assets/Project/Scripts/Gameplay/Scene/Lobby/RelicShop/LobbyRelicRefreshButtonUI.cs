@@ -11,6 +11,8 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text priceText;
     [SerializeField] private TMP_Text labelText;
+    [SerializeField] private Image hoverImage;
+    private static readonly Color32 DisabledLabelColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
     [Header("Disabled Visual")]
     [SerializeField, Range(0f, 1f)] private float disabledImageBrightness = 0.7f;
 
@@ -101,7 +103,7 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
         Color priceColor = originalPriceColor ?? priceText.color;
         priceText.color = interactable ? priceColor : GetDimmedColor(priceColor);
         if (labelText != null && originalLabelColor is Color labelColor)
-            labelText.color = interactable ? labelColor : GetDimmedColor(labelColor);
+            labelText.color = interactable ? labelColor : DisabledLabelColor;
 
         bool effectsInteractable = interactable && !UIPanelButton.IsMenuPanelOpen;
         ApplyHoverInteractable(effectsInteractable);
@@ -170,7 +172,7 @@ public sealed class LobbyRelicRefreshButtonUI : MonoBehaviour
         for (int i = 0; i < refreshImages.Length; i++)
         {
             Image image = refreshImages[i];
-            if (!ShouldApplyBrightness(image, button != null ? button.targetGraphic : null))
+            if (image == hoverImage || !ShouldApplyBrightness(image, button != null ? button.targetGraphic : null))
                 continue;
 
             Color original = refreshImageOriginalColors[i];

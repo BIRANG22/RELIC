@@ -437,7 +437,7 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
             return;
 
         pointerInside = true;
-        ApplyRgb(BattleBagItemSlotUI.FocusBackColor);
+        ApplyRgb(UIHoverColor.LobbyBackHighlight);
         if (nameTooltip != null && nameTarget != null && displayNameProvider != null)
             nameTooltip.Show(nameTarget, displayNameProvider);
     }
@@ -498,7 +498,7 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
 
     private void RefreshBack()
     {
-        ApplyRgb(pointerPressed ? PressedColor : pointerInside ? BattleBagItemSlotUI.FocusBackColor : NormalColor);
+        ApplyRgb(pointerPressed ? PressedColor : pointerInside ? UIHoverColor.LobbyBackHighlight : NormalColor);
     }
 
     private void ApplyRgb(Color32 rgb)
@@ -515,7 +515,7 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         if (back == null)
             return;
 
-        Color color = gamepadFocused ? BattleBagItemSlotUI.FocusBackColor : rgb;
+        Color color = gamepadFocused ? UIHoverColor.LobbyBackHighlight : rgb;
         float flash = Mathf.Clamp01((confirmFlashEnd - Time.unscaledTime) / ConfirmFlashDuration);
         color = Color.Lerp(color, Color.white, flash * 0.6f);
         color.a = back.color.a;
