@@ -315,6 +315,7 @@ public class CharBtn : MonoBehaviour,
 
     private void OnEnable()
     {
+        GamepadNavigationRouter.InputDeviceChanged += OnInputDeviceChanged;
         DisableLockedButtonEffects();
         UpdateCharacterHoverLine(false);
         AutoPrepareCharacterSelectIcon();
@@ -334,6 +335,7 @@ public class CharBtn : MonoBehaviour,
 
     private void OnDisable()
     {
+        GamepadNavigationRouter.InputDeviceChanged -= OnInputDeviceChanged;
         UpdateCharacterHoverLine(false);
         ResetEquipmentSlotVisual(relicSlotVisual);
         ResetEquipmentSlotVisual(compoundSlotVisual);
@@ -942,39 +944,8 @@ public class CharBtn : MonoBehaviour,
 
     private void SetCharBtnHover(bool hovered)
     {
-        CacheCharBtnOriginalScale();
-
-        if (rect == null)
-            return;
-
         isCharBtnHovered = hovered && !isLocked;
-
-        if (charBtnHoverCoroutine != null)
-        {
-            StopCoroutine(charBtnHoverCoroutine);
-            charBtnHoverCoroutine = null;
-        }
-
-        float scaleMultiplier;
-
-        if (IsInfoPanelPartyEditButton())
-            scaleMultiplier = 1f;
-        else if (isViewedCharacter)
-            scaleMultiplier = Mathf.Max(0f, viewedCharacterFixedScale);
-        else if (isCharBtnHovered)
-            scaleMultiplier = Mathf.Max(0f, charBtnHoverScale);
-        else
-            scaleMultiplier = 1f;
-
-        Vector3 targetScale = charBtnOriginalScale * scaleMultiplier;
-
-        if (!isActiveAndEnabled || charBtnHoverTransitionDuration <= 0f)
-        {
-            rect.localScale = targetScale;
-            return;
-        }
-
-        charBtnHoverCoroutine = StartCoroutine(AnimateCharBtnHoverRoutine(targetScale));
+        RefreshCharacterSelectScale(false);
     }
 
     private IEnumerator AnimateCharBtnHoverRoutine(Vector3 targetScale)
@@ -1465,6 +1436,12 @@ public class CharBtn : MonoBehaviour,
     {
         rgbSource.a = alpha;
         return rgbSource;
+    }
+
+    private void OnInputDeviceChanged()
+    {
+        if (GetComponentInParent<Setting>(true) != null)
+            SetCharBtnHover(false);
     }
 
     private void RefreshCharacterSelectScale(bool immediate)

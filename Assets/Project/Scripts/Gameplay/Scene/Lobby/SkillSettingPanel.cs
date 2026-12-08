@@ -67,14 +67,11 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
     [SerializeField] private Image skillTooltipRangeImage;
     [SerializeField] private Image skillTooltipResourceImage;
     [SerializeField] private TMP_Text skillTooltipResourceText;
+    [SerializeField] private TMP_Text skillTooltipDurationText;
     [SerializeField] private TMP_Text skillTooltipNameText;
     [SerializeField] private TMP_Text skillTooltipDescriptionText;
     [SerializeField] private TMP_Text skillTooltipTypeText;
     [SerializeField] private Image skillTooltipLineImage;
-    [Tooltip("호버한 스킬 아이콘을 기준으로 한 툴팁 X 오프셋입니다.")]
-    [SerializeField] private float skillTooltipOffsetX = 50f;
-    [Tooltip("호버한 스킬 아이콘을 기준으로 한 툴팁 Y 오프셋입니다.")]
-    [SerializeField] private float skillTooltipOffsetY = 50f;
     [SerializeField, Min(0f)] private float skillTooltipFadeInDuration = 0.25f;
     [SerializeField, Min(0f)] private float skillTooltipFadeOutDuration = 0.05f;
 
@@ -109,9 +106,8 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
     private readonly Image[] skillTooltipEntryBacks = new Image[3];
     private static readonly Color SkillTooltipEntryUsedColor = new Color32(0xEE, 0xEE, 0xEE, 0xFF);
     private static readonly Color SkillTooltipEntryUnusedColor = new Color32(0x11, 0x11, 0x11, 0xFF);
-    private TMP_Text skillTooltipOriginalResourceText;
-    private float skillTooltipOriginalResourceFontSize;
-    private bool skillTooltipOriginalResourceAutoSize;
+    private RectTransform skillTooltipTypeRoot;
+    private float skillTooltipNameWidth;
 
 
     private bool IsDirectSelectionLayout => true;
@@ -507,6 +503,9 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             if (child != null) skillTooltipResourceText = child.GetComponent<TMP_Text>();
         }
 
+        if (skillTooltipDurationText == null)
+            skillTooltipDurationText = tooltip.Find("Duration_Text")?.GetComponent<TMP_Text>();
+
         if (skillTooltipNameText == null)
         {
             Transform child = tooltip.Find("NameText");
@@ -533,6 +532,9 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             if (type != null) skillTooltipTypeText = type.GetComponent<TMP_Text>();
         }
 
+        if (skillTooltipTypeRoot == null)
+            skillTooltipTypeRoot = tooltip.Find("Type") as RectTransform;
+
         Transform entrySlot = tooltip.Find("Entry_Slot");
         if (entrySlot == null)
             entrySlot = FindChildByName(tooltip, "Entry_Slot");
@@ -543,21 +545,18 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             skillTooltipEntryBacks[i] = back != null ? back.GetComponent<Image>() : null;
         }
 
-        if (skillTooltipResourceText != null && skillTooltipOriginalResourceText != skillTooltipResourceText)
-        {
-            skillTooltipOriginalResourceText = skillTooltipResourceText;
-            skillTooltipOriginalResourceFontSize = skillTooltipResourceText.fontSize;
-            skillTooltipOriginalResourceAutoSize = skillTooltipResourceText.enableAutoSizing;
-        }
-
         EnsureDynamicTextOwnership(skillTooltipTypeText);
         EnsureDynamicTextOwnership(skillTooltipResourceText);
+        EnsureDynamicTextOwnership(skillTooltipDurationText);
         EnsureDynamicTextOwnership(skillTooltipNameText);
         EnsureDynamicTextOwnership(skillTooltipDescriptionText);
     }
 
     public void ShowSkillTooltip(SkillIconButton sourceButton, SkillMasterData skill)
     {
+        if (GamepadNavigationRouter.Dispatching && settingController != null && !settingController.ShowingGamepadEffects)
+            return;
+
         if (sourceButton == null || skill == null)
             return;
 
@@ -566,9 +565,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             return;
 
         hoveredTooltipSource = sourceButton;
-        SetPlainTmpText(skillTooltipNameText, GameDataLocalization.SkillName(skill));
-        SetPlainTmpText(skillTooltipTypeText, GetSkillTooltipTypeDisplayName(skill));
-        SetRichTmpText(skillTooltipDescriptionText, BuildSkillDetailsText(skill));
         ApplySkillTooltipLineColor(skill.Rarity);
 
         int occupiedEntries = Mathf.Clamp(skill.Entry, 0, skillTooltipEntryBacks.Length);
@@ -582,20 +578,11 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
         bool isPassiveSkill = skill.Category == Category.Passive;
         if (skillTooltipResourceText != null)
-        {
-            if (isPassiveSkill)
-            {
-                skillTooltipResourceText.enableAutoSizing = false;
-                skillTooltipResourceText.fontSize = 20f;
-                SetPlainTmpText(skillTooltipResourceText, GameLocalization.Get("battle.skill.passive_duration"));
-            }
-            else
-            {
-                skillTooltipResourceText.fontSize = skillTooltipOriginalResourceFontSize;
-                skillTooltipResourceText.enableAutoSizing = skillTooltipOriginalResourceAutoSize;
-                SetPlainTmpText(skillTooltipResourceText, Mathf.Max(0, skill.ResourceCostValue).ToString());
-            }
-        }
+            skillTooltipResourceText.gameObject.SetActive(!isPassiveSkill);
+        if (skillTooltipDurationText != null)
+            skillTooltipDurationText.gameObject.SetActive(isPassiveSkill);
+        if (skillTooltipTypeRoot != null)
+            skillTooltipTypeRoot.gameObject.SetActive(skill.IsFastSkill == 1);
 
         if (skillTooltipRangeImage != null)
         {
@@ -623,26 +610,21 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             }
         }
 
-        PositionSkillTooltip(sourceButton.transform as RectTransform);
-
         if (!skillTooltipPanel.activeSelf)
         {
             skillTooltipCanvasGroup.alpha = 0f;
             skillTooltipPanel.SetActive(true);
-            // Enable-time static localizers must not overwrite dynamic skill data.
-            EnsureDynamicTextOwnership(skillTooltipTypeText);
-            EnsureDynamicTextOwnership(skillTooltipResourceText);
-            EnsureDynamicTextOwnership(skillTooltipNameText);
-            EnsureDynamicTextOwnership(skillTooltipDescriptionText);
-            // 패널 활성화 시 로컬라이저가 이전 스킬의 자원 수치를 복원하지 않도록 다시 적용합니다.
-            if (skillTooltipResourceText != null)
-                SetPlainTmpText(skillTooltipResourceText,
-                    isPassiveSkill ? GameLocalization.Get("battle.skill.passive_duration") : Mathf.Max(0, skill.ResourceCostValue).ToString());
-            SetPlainTmpText(skillTooltipNameText, GameDataLocalization.SkillName(skill));
-            SetPlainTmpText(skillTooltipTypeText, GetSkillTooltipTypeDisplayName(skill));
-            SetRichTmpText(skillTooltipDescriptionText, BuildSkillDetailsText(skill));
         }
 
+        SetPlainTmpText(skillTooltipNameText, GameDataLocalization.SkillName(skill));
+        SetRichTmpText(skillTooltipDescriptionText, BuildSkillDetailsText(skill));
+        if (isPassiveSkill)
+            SetPlainTmpText(skillTooltipDurationText, GameLocalization.Get("battle.skill.passive_duration", "\uC9C0\uC18D"));
+        else
+            SetPlainTmpText(skillTooltipResourceText, Mathf.Max(0, skill.ResourceCostValue).ToString());
+        UpdateSkillTooltipType(skill.IsFastSkill == 1);
+
+        LobbySlotTooltipPosition.Place(skillTooltipPanel.transform as RectTransform, sourceButton.transform as RectTransform);
         StartSkillTooltipFade(1f, skillTooltipFadeInDuration, false);
     }
 
@@ -722,29 +704,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
         skillTooltipFadeCoroutine = null;
     }
-
-    private void PositionSkillTooltip(RectTransform sourceRect)
-    {
-        if (sourceRect == null || skillTooltipPanel == null)
-            return;
-
-        RectTransform tooltipRect = skillTooltipPanel.transform as RectTransform;
-        RectTransform parentRect = tooltipRect != null ? tooltipRect.parent as RectTransform : null;
-        if (tooltipRect == null || parentRect == null)
-            return;
-
-        Canvas canvas = tooltipRect.GetComponentInParent<Canvas>();
-        Camera uiCamera = null;
-        if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
-            uiCamera = canvas.worldCamera;
-
-        Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(uiCamera, sourceRect.position);
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, screenPoint, uiCamera, out Vector2 localPoint))
-        {
-            tooltipRect.anchoredPosition = localPoint + new Vector2(skillTooltipOffsetX, skillTooltipOffsetY);
-        }
-    }
-
 
     private void ApplySkillTooltipResourceColor(ReferenceResource resource)
     {
@@ -1857,26 +1816,39 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             .Replace("<br />", "\n");
     }
 
-    private static string GetSkillTooltipTypeDisplayName(SkillMasterData skill)
+    private void UpdateSkillTooltipType(bool isFastSkill)
     {
-        if (skill == null) return string.Empty;
-        if (skill.Category == Category.Move || skill.Rarity == SkillRarity.Move)
-            return GameLocalization.Get("common.move");
-        if (skill.Category == Category.Passive)
-            return GameLocalization.Get("common.passive");
-        if (skill.IsFastSkill == 1 && skill.SkillType == SkillType.Buff)
-            return GameLocalization.Get("common.fast_buff");
-        if (skill.IsFastSkill == 1 && skill.SkillType == SkillType.Debuff)
-            return GameLocalization.Get("common.fast_debuff");
-        if (skill.IsFastSkill == 1 && skill.SkillType == SkillType.Attack)
-            return GameLocalization.Get("common.fast_attack");
-        switch (skill.SkillType)
-        {
-            case SkillType.Attack: return GameLocalization.Get("common.attack");
-            case SkillType.Buff: return GameLocalization.Get("common.buff");
-            case SkillType.Debuff: return GameLocalization.Get("common.debuff");
-            default: return string.Empty;
-        }
+        if (skillTooltipNameText == null || skillTooltipTypeRoot == null)
+            return;
+
+        RectTransform nameRect = skillTooltipNameText.rectTransform;
+        if (skillTooltipNameWidth <= 0f)
+            skillTooltipNameWidth = nameRect.rect.width;
+
+        const float gap = 8f;
+        float badgeWidth = skillTooltipTypeRoot.rect.width;
+        float nameWidth = isFastSkill ? Mathf.Max(0f, skillTooltipNameWidth - badgeWidth - gap) : skillTooltipNameWidth;
+        float left = nameRect.localPosition.x + nameRect.rect.xMin;
+        nameRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, nameWidth);
+        Vector3 namePosition = nameRect.localPosition;
+        namePosition.x = left - nameRect.rect.xMin;
+        nameRect.localPosition = namePosition;
+        skillTooltipNameText.textWrappingMode = TextWrappingModes.NoWrap;
+        skillTooltipNameText.overflowMode = TextOverflowModes.Ellipsis;
+
+        if (!isFastSkill)
+            return;
+
+        string localeCode = LocalizationSettings.SelectedLocale?.Identifier.Code;
+        SetPlainTmpText(skillTooltipTypeText, string.IsNullOrEmpty(localeCode) || localeCode.StartsWith("ko", StringComparison.OrdinalIgnoreCase)
+            ? "\uC120\uC81C"
+            : GameLocalization.Get("ui.record.fast_skill", "Fast"));
+
+        float textWidth = Mathf.Min(nameWidth, skillTooltipNameText.GetPreferredValues(skillTooltipNameText.text, Mathf.Infinity, Mathf.Infinity).x);
+        Vector3 badgePosition = skillTooltipTypeRoot.localPosition;
+        badgePosition.x = left + textWidth + gap - skillTooltipTypeRoot.rect.xMin;
+        badgePosition.y = namePosition.y + nameRect.rect.center.y - skillTooltipTypeRoot.rect.center.y;
+        skillTooltipTypeRoot.localPosition = badgePosition;
     }
 
     private string BuildSkillDetailsText(SkillMasterData skill)

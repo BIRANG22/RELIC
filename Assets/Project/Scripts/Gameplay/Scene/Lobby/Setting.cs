@@ -291,6 +291,7 @@ public class Setting : MonoBehaviour
 
     private void OnDisable()
     {
+        ResetGamepadEffects();
         if (characterSettingFadeCoroutine != null)
         {
             StopCoroutine(characterSettingFadeCoroutine);
@@ -676,6 +677,44 @@ public class Setting : MonoBehaviour
             holdButton = targetButton.gameObject.AddComponent<SettingTestLevelHoldButton>();
 
         holdButton.Setup(this, isLevelUpButton, testLevelHoldStartDelay, testLevelHoldRepeatInterval);
+    }
+
+    internal CharBtn CycleGamepadCharacter(int direction) => charPick?.CycleSettingCharacter(direction);
+
+    internal GameObject GetAdjacentGamepadRune(IReadOnlyList<GameObject> targets, GameObject current, int direction)
+        => runeSettingPanelScript != null ? runeSettingPanelScript.GetAdjacentGamepadRune(targets, current, direction) : null;
+
+    internal bool ShowingGamepadEffects { get; private set; }
+
+    internal void ResetGamepadEffects() => ShowingGamepadEffects = false;
+
+    internal void ToggleGamepadEffects(GameObject selection)
+    {
+        ShowingGamepadEffects = !ShowingGamepadEffects;
+        if (ShowingGamepadEffects)
+        {
+            RefreshGamepadEffectTooltip(selection);
+            return;
+        }
+
+        skillSettingPanelScript?.HideSkillTooltip(null);
+        runeSettingPanelScript?.HideRuneTooltip();
+    }
+
+    internal void RefreshGamepadEffectTooltip(GameObject selection)
+    {
+        if (!ShowingGamepadEffects || selection == null)
+            return;
+
+        var skill = selection.GetComponentInParent<SkillIconButton>();
+        if (skill != null && skill.CurrentSkillData != null)
+            skillSettingPanelScript?.ShowSkillTooltip(skill, skill.CurrentSkillData);
+        else
+        {
+            var rune = selection.GetComponentInParent<RuneIconButton>();
+            if (rune != null)
+                runeSettingPanelScript?.ShowRuneTooltip(rune.CurrentRuneData, rune.transform as RectTransform);
+        }
     }
 
     public void OpenCharacterSetting(string characterId)

@@ -288,6 +288,28 @@ public class CharPick : MonoBehaviour
         ClickBtn(btn, true);
     }
 
+    internal CharBtn CycleSettingCharacter(int direction)
+    {
+        if (ResolveCharacterSelectUsage() != CharacterSelectUsage.CharacterSettingInfoOnly)
+            return null;
+
+        int first = direction < 0 ? 4 : 0;
+        int current = centerIndex >= 0 && centerIndex < charBtns.Count && charBtns[centerIndex] != null
+            ? ExtractTrailingNumber(charBtns[centerIndex].name) : -1;
+        for (int step = 0; step < 5; step++)
+        {
+            int index = current >= 0 && current < 5 ? (current + direction * (step + 1) + 5) % 5 : first + direction * step;
+            CharBtn candidate = charBtns.Find(button => button != null && button.name == $"CharBtn_{index}");
+            if (candidate == null || !candidate.isActiveAndEnabled || candidate.IsLocked || !HasUsableCharacterData(candidate))
+                continue;
+
+            ClickBtn(candidate);
+            return candidate;
+        }
+
+        return null;
+    }
+
     public void ClickBtn(CharBtn btn, bool playPartyActionSound)
     {
         int index = charBtns.IndexOf(btn);
