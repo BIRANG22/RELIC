@@ -22,6 +22,7 @@ public class HoverClickObjectToggle : MonoBehaviour,
     [SerializeField] private bool resetSelectionOnEnable = true;
 
     private bool isHovered;
+    private bool modalHighlight;
     private bool isSelected;
     private Coroutine gamepadPress;
 
@@ -96,6 +97,19 @@ public class HoverClickObjectToggle : MonoBehaviour,
         RefreshTargetState();
     }
 
+    internal void KeepModalHighlight()
+    {
+        modalHighlight = true;
+        RefreshTargetState();
+    }
+
+    internal void RestoreModalHover(bool hovered)
+    {
+        modalHighlight = false;
+        isHovered = hovered;
+        RefreshTargetState();
+    }
+
     internal void PulseGamepadPress(float duration)
     {
         if (!isActiveAndEnabled)
@@ -116,7 +130,7 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
     private void RefreshTargetState()
     {
-        bool active = isHovered || gamepadPress != null || (keepActiveOnClick && isSelected);
+        bool active = isHovered || modalHighlight || gamepadPress != null || (keepActiveOnClick && isSelected);
         SetTargetsActive(active);
     }
 

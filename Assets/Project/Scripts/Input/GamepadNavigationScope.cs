@@ -14,6 +14,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     [Tooltip("Sibling controls that can show independently of the screen owner, such as a shared Continue button.")]
     public GameObject[] additionalVisibilityRoots = System.Array.Empty<GameObject>();
     public Transform[] regions = System.Array.Empty<Transform>();
+    public bool switchRegionsWithLeftStick;
     [Tooltip("Additional lists navigated together with region 1, without adding a tab stop.")]
     public Transform[] secondRegionAdditionalRoots = System.Array.Empty<Transform>();
     public GameObject[] explicitTargets = System.Array.Empty<GameObject>();
@@ -86,6 +87,12 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     void OnEnable()
     {
         Active.Remove(this); Active.Add(this); opened = ++sequence;
+        if (switchRegionsWithLeftStick)
+        {
+            regionIndex = 0;
+            selected = null;
+            returnSelection = null;
+        }
         if (erosionCatalog != null && regionIndex == 1)
         {
             regionIndex = 0;
@@ -198,13 +205,18 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 !(component is CompoundRecipeMaterialInteraction)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
+            if (switchRegionsWithLeftStick &&
+                !component.TryGetComponent<CompoundRecipeMaterialInteraction>(out _) &&
+                !component.TryGetComponent<BattleBagItemSlotUI>(out _)) continue;
             if (component.gameObject == optionsPrimary || component.gameObject == optionsSave ||
                 (previousTabButton != null && component.gameObject == previousTabButton.gameObject) ||
                 (nextTabButton != null && component.gameObject == nextTabButton.gameObject)) continue;
             if (equipmentSelection != null && equipmentSelection.GamepadHasSelection &&
                 primaryButton != null && component.gameObject == primaryButton.gameObject) continue;
             if (battle != null && regionIndex == 0 && battle.IsConsumableTarget(component.gameObject)) continue;
-            if (IsUsable(component.gameObject)) targets.Add(component.gameObject);
+            if (IsUsable(component.gameObject) ||
+                (switchRegionsWithLeftStick && component.TryGetComponent<CultureTankInventorySlotClickRelay>(out _)))
+                targets.Add(component.gameObject);
         }
     }
     public static bool IsUsable(GameObject target)

@@ -38,12 +38,14 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
     [SerializeField] private GameObject material2Selection;
     [SerializeField] private GameObject material3Selection;
     private LobbyCultureTankPanelPresenter cultureTankPresenter;
+    internal string CompoundId { get; private set; }
 
     public void Bind(DataManager dataManager, CompoundData compound, CompoundReferenceNameTooltip tooltip)
     {
         if (dataManager == null || compound == null)
             return;
 
+        CompoundId = compound.CompoundId;
         ResolveReferences();
         ResolveCultureTankPresenter();
 
@@ -171,10 +173,13 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
             canRegisterRecipe,
             () => TryRegisterRecipeMaterials(materialId1, materialId2, materialId3),
             tooltip,
-            compoundIcon != null ? compoundIcon.rectTransform : compoundRoot as RectTransform,
-            discovered ? () => GameDataLocalization.CompoundName(compound) : null,
+            discovered && compoundIcon != null && compoundIcon.gameObject.activeInHierarchy
+                ? compoundIcon.rectTransform : compoundRoot as RectTransform,
+            discovered ? () => GameDataLocalization.CompoundName(compound)
+                : () => GameLocalization.Get(LocalizationKeys.Record.Undiscovered, "\uBBF8\uBC1C\uACAC"),
             () => cultureTankPresenter != null && cultureTankPresenter.IsRecipeMaterialSelected(materialId1) &&
-                cultureTankPresenter.IsRecipeMaterialSelected(materialId2) && cultureTankPresenter.IsRecipeMaterialSelected(materialId3), compoundSelection);
+                cultureTankPresenter.IsRecipeMaterialSelected(materialId2) && cultureTankPresenter.IsRecipeMaterialSelected(materialId3),
+            compoundSelection, allowReadOnlyFocus: true);
     }
 
     private void ConfigureMaterialInteraction(
@@ -376,17 +381,22 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
     private static readonly Color32 NormalColor = new Color32(0x22, 0x22, 0x22, 0xFF);
-    private static readonly Color32 HoverColor = new Color32(0x33, 0x33, 0x33, 0xFF);
     private static readonly Color32 PressedColor = new Color32(0x11, 0x11, 0x11, 0xFF);
+    private const float ConfirmFlashDuration = 0.16f;
 
     private GameObject selectionBackground;
+    private GameObject gamepadFocusIndicator;
     private System.Func<bool> selectionProvider;
     private Image back;
     private bool interactionEnabled;
-    public bool GamepadInteractable => interactionEnabled;
+    private bool allowReadOnlyFocus;
+    public bool GamepadInteractable => interactionEnabled || allowReadOnlyFocus;
+    internal bool CanConfirm => interactionEnabled;
+    internal bool IsRegistered => selectionProvider?.Invoke() == true;
     private bool pointerInside;
     private bool pointerPressed;
     private bool clickCanceledByExit;
+    private float confirmFlashEnd;
     private Action onClick;
     private CompoundReferenceNameTooltip nameTooltip;
     private RectTransform nameTarget;
@@ -400,12 +410,15 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         RectTransform tooltipTarget,
         System.Func<string> nameProvider,
         System.Func<bool> isSelected = null,
-        GameObject selection = null)
+        GameObject selection = null,
+        bool allowReadOnlyFocus = false)
     {
         selectionBackground = selection;
+        gamepadFocusIndicator = transform.Find("Select")?.gameObject;
         selectionProvider = isSelected;
         back = targetBack;
         interactionEnabled = enabled;
+        this.allowReadOnlyFocus = allowReadOnlyFocus;
         onClick = clickAction;
         nameTooltip = tooltip;
         nameTarget = tooltipTarget;
@@ -420,11 +433,11 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (LobbyReadyDragHoverGate.BlockHover(eventData)) return;
-        if (!interactionEnabled)
+        if (!GamepadInteractable)
             return;
 
         pointerInside = true;
-        ApplyRgb(HoverColor);
+        ApplyRgb(BattleBagItemSlotUI.FocusBackColor);
         if (nameTooltip != null && nameTarget != null && displayNameProvider != null)
             nameTooltip.Show(nameTarget, displayNameProvider);
     }
@@ -457,34 +470,56 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         if (!interactionEnabled || eventData.button != PointerEventData.InputButton.Left)
             return;
 
-        bool shouldInvoke = pointerPressed && pointerInside && !clickCanceledByExit;
+        bool gamepadConfirm = GamepadNavigationRouter.Dispatching &&
+            GamepadNavigationRouter.IsGamepadFocused(transform);
+        bool shouldInvoke = pointerPressed && (gamepadConfirm || (pointerInside && !clickCanceledByExit));
         pointerPressed = false;
         clickCanceledByExit = false;
 
-        ApplyRgb(pointerInside ? HoverColor : NormalColor);
         if (shouldInvoke)
+        {
+            confirmFlashEnd = Time.unscaledTime + ConfirmFlashDuration;
             onClick?.Invoke();
+        }
+        if (isActiveAndEnabled)
+            RefreshBack();
     }
 
     private void OnDisable()
     {
+        confirmFlashEnd = 0f;
         pointerInside = false;
         pointerPressed = false;
         clickCanceledByExit = false;
         ApplyRgb(NormalColor);
     }
 
-    private void LateUpdate() => ApplyRgb(pointerPressed ? PressedColor : pointerInside ? HoverColor : NormalColor);
+    private void LateUpdate() => RefreshBack();
+
+    private void RefreshBack()
+    {
+        ApplyRgb(pointerPressed ? PressedColor : pointerInside ? BattleBagItemSlotUI.FocusBackColor : NormalColor);
+    }
 
     private void ApplyRgb(Color32 rgb)
     {
-        bool selected = isActiveAndEnabled && selectionProvider != null && selectionProvider();
-        if (selectionBackground != null && selectionBackground.activeSelf != selected) selectionBackground.SetActive(selected);
+        bool gamepadFocused = isActiveAndEnabled && GamepadNavigationRouter.IsGamepadFocused(transform);
+        bool selected = isActiveAndEnabled && IsRegistered;
+        if (selectionBackground == gamepadFocusIndicator)
+            selected |= gamepadFocused;
+        if (selectionBackground != null && selectionBackground.activeSelf != selected)
+            selectionBackground.SetActive(selected);
+        if (gamepadFocusIndicator != null && gamepadFocusIndicator != selectionBackground &&
+            gamepadFocusIndicator.activeSelf != gamepadFocused)
+            gamepadFocusIndicator.SetActive(gamepadFocused);
         if (back == null)
             return;
 
-        float alpha = back.color.a;
-        back.color = new Color(rgb.r / 255f, rgb.g / 255f, rgb.b / 255f, alpha);
+        Color color = gamepadFocused ? BattleBagItemSlotUI.FocusBackColor : rgb;
+        float flash = Mathf.Clamp01((confirmFlashEnd - Time.unscaledTime) / ConfirmFlashDuration);
+        color = Color.Lerp(color, Color.white, flash * 0.6f);
+        color.a = back.color.a;
+        back.color = color;
     }
 }
 

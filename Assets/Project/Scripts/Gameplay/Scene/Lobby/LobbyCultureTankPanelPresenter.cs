@@ -12,6 +12,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 {
     private const int StorageMinimumSlotCount = 12;
     private const float PassiveRefreshInterval = 0.25f;
+    private static readonly Color32 InactiveRegionLineColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
 
     [SerializeField] private GameObject panelRoot;
     [SerializeField] private RectTransform contentRoot;
@@ -20,6 +21,14 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     [SerializeField] private BattleBagItemSlotUI storageSlotPrefab;
     [SerializeField] private ScrollRect storageScrollRect;
     [SerializeField] private Scrollbar storageVerticalScrollbar;
+    [SerializeField] private Graphic referenceRegionLine;
+    [SerializeField] private Graphic storageRegionLine;
+    [SerializeField] private GameObject storageEffectTooltipPrefab;
+    private RectTransform storageEffectTooltip;
+    private TMP_Text storageEffectName;
+    private TMP_Text storageEffectDescription;
+    private BattleBagItemSlotUI mouseHoveredStorageSlot;
+    internal bool ShowingStorageEffects { get; private set; }
     [SerializeField] private TankRow[] rows = new TankRow[3];
     [SerializeField] private Button combineButton;
     [SerializeField] private GameObject completionRoot;
@@ -65,6 +74,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     private int selectedSlotIndex = -1;
     private float nextPassiveRefreshTime;
     private Coroutine automaticClaimCoroutine;
+    internal bool IsCraftResultPending => automaticClaimCoroutine != null;
+    private string lastCraftWarning;
 
     public bool IsOpen => panelRoot != null && panelRoot.activeSelf;
     private void Awake() { BindSceneObjects(); BindCultureStorageHeader(); BindButtons(); EnsureStorageSlots(); if (compoundCombineVfx != null) compoundCombineVfx.SetActive(false); }
@@ -96,6 +107,167 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         RefreshAll();
     }
 
+    private void LateUpdate()
+    {
+        if (GamepadNavigationRouter.UsingGamepad || !IsOpen)
+        {
+            if (mouseHoveredStorageSlot != null && !ShowingStorageEffects)
+                HideStorageEffectTooltip();
+            mouseHoveredStorageSlot = null;
+            return;
+        }
+
+        BattleBagItemSlotUI hoveredSlot = null;
+        RectTransform viewport = storageScrollRect != null ? storageScrollRect.viewport : null;
+        if (viewport != null && !UIPanelButton.IsMenuPanelOpen &&
+            (UIManager.Instance == null || !UIManager.Instance.IsConfirmDialogOpen))
+        {
+            Canvas canvas = viewport.GetComponentInParent<Canvas>();
+            Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? canvas.worldCamera : null;
+            if (RectTransformUtility.RectangleContainsScreenPoint(viewport, Input.mousePosition, camera))
+            {
+                foreach (BattleBagItemSlotUI slot in storageSlots)
+                {
+                    if (slot != null && slot.HasItem && IsPointerOverSlot(slot))
+                    {
+                        hoveredSlot = slot;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (hoveredSlot != null)
+            ShowStorageEffects(hoveredSlot.gameObject);
+        else if (mouseHoveredStorageSlot != null)
+            HideStorageEffectTooltip();
+        mouseHoveredStorageSlot = hoveredSlot;
+    }
+
+    internal void SetGamepadRegionHighlight(int regionIndex)
+    {
+        SetRegionLineColor(referenceRegionLine, regionIndex == 0);
+        SetRegionLineColor(storageRegionLine, regionIndex == 1);
+    }
+
+    private bool CanShowStorageEffects(GameObject selection)
+    {
+        return storageEffectTooltipPrefab != null && storageContentRoot != null && selection != null &&
+            selection.transform.IsChildOf(storageContentRoot) &&
+            selection.TryGetComponent(out BattleBagItemSlotUI slot) && slot.HasItem;
+    }
+
+    internal void ToggleStorageEffects(GameObject selection)
+    {
+        if (ShowingStorageEffects)
+        {
+            HideStorageEffects();
+            return;
+        }
+
+        if (storageEffectTooltipPrefab == null)
+            return;
+
+        ShowingStorageEffects = true;
+        UpdateStorageEffects(selection);
+    }
+
+    internal void UpdateStorageEffects(GameObject selection)
+    {
+        if (ShowingStorageEffects)
+            ShowStorageEffects(selection);
+    }
+
+    private void ShowStorageEffects(GameObject selection)
+    {
+        if (!CanShowStorageEffects(selection) || panelRoot.transform is not RectTransform parent)
+        {
+            if (storageEffectTooltip != null)
+                storageEffectTooltip.gameObject.SetActive(false);
+            return;
+        }
+
+        if (storageEffectTooltip == null)
+        {
+            storageEffectTooltip = Instantiate(storageEffectTooltipPrefab, parent, false).GetComponent<RectTransform>();
+            storageEffectName = storageEffectTooltip.Find("NameText")?.GetComponent<TMP_Text>();
+            storageEffectDescription = storageEffectTooltip.Find("DescriptionText")?.GetComponent<TMP_Text>();
+            LocalizedTMPText.ProtectDynamicOwnership(storageEffectName);
+            LocalizedTMPText.ProtectDynamicOwnership(storageEffectDescription);
+            foreach (Graphic graphic in storageEffectTooltip.GetComponentsInChildren<Graphic>(true))
+                graphic.raycastTarget = false;
+        }
+
+        bool opening = !storageEffectTooltip.gameObject.activeSelf;
+        if (opening)
+        {
+            storageEffectTooltip.transform.SetAsLastSibling();
+            storageEffectTooltip.gameObject.SetActive(true);
+        }
+
+        var slot = selection.GetComponent<BattleBagItemSlotUI>();
+        var data = DataManager.Instance;
+        var item = data?.ItemDatabase?.Get(slot.ItemId);
+        string name = slot.ItemId;
+        string description = string.Empty;
+        if (item != null)
+        {
+            name = GameDataLocalization.ItemName(item);
+            description = GameDataLocalization.ItemDescription(item);
+        }
+        else if (data?.CompoundDatabase != null && data.CompoundDatabase.TryGet(slot.ItemId, out var compound))
+        {
+            name = GameDataLocalization.CompoundName(compound);
+            description = GameDataLocalization.CompoundEffectDescription(compound);
+        }
+
+        bool nameChanged = SetStorageEffectText(storageEffectName, name);
+        bool descriptionChanged = SetStorageEffectText(storageEffectDescription, description);
+        if (opening || nameChanged || descriptionChanged)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(storageEffectTooltip);
+
+        RectTransform anchor = slot.RectTransform;
+        Vector3 rightCenter = anchor.TransformPoint(new Vector3(anchor.rect.xMax, anchor.rect.center.y, 0f));
+        var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(storageEffectTooltip);
+        Vector3 tooltipLeftCenter = new Vector3(bounds.min.x, bounds.center.y, 0f);
+        storageEffectTooltip.position += rightCenter - storageEffectTooltip.TransformPoint(tooltipLeftCenter);
+    }
+
+    internal void HideStorageEffects()
+    {
+        ShowingStorageEffects = false;
+        HideStorageEffectTooltip();
+    }
+
+    private void HideStorageEffectTooltip()
+    {
+        if (storageEffectTooltip != null)
+            storageEffectTooltip.gameObject.SetActive(false);
+    }
+
+    private static bool SetStorageEffectText(TMP_Text label, string value)
+    {
+        value ??= string.Empty;
+        if (label == null || label.text == value)
+            return false;
+
+        label.text = value;
+        LocaleTMPFontGuard.Prepare(label);
+        label.ForceMeshUpdate();
+        return true;
+    }
+
+    private static void SetRegionLineColor(Graphic line, bool active)
+    {
+        if (line == null)
+            return;
+
+        Color color = active ? Color.white : (Color)InactiveRegionLineColor;
+        if (line.color != color)
+            line.color = color;
+    }
+
     public void Open()
     {
         if (LobbyPositionModalInputBlocker.IsBlockedByAnother(this)) return;
@@ -123,6 +295,9 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     private void OnDisable()
     {
+        mouseHoveredStorageSlot = null;
+        HideStorageEffects();
+        SetGamepadRegionHighlight(-1);
         if (automaticClaimCoroutine != null)
         {
             StopCoroutine(automaticClaimCoroutine);
@@ -181,14 +356,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             return;
 
         LobbyRuntimeData lobby = GetLobby();
-        if (!CultureTankResearchService.TryGetTank(lobby, GetSlotId(index), out _))
-            return;
-
         if (CultureTankResearchService.TryRemoveIngredient(lobby, GetSlotId(index), out _))
-            SaveAndPublish();
-
-        selectedSlotIndex = -1;
-        RefreshAll();
+            CompleteIngredientRemoval();
     }
 
     public bool TryRegisterRecipeMaterial(string itemId)
@@ -204,13 +373,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
         // 조합식 재료도 Storage 슬롯과 동일하게 토글합니다.
         // 이미 배양조에 들어 있는 재료라면 다시 클릭했을 때 제거합니다.
-        if (TryRemoveStorageItemFromTank(lobby, normalizedItemId))
-        {
-            selectedSlotIndex = -1;
-            SaveAndPublish();
-            RefreshAll();
+        if (TryDeregisterIngredient(lobby, normalizedItemId))
             return true;
-        }
 
         return SelectInventoryItem(normalizedItemId);
     }
@@ -234,9 +398,12 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         if (Array.Exists(materialIds, string.IsNullOrEmpty))
             return false;
 
+        CultureTankResearchService.Normalize(lobby);
+
         // 현재 배양조에 들어 있는 재료까지 포함해, 레시피 3종을 모두 보유했을 때만 한 번에 교체합니다.
         // 재료가 부족하면 기존 배양조 상태는 건드리지 않습니다.
         var availableCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var registeredCounts = new Dictionary<string, int>(StringComparer.Ordinal);
         if (lobby.BagItemIds != null)
         {
             for (int i = 0; i < lobby.BagItemIds.Count; i++)
@@ -246,35 +413,67 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         if (lobby.CultureTankResearches != null)
         {
             for (int i = 0; i < lobby.CultureTankResearches.Count; i++)
-                AddRecipeMaterialCount(availableCounts, lobby.CultureTankResearches[i]?.ItemId);
+                AddRecipeMaterialCount(registeredCounts, lobby.CultureTankResearches[i]?.ItemId);
         }
 
         var requiredCounts = new Dictionary<string, int>(StringComparer.Ordinal);
         for (int i = 0; i < materialIds.Length; i++)
             AddRecipeMaterialCount(requiredCounts, materialIds[i]);
 
+        bool allRecipeIngredientsRegistered = lobby.CultureTankResearches?.Count == materialIds.Length;
         foreach (KeyValuePair<string, int> required in requiredCounts)
         {
             availableCounts.TryGetValue(required.Key, out int available);
-            if (available < required.Value)
-                return false;
-        }
-
-        // 검증이 끝난 뒤에만 기존 재료를 Storage로 돌려놓고 레시피 순서대로 1~3번 배양조에 등록합니다.
-        if (lobby.CultureTankResearches != null && lobby.CultureTankResearches.Count > 0)
-        {
-            for (int i = lobby.CultureTankResearches.Count - 1; i >= 0; i--)
+            registeredCounts.TryGetValue(required.Key, out int registered);
+            if (available + registered < required.Value)
             {
-                CultureTankResearchRuntimeData research = lobby.CultureTankResearches[i];
-                if (research != null && !string.IsNullOrWhiteSpace(research.ItemId))
-                    lobby.BagItemIds.Add(research.ItemId.Trim());
+                ShowInsufficientIngredientsWarning();
+                return false;
             }
-            lobby.CultureTankResearches.Clear();
+            allRecipeIngredientsRegistered &= registered == required.Value;
         }
 
+        if (allRecipeIngredientsRegistered)
+        {
+            ReturnRecipeIngredientsToStorage(lobby);
+            AudioManager.Instance?.PlaySfx(materialRemoveSoundId);
+            selectedSlotIndex = -1;
+            SaveAndPublish();
+            RefreshAll();
+            return true;
+        }
+
+        bool canKeepRegistered = true;
+        foreach (KeyValuePair<string, int> registered in registeredCounts)
+        {
+            if (!requiredCounts.TryGetValue(registered.Key, out int required) || registered.Value > required)
+            {
+                canKeepRegistered = false;
+                break;
+            }
+        }
+
+        if (!canKeepRegistered)
+        {
+            ReturnRecipeIngredientsToStorage(lobby);
+            registeredCounts.Clear();
+        }
+
+        int nextSlot = 0;
         for (int i = 0; i < materialIds.Length; i++)
         {
-            if (!CultureTankResearchService.TryPlaceIngredient(lobby, GetSlotId(i), materialIds[i], out string error))
+            string itemId = materialIds[i];
+            if (registeredCounts.TryGetValue(itemId, out int registered) && registered > 0)
+            {
+                registeredCounts[itemId] = registered - 1;
+                continue;
+            }
+
+            while (nextSlot < materialIds.Length &&
+                CultureTankResearchService.TryGetTank(lobby, GetSlotId(nextSlot), out _))
+                nextSlot++;
+
+            if (!CultureTankResearchService.TryPlaceIngredient(lobby, GetSlotId(nextSlot++), itemId, out string error))
             {
                 Debug.LogWarning($"[LobbyCultureTankPanelPresenter] 레시피 재료 자동 등록 실패: {error}");
                 return false;
@@ -286,6 +485,21 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         SaveAndPublish();
         RefreshAll();
         return true;
+    }
+
+    private static void ReturnRecipeIngredientsToStorage(LobbyRuntimeData lobby)
+    {
+        if (lobby.CultureTankResearches == null)
+            return;
+
+        lobby.BagItemIds ??= new List<string>();
+        for (int i = lobby.CultureTankResearches.Count - 1; i >= 0; i--)
+        {
+            string itemId = NormalizeRecipeMaterialId(lobby.CultureTankResearches[i]?.ItemId);
+            if (!string.IsNullOrEmpty(itemId))
+                lobby.BagItemIds.Add(itemId);
+        }
+        lobby.CultureTankResearches.Clear();
     }
 
     private static string NormalizeRecipeMaterialId(string itemId)
@@ -355,15 +569,27 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     private void Combine()
     {
+        if (!CanMutate())
+            return;
+
         DataManager data = DataManager.Instance;
         LobbyRuntimeData lobby = GetLobby();
+        if (IsCraftResultPending || !string.IsNullOrWhiteSpace(lobby?.CompletedCultureTankCombinationId))
+            return;
+
+        if (lobby != null && lobby.CultureTankResearches.Count < 3)
+        {
+            ShowInsufficientIngredientsWarning();
+            return;
+        }
+
         // 이미 완성된 연성제가 남아 있다면 새 생성으로 취급하지 않습니다.
         bool hadCompletedCompound = !string.IsNullOrWhiteSpace(lobby?.CompletedCultureTankCombinationId);
         if (!CultureTankResearchService.TryCombine(lobby, data?.ItemDatabase, data?.CompoundDatabase, out string compoundId, out string error))
         {
             bool invalidRecipe = string.Equals(
                 error,
-                "No compound recipe matches these ingredients.",
+                CultureTankResearchService.InvalidRecipeError,
                 StringComparison.Ordinal);
 
             string warningMessage = invalidRecipe
@@ -372,10 +598,14 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
                     "조합식이 올바르지 않습니다.")
                 : GameLocalization.Get("lobby.cannot_combine");
 
-            SettingWarningUI.ShowMessage(warningMessage);
+            ShowCraftWarning(warningMessage);
             Debug.LogWarning($"[LobbyCultureTankPanelPresenter] {error}");
             return;
         }
+
+        if (lastCraftWarning != null)
+            SettingWarningUI.HideMessageIfShowing(lastCraftWarning);
+        lastCraftWarning = null;
 
         // 조합이 성공한 순간 도감 발견 상태와 Reference 프리팹을 즉시 갱신합니다.
         // completion -> Storage 이동 연출은 별도로 0.5초 뒤 시작됩니다.
@@ -395,6 +625,19 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             PlayCompoundCombineVfx();
 
         AudioManager.Instance?.PlaySfx(materialCombineSoundId);
+    }
+
+    private void ShowInsufficientIngredientsWarning()
+    {
+        ShowCraftWarning(GameLocalization.Get(
+            "warning.compound.ingredients_required",
+            "\uC7AC\uB8CC\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."));
+    }
+
+    private void ShowCraftWarning(string message)
+    {
+        if (SettingWarningUI.ShowMessage(message))
+            lastCraftWarning = message;
     }
 
     private void PlayCompoundCombineVfx()
@@ -756,19 +999,30 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
         // 이미 CultureTankRow에 등록된 재료를 다시 클릭하면 해당 Row에서 제거합니다.
         // 제거 후 RefreshAll()에서 Storage 슬롯 선택 효과도 함께 해제됩니다.
-        if (TryRemoveStorageItemFromTank(lobby, normalizedItemId))
-        {
-            AudioManager.Instance?.PlaySfx(materialRemoveSoundId);
-            selectedSlotIndex = -1;
-            SaveAndPublish();
-            RefreshAll();
+        if (TryDeregisterIngredient(lobby, normalizedItemId))
             return;
-        }
 
         if (!HasEmptyTankSlot(lobby))
             return;
 
         SelectInventoryItem(normalizedItemId);
+    }
+
+    private bool TryDeregisterIngredient(LobbyRuntimeData lobby, string itemId)
+    {
+        if (!TryRemoveStorageItemFromTank(lobby, itemId))
+            return false;
+
+        CompleteIngredientRemoval();
+        return true;
+    }
+
+    private void CompleteIngredientRemoval()
+    {
+        AudioManager.Instance?.PlaySfx(materialRemoveSoundId);
+        selectedSlotIndex = -1;
+        SaveAndPublish();
+        RefreshAll();
     }
 
     private static bool TryRemoveStorageItemFromTank(LobbyRuntimeData lobby, string itemId)

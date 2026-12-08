@@ -1,6 +1,7 @@
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Relic.Gameplay.Data;
 using TMPro;
@@ -67,6 +68,10 @@ public class UIManager : Singleton<UIManager>
     private Button cachedQuitButton;
     private TMP_Text cachedQuitText;
     private bool menuCameraPauseActive;
+    private GameObject modalOpener;
+    private GameObject restoredModalOpener;
+    private int restoredModalFrame = -1;
+    private readonly List<RaycastResult> modalPointerHits = new();
 
     public static bool WasOptionPanelClosedByEscapeThisFrame => lastOptionClosedByEscapeFrame == Time.frameCount;
     public static bool WasRecordPanelClosedByEscapeThisFrame => lastRecordClosedByEscapeFrame == Time.frameCount;
@@ -78,6 +83,75 @@ public class UIManager : Singleton<UIManager>
     public bool IsOptionPanelOpen => optionPanelInstance != null && optionPanelInstance.activeInHierarchy;
     public bool IsRecordPanelOpen => recordPanelInstance != null && recordPanelInstance.activeInHierarchy;
     public bool IsConfirmDialogOpen => confirmDialogInstance != null && confirmDialogInstance.activeInHierarchy;
+
+    internal void KeepModalOpenerHighlight(GameObject opener)
+    {
+        if (opener == null || modalOpener != null)
+            return;
+
+        if (!IsTitleScene() && (cachedMenuPanel == null ||
+            !cachedMenuPanel.activeInHierarchy || !opener.transform.IsChildOf(cachedMenuPanel.transform)))
+            return;
+
+        modalOpener = opener;
+        if (opener.TryGetComponent(out ButtonAnimationCoroutine animation))
+            animation.KeepModalHighlight();
+        if (opener.TryGetComponent(out HoverClickObjectToggle toggle))
+            toggle.KeepModalHighlight();
+
+        var scope = opener.GetComponentInParent<GamepadNavigationScope>();
+        if (scope != null)
+            scope.selected = opener;
+    }
+
+    internal bool SuppressModalOpenerHoverSound(GameObject target)
+    {
+        // The EventSystem or gamepad router can re-enter the opener on the next frame.
+        return target == modalOpener ||
+            (target == restoredModalOpener && Time.frameCount <= restoredModalFrame + 1);
+    }
+
+    private void LateUpdate()
+    {
+        if (modalOpener == null || IsOptionPanelOpen || IsRecordPanelOpen || IsConfirmDialogOpen)
+            return;
+
+        GameObject opener = modalOpener;
+        restoredModalOpener = opener;
+        restoredModalFrame = Time.frameCount;
+        modalOpener = null;
+
+        var eventSystem = EventSystem.current;
+        PointerEventData pointer = null;
+        bool hovered = GamepadNavigationRouter.UsingGamepad && GamepadNavigationScope.IsUsable(opener);
+        if (!GamepadNavigationRouter.UsingGamepad && eventSystem != null)
+        {
+#if ENABLE_INPUT_SYSTEM
+            if (Mouse.current != null)
+                pointer = new PointerEventData(eventSystem) { position = Mouse.current.position.ReadValue() };
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            pointer = new PointerEventData(eventSystem) { position = Input.mousePosition };
+#endif
+            if (pointer != null)
+            {
+                eventSystem.RaycastAll(pointer, modalPointerHits);
+                if (modalPointerHits.Count > 0)
+                {
+                    pointer.pointerCurrentRaycast = modalPointerHits[0];
+                    var hit = pointer.pointerCurrentRaycast.gameObject;
+                    hovered = hit != null && hit.transform.IsChildOf(opener.transform);
+                }
+                modalPointerHits.Clear();
+            }
+            if (!hovered && eventSystem.currentSelectedGameObject == opener)
+                eventSystem.SetSelectedGameObject(null);
+        }
+
+        if (opener.TryGetComponent(out ButtonAnimationCoroutine animation))
+            animation.RestoreModalHover(hovered, pointer);
+        if (opener.TryGetComponent(out HoverClickObjectToggle toggle))
+            toggle.RestoreModalHover(hovered);
+    }
 
     protected override void Awake()
     {
@@ -554,8 +628,12 @@ public class UIManager : Singleton<UIManager>
         return highestOrder;
     }
 
-    public void ShowGiveUpConfirm()
+    internal void ShowMenuGiveUpConfirm(GameObject opener)
     {
+        if (IsLobbyScene())
+            return;
+
+        KeepModalOpenerHighlight(opener);
         ShowBattleGiveUpConfirm();
     }
 
@@ -879,7 +957,7 @@ public class UIManager : Singleton<UIManager>
         if (menuPanel != cachedMenuPanel)
         {
             if (cachedRecordButton != null)
-                cachedRecordButton.onClick.RemoveListener(ShowRecord);
+                cachedRecordButton.onClick.RemoveListener(ShowMenuRecord);
 
             cachedMenuPanel = menuPanel;
             EnsureMenuPanelTextRefresher(cachedMenuPanel);
@@ -890,8 +968,7 @@ public class UIManager : Singleton<UIManager>
 
             if (cachedRecordButton != null)
             {
-                cachedRecordButton.onClick.RemoveListener(ShowRecord);
-                cachedRecordButton.onClick.AddListener(ShowRecord);
+                cachedRecordButton.onClick.AddListener(ShowMenuRecord);
             }
         }
 
@@ -919,6 +996,13 @@ public class UIManager : Singleton<UIManager>
                     : GameLocalization.Get(BattleQuitButtonLocalizationKey, "저장 후 종료");
             RefreshTmpText(cachedQuitText);
         }
+    }
+
+    private void ShowMenuRecord()
+    {
+        if (cachedRecordButton != null)
+            KeepModalOpenerHighlight(cachedRecordButton.gameObject);
+        ShowRecord();
     }
 
     private static bool IsTutorialBattleRun()

@@ -14,6 +14,9 @@ public class RecordOpenButton : MonoBehaviour, IPointerEnterHandler
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (UIManager.Instance != null && UIManager.Instance.SuppressModalOpenerHoverSound(gameObject))
+            return;
+
         if (playHoverSound && AudioManager.Instance != null)
             AudioManager.Instance.PlaySfx(hoverSfx);
     }
@@ -30,6 +33,7 @@ public class RecordOpenButton : MonoBehaviour, IPointerEnterHandler
             return;
         }
 
+        uiManager.KeepModalOpenerHighlight(gameObject);
         uiManager.ShowRecord();
     }
 

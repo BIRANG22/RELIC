@@ -110,6 +110,14 @@ public class SettingWarningUI : MonoBehaviour
         return ShowMessage(GameLocalization.Format(key, arguments));
     }
 
+    internal static void HideMessageIfShowing(string message)
+    {
+        var warning = Instance;
+        if (warning != null && warning.isShowing && warning.messageText != null &&
+            string.Equals(warning.messageText.text, message, System.StringComparison.Ordinal))
+            warning.HideImmediate();
+    }
+
     public static string GetSkillMemoryUnlockLevelMessage(int requiredLevel)
     {
         return GameLocalization.Format(LocalizationKeys.Warning.SkillMemoryUnlockLevel, Mathf.Max(0, requiredLevel));
