@@ -56,7 +56,7 @@ MonoBehaviour:
   - iconId: icon_mon_skill_021
     sprite: {fileID: 21300000, guid: b212ff7f10e0d1c41aa09ad9e68765d9, type: 3}
   - iconId: icon_mon_skill_022
-    sprite: {fileID: 21300000, guid: 49677a240b8924e4bbc88d6d540b6ba7, type: 3}
+    sprite: {fileID: 21300000, guid: 84a71a7a57c390a4f91230634a749714, type: 3}
   - iconId: icon_mon_skill_023
     sprite: {fileID: 21300000, guid: 31505ea75e122f24fb035da6910a1eb1, type: 3}
   - iconId: icon_mon_skill_024
@@ -71,3 +71,14 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 30ada915ceb02a1459d86a9305afd101, type: 3}
   - iconId: icon_mon_skill_029
     sprite: {fileID: 21300000, guid: 53a027b94f3ccca40bfdd079a2695763, type: 3}
+  - iconId: icon_mon_skill_030
+    sprite: {fileID: 21300000, guid: 6e65ee8945fbad643bbdc6f6edcd08ea, type: 3}
+  - iconId: icon_mon_skill_031
+    sprite: {fileID: 21300000, guid: 144b6ca48ca122f4c8de9d0cd22d5962, type: 3}
+  - iconId: icon_mon_skill_032
+    sprite: {fileID: 21300000, guid: 846d512f09d579748844b84a8cde2374, type: 3}
+  - iconId: icon_mon_skill_033
+    sprite: {fileID: 21300000, guid: 9ef188a0e4b580345924fb33f753ef17, type: 3}
+  - iconId: icon_mon_skill_034
+    sprite: {fileID: 21300000, guid: ffb6c99ba00fcc64985455287951d03b, type: 3}
+  skillOverrides: []
