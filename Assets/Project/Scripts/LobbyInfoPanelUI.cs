@@ -8,15 +8,15 @@ using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
 /// <summary>
-/// Lobby Info_PanelÀÇ CharacterSelect¿Í À¯¹°/¿¬¼ºÁ¦ ¼±ÅÃ ÀåÂøÀ» °ü¸®ÇÕ´Ï´Ù.
+/// Lobby Info_Panelï¿½ï¿½ CharacterSelectï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 ///
-/// µ¿ÀÛ:
-/// 1. Info_Panel/Relic ¶Ç´Â Compound ¸ñ·ÏÀÇ ½½·ÔÀ» Å¬¸¯ÇØ ¾ÆÀÌÅÛÀ» ¼±ÅÃÇÕ´Ï´Ù.
-/// 2. CharacterSelect/CharBtn_0~4ÀÇ Relic/Back ¶Ç´Â Compound/Back¿¡ ¸¶¿ì½º¸¦ ¿Ã¸®¸é
-///    ÀåÂø °¡´ÉÇÑ °æ¿ì BackÀÌ #3C4476À¸·Î Ç¥½ÃµË´Ï´Ù.
-/// 3. BackÀ» Å¬¸¯ÇÏ¸é ÇØ´ç CharBtnÀÇ CharacterId¸¦ ±âÁØÀ¸·Î ¼±ÅÃ ¾ÆÀÌÅÛÀ» ¹Ù·Î ÀåÂøÇÕ´Ï´Ù.
+/// ï¿½ï¿½ï¿½ï¿½:
+/// 1. Info_Panel/Relic ï¿½Ç´ï¿½ Compound ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Å¬ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+/// 2. CharacterSelect/CharBtn_0~4ï¿½ï¿½ Relic/Back ï¿½Ç´ï¿½ Compound/Backï¿½ï¿½ ï¿½ï¿½ï¿½ì½ºï¿½ï¿½ ï¿½Ã¸ï¿½ï¿½ï¿½
+///    ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ Backï¿½ï¿½ #3C4476ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ÃµË´Ï´ï¿½.
+/// 3. Backï¿½ï¿½ Å¬ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½Ø´ï¿½ CharBtnï¿½ï¿½ CharacterIdï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ù·ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 ///
-/// ±âÁ¸ µå·¡±× ¾Ø µå·ÓÀº LobbyEquipPanelUI°¡ °è¼Ó ´ã´çÇÏ¸ç ÀÌ ½ºÅ©¸³Æ®´Â Å¬¸¯ ÀåÂø¸¸ º¸°­ÇÕ´Ï´Ù.
+/// ï¿½ï¿½ï¿½ï¿½ ï¿½å·¡ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ LobbyEquipPanelUIï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½ ï¿½ï¿½Å©ï¿½ï¿½Æ®ï¿½ï¿½ Å¬ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class LobbyInfoPanelUI : MonoBehaviour
@@ -31,27 +31,27 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     [SerializeField] private GameObject panelRoot;
 
     [Header("Character Select")]
-    [Tooltip("Info_Panel/CharacterSelect. ºñ¿öµÎ¸é ÀÌ¸§À¸·Î ÀÚµ¿ ¿¬°áÇÕ´Ï´Ù.")]
+    [Tooltip("Info_Panel/CharacterSelect. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½Ì¸ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
     [SerializeField] private Transform characterSelectRoot;
 
     [Header("Inventory")]
-    [Tooltip("Info_Panel/Relic. ºñ¿öµÎ¸é ÀÌ¸§À¸·Î ÀÚµ¿ ¿¬°áÇÕ´Ï´Ù.")]
+    [Tooltip("Info_Panel/Relic. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½Ì¸ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
     [SerializeField] private Transform relicInventoryRoot;
-    [Tooltip("Info_Panel/Compound. ºñ¿öµÎ¸é ÀÌ¸§À¸·Î ÀÚµ¿ ¿¬°áÇÕ´Ï´Ù.")]
+    [Tooltip("Info_Panel/Compound. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½Ì¸ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
     [SerializeField] private Transform compoundInventoryRoot;
 
     [Header("Tooltip")]
-    [Tooltip("Info_Panel/TooltipPanel. ºñ¿öµÎ¸é Info_Panel ¾Æ·¡¿¡¼­ ÀÚµ¿À¸·Î Ã£½À´Ï´Ù.")]
+    [Tooltip("Info_Panel/TooltipPanel. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ Info_Panel ï¿½Æ·ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.")]
     [SerializeField] private GameObject tooltipPanel;
-    [Tooltip("TooltipPanel/DetailNameText. ºñ¿öµÎ¸é ÀÚµ¿À¸·Î Ã£½À´Ï´Ù.")]
+    [Tooltip("TooltipPanel/DetailNameText. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.")]
     [SerializeField] private TMP_Text tooltipNameText;
-    [Tooltip("TooltipPanel/DetailDescriptionText. ºñ¿öµÎ¸é ÀÚµ¿À¸·Î Ã£½À´Ï´Ù.")]
+    [Tooltip("TooltipPanel/DetailDescriptionText. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.")]
     [SerializeField] private TMP_Text tooltipDescriptionText;
-    [Tooltip("TooltipPanel/Line. ºñ¿öµÎ¸é ÀÚµ¿À¸·Î Ã£½À´Ï´Ù.")]
+    [Tooltip("TooltipPanel/Line. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.")]
     [SerializeField] private Image tooltipLineImage;
-    [Tooltip("È£¹ö ´ë»óÀÇ ¿À¸¥ÂÊ Áß¾ÓÀ» ±âÁØÀ¸·Î TooltipPanel¿¡ ´õÇÒ X À§Ä¡ÀÔ´Ï´Ù. Canvas ·ÎÄÃ ÁÂÇ¥ ±âÁØÀÌ¶ó ÇØ»óµµ¿¡ ¿µÇâÀ» ¹ŞÁö ¾Ê½À´Ï´Ù.")]
-    [SerializeField] private float tooltipOffsetX = 24f;
-    [Tooltip("È£¹ö ´ë»óÀÇ ¿À¸¥ÂÊ Áß¾ÓÀ» ±âÁØÀ¸·Î TooltipPanel¿¡ ´õÇÒ Y À§Ä¡ÀÔ´Ï´Ù. Canvas ·ÎÄÃ ÁÂÇ¥ ±âÁØÀÌ¶ó ÇØ»óµµ¿¡ ¿µÇâÀ» ¹ŞÁö ¾Ê½À´Ï´Ù.")]
+    [Tooltip("ìˆ˜í‰ ê°„ê²©ì…ë‹ˆë‹¤. ì™¼ìª½ì— í‘œì‹œí•  ë•Œë„ ê°™ì€ ê°„ê²©ì„ ì‚¬ìš©í•©ë‹ˆë‹¤.")]
+    [Min(0f)][SerializeField] private float tooltipOffsetX = 12f;
+    [Tooltip("ì•„ì´ì½˜ ìœ—ë³€ì„ ê¸°ì¤€ìœ¼ë¡œ í•œ ì„¸ë¡œ ì˜¤í”„ì…‹ì…ë‹ˆë‹¤.")]
     [SerializeField] private float tooltipOffsetY = 0f;
     [Header("Tooltip Screen Bounds")]
     [SerializeField] private bool keepTooltipInsideScreen = true;
@@ -70,9 +70,10 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     private CanvasGroup tooltipCanvasGroup;
     private Coroutine tooltipFadeCoroutine;
     private string tooltipOwnerKey;
+    private Color? tooltipLineDefaultColor;
 
-    // Relic/Compound ContentÀÇ ½½·ÔÀº Info_PanelÀÌ ¿­¸° µÚ¿¡µµ ·±Å¸ÀÓ¿¡ »õ·Î »ı¼ºµÉ ¼ö ÀÖ½À´Ï´Ù.
-    // »õ ½½·ÔÀÌ »ı¼ºµÈ ´ÙÀ½ ÇÁ·¹ÀÓºÎÅÍ ¹Ù·Î Hover/Click relay¸¦ ¿¬°áÇÏ±â À§ÇØ °èÃş º¯È­¸¦ °è¼Ó È®ÀÎÇÕ´Ï´Ù.
+    // Relic/Compound Contentï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Info_Panelï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ú¿ï¿½ï¿½ï¿½ ï¿½ï¿½Å¸ï¿½Ó¿ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ö½ï¿½ï¿½Ï´ï¿½.
+    // ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Óºï¿½ï¿½ï¿½ ï¿½Ù·ï¿½ Hover/Click relayï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï±ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È­ï¿½ï¿½ ï¿½ï¿½ï¿½ È®ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     private int lastRelicContentChildCount = -1;
     private int lastCompoundContentChildCount = -1;
 
@@ -102,7 +103,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     private void Start()
     {
-        // LobbyEquipPanelUI°¡ µ¿ÀûÀ¸·Î »ı¼º/°»½ÅÇÑ ½½·Ô±îÁö ÇÑ ¹ø ´õ ¿¬°áÇÕ´Ï´Ù.
+        // LobbyEquipPanelUIï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ô±ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         BindInventorySelectionTargets();
         BindCharacterEquipmentTargets();
         CacheInventoryContentChildCounts();
@@ -110,8 +111,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        // ReadyRelicSlot / ReadyCompoundSlot ÇÁ¸®ÆÕÀº ÆĞ³ÎÀÌ ÀÌ¹Ì È°¼ºÈ­µÈ µÚ¿¡ »ı¼ºµÉ ¼ö ÀÖ½À´Ï´Ù.
-        // ContentÀÇ ÀÚ½Ä ¼ö°¡ ¹Ù²ï ÇÁ·¹ÀÓ¿¡ »õ ½½·ÔÀ» ´Ù½Ã Ã£¾Æ relay¸¦ ¿¬°áÇÕ´Ï´Ù.
+        // ReadyRelicSlot / ReadyCompoundSlot ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ğ³ï¿½ï¿½ï¿½ ï¿½Ì¹ï¿½ È°ï¿½ï¿½È­ï¿½ï¿½ ï¿½Ú¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ö½ï¿½ï¿½Ï´ï¿½.
+        // Contentï¿½ï¿½ ï¿½Ú½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ù²ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ Ã£ï¿½ï¿½ relayï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (!HasInventoryContentHierarchyChanged())
             return;
 
@@ -120,8 +121,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     }
 
     /// <summary>
-    /// ÇöÀç PartyRuntimeStore »óÅÂ¸¦ CharacterSelect¿¡ ´Ù½Ã ¹İ¿µÇÏ°í,
-    /// µ¿ÀûÀ¸·Î »ı¼ºµÈ À¯¹°/¿¬¼ºÁ¦ ½½·Ô ¹× CharBtn ÀåÂø Å¸±êÀ» ´Ù½Ã ¿¬°áÇÕ´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ï¿½ PartyRuntimeStore ï¿½ï¿½ï¿½Â¸ï¿½ CharacterSelectï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½İ¿ï¿½ï¿½Ï°ï¿½,
+    /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ CharBtn ï¿½ï¿½ï¿½ï¿½ Å¸ï¿½ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public void RefreshCharacterData()
     {
@@ -274,17 +275,17 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (backImage != null)
             backImage.raycastTarget = true;
 
-        // BackÀº ¹°·Ğ, ½ÇÁ¦ ÀåÂø ¾ÆÀÌÄÜÀÌ Raycast TargetÀ» °¡Áö°í ÀÖ¾îµµ
-        // °°Àº ÀåÂø/ÇØÁ¦ ÀÔ·ÂÀ¸·Î Ã³¸®ÇÕ´Ï´Ù. IconÀº BackÀÇ ÀÚ½ÄÀÌ ¾Æ´Ï¶ó
-        // ÇüÁ¦ ¿ÀºêÁ§Æ®ÀÌ¹Ç·Î Back¿¡¸¸ ÀÌº¥Æ®¸¦ ºÙÀÌ¸é Icon Å¬¸¯ÀÌ Àü´ŞµÇÁö ¾Ê½À´Ï´Ù.
+        // Backï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½, ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Raycast Targetï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¾îµµ
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ ï¿½Ô·ï¿½ï¿½ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ï¿½Õ´Ï´ï¿½. Iconï¿½ï¿½ Backï¿½ï¿½ ï¿½Ú½ï¿½ï¿½ï¿½ ï¿½Æ´Ï¶ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½Ì¹Ç·ï¿½ Backï¿½ï¿½ï¿½ï¿½ ï¿½Ìºï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½Ì¸ï¿½ Icon Å¬ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Şµï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         BindEquipmentPointerRelay(back, charButton, isCompound, backImage, itemRoot);
 
         Transform icon = itemRoot.Find("Icon") ?? FindChildRecursive(itemRoot, "Icon");
         if (icon != null)
             BindEquipmentPointerRelay(icon, charButton, isCompound, backImage, itemRoot);
 
-        // °èÃş¿¡ ÀåÂø ÀÌ¹ÌÁö¸¦ Relic/Compound ÀÌ¸§À¸·Î º°µµ ¹èÄ¡ÇÑ °æ¿ì¿¡µµ
-        // ±× ÀÌ¹ÌÁö°¡ Raycast¸¦ ¹ŞÀ¸¸é µ¿ÀÏÇÏ°Ô Å¬¸¯ ÇØÁ¦ÇÒ ¼ö ÀÖµµ·Ï ¿¬°áÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ Relic/Compound ï¿½Ì¸ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½ï¿½ì¿¡ï¿½ï¿½
+        // ï¿½ï¿½ ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ Raycastï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ Å¬ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Öµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         Transform itemImage = itemRoot.Find(rootName);
         if (itemImage != null && itemImage != itemRoot)
             BindEquipmentPointerRelay(itemImage, charButton, isCompound, backImage, itemRoot);
@@ -295,7 +296,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         CharBtn charButton,
         bool isCompound,
         Image backImage,
-        Transform tooltipAnchor)
+        Transform slotRoot)
     {
         if (target == null)
             return;
@@ -315,7 +316,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (relay == null)
             relay = target.gameObject.AddComponent<LobbyInfoEquipmentTargetRelay>();
 
-        relay.Configure(this, charButton, isCompound, backImage, tooltipAnchor);
+        relay.Configure(this, charButton, isCompound, backImage, slotRoot);
     }
 
     internal void SelectInventorySlot(BattleBagItemSlotUI slot, bool isCompound)
@@ -335,7 +336,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         selectedItemIsCompound = isCompound;
         selectedInventorySlot.SetSelected(true);
 
-        // ¹İ´ë Å¸ÀÔ ¸ñ·Ï¿¡¼­ ³²¾Æ ÀÖ´ø ¼±ÅÃ Ç¥½Ã¸¦ Á¦°ÅÇÕ´Ï´Ù.
+        // ï¿½İ´ï¿½ Å¸ï¿½ï¿½ ï¿½ï¿½Ï¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ö´ï¿½ ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½Ã¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         List<BattleBagItemSlotUI> otherSlots = isCompound ? relicInventorySlots : compoundInventorySlots;
         for (int i = 0; i < otherSlots.Count; i++)
         {
@@ -378,21 +379,21 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (!TryGetCharacterRuntime(charButton, out CharacterRuntimeData runtime))
             return false;
 
-        // ÀåÂø ½½·Ô¿¡¼­ ´Ù¸¥ Ä³¸¯ÅÍÀÇ ºó ½½·ÔÀ¸·Î ¿Å±æ ¶§µµ
-        // µå·Ó ´ë»óÀÇ È£¹ö »ö»óÀ» º¸¿©Áİ´Ï´Ù. Å¬¸¯/ÇØÁ¦ÀÇ ±âÁ¸ ÆÇÁ¤Àº
-        // µå·¡±×°¡ ³¡³­ µÚ ±×´ë·Î »ç¿ëÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ô¿ï¿½ï¿½ï¿½ ï¿½Ù¸ï¿½ Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Å±ï¿½ ï¿½ï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½İ´Ï´ï¿½. Å¬ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+        // ï¿½å·¡ï¿½×°ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½×´ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (LobbyReadyDragHoverGate.IsDragging)
             return LobbyReadyDragHoverGate.AllowsEquipmentTargetHover(isCompound);
 
-        // ÀÎº¥Åä¸® ¾ÆÀÌÅÛÀÌ ¼±ÅÃµÇ¾î ÀÖÀ¸¸é °°Àº Á¾·ùÀÇ ÀåÂø ´ë»ó¸¸ È°¼ºÈ­ÇÕ´Ï´Ù.
+        // ï¿½Îºï¿½ï¿½ä¸® ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ÃµÇ¾ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ È°ï¿½ï¿½È­ï¿½Õ´Ï´ï¿½.
         if (!string.IsNullOrWhiteSpace(selectedItemId))
         {
             return selectedItemIsCompound == isCompound &&
                    IsMatchingItemType(selectedItemId, isCompound);
         }
 
-        // ¼±ÅÃ ÁßÀÎ ¾ÆÀÌÅÛÀÌ ¾øÀ» ¶§´Â ÇöÀç ÀåÂø¹°ÀÌ ÀÖ´Â Back¸¸ È°¼ºÈ­ÇÕ´Ï´Ù.
-        // ÀÌ »óÅÂ¿¡¼­ Å¬¸¯ÇÏ¸é ÇØ´ç Àåºñ¸¦ ÇØÁ¦ÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö´ï¿½ Backï¿½ï¿½ È°ï¿½ï¿½È­ï¿½Õ´Ï´ï¿½.
+        // ï¿½ï¿½ ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ Å¬ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½Ø´ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         return HasEquippedItem(runtime, isCompound);
     }
 
@@ -407,7 +408,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
         if (!string.IsNullOrWhiteSpace(selectedItemId))
         {
-            // ¾ÆÀÌÅÛÀ» ¼±ÅÃÇÑ »óÅÂ¿¡¼­´Â ÀåÂøÀ» ¿ì¼±ÇÕ´Ï´Ù.
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ì¼±ï¿½Õ´Ï´ï¿½.
             if (selectedItemIsCompound != isCompound ||
                 !IsMatchingItemType(selectedItemId, isCompound))
             {
@@ -421,22 +422,24 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
                 return false;
 
             ClearInventorySelection();
-            AudioManager.Instance?.PlaySfx(equipmentEquipSfxId);
+            PlayEquipmentEquipSound();
         }
         else
         {
-            // ¾Æ¹« ¾ÆÀÌÅÛµµ ¼±ÅÃÇÏÁö ¾ÊÀº »óÅÂ¿¡¼­ ÀÌ¹Ì ÀåÂøµÈ BackÀ» Å¬¸¯ÇÏ¸é ÇØÁ¦ÇÕ´Ï´Ù.
+            // ï¿½Æ¹ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ûµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ ï¿½Ì¹ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Backï¿½ï¿½ Å¬ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
             changed = UnequipRelic(characterId, runtime);
 
             if (!changed)
                 return false;
+
+            PlayEquipmentUnequipSound();
         }
 
         RefreshAfterEquipmentChange();
         return true;
     }
 
-    // ±âÁ¸ ¿ÜºÎ È£Ãâ°úÀÇ È£È¯À» À§ÇØ À¯ÁöÇÕ´Ï´Ù.
+    // ï¿½ï¿½ï¿½ï¿½ ï¿½Üºï¿½ È£ï¿½ï¿½ï¿½ï¿½ï¿½ È£È¯ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     internal bool TryEquipSelectedToCharacter(CharBtn charButton, bool isCompound)
     {
         if (string.IsNullOrWhiteSpace(selectedItemId))
@@ -454,7 +457,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (!IsMatchingItemType(itemId, isCompound))
             return;
 
-        ShowTooltipForItem(itemId, isCompound, slot.transform as RectTransform, $"inventory:{itemId}:{slot.GetInstanceID()}");
+        ShowTooltipForItem(itemId, isCompound, slot.TooltipAnchor, $"inventory:{itemId}:{slot.GetInstanceID()}");
     }
 
     internal void HideInventoryTooltip(BattleBagItemSlotUI slot)
@@ -462,41 +465,18 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (slot == null)
             return;
 
-        // ÀÌÀü ½½·ÔÀÇ PointerExit°¡ »õ ½½·ÔÀÇ PointerEnterº¸´Ù ´Ê°Ô µé¾î¿À´Â °æ¿ì°¡ ÀÖÀ¸¹Ç·Î
-        // ÇöÀç ÅøÆÁÀ» ½ÇÁ¦·Î ¿¬ ½½·ÔÀÇ ownerKey¿Í Á¤È®È÷ ÀÏÄ¡ÇÒ ¶§¸¸ ´İ½À´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ PointerExitï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ PointerEnterï¿½ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ì°¡ ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ownerKeyï¿½ï¿½ ï¿½ï¿½È®ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½İ½ï¿½ï¿½Ï´ï¿½.
         string itemId = slot.ItemId?.Trim() ?? string.Empty;
         string key = $"inventory:{itemId}:{slot.GetInstanceID()}";
         if (string.Equals(tooltipOwnerKey, key, StringComparison.Ordinal))
             HideTooltip();
     }
 
-    internal void ShowEquipmentTooltip(CharBtn charButton, bool isCompound, RectTransform anchorRect)
-    {
-        if (isCompound) return;
-        if (!TryGetCharacterRuntime(charButton, out CharacterRuntimeData runtime))
-            return;
+    internal void PlayEquipmentEquipSound() => AudioManager.Instance?.PlaySfx(equipmentEquipSfxId);
 
-        ActiveRelicRuntimeUtility.EnsureRelicSlots(runtime);
-        const int slotIndex = 1;
-        if (runtime.EquippedRelicIds == null || slotIndex < 0 || slotIndex >= runtime.EquippedRelicIds.Length)
-            return;
-
-        string itemId = runtime.EquippedRelicIds[slotIndex]?.Trim();
-        if (string.IsNullOrWhiteSpace(itemId) || !IsMatchingItemType(itemId, isCompound))
-            return;
-
-        ShowTooltipForItem(itemId, isCompound, anchorRect, $"equip:{charButton.CharacterId}:{(isCompound ? "compound" : "relic")}");
-    }
-
-    internal void HideEquipmentTooltip(CharBtn charButton, bool isCompound)
-    {
-        if (charButton == null)
-            return;
-
-        string key = $"equip:{charButton.CharacterId}:{(isCompound ? "compound" : "relic")}";
-        if (string.Equals(tooltipOwnerKey, key, StringComparison.Ordinal))
-            HideTooltip();
-    }
+    internal static void PlayEquipmentUnequipSound() =>
+        AudioManager.Instance?.PlaySfx(AudioIds.Sfx.LobbySkillMaterialRemove);
 
     private void ShowTooltipForItem(string itemId, bool isCompound, RectTransform anchorRect, string ownerKey)
     {
@@ -507,8 +487,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (tooltipPanel == null)
             return;
 
-        // ÀÌÀü ½½·Ô¿¡¼­ ½ÃÀÛµÈ ÆäÀÌµå°¡ ³²¾Æ ÀÖÀ¸¸é »õ µ¥ÀÌÅÍ Ç¥½Ã¸¦ ¹æÇØÇÒ ¼ö ÀÖÀ¸¹Ç·Î
-        // »õ ÅøÆÁ µ¥ÀÌÅÍ¸¦ Àû¿ëÇÏ±â Àü¿¡ ¹İµå½Ã Áß´ÜÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ô¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ûµï¿½ ï¿½ï¿½ï¿½Ìµå°¡ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½Ã¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½
+        // ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Í¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï±ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½İµï¿½ï¿½ ï¿½ß´ï¿½ï¿½Õ´Ï´ï¿½.
         if (tooltipFadeCoroutine != null)
         {
             StopCoroutine(tooltipFadeCoroutine);
@@ -529,7 +509,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             }
 
             displayName = GameDataLocalization.CompoundName(compound);
-            description = GameDataLocalization.CompoundEffectDescription(compound);
+            description = RelicDescriptionFormatter.Format(GameDataLocalization.CompoundEffectDescription(compound));
             rarity = compound.Rarity;
         }
         else
@@ -548,8 +528,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
         tooltipOwnerKey = ownerKey;
 
-        // TooltipPanelÀ» ¸ÕÀú È°¼ºÈ­ÇÑ µÚ ÃÖÁ¾ ÅØ½ºÆ®¸¦ ±â·ÏÇÕ´Ï´Ù.
-        // ºñÈ°¼º »óÅÂ¿¡¼­ ¸ÕÀú ±â·ÏÇÏ¸é È°¼ºÈ­ ½Ã Localization ÄÄÆ÷³ÍÆ®°¡ ÀÌÀü ¹®±¸¸¦ ´Ù½Ã µ¤¾î¾µ ¼ö ÀÖ½À´Ï´Ù.
+        // TooltipPanelï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ È°ï¿½ï¿½È­ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ø½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // ï¿½ï¿½È°ï¿½ï¿½ ï¿½ï¿½ï¿½Â¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ï¸ï¿½ È°ï¿½ï¿½È­ ï¿½ï¿½ Localization ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½î¾µ ï¿½ï¿½ ï¿½Ö½ï¿½ï¿½Ï´ï¿½.
         if (!tooltipPanel.activeSelf)
         {
             if (tooltipCanvasGroup != null)
@@ -676,80 +656,50 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     private void PositionTooltipBeside(RectTransform sourceRect)
     {
-        if (sourceRect == null || tooltipPanel == null)
+        if (sourceRect == null || tooltipPanel == null || tooltipPanel.transform is not RectTransform tooltipRect)
             return;
 
-        RectTransform tooltipRect = tooltipPanel.transform as RectTransform;
-        RectTransform parentRect = tooltipRect != null ? tooltipRect.parent as RectTransform : null;
-        if (tooltipRect == null || parentRect == null)
-            return;
-
-        Vector3[] corners = new Vector3[4];
-        sourceRect.GetWorldCorners(corners);
-        Vector3 rightCenterWorld = (corners[2] + corners[3]) * 0.5f;
-        Vector3 local = parentRect.InverseTransformPoint(rightCenterWorld);
-        local.x += tooltipOffsetX;
-        local.y += tooltipOffsetY;
-
-        // Screen ÁÂÇ¥/ÇÈ¼¿ º¯È¯À» °ÅÄ¡Áö ¾Ê°í °°Àº CanvasÀÇ ·ÎÄÃ ÁÂÇ¥¿¡¼­ ¹èÄ¡ÇÏ¹Ç·Î
-        // CanvasScaler¿Í ÇØ»óµµ°¡ ´Ş¶óÁ®µµ È£¹ö ´ë»ó°ú TooltipPanelÀÇ »ó´ë °£°İÀÌ À¯ÁöµË´Ï´Ù.
-        tooltipRect.position = parentRect.TransformPoint(local);
-        if (keepTooltipInsideScreen)
-            ClampTooltipToCanvas(tooltipRect);
-
-    }
-
-    private void ClampTooltipToCanvas(RectTransform tooltipRect)
-    {
         Canvas canvas = tooltipRect.GetComponentInParent<Canvas>();
-        if (canvas == null || canvas.rootCanvas == null)
+        if (canvas == null || canvas.rootCanvas.transform is not RectTransform canvasRect)
             return;
 
-        RectTransform canvasRect = canvas.rootCanvas.transform as RectTransform;
-        if (canvasRect == null)
-            return;
-
-        // Force layout calculation before reading the tooltip dimensions.
         LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRect);
-        Vector3[] tooltipCorners = new Vector3[4];
-        tooltipRect.GetWorldCorners(tooltipCorners);
+        Bounds tooltipBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvasRect, tooltipRect);
 
-        float left = float.PositiveInfinity;
-        float right = float.NegativeInfinity;
-        float bottom = float.PositiveInfinity;
-        float top = float.NegativeInfinity;
-        for (int i = 0; i < tooltipCorners.Length; i++)
+        var corners = new Vector3[4];
+        sourceRect.GetWorldCorners(corners);
+        Vector3 topLeft = canvasRect.InverseTransformPoint(corners[1]);
+        Vector3 topRight = canvasRect.InverseTransformPoint(corners[2]);
+        float gap = Mathf.Max(0f, tooltipOffsetX);
+        float x = topRight.x + gap - tooltipBounds.min.x;
+        float y = topRight.y + tooltipOffsetY - tooltipBounds.max.y;
+
+        if (keepTooltipInsideScreen)
         {
-            Vector3 corner = canvasRect.InverseTransformPoint(tooltipCorners[i]);
-            left = Mathf.Min(left, corner.x);
-            right = Mathf.Max(right, corner.x);
-            bottom = Mathf.Min(bottom, corner.y);
-            top = Mathf.Max(top, corner.y);
+            Rect view = canvasRect.rect;
+            float left = view.xMin + tooltipScreenPadding;
+            float right = view.xMax - tooltipScreenPadding;
+            float bottom = view.yMin + tooltipScreenPadding;
+            float top = view.yMax - tooltipScreenPadding;
+            if (tooltipBounds.max.x + x > right)
+            {
+                x = topLeft.x - gap - tooltipBounds.max.x;
+                y = topLeft.y + tooltipOffsetY - tooltipBounds.max.y;
+            }
+
+            x = ClampTooltipOffset(x, tooltipBounds.min.x, tooltipBounds.max.x, left, right);
+            y = ClampTooltipOffset(y, tooltipBounds.min.y, tooltipBounds.max.y, bottom, top);
         }
 
-        Rect bounds = canvasRect.rect;
-        float minX = bounds.xMin + tooltipScreenPadding;
-        float maxX = bounds.xMax - tooltipScreenPadding;
-        float minY = bounds.yMin + tooltipScreenPadding;
-        float maxY = bounds.yMax - tooltipScreenPadding;
+        tooltipRect.position += canvasRect.TransformVector(new Vector3(x, y, 0f));
+    }
 
-        float dx = 0f;
-        float dy = 0f;
-        if (right - left > maxX - minX)
-            dx = (minX + maxX - left - right) * 0.5f;
-        else if (left < minX)
-            dx = minX - left;
-        else if (right > maxX)
-            dx = maxX - right;
+    private static float ClampTooltipOffset(float offset, float min, float max, float viewMin, float viewMax)
+    {
+        if (max - min > viewMax - viewMin)
+            return (viewMin + viewMax - min - max) * 0.5f;
 
-        if (top - bottom > maxY - minY)
-            dy = (minY + maxY - bottom - top) * 0.5f;
-        else if (bottom < minY)
-            dy = minY - bottom;
-        else if (top > maxY)
-            dy = maxY - top;
-
-        tooltipRect.position += canvasRect.TransformVector(new Vector3(dx, dy, 0f));
+        return Mathf.Clamp(offset, viewMin - min, viewMax - max);
     }
 
     private void ApplyTooltipRarityColor(string rarity)
@@ -757,18 +707,10 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (tooltipLineImage == null)
             return;
 
-        Color color = tooltipLineImage.color;
-        Color rarityColor;
-        if (!RecordPanelUI.TryGetCachedRarityDisplayColor(rarity, out rarityColor))
-        {
-            RecordPanelUI panel = FindFirstObjectByType<RecordPanelUI>(FindObjectsInactive.Include);
-            if (panel == null)
-                return;
-            rarityColor = panel.GetRarityDisplayColor(rarity);
-        }
-
-        rarityColor.a = color.a;
-        tooltipLineImage.color = rarityColor;
+        tooltipLineDefaultColor ??= tooltipLineImage.color;
+        Color defaultColor = tooltipLineDefaultColor.Value;
+        defaultColor.a = tooltipLineImage.color.a;
+        tooltipLineImage.color = LobbyTooltipRarityColor.Resolve(rarity, defaultColor);
     }
 
     private void StartTooltipFade(float targetAlpha, float duration, bool deactivateAfterFade)
@@ -923,7 +865,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
         ActiveRelicRuntimeUtility.EnsureRelicSlots(runtime);
 
-        // 0¹øÀº Compound(Active Relic) Àü¿ë ½½·ÔÀÌ¹Ç·Î ÀÏ¹İ À¯¹°Àº 1¹øºÎÅÍ Ã£½À´Ï´Ù.
+        // 0ï¿½ï¿½ï¿½ï¿½ Compound(Active Relic) ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ì¹Ç·ï¿½ ï¿½Ï¹ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.
         for (int i = 1; i < runtime.EquippedRelicIds.Length; i++)
         {
             if (BattleErosionEffectService.IsRelicSlotLocked(i))
@@ -1038,8 +980,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 }
 
 /// <summary>
-/// Info_PanelÀÇ À¯¹°/¿¬¼ºÁ¦ ÀÎº¥Åä¸® ½½·Ô Å¬¸¯À» LobbyInfoPanelUI¿¡ Àü´ŞÇÕ´Ï´Ù.
-/// BattleBagItemSlotUIÀÇ ±âÁ¸ Å¬¸¯/µå·¡±× ·ÎÁ÷°ú ÇÔ²² µ¿ÀÛÇÕ´Ï´Ù.
+/// Info_Panelï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Îºï¿½ï¿½ä¸® ï¿½ï¿½ï¿½ï¿½ Å¬ï¿½ï¿½ï¿½ï¿½ LobbyInfoPanelUIï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+/// BattleBagItemSlotUIï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Å¬ï¿½ï¿½/ï¿½å·¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ô²ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 public sealed class LobbyInfoInventorySelectionRelay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
@@ -1075,7 +1017,7 @@ public sealed class LobbyInfoInventorySelectionRelay : MonoBehaviour, IPointerEn
 }
 
 /// <summary>
-/// CharacterSelect/CharBtn_xÀÇ Relic/Compound Back ¹× ÀåÂø IconÀÇ È£¹ö/Å¬¸¯À» Ã³¸®ÇÕ´Ï´Ù.
+/// CharacterSelect/CharBtn_xï¿½ï¿½ Relic/Compound Back ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Iconï¿½ï¿½ È£ï¿½ï¿½/Å¬ï¿½ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
     IPointerEnterHandler,
@@ -1086,11 +1028,11 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
     private CharBtn charButton;
     private bool isCompound;
     private Image backImage;
-    private RectTransform tooltipAnchorRect;
+    private Transform slotRoot;
     private Color normalColor = Color.white;
     private bool hasNormalColor;
     public bool GamepadInteractable => owner != null && owner.CanUseEquipmentTarget(charButton, isCompound);
-    public Transform GamepadTargetKey => tooltipAnchorRect != null ? tooltipAnchorRect : transform;
+    public Transform GamepadTargetKey => slotRoot != null ? slotRoot : transform;
     public bool IsGamepadTargetFor(LobbyInfoPanelUI panel) => owner == panel &&
         owner != null && owner.CanUseEquipmentTarget(charButton, isCompound);
 
@@ -1099,13 +1041,13 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
         CharBtn newCharButton,
         bool compound,
         Image targetBackImage,
-        Transform tooltipAnchor)
+        Transform targetSlotRoot)
     {
         owner = newOwner;
         charButton = newCharButton;
         isCompound = compound;
         backImage = targetBackImage;
-        tooltipAnchorRect = tooltipAnchor as RectTransform;
+        slotRoot = targetSlotRoot;
 
         if (backImage != null && !hasNormalColor)
         {
@@ -1116,12 +1058,10 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        // ÀåÂø ´ë»óÀÎ °æ¿ì¿¡¸¸ µå·¡±× Áß »ö»ó È£¹ö¸¦ Çã¿ëÇÕ´Ï´Ù.
-        // µå·¡±× Áß¿¡´Â ÅøÆÁÀ» Ç¥½ÃÇÏÁö ¾Ê½À´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ì¿¡ï¿½ï¿½ ï¿½å·¡ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // ï¿½å·¡ï¿½ï¿½ ï¿½ß¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         if (LobbyReadyDragHoverGate.BlockHover(eventData) &&
             !LobbyReadyDragHoverGate.AllowsEquipmentTargetHover(isCompound)) return;
-        if (!LobbyReadyDragHoverGate.IsDragging)
-            owner?.ShowEquipmentTooltip(charButton, isCompound, tooltipAnchorRect);
 
         if (backImage == null || owner == null || !owner.CanUseEquipmentTarget(charButton, isCompound))
             return;
@@ -1130,11 +1070,7 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
         backImage.color = hover;
     }
 
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        owner?.HideEquipmentTooltip(charButton, isCompound);
-        RestoreColor();
-    }
+    public void OnPointerExit(PointerEventData eventData) => RestoreColor();
 
     public void OnPointerClick(PointerEventData eventData)
     {
@@ -1154,7 +1090,7 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
             backImage.color = normalColor;
     }
 
-    private static Color EquipHoverColorWithAlpha(float alpha)
+    internal static Color EquipHoverColorWithAlpha(float alpha)
     {
         Color color = new Color32(0x3C, 0x44, 0x76, 0xFF);
         color.a = alpha;

@@ -16,6 +16,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
     [Tooltip("선택된 슬롯에 표시할 Select_Line 오브젝트입니다. 비워두면 자식 이름 Select_Line으로 자동 연결합니다.")]
     [SerializeField] private GameObject selectLine;
     [SerializeField] private Image iconImage;
+    internal RectTransform TooltipAnchor => iconImage != null ? iconImage.rectTransform : transform as RectTransform;
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private TMP_Text quantityText;
     [SerializeField] private GameObject emptyRoot;

@@ -54,7 +54,8 @@ public sealed class LobbyRelicRefreshService
         this.random = random;
     }
 
-    public LobbyRelicRefreshResult Execute(LobbyRuntimeData runtime, int nextSeed)
+    public LobbyRelicRefreshResult Execute(
+        LobbyRuntimeData runtime, int nextSeed, IEnumerable<CharacterRuntimeData> characters = null)
     {
         int refreshCount = Math.Max(0, runtime?.RelicRefreshCount ?? 0);
         int price = LobbyRelicRefreshPricePolicy.GetPrice(refreshCount);
@@ -62,26 +63,28 @@ public sealed class LobbyRelicRefreshService
         if (runtime == null || relicDatabase == null || random == null || runtime.RelicOfferIds == null)
             return Fail(price, LobbyRelicRefreshFailure.InvalidRuntime);
 
+        HashSet<string> ownedRelicIds = LobbyRelicShopPurchaseLimit.GetOwnedRelicIds(runtime, characters);
         var refreshableSlotIndices = new List<int>();
         for (int i = 0; i < runtime.RelicOfferIds.Count; i++)
         {
             string offerId = runtime.RelicOfferIds[i];
-            if (!string.IsNullOrWhiteSpace(offerId) && !Contains(runtime.OwnedRelicIds, offerId))
+            if (!string.IsNullOrWhiteSpace(offerId) && !ownedRelicIds.Contains(offerId.Trim()))
                 refreshableSlotIndices.Add(i);
         }
 
         if (refreshableSlotIndices.Count == 0)
             return Fail(price, LobbyRelicRefreshFailure.AllOffersPurchased);
 
+        if (ownedRelicIds.Count >= LobbyRelicShopPurchaseLimit.MaxOwnedRelics)
+            return Fail(price, LobbyRelicRefreshFailure.PurchaseLimitReached);
+
         if (runtime.BlueDustium < price)
             return Fail(price, LobbyRelicRefreshFailure.InsufficientBlueDustium);
 
-        var excludedIds = new List<string>();
-        if (runtime.OwnedRelicIds != null)
-            excludedIds.AddRange(runtime.OwnedRelicIds);
+        var excludedIds = new List<string>(ownedRelicIds);
 
-        // ÇöÀç Áø¿­ ÁßÀÎ À¯¹°Àº ±¸¸Å ¿©ºÎ¿Í °ü°è¾øÀÌ »õ ¸®·Ñ ÈÄº¸¿¡¼­ Á¦¿ÜÇÕ´Ï´Ù.
-        // ±¸¸ÅÇÑ ½½·ÔÀº ±×´ë·Î À¯ÁöÇÏ°í, ¹Ì±¸¸Å ½½·Ô¸¸ »õ À¯¹°·Î ±³Ã¼ÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Î¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Äºï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½×´ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½, ï¿½Ì±ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ô¸ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ã¼ï¿½Õ´Ï´ï¿½.
         for (int i = 0; i < runtime.RelicOfferIds.Count; i++)
         {
             string offerId = runtime.RelicOfferIds[i];
@@ -104,33 +107,20 @@ public sealed class LobbyRelicRefreshService
         return new LobbyRelicRefreshResult(true, price, LobbyRelicRefreshFailure.None);
     }
 
-    public static bool AreAllOffersPurchased(LobbyRuntimeData runtime)
+    public static bool AreAllOffersPurchased(LobbyRuntimeData runtime, HashSet<string> ownedRelicIds = null)
     {
         if (runtime?.RelicOfferIds == null || runtime.RelicOfferIds.Count == 0)
             return true;
 
+        ownedRelicIds ??= LobbyRelicShopPurchaseLimit.GetOwnedRelicIds(runtime);
         for (int i = 0; i < runtime.RelicOfferIds.Count; i++)
         {
             string offerId = runtime.RelicOfferIds[i];
-            if (!string.IsNullOrWhiteSpace(offerId) && !Contains(runtime.OwnedRelicIds, offerId))
+            if (!string.IsNullOrWhiteSpace(offerId) && !ownedRelicIds.Contains(offerId.Trim()))
                 return false;
         }
 
         return true;
-    }
-
-    private static bool Contains(IEnumerable<string> ids, string target)
-    {
-        if (ids == null || string.IsNullOrWhiteSpace(target))
-            return false;
-
-        foreach (string id in ids)
-        {
-            if (string.Equals(id?.Trim(), target.Trim(), StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 
     private static LobbyRelicRefreshResult Fail(int price, LobbyRelicRefreshFailure failure)

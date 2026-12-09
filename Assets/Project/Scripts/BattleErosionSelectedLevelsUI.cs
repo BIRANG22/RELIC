@@ -3,22 +3,21 @@ using System.Collections.Generic;
 using Relic.Gameplay.Data;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.EventSystems;
 using TMPro;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Components;
 
 /// <summary>
-/// ErosionSelect¸¦ Å¬¸¯ÇÏ¸é ¼±ÅÃµÈ Ä§½Äµµ ³­ÀÌµµ¸¦ 5°³¾¿ ¹èÄ¡ÇÏ°í ¼øÂ÷ÀûÀ¸·Î Ç¥½ÃÇÕ´Ï´Ù.
-/// ´Ù½Ã Å¬¸¯ÇÏ¸é ¸ðµç Ç×¸ñÀ» µ¿½Ã¿¡ ¾Æ·¡·Î ÀÌµ¿½ÃÅ°¸ç ¼û±é´Ï´Ù.
+/// ErosionSelectï¿½ï¿½ Å¬ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½ï¿½Ãµï¿½ Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½Ìµï¿½ï¿½ï¿½ 5ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+/// ï¿½Ù½ï¿½ Å¬ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½ï¿½ ï¿½×¸ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ã¿ï¿½ ï¿½Æ·ï¿½ï¿½ï¿½ ï¿½Ìµï¿½ï¿½ï¿½Å°ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
 /// </summary>
 public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private RectTransform content;
     [SerializeField] private GameObject erosionLevelPrefab;
-    [Tooltip("Ä§½Äµµ ¾ÆÀÌÄÜ DBÀÔ´Ï´Ù. DataManager¿¡ ¿¬°áµÇ¾î ÀÖÁö ¾ÊÀ¸¸é ÀÌ°÷¿¡ Á÷Á¢ ÁöÁ¤ÇÏ¼¼¿ä.")]
+    [Tooltip("Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ DBï¿½Ô´Ï´ï¿½. DataManagerï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ç¾ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ì°ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï¼ï¿½ï¿½ï¿½.")]
     [SerializeField] private ErosionIconDatabase erosionIconDatabase;
 
     [Header("Sequential Appearance")]
@@ -41,14 +40,14 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     [Min(0.01f)][SerializeField] private float tooltipFadeOut = 0.05f;
 
     [Header("Lobby Ready Panel (Optional)")]
-    [Tooltip("Ready ÆÐ³Î¿¡¼­ ¼±ÅÃÇÑ Ä§½Äµµ ¾ÆÀÌÄÜÀ» Ç×»ó Ç¥½ÃÇÏ°í º¯°æ ½Ã ÀÚµ¿ °»½ÅÇÕ´Ï´Ù. ¹èÆ²¾À¿¡¼­´Â ºñÈ°¼º »óÅÂ·Î µÓ´Ï´Ù.")]
+    [Tooltip("Ready ï¿½Ð³Î¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½×»ï¿½ Ç¥ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Úµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½. ï¿½ï¿½Æ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È°ï¿½ï¿½ ï¿½ï¿½ï¿½Â·ï¿½ ï¿½Ó´Ï´ï¿½.")]
     [SerializeField] private bool alwaysShowInLobby;
 
     [Header("Lobby Ready - Auto Open")]
     [SerializeField] private bool autoOpenOnReady = true;
     [Tooltip("Optional sprite shown on the single empty slot when no erosion difficulty is selected.")]
     [SerializeField] private Sprite noDifficultyIcon;
-    [Tooltip("¼±ÅÃÇÑ Ä§½Äµµ ³­ÀÌµµ°¡ ¾øÀ» ¶§ Ç¥½ÃµÇ´Â X ¾ÆÀÌÄÜ »ö»óÀÔ´Ï´Ù.")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½Ìµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ Ç¥ï¿½ÃµÇ´ï¿½ X ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.")]
     [SerializeField] private Color noDifficultyIconColor = Color.white;
     [Tooltip("Optional explicit prefab for the no-difficulty slot. If empty, Erosion Level Prefab is reused.")]
     [SerializeField] private GameObject noDifficultySlotPrefab;
@@ -64,49 +63,22 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private bool IsLobbySelect => gameObject.scene.name.ToLowerInvariant().Contains("lobby");
 
-    [Header("Lobby Select Hover (Optional)")]
+    [Header("Battle Select Hover")]
     [SerializeField] private Image selectHoverLine;
-    [SerializeField] private Color selectLineNormalColor = new Color32(0x33, 0x33, 0x33, 0xFF);
-    [SerializeField] private Color selectLineHoveredColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-    private bool lobbyBackHovered;
 
-    internal void HandleLobbyBackPointerEnter()
+    private void RefreshBattleSelectLine()
     {
-        SetLobbySelectHover(true);
-    }
+        if (IsLobbySelect)
+            return;
 
-    internal void HandleLobbyBackPointerExit()
-    {
-        SetLobbySelectHover(false);
-    }
-
-    internal void HandleLobbyBackPointerClick(PointerEventData eventData)
-    {
-        if (IsLobbySelect && eventData != null && eventData.button == PointerEventData.InputButton.Left)
-            Toggle();
-    }
-
-    private void SetLobbySelectHover(bool hovered)
-    {
-        lobbyBackHovered = hovered;
-        RefreshLobbySelectLine();
-    }
-
-    private void RefreshLobbySelectLine()
-    {
         if (selectHoverLine == null)
-        {
-            Transform line = transform.Find("Line");
-            if (line != null) selectHoverLine = line.GetComponent<Image>();
-        }
-        if (selectHoverLine == null) return;
+            selectHoverLine = transform.Find("Line")?.GetComponent<Image>();
+        if (selectHoverLine == null)
+            return;
 
-        // Battle UI uses a fixed palette, independent of previously serialized
-        // Inspector color values. Keep the lobby's existing configurable colors.
-        bool highlighted = isOpen || lobbyBackHovered || (!IsLobbySelect && IsBattlePointerOverSelect());
-        Color normal = IsLobbySelect ? selectLineNormalColor : new Color32(0x33, 0x33, 0x33, 0xFF);
-        Color hovered = IsLobbySelect ? selectLineHoveredColor : new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-        Color target = highlighted ? hovered : normal;
+        Color target = isOpen || IsBattlePointerOverSelect()
+            ? new Color32(0xA9, 0xB1, 0xBE, 0xFF)
+            : new Color32(0x33, 0x33, 0x33, 0xFF);
         if (selectHoverLine.color != target)
             selectHoverLine.color = target;
     }
@@ -124,28 +96,9 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!IsLobbySelect) RefreshLobbySelectLine();
+        if (!IsLobbySelect) RefreshBattleSelectLine();
     }
 
-    private void EnsureLobbyClickTarget()
-    {
-        // The lobby delegates clicks to Back. Battle already has its own click binding.
-        if (IsLobbySelect)
-        {
-            Image selectImage = GetComponent<Image>();
-            if (selectImage != null) selectImage.raycastTarget = false;
-        }
-
-        Transform back = transform.Find("Back");
-        if (back == null) return;
-        Image backImage = back.GetComponent<Image>();
-        if (backImage == null) return;
-        if (IsLobbySelect) backImage.raycastTarget = true;
-
-        ErosionLobbyBackPointerRelay relay = back.GetComponent<ErosionLobbyBackPointerRelay>();
-        if (relay == null) relay = back.gameObject.AddComponent<ErosionLobbyBackPointerRelay>();
-        relay.Bind(this);
-    }
     private CanvasGroup tooltipGroup;
     private Entry hoveredEntry;
     private float tooltipAlpha;
@@ -166,7 +119,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     private Coroutine animationRoutine;
     private bool isOpen;
 
-    private void Awake() { Bind(); EnsureLobbyClickTarget(); SetLobbySelectHover(false); }
+    private void Awake() => Bind();
 
     private void Update()
     {
@@ -183,8 +136,6 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     private void OnEnable()
     {
         Bind();
-        EnsureLobbyClickTarget();
-        SetLobbySelectHover(false);
         ResetList();
         BindLobbyReadyPanel();
         if (!IsLobbySelect) RefreshBattleErosionScore(true);
@@ -192,7 +143,6 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void OnDisable()
     {
-        SetLobbySelectHover(false);
         UnbindLobbyReadyPanel();
         StopAnimation();
         ResetList();
@@ -260,8 +210,8 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void HandleLobbyReadyOpenStateChanged(bool opened)
     {
-        // Ready ÆÐ³ÎÀÌ ´ÝÈ÷±â ½ÃÀÛÇÏ¸é ¸ñ·Ï°ú ÅøÆÁÀ» Áï½Ã ´Ý½À´Ï´Ù.
-        // Ready ÆÐ³ÎÀÌ ´Ù½Ã ¿­¸®¸é ÀüÈ¯ ¿Ï·á ½Ã ÀÚµ¿À¸·Î ¸ñ·ÏÀ» Ç¥½ÃÇÕ´Ï´Ù.
+        // Ready ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½Ý½ï¿½ï¿½Ï´ï¿½.
+        // Ready ï¿½Ð³ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¯ ï¿½Ï·ï¿½ ï¿½ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (!opened) HideImmediate();
     }
 
@@ -280,7 +230,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     public void Toggle()
     {
-        if (!isActiveAndEnabled) return;
+        if (IsLobbySelect || !isActiveAndEnabled) return;
         if (isOpen) Hide();
         else Show();
     }
@@ -310,10 +260,10 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         if (ids == null && !IsLobbySelect) return;
         if (ids == null) ids = new List<string>();
 
-        // Fill one row from right to left, keeping the first slot at the right edge.
         erosionLevelPrefab.SetActive(false);
         GridLayoutGroup grid = content.GetComponent<GridLayoutGroup>();
-        if (grid != null)
+        // Keep the Ready panel's grid layout as authored in the Inspector.
+        if (!IsLobbySelect && grid != null)
         {
             grid.startCorner = GridLayoutGroup.Corner.UpperRight;
             grid.startAxis = GridLayoutGroup.Axis.Horizontal;
@@ -360,9 +310,21 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
             entries.Add(new Entry { gameObject = item, rect = item.transform as RectTransform, data = data, group = group });
         }
 
-        // ¸ðµç ¼¿À» ¸ÕÀú ¹èÄ¡ÇÏ¿© µîÀå µµÁß ÁÙ/¿­ÀÌ ¹Ù²îÁö ¾Êµµ·Ï ÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½Ï¿ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ ï¿½Ù²ï¿½ï¿½ï¿½ ï¿½Êµï¿½ï¿½ï¿½ ï¿½Õ´Ï´ï¿½.
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        if (IsLobbySelect)
+        {
+            entries.Sort((left, right) =>
+            {
+                Vector2 leftPosition = left.rect.anchoredPosition;
+                Vector2 rightPosition = right.rect.anchoredPosition;
+                return Mathf.Approximately(leftPosition.y, rightPosition.y)
+                    ? leftPosition.x.CompareTo(rightPosition.x)
+                    : rightPosition.y.CompareTo(leftPosition.y);
+            });
+        }
+
         for (int index = 0; index < entries.Count; index++)
         {
             Entry entry = entries[index];
@@ -377,11 +339,14 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
                 entry.origins[i] = visual.anchoredPosition;
 
             }
-            entry.appearanceOffset = GetAppearanceOffset(entry, index > 0 ? entries[index - 1] : null);
+            Entry previous = index > 0 ? entries[index - 1] : null;
+            entry.appearanceOffset = IsLobbySelect
+                ? GetReadyAppearanceOffset(entry, previous)
+                : GetAppearanceOffset(entry, previous);
             SetEntry(entry, entry.appearanceOffset, 0f);
         }
         isOpen = true;
-        RefreshLobbySelectLine();
+        RefreshBattleSelectLine();
         animationRoutine = StartCoroutine(AnimateShow());
     }
 
@@ -394,7 +359,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         return ids == null ? string.Empty : string.Join("|", ids.ToArray());
     }
 
-    // ¹èÆ² ¾À¿¡¼­ ½ÇÁ¦ Ç¥½Ã ÁßÀÎ Ä§½Äµµ ¾ÆÀÌÄÜ Á¶È¸ °æ·Î¸¦ °á°ú ÆÐ³Î°ú °øÀ¯ÇÕ´Ï´Ù.
+    // ï¿½ï¿½Æ² ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¸ ï¿½ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ ï¿½Ð³Î°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     public Sprite GetSelectedIconForResult(ErosionData data)
     {
         return ResolveSelectedIcon(data);
@@ -430,8 +395,22 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
                 return database.UnavailableIcon;
         }
 
-        Debug.LogWarning($"[BattleErosionSelectedLevelsUI] Ä§½Äµµ ¾ÆÀÌÄÜÀ» Ã£Áö ¸øÇß½À´Ï´Ù. DifficultyId='{data.DifficultyId}', GroupId='{data.GroupId}'. ErosionSelectÀÇ Erosion Icon Database ÇÊµå¿¡ DB¸¦ ¿¬°áÇÏ¼¼¿ä.", this);
+        Debug.LogWarning($"[BattleErosionSelectedLevelsUI] Ä§ï¿½Äµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ ï¿½ï¿½ï¿½ß½ï¿½ï¿½Ï´ï¿½. DifficultyId='{data.DifficultyId}', GroupId='{data.GroupId}'. ErosionSelectï¿½ï¿½ Erosion Icon Database ï¿½Êµå¿¡ DBï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï¼ï¿½ï¿½ï¿½.", this);
         return null;
+    }
+
+    private Vector2 GetReadyAppearanceOffset(Entry entry, Entry previous)
+    {
+        Vector3 center = content.InverseTransformPoint(entry.rect.TransformPoint(entry.rect.rect.center));
+        float startX = content.rect.xMin + appearanceBoundaryOffsetX;
+        if (previous != null && Mathf.Approximately(previous.rect.anchoredPosition.y, entry.rect.anchoredPosition.y))
+        {
+            Vector2 previousRight = new Vector2(previous.rect.rect.xMax, previous.rect.rect.center.y);
+            startX = content.InverseTransformPoint(previous.rect.TransformPoint(previousRight)).x;
+        }
+
+        Vector3 worldOffset = content.TransformVector(Vector3.right * Mathf.Min(0f, startX - center.x));
+        return entry.rect.InverseTransformVector(worldOffset);
     }
 
     // First item starts at the configured owner boundary. Subsequent items
@@ -489,7 +468,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     {
         StopAnimation();
         isOpen = false;
-        RefreshLobbySelectLine();
+        RefreshBattleSelectLine();
         animationRoutine = StartCoroutine(AnimateHide());
     }
 
@@ -545,7 +524,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     private void ResetList()
     {
         isOpen = false;
-        RefreshLobbySelectLine();
+        RefreshBattleSelectLine();
         foreach (Entry entry in entries)
             if (entry.gameObject != null)
             {
@@ -711,16 +690,4 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
             erosionTooltip.gameObject.SetActive(false);
     }
 
-}
-
-// Pointer events are routed solely through Select/Back, not the Select root.
-public sealed class ErosionLobbyBackPointerRelay : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
-{
-    private BattleErosionSelectedLevelsUI owner;
-
-    public void Bind(BattleErosionSelectedLevelsUI target) => owner = target;
-
-    public void OnPointerEnter(PointerEventData eventData) => owner?.HandleLobbyBackPointerEnter();
-    public void OnPointerExit(PointerEventData eventData) => owner?.HandleLobbyBackPointerExit();
-    public void OnPointerClick(PointerEventData eventData) => owner?.HandleLobbyBackPointerClick(eventData);
 }

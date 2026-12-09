@@ -82,6 +82,75 @@ public sealed class SaveSystemRecoveryTests
         Assert.That(SaveSystem.ShouldDiscardInvalidBattleState(save), Is.False);
     }
 
+    [TestCase(SceneName.Lobby)]
+    [TestCase(SceneName.Title)]
+    [TestCase(SceneName.DemoTitle)]
+    [TestCase(SceneName.Bootstrap)]
+    public void ShouldDiscardInvalidBattleState_PreparationSaveWithEquippedRelic_PreservesLobbyState(string sceneName)
+    {
+        var save = new GameSaveData
+        {
+            Version = 1,
+            ActiveSceneName = sceneName,
+            Characters = new List<CharacterRuntimeData>
+            {
+                new CharacterRuntimeData { EquippedRelicIds = new[] { "", "Relic_01" } }
+            }
+        };
+
+        Assert.That(SaveSystem.ShouldDiscardInvalidBattleState(save), Is.False);
+        save.Characters[0].CurrentShield = 1;
+        Assert.That(SaveSystem.ShouldDiscardInvalidBattleState(save), Is.True);
+    }
+
+    [Test]
+    public void LobbyRelicShop_ReloadedRelicsWithOneEquipped_BlockFourthPurchaseAndRefresh()
+    {
+        var database = new RelicDatabase();
+        database.Initialize(new[]
+        {
+            new RelicData { FragmentId = "Relic_01", BlueDustiumCost = 50 },
+            new RelicData { FragmentId = "Relic_02", BlueDustiumCost = 50 },
+            new RelicData { FragmentId = "Relic_03", BlueDustiumCost = 50 },
+            new RelicData { FragmentId = "Relic_04", BlueDustiumCost = 50 }
+        });
+        var lobby = new LobbyRuntimeData { BlueDustium = 500 };
+        var service = new LobbyRelicPurchaseService(database);
+        for (int i = 1; i <= 3; i++)
+            Assert.That(service.Execute(new LobbyRelicPurchaseCommand($"Relic_0{i}"), lobby).Succeeded, Is.True);
+
+        const string equippedRelicId = "Relic_01";
+        var character = new CharacterRuntimeData
+        {
+            CharacterId = "Character_01",
+            EquippedRelicIds = new[] { "LegacyCompound", equippedRelicId }
+        };
+        lobby.OwnedRelicIds.Remove(equippedRelicId);
+        lobby.RelicOfferIds.AddRange(new[] { "Relic_01", "Relic_02", "Relic_03" });
+        lobby.CharacterLoadouts.Add(new LobbyCharacterLoadoutData
+        {
+            CharacterId = character.CharacterId,
+            EquippedRelicIds = character.EquippedRelicIds
+        });
+        var save = new GameSaveData { ActiveSceneName = SceneName.Lobby, Lobby = lobby };
+        save.Characters.Add(character);
+        var reloaded = UnityEngine.JsonUtility.FromJson<GameSaveData>(UnityEngine.JsonUtility.ToJson(save));
+
+        Assert.That(reloaded.Characters[0].EquippedRelicIds[1], Is.EqualTo(equippedRelicId));
+        Assert.That(LobbyRelicRefreshService.AreAllOffersPurchased(reloaded.Lobby), Is.True);
+        Assert.That(LobbyRelicShopPurchaseLimit.GetOwnedRelicIds(reloaded.Lobby, reloaded.Characters),
+            Is.EquivalentTo(new[] { "Relic_01", "Relic_02", "Relic_03" }));
+
+        reloaded.Lobby.RelicOfferIds.Clear();
+        var purchase = service.Execute(new LobbyRelicPurchaseCommand("Relic_04"), reloaded.Lobby, reloaded.Characters);
+        var refresh = new LobbyRelicRefreshService(database, new SeededLobbyRelicShopRandom(1))
+            .Execute(reloaded.Lobby, 2, reloaded.Characters);
+        Assert.That(purchase.Failure, Is.EqualTo(LobbyRelicPurchaseFailure.PurchaseLimitReached));
+        Assert.That(refresh.Failure, Is.EqualTo(LobbyRelicRefreshFailure.AllOffersPurchased));
+        Assert.That(reloaded.Lobby.OwnedRelicIds.Count, Is.EqualTo(2));
+        Assert.That(reloaded.Lobby.BlueDustium, Is.EqualTo(350));
+    }
+
     [Test]
     public void WriteJsonAtomically_WhenTemporaryFileIsLocked_PreservesExistingTarget()
     {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Relic.Gameplay.Data;
@@ -371,7 +371,8 @@ public class SaveSystem : Singleton<SaveSystem>
         ApplySaveData(saveData);
         if (ShouldDiscardInvalidBattleState(saveData))
         {
-            BattleRunAbandonService.AbandonCurrentRun(DataManager.Instance);
+            BattleRunAbandonService.AbandonCurrentRun(DataManager.Instance,
+                preserveLobbyRelics: IsLobbyPreparationSave(saveData.ActiveSceneName));
             SaveCurrentProgress();
         }
         return true;
@@ -397,6 +398,7 @@ public class SaveSystem : Singleton<SaveSystem>
         if (saveData.Characters == null)
             return false;
 
+        bool isLobbySave = IsLobbyPreparationSave(saveData.ActiveSceneName);
         for (int i = 0; i < saveData.Characters.Count; i++)
         {
             CharacterRuntimeData character = saveData.Characters[i];
@@ -406,12 +408,18 @@ public class SaveSystem : Singleton<SaveSystem>
             if (character.CurrentShield != 0 ||
                 character.StatusEffects?.Count > 0 ||
                 character.AppliedBattleEquipmentEffectIds?.Count > 0 ||
-                HasAnyId(character.EquippedRelicIds))
+                (!isLobbySave && HasAnyId(character.EquippedRelicIds)))
                 return true;
         }
 
         return false;
     }
+
+    private static bool IsLobbyPreparationSave(string sceneName) =>
+        string.Equals(sceneName, SceneName.Lobby, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(sceneName, SceneName.Title, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(sceneName, SceneName.DemoTitle, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(sceneName, SceneName.Bootstrap, StringComparison.OrdinalIgnoreCase);
 
     private static bool HasAnyId(string[] ids)
     {

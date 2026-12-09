@@ -57,11 +57,11 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
     [SerializeField] private Button backButton;
 
     [Header("Ready Panel BackButton Fade")]
-    [Tooltip("CanvasGroup on Ready/Panel/Ready_Panel/BackButton. Automatically found when empty.")]
+    [Tooltip("CanvasGroup on Ready/Panel/BackButton. Automatically found when empty.")]
     [SerializeField] private CanvasGroup readyBackButtonCanvasGroup;
 
     [Header("Back Button - Transition Lock Colors")]
-    [Tooltip("Optional. BackButton graphics are found under Ready_Panel/BackButton when left empty.")]
+    [Tooltip("Optional. BackButton graphics are found under Ready/Panel/BackButton when left empty.")]
     [SerializeField] private Graphic backButtonLeftGraphic;
     [SerializeField] private Graphic backButtonRightGraphic;
     [SerializeField] private Graphic backButtonTextGraphic;
@@ -86,7 +86,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
     private CanvasGroup lobbyIconCanvasGroup;
 
     [Header("Ready UI Particle")]
-    [Tooltip("Assign Ready/Panel/UIParticle. Activated when opening and deactivated when closing.")]
+    [Tooltip("Assign Ready/Panel/Back/UIParticle. Activated when opening and deactivated when closing.")]
     [SerializeField] private GameObject readyUiParticle;
     [SerializeField] private bool hideParticleOnAwake = true;
 
@@ -342,12 +342,10 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
     private void ResolveReadyBackButtonCanvasGroup()
     {
         if (readyBackButtonCanvasGroup != null) return;
-        Transform target = panel != null ? panel.Find("Ready_Panel/BackButton") : null;
-        if (target == null)
-        {
-            Transform ready = transform.Find("Panel/Ready_Panel/BackButton");
-            target = ready;
-        }
+        Transform panelRoot = panel != null ? panel : transform.Find("Panel");
+        Transform target = panelRoot != null
+            ? panelRoot.Find("BackButton") ?? panelRoot.Find("Ready_Panel/BackButton")
+            : null;
         if (target != null)
             readyBackButtonCanvasGroup = target.GetComponent<CanvasGroup>();
     }

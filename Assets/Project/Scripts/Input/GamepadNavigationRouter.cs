@@ -159,12 +159,18 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (OptionPanelUI.BlockGamepadNavigation) { eventSystem.sendNavigationEvents = false; HideOverlay(); return; }
         eventSystem.sendNavigationEvents = UsingGamepad ? false : originalNavigation;
         if (!UsingGamepad) { openingLobbyPanelIcon = null; focusedLobbyIcon = null; SetHover(null); HideOverlay(); return; }
+        int tab = profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) ? -1 :
+            profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Next)) ? 1 : 0;
         var nextScope = ResolveScope();
         if (openingLobbyPanelIcon != null)
         {
             bool targetReady = nextScope != null && nextScope.lobbyPanelIcon == openingLobbyPanelIcon;
             if (!targetReady && Time.unscaledTime < lobbyPanelPromptHoldUntil)
+            {
+                if (tab != 0 && CanSwitchLobbyPanels && scope.lobbyIconBar.tabsSelectImmediately)
+                    PressLobbyTab(tab);
                 return;
+            }
 
             openingLobbyPanelIcon = null;
             focusedLobbyIcon = null;
@@ -264,8 +270,6 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary));
         bool characterEffectOnDeviceSwitch = !wasUsingGamepad && scope.characterSetting != null &&
             profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Primary));
-        int tab = profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) ? -1 :
-            profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Next)) ? 1 : 0;
         bool lobbyTabPressed = tab != 0 && CanSwitchLobbyPanels && scope.lobbyIconBar.tabsSelectImmediately;
         if (isTransitionFrame && !lobbyTabPressed && !optionShortcutOnDeviceSwitch &&
             !relicShortcutOnDeviceSwitch && !erosionShortcutOnDeviceSwitch && !recordEffectOnDeviceSwitch &&
@@ -372,12 +376,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         {
             if (CanSwitchLobbyPanels)
             {
-                var bar = scope.lobbyIconBar;
-                Button arrow = tab < 0 ? bar.previousTabButton : bar.nextTabButton;
-                if (arrow != null)
-                    Invoke(arrow);
-                else
-                    FocusNextLobbyIcon(tab);
+                PressLobbyTab(tab);
                 if (openingLobbyPanelIcon == null)
                     RefreshOverlay(pad);
                 return;
@@ -615,6 +614,16 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (value.sqrMagnitude < deadzone * deadzone) return Vector2Int.zero;
         return Mathf.Abs(value.x) > Mathf.Abs(value.y) ? new Vector2Int(value.x > 0 ? 1 : -1, 0) : new Vector2Int(0, value.y > 0 ? 1 : -1);
     }
+    void PressLobbyTab(int delta)
+    {
+        GamepadNavigationScope bar = scope.lobbyIconBar;
+        Button arrow = delta < 0 ? bar.previousTabButton : bar.nextTabButton;
+        if (arrow != null && GamepadNavigationScope.IsUsable(arrow.gameObject))
+            Invoke(arrow);
+        else
+            FocusNextLobbyIcon(delta);
+    }
+
     public void FocusNextLobbyIcon(int delta)
     {
         if (!UsingGamepad || !CanSwitchLobbyPanels || (delta != -1 && delta != 1))
@@ -624,7 +633,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         var icons = bar.tabs;
         if (icons.Length == 0) return;
 
-        Button current = focusedLobbyIcon != null ? focusedLobbyIcon : scope.lobbyPanelIcon;
+        Button current = openingLobbyPanelIcon != null ? openingLobbyPanelIcon :
+            focusedLobbyIcon != null ? focusedLobbyIcon : scope.lobbyPanelIcon;
         int index = current != null
             ? System.Array.IndexOf(icons, current)
             : System.Array.FindIndex(icons, icon => icon != null && icon.gameObject == bar.selected);
@@ -651,7 +661,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     void OpenLobbyIcon(Button icon)
     {
-        if (scope.lobbyPanelIcon != icon)
+        if (openingLobbyPanelIcon != null || scope.lobbyPanelIcon != icon)
         {
             openingLobbyPanelIcon = icon;
             lobbyPanelPromptHoldUntil = Time.unscaledTime + LobbyPanelPromptHoldTimeout;
