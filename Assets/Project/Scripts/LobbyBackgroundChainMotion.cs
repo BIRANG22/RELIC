@@ -5,8 +5,9 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasGroup))]
 public sealed class LobbyBackgroundChainMotion : MonoBehaviour
 {
-    [SerializeField] private RawImage[] behindImages;
-    [SerializeField] private RawImage[] frontImages;
+    [SerializeField] private Image[] behindImages;
+    [SerializeField] private Image[] frontImages;
+    [SerializeField] private Image[] reverseDirectionImages = System.Array.Empty<Image>();
     [SerializeField, Min(0f)] private float behindScrollSpeed = 18f;
     [SerializeField, Min(0f)] private float frontScrollSpeed = 28f;
     [SerializeField, Min(0f)] private float openDelay = 0.04f;
@@ -16,6 +17,7 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
 
     private readonly Vector3[] corners = new Vector3[4];
     private readonly List<ChainImage> chains = new List<ChainImage>();
+    private readonly Dictionary<Texture2D, Texture2D> repeatingOutlineTextures = new Dictionary<Texture2D, Texture2D>();
     private CanvasGroup canvasGroup;
     private bool closing;
     private bool waitingToEnter;
@@ -24,21 +26,89 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
 
     private sealed class ChainImage
     {
-        public readonly RawImage Image;
+        private static readonly int FlowId = Shader.PropertyToID("_noiseflow");
+        private static readonly int OffsetId = Shader.PropertyToID("_noiseoffset");
+        private static readonly int TextureId = Shader.PropertyToID("_Texture2D");
+
+        public readonly RectTransform Root;
         public readonly Vector2 StartPosition;
-        public readonly Rect StartUV;
         public readonly float Direction;
-        public readonly float ScrollSpeed;
+        private readonly Image inline;
+        private readonly Image outline;
+        private readonly Material inlineSource;
+        private readonly Material outlineSource;
+        private readonly Material inlineMotion;
+        private readonly Material outlineMotion;
+        private readonly Vector4 startOffset;
+        private readonly float scrollSpeed;
         public Vector2 TransitionStart;
         public Vector2 ExitPosition;
 
-        public ChainImage(RawImage image, float direction, float scrollSpeed)
+        public ChainImage(Image inline, Image outline, Texture2D outlineTexture, float direction, float scrollSpeed)
         {
-            Image = image;
-            StartPosition = image.rectTransform.anchoredPosition;
-            StartUV = image.uvRect;
+            this.inline = inline;
+            this.outline = outline;
+            Root = outline.rectTransform;
+            StartPosition = Root.anchoredPosition;
             Direction = direction;
-            ScrollSpeed = scrollSpeed;
+            this.scrollSpeed = scrollSpeed;
+
+            inlineSource = inline.material;
+            outlineSource = outline.material;
+            if (!inlineSource.HasProperty(FlowId) || !inlineSource.HasProperty(OffsetId) ||
+                !inlineSource.HasProperty(TextureId))
+                return;
+
+            inlineMotion = new Material(inlineSource);
+            outlineMotion = new Material(inlineSource);
+            outlineMotion.SetTexture(TextureId, outlineTexture);
+            startOffset = inlineMotion.GetVector(OffsetId);
+            ResetScroll();
+            inline.material = inlineMotion;
+            outline.material = outlineMotion;
+        }
+
+        public void SetScrolling(bool scrolling)
+        {
+            if (inlineMotion == null)
+                return;
+
+            float width = Root.rect.width * Mathf.Abs(Root.localScale.x);
+            float speed = scrolling ? -Direction * scrollSpeed / Mathf.Max(1f, width) : 0f;
+            Vector4 flow = inlineMotion.GetVector(FlowId);
+            Vector4 offset = inlineMotion.GetVector(OffsetId);
+            // M_chain adds shader time multiplied by flow to the texture offset.
+            float time = Time.time;
+            offset.x = Mathf.Repeat(offset.x + flow.x * time, 1f) - speed * time;
+            flow.x = speed;
+            SetScrollParameters(offset, flow);
+        }
+
+        public void ResetScroll()
+        {
+            if (inlineMotion != null)
+                SetScrollParameters(startOffset, Vector4.zero);
+        }
+
+        private void SetScrollParameters(Vector4 offset, Vector4 flow)
+        {
+            inlineMotion.SetVector(OffsetId, offset);
+            inlineMotion.SetVector(FlowId, flow);
+            outlineMotion.SetVector(OffsetId, offset);
+            outlineMotion.SetVector(FlowId, flow);
+        }
+
+        public void ReleaseMaterials()
+        {
+            if (inlineMotion == null)
+                return;
+
+            if (inline != null)
+                inline.material = inlineSource;
+            if (outline != null)
+                outline.material = outlineSource;
+            Object.Destroy(inlineMotion);
+            Object.Destroy(outlineMotion);
         }
     }
 
@@ -51,14 +121,28 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
             enabled = false;
     }
 
-    private void AddChains(RawImage[] images, float direction, float scrollSpeed)
+    private void AddChains(Image[] images, float direction, float scrollSpeed)
     {
         if (images == null)
             return;
 
-        foreach (RawImage image in images)
-            if (image != null)
-                chains.Add(new ChainImage(image, direction, scrollSpeed));
+        foreach (Image image in images)
+        {
+            if (image == null || image.transform.parent == null ||
+                !image.transform.parent.TryGetComponent(out Image outline) || outline.sprite == null)
+                continue;
+
+            Texture2D outlineTexture = outline.sprite.texture;
+            if (!repeatingOutlineTextures.TryGetValue(outlineTexture, out Texture2D repeatingTexture))
+            {
+                // Keep the shared sprite's sampling settings for other scenes.
+                repeatingTexture = Instantiate(outlineTexture);
+                repeatingTexture.wrapModeU = TextureWrapMode.Repeat;
+                repeatingOutlineTextures.Add(outlineTexture, repeatingTexture);
+            }
+            float imageDirection = System.Array.IndexOf(reverseDirectionImages, image) >= 0 ? -direction : direction;
+            chains.Add(new ChainImage(image, outline, repeatingTexture, imageDirection, scrollSpeed));
+        }
     }
 
     private void OnEnable()
@@ -70,7 +154,7 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
         float entryPadding = screen.height * entrancePadding;
         foreach (ChainImage chain in chains)
         {
-            RectTransform rect = chain.Image.rectTransform;
+            RectTransform rect = chain.Root;
             chain.ExitPosition = chain.StartPosition +
                 CalculateOffscreenOffset(rect, chain.Direction, screen, camera, exitPadding);
             chain.TransitionStart = chain.StartPosition +
@@ -93,10 +177,18 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
         RestoreInteraction();
         foreach (ChainImage chain in chains)
         {
-            chain.Image.rectTransform.anchoredPosition = chain.StartPosition;
-            chain.Image.uvRect = chain.StartUV;
+            chain.Root.anchoredPosition = chain.StartPosition;
+            chain.ResetScroll();
         }
         SetChainVisibility(true);
+    }
+
+    private void OnDestroy()
+    {
+        foreach (ChainImage chain in chains)
+            chain.ReleaseMaterials();
+        foreach (Texture2D texture in repeatingOutlineTextures.Values)
+            Destroy(texture);
     }
 
     internal static void Hide(GameObject background)
@@ -119,6 +211,8 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
         CaptureTransitionStart();
         elapsed = 0f;
         RestoreInteraction();
+        if (!waitingToEnter)
+            SetScrolling(true);
     }
 
     private void RestoreInteraction()
@@ -135,6 +229,7 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
 
         closing = true;
         CaptureTransitionStart();
+        SetScrolling(false);
         elapsed = 0f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
@@ -167,6 +262,7 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
             waitingToEnter = false;
             elapsed = 0f;
             SetChainVisibility(true);
+            SetScrolling(true);
             return;
         }
 
@@ -176,14 +272,11 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
             float progress = Mathf.Clamp01(elapsed / openDuration);
             SetPositions(EntranceProgress(progress));
         }
-
-        foreach (ChainImage chain in chains)
-            Scroll(chain.Image, -chain.Direction * chain.ScrollSpeed * deltaTime);
     }
 
     private static float EntranceProgress(float progress)
     {
-        // Keep most of the entrance at a constant speed and ease into the UV scroll.
+        // Keep most of the entrance at a constant speed and ease into the material scroll.
         const float brakeStart = 0.75f;
         const float brakeDuration = 1f - brakeStart;
         const float speed = 1f / (brakeStart + brakeDuration * 0.5f);
@@ -194,19 +287,16 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
         return 1f - speed * remaining * remaining / (2f * brakeDuration);
     }
 
-    private static void Scroll(RawImage image, float distance)
+    private void SetScrolling(bool scrolling)
     {
-        RectTransform rect = image.rectTransform;
-        float width = rect.rect.width * Mathf.Abs(rect.localScale.x);
-        Rect uv = image.uvRect;
-        uv.x = Mathf.Repeat(uv.x + distance / Mathf.Max(1f, width), 1f);
-        image.uvRect = uv;
+        foreach (ChainImage chain in chains)
+            chain.SetScrolling(scrolling);
     }
 
     private void CaptureTransitionStart()
     {
         foreach (ChainImage chain in chains)
-            chain.TransitionStart = chain.Image.rectTransform.anchoredPosition;
+            chain.TransitionStart = chain.Root.anchoredPosition;
     }
 
     private void SetPositions(float progress)
@@ -214,14 +304,14 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
         foreach (ChainImage chain in chains)
         {
             Vector2 target = closing ? chain.ExitPosition : chain.StartPosition;
-            chain.Image.rectTransform.anchoredPosition = Vector2.Lerp(chain.TransitionStart, target, progress);
+            chain.Root.anchoredPosition = Vector2.Lerp(chain.TransitionStart, target, progress);
         }
     }
 
     private void SetChainVisibility(bool visible)
     {
         foreach (ChainImage chain in chains)
-            chain.Image.enabled = visible;
+            chain.Root.gameObject.SetActive(visible);
     }
 
     private Vector2 CalculateOffscreenOffset(RectTransform chain, float direction, Rect screen, Camera camera, float padding)

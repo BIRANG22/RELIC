@@ -34,8 +34,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private bool autoBindOnAwake = true;
 
     [Header("Region Focus")]
-    [SerializeField] private Graphic catalogRegionLine;
-    [SerializeField] private Graphic selectedRegionLine;
+    [SerializeField] private Graphic[] catalogRegionLines = Array.Empty<Graphic>();
+    [SerializeField] private Graphic[] selectedRegionLines = Array.Empty<Graphic>();
     private static readonly Color InactiveRegionLineColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
 
     [Header("Colors")]
@@ -142,8 +142,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        SetRegionLineFocused(catalogRegionLine, GamepadNavigationRouter.IsGamepadFocused(catalogGroup));
-        SetRegionLineFocused(selectedRegionLine, GamepadNavigationRouter.IsGamepadFocused(erosionSlotContent));
+        SetRegionLinesFocused(catalogRegionLines, GamepadNavigationRouter.IsGamepadFocused(catalogGroup));
+        SetRegionLinesFocused(selectedRegionLines, GamepadNavigationRouter.IsGamepadFocused(erosionSlotContent));
     }
 
     private void OnDisable()
@@ -154,19 +154,22 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         if (clearErosionHint != null)
             clearErosionHint.gameObject.SetActive(false);
         HideErosionTooltipImmediate();
-        SetRegionLineFocused(catalogRegionLine, false);
-        SetRegionLineFocused(selectedRegionLine, false);
+        SetRegionLinesFocused(catalogRegionLines, false);
+        SetRegionLinesFocused(selectedRegionLines, false);
     }
 
-    private static void SetRegionLineFocused(Graphic line, bool focused)
+    private static void SetRegionLinesFocused(Graphic[] lines, bool focused)
     {
-        if (line == null)
-            return;
-
         Color color = focused ? Color.white : InactiveRegionLineColor;
-        color.a = line.color.a;
-        if (line.color != color)
-            line.color = color;
+        foreach (Graphic line in lines)
+        {
+            if (line == null)
+                continue;
+
+            color.a = line.color.a;
+            if (line.color != color)
+                line.color = color;
+        }
     }
 
     private void OnDestroy()

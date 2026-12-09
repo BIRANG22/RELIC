@@ -82,6 +82,7 @@ public sealed class LobbyRelicOfferButtonUI : MonoBehaviour, IPointerEnterHandle
     private CanvasGroup canvasGroup;
     private GameObject activeRarityVfx;
 
+    internal bool IsHovered => isHovered;
     public string RelicId => relicId;
     public RelicRarity CurrentRarity => currentRarity;
     public Color CurrentRarityColor => GetParticleColor(currentRarity);
