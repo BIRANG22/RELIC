@@ -126,6 +126,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     {
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
         LocalizationSettings.SelectedLocaleChanged += OnSelectedLocaleChanged;
+        LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnSelectedLocaleChanged;
+        LocalizationRuntimeRefreshCoordinator.LocaleTableReady += OnSelectedLocaleChanged;
         if (clearErosionButton != null)
             clearErosionButton.onClick.AddListener(RequestClearSelectedErosions);
         RefreshClearErosionLabel();
@@ -138,6 +140,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         AutoBindTooltipIfNeeded();
         HideErosionTooltipImmediate();
         RefreshAllVisuals();
+        RefreshErosionSlotInstances();
 
         // AutoBind/��Ÿ�� ���� ���̶�� 0, �̹� ������ ���¶�� ���� ���� ������ ǥ���մϴ�.
         ApplyDisplayedScoreImmediately(targetScore);
@@ -154,6 +157,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     private void OnDisable()
     {
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
+        LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnSelectedLocaleChanged;
         if (clearErosionButton != null)
             clearErosionButton.onClick.RemoveListener(RequestClearSelectedErosions);
         if (clearErosionHint != null)
@@ -186,6 +190,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     private void OnDestroy()
     {
         LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
+        LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnSelectedLocaleChanged;
     }
 
     private void OnSelectedLocaleChanged(Locale locale)
@@ -200,6 +205,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         RefreshClearErosionLabel();
         foreach (var (label, data) in generatedHeaders)
             label.text = GameDataLocalization.ErosionName(data);
+
+        RefreshErosionSlotInstances();
     }
 
     [ContextMenu("Auto Bind Erosion Difficulty UI")]
@@ -967,19 +974,16 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             if (erosionSlotInstances.TryGetValue(slotKey, out GameObject existingSlot) && existingSlot != null)
             {
                 existingSlot.name = $"ErosionSlot_{item.DifficultyId}";
-                existingSlot.SetActive(true);
                 BindErosionSlot(existingSlot.transform, item);
+                existingSlot.SetActive(true);
                 continue;
             }
 
             GameObject slotInstance = Instantiate(erosionSlotPrefab, erosionSlotContent);
             slotInstance.name = $"ErosionSlot_{item.DifficultyId}";
-            // ErosionSlot ���� ������/���ø��� ��Ȱ�� ���¿���
-            // �κ��� ���� ��Ͽ� �����Ǵ� ���� ������ �׻� ǥ���մϴ�.
-            slotInstance.SetActive(true);
             BindErosionSlot(slotInstance.transform, item);
+            slotInstance.SetActive(true);
             erosionSlotInstances[slotKey] = slotInstance;
-            StartCoroutine(RebindErosionSlotNextFrame(slotKey, slotInstance));
             createdNewSlot = true;
         }
 
@@ -988,38 +992,6 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             ScrollErosionSlotsToBottom();
     }
 
-
-    private IEnumerator RebindErosionSlotNextFrame(string slotKey, GameObject slotInstance)
-    {
-        // �������� ó�� Ȱ��ȭ�Ǵ� �����ӿ��� Localization/TMP �ʱ�ȭ��
-        // Inspector �⺻ �ؽ�Ʈ�� �ٽ� ������ �� �־� ���� �����ӿ� ���� �����͸� �������մϴ�.
-        yield return null;
-
-        if (slotInstance == null || !erosionSlotInstances.TryGetValue(slotKey, out GameObject currentSlot) ||
-            currentSlot != slotInstance)
-        {
-            yield break;
-        }
-
-        slotInstance.SetActive(true);
-
-        ErosionDifficultyLevelItemUI selectedItem = null;
-        for (int i = 0; i < levelItems.Count; i++)
-        {
-            ErosionDifficultyLevelItemUI candidate = levelItems[i];
-            if (candidate == null || !candidate.IsSelectable || !candidate.IsSelected)
-                continue;
-
-            if (string.Equals(GetErosionSlotKey(candidate), slotKey, StringComparison.OrdinalIgnoreCase))
-            {
-                selectedItem = candidate;
-                break;
-            }
-        }
-
-        if (selectedItem != null)
-            BindErosionSlot(slotInstance.transform, selectedItem);
-    }
 
     private static string GetErosionSlotKey(ErosionDifficultyLevelItemUI item)
     {
@@ -1122,8 +1094,12 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     {
         Transform target = FindTransformRecursive(root, objectName);
         TMP_Text text = target != null ? target.GetComponent<TMP_Text>() : null;
-        if (text != null)
-            text.text = value ?? string.Empty;
+        if (text == null)
+            return;
+
+        ProtectDynamicErosionText(text);
+        LocaleTMPFontGuard.PrepareLocalized(text, LocalizationSettings.SelectedLocale);
+        text.text = value ?? string.Empty;
     }
 
     private List<ErosionDifficultyLevelItemUI> FindGroupPeers(string groupId)
