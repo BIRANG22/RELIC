@@ -212,7 +212,7 @@ public class MapRoomController : MonoBehaviour
                     allySpawnPoints != null && partySlotIndex < allySpawnPoints.Length
                         ? allySpawnPoints[partySlotIndex]
                         : null),
-                BattleCharacterResourcesUI.AnchorMode.MapEvent);
+                BattleCharacterResourcesUI.AnchorMode.MapCharacter);
             configured = true;
         }
 
@@ -236,7 +236,7 @@ public class MapRoomController : MonoBehaviour
                     allySpawnPoints != null && partySlotIndex < allySpawnPoints.Length
                         ? allySpawnPoints[partySlotIndex]
                         : null),
-                BattleCharacterResourcesUI.AnchorMode.MapEvent);
+                BattleCharacterResourcesUI.AnchorMode.MapCharacter);
             configured = true;
         }
 
