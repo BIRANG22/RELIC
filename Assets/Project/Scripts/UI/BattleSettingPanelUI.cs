@@ -94,6 +94,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     {
         public Transform Root;
         public Image Portrait;
+        public GameObject ProfilePrefab;
+        public SettingProfileRenderTexture ProfilePreview;
         public Image Job;
         public TMP_Text Name;
         public Image HpFill;
@@ -119,12 +121,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     [SerializeField] private Button closeButton;
     [SerializeField] private Transform characterContent;
     [SerializeField] private BattleCharacterPanelUI battleCharacterPanel;
-
-    [Header("Setting Job Image Breathing")]
-    [SerializeField, Range(0, 255)] private int jobImageMinAlpha = 3;
-    [SerializeField, Range(0, 255)] private int jobImageMaxAlpha = 8;
-    [SerializeField, Min(0.1f)] private float jobImageBreathingCycle = 2f;
-    private float jobImageBreathingElapsed;
 
     private readonly CharacterView[] views = new CharacterView[PartySlotCount];
     public void CollectGamepadTargets(List<GameObject> targets)
@@ -281,7 +277,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             BringPanelToFront();
             MaintainPause();
             Refresh(false);
-            UpdateJobImageBreathing(Time.unscaledDeltaTime);
             UpdateTooltipHover();
             UpdateTooltipFades();
         }
@@ -298,35 +293,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         ResolveViews();
         ResolveTooltipViews();
         Refresh(true);
-        jobImageBreathingElapsed = 0f;
-        UpdateJobImageBreathing(0f);
-    }
-
-    private void UpdateJobImageBreathing(float deltaTime)
-    {
-        // Unscaled time allows the effect to keep breathing while the settings window pauses combat.
-        jobImageBreathingElapsed += deltaTime;
-        float cycle = Mathf.Max(0.1f, jobImageBreathingCycle);
-        float progress = Mathf.Repeat(jobImageBreathingElapsed / cycle, 1f);
-        float wave = 0.5f - 0.5f * Mathf.Cos(progress * Mathf.PI * 2f);
-        int minimum = Mathf.Clamp(jobImageMinAlpha, 0, 255);
-        int maximum = Mathf.Clamp(jobImageMaxAlpha, minimum, 255);
-        byte alpha = (byte)Mathf.RoundToInt(Mathf.Lerp(minimum, maximum, wave));
-        SetJobImageAlpha(alpha);
-    }
-
-    private void SetJobImageAlpha(byte alpha)
-    {
-        foreach (CharacterView view in views)
-        {
-            if (view == null || view.Job == null)
-                continue;
-            Color32 color = view.Job.color;
-            if (color.a == alpha)
-                continue;
-            color.a = alpha;
-            view.Job.color = color;
-        }
     }
 
     public void Toggle()
@@ -351,7 +317,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (skillTooltipPanel != null) skillTooltipPanel.SetActive(false);
         if (equipmentTooltipPanel != null) equipmentTooltipPanel.SetActive(false);
         if (statNameTooltipPanel != null) statNameTooltipPanel.SetActive(false);
-        SetJobImageAlpha((byte)Mathf.Clamp(jobImageMinAlpha, 0, 255));
         if (panelRoot != null)
             panelRoot.SetActive(false);
         ReleasePauseIfNeeded();
@@ -569,7 +534,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             if (!force && hash == view.LastHash)
                 continue;
 
-            Apply(view, snapshot, manager);
+            Apply(view, snapshot, manager, i);
             RebuildTooltipBindings(view, snapshot);
             view.LastHash = hash;
         }
@@ -1294,18 +1259,21 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         return false;
     }
 
-    private static void Apply(CharacterView view, CharacterSnapshot snapshot, DataManager manager)
+    private static void Apply(CharacterView view, CharacterSnapshot snapshot, DataManager manager, int slotIndex)
     {
         view.Root.gameObject.SetActive(snapshot != null);
         if (snapshot == null)
+        {
+            ClearProfilePreview(view);
             return;
+        }
 
         CharacterMasterData master = null;
         manager.CharacterDatabase?.TryGet(snapshot.CharacterId, out master);
         Sprite portrait = master != null ? master.Icon : null;
         if (portrait == null)
             manager.CharacterIconDatabase?.TryGetIcon(snapshot.CharacterId, out portrait);
-        ApplySprite(view.Portrait, portrait);
+        ApplyPortrait(view, manager.CharacterIconDatabase, snapshot.CharacterId, portrait, slotIndex);
         ApplySprite(view.Job, ResolveJobIcon(manager.CharacterIconDatabase, snapshot.CharacterId));
 
         if (view.Name != null)
@@ -1415,6 +1383,48 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
                 if (string.Equals(text.name, names[i], StringComparison.OrdinalIgnoreCase))
                     return text;
         return root.GetComponentInChildren<TMP_Text>(true);
+    }
+
+    private static void ApplyPortrait(CharacterView view, CharacterIconDatabase database, string characterId,
+        Sprite fallback, int slotIndex)
+    {
+        if (view.Portrait == null || database == null || !database.TryGetProfilePrefab(characterId, out GameObject prefab))
+        {
+            ClearProfilePreview(view);
+            ApplySprite(view.Portrait, fallback);
+            return;
+        }
+
+        if (view.ProfilePreview != null && view.ProfilePrefab == prefab &&
+            view.ProfilePreview.transform.parent == view.Portrait.transform)
+            return;
+
+        ClearProfilePreview(view);
+
+        // Keep the original Image rect and its parent mask as the portrait frame.
+        view.Portrait.enabled = false;
+        var root = new GameObject("Character Profile", typeof(RectTransform), typeof(SettingProfileRenderTexture));
+        var rect = root.GetComponent<RectTransform>();
+        rect.SetParent(view.Portrait.rectTransform, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        view.ProfilePreview = root.GetComponent<SettingProfileRenderTexture>();
+        view.ProfilePrefab = prefab;
+        view.ProfilePreview.Initialize(prefab, rect, 100f, 1f, Vector2.zero, -1, Vector3.zero, Vector3.one,
+            stageIndex: slotIndex + 1, unscaledAnimation: true, fitToPortrait: true);
+    }
+
+    private static void ClearProfilePreview(CharacterView view)
+    {
+        if (view.ProfilePreview != null)
+        {
+            view.ProfilePreview.gameObject.SetActive(false);
+            Destroy(view.ProfilePreview.gameObject);
+        }
+
+        view.ProfilePreview = null;
+        view.ProfilePrefab = null;
     }
 
     private static void ApplySprite(Image image, Sprite sprite)

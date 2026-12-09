@@ -15,7 +15,8 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
     public enum AnchorMode
     {
         MapEvent,
-        Rest
+        Rest,
+        MapCharacter
     }
 
     private const int PartySlotCount = 3;
@@ -27,6 +28,8 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
     [Header("World Anchor Offset")]
     [Tooltip("지도/이벤트에서 EventAllyPoint0~2 기준으로 더할 UI 위치 오프셋입니다.")]
     [SerializeField] private Vector2[] mapEventOffsets = new Vector2[PartySlotCount];
+    [Tooltip("Canvas offset relative to the hovered map character, after horizontally centering the HP bar.")]
+    [SerializeField] private Vector2 mapCharacterOffset = new Vector2(0f, -20f);
     [Tooltip("휴식방에서 AllySpawnPoint_01~03 기준으로 더할 UI 위치 오프셋입니다.")]
     [SerializeField] private Vector2[] restOffsets = new Vector2[PartySlotCount];
 
@@ -53,6 +56,7 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
     {
         public GameObject Root;
         public RectTransform Rect;
+        public RectTransform BarBackground;
         public Image HpFill;
         public TMP_Text HpValue;
         public CanvasGroup CanvasGroup;
@@ -391,11 +395,21 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
 
         Vector2 offset = GetOffset(visibleSlot, visibleAnchorMode);
         Vector3 currentLocal = view.Rect.localPosition;
-        view.Rect.localPosition = new Vector3(localPoint.x + offset.x, localPoint.y + offset.y, currentLocal.z);
+        float x = localPoint.x + offset.x;
+        if (visibleAnchorMode == AnchorMode.MapCharacter && view.BarBackground != null)
+        {
+            Vector3 barCenter = view.BarBackground.TransformPoint(view.BarBackground.rect.center);
+            x -= parentRect.InverseTransformPoint(barCenter).x - currentLocal.x;
+        }
+
+        view.Rect.localPosition = new Vector3(x, localPoint.y + offset.y, currentLocal.z);
     }
 
     private Vector2 GetOffset(int slotIndex, AnchorMode mode)
     {
+        if (mode == AnchorMode.MapCharacter)
+            return mapCharacterOffset;
+
         Vector2[] offsets = mode == AnchorMode.Rest ? restOffsets : mapEventOffsets;
         if (offsets == null || slotIndex < 0 || slotIndex >= offsets.Length)
             return Vector2.zero;
@@ -476,6 +490,9 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
             Transform hp = FindChildRecursive(root.transform, "Hp");
             view.HpFill = GetImage(hp, "Fill");
             view.HpValue = GetText(hp, "Value");
+            view.BarBackground = root.transform.Find("Back") as RectTransform
+                ?? GetImage(hp, "Back")?.rectTransform
+                ?? view.HpFill?.rectTransform;
         }
     }
 

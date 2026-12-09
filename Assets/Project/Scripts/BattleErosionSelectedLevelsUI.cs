@@ -260,19 +260,6 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         if (ids == null && !IsLobbySelect) return;
         if (ids == null) ids = new List<string>();
 
-        erosionLevelPrefab.SetActive(false);
-        GridLayoutGroup grid = content.GetComponent<GridLayoutGroup>();
-        // Keep the Ready panel's grid layout as authored in the Inspector.
-        if (!IsLobbySelect && grid != null)
-        {
-            grid.startCorner = GridLayoutGroup.Corner.UpperRight;
-            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
-            // Constraint and Constraint Count are configured in the Inspector.
-            // Preserve the configured vertical alignment.
-            int verticalAlignment = (int)grid.childAlignment / 3;
-            grid.childAlignment = (TextAnchor)(verticalAlignment * 3 + 2);
-        }
-
         foreach (string id in new List<string>(ids))
         {
             if (string.IsNullOrWhiteSpace(id) ||
@@ -538,15 +525,15 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     {
         if (content == null)
         {
-            Transform found = transform.Find("Content");
-            if (found != null) content = found as RectTransform;
+            content = (transform.Find("Content") ?? transform.Find("Cantent")) as RectTransform;
         }
         if (erosionLevelPrefab == null && content != null)
         {
             Transform found = content.Find("ErosionLevel");
             if (found != null) erosionLevelPrefab = found.gameObject;
         }
-        if (erosionLevelPrefab != null) erosionLevelPrefab.SetActive(false);
+        if (erosionLevelPrefab != null && erosionLevelPrefab.scene.IsValid())
+            erosionLevelPrefab.SetActive(false);
         if (erosionTooltip == null)
         {
             Transform root = transform.parent != null ? transform.parent : transform;

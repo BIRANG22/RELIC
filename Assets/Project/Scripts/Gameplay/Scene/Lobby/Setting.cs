@@ -1775,12 +1775,14 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
     private float resolutionScale;
     private Vector2 offset;
     private Vector3 origin;
+    private Bounds? portraitBounds;
 
     public Transform PrefabTransformRoot { get; private set; }
 
     public GameObject Initialize(GameObject prefab, RectTransform target,
         float units, float resolution, Vector2 renderOffset, int rendererIndex,
-        Vector3 prefabPosition, Vector3 prefabScale)
+        Vector3 prefabPosition, Vector3 prefabScale, int stageIndex = 0,
+        bool unscaledAnimation = false, bool fitToPortrait = false)
     {
         root = target;
         unitsToUI = Mathf.Max(0.01f, units);
@@ -1788,7 +1790,7 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
         offset = renderOffset;
         stage = new GameObject("__ProfileRenderStage");
         stage.SetActive(false);
-        origin = new Vector3(10000f, 10000f, 0f);
+        origin = new Vector3(10000f + stageIndex * 256f, 10000f, 0f);
         stage.transform.position = origin;
         var content = new GameObject("__ProfilePrefabTransform");
         PrefabTransformRoot = content.transform;
@@ -1799,7 +1801,11 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
         foreach (var child in instance.GetComponentsInChildren<Transform>(true))
             child.gameObject.layer = 0; // Default GameObject Layer
         foreach (var animator in instance.GetComponentsInChildren<Animator>(true))
+        {
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            if (unscaledAnimation)
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        }
         foreach (var renderer in instance.GetComponentsInChildren<Renderer>(true))
             renderer.forceRenderingOff = false;
         ConfigureDefaultSorting(instance);
@@ -1831,8 +1837,20 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         rect.localScale = Vector3.one;
-        UpdateTarget();
         stage.SetActive(isActiveAndEnabled);
+        if (fitToPortrait)
+        {
+            foreach (var renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                if (!renderer.enabled)
+                    continue;
+
+                Bounds bounds = portraitBounds ?? renderer.bounds;
+                bounds.Encapsulate(renderer.bounds);
+                portraitBounds = bounds;
+            }
+        }
+        UpdateTarget();
         return instance;
     }
 
@@ -1888,6 +1906,11 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
         previewCamera.orthographicSize = h / (2f * unitsToUI);
         Vector2 center = new Vector2((0.5f - root.pivot.x) * w,
             (0.5f - root.pivot.y) * h) / unitsToUI + offset;
+        if (portraitBounds is Bounds bounds)
+        {
+            previewCamera.orthographicSize = Mathf.Max(bounds.extents.y, bounds.extents.x / previewCamera.aspect, 0.01f) * 1.08f;
+            center = (Vector2)(bounds.center - origin) + offset;
+        }
         previewCamera.transform.position = origin + new Vector3(center.x, center.y, -20f);
         previewCamera.transform.rotation = Quaternion.identity;
     }
