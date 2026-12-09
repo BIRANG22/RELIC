@@ -21,8 +21,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     [SerializeField] private BattleBagItemSlotUI storageSlotPrefab;
     [SerializeField] private ScrollRect storageScrollRect;
     [SerializeField] private Scrollbar storageVerticalScrollbar;
-    [SerializeField] private Graphic referenceRegionLine;
-    [SerializeField] private Graphic storageRegionLine;
+    [SerializeField] private Graphic[] referenceRegionLines = Array.Empty<Graphic>();
+    [SerializeField] private Graphic[] storageRegionLines = Array.Empty<Graphic>();
     [SerializeField] private GameObject storageEffectTooltipPrefab;
     private RectTransform storageEffectTooltip;
     private TMP_Text storageEffectName;
@@ -150,8 +150,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     internal void SetGamepadRegionHighlight(int regionIndex)
     {
-        SetRegionLineColor(referenceRegionLine, regionIndex == 0);
-        SetRegionLineColor(storageRegionLine, regionIndex == 1);
+        SetRegionLineColors(referenceRegionLines, regionIndex == 0);
+        SetRegionLineColors(storageRegionLines, regionIndex == 1);
     }
 
     private bool CanShowStorageEffects(GameObject selection)
@@ -270,14 +270,18 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         return true;
     }
 
-    private static void SetRegionLineColor(Graphic line, bool active)
+    private static void SetRegionLineColors(Graphic[] lines, bool active)
     {
-        if (line == null)
-            return;
-
         Color color = active ? Color.white : (Color)InactiveRegionLineColor;
-        if (line.color != color)
-            line.color = color;
+        foreach (Graphic line in lines)
+        {
+            if (line == null)
+                continue;
+
+            color.a = line.color.a;
+            if (line.color != color)
+                line.color = color;
+        }
     }
 
     public void Open()

@@ -12,6 +12,8 @@ using UnityEngine.Serialization;
 public sealed class LobbyRelicShopPresenter : MonoBehaviour
 {
     private const int RelicDescriptionSlotCount = 3;
+    private static readonly Color AvailableBacklineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+    private static readonly Color PurchasedBacklineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
 
     [SerializeField] private Transform[] worldAnchors = new Transform[3];
     [SerializeField] private LobbyBlueDustiumHudUI blueDustiumHud;
@@ -43,6 +45,8 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     private readonly Image[] relicDescriptionNameBackImages = new Image[RelicDescriptionSlotCount];
     private readonly GameObject[] relicOfferRoots = new GameObject[RelicDescriptionSlotCount];
     private readonly GameObject[] relicCompletedRoots = new GameObject[RelicDescriptionSlotCount];
+    private readonly Image[] relicDescriptionLines = new Image[RelicDescriptionSlotCount];
+    private readonly Color[] relicDescriptionLineColors = new Color[RelicDescriptionSlotCount];
     private readonly Image[] relicBacklineImages = new Image[RelicDescriptionSlotCount];
     private readonly Transform[] relicSlotRoots = new Transform[RelicDescriptionSlotCount];
     private readonly bool[] offerCardInteractionsBound = new bool[RelicDescriptionSlotCount];
@@ -122,6 +126,8 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdateOfferFocusLines(allowFocus: true);
+
         // 확인창이 ESC 등 외부 경로로 닫혀도 선택 확대 상태가 남지 않게 정리합니다.
         if (purchaseConfirmSelectedButton != null &&
             (UIManager.Instance == null || !UIManager.Instance.IsConfirmDialogOpen))
@@ -201,6 +207,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     private void OnDisable()
     {
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleTableReady;
+        UpdateOfferFocusLines(allowFocus: false);
         ClearPurchaseConfirmSelection();
         HideGamepadEffects();
 
@@ -979,6 +986,14 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             // Inspector에 이전 참조가 남아 있어도 Relic02/03이 Relic01_info를 끄지 않게 한다.
             relicDescriptionRoots[i] = info != null ? info.gameObject : null;
 
+            Image descriptionLine = info != null ? info.Find("Line")?.GetComponent<Image>() : null;
+            if (relicDescriptionLines[i] != descriptionLine)
+            {
+                relicDescriptionLines[i] = descriptionLine;
+                if (descriptionLine != null)
+                    relicDescriptionLineColors[i] = descriptionLine.color;
+            }
+
             if (relicCompletedRoots[i] == null)
             {
                 Transform completed = slotRoot.Find("Completed");
@@ -1022,20 +1037,45 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         if (purchased && relicSlotRoots[slotIndex] != null)
             relicSlotRoots[slotIndex].localScale = Vector3.one;
 
-        Image backline = relicBacklineImages[slotIndex];
-        if (backline != null)
-        {
-            Color targetRgb = purchased
-                ? new Color32(0x77, 0x77, 0x77, 0xFF)
-                : new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+        SetOfferFocusLines(slotIndex, !purchased && IsOfferHighlighted(slotIndex), purchased);
+    }
 
-            // Inspector에서 지정한 Backline 알파값은 유지하고 RGB만 변경한다.
-            backline.color = new Color(
-                targetRgb.r,
-                targetRgb.g,
-                targetRgb.b,
-                backline.color.a);
+    private void UpdateOfferFocusLines(bool allowFocus)
+    {
+        for (int i = 0; i < RelicDescriptionSlotCount; i++)
+        {
+            GameObject completed = relicCompletedRoots[i];
+            bool purchased = completed != null && completed.activeSelf;
+            SetOfferFocusLines(i, allowFocus && !purchased && IsOfferHighlighted(i), purchased);
         }
+    }
+
+    private bool IsOfferHighlighted(int slotIndex)
+    {
+        GameObject offer = relicOfferRoots[slotIndex];
+        if (offer == null || !offer.activeInHierarchy)
+            return false;
+
+        return GamepadNavigationRouter.UsingGamepad
+            ? GamepadNavigationRouter.IsGamepadFocused(offer.transform)
+            : GetOfferButton(slotIndex)?.IsHovered == true;
+    }
+
+    private void SetOfferFocusLines(int slotIndex, bool focused, bool purchased)
+    {
+        SetLineColor(relicDescriptionLines[slotIndex], focused ? Color.white : relicDescriptionLineColors[slotIndex]);
+        Color backlineColor = purchased ? PurchasedBacklineColor : AvailableBacklineColor;
+        SetLineColor(relicBacklineImages[slotIndex], focused ? Color.white : backlineColor);
+    }
+
+    private static void SetLineColor(Image line, Color color)
+    {
+        if (line == null)
+            return;
+
+        color.a = line.color.a;
+        if (line.color != color)
+            line.color = color;
     }
 
     private void BindOfferCardInteractions(int slotIndex, GameObject root)
