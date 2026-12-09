@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class HoverClickObjectToggle : MonoBehaviour,
     IPointerEnterHandler,
@@ -12,6 +13,10 @@ public class HoverClickObjectToggle : MonoBehaviour,
     [SerializeField] private GameObject[] targetObjects;
 
     [Header("Click")]
+    [Tooltip("Show the targets only for a short pulse on click, including gamepad shortcuts.")]
+    [SerializeField] private bool pressOnly;
+    [SerializeField, Min(0.01f)] private float mousePressDuration = 0.16f;
+
     [Tooltip("체크하면 클릭 후에도 활성화 상태를 유지합니다. 기본값은 유지하지 않음입니다.")]
     [SerializeField] private bool keepActiveOnClick = false;
 
@@ -21,13 +26,37 @@ public class HoverClickObjectToggle : MonoBehaviour,
     [Tooltip("활성화될 때 항상 선택 상태를 초기화합니다.")]
     [SerializeField] private bool resetSelectionOnEnable = true;
 
+    [Header("Animated Feedback")]
+    [SerializeField] private bool useAnimatedFeedback;
+    [SerializeField, Min(0f)] private float hoverFadeDuration = 0.1f;
+    [SerializeField, Min(0.01f)] private float pressDuration = 0.24f;
+    [SerializeField, Min(1f)] private float pressScale = 1.05f;
+
+    private Vector3 baseScale;
+    private CanvasRenderer[] targetRenderers;
+    private float pressUntil;
+    private float hoverOpacity;
     private bool isHovered;
     private bool modalHighlight;
     private bool isSelected;
-    private Coroutine gamepadPress;
+    private Coroutine pressPulse;
 
     private void Awake()
     {
+        if (useAnimatedFeedback)
+        {
+            baseScale = transform.localScale;
+            targetRenderers = new CanvasRenderer[targetObjects?.Length ?? 0];
+            for (int i = 0; i < targetRenderers.Length; i++)
+            {
+                if (targetObjects[i] != null && targetObjects[i].TryGetComponent(out Graphic graphic))
+                {
+                    graphic.raycastTarget = false;
+                    targetRenderers[i] = graphic.canvasRenderer;
+                }
+            }
+        }
+
         RefreshTargetState();
     }
 
@@ -38,37 +67,68 @@ public class HoverClickObjectToggle : MonoBehaviour,
         if (resetSelectionOnEnable)
             isSelected = false;
 
-        RefreshTargetState();
+        if (useAnimatedFeedback)
+            SetHoverOpacity(0f);
+        else
+            RefreshTargetState();
     }
 
     private void OnDisable()
     {
         isHovered = false;
         isSelected = false;
-        if (gamepadPress != null)
+        if (pressPulse != null)
         {
-            StopCoroutine(gamepadPress);
-            gamepadPress = null;
+            StopCoroutine(pressPulse);
+            pressPulse = null;
         }
-        SetTargetsActive(false);
+        if (useAnimatedFeedback)
+        {
+            pressUntil = 0f;
+            transform.localScale = baseScale;
+            SetHoverOpacity(0f);
+        }
+        else
+        {
+            SetTargetsActive(false);
+        }
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        isHovered = true;
-        RefreshTargetState();
+        if (!useAnimatedFeedback || !GamepadNavigationRouter.Dispatching)
+        {
+            isHovered = true;
+            RefreshTargetState();
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        isHovered = false;
-        RefreshTargetState();
+        if (!useAnimatedFeedback || !GamepadNavigationRouter.Dispatching)
+        {
+            isHovered = false;
+            RefreshTargetState();
+        }
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
         if (eventData != null && eventData.button != PointerEventData.InputButton.Left)
             return;
+
+        if (useAnimatedFeedback)
+        {
+            if (!GamepadNavigationRouter.Dispatching)
+                PulsePress(pressDuration);
+            return;
+        }
+
+        if (pressOnly)
+        {
+            PulsePress(mousePressDuration);
+            return;
+        }
 
         if (!keepActiveOnClick)
         {
@@ -110,28 +170,83 @@ public class HoverClickObjectToggle : MonoBehaviour,
         RefreshTargetState();
     }
 
-    internal void PulseGamepadPress(float duration)
+    internal void PulsePress(float duration)
     {
         if (!isActiveAndEnabled)
             return;
 
-        if (gamepadPress != null)
-            StopCoroutine(gamepadPress);
-        gamepadPress = StartCoroutine(ShowGamepadPress(duration));
+        if (useAnimatedFeedback)
+        {
+            pressUntil = Time.unscaledTime + Mathf.Max(0.01f, pressDuration);
+            return;
+        }
+
+        if (pressPulse != null)
+            StopCoroutine(pressPulse);
+        pressPulse = StartCoroutine(ShowPress(duration));
     }
 
-    private IEnumerator ShowGamepadPress(float duration)
+    private IEnumerator ShowPress(float duration)
     {
         SetTargetsActive(true);
         yield return new WaitForSecondsRealtime(duration);
-        gamepadPress = null;
+        pressPulse = null;
         RefreshTargetState();
     }
 
     private void RefreshTargetState()
     {
-        bool active = isHovered || modalHighlight || gamepadPress != null || (keepActiveOnClick && isSelected);
+        if (useAnimatedFeedback)
+            return;
+
+        bool active = pressPulse != null || (!pressOnly && (isHovered || modalHighlight || (keepActiveOnClick && isSelected)));
         SetTargetsActive(active);
+    }
+
+    private void Update()
+    {
+        if (!useAnimatedFeedback)
+            return;
+
+        float now = Time.unscaledTime;
+        bool pressing = now < pressUntil;
+        if (pressUntil > 0f)
+        {
+            float progress = 1f - (pressUntil - now) / Mathf.Max(0.01f, pressDuration);
+            float pulse = pressing ? 0.5f - 0.5f * Mathf.Cos(progress * 2f * Mathf.PI) : 0f;
+            float scale = Mathf.Lerp(1f, pressScale, pulse);
+            transform.localScale = Vector3.Scale(baseScale, new Vector3(scale, scale, 1f));
+            if (!pressing)
+                pressUntil = 0f;
+        }
+
+        bool mouseHover = isHovered &&
+            (!GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.UsingGamepadPointer) &&
+            !UIPanelButton.IsMenuPanelOpen && (UIManager.Instance == null || !UIManager.Instance.IsConfirmDialogOpen);
+        float target = mouseHover || pressing ? 1f : 0f;
+        float next = hoverFadeDuration <= 0f ? target : Mathf.MoveTowards(hoverOpacity, target,
+            Time.unscaledDeltaTime / hoverFadeDuration);
+        if (next != hoverOpacity)
+            SetHoverOpacity(next);
+    }
+
+    private void SetHoverOpacity(float opacity)
+    {
+        hoverOpacity = opacity;
+        if (targetObjects == null)
+            return;
+
+        bool visible = opacity > 0f;
+        if (visible)
+            SetTargetsActive(true);
+
+        float alpha = Mathf.SmoothStep(0f, 1f, opacity);
+        foreach (CanvasRenderer renderer in targetRenderers)
+            if (renderer != null)
+                renderer.SetAlpha(alpha);
+
+        if (!visible)
+            SetTargetsActive(false);
     }
 
     private void SetTargetsActive(bool active)

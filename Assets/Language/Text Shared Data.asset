@@ -4735,6 +4735,10 @@ MonoBehaviour:
     m_Key: ui.ready_panel.playtext.fbc84ad2
     m_Metadata:
       m_Items: []
+  - m_Id: 11938458548839770
+    m_Key: ui.ready_panel.depart
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309840179202
     m_Key: ui.battleeffectinfo.name.d98b42f7
     m_Metadata:

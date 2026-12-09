@@ -1,30 +1,30 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 일반 클릭은 대상을 페이드인 후 유지합니다. 호버 중 클릭하면 페이드아웃합니다.
-/// 호버로만 켜진 대상은 로컬 위치를 기준으로 이동+페이드인하고,
-/// 호버 종료 시 원래 위치로 복귀+페이드아웃한 뒤 비활성화합니다.
+/// ?? ??? ??? ???? ? ?????. ?? ? ???? ????????.
+/// ???? ?? ??? ?? ??? ???? ??+??????,
+/// ?? ?? ? ?? ??? ??+?????? ? ???????.
 /// </summary>
 public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    [Header("활성화할 오브젝트")]
+    [Header("???? ????")]
     [SerializeField] private GameObject[] targetObjects;
 
-    [Header("활성화 조건")]
+    [Header("??? ??")]
     [SerializeField] private bool activateOnClick = true;
     [SerializeField] private bool activateOnHover = true;
     [SerializeField] private bool mouseOnly;
 
-    [Header("페이드 설정")]
+    [Header("??? ??")]
     [SerializeField, Min(0f)] private float fadeInDuration = 0.2f;
     [SerializeField, Min(0f)] private float fadeOutDuration = 0.2f;
     [SerializeField] private bool useUnscaledTime = true;
 
-    [Header("호버 이동 설정 (로컬 위치 기준)")]
+    [Header("?? ?? ?? (?? ?? ??)")]
     [SerializeField] private bool moveOnHover = true;
     [SerializeField] private Vector3 hoverMoveOffset = new Vector3(0f, 30f, 0f);
     [SerializeField] private AnimationCurve moveCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
@@ -120,7 +120,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     {
         if (!isActiveAndEnabled || !activateOnClick || selectionHidden || !CanInteract() || targetObjects == null) return;
 
-        // 호버 중 클릭하면 호버 표시를 닫습니다. 다음 포인터 진입까지 재표시하지 않습니다.
+        // ?? ? ???? ?? ??? ????. ?? ??? ???? ????? ????.
         if (activateOnHover && pointerInside)
         {
             foreach (GameObject target in targetObjects)
@@ -142,7 +142,8 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (GamepadNavigationRouter.UsingGamepad && (mouseOnly || !GamepadNavigationRouter.Dispatching))
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer &&
+            (mouseOnly || !GamepadNavigationRouter.Dispatching))
             return;
 
         pointerInside = true;
@@ -151,7 +152,8 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.Dispatching)
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer &&
+            !GamepadNavigationRouter.Dispatching)
             return;
 
         ClearPointerHover();
@@ -191,7 +193,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
         }
     }
 
-    // 기존 외부 호출 호환: 호버로 활성화하는 메서드입니다.
+    // ?? ?? ?? ??: ??? ????? ??????.
     public void ActivateObjects()
     {
         if (selectionHidden || targetObjects == null) return;
@@ -204,7 +206,8 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     private void TransitionTarget(GameObject target, bool show, bool hoverTransition)
     {
-        if (target == null || (show && mouseOnly && GamepadNavigationRouter.UsingGamepad)) return;
+        if (target == null || (show && mouseOnly && GamepadNavigationRouter.UsingGamepad &&
+            !GamepadNavigationRouter.UsingGamepadPointer)) return;
         Vector3 original = OriginalPosition(target);
         if (runningTransitions.TryGetValue(target, out Coroutine old) && old != null)
             StopCoroutine(old);

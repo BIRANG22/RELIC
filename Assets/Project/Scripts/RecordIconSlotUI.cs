@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 도감에 표시되는 개별 아이콘 슬롯입니다.
-/// 테두리 이미지를 기본, 마우스 오버, 선택 상태에 따라 색상으로 구분합니다.
+/// ??? ???? ?? ??? ?????.
+/// ??? ???? ??, ??? ??, ?? ??? ?? ???? ?????.
 /// </summary>
 public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
@@ -124,14 +124,17 @@ public class RecordIconSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     private void LateUpdate()
     {
-        if (isPointerInside && mouseHoverVisible == GamepadNavigationRouter.UsingGamepad)
+        if (isPointerInside && mouseHoverVisible != PointerHoverEnabled())
             RefreshSelectionVisual();
     }
+
+    private static bool PointerHoverEnabled() =>
+        !GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.UsingGamepadPointer;
 
     private void RefreshSelectionVisual()
     {
         bool wasHovered = mouseHoverVisible;
-        mouseHoverVisible = isPointerInside && !GamepadNavigationRouter.UsingGamepad;
+        mouseHoverVisible = isPointerInside && PointerHoverEnabled();
         SetSelectVisible(isActiveAndEnabled && (isSelected || mouseHoverVisible));
         RefreshBorderColor();
         if (wasHovered != mouseHoverVisible)

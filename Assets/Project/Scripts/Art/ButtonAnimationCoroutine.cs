@@ -1,10 +1,10 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 버튼에 마우스를 올리거나 클릭했을 때 위치/크기 애니메이션을 적용합니다.
+/// ??? ???? ???? ???? ? ??/?? ?????? ?????.
 /// </summary>
 public class ButtonAnimationCoroutine :
     MonoBehaviour,
@@ -14,63 +14,66 @@ public class ButtonAnimationCoroutine :
     IPointerDownHandler,
     IPointerUpHandler
 {
-    [Header("시작 화면 차단")]
-    [Tooltip("이 오브젝트가 활성화되어 있는 동안 버튼 입력이 동작하지 않습니다.")]
+    [Header("?? ?? ??")]
+    [Tooltip("? ????? ????? ?? ?? ?? ??? ???? ????.")]
     [SerializeField] private GameObject startImageObject;
 
     [Header("Hover - Button Content")]
-    [Tooltip("호버/클릭 상태에서 이동하거나 확대할 버튼 영역입니다.")]
+    [Tooltip("??/?? ???? ????? ??? ?? ?????.")]
     [SerializeField] private RectTransform buttonContent;
 
-    [Tooltip("호버/클릭 상태에서 원래 위치로부터 이동할 값입니다.")]
+    [Tooltip("??/?? ???? ?? ????? ??? ????.")]
     [SerializeField] private Vector3 hoverButtonMoveOffset = Vector3.zero;
 
-    [Tooltip("호버/클릭 상태에서 적용할 크기입니다.")]
+    [Tooltip("??/?? ???? ??? ?????.")]
     [SerializeField] private Vector3 hoverButtonScale = Vector3.one;
 
-    [Tooltip("버튼 위치/크기가 목표 값으로 변경되는 속도입니다.")]
+    [Tooltip("?? ??/??? ?? ??? ???? ?????.")]
     [SerializeField] private float hoverDuration = 0.2f;
 
     [Header("Hover - Z Rotation")]
-    [Tooltip("마우스 오버 시 지정한 이미지의 Z 회전 효과를 사용합니다.")]
+    [Tooltip("??? ?? ? ??? ???? Z ?? ??? ?????.")]
     [SerializeField] private bool useHoverZRotation = false;
 
-    [Tooltip("마우스 오버 시 Z축으로 회전시킬 이미지 또는 UI 오브젝트입니다.")]
+    [Tooltip("??? ?? ? Z??? ???? ??? ?? UI ???????.")]
     [SerializeField] private RectTransform hoverRotationTarget;
 
-    [Tooltip("마우스 오버 시 원래 Z 회전값에 더할 각도입니다.")]
+    [Tooltip("??? ?? ? ?? Z ???? ?? ?????.")]
     [SerializeField] private float hoverZRotationAngle = 5f;
 
-    [Tooltip("호버 회전 및 원래 회전으로 복귀하는 시간입니다.")]
+    [Tooltip("?? ?? ? ?? ???? ???? ?????.")]
     [SerializeField] private float hoverRotationDuration = 0.2f;
 
     [Header("Click State")]
-    [Tooltip("같은 버튼을 다시 클릭하면 선택 상태를 해제합니다.")]
+    [Tooltip("Scale only on mouse hover, including when the button is unavailable.")]
+    [SerializeField] private bool hoverScaleOnly;
+
+    [Tooltip("?? ??? ?? ???? ?? ??? ?????.")]
     [SerializeField] private bool toggleClickState = true;
 
-    [Tooltip("포인터가 버튼 밖으로 나가도 클릭 상태를 유지할지 결정합니다.")]
+    [Tooltip("???? ?? ??? ??? ?? ??? ???? ?????.")]
     [SerializeField] private bool keepClickedStateWhenPointerExit = true;
 
-    [Tooltip("클릭된 상태를 지속적으로 유지할지 결정합니다.")]
+    [Tooltip("??? ??? ????? ???? ?????.")]
     [SerializeField] private bool usePersistentClickedState = false;
 
-    [Tooltip("다른 버튼에 호버했을 때 기존 클릭 상태를 해제합니다.")]
+    [Tooltip("?? ??? ???? ? ?? ?? ??? ?????.")]
     [SerializeField] private bool clearClickedStateWhenAnotherButtonHovered = true;
 
-    [Tooltip("마우스를 놓은 후 Unity Button의 선택을 해제하고 실제 Normal 상태로 복귀합니다. 기본 비활성화입니다.")]
+    [Tooltip("???? ?? ? Unity Button? ??? ???? ?? Normal ??? ?????. ?? ???????.")]
     [SerializeField] private bool usePressOnlyClickedState = false;
 
-    [Tooltip("누름 전용 버튼의 클릭 확대 효과를 유지하는 시간입니다.")]
+    [Tooltip("?? ?? ??? ?? ?? ??? ???? ?????.")]
     [SerializeField, Min(0f)] private float pressOnlyClickPulseDuration;
 
     [Header("Hover Hit Area")]
-    [Tooltip("호버 판정에 사용할 영역입니다. 비워두면 이 스크립트가 붙은 RectTransform을 사용합니다.")]
+    [Tooltip("?? ??? ??? ?????. ???? ? ????? ?? RectTransform? ?????.")]
     [SerializeField] private RectTransform hoverHitArea;
 
-    [Tooltip("호버 영역 바깥으로 판정하기 전에 추가로 허용할 픽셀 범위입니다.")]
+    [Tooltip("?? ?? ???? ???? ?? ??? ??? ?? ?????.")]
     [SerializeField] private float hoverExitPadding = 4f;
 
-    [Tooltip("포인터가 호버 영역 밖으로 나간 뒤 실제로 호버를 해제하기까지의 지연 시간입니다.")]
+    [Tooltip("???? ?? ?? ??? ?? ? ??? ??? ??????? ?? ?????.")]
     [SerializeField] private float hoverExitDelay = 0.05f;
 
     private static ButtonAnimationCoroutine currentClickedButton;
@@ -89,12 +92,12 @@ public class ButtonAnimationCoroutine :
 
     private Coroutine visualCoroutine;
 
-    // Press Only 옵션에서만 Button의 기본 Color Tint를 잠시 조정합니다.
+    // Press Only ????? Button? ?? Color Tint? ?? ?????.
     private Coroutine pressOnlyResetCoroutine;
 
     public void SetClickSoundEnabled(bool enabled)
     {
-        // 이전 외부 호출과의 호환성을 유지합니다. 이 컴포넌트에서는 SFX를 재생하지 않습니다.
+        // ?? ?? ???? ???? ?????. ? ??????? SFX? ???? ????.
     }
 
     private Rect cachedHoverScreenRect;
@@ -128,7 +131,7 @@ public class ButtonAnimationCoroutine :
 
         bool isBlocked = IsInteractionBlocked();
 
-        // StartImage가 새로 활성화되면 현재 버튼 상태를 즉시 초기화합니다.
+        // StartImage? ?? ????? ?? ?? ??? ?? ??????.
         if (isBlocked && !wasBlocked)
         {
             ForceClearState(false);
@@ -136,17 +139,20 @@ public class ButtonAnimationCoroutine :
 
         wasBlocked = isBlocked;
 
+        if (GamepadNavigationRouter.UsingGamepadPointer)
+            return;
+
         if (GamepadNavigationRouter.UsingGamepad)
         {
-            bool focused = !isBlocked && GamepadNavigationRouter.IsGamepadFocused(transform);
+            bool focused = !hoverScaleOnly && !isBlocked && GamepadNavigationRouter.IsGamepadFocused(transform);
             if (focused && !isPointerInside) OnPointerEnter(null);
             else if (!focused && isPointerInside) ApplyPointerExitState();
             pointerOutsideTime = 0f;
             return;
         }
 
-        // PointerExit 이벤트만 사용하면 움직이는 UI에서 호버가 잘못 풀릴 수 있으므로
-        // 실제 마우스 위치가 저장된 호버 영역 밖에 있는지도 함께 확인합니다.
+        // PointerExit ???? ???? ???? UI?? ??? ?? ?? ? ????
+        // ?? ??? ??? ??? ?? ?? ?? ???? ?? ?????.
         if (!isBlocked && isPointerInside && hasCachedHoverScreenRect)
         {
             if (cachedHoverScreenRect.Contains(Input.mousePosition))
@@ -176,7 +182,7 @@ public class ButtonAnimationCoroutine :
     }
 
     /// <summary>
-    /// 외부 비활성 상태 또는 StartImage 때문에 버튼 입력이 막혀 있는지 확인합니다.
+    /// ?? ??? ?? ?? StartImage ??? ?? ??? ?? ??? ?????.
     /// </summary>
     private bool IsInteractionBlocked()
     {
@@ -187,7 +193,7 @@ public class ButtonAnimationCoroutine :
         }
 
         // ButtonAnimationCoroutine receives pointer events independently of Button.onClick.
-        // 비활성화된 Button에서는 호버/클릭 애니메이션도 실행하지 않습니다.
+        // ????? Button??? ??/?? ?????? ???? ????.
         Button owningButton = GetComponent<Button>();
         if (owningButton == null)
         {
@@ -195,12 +201,12 @@ public class ButtonAnimationCoroutine :
         }
 
         return owningButton != null &&
-               (!owningButton.isActiveAndEnabled || !owningButton.interactable);
+               (!owningButton.isActiveAndEnabled || (!hoverScaleOnly && !owningButton.interactable));
     }
 
     /// <summary>
-    /// 외부 UI에서 Hover/Click 입력 반응과 시각 연출을 켜거나 끕니다.
-    /// 비활성화할 때 현재 Hover/Click 상태도 즉시 원래 상태로 되돌립니다.
+    /// ?? UI?? Hover/Click ?? ??? ?? ??? ??? ???.
+    /// ????? ? ?? Hover/Click ??? ?? ?? ??? ?????.
     /// </summary>
     public void SetInteractionEnabled(bool enabled)
     {
@@ -219,7 +225,8 @@ public class ButtonAnimationCoroutine :
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (IsInteractionBlocked())
+        if ((hoverScaleOnly && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer) ||
+            IsInteractionBlocked())
         {
             return;
         }
@@ -266,7 +273,7 @@ public class ButtonAnimationCoroutine :
             ? eventData.position
             : (Vector2)Input.mousePosition;
 
-        // 포인터가 실제 호버 판정 영역 안에 있으면 Exit 이벤트가 발생해도 유지합니다.
+        // ???? ?? ?? ?? ?? ?? ??? Exit ???? ???? ?????.
         if (hasCachedHoverScreenRect &&
             cachedHoverScreenRect.Contains(pointerPosition))
         {
@@ -274,7 +281,7 @@ public class ButtonAnimationCoroutine :
             return;
         }
 
-        // Update에서 hoverExitDelay만큼 실제 영역 밖에 머물렀는지 확인한 뒤 해제합니다.
+        // Update?? hoverExitDelay?? ?? ?? ?? ????? ??? ? ?????.
         pointerOutsideTime = 0f;
     }
 
@@ -388,7 +395,7 @@ public class ButtonAnimationCoroutine :
         SchedulePressOnlyNormalReset();
     }
 
-    // 클릭 이벤트가 모두 처리된 뒤 Button 자체의 선택/호버 상태를 해제합니다.
+    // ?? ???? ?? ??? ? Button ??? ??/?? ??? ?????.
     private void SchedulePressOnlyNormalReset(float pulseDuration = 0f)
     {
         if (pressOnlyResetCoroutine != null) StopCoroutine(pressOnlyResetCoroutine);
@@ -397,7 +404,7 @@ public class ButtonAnimationCoroutine :
 
     private IEnumerator ResetPressOnlyToNormalAfterClick(float pulseDuration)
     {
-        // Button.onClick / EventSystem이 끝난 다음 최종 상태를 정리합니다.
+        // Button.onClick / EventSystem? ?? ?? ?? ??? ?????.
         yield return new WaitForEndOfFrame();
         if (!usePressOnlyClickedState || IsInteractionBlocked())
         {
@@ -414,8 +421,8 @@ public class ButtonAnimationCoroutine :
             if (eventSystem.currentSelectedGameObject == button.gameObject)
                 eventSystem.SetSelectedGameObject(null);
 
-            // Selectable.currentSelectionState는 내부 포인터 상태도 참조합니다.
-            // 실제 Normal이 되도록 Button의 포인터 내부 플래그를 해제합니다.
+            // Selectable.currentSelectionState? ?? ??? ??? ?????.
+            // ?? Normal? ??? Button? ??? ?? ???? ?????.
             button.OnPointerExit(new PointerEventData(eventSystem));
         }
 
@@ -437,7 +444,7 @@ public class ButtonAnimationCoroutine :
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (IsInteractionBlocked())
+        if (hoverScaleOnly || IsInteractionBlocked())
         {
             return;
         }
@@ -554,9 +561,9 @@ public class ButtonAnimationCoroutine :
             return;
         }
 
-        // 선택지 등장 연출 중에는 ButtonContent의 Scale이 0일 수 있습니다.
-        // 이 값을 원래 Scale로 저장하면 이후 Hover 상태를 초기화할 때
-        // 선택지가 다시 Scale 0으로 돌아가 보이지 않게 됩니다.
+        // ??? ?? ?? ??? ButtonContent? Scale? 0? ? ????.
+        // ? ?? ?? Scale? ???? ?? Hover ??? ???? ?
+        // ???? ?? Scale 0?? ??? ??? ?? ???.
         if (buttonContent.localScale.sqrMagnitude <= 0.000001f)
         {
             return;
@@ -606,7 +613,7 @@ public class ButtonAnimationCoroutine :
             return;
         }
 
-        // 진행 중인 코루틴이 있다면 중단하지 않고 최신 목표 상태를 계속 따라갑니다.
+        // ?? ?? ???? ??? ???? ?? ?? ?? ??? ?? ?????.
         if (visualCoroutine == null)
         {
             visualCoroutine = StartCoroutine(AnimateVisualState());
@@ -761,7 +768,7 @@ public class ButtonAnimationCoroutine :
     }
 
     /// <summary>
-    /// 버튼 이동 오프셋이 설정된 경우에만 위치 애니메이션을 사용합니다.
+    /// ?? ?? ???? ??? ???? ?? ?????? ?????.
     /// </summary>
     private bool UsesButtonPositionAnimation()
     {

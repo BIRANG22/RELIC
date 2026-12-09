@@ -73,6 +73,18 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public GamepadBattleNavigation battle;
     public SpawnGridPanel placement;
     public LobbyEquipPanelUI readyPanel;
+    public Button readyUnequipButton;
+    public TMPro.TMP_Text readyUnequipHint;
+    public Image readyUnequipHoldFill;
+    [Min(0.1f)] public float readyActionHoldDuration = 0.5f;
+    public Image readyPlayHoldFill;
+    internal const int ReadyCharacterRegion = 0;
+    internal const int ReadyRelicRegion = 1;
+    internal const int ReadyCompoundRegion = 2;
+    [SerializeField, Tooltip("Focus lines in Ready region order: CharacterSelect, Relic, Compound.")]
+    private Graphic[] readyRegionLines = System.Array.Empty<Graphic>();
+    private Color[] readyRegionOriginalColors;
+    private static readonly Color ReadyRegionFocusColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
     public ErosionDifficultyCatalogUI erosionCatalog;
     public LobbyRelicShopPresenter relicShop;
     public UIPanelButton slidingPanelButton;
@@ -109,12 +121,18 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     {
         Active.Remove(this);
         SetCharacterRegionHighlight(false);
+        SetReadyRegionHighlight(false);
         if (characterPreviousHint != null)
             characterPreviousHint.transform.parent.gameObject.SetActive(false);
         if (characterNextHint != null)
             characterNextHint.transform.parent.gameObject.SetActive(false);
         if (primaryHint != null)
-            primaryHint.gameObject.SetActive(false);
+        {
+            GameObject hintRoot = readyPanel != null ? primaryHint.transform.parent.gameObject : primaryHint.gameObject;
+            hintRoot.SetActive(false);
+        }
+        if (readyUnequipHint != null)
+            readyUnequipHint.transform.parent.gameObject.SetActive(false);
         if (secondaryHint != null)
             secondaryHint.gameObject.SetActive(false);
     }
@@ -125,6 +143,31 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             skillRegionLine.color = visible && regionIndex == 0 ? Color.white : inactiveColor;
         if (runeRegionLine != null)
             runeRegionLine.color = visible && regionIndex == 1 ? Color.white : inactiveColor;
+    }
+
+    internal void SetReadyRegionHighlight(bool visible)
+    {
+        if (readyRegionLines.Length == 0)
+            return;
+
+        bool captureOriginals = readyRegionOriginalColors == null;
+        readyRegionOriginalColors ??= new Color[readyRegionLines.Length];
+        Transform focus = visible && selected != null && selected.activeInHierarchy ? selected.transform : null;
+        for (int i = 0; i < readyRegionLines.Length; i++)
+        {
+            Graphic line = readyRegionLines[i];
+            if (line == null)
+                continue;
+
+            if (captureOriginals)
+                readyRegionOriginalColors[i] = line.color;
+
+            bool focused = focus != null && i < regions.Length && regions[i] != null && focus.IsChildOf(regions[i]);
+            Color color = focused ? ReadyRegionFocusColor : readyRegionOriginalColors[i];
+            color.a = line.color.a;
+            if (line.color != color)
+                line.color = color;
+        }
     }
 
     public bool Visible
@@ -208,9 +251,12 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             if (targets.Count > 0) return;
         }
         CollectRoot(root, targets, optionsPrimary, optionsSave);
-        if (regionIndex == 1 && !(placement != null && placement.GamepadHasSelection))
+        int regionWithAdditionalRoots = readyPanel != null ? ReadyCompoundRegion : 1;
+        if (regionIndex == regionWithAdditionalRoots && !(placement != null && placement.GamepadHasSelection))
+        {
             foreach (var additionalRoot in secondRegionAdditionalRoots)
                 if (additionalRoot != null && additionalRoot != root) CollectRoot(additionalRoot, targets, optionsPrimary, optionsSave);
+        }
     }
     void CollectRoot(Transform root, List<GameObject> targets, GameObject optionsPrimary, GameObject optionsSave)
     {
@@ -218,11 +264,13 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         {
             // Audio observes clicks; it does not make a panel an actionable control.
             // Real buttons/slot handlers on the same object are collected separately.
-            if (component is DBAudioSource) continue;
+            if (component is DBAudioSource || (readyPanel != null && component is Scrollbar)) continue;
             if (!(component is Selectable) && !(component is IPointerClickHandler) &&
                 !(component is CompoundRecipeMaterialInteraction)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
+            if (readyPanel != null && regionIndex == ReadyRelicRegion && root == CurrentRoot &&
+                (!component.TryGetComponent(out BattleBagItemSlotUI relicSlot) || !relicSlot.HasItem)) continue;
             if (switchRegionsWithLeftStick && characterSetting == null &&
                 !component.TryGetComponent<CompoundRecipeMaterialInteraction>(out _) &&
                 !component.TryGetComponent<BattleBagItemSlotUI>(out _)) continue;

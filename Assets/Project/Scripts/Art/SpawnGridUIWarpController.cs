@@ -302,6 +302,25 @@ public sealed class SpawnGridUIWarpController : MonoBehaviour
         if (Application.isPlaying) ApplyLayout();
     }
 
+    private SpawnGridCell[] GetLayoutCells() => cells != null && cells.Length > 0
+        ? cells : GetComponentsInChildren<SpawnGridCell>(true);
+
+    internal SpawnGridCell GetAdjacentCell(SpawnGridCell current, Vector2Int direction)
+    {
+        SpawnGridCell[] targets = GetLayoutCells();
+        int index = System.Array.IndexOf(targets, current);
+        if (index < 0 || index >= width * height)
+            return null;
+
+        int column = index / height + direction.x;
+        int row = index % height - direction.y;
+        if (column < 0 || column >= width || row < 0 || row >= height)
+            return null;
+
+        int nextIndex = column * height + row;
+        return nextIndex < targets.Length ? targets[nextIndex] : null;
+    }
+
     [ContextMenu("Apply UI Grid Layout")]
     public void ApplyLayout()
     {
@@ -312,9 +331,7 @@ public sealed class SpawnGridUIWarpController : MonoBehaviour
             return;
         }
 
-        SpawnGridCell[] targets = cells;
-        if (targets == null || targets.Length == 0)
-            targets = GetComponentsInChildren<SpawnGridCell>(true);
+        SpawnGridCell[] targets = GetLayoutCells();
 
         int count = Mathf.Min(width * height, targets.Length);
         for (int i = 0; i < count; i++)
