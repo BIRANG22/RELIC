@@ -90,7 +90,7 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: -0.17
+    m_Value: 0
   contrast:
     m_OverrideState: 1
     m_Value: 28
@@ -179,7 +179,7 @@ MonoBehaviour:
     m_Value: {x: 1, y: 1, z: 1, w: -0.014991697}
   gamma:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 1, z: 1, w: 0.6055646}
+    m_Value: {x: 1, y: 1, z: 1, w: 0.4418985}
   gain:
     m_OverrideState: 0
     m_Value: {x: 1, y: 1, z: 1, w: 0.27823272}
