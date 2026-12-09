@@ -39,11 +39,11 @@ namespace Relic.Gameplay.Data
         internal static string FormatHighlightedNumber(string value, string size = NumberSize) =>
             $"<color={NumberColor}><size={size}>{value}</size></color>";
 
-        private static string ColorEffectName(string name, EffectType effectType) => effectType switch
+        internal static string ColorEffectName(string name, EffectType effectType) => effectType switch
         {
             EffectType.Beneficial => $"<color=#7295D6>{name}</color>",
             EffectType.Harmful => $"<color=#D98A7E>{name}</color>",
-            _ => name
+            _ => $"<color=#FFFFFF>{name}</color>"
         };
 
         public static string Format(SkillMasterData data) => Format(data?.Details, data);
@@ -72,6 +72,11 @@ namespace Relic.Gameplay.Data
             return Format(description, valueRate, countRate, null);
         }
 
+        internal static string FormatRuneDescription(string description, string valueRate, string countRate)
+        {
+            return Format(description, valueRate, countRate, null, false, null, formatCountAsRepetition: false);
+        }
+
         public static string Format(string description, string valueRate, string countRate, string scalingType)
         {
             return Format(description, valueRate, countRate, scalingType, false, null);
@@ -84,7 +89,8 @@ namespace Relic.Gameplay.Data
         }
 
         public static string Format(string description, string valueRate, string countRate,
-            string scalingType, bool runtimeValues, string effectIds, int? resourceCostValue = null)
+            string scalingType, bool runtimeValues, string effectIds, int? resourceCostValue = null,
+            bool formatCountAsRepetition = true)
         {
             if (string.IsNullOrWhiteSpace(description))
                 return string.Empty;
@@ -96,7 +102,8 @@ namespace Relic.Gameplay.Data
 
             // Add the repetition to the matching clause rather than the whole skill.
             // This also supports independently repeated effects (e.g. Strike;Vulnerable).
-            description = AddRepeatCountToDescription(description, countRate);
+            if (formatCountAsRepetition)
+                description = AddRepeatCountToDescription(description, countRate);
 
             // During combat the preview passes the resolved (buff/debuff-adjusted)
             // effect value, not the original missing-HP percentage. Keep the authored
@@ -122,12 +129,12 @@ namespace Relic.Gameplay.Data
             string result = description;
             result = ReplaceScalingIndexed(result, scalingType, valueRate);
             result = ReplaceIndexed(result, "ValueRate", valueRate);
-            result = ReplaceIndexed(result, "CountRate", countRate);
+            result = ReplaceIndexed(result, "CountRate", countRate, formatCountAsRepetition);
 
             // 이전 단일 토큰 표기도 호환을 위해 유지합니다.
             result = ReplaceScalingSingle(result, "{ScalingValue}", scalingType, valueRate);
             result = ReplaceSingle(result, "{ValueRate}", valueRate);
-            result = ReplaceSingle(result, "{CountRate}", countRate);
+            result = ReplaceSingle(result, "{CountRate}", countRate, formatCountAsRepetition);
             return FormatDisplayNumbers(ReplaceEffectTokens(result, valueRate));
         }
 
@@ -315,9 +322,9 @@ namespace Relic.Gameplay.Data
                         displayName = localizedName;
                 }
 
-                // Basic damage does not provide a tooltip. Keep its name as plain text.
+                // Basic damage has no tooltip link.
                 if (effectId.Equals("E_Strike", StringComparison.OrdinalIgnoreCase))
-                    return displayName;
+                    return ColorEffectName(displayName, EffectType.Neutral);
 
                 string safeId = effectId.Replace("\"", string.Empty);
                 return $"<link=\"effecticon:{safeId}\">{ColorEffectName(displayName, effectType)}</link><space=1em>";
@@ -375,7 +382,7 @@ namespace Relic.Gameplay.Data
             return displayValue;
         }
 
-        private static string ReplaceIndexed(string source, string tokenName, string values)
+        private static string ReplaceIndexed(string source, string tokenName, string values, bool asMultiplier = false)
         {
             if (string.IsNullOrEmpty(source) || string.IsNullOrWhiteSpace(tokenName))
                 return source;
@@ -385,23 +392,23 @@ namespace Relic.Gameplay.Data
             {
                 string token = $"{{{tokenName}{i + 1}}}";
                 if (source.Contains(token))
-                    source = source.Replace(token, FormatReplacementValue(tokenName, splitValues[i]));
+                    source = source.Replace(token, FormatReplacementValue(splitValues[i], asMultiplier));
             }
             return source;
         }
 
-        private static string ReplaceSingle(string source, string token, string values)
+        private static string ReplaceSingle(string source, string token, string values, bool asMultiplier = false)
         {
             if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(token) || !source.Contains(token))
                 return source;
 
             string first = GetByIndexOrFirst(Split(values), 0, string.Empty);
-            return source.Replace(token, token == "{CountRate}" ? FormatCountValue(first) : FormatNumericValue(GetDisplayValue(first)));
+            return source.Replace(token, FormatReplacementValue(first, asMultiplier));
         }
 
-        private static string FormatReplacementValue(string tokenName, string value)
+        private static string FormatReplacementValue(string value, bool asMultiplier)
         {
-            return tokenName == "CountRate" ? FormatCountValue(value) : FormatNumericValue(GetDisplayValue(value));
+            return asMultiplier ? FormatCountValue(value) : FormatNumericValue(GetDisplayValue(value));
         }
 
         private static string FormatCountValue(string value)
