@@ -37,6 +37,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private Graphic[] catalogRegionLines = Array.Empty<Graphic>();
     [SerializeField] private Graphic[] selectedRegionLines = Array.Empty<Graphic>();
     private static readonly Color InactiveRegionLineColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
+    private static readonly Color RegionFocusColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
+    private Color[] catalogRegionOriginalColors;
+    private Color[] selectedRegionOriginalColors;
 
     [Header("Colors")]
     [FormerlySerializedAs("selectedBaskColor")]
@@ -142,8 +145,10 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        SetRegionLinesFocused(catalogRegionLines, GamepadNavigationRouter.IsGamepadFocused(catalogGroup));
-        SetRegionLinesFocused(selectedRegionLines, GamepadNavigationRouter.IsGamepadFocused(erosionSlotContent));
+        SetRegionLinesFocused(catalogRegionLines, GamepadNavigationRouter.IsGamepadFocused(catalogGroup),
+            ref catalogRegionOriginalColors);
+        SetRegionLinesFocused(selectedRegionLines, GamepadNavigationRouter.IsGamepadFocused(erosionSlotContent),
+            ref selectedRegionOriginalColors);
     }
 
     private void OnDisable()
@@ -154,18 +159,24 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         if (clearErosionHint != null)
             clearErosionHint.gameObject.SetActive(false);
         HideErosionTooltipImmediate();
-        SetRegionLinesFocused(catalogRegionLines, false);
-        SetRegionLinesFocused(selectedRegionLines, false);
+        SetRegionLinesFocused(catalogRegionLines, false, ref catalogRegionOriginalColors);
+        SetRegionLinesFocused(selectedRegionLines, false, ref selectedRegionOriginalColors);
     }
 
-    private static void SetRegionLinesFocused(Graphic[] lines, bool focused)
+    private static void SetRegionLinesFocused(Graphic[] lines, bool focused, ref Color[] originalColors)
     {
-        Color color = focused ? Color.white : InactiveRegionLineColor;
-        foreach (Graphic line in lines)
+        bool captureColors = originalColors == null;
+        originalColors ??= new Color[lines.Length];
+        for (int i = 0; i < lines.Length; i++)
         {
+            Graphic line = lines[i];
             if (line == null)
                 continue;
 
+            if (captureColors)
+                originalColors[i] = line.color;
+
+            Color color = focused ? RegionFocusColor : originalColors[i];
             color.a = line.color.a;
             if (line.color != color)
                 line.color = color;

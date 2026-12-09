@@ -11,6 +11,7 @@ public class BattlePlayButton : MonoBehaviour
 
     [Header("Ready Panel")]
     [SerializeField] private LobbyEquipPanelUI readyPanel;
+    [SerializeField] private bool openReadyPanelOnly;
     [SerializeField] private LobbyTutorialController tutorialController;
     [SerializeField] private TMP_Text buttonLabel;
 
@@ -125,6 +126,9 @@ public class BattlePlayButton : MonoBehaviour
             return;
 
         ResolveReadyPanel();
+        if (openReadyPanelOnly && (readyPanel == null || LobbyEquipPanelUI.IsAnyReadyPanelBlockingWorldInput))
+            return;
+
         if (readyPanel != null && !readyPanel.IsOpen)
         {
             // 최초 튜토리얼에서는 출발 대사를 듣기 전에도 Ready_Panel까지는 열 수 있어야 합니다.
@@ -385,10 +389,9 @@ public class BattlePlayButton : MonoBehaviour
         if (buttonLabel == null)
             return;
 
-        // Ready 패널의 열림 상태와 관계없이 항상 '탐사' 라벨을 사용합니다.
-        // The workbook stores the playable label under this existing key.
-        const string key = "ui.ready_panel.playtext.fbc84ad2";
-        const string koreanFallback = "탐사";
+        bool isDepartureLabel = !openReadyPanelOnly && buttonLabel.name == "PlayText";
+        string key = isDepartureLabel ? "ui.ready_panel.depart" : "ui.ready_panel.playtext.fbc84ad2";
+        string koreanFallback = isDepartureLabel ? "\uCD9C\uC815" : "탐사";
         LocalizedTMPText localizer = buttonLabel.GetComponent<LocalizedTMPText>();
         if (localizer == null)
             localizer = buttonLabel.gameObject.AddComponent<LocalizedTMPText>();

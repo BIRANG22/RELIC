@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,6 +17,10 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     [Header("Buttons")]
     [SerializeField] private Button yesButton;
     [SerializeField] private Button noButton;
+    [SerializeField] private GameObject yesHover;
+    [SerializeField] private GameObject noHover;
+    [SerializeField] private Vector3 hoverScaleMultiplier = new Vector3(1.1f, 1.1f, 1f);
+    [SerializeField, Min(0f)] private float hoverScaleDuration = 0.2f;
     [SerializeField] private TMP_Text tmpYesButtonText;
     [SerializeField] private TMP_Text tmpNoButtonText;
     [SerializeField] private Text legacyYesButtonText;
@@ -23,6 +28,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     [Header("Gamepad")]
     [SerializeField] private GamepadNavigationScope gamepadScope;
+    [SerializeField] private GameObject confirmGamepad;
     [SerializeField] private RawImage confirmGamepadIcon;
 
     [Header("Auto Bind")]
@@ -34,12 +40,22 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     private string configuredYesText = string.Empty;
     private string configuredNoText = string.Empty;
     private Coroutine delayedTextRefreshCoroutine;
+    private readonly List<RaycastResult> pointerHits = new();
+    private EventSystem hoverEventSystem;
+    private PointerEventData hoverPointer;
+    private bool waitForMouseHover;
+    private Vector2 mousePositionAtOpen;
+    private Button highlightedButton;
+    private Vector3? yesBaseScale;
+    private Vector3? noBaseScale;
+    private float yesScaleProgress;
+    private float noScaleProgress;
     internal bool HasGamepadConfirmIcon => confirmGamepadIcon != null;
-    internal int ConfigurationVersion { get; private set; }
 
     private void Awake()
     {
         ResolveReferencesIfNeeded();
+
         RegisterButtonEvents();
         ApplyGamepadDialogLayout();
     }
@@ -47,11 +63,19 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     private void OnEnable()
     {
         ResolveReferencesIfNeeded();
+        CaptureButtonScales();
+        ResetButtonScales();
         RegisterButtonEvents();
         ApplyGamepadDialogLayout();
         HideGamepadHints();
         GamepadNavigationRouter.InputDeviceChanged += OnInputDeviceChanged;
         OnInputDeviceChanged();
+        SetButtonHover(GamepadNavigationRouter.UsingGamepad ? noButton : null);
+        Mouse mouse = Mouse.current;
+        waitForMouseHover = !GamepadNavigationRouter.UsingGamepad && mouse != null;
+        if (waitForMouseHover)
+            mousePositionAtOpen = mouse.position.ReadValue();
+
         ReapplyConfiguredTexts();
 
         if (delayedTextRefreshCoroutine != null)
@@ -62,6 +86,9 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     private void OnDisable()
     {
+        waitForMouseHover = false;
+        SetButtonHover(null);
+        ResetButtonScales();
         GamepadNavigationRouter.InputDeviceChanged -= OnInputDeviceChanged;
         HideGamepadHints();
         if (delayedTextRefreshCoroutine == null)
@@ -73,11 +100,130 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     private void OnInputDeviceChanged()
     {
-        if (!GamepadNavigationRouter.UsingGamepad)
+        if (GamepadNavigationRouter.UsingGamepad)
         {
-            HideGamepadHints();
-            ClearButtonAnimationState();
+            waitForMouseHover = false;
+            if (confirmGamepad != null)
+                confirmGamepad.SetActive(true);
+            return;
         }
+
+        HideGamepadHints();
+        ClearButtonAnimationState();
+    }
+
+    private void LateUpdate()
+    {
+        UpdateButtonHover();
+        float step = hoverScaleDuration > 0f ? Time.unscaledDeltaTime / hoverScaleDuration : 1f;
+        UpdateButtonScale(yesButton, yesBaseScale.GetValueOrDefault(Vector3.one), ref yesScaleProgress, step);
+        UpdateButtonScale(noButton, noBaseScale.GetValueOrDefault(Vector3.one), ref noScaleProgress, step);
+    }
+
+    private void UpdateButtonHover()
+    {
+        if (GamepadNavigationRouter.UsingGamepadPointer)
+        {
+            GameObject target = GamepadNavigationRouter.GamepadPointerTarget;
+            SetButtonHover(target != null ? target.GetComponentInParent<Button>() : null);
+            return;
+        }
+
+        if (GamepadNavigationRouter.UsingGamepad)
+        {
+            GameObject focused = gamepadScope != null ? gamepadScope.selected : null;
+            SetButtonHover(focused != null ? focused.GetComponent<Button>() : null);
+            return;
+        }
+
+        Mouse mouse = Mouse.current;
+        EventSystem eventSystem = EventSystem.current;
+        if (mouse == null || eventSystem == null)
+        {
+            SetButtonHover(null);
+            return;
+        }
+
+        Vector2 position = mouse.position.ReadValue();
+        if (waitForMouseHover && position == mousePositionAtOpen && !mouse.leftButton.isPressed)
+        {
+            ResetButtonTint(yesButton);
+            ResetButtonTint(noButton);
+            return;
+        }
+
+        if (hoverEventSystem != eventSystem)
+        {
+            hoverEventSystem = eventSystem;
+            hoverPointer = new PointerEventData(eventSystem);
+        }
+
+        hoverPointer.position = position;
+        eventSystem.RaycastAll(hoverPointer, pointerHits);
+        Button hovered = pointerHits.Count > 0 && pointerHits[0].gameObject != null
+            ? pointerHits[0].gameObject.GetComponentInParent<Button>()
+            : null;
+
+        if (waitForMouseHover && hovered != null && (hovered == yesButton || hovered == noButton))
+        {
+            hoverPointer.pointerCurrentRaycast = pointerHits[0];
+            hovered.OnPointerEnter(hoverPointer);
+        }
+        waitForMouseHover = false;
+        pointerHits.Clear();
+        SetButtonHover(hovered);
+    }
+
+    private void SetButtonHover(Button hovered)
+    {
+        highlightedButton = hovered != null && hovered.IsInteractable() &&
+            (hovered == yesButton || hovered == noButton) ? hovered : null;
+        SetHoverVisible(yesHover, highlightedButton != null && highlightedButton == yesButton);
+        SetHoverVisible(noHover, highlightedButton != null && highlightedButton == noButton);
+    }
+
+    private static void SetHoverVisible(GameObject hover, bool visible)
+    {
+        if (hover != null && hover.activeSelf != visible)
+            hover.SetActive(visible);
+    }
+
+    private void UpdateButtonScale(Button button, Vector3 baseScale, ref float progress, float step)
+    {
+        if (button == null)
+            return;
+
+        float next = Mathf.MoveTowards(progress, button == highlightedButton ? 1f : 0f, step);
+        if (next == progress)
+            return;
+
+        progress = next;
+        Vector3 hoverScale = Vector3.Scale(baseScale, hoverScaleMultiplier);
+        button.transform.localScale = Vector3.LerpUnclamped(baseScale, hoverScale, Mathf.SmoothStep(0f, 1f, progress));
+    }
+
+    private void CaptureButtonScales()
+    {
+        if (!yesBaseScale.HasValue && yesButton != null)
+            yesBaseScale = GetVisibleBaseScale(yesButton);
+        if (!noBaseScale.HasValue && noButton != null)
+            noBaseScale = GetVisibleBaseScale(noButton);
+    }
+
+    private static Vector3 GetVisibleBaseScale(Button button)
+    {
+        Vector3 scale = button.transform.localScale;
+        return scale == Vector3.zero ? Vector3.one : scale;
+    }
+
+    private void ResetButtonScales()
+    {
+        yesScaleProgress = noScaleProgress = 0f;
+        // UIManager can reset an inactive dialog before its first OnEnable.
+        if (yesButton != null && yesBaseScale.HasValue)
+            yesButton.transform.localScale = yesBaseScale.Value;
+        if (noButton != null && noBaseScale.HasValue)
+            noButton.transform.localScale = noBaseScale.Value;
     }
 
     private void HideGamepadHints()
@@ -90,6 +236,8 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
                 gamepadScope.noHint.gameObject.SetActive(false);
         }
 
+        if (confirmGamepad != null)
+            confirmGamepad.SetActive(false);
         if (confirmGamepadIcon != null)
             confirmGamepadIcon.gameObject.SetActive(false);
     }
@@ -105,7 +253,6 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         RegisterButtonEvents();
         ApplyGamepadDialogLayout();
 
-        ConfigurationVersion++;
         onYes = yesAction;
         onNo = noAction;
         configuredMessage = message ?? string.Empty;
@@ -155,6 +302,8 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     public void ClearButtonAnimationState()
     {
+        SetButtonHover(null);
+        ResetButtonScales();
         ButtonAnimationCoroutine[] buttonAnimations = GetComponentsInChildren<ButtonAnimationCoroutine>(true);
 
         for (int i = 0; i < buttonAnimations.Length; i++)
@@ -171,19 +320,20 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
             eventSystem.SetSelectedGameObject(null);
         }
 
-        ResetButtonTint(yesButton, eventSystem);
-        ResetButtonTint(noButton, eventSystem);
+        if (eventSystem != null)
+        {
+            var pointer = new PointerEventData(eventSystem);
+            yesButton?.OnPointerExit(pointer);
+            noButton?.OnPointerExit(pointer);
+        }
+
+        ResetButtonTint(yesButton);
+        ResetButtonTint(noButton);
     }
 
-    private static void ResetButtonTint(Button button, EventSystem eventSystem)
+    private static void ResetButtonTint(Button button)
     {
-        if (button == null)
-            return;
-
-        if (eventSystem != null)
-            button.OnPointerExit(new PointerEventData(eventSystem));
-
-        if (button.transition != Selectable.Transition.ColorTint || button.targetGraphic == null)
+        if (button == null || button.transition != Selectable.Transition.ColorTint || button.targetGraphic == null)
             return;
 
         ColorBlock colors = button.colors;

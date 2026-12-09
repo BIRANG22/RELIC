@@ -13,6 +13,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     private const int StorageMinimumSlotCount = 12;
     private const float PassiveRefreshInterval = 0.25f;
     private static readonly Color32 InactiveRegionLineColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
+    private static readonly Color FocusedRegionLineColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
 
     [SerializeField] private GameObject panelRoot;
     [SerializeField] private RectTransform contentRoot;
@@ -23,6 +24,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     [SerializeField] private Scrollbar storageVerticalScrollbar;
     [SerializeField] private Graphic[] referenceRegionLines = Array.Empty<Graphic>();
     [SerializeField] private Graphic[] storageRegionLines = Array.Empty<Graphic>();
+    private Color[] referenceRegionOriginalColors;
+    private Color[] storageRegionOriginalColors;
     [SerializeField] private GameObject storageEffectTooltipPrefab;
     private RectTransform storageEffectTooltip;
     private TMP_Text storageEffectName;
@@ -150,8 +153,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     internal void SetGamepadRegionHighlight(int regionIndex)
     {
-        SetRegionLineColors(referenceRegionLines, regionIndex == 0);
-        SetRegionLineColors(storageRegionLines, regionIndex == 1);
+        SetRegionLineColors(referenceRegionLines, regionIndex == 0, ref referenceRegionOriginalColors);
+        SetRegionLineColors(storageRegionLines, regionIndex == 1, ref storageRegionOriginalColors);
     }
 
     private bool CanShowStorageEffects(GameObject selection)
@@ -270,14 +273,20 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         return true;
     }
 
-    private static void SetRegionLineColors(Graphic[] lines, bool active)
+    private static void SetRegionLineColors(Graphic[] lines, bool active, ref Color[] originalColors)
     {
-        Color color = active ? Color.white : (Color)InactiveRegionLineColor;
-        foreach (Graphic line in lines)
+        bool captureColors = originalColors == null;
+        originalColors ??= new Color[lines.Length];
+        for (int i = 0; i < lines.Length; i++)
         {
+            Graphic line = lines[i];
             if (line == null)
                 continue;
 
+            if (captureColors)
+                originalColors[i] = line.color;
+
+            Color color = active ? FocusedRegionLineColor : originalColors[i];
             color.a = line.color.a;
             if (line.color != color)
                 line.color = color;

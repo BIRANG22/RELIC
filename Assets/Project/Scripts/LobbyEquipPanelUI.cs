@@ -1373,7 +1373,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             if (i < dataCount)
             {
                 BagItemStack stack = stacks[i];
-                slot.Setup(stack.ItemId, stack.Count, ShowReadyInventoryDetail, HideReadyInventoryDetail, PinReadyInventoryDetail);
+                slot.Setup(stack.ItemId, stack.Count, ShowReadyInventoryDetail, HideReadyInventoryDetail, null);
                 ConfigureReadyInventoryDrag(slot, isCompound: true);
             }
             else
@@ -2034,6 +2034,68 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             lobby.OwnedRelicIds,
             dataManager.RelicDatabase);
         return service.EquipRelic(characterId, runtimeSlotIndex, relicId);
+    }
+
+    public void UnequipAll()
+    {
+        if (!IsOpen)
+            return;
+
+        DataManager data = DataManager.Instance;
+        LobbyRuntimeData lobby = data?.LobbyRuntimeStore?.GetOrCreate();
+        if (lobby == null)
+            return;
+
+        var network = SteamLobbySharedStateSynchronizer.Instance;
+        bool online = network != null && network.IsNetworkSharedStateActive;
+        bool changed = UnequipPartyRelics(data, lobby, online ? network : null);
+
+        for (int slot = 0; slot < PartyConsumableRuntime.SlotCount; slot++)
+        {
+            if (string.IsNullOrWhiteSpace(lobby.EquippedConsumableIds[slot]))
+                continue;
+
+            changed |= online ? network.RequestUnequipConsumable(slot) : PartyConsumableRuntime.TryUnequip(lobby, slot);
+        }
+
+        if (!changed)
+            return;
+
+        equipRect?.GetComponent<LobbyInfoPanelUI>()?.ClearSharedCompoundSelection();
+        ClearSharedCompoundSelection();
+        LobbyInfoPanelUI.PlayEquipmentUnequipSound();
+        RefreshAfterEquipmentChange();
+    }
+
+    private static bool UnequipPartyRelics(
+        DataManager data, LobbyRuntimeData lobby, SteamLobbySharedStateSynchronizer network)
+    {
+        var party = data.PartyRuntimeStore;
+        var characters = data.CharacterRuntimeStore;
+        if (party == null || characters == null)
+            return false;
+
+        var service = network == null ? new RelicEquipService(characters, lobby.OwnedRelicIds, data.RelicDatabase) : null;
+        bool changed = false;
+        foreach (var member in party.Slots)
+        {
+            string characterId = member.CharacterId;
+            if (string.IsNullOrWhiteSpace(characterId) ||
+                (network != null && !network.CanLocalPlayerEditCharacter(characterId)) ||
+                !characters.TryGet(characterId, out var character))
+                continue;
+
+            ActiveRelicRuntimeUtility.EnsureRelicSlots(character);
+            for (int slot = ActiveRelicRuntimeUtility.ActiveRelicSlotIndex + 1; slot < character.EquippedRelicIds.Length; slot++)
+            {
+                if (string.IsNullOrWhiteSpace(character.EquippedRelicIds[slot]))
+                    continue;
+
+                changed |= network != null ? network.RequestUnequipRelic(characterId, slot) : service.UnequipRelic(characterId, slot);
+            }
+        }
+
+        return changed;
     }
 
     private bool TryUnequipInfoSlot(int partyIndex, int runtimeSlotIndex, bool isCompound)

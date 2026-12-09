@@ -31,6 +31,35 @@ public sealed class GamepadRevisionTests
         Assert.IsTrue(scope.directConfirmation); Assert.AreSame(yes,scope.yesButton); Assert.AreSame(no,scope.cancelButton);
         Assert.AreEqual(new Vector2(-100,-60),yr.anchoredPosition); Assert.AreEqual(new Vector2(100,-60),nr.anchoredPosition);
     }
+    [Test]
+    public void ResetBeforeFirstOpen_PreservesAuthoredConfirmationButtonScales()
+    {
+        var root = Make("dialog");
+        root.SetActive(false);
+        var dialog = root.AddComponent<BootstrapConfirmDialogUI>();
+        var yes = Make("yes").AddComponent<Button>();
+        var no = Make("no").AddComponent<Button>();
+        yes.transform.SetParent(root.transform, false);
+        no.transform.SetParent(root.transform, false);
+        Vector3 yesScale = new Vector3(1.2f, 1f, 1f);
+        Vector3 noScale = new Vector3(0.9f, 1f, 1f);
+        yes.transform.localScale = yesScale;
+        no.transform.localScale = noScale;
+        typeof(BootstrapConfirmDialogUI).GetField("yesButton", Private).SetValue(dialog, yes);
+        typeof(BootstrapConfirmDialogUI).GetField("noButton", Private).SetValue(dialog, no);
+
+        dialog.ClearButtonAnimationState();
+        Assert.That(yes.transform.localScale, Is.EqualTo(yesScale));
+        Assert.That(no.transform.localScale, Is.EqualTo(noScale));
+
+        typeof(BootstrapConfirmDialogUI).GetMethod("CaptureButtonScales", Private).Invoke(dialog, null);
+        yes.transform.localScale = yesScale * 1.1f;
+        no.transform.localScale = noScale * 1.1f;
+        dialog.ClearButtonAnimationState();
+        Assert.That(yes.transform.localScale, Is.EqualTo(yesScale));
+        Assert.That(no.transform.localScale, Is.EqualTo(noScale));
+    }
+
     [Test] public void ConfirmationAcceptsSelectedChoiceAndCancelWinsSimultaneousInput()
     {
         var events = Make("events").AddComponent<EventSystem>();

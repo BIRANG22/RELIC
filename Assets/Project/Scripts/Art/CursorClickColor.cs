@@ -206,6 +206,24 @@ public class CursorClickColor : MonoBehaviour
         return false;
     }
 
+    internal static void DrawGamepadPointer(Vector2 position, bool overControl, bool clicked)
+    {
+        CursorClickColor style = instance;
+        if (style == null || style.normalCursor == null)
+        {
+            GUI.Label(new Rect(position.x - 7f, Screen.height - position.y - 11f, 20f, 22f), "+");
+            return;
+        }
+
+        Texture2D texture = clicked && style.clickedCursor != null ? style.clickedCursor :
+            overControl && style.hoverCursor != null ? style.hoverCursor : style.normalCursor;
+        int previousDepth = GUI.depth;
+        GUI.depth = -1000;
+        GUI.DrawTexture(new Rect(position.x - style.hotSpot.x, Screen.height - position.y - style.hotSpot.y,
+            texture.width, texture.height), texture);
+        GUI.depth = previousDepth;
+    }
+
     private void SetNormalCursor()
     {
         SetCursor(CursorState.Normal, normalCursor);

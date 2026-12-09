@@ -41,6 +41,24 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
                ((infoPanel == null || !infoPanel.GamepadHasSelection) && !string.IsNullOrWhiteSpace(equippedItemId));
     }
 
+    internal bool TryEquipFirstEmpty(string itemId)
+    {
+        if (string.IsNullOrWhiteSpace(itemId))
+            return false;
+
+        var lobby = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
+        if (lobby == null)
+            return false;
+
+        for (int index = 0; index < PartyConsumableRuntime.SlotCount; index++)
+        {
+            if (string.IsNullOrWhiteSpace(lobby.EquippedConsumableIds[index]))
+                return ApplySlot(index, itemId);
+        }
+
+        return false;
+    }
+
     internal void UseSlot(LobbyConsumableSlotUI slot, bool unequip)
     {
         int index = slots != null ? System.Array.IndexOf(slots, slot) : -1;

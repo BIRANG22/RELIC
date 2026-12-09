@@ -6291,6 +6291,10 @@ MonoBehaviour:
     m_Localized: Cancelar
     m_Metadata:
       m_Items: []
+  - m_Id: 11938458548839770
+    m_Localized: Partir
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

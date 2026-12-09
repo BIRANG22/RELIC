@@ -110,9 +110,9 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         if (lobbyReadyButton == null)
             return;
 
-        bool panelOpen = IsShowing || (activePanel != null && activePanel.activeInHierarchy) ||
-            LobbyEquipPanelUI.IsAnyReadyPanelBlockingWorldInput;
-        SetActiveIfNeeded(lobbyReadyButton, !panelOpen);
+        bool readyActive = LobbyEquipPanelUI.IsAnyReadyPanelBlockingWorldInput;
+        bool maintenanceOpen = IsShowing || (activePanel != null && activePanel.activeInHierarchy);
+        SetActiveIfNeeded(lobbyReadyButton, readyActive || !maintenanceOpen);
     }
 
     private void RefreshLobbyButtonVisibility()

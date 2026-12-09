@@ -12,8 +12,7 @@ using UnityEngine.Serialization;
 public sealed class LobbyRelicShopPresenter : MonoBehaviour
 {
     private const int RelicDescriptionSlotCount = 3;
-    private static readonly Color AvailableBacklineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-    private static readonly Color PurchasedBacklineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
+    private static readonly Color FocusedBacklineColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
 
     [SerializeField] private Transform[] worldAnchors = new Transform[3];
     [SerializeField] private LobbyBlueDustiumHudUI blueDustiumHud;
@@ -25,8 +24,8 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     [SerializeField, HideInInspector] private LobbyRelicRefreshButtonUI[] refreshButtons = Array.Empty<LobbyRelicRefreshButtonUI>();
     [SerializeField] private GameObject[] relicDescriptionRoots = new GameObject[RelicDescriptionSlotCount];
 
-    [Header("Relic Description Back Rarity Colors")]
-    [Tooltip("RecordPanelUI 색상을 사용할 수 없을 때 relic##_info/Back에 적용할 일반 등급 색상입니다.")]
+    [Header("Relic Rarity Text Colors")]
+    [Tooltip("RecordPanelUI 색상을 사용할 수 없을 때 일반 등급 텍스트에 적용할 색상입니다.")]
     [SerializeField] private Color descriptionCommonColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     [Tooltip("RecordPanelUI 색상을 사용할 수 없을 때 사용할 레어 등급 색상입니다.")]
     [SerializeField] private Color descriptionRareColor = new Color32(0x52, 0x86, 0xC7, 0xFF);
@@ -42,12 +41,10 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     private readonly List<StatusEffectRuntimeData> gamepadEffectPreview = new();
     private int shownGamepadEffectSlot = -1;
     internal bool ShowingGamepadEffects { get; private set; }
-    private readonly Image[] relicDescriptionNameBackImages = new Image[RelicDescriptionSlotCount];
     private readonly GameObject[] relicOfferRoots = new GameObject[RelicDescriptionSlotCount];
     private readonly GameObject[] relicCompletedRoots = new GameObject[RelicDescriptionSlotCount];
-    private readonly Image[] relicDescriptionLines = new Image[RelicDescriptionSlotCount];
-    private readonly Color[] relicDescriptionLineColors = new Color[RelicDescriptionSlotCount];
     private readonly Image[] relicBacklineImages = new Image[RelicDescriptionSlotCount];
+    private readonly Color[] relicBacklineOriginalColors = new Color[RelicDescriptionSlotCount];
     private readonly Transform[] relicSlotRoots = new Transform[RelicDescriptionSlotCount];
     private readonly bool[] offerCardInteractionsBound = new bool[RelicDescriptionSlotCount];
 
@@ -126,7 +123,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     private void LateUpdate()
     {
-        UpdateOfferFocusLines(allowFocus: true);
+        UpdateOfferBacklineColors(allowFocus: true);
 
         // 확인창이 ESC 등 외부 경로로 닫혀도 선택 확대 상태가 남지 않게 정리합니다.
         if (purchaseConfirmSelectedButton != null &&
@@ -207,7 +204,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     private void OnDisable()
     {
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleTableReady;
-        UpdateOfferFocusLines(allowFocus: false);
+        UpdateOfferBacklineColors(allowFocus: false);
         ClearPurchaseConfirmSelection();
         HideGamepadEffects();
 
@@ -778,8 +775,6 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         TMP_Text nameText = relicDescriptionNameTexts[slotIndex];
         TMP_Text rarityText = relicDescriptionRarityTexts[slotIndex];
         TMP_Text bodyText = relicDescriptionBodyTexts[slotIndex];
-        Image backImage = relicDescriptionNameBackImages[slotIndex];
-        Color rarityColor = ResolveRecordRarityColor(relic.Rarity);
 
         if (nameText != null)
         {
@@ -791,17 +786,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         if (rarityText != null)
         {
             rarityText.text = FormatRelicRarityLabel(relic.Rarity);
-            rarityText.color = rarityColor;
-        }
-
-        if (backImage != null)
-        {
-            // Inspector에서 설정한 Back 알파값은 유지하고 레어도 RGB만 갱신한다.
-            backImage.color = new Color(
-                rarityColor.r,
-                rarityColor.g,
-                rarityColor.b,
-                backImage.color.a);
+            rarityText.color = ResolveRecordRarityColor(relic.Rarity);
         }
 
         if (bodyText != null)
@@ -942,14 +927,6 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
                     relicDescriptionBodyTexts[i] = effectTransform.GetComponent<TMP_Text>();
             }
 
-            if (relicDescriptionNameBackImages[i] == null)
-            {
-                Transform backTransform = FindDescendant(root.transform, "NameBack") ??
-                    FindDescendant(root.transform, "Back");
-                if (backTransform != null)
-                    relicDescriptionNameBackImages[i] = backTransform.GetComponent<Image>();
-            }
-
             ProtectDynamicDescriptionText(relicDescriptionNameTexts[i]);
             ProtectDynamicDescriptionText(relicDescriptionRarityTexts[i]);
             ProtectDynamicDescriptionText(relicDescriptionBodyTexts[i]);
@@ -1030,14 +1007,6 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             // Inspector에 이전 참조가 남아 있어도 Relic02/03이 Relic01_info를 끄지 않게 한다.
             relicDescriptionRoots[i] = info != null ? info.gameObject : null;
 
-            Image descriptionLine = info != null ? info.Find("Line")?.GetComponent<Image>() : null;
-            if (relicDescriptionLines[i] != descriptionLine)
-            {
-                relicDescriptionLines[i] = descriptionLine;
-                if (descriptionLine != null)
-                    relicDescriptionLineColors[i] = descriptionLine.color;
-            }
-
             if (relicCompletedRoots[i] == null)
             {
                 Transform completed = slotRoot.Find("Completed");
@@ -1054,8 +1023,11 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
                 if (backline == null)
                     backline = FindDescendant(slotRoot, "Backline");
 
-                if (backline != null)
-                    relicBacklineImages[i] = backline.GetComponent<Image>();
+                if (backline != null && backline.TryGetComponent(out Image image))
+                {
+                    relicBacklineImages[i] = image;
+                    relicBacklineOriginalColors[i] = image.color;
+                }
             }
         }
     }
@@ -1081,16 +1053,16 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         if (purchased && relicSlotRoots[slotIndex] != null)
             relicSlotRoots[slotIndex].localScale = Vector3.one;
 
-        SetOfferFocusLines(slotIndex, !purchased && IsOfferHighlighted(slotIndex), purchased);
+        SetOfferBacklineColor(slotIndex, !purchased && IsOfferHighlighted(slotIndex));
     }
 
-    private void UpdateOfferFocusLines(bool allowFocus)
+    private void UpdateOfferBacklineColors(bool allowFocus)
     {
         for (int i = 0; i < RelicDescriptionSlotCount; i++)
         {
             GameObject completed = relicCompletedRoots[i];
             bool purchased = completed != null && completed.activeSelf;
-            SetOfferFocusLines(i, allowFocus && !purchased && IsOfferHighlighted(i), purchased);
+            SetOfferBacklineColor(i, allowFocus && !purchased && IsOfferHighlighted(i));
         }
     }
 
@@ -1105,11 +1077,10 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             : GetOfferButton(slotIndex)?.IsHovered == true;
     }
 
-    private void SetOfferFocusLines(int slotIndex, bool focused, bool purchased)
+    private void SetOfferBacklineColor(int slotIndex, bool focused)
     {
-        SetLineColor(relicDescriptionLines[slotIndex], focused ? Color.white : relicDescriptionLineColors[slotIndex]);
-        Color backlineColor = purchased ? PurchasedBacklineColor : AvailableBacklineColor;
-        SetLineColor(relicBacklineImages[slotIndex], focused ? Color.white : backlineColor);
+        Color color = focused ? FocusedBacklineColor : relicBacklineOriginalColors[slotIndex];
+        SetLineColor(relicBacklineImages[slotIndex], color);
     }
 
     private static void SetLineColor(Image line, Color color)
@@ -1212,8 +1183,6 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     private Color ResolveRecordRarityColor(string rarity)
     {
-        // RecordPanelUI가 비활성화되어 있거나 아직 팔레트를 초기화하지 않았어도
-        // 유물 상점의 설명 배경에는 반드시 레어도 색상이 적용되어야 한다.
         if (RecordPanelUI.TryGetCachedRarityDisplayColor(rarity, out Color cachedColor) &&
             !IsUnconfiguredRarityColor(rarity, cachedColor))
         {

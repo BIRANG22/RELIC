@@ -39,6 +39,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     [SerializeField] private Transform relicInventoryRoot;
     [Tooltip("Info_Panel/Compound. ����θ� �̸����� �ڵ� �����մϴ�.")]
     [SerializeField] private Transform compoundInventoryRoot;
+    [SerializeField] private LobbyConsumablePanelUI consumablePanel;
 
     [Header("Tooltip")]
     [Tooltip("Info_Panel/TooltipPanel. ����θ� Info_Panel �Ʒ����� �ڵ����� ã���ϴ�.")]
@@ -70,6 +71,9 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     private CanvasGroup tooltipCanvasGroup;
     private Coroutine tooltipFadeCoroutine;
     private string tooltipOwnerKey;
+    private RectTransform tooltipAnchor;
+    private ScrollRect tooltipScroll;
+    private readonly Vector3[] tooltipAnchorCorners = new Vector3[4];
     private Color? tooltipLineDefaultColor;
 
     // Relic/Compound Content�� ������ Info_Panel�� ���� �ڿ��� ��Ÿ�ӿ� ���� ������ �� �ֽ��ϴ�.
@@ -98,6 +102,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        ShowingGamepadEffects = false;
         HideTooltipImmediate();
     }
 
@@ -328,6 +333,13 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (!IsMatchingItemType(itemId, isCompound))
             return;
 
+        if (isCompound && consumablePanel != null)
+        {
+            if (consumablePanel.TryEquipFirstEmpty(itemId))
+                UpdateGamepadEffects(slot.gameObject);
+            return;
+        }
+
         if (selectedInventorySlot != null && selectedInventorySlot != slot)
             selectedInventorySlot.SetSelected(false);
 
@@ -448,6 +460,48 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         return HandleEquipmentTargetClick(charButton, isCompound);
     }
 
+    internal bool ShowingGamepadEffects { get; private set; }
+
+    internal void ToggleGamepadEffects(GameObject selection)
+    {
+        if (ShowingGamepadEffects)
+        {
+            HideGamepadEffects();
+            return;
+        }
+
+        ShowingGamepadEffects = true;
+        UpdateGamepadEffects(selection);
+    }
+
+    internal void UpdateGamepadEffects(GameObject selection)
+    {
+        if (!ShowingGamepadEffects)
+            return;
+
+        if (selection != null && selection.TryGetComponent(out BattleBagItemSlotUI slot) && slot.HasItem)
+        {
+            if (compoundInventoryRoot != null && slot.transform.IsChildOf(compoundInventoryRoot))
+            {
+                ShowInventoryTooltip(slot, true);
+                return;
+            }
+            if (relicInventoryRoot != null && slot.transform.IsChildOf(relicInventoryRoot))
+            {
+                ShowInventoryTooltip(slot, false);
+                return;
+            }
+        }
+
+        HideTooltip();
+    }
+
+    internal void HideGamepadEffects()
+    {
+        ShowingGamepadEffects = false;
+        HideTooltipImmediate();
+    }
+
     internal void ShowInventoryTooltip(BattleBagItemSlotUI slot, bool isCompound)
     {
         if (slot == null || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
@@ -555,13 +609,39 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         }
 
         ApplyTooltipRarityColor(rarity);
-        PositionTooltipBeside(anchorRect);
+        SetTooltipAnchor(anchorRect);
         StartTooltipFade(1f, tooltipFadeInDuration, false);
+    }
+
+    private void SetTooltipAnchor(RectTransform anchor)
+    {
+        ScrollRect scroll = anchor != null ? anchor.GetComponentInParent<ScrollRect>() : null;
+        if (tooltipScroll != scroll)
+        {
+            if (tooltipScroll != null)
+                tooltipScroll.onValueChanged.RemoveListener(OnTooltipScrollChanged);
+            tooltipScroll = scroll;
+            if (tooltipScroll != null)
+                tooltipScroll.onValueChanged.AddListener(OnTooltipScrollChanged);
+        }
+
+        tooltipAnchor = anchor;
+        if (tooltipAnchor != null)
+            PositionTooltipBeside(tooltipAnchor);
+    }
+
+    private void OnTooltipScrollChanged(Vector2 _)
+    {
+        if (tooltipAnchor != null && tooltipAnchor.gameObject.activeInHierarchy)
+            PositionTooltipBeside(tooltipAnchor);
+        else
+            HideTooltip();
     }
 
     private void HideTooltip()
     {
         tooltipOwnerKey = null;
+        SetTooltipAnchor(null);
         if (tooltipPanel == null || !tooltipPanel.activeSelf)
             return;
 
@@ -577,6 +657,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     {
         BindTooltipIfNeeded();
         tooltipOwnerKey = null;
+        SetTooltipAnchor(null);
 
         if (tooltipFadeCoroutine != null)
         {
@@ -666,10 +747,9 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRect);
         Bounds tooltipBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvasRect, tooltipRect);
 
-        var corners = new Vector3[4];
-        sourceRect.GetWorldCorners(corners);
-        Vector3 topLeft = canvasRect.InverseTransformPoint(corners[1]);
-        Vector3 topRight = canvasRect.InverseTransformPoint(corners[2]);
+        sourceRect.GetWorldCorners(tooltipAnchorCorners);
+        Vector3 topLeft = canvasRect.InverseTransformPoint(tooltipAnchorCorners[1]);
+        Vector3 topRight = canvasRect.InverseTransformPoint(tooltipAnchorCorners[2]);
         float gap = Mathf.Max(0f, tooltipOffsetX);
         float x = topRight.x + gap - tooltipBounds.min.x;
         float y = topRight.y + tooltipOffsetY - tooltipBounds.max.y;
@@ -999,12 +1079,14 @@ public sealed class LobbyInfoInventorySelectionRelay : MonoBehaviour, IPointerEn
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (LobbyReadyDragHoverGate.BlockHover(eventData)) return;
-        owner?.ShowInventoryTooltip(slot, isCompound);
+        if (!GamepadNavigationRouter.UsingGamepad)
+            owner?.ShowInventoryTooltip(slot, isCompound);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        owner?.HideInventoryTooltip(slot);
+        if (!GamepadNavigationRouter.UsingGamepad)
+            owner?.HideInventoryTooltip(slot);
     }
 
     public void OnPointerClick(PointerEventData eventData)
