@@ -34,7 +34,7 @@ Mon_09,0,루크,Elite,90,0,65,75,Item_009,0.5,Range_18,S_Monster_21,S_Monster_22
 Mon_10,0,녹턴,Elite,96,0,80,95,Item_010,0.5,Range_18,S_Monster_25,S_Monster_26,S_Monster_27,S_Monster_28,S_Monster_29,E_Ambush,
 Mon_11,0,모르트,Elite,78,0,55,65,Item_011,0.5,Range_19,S_Monster_30,S_Monster_31,S_Monster_32,S_Monster_33,,E_Necromancy,
 Mon_12_1,1,아라벨라,Boss,112,0,0,0,0,0,Range_19,S_Monster_34,S_Monster_35,S_Monster_36,S_Monster_37,S_Monster_38,E_WebCreation,
-Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.69999999999999996,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_WebCreation,E_Entanglement
+Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.69999999999999996,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_Raid,E_Entanglement
 Mon_13_1,1,라이칸,Boss,108,0,0,0,0,0,Range_18,S_Monster_42,S_Monster_43,S_Monster_44,S_Monster_45,,E_Wild,E_Trace,,
 Mon_13_2,2,야수 라이칸,Boss,75,0,90,105,Item_013,0.69999999999999996,Range_19,S_Monster_46,S_Monster_43,S_Monster_47,S_Monster_48,,E_Wild,E_Frenzy,,
 ,,,,,,,,,,,,,,,,,,,
@@ -126,7 +126,7 @@ S_Core_107,압도,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Wea
 S_Core_108,생명의 가호,Core,Epic,Ulti,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor;E_Cure,4;2,1;1,1,Direction,Range_b_04,범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.,,
 S_Core_109,무모한 일격,Core,Epic,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_MissSelfDamage,16;8,1;1,4,Direction,Range_02,범위에 {ValueRate1}의 {E_Strike}를 준다. 적중 실패 시 {ValueRate2}의 {E_Strike}를 받는다.,,
 S_Core_110,갈증,Core,Epic,Hp,Self,1,2,Char_01,Buff,0,,E_Lifesteal;E_Boost,2;2,1;1,4,Direction,Range_Self,"생명력을 {ResourceCostValue} 소모하고 자신에게 {E_Lifesteal}을 {ValueRate1}, {E_Boost}을 {ValueRate2} 부여한다.",,
-S_Core_111,철갑 돌진,Core,Unique,Ulti,EnemyParty,1,2,Char_01,Attack,0,,E_Rush;E_ArmorStrike,1;1,1;1,2,Direction,Range_05,돌진하여 충돌한 적에게 {E_ArmorStrike}의 {E_Strike}를 준다.,,
+S_Core_111,철갑 돌진,Core,Unique,Ulti,EnemyParty,1,2,Char_01,Attack,0,,E_Rush;E_ArmorStrike,1;1,1;1,2,Direction,Range_05,돌진하여 충돌한 적에게 보유한 {E_Armor}의 {E_Strike}를 준다.,,
 S_Core_112,핏빛 수확,Core,Unique,Cost,EnemyParty,1,3,Char_01,Attack,0,,E_Strike;E_ValueUpOnKill,6;2,1;1,5,Direction,Range_10,범위에 {ValueRate1}의 {E_Strike}를 준다. 처치한 적 하나당 피해량이 영구히 {ValueRate2} 증가한다.,,
 S_Core_201,간파,Core,Common,Cost,Self,1,1,Char_02,FastBuff,1,,E_Blindside,2,1,4,Direction,Range_Self,자신에게 {E_Blindside}을 {ValueRate1} 부여한다.,,
 S_Core_202,비상검,Core,Common,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Move;E_Strike,1;9,1;1,3,Direction,Range_15,{ValueRate1}칸 전진하여 범위에 {ValueRate2}의 {E_Strike}를 준다.,,
@@ -293,19 +293,19 @@ E_Corrosion,침식,Harmful,Maintain,0,받는 피해량이 수치만큼 증가한
 E_Barrier,장막,Beneficial,DecreaseOnTrigger,피격마다 1 감소,받는 피해를 무효화한다.,1
 E_Split,분열,Neutral,DecreaseOnTrigger,피격마다 1 감소,수치가 0이 되면 블롭 2마리로 분열한다.,1
 E_Trail,흔적,Neutral,Maintain,0,이동하면 이전 위치에 점액을 남긴다.,1
-E_Ember,잔불,Neutral,Maintain,0,사망 시 모든 용병과 변이체에게 증폭을 2 부여한다.,1
+E_Ember,잔불,Neutral,Maintain,0,사망 시 모든 용병과 변이체에게 {E_Boost}을 2 부여한다.,1
 E_DoubleMove,기동,Neutral,Maintain,0,매 턴 이동을 최대 2회 예약한다.,1
 E_Explode,점화,Neutral,Decrease,턴 종료 시 1 감소,수치가 0이 되면 대폭발을 예약한다.,1
 E_Counter,반격,Neutral,Maintain,0,직접 공격에 맞으면 내려찍기로 반격한다.,1
 E_Resistance,저항,Neutral,Maintain,0,생존한 변이체가 자신뿐이면 공격 피해량이 2 증가한다.,1
-E_Fortress,방벽,Neutral,Maintain,0,턴 시작 시 방어도를 10 얻는다.,1
+E_Fortress,방벽,Neutral,Maintain,0,턴 시작 시 {E_Armor}를 10 얻는다.,1
 E_Ambush,암습,Neutral,Maintain,0,매 턴 용병 뒤에 그림자를 생성한다. 후방 공격 피해량이 50% 증가한다.,1
-E_Necromancy,사령술,Neutral,Maintain,0,유골 상태의 변이체를 최대 생명력의 50%로 부활시킨다.,1
-E_WebCreation,사냥실,Neutral,Maintain,0,턴 시작 시 가까운 용병 앞에 거미줄을 설치한다.,1
-E_Raid,습격,Neutral,Maintain,0,매 턴 가까운 용병 주변 8칸 중 한 곳에 낙인을 생성한다.,1
+E_Necromancy,사령술,Neutral,Maintain,0,{GR_Skull_bone} 상태의 변이체를 최대 생명력의 50%로 부활시킨다.,1
+E_WebCreation,사냥실,Neutral,Maintain,0,턴 시작 시 가까운 용병 앞에 {GR_spider_web}을 설치한다.,1
+E_Raid,습격,Neutral,Maintain,0,매 턴 가까운 용병 주변 8칸 중 한 곳에 {GR_Stigma}을 생성한다.,1
 E_Entanglement,뒤얽힘,Neutral,Maintain,0,턴 시작 시 무작위 타임라인 슬롯 하나를 잠근다.,1
 E_Wild,야성,Neutral,Maintain,0,핏빛 송곳니 적중 시 야성을 1 얻는다. 야성 수치만큼 공격 피해량이 증가한다.,1
-E_Trace,추적,Neutral,Maintain,0,매 턴 가장 가까운 출혈 상태의 용병 주변으로 즉시 이동한다.,1
+E_Trace,추적,Neutral,Maintain,0,매 턴 가장 가까운 {E_Bleed} 상태의 용병 주변으로 즉시 이동한다.,1
 E_Frenzy,광란,Neutral,Maintain,0,매 턴 이동을 최대 2회 예약한다. 야성 3 이상에서 핏빛 송곳니 적중 시 생명력을 2 회복한다.,1
 E_Cost_Recovery_Delta,코스트 회복량 변화,Neutral,0,0,마나 재생량을 수치만큼 변화시킨다.,0
 E_UniqueResource_Overflow_To_Cost,고유자원 초과 코스트 회복,Neutral,0,0,카르마가 최대일 때 카르마를 회복하면 수치 배율만큼 마나를 회복한다.,0
@@ -439,20 +439,32 @@ E_PoisonEqualTargetPoison,대상 중독만큼 중독 부여,Harmful,0,0,대상�
 E_Passive_Lose_HP,생명력 감소,Neutral,0,0,자신의 생명력을 감소시킨다.,0,,
 E_RemoveFirstDebuff,첫 디버프 제거,Neutral,0,0,가장 먼저 부여된 디버프를 수치만큼 제거한다.,0,,
 E_ReduceErosion,침식도 감소,Neutral,0,0,침식도를 수치만큼 즉시 감소시킨다.,0,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,
-,,,,,
+E_Slot3_First_Memory_Repeat,사슬낫,Neutral,0,0,3번 슬롯에 예약한 첫 번째 기억의 효과를 {ValueRate1}회 더 적용한다.,0,,
+E_Slot3_Debuff_Value_Delta,저주의 송곳니,Neutral,0,0,3번 슬롯에 예약한 기억의 디버프 수치가 {ValueRate1} 증가한다.,0,,
+E_Free_Move_Exclusive_Memory_Slot,부서진 나침반,Neutral,0,0,"이동에 마나를 소모하지 않는 대신, 같은 슬롯에 이동과 기억을 함께 예약할 수 없다.",0,,
+E_Alone_Slot_Damage_Delta,갈라진 사발,Neutral,0,0,다른 아군의 예약이 없는 슬롯에서는 기억의 피해량이 {ValueRate1} 증가한다.,0,,
+E_Odd_Memory_Slots_Empty_Next_Smite,단안경,Neutral,0,0,턴 실행 시 홀수 슬롯에 자신의 기억이 없으면 다음 턴에 {E_Smite}를 {ValueRate1} 얻는다.,0,,
+E_Even_Memory_Slots_Empty_Next_Boost,망원경,Neutral,0,0,턴 실행 시 짝수 슬롯에 자신의 기억이 없으면 다음 턴에 {E_Boost}을 {ValueRate1} 얻는다.,0,,
+E_Odd_Slot_Buff_Mana_Delta,초승달 브로치,Neutral,0,0,홀수 슬롯에서는 버프를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.,0,,
+E_Even_Slot_Damage_Mana_Delta,보름달 펜던트,Neutral,0,0,짝수 슬롯에서는 피해를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.,0,,
+E_All_Slots_Memory_Party_Charge,편자,Neutral,0,0,"모든 슬롯에서 아군이 기억을 사용하면, 턴 종료 시 모든 아군이 {E_Charge}을 {ValueRate1} 얻는다.",0,,
+E_Previous_Turn_Memory_Slot_Value_Delta,책갈피,Neutral,0,0,지난 턴에 자신이 사용한 슬롯에 다시 예약한 기억의 효과 수치가 {ValueRate1} 증가한다.,0,,
+E_Ally_Same_Slot_Memory_Armor,맞물린 고리,Neutral,0,0,아군과 같은 슬롯에서 기억을 사용하면 {E_Armor}를 {ValueRate1} 얻는다.,0,,
+E_Battle_Start_Karma_Half,서약의 팔찌,Neutral,0,0,전투 시작 시 카르마를 반 칸 회복한다.,0,,
+E_No_Damage_Dealt_Next_Armor,신수의 뿔,Neutral,0,0,피해를 주지 않고 턴을 마치면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,0
+E_HP_Lost_Next_Armor,흉터 난 뿔,Neutral,0,0,이번 턴에 생명력을 잃었다면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,0
+E_Memory_HP_Cost_All_Enemy_Damage,핏빛 양초,Neutral,0,0,기억을 사용해 생명력을 소모하면 모든 적에게 {ValueRate1}의 피해를 준다.,0
+E_End_Turn_Remaining_Mana_Armor,수호의 족쇄,Neutral,0,0,턴 종료 시 보유 마나와 같은 양의 {E_Armor}를 얻는다.,0
+E_Rest_Heal_Flat,블럭집,Neutral,0,0,휴식 시 생명력을 {ValueRate1} 추가로 회복한다.,0
+E_All_Damage_Flat_Reduction,쇠사슬 조끼,Neutral,0,0,받는 모든 피해가 {ValueRate1} 감소한다.,0
+E_Memory_Resource_Armor_Threshold,철갑 유충 조건,Neutral,0,0,기억 사용 시 실제 소모한 자원 합계가 이 수치 이상이면 방어도를 얻는다.,0
+E_Memory_Resource_Armor_Amount,철갑 유충,Neutral,0,0,자원 소모 조건을 충족한 기억 사용 시 얻는 방어도 수치.,0
+E_First_Memory_Armor_Multiplier,수비대 깃발,Neutral,0,0,매 턴 기억을 사용해 처음 얻는 {E_Armor}가 {ValueRate1}배가 된다.,0
+E_Memory_Minimum_Damage,뾰족한 갈고리,Neutral,0,0,"피해를 주는 기억의 피해량이 {ValueRate1} 미만이면, {ValueRate1}로 변경한다.",0
+E_Equip_Fill_Empty_Relic_Slots,보석함,Neutral,0,0,장착 후 비어 있는 유물 칸을 무작위 유물로 채운다.,0
+E_Karma_Cost_Armor_Multiplier,흑철 염주,Neutral,0,0,카르마 소모량의 {ValueRate1}배를 {E_Armor}로 얻는다.,0
+E_Spawn_Spider_Egg,거미알 생성,Neutral,0,0,지정한 주변 빈 그리드에 거미알을 생성한다.,0
+E_Spider_Web,거미줄,Harmful,0,0,다음 턴 이동 마나 소모량이 2배가 된다.,1
 ,,,,,
 ,,,,,,
 ,,,,,,
@@ -564,32 +576,6 @@ E_ReduceErosion,침식도 감소,Neutral,0,0,침식도를 수치만큼 즉시 �
 ,,,,,
 ,,,,,
 
-E_Slot3_First_Memory_Repeat,사슬낫,Neutral,0,0,3번 슬롯에 예약한 첫 번째 기억의 효과를 {ValueRate1}회 더 적용한다.,0
-E_Slot3_Debuff_Value_Delta,저주의 송곳니,Neutral,0,0,3번 슬롯에 예약한 기억의 디버프 수치가 {ValueRate1} 증가한다.,0
-E_Free_Move_Exclusive_Memory_Slot,부서진 나침반,Neutral,0,0,"이동에 마나를 소모하지 않는 대신, 같은 슬롯에 이동과 기억을 함께 예약할 수 없다.",0
-E_Alone_Slot_Damage_Delta,갈라진 사발,Neutral,0,0,다른 아군의 예약이 없는 슬롯에서는 기억의 피해량이 {ValueRate1} 증가한다.,0
-E_Odd_Memory_Slots_Empty_Next_Smite,단안경,Neutral,0,0,턴 실행 시 홀수 슬롯에 자신의 기억이 없으면 다음 턴에 {E_Smite}를 {ValueRate1} 얻는다.,0
-E_Even_Memory_Slots_Empty_Next_Boost,망원경,Neutral,0,0,턴 실행 시 짝수 슬롯에 자신의 기억이 없으면 다음 턴에 {E_Boost}을 {ValueRate1} 얻는다.,0
-E_Odd_Slot_Buff_Mana_Delta,초승달 브로치,Neutral,0,0,홀수 슬롯에서는 버프를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.,0
-E_Even_Slot_Damage_Mana_Delta,보름달 펜던트,Neutral,0,0,짝수 슬롯에서는 피해를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.,0
-E_All_Slots_Memory_Party_Charge,편자,Neutral,0,0,"모든 슬롯에서 아군이 기억을 사용하면, 턴 종료 시 모든 아군이 {E_Charge}을 {ValueRate1} 얻는다.",0
-E_Previous_Turn_Memory_Slot_Value_Delta,책갈피,Neutral,0,0,지난 턴에 자신이 사용한 슬롯에 다시 예약한 기억의 효과 수치가 {ValueRate1} 증가한다.,0
-E_Ally_Same_Slot_Memory_Armor,맞물린 고리,Neutral,0,0,아군과 같은 슬롯에서 기억을 사용하면 {E_Armor}를 {ValueRate1} 얻는다.,0
-E_Battle_Start_Karma_Half,서약의 팔찌,Neutral,0,0,전투 시작 시 카르마를 반 칸 회복한다.,0
-E_No_Damage_Dealt_Next_Armor,신수의 뿔,Neutral,0,0,피해를 주지 않고 턴을 마치면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,0
-E_HP_Lost_Next_Armor,흉터 난 뿔,Neutral,0,0,이번 턴에 생명력을 잃었다면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,0
-E_Memory_HP_Cost_All_Enemy_Damage,핏빛 양초,Neutral,0,0,기억을 사용해 생명력을 소모하면 모든 적에게 {ValueRate1}의 피해를 준다.,0
-E_End_Turn_Remaining_Mana_Armor,수호의 족쇄,Neutral,0,0,턴 종료 시 보유 마나와 같은 양의 {E_Armor}를 얻는다.,0
-E_Rest_Heal_Flat,블럭집,Neutral,0,0,휴식 시 생명력을 {ValueRate1} 추가로 회복한다.,0
-E_All_Damage_Flat_Reduction,쇠사슬 조끼,Neutral,0,0,받는 모든 피해가 {ValueRate1} 감소한다.,0
-E_Memory_Resource_Armor_Threshold,철갑 유충 조건,Neutral,0,0,기억 사용 시 실제 소모한 자원 합계가 이 수치 이상이면 방어도를 얻는다.,0
-E_Memory_Resource_Armor_Amount,철갑 유충,Neutral,0,0,자원 소모 조건을 충족한 기억 사용 시 얻는 방어도 수치.,0
-E_First_Memory_Armor_Multiplier,수비대 깃발,Neutral,0,0,매 턴 기억을 사용해 처음 얻는 {E_Armor}가 {ValueRate1}배가 된다.,0
-E_Memory_Minimum_Damage,뾰족한 갈고리,Neutral,0,0,"피해를 주는 기억의 피해량이 {ValueRate1} 미만이면, {ValueRate1}로 변경한다.",0
-E_Equip_Fill_Empty_Relic_Slots,보석함,Neutral,0,0,장착 후 비어 있는 유물 칸을 무작위 유물로 채운다.,0
-E_Karma_Cost_Armor_Multiplier,흑철 염주,Neutral,0,0,카르마 소모량의 {ValueRate1}배를 {E_Armor}로 얻는다.,0
-E_Spawn_Spider_Egg,거미알 생성,Neutral,0,0,지정한 주변 빈 그리드에 거미알을 생성한다.,0
-E_Spider_Web,거미줄,Harmful,0,0,다음 턴 이동 마나 소모량이 2배가 된다.,1
 # Map
 맵ID,이름,타입,전투맵ID,이벤트ID,스테이지 맵,등장가중치,전투난이도
 MapId,Name,Type,BattleMapId,EventId,Stage,SpawnWeight,BattleGroup
@@ -846,8 +832,8 @@ Rune_55,격진,Char_01,E_Rune_Turn_Start_Lose_HP_Boost,1,1,0,15,턴 시작 시 �
 Rune_56,쾌검,Char_02,E_Rune_Single_Target_Damage_Delta,1,1,0,3,생존한 적이 하나뿐이면 공격 피해량이 {ValueRate1} 증가한다.,Exclusive,"홀로 남은 상대 앞에서는, 한 수에 온 힘을 실을 수 있었다."
 Rune_57,연무,Char_02,E_Rune_Multi_Hit_Damage_Delta,1,3,0,6,공격 횟수가 3회 이상인 기억의 피해량이 {ValueRate1} 증가한다.,Exclusive,세 번의 칼길을 잇는 동안에도 내 호흡은 흐트러지지 않았다.,
 Rune_58,섬광,Char_02,E_Rune_First_Registered_Skill_Attack_Count,1,1,0,9,매 턴 처음 예약한 공격의 횟수가 {ValueRate1}회 증가한다.,Exclusive,첫 칼을 뽑을 때면 칼빛이 한 줄 더 따라 나왔다.
-Rune_59,극의,Char_02,E_Rune_Consecutive_Attack_Final_Pierce,1,1,0,12,"공격을 연속으로 예약하면, 마지막 공격 후 연속 예약한 공격 수만큼 관통 피해를 준다.",Exclusive,"연달아 검을 휘두른 뒤, 검기는 방패 너머까지 닿았다."
-Rune_60,절개,Char_02,E_Rune_Pierce_Hit_Bleed,2,1,0,15,관통 피해 적중 시 대상에게 {E_Bleed}을 {ValueRate1} 부여한다.,Exclusive,"칼끝이 갑옷을 지나는 감각은 짧았고, 그 자리에 번진 피는 오래 남았다."
+Rune_59,극의,Char_02,E_Rune_Consecutive_Attack_Final_Pierce,1,1,0,12,"공격을 연속으로 예약하면, 마지막 공격 후 연속 예약한 공격 수만큼 {E_Pierce}를 준다.",Exclusive,"연달아 검을 휘두른 뒤, 검기는 방패 너머까지 닿았다."
+Rune_60,절개,Char_02,E_Rune_Pierce_Hit_Bleed,2,1,0,15,{E_Pierce} 적중 시 대상에게 {E_Bleed}을 {ValueRate1} 부여한다.,Exclusive,"칼끝이 갑옷을 지나는 감각은 짧았고, 그 자리에 번진 피는 오래 남았다."
 Rune_61,해방,Char_03,E_Rune_Zero_Mana_Next_First_Skill_Free,1,1,0,3,턴 종료 시 마나가 0이면 다음 턴 첫 예약 기억의 마나 소모량이 0이 된다.,Exclusive,마나를 모두 태운 재에서 다음 주문의 첫 불씨가 일었다.
 Rune_62,광휘,Char_03,E_Rune_Adjacent_Ally_Buff_Delta,1,1,0,6,인접한 아군에게 부여하는 버프의 수치가 {ValueRate1} 증가한다.,Exclusive,어깨를 맞댄 전우에게 건넨 축복은 한층 밝게 빛났다.
 Rune_63,위축,Char_03,E_Turn_Start_All_Enemy_Weaken,1,1,0,9,첫 턴 시작 시 모든 적에게 {E_Weaken}을 {ValueRate1} 부여한다.,Exclusive,전투가 시작되자 적진의 깃발이 일제히 기울었다.
@@ -857,7 +843,7 @@ Rune_66,헌신,Char_04,E_Rune_Max_Unique_Resource_All_Enemy_Vulnerable,1,1,0,3,�
 Rune_67,정화,Char_04,E_Rune_High_HP_Heal_Remove_First_Debuff,1,1,0,6,"생명력 75% 이상에서 스스로 회복하면, 가장 먼저 걸린 디버프의 수치를 1 감소시킨다.",Exclusive,"상처가 아물자, 살갗 아래 저주의 감각도 희미해졌다."
 Rune_68,온정,Char_04,E_Rune_Turn_Start_Adjacent_Ally_Heal,1,1,0,9,턴 시작 시 인접한 아군에게 {E_Heal}을 {ValueRate1} 부여한다.,Exclusive,날이 밝자 곁에 누운 전우의 상처부터 아물기 시작했다.
 Rune_69,수확,Char_04,E_Rune_Kill_Unique_Resource,1,1,0,12,처치한 적 하나당 카르마를 {ValueRate1} 회복한다.,Exclusive,"적이 쓰러진 자리에 잠시 고요가 내려앉고, 내 손끝에는 카르마가 돌아왔다."
-Rune_70,심판,Char_04,E_Rune_Vulnerable_Bonus_Percent,75,1,0,15,"취약 상태의 적을 공격할 때, 취약의 피해 증가율이 {ValueRate1}%로 바뀐다.",Exclusive,"이미 벌어진 틈 앞에서, 나는 마지막 한 치를 망설이지 않는다."
+Rune_70,심판,Char_04,E_Rune_Vulnerable_Bonus_Percent,75,1,0,15,"취약 상태의 적을 공격할 때, {E_Vulnerable}의 피해 증가율이 {ValueRate1}%로 바뀐다.",Exclusive,"이미 벌어진 틈 앞에서, 나는 마지막 한 치를 망설이지 않는다."
 ,,Char_05,,,,,,,Exclusive,세계관 기록
 ,,Char_05,,,,,,,Exclusive,세계관 기록
 ,,Char_05,,,,,,,Exclusive,세계관 기록
@@ -1015,7 +1001,7 @@ Item_009,Rare,방패 조각,강한 충격에도 견디는 루크의 방패 파�
 Item_010,Rare,그림자 갑주,그림자가 일렁이는 녹턴의 갑주 조각.,0
 Item_011,Rare,혼령석,사령술의 힘이 응축된 모르트의 결정.,0
 Item_012,Epic,부서진 왕관,강한 침식의 흔적이 남은 아라벨라의 왕관.,0
-Item_013,Epic,각성핵,강렬한 붉은 빛과 불안정한 힘이 응축된 핵.,0
+Item_013,Epic,거친 송곳니,강렬한 붉은 빛과 불안정한 힘이 응축된 핵.,0
 Item_014,Common,2st_01,,0
 Item_015,Common,2st_02,,0
 Item_016,Common,2st_03,,0

@@ -1644,10 +1644,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         string displayName = GameDataLocalization.RuneName(runeData);
-        string description = SkillDescriptionFormatter.Format(
-            GameDataLocalization.RuneDescription(runeData),
-            runeData.ValueRate,
-            runeData.CountRate);
+        string description = GameDataLocalization.RuneEffectDescription(runeData);
 
         ShowEquipmentTooltip(displayName, description, runeData.Rarity);
     }
@@ -3813,9 +3810,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         string name = NormalizeHoverInfoLine(GameDataLocalization.RuneName(runeData));
-        string localizedDescription = GameDataLocalization.RuneDescription(runeData);
-        string details = NormalizeHoverInfoLine(
-            SkillDescriptionFormatter.Format(localizedDescription, runeData.ValueRate, runeData.CountRate));
+        string details = NormalizeHoverInfoLine(GameDataLocalization.RuneEffectDescription(runeData));
 
         passiveText.text = name + "\n" + details;
         ShowPassiveHoverInfoWithFade();

@@ -804,7 +804,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (binding.Kind == TooltipKind.Rune)
         {
             if (manager.RuneDatabase != null && manager.RuneDatabase.TryGet(binding.DataId, out RuneData rune) && rune != null)
-                ShowEquipmentTooltip(GameDataLocalization.RuneName(rune), SkillDescriptionFormatter.Format(GameDataLocalization.RuneDescription(rune), rune.ValueRate, rune.CountRate), rune.Rarity, false);
+                ShowEquipmentTooltip(GameDataLocalization.RuneName(rune), GameDataLocalization.RuneEffectDescription(rune), rune.Rarity, false);
             return;
         }
 

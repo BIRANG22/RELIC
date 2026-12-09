@@ -1330,8 +1330,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             return;
 
         ItemData item = data.ItemDatabase?.Get(itemId);
-        if (item == null || item.RewardStage > 0 ||
-            string.Equals(itemId, "Item_013", StringComparison.OrdinalIgnoreCase))
+        if (item == null || item.RewardStage > 0)
             return;
 
         if (data.ItemIconDatabase != null && data.ItemIconDatabase.TryGetIcon(itemId, out Sprite sprite))
@@ -1408,10 +1407,12 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (monsterCharacteristicRoot == null || monsterCharacteristicItemPrefab == null || data.EffectDatabase == null)
             return;
 
-        List<EffectMasterData> effects = new(2);
-        foreach (string effectId in new[] { monster.Characteristic01, monster.Characteristic02 })
+        string innateEffectId = MonsterRuntimeData.GetInitialInnateTrait(monster.MonsterId).EffectId;
+        List<EffectMasterData> effects = new(3);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string effectId in new[] { monster.Characteristic01, monster.Characteristic02, innateEffectId })
         {
-            if (data.EffectDatabase.TryGet(effectId?.Trim(), out EffectMasterData effect))
+            if (data.EffectDatabase.TryGet(effectId?.Trim(), out EffectMasterData effect) && seen.Add(effect.EffectId))
                 effects.Add(effect);
         }
 
@@ -1434,11 +1435,12 @@ public sealed class RecordPanelUI : MonoBehaviour
             if (description != null)
             {
                 LocalizedTMPText.ProtectDynamicOwnership(description);
-                string name = MonsterInfoDataNameResolver.ResolveEffectName(effect, effect.EffectId);
+                string name = SkillDescriptionFormatter.ColorEffectName(
+                    MonsterInfoDataNameResolver.ResolveEffectName(effect, effect.EffectId), effect.EffectType);
                 string effectDescription = RelicDescriptionFormatter.Format(GameDataLocalization.EffectTooltip(effect));
                 description.richText = true;
                 description.text = SkillDescriptionFormatter.FormatDisplayNumbers(
-                    string.IsNullOrWhiteSpace(effectDescription) ? name : $"{name} : {effectDescription}");
+                    string.IsNullOrWhiteSpace(effectDescription) ? name : $"{name} : <color=#DDDDDD>{effectDescription}</color>");
                 if (!description.TryGetComponent(out MonsterSkillEffectLinkTooltip link))
                     link = description.gameObject.AddComponent<MonsterSkillEffectLinkTooltip>();
                 link.UseRecordTooltip(monsterEffectTooltipPrefab != null ? this : null);
@@ -1496,7 +1498,9 @@ public sealed class RecordPanelUI : MonoBehaviour
 
         bool isMonster = currentTab == RecordTab.Monster;
         var effects = new List<(string EffectId, GridEffectData Grid)>(gamepadEffectLinks.Count);
-        var seen = isMonster ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
+        var seen = isMonster || currentTab == RecordTab.Skill
+            ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            : null;
         Canvas.ForceUpdateCanvases();
         foreach (var link in gamepadEffectLinks)
         {
@@ -1944,8 +1948,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             ownerName = GameDataLocalization.CharacterName(character);
         SetInfoPanelName(fragmentInfoExclusive, string.IsNullOrWhiteSpace(ownerName) ? string.Empty : $"- {ownerName} -");
 
-        string description = SkillDescriptionFormatter.Format(
-            GameDataLocalization.RuneDescription(rune), rune.ValueRate, rune.CountRate);
+        string description = GameDataLocalization.RuneEffectDescription(rune);
         SetInfoPanelEffectDescription(fragmentInfoDetail, description);
     }
 

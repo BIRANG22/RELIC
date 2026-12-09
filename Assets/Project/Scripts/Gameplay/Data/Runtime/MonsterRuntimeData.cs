@@ -309,10 +309,31 @@ namespace Relic.Gameplay.Data
             if (StatusEffects == null)
                 StatusEffects = new List<StatusEffectRuntimeData>();
 
+            var (traitId, stacks, infinite) = GetInitialInnateTrait(MonsterId);
+
+            if (!string.IsNullOrEmpty(traitId))
+                StatusEffects.Add(new StatusEffectRuntimeData(traitId, stacks)
+                {
+                    IsPassive = infinite,
+                    IsMonsterInnateTrait = true
+                });
+
+            if (MonsterId == "Mon_13_1" || MonsterId == "Mon_13_2")
+                StatusEffects.Add(new StatusEffectRuntimeData("E_Wild", 0)
+                {
+                    IsPassive = true,
+                    IsMonsterInnateTrait = true
+                });
+
+            EnsureArabellaInnateTraits();
+        }
+
+        internal static (string EffectId, int Stacks, bool IsPassive) GetInitialInnateTrait(string monsterId)
+        {
             string traitId = null;
             int stacks = 1;
             bool infinite = true;
-            switch (MonsterId)
+            switch (monsterId)
             {
                 case "Mon_01": traitId = "E_Split"; stacks = 5; infinite = false; break;
                 case "Mon_02": traitId = "E_Trail"; break;
@@ -331,21 +352,7 @@ namespace Relic.Gameplay.Data
                 case "Mon_13_2": traitId = "E_Frenzy"; break;
             }
 
-            if (!string.IsNullOrEmpty(traitId))
-                StatusEffects.Add(new StatusEffectRuntimeData(traitId, stacks)
-                {
-                    IsPassive = infinite,
-                    IsMonsterInnateTrait = true
-                });
-
-            if (MonsterId == "Mon_13_1" || MonsterId == "Mon_13_2")
-                StatusEffects.Add(new StatusEffectRuntimeData("E_Wild", 0)
-                {
-                    IsPassive = true,
-                    IsMonsterInnateTrait = true
-                });
-
-            EnsureArabellaInnateTraits();
+            return (traitId, stacks, infinite);
         }
 
         // Keep phase-specific innate traits correct for fresh and restored runtime data.

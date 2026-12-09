@@ -24,7 +24,7 @@ namespace Relic.Gameplay.Data
                     !gridEffects.TryGet(id, out GridEffectData effect) || effect == null)
                     return match.Value;
 
-                return $"<link=\"gridicon:{id}\"><u>{GridEffectName(effect)}</u></link>";
+                return $"<link=\"gridicon:{id}\"><u><color=#FFFFFF>{GridEffectName(effect)}</color></u></link>";
             });
         }
 
@@ -174,6 +174,9 @@ namespace Relic.Gameplay.Data
 
         public static string RuneDescription(RuneData data) =>
             data == null ? string.Empty : EffectDescriptionTemplate(data.EffectDesc, GameLocalization.GetData("Rune", data.RuneId, "effect_description", data.EffectDesc));
+
+        public static string RuneEffectDescription(RuneData data) =>
+            data == null ? string.Empty : SkillDescriptionFormatter.FormatRuneDescription(RuneDescription(data), data.ValueRate, data.CountRate);
 
         public static string RelicName(RelicData data) =>
             data == null ? string.Empty : GameLocalization.GetData("Relic", data.FragmentId, "name", data.Name);
