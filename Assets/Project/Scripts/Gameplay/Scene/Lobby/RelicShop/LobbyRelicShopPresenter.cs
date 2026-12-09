@@ -257,9 +257,13 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
         LobbyRuntimeData runtime = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
         bool canMutate = CanLocalPlayerMutateHostOnlyState();
+        HashSet<string> ownedRelicIds = LobbyRelicShopPurchaseLimit.GetOwnedRelicIds(runtime, GetLobbyCharacters());
+        bool atCapacity = ownedRelicIds.Count >= LobbyRelicShopPurchaseLimit.MaxOwnedRelics;
         bool hadRestoredOffers = runtime.RelicOfferIds != null &&
                                  runtime.RelicOfferIds.Count > 0;
-        IReadOnlyList<LobbyRelicOffer> offers = ResolveOffers(runtime, canMutate);
+        IReadOnlyList<LobbyRelicOffer> offers = atCapacity
+            ? Array.Empty<LobbyRelicOffer>()
+            : ResolveOffers(runtime, ownedRelicIds, canMutate);
         bool generatedOffers =
             canMutate &&
             !hadRestoredOffers &&
@@ -268,8 +272,16 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
         for (int i = 0; i < buttons.Count; i++)
         {
+            if (atCapacity)
+            {
+                buttons[i].ShowSold();
+                SetRelicSlotPurchasedVisual(i, true);
+                continue;
+            }
+
             if (i >= offers.Count)
             {
+                SetRelicSlotPurchasedVisual(i, false);
                 buttons[i].ShowEmpty();
                 HideRelicDescription(i);
                 continue;
@@ -286,7 +298,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             buttons[i].Bind(offer, icon, rarity, Purchase);
             ShowRelicDescription(i, offer.RelicId);
 
-            bool purchased = Contains(runtime.OwnedRelicIds, offer.RelicId);
+            bool purchased = ownedRelicIds.Contains(offer.RelicId.Trim());
             SetRelicSlotPurchasedVisual(i, purchased);
 
             if (purchased)
@@ -296,14 +308,18 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         }
 
         blueDustiumHud?.Refresh();
-        RefreshRefreshButton(runtime);
+        RefreshRefreshButton(runtime, ownedRelicIds);
 
         if (generatedOffers)
             PublishHostSnapshotAfterLocalMutation();
     }
 
+    private static IEnumerable<CharacterRuntimeData> GetLobbyCharacters() =>
+        DataManager.Instance?.CharacterRuntimeStore?.GetAll()?.Values;
+
     private IReadOnlyList<LobbyRelicOffer> ResolveOffers(
         LobbyRuntimeData runtime,
+        HashSet<string> ownedRelicIds,
         bool canGenerateMissingOffers)
     {
         var restored = new List<LobbyRelicOffer>();
@@ -323,6 +339,19 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         if (restored.Count > 0)
             return restored;
 
+        // Rebuild sold slots for older saves whose offer list was cleared.
+        foreach (string id in ownedRelicIds)
+        {
+            if (restored.Count >= buttons.Count)
+                break;
+
+            if (DataManager.Instance.RelicDatabase.TryGet(id, out RelicData relic))
+            {
+                LobbyRelicPricePolicy.TryGetPrice(relic, out int price);
+                restored.Add(new LobbyRelicOffer(id, price));
+            }
+        }
+
         if (!canGenerateMissingOffers)
             return restored;
 
@@ -330,14 +359,14 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             runtime.RelicOfferSeed = Environment.TickCount == 0 ? 1 : Environment.TickCount;
 
         var service = new LobbyRelicOfferService(new SeededLobbyRelicShopRandom(runtime.RelicOfferSeed));
-        IReadOnlyList<LobbyRelicOffer> generated = service.BuildOffers(
-            DataManager.Instance.RelicDatabase.GetAll(), runtime.OwnedRelicIds, buttons.Count);
+        restored.AddRange(service.BuildOffers(
+            DataManager.Instance.RelicDatabase.GetAll(), ownedRelicIds, buttons.Count - restored.Count));
 
         runtime.RelicOfferIds.Clear();
-        for (int i = 0; i < generated.Count; i++)
-            runtime.RelicOfferIds.Add(generated[i].RelicId);
+        foreach (LobbyRelicOffer offer in restored)
+            runtime.RelicOfferIds.Add(offer.RelicId);
 
-        return generated;
+        return restored;
     }
 
     private void Purchase(string relicId)
@@ -349,6 +378,11 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             return;
 
         if (string.IsNullOrWhiteSpace(relicId))
+            return;
+
+        LobbyRuntimeData runtime = DataManager.Instance?.LobbyRuntimeStore?.Get();
+        if (LobbyRelicShopPurchaseLimit.GetOwnedRelicIds(runtime, GetLobbyCharacters()).Count >=
+            LobbyRelicShopPurchaseLimit.MaxOwnedRelics)
             return;
 
         if (UIManager.Instance == null)
@@ -431,7 +465,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
         LobbyRelicPurchaseResult result =
             new LobbyRelicPurchaseService(DataManager.Instance.RelicDatabase)
-                .Execute(new LobbyRelicPurchaseCommand(relicId), runtime);
+                .Execute(new LobbyRelicPurchaseCommand(relicId), runtime, GetLobbyCharacters());
 
         if (!result.Succeeded)
         {
@@ -439,12 +473,20 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             return;
         }
 
-        RecordDiscoveryService.RegisterRelic(DataManager.Instance, result.RelicId);
+        bool discoveryAdded = RecordDiscoveryService.RegisterRelic(DataManager.Instance, result.RelicId);
 
-        // 구매 성공 시 재화 차감과 보유 유물 변경을 즉시 저장합니다.
-        // 상점 연출 도중 종료하더라도 구매 전 상태로 되돌아가 재화를 보존하는 문제가 생기지 않게 합니다.
-        DataManager.Instance.LobbyRuntimeStore?.Set(runtime);
-        SaveSystem.Instance?.SaveCurrentProgress();
+        // Commit the purchase before showing its result.
+        if (SaveSystem.Instance?.SaveCurrentProgress() != true)
+        {
+            runtime.BlueDustium += result.Price;
+            runtime.OwnedRelicIds.Remove(result.RelicId);
+            if (discoveryAdded)
+                DataManager.Instance.PlayerRuntimeStore?.Data?.DiscoveredRelicIds?.Remove(result.RelicId);
+
+            RefreshOffers();
+            SettingWarningUI.ShowMessage(GameLocalization.Get(LocalizationKeys.SystemMessage.SaveFailed));
+            return;
+        }
 
         // 구매 결과는 연출과 기다리지 않고 즉시 UI/저장 데이터에 반영합니다.
         // 이동 연출은 생성된 Effect 자신의 코루틴에서 독립적으로 재생되므로,
@@ -641,16 +683,17 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
         LobbyRelicRefreshResult result = new LobbyRelicRefreshService(
             DataManager.Instance.RelicDatabase,
-            new SeededLobbyRelicShopRandom(nextSeed)).Execute(runtime, nextSeed);
+            new SeededLobbyRelicShopRandom(nextSeed)).Execute(runtime, nextSeed, GetLobbyCharacters());
 
         if (!result.Succeeded)
         {
             Debug.LogWarning(
                 $"[LobbyRelicShopPresenter] Relic offers refresh failed. Failure={result.Failure}");
-            RefreshRefreshButton(runtime);
+            RefreshRefreshButton(runtime, LobbyRelicShopPurchaseLimit.GetOwnedRelicIds(runtime, GetLobbyCharacters()));
             refreshButton?.ShowUnavailableWarning(result.Failure switch
             {
-                LobbyRelicRefreshFailure.AllOffersPurchased => LocalizationKeys.Warning.NoRelicOffersToResonate,
+                LobbyRelicRefreshFailure.AllOffersPurchased or LobbyRelicRefreshFailure.PurchaseLimitReached
+                    => LocalizationKeys.Warning.NoRelicOffersToResonate,
                 LobbyRelicRefreshFailure.InsufficientBlueDustium => LocalizationKeys.Warning.InsufficientBlueDustium,
                 _ => LocalizationKeys.Warning.FeatureUnavailable
             });
@@ -662,19 +705,20 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         PublishHostSnapshotAfterLocalMutation();
     }
 
-    private void RefreshRefreshButton(LobbyRuntimeData runtime)
+    private void RefreshRefreshButton(LobbyRuntimeData runtime, HashSet<string> ownedRelicIds)
     {
         if (runtime == null || refreshButton == null)
             return;
 
         int price = LobbyRelicRefreshPricePolicy.GetPrice(runtime.RelicRefreshCount);
-        bool allPurchased = LobbyRelicRefreshService.AreAllOffersPurchased(runtime);
+        bool noAvailableOffers = ownedRelicIds.Count >= LobbyRelicShopPurchaseLimit.MaxOwnedRelics ||
+            LobbyRelicRefreshService.AreAllOffersPurchased(runtime, ownedRelicIds);
         bool interactable =
             !isPurchaseAnimating &&
             CanLocalPlayerMutateHostOnlyState() &&
-            !allPurchased;
+            !noAvailableOffers;
 
-        refreshButton.SetState(price, interactable, allPurchased
+        refreshButton.SetState(price, interactable, noAvailableOffers
             ? LocalizationKeys.Warning.NoRelicOffersToResonate
             : LocalizationKeys.Warning.FeatureUnavailable);
     }
@@ -1630,17 +1674,5 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         return null;
     }
 
-    private static bool Contains(IEnumerable<string> ids, string target)
-    {
-        if (ids == null)
-            return false;
 
-        foreach (string id in ids)
-        {
-            if (string.Equals(id?.Trim(), target, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
-    }
 }

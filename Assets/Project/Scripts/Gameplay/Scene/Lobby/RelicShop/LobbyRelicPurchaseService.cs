@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Relic.Gameplay.Data;
 
@@ -55,7 +54,8 @@ public sealed class LobbyRelicPurchaseService
 
     public LobbyRelicPurchaseResult Execute(
         LobbyRelicPurchaseCommand command,
-        LobbyRuntimeData runtime)
+        LobbyRuntimeData runtime,
+        IEnumerable<CharacterRuntimeData> characters = null)
     {
         string relicId = command.RelicId?.Trim();
         if (runtime == null || string.IsNullOrEmpty(relicId))
@@ -67,28 +67,21 @@ public sealed class LobbyRelicPurchaseService
         if (!LobbyRelicPricePolicy.TryGetPrice(relic, out int price))
             return Fail(relicId, LobbyRelicPurchaseFailure.UnknownRarity);
 
-        runtime.OwnedRelicIds ??= new List<string>();
-        if (Contains(runtime.OwnedRelicIds, relicId))
+        HashSet<string> ownedRelicIds = LobbyRelicShopPurchaseLimit.GetOwnedRelicIds(runtime, characters);
+        if (ownedRelicIds.Contains(relicId))
             return Fail(relicId, LobbyRelicPurchaseFailure.AlreadyOwned, price);
+
+        if (ownedRelicIds.Count >= LobbyRelicShopPurchaseLimit.MaxOwnedRelics)
+            return Fail(relicId, LobbyRelicPurchaseFailure.PurchaseLimitReached, price);
 
         if (runtime.BlueDustium < price)
             return Fail(relicId, LobbyRelicPurchaseFailure.InsufficientBlueDustium, price);
 
         runtime.BlueDustium -= price;
+        runtime.OwnedRelicIds ??= new List<string>();
         runtime.OwnedRelicIds.Add(relicId);
 
         return new LobbyRelicPurchaseResult(true, relicId, price, LobbyRelicPurchaseFailure.None);
-    }
-
-    private static bool Contains(IEnumerable<string> ids, string target)
-    {
-        foreach (string id in ids)
-        {
-            if (string.Equals(id?.Trim(), target, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 
     private static LobbyRelicPurchaseResult Fail(

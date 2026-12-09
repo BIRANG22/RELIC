@@ -17,7 +17,7 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
         int count = 0;
         for (int i = 0; itemIds != null && i < itemIds.Count && i < PartyConsumableRuntime.SlotCount; i++)
             if (!string.IsNullOrWhiteSpace(itemIds[i])) count++;
-        return $"{PartyConsumableRuntime.SlotCount}/{count}";
+        return $"{count}/{PartyConsumableRuntime.SlotCount}";
     }
 
     private void OnEnable() => Refresh();
@@ -30,19 +30,36 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
                (equipPanel != null && equipPanel.isActiveAndEnabled && equipPanel.TryGetSelectedSharedCompound(out itemId));
     }
 
-    public void UseSlot(int index, bool unequip)
+    internal bool IsSelectingConsumable => TryGetSelection(out _);
+
+    internal bool CanUseSlot(string equippedItemId)
     {
-        if (index < 0 || index >= PartyConsumableRuntime.SlotCount) return;
+        if (LobbyReadyDragHoverGate.IsDragging)
+            return LobbyReadyDragHoverGate.AllowsEquipmentTargetHover(isCompound: true);
+
+        return IsSelectingConsumable ||
+               ((infoPanel == null || !infoPanel.GamepadHasSelection) && !string.IsNullOrWhiteSpace(equippedItemId));
+    }
+
+    internal void UseSlot(LobbyConsumableSlotUI slot, bool unequip)
+    {
+        int index = slots != null ? System.Array.IndexOf(slots, slot) : -1;
         bool selected = TryGetSelection(out string itemId);
+        if (!unequip && !selected && infoPanel != null && infoPanel.GamepadHasSelection)
+            return;
+
         ApplySlot(index, !unequip && selected ? itemId : null);
     }
 
-    public void DropOnSlot(int index, PointerEventData eventData)
+    internal void DropOnSlot(LobbyConsumableSlotUI slot, PointerEventData eventData)
     {
         if (eventData == null || eventData.button != PointerEventData.InputButton.Left ||
             eventData.pointerDrag == null || equipPanel == null ||
             !equipPanel.TryGetDraggedSharedCompound(eventData.pointerDrag, out string itemId)) return;
-        if (ApplySlot(index, itemId)) equipPanel.FinishSharedCompoundDrag();
+
+        int index = slots != null ? System.Array.IndexOf(slots, slot) : -1;
+        if (ApplySlot(index, itemId))
+            equipPanel.FinishSharedCompoundDrag();
     }
 
     private bool ApplySlot(int index, string itemId)
@@ -60,8 +77,19 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
             changed = online ? network.RequestEquipConsumable(index, itemId) : PartyConsumableRuntime.TryEquip(lobby, index, itemId);
         }
         else
+        {
+            if (lobby.EquippedConsumableIds == null || index >= lobby.EquippedConsumableIds.Length ||
+                string.IsNullOrWhiteSpace(lobby.EquippedConsumableIds[index]))
+                return false;
+
             changed = online ? network.RequestUnequipConsumable(index) : PartyConsumableRuntime.TryUnequip(lobby, index);
+        }
         if (!changed) return false;
+
+        if (!string.IsNullOrWhiteSpace(itemId))
+            infoPanel?.PlayEquipmentEquipSound();
+        else
+            LobbyInfoPanelUI.PlayEquipmentUnequipSound();
         infoPanel?.ClearSharedCompoundSelection();
         equipPanel?.ClearSharedCompoundSelection();
         LobbyEquipPanelUI.RefreshAllCharacterData();
@@ -79,13 +107,12 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
             string count = FormatEquippedCount(lobby?.EquippedConsumableIds);
             if (equippedCountText.text != count) equippedCountText.text = count;
         }
-        bool selected = TryGetSelection(out _);
         if (slots == null) return;
         for (int i = 0; i < slots.Length; i++)
         {
             string itemId = lobby?.EquippedConsumableIds != null && i < lobby.EquippedConsumableIds.Length
                 ? lobby.EquippedConsumableIds[i] : null;
-            slots[i]?.Refresh(itemId, selected);
+            slots[i]?.Refresh(itemId);
         }
     }
 }

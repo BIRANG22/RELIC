@@ -4,6 +4,50 @@ using Relic.Gameplay.Data;
 
 public static class LobbyRelicShopPurchaseLimit
 {
+    public const int MaxOwnedRelics = 3;
+
+    public static HashSet<string> GetOwnedRelicIds(
+        LobbyRuntimeData runtime, IEnumerable<CharacterRuntimeData> characters = null)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        if (runtime == null)
+            return ids;
+
+        if (runtime.OwnedRelicIds != null)
+        {
+            foreach (string id in runtime.OwnedRelicIds)
+                if (!string.IsNullOrWhiteSpace(id))
+                    ids.Add(id.Trim());
+        }
+
+        // Live equipment is authoritative while the lobby is running. Saved loadouts
+        // supply the equipped IDs when evaluating a snapshot without a runtime store.
+        if (characters != null)
+        {
+            foreach (CharacterRuntimeData character in characters)
+                AddEquippedRelics(ids, character?.EquippedRelicIds);
+        }
+        else if (runtime.CharacterLoadouts != null)
+        {
+            foreach (LobbyCharacterLoadoutData loadout in runtime.CharacterLoadouts)
+                AddEquippedRelics(ids, loadout?.EquippedRelicIds);
+        }
+
+        return ids;
+    }
+
+    private static void AddEquippedRelics(HashSet<string> ids, string[] equipped)
+    {
+        if (equipped == null)
+            return;
+
+        for (int i = 0; i < equipped.Length; i++)
+        {
+            if (i != ActiveRelicRuntimeUtility.ActiveRelicSlotIndex && !string.IsNullOrWhiteSpace(equipped[i]))
+                ids.Add(equipped[i].Trim());
+        }
+    }
+
     public static bool HasPurchasedOffer(LobbyRuntimeData runtime)
     {
         if (runtime == null)
@@ -12,9 +56,9 @@ public static class LobbyRelicShopPurchaseLimit
         if (runtime.RelicShopPurchaseLocked)
             return true;
 
-        // ÀÌÀü ÀúÀå µ¥ÀÌÅÍ È£È¯:
-        // »õ Àá±Ý ÇÊµå°¡ »ý±â±â Àü¿¡ ±¸¸ÅÇÑ ¼¼ÀÌºê´Â ÇöÀç Á¦¾È À¯¹°ÀÌ OwnedRelicIds¿¡ ³²¾Æ ÀÖÀ¸¸é
-        // ÀÌ¹Ì ±¸¸ÅÇÑ »óÅÂ·Î °£ÁÖÇÏ°í »õ Àá±Ý°ªÀ¸·Î ½Â°ÝÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È£È¯:
+        // ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½Êµå°¡ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìºï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ OwnedRelicIdsï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+        // ï¿½Ì¹ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Â·ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½ï¿½ ï¿½ï¿½Ý°ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Â°ï¿½ï¿½Õ´Ï´ï¿½.
         if (HasLegacyPurchasedOffer(runtime))
         {
             runtime.RelicShopPurchaseLocked = true;

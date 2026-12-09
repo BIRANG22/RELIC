@@ -169,7 +169,7 @@ namespace Relic.Gameplay.Data
             dataManager.BattleRuntimeStore.Set(battleRuntime);
         }
 
-        public static void AbandonCurrentRun(global::DataManager dataManager)
+        public static void AbandonCurrentRun(global::DataManager dataManager, bool preserveLobbyRelics = false)
         {
             if (dataManager == null)
                 return;
@@ -185,7 +185,7 @@ namespace Relic.Gameplay.Data
             Dictionary<string, BattleLobbyLoadoutSnapshotData> snapshots =
                 BuildSnapshotMap(currentBattleRuntime);
 
-            RestoreCharacterLoadoutsAndClearBattleState(dataManager, snapshots);
+            RestoreCharacterLoadoutsAndClearBattleState(dataManager, snapshots, preserveLobbyRelics);
             dataManager.PartyRuntimeStore?.ResetCurrentGridIndicesToSpawn();
             dataManager.SkillRuntimeStore?.Clear();
             dataManager.MapRuntimeStore?.Clear();
@@ -195,12 +195,12 @@ namespace Relic.Gameplay.Data
             // 캐릭터 런타임만 비우면 로비 재진입 시 CharacterLoadouts가 장비를 다시 복원할 수 있습니다.
             if (lobbyRuntime != null)
             {
-                ClearLobbyEquippedRelics(lobbyRuntime.CharacterLoadouts);
                 ClearLobbyExplorationOnlySkillSlots(lobbyRuntime.CharacterLoadouts, snapshots);
-
-                // 전투 포기는 탐사 종료와 동일하게 취급합니다.
-                // 이전 탐사에서 남은 구매 잠금/리롤/제안 정보를 정리해 유물소환을 다시 사용할 수 있게 합니다.
-                global::LobbyRelicShopPurchaseLimit.ResetAfterExploration(lobbyRuntime);
+                if (!preserveLobbyRelics)
+                {
+                    ClearLobbyEquippedRelics(lobbyRuntime.CharacterLoadouts);
+                    global::LobbyRelicShopPurchaseLimit.ResetAfterExploration(lobbyRuntime);
+                }
                 dataManager.LobbyRuntimeStore?.Set(lobbyRuntime);
             }
         }
@@ -255,7 +255,8 @@ namespace Relic.Gameplay.Data
 
         private static void RestoreCharacterLoadoutsAndClearBattleState(
             global::DataManager dataManager,
-            IReadOnlyDictionary<string, BattleLobbyLoadoutSnapshotData> snapshots)
+            IReadOnlyDictionary<string, BattleLobbyLoadoutSnapshotData> snapshots,
+            bool preserveLobbyRelics)
         {
             IReadOnlyDictionary<string, CharacterRuntimeData> characters =
                 dataManager.CharacterRuntimeStore?.GetAll();
@@ -270,6 +271,7 @@ namespace Relic.Gameplay.Data
                 if (character == null || string.IsNullOrWhiteSpace(character.CharacterId))
                     continue;
 
+                string[] lobbyRelicIds = preserveLobbyRelics ? character.EquippedRelicIds : null;
                 BattleLobbyLoadoutSnapshotData snapshot = null;
                 bool restoredFromLobbySnapshot = snapshots != null &&
                     snapshots.TryGetValue(character.CharacterId.Trim(), out snapshot);
@@ -291,6 +293,8 @@ namespace Relic.Gameplay.Data
 
                 CharacterRuntimeStore.RepairMissingExclusiveSkills(character);
                 ClearBattleOnlyCharacterState(character);
+                if (lobbyRelicIds != null)
+                    character.EquippedRelicIds = lobbyRelicIds;
             }
         }
 

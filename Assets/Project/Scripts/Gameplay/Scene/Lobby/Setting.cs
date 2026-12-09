@@ -214,17 +214,7 @@ public class Setting : MonoBehaviour
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleChanged;
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady += OnLocaleChanged;
 
-        // CharacterSettingPanel도 다른 PositionPanel 모달과 동일하게
-        // 자신이 열려 있는 동안 로비 월드 오브젝트 입력을 차단합니다.
-        LobbyPositionModalInputBlocker.Block(this);
-
-        // Ready/Info 화면에서 바로 넘어오는 경우에도 BackgroundPanel을 끄지 않습니다.
-        // 먼저 CharacterSettingPanel이 공용 BackgroundPanel의 소유권을 가져온 뒤
-        // Ready 전용 표시 상태를 복구하고 Ready/Info만 퇴장시킵니다.
-        LobbyPositionSharedModalBackground.ShowForPanel(
-            gameObject,
-            this,
-            CloseFromSharedBackground);
+        ClaimSharedBackground();
         LobbyPositionSharedModalBackground.RestoreAfterReadyPanel();
         LobbyEquipPanelUI.TryCloseOpenReadyPanel();
 
@@ -315,6 +305,31 @@ public class Setting : MonoBehaviour
         }
 
         ResetTabButtonScaleEffects();
+    }
+
+    internal void OpenFromLobbyShortcut()
+    {
+        if (!gameObject.activeSelf)
+        {
+            gameObject.SetActive(true);
+            return;
+        }
+
+        if (!characterSettingClosing)
+            return;
+
+        if (characterSettingFadeCoroutine != null)
+            StopCoroutine(characterSettingFadeCoroutine);
+
+        characterSettingClosing = false;
+        ClaimSharedBackground();
+        PlayCharacterSettingFadeIn();
+    }
+
+    private void ClaimSharedBackground()
+    {
+        LobbyPositionModalInputBlocker.Block(this);
+        LobbyPositionSharedModalBackground.ShowForPanel(gameObject, this, CloseFromSharedBackground);
     }
 
     private void CloseFromSharedBackground()

@@ -362,7 +362,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   panel: {fileID: 0}
-  slotIndex: 0
+  back: {fileID: 718110574}
   icon: {fileID: 811836345}
-  placeholder: {fileID: 1198319947}
-  selection: {fileID: 387084857}
+  placeholder: {fileID: 1198319949}
+  line: {fileID: 387084859}

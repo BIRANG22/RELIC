@@ -604,10 +604,7 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             return false;
 
         TitleManager.CloseTitleModePanelsExceptInScene(targetPanel);
-
-        if (!targetPanel.activeSelf)
-            targetPanel.SetActive(true);
-
+        setting.OpenFromLobbyShortcut();
         return true;
     }
 

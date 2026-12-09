@@ -30,9 +30,9 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     private const int EquipmentDragSortingOrder = 10010;
     private const string EquipButtonDefaultText = "장착";
     private const string EquipButtonCancelText = "취소";
-    private static readonly Color InfoEquipmentLineNormalColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-    private static readonly Color InfoEquipmentLineHighlightColor = Color.white;
-    private static readonly Color InfoEquipmentLineDisabledColor = new Color32(0x77, 0x77, 0x77, 0xFF);
+    internal static readonly Color InfoEquipmentLineNormalColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+    internal static readonly Color InfoEquipmentLineHighlightColor = Color.white;
+    internal static readonly Color InfoEquipmentLineDisabledColor = new Color32(0x77, 0x77, 0x77, 0xFF);
     private static readonly Color InfoEquipmentBackHoverColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
     private static readonly Color InfoRelicBackNormalColor = new Color32(0x00, 0x00, 0x00, 0xFF);
     private static readonly Color InfoCompoundBackNormalColor = new Color32(0x00, 0x00, 0x00, 0xFF);
@@ -82,7 +82,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     [SerializeField, Min(1)] private int readyCompoundMinimumSlotCount = ReadyCompoundMinimumSlotCount;
 
     [Header("Info Erosion Display")]
-    [Tooltip("Info_Panel/Select/Erosion_Value입니다. 비워두면 이름으로 자동 연결합니다.")]
+    [Tooltip("Ready_Panel/Level/Erosion_Value입니다. 비워두면 이름으로 자동 연결합니다.")]
     [SerializeField] private TMP_Text readyErosionValueText;
 
     [Header("Info Inventory Detail (Optional)")]
@@ -417,12 +417,13 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     {
         ResolveSlideTargets();
         Transform found = readyPanelBackButton != null ? readyPanelBackButton.transform : null;
-        if (found == null) found = charterRect != null ? charterRect.Find("BackButton") : null;
         if (found == null)
         {
             RectTransform target = ResolveMovingPanel();
             found = target != null ? target.Find("BackButton") : null;
         }
+        if (found == null && charterRect != null)
+            found = charterRect.Find("BackButton");
         if (found == null) return;
         Button button = found.GetComponent<Button>();
         if (button == null) return;
@@ -1123,16 +1124,18 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
     private void ResolveReadyErosionDisplayIfNeeded()
     {
-        // 새 구조에서는 침식도 표시도 Info_Panel/Select 아래에 있습니다.
-        Transform infoRoot = ResolveInfoPanelTransform();
-        if (infoRoot == null)
-            return;
-
-        if (readyErosionValueText == null || !readyErosionValueText.transform.IsChildOf(infoRoot))
+        Transform levelRoot = transform.Find("Level");
+        if (levelRoot == null)
         {
-            Transform selectRoot = infoRoot.Find("Select");
-            Transform valueTransform = selectRoot != null
-                ? FindChildRecursive(selectRoot, "Erosion_Value")
+            Transform infoRoot = ResolveInfoPanelTransform();
+            levelRoot = infoRoot != null ? infoRoot.Find("Level") ?? infoRoot.Find("Select") : null;
+        }
+
+        if (readyErosionValueText == null ||
+            (levelRoot != null && !readyErosionValueText.transform.IsChildOf(levelRoot)))
+        {
+            Transform valueTransform = levelRoot != null
+                ? FindChildRecursive(levelRoot, "Erosion_Value")
                 : null;
 
             readyErosionValueText = valueTransform != null
@@ -1154,7 +1157,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             return;
 
         int erosionValue = ResolveReadyErosionScoreFromRuntime();
-        readyErosionValueText.text = FormatReadyErosionValue(erosionValue);
+        readyErosionValueText.text = erosionValue == 0 ? "0" : FormatReadyErosionValue(erosionValue);
         readyErosionValueText.SetAllDirty();
     }
 
@@ -2070,7 +2073,10 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         }
 
         if (changed)
+        {
+            LobbyInfoPanelUI.PlayEquipmentUnequipSound();
             RefreshAfterEquipmentChange();
+        }
 
         return changed;
     }
@@ -2414,6 +2420,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
     private void RefreshAfterEquipmentChange()
     {
+        SaveSystem.Instance?.SaveCurrentProgress();
         HideReadyInventoryDetail();
         RefreshReadyInventoryDisplay();
         RefreshCharacterData();
