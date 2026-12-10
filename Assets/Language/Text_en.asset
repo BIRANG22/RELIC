@@ -168,7 +168,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048994
-    m_Localized: At the start of each turn, gain 1 Smite if Armor is at least {ValueRate1}.
+    m_Localized: At the end of the turn, gain 1 {E_Smite} if you have at least {ValueRate1}
+      {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048995
@@ -176,7 +177,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048996
-    m_Localized: At the start of the first turn, gain {ValueRate1} Barrier.
+    m_Localized: Gain {ValueRate1} {E_Barrier} at the start of the first turn.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048997
@@ -184,7 +185,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048998
-    m_Localized: Gain Armor equal to the amount of healing that exceeds maximum HP.
+    m_Localized: When healed at maximum HP, gain {E_Armor} equal to the amount that
+      would be restored.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048999
@@ -192,7 +194,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691049000
-    m_Localized: At the start of each turn, lose 3 HP and gain {ValueRate1} Amplification.
+    m_Localized: At the start of the turn, lose 3 HP and gain {ValueRate1} {E_Boost}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691049001
@@ -200,7 +202,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631872
-    m_Localized: Increase attack power by {ValueRate1} when attacking a single target.
+    m_Localized: Increase attack damage by {ValueRate1} when only one enemy remains
+      alive.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631873
@@ -208,8 +211,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631874
-    m_Localized: Increase damage by {ValueRate1} for Memories that attack at least
-      {CountRate1} times.
+    m_Localized: Increase the damage of Memories that attack 3 or more times by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631875
@@ -217,8 +219,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631876
-    m_Localized: Increase the number of hits of your first queued attack Memory by
-      {ValueRate1}.
+    m_Localized: Increase the number of hits of the first attack queued each turn
+      by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631877
@@ -226,12 +228,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631878
-    m_Localized: After your final attack, deal Piercing Damage equal to the number
-      of consecutive attacks queued.
+    m_Localized: When attacks are queued consecutively, deal {E_Pierce} equal to
+      the number of queued attacks after the final attack.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631880
-    m_Localized: When Piercing Damage hits, apply {ValueRate1} Bleed to the target.
+    m_Localized: When {E_Pierce} hits, apply {ValueRate1} {E_Bleed} to the target.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631881
@@ -256,8 +258,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631886
-    m_Localized: At the start of the first turn, apply {ValueRate1} Weaken to all
-      enemies.
+    m_Localized: Apply {ValueRate1} {E_Weaken} to all enemies at the start of the
+      first turn.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631887
@@ -265,7 +267,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631888
-    m_Localized: When applying a buff or debuff, gain Armor equal to the amount actually
+    m_Localized: When applying a buff or debuff, gain {E_Armor} equal to the amount
       applied.
     m_Metadata:
       m_Items: []
@@ -274,7 +276,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631890
-    m_Localized: When applying a debuff to an enemy, also apply {ValueRate1} Poison.
+    m_Localized: When applying a debuff to an enemy, also apply {ValueRate1} {E_Poison}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631891
@@ -282,8 +284,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631892
-    m_Localized: When Karma reaches its maximum, apply {ValueRate1} Vulnerable to
-      all enemies.
+    m_Localized: When Karma reaches its maximum, apply {ValueRate1} {E_Vulnerable}
+      to all enemies.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631893
@@ -291,7 +293,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631894
-    m_Localized: When healed at 75% HP or above, reduce the oldest debuff by {ValueRate1}.
+    m_Localized: When healing yourself at 75% HP or above, reduce the earliest applied
+      debuff by 1.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631895
@@ -299,7 +302,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631896
-    m_Localized: At the start of each turn, apply {ValueRate1} Regeneration to adjacent
+    m_Localized: At the start of the turn, apply {ValueRate1} {E_Heal} to adjacent
       allies.
     m_Metadata:
       m_Items: []
@@ -316,7 +319,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631900
-    m_Localized: When attacking, change the damage increase from Vulnerable to {ValueRate1}%.
+    m_Localized: When attacking a Vulnerable enemy, the damage increase from {E_Vulnerable}
+      becomes {ValueRate1}%.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631911
@@ -410,7 +414,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631932
-    m_Localized: Increase damage dealt by attack Memories by {ValueRate1}.
+    m_Localized: Increase damage dealt by Memories by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631933
@@ -426,7 +430,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631936
-    m_Localized: Increase Armor granted by Memories by {ValueRate1}.
+    m_Localized: Increase the amount of {E_Armor} applied by Memories by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631937
@@ -434,7 +438,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631938
-    m_Localized: Increase Poison applied by Memories by {ValueRate1}.
+    m_Localized: Increase the amount of {E_Poison} applied by Memories by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631939
@@ -442,7 +446,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631940
-    m_Localized: Increase Bleed applied by Memories by {ValueRate1}.
+    m_Localized: Increase the amount of {E_Bleed} applied by Memories by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631941
@@ -450,7 +454,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631942
-    m_Localized: Gain {ValueRate1} Swift at the start of battle.
+    m_Localized: Gain {ValueRate1} {E_Swift} at the start of battle.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631943
@@ -458,7 +462,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631944
-    m_Localized: Gain {ValueRate1} Smite at the start of battle.
+    m_Localized: Gain {ValueRate1} {E_Smite} at the start of battle.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631945
@@ -466,7 +470,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631946
-    m_Localized: Gain {ValueRate1} Amplification at the start of battle.
+    m_Localized: Gain {ValueRate1} {E_Boost} at the start of battle.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631947
@@ -474,7 +478,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631948
-    m_Localized: Increase currency earned from battle rewards by {ValueRate1}%.
+    m_Localized: Increase Dustium earned from battle by {ValueRate1}%.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631949
@@ -546,7 +550,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631980
-    m_Localized: Increase attack damage by the specified amount.
+    m_Localized: Increases attack damage by this effect's value. (Expires at the
+      end of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631981
@@ -554,7 +559,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631982
-    m_Localized: Block damage up to the amount of Armor held.
+    m_Localized: Block damage up to the effect value. (Expires at the end of the
+      turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631983
@@ -562,7 +568,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631984
-    m_Localized: Recover HP equal to the effect value at the end of each turn.
+    m_Localized: Restore HP equal to the effect value at the end of the turn. (Decreases
+      by 1 at the end of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631989
@@ -570,7 +577,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631990
-    m_Localized: Recover Mana equal to the effect value at the end of each turn.
+    m_Localized: Restore Mana equal to the effect value at the end of the turn. (Expires
+      at the end of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631991
@@ -578,7 +586,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631992
-    m_Localized: Recover Karma equal to the effect value at the end of each turn.
+    m_Localized: Restore Karma equal to the effect value at the end of the turn.
+      (Expires at the end of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631993
@@ -586,7 +595,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631994
-    m_Localized: Actions are prioritized at the front of the timeline slot.
+    m_Localized: Actions are prioritized at the front of the timeline slot. (Decreases
+      by 1 at the end of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631995
@@ -594,7 +604,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631996
-    m_Localized: The first attack deals 50% more damage.
+    m_Localized: The first attack deals 50% more damage. (Decreases by 1 when applied
+      to an attack.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631997
@@ -602,7 +613,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631998
-    m_Localized: Recover HP equal to 30% of the damage dealt.
+    m_Localized: Restore HP equal to 30% of the damage dealt. (Decreases by 1 when
+      attacking.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631999
@@ -610,7 +622,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703632000
-    m_Localized: Deal counterattack damage equal to the effect value when hit.
+    m_Localized: Deal counterattack damage equal to the effect value when hit. (Decreases
+      by 1 when hit.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703632001
@@ -626,7 +639,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826178
-    m_Localized: Negate incoming damage.
+    m_Localized: Negate incoming damage. (Decreases by 1 when hit.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826179
@@ -634,7 +647,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826180
-    m_Localized: Take damage equal to the effect value at the end of each turn.
+    m_Localized: Take damage equal to the effect value at the end of the turn. (Decreases
+      by 1 at the end of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826181
@@ -642,7 +656,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826182
-    m_Localized: Take damage equal to the effect value for each tile moved.
+    m_Localized: Take damage equal to the effect value for each tile moved. (Decreases
+      by 1 when moving.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826183
@@ -650,7 +665,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826184
-    m_Localized: Take 50% more damage.
+    m_Localized: Take 50% more damage. (Decreases by 1 when hit.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826185
@@ -658,7 +673,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826186
-    m_Localized: Deal 30% less damage.
+    m_Localized: Deal 30% less damage. (Decreases by 1 when attacking.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826187
@@ -674,7 +689,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826192
-    m_Localized: Decreases by 1 when directly hit. At 0, splits into 2 Blobs.
+    m_Localized: Split into 2 Blobs when the effect value reaches 0. (Decreases by
+      1 when hit.)
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826193
@@ -730,7 +746,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603397
-    m_Localized: Movement does not consume cost.
+    m_Localized: Movement does not consume Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603398
@@ -796,7 +812,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603416
-    m_Localized: High HP Mana Regen Change
+    m_Localized: Mana Regen Modifier at High HP
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603417
@@ -883,8 +899,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603443
-    m_Localized: If the current health is below 30%, the damage of the attack type
-      Memory is changed by the value.
+    m_Localized: If current HP is 30% or less, change the damage of Attack-type Memories
+      by the specified amount.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603444
@@ -914,11 +930,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603450
-    m_Localized: Changes in the Number of Occurrences of Memory
+    m_Localized: Manifestation Memory Activation Count Modifier
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603451
-    m_Localized: Changes the number of manifestation Memories by a numerical value.
+    m_Localized: Change the activation count of Manifestation Memories by the specified
+      amount.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603452
@@ -940,12 +957,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603456
-    m_Localized: 5th slot attack kill cost refund
+    m_Localized: Mana Refund on Kills with Slot 5 Attacks
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603457
-    m_Localized: Defeating an enemy with an attack Memory in slot 5 refunds the Mana
-      spent on it.
+    m_Localized: Defeating an enemy with an Attack-type Memory in slot 5 refunds
+      the Mana spent on it.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603458
@@ -1016,8 +1033,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603473
-    m_Localized: If current health is below 30%, damage received is reduced by a
-      percentage.
+    m_Localized: If current HP is 30% or less, reduce damage received by a percentage.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603474
@@ -1175,7 +1191,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797734
-    m_Localized: Amplification with only one attack Memory
+    m_Localized: Amplification with only one Attack Memory
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797735
@@ -1295,7 +1311,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797795
-    m_Localized: Create a Cocoon at the specified location.
+    m_Localized: A Cinder hatches if the Cocoon is not destroyed.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915737186360
@@ -1443,7 +1459,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100868
-    m_Localized: Combine
+    m_Localized: Craft
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100869
@@ -1472,13 +1488,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259101005
-    m_Localized: Deal {ValueRate1} {E_Strike} to the area. If the attack misses,
-      lose {ValueRate2} HP.
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Weaken}.
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259101011
-    m_Localized: Deal {ValueRate1} damage to the area. If this defeats an enemy,
-      permanently increase damage by {ValueRate2}.
+    m_Localized: Spend {ResourceCostValue} HP to gain {ValueRate1} each of {E_Lifesteal}
+      and {E_Boost}.
     m_Metadata:
       m_Items: []
   - m_Id: 10169488443449362
@@ -1706,43 +1722,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899314
-    m_Localized: Mana Flask
+    m_Localized: Condensed Ether
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899318
-    m_Localized: Dimensional Catalyst
+    m_Localized: Neural Stimulant
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899320
-    m_Localized: Resonance Transfer Agent
+    m_Localized: Elasticity Capsule
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899322
-    m_Localized: Toxic Culture
+    m_Localized: Crimson Serum
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899324
-    m_Localized: Thorn Proliferator
+    m_Localized: Thorn Spore
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899326
-    m_Localized: Debilitating Curse
+    m_Localized: Dark Crimson Pill
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899328
-    m_Localized: Coagulating Foaming Agent
+    m_Localized: Stimulant
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899330
-    m_Localized: Decomposition Solvent
+    m_Localized: Adrenaline
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899332
-    m_Localized: Homunculus Lure
+    m_Localized: Hardener Ampoule
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899334
-    m_Localized: Homunculus Broome
+    m_Localized: Neutralizer
     m_Metadata:
       m_Items: []
   - m_Id: 10185974323093507
@@ -1938,86 +1954,83 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11639695972245648
-    m_Localized: Reduce damage taken this turn by 50%.
+    m_Localized: Apply {ValueRate1} {E_Armor} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11639695972245650
-    m_Localized: Create a Poison Tile on the selected tile.
+    m_Localized: Apply {ValueRate1} {E_Lifesteal} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11639695972245651
-    m_Localized: Create Thorns on the selected tile.
+    m_Localized: Apply {ValueRate1} {E_Ward} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11639695972245652
-    m_Localized: Remove the obstacle from the selected tile.
+    m_Localized: Apply {ValueRate1} {E_Strength} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11639695972245654
-    m_Localized: Summon a Lure on the selected empty tile.
+    m_Localized: Apply {ValueRate1} {E_Hardening} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11639695972245656
-    m_Localized: Summon a Broom on the selected empty tile.
+    m_Localized: Remove the first {ValueRate1} types of debuffs from each ally.
     m_Metadata:
       m_Items: []
   - m_Id: 11677536462839960
-    m_Localized: Adrenaline
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11677536462839961
-    m_Localized: Increase damage dealt by attack Memories this turn by 100%.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11677536462839962
-    m_Localized: Hardener Ampoule
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11677536467034112
-    m_Localized: Condensed Ether
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11677536467034113
-    m_Localized: Recover 3 Karma. The combined current and queued Karma cannot exceed
-      the maximum.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11677536467034114
-    m_Localized: Recover 10 Mana. Mana exceeding the maximum disappears next turn.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11677536467034115
-    m_Localized: Stimulant
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11677536467034116
-    m_Localized: Gain 2 Swift.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11677536467034117
     m_Localized: Clear Water Bottle
     m_Metadata:
       m_Items: []
+  - m_Id: 11677536462839961
+    m_Localized: Restore {ValueRate1} HP to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11677536462839962
+    m_Localized: Hardened Powder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11677536467034112
+    m_Localized: Mana Flask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11677536467034113
+    m_Localized: Restore {ValueRate1} Mana to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11677536467034114
+    m_Localized: Restore {ValueRate1} Karma to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11677536467034115
+    m_Localized: Blue Crystal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11677536467034116
+    m_Localized: Apply {ValueRate1} {E_Boost} to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11677536467034117
+    m_Localized: Explosive Powder
+    m_Metadata:
+      m_Items: []
   - m_Id: 11677536467034118
-    m_Localized: Remove all debuffs currently applied to you.
+    m_Localized: Apply {ValueRate1} {E_Smite} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034119
-    m_Localized: Move to the selected empty tile. Any movement and attacks queued
-      afterward are canceled.
+    m_Localized: Apply {ValueRate1} {E_Blindside} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034120
-    m_Localized: Swap positions with the selected ally. Both characters' queued movement
-      and attacks are canceled.
+    m_Localized: Apply {ValueRate1} {E_Elasticity} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034121
-    m_Localized: Reduce damage dealt by the selected enemy this turn by 50%.
+    m_Localized: Apply {ValueRate1} {E_Grit} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034122
-    m_Localized: Create Debris on the selected empty tile.
+    m_Localized: Apply {ValueRate1} {E_Swift} to all allies.
     m_Metadata:
       m_Items: []
   - m_Id: 11938458548838435
@@ -2045,7 +2058,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11938458548838460
-    m_Localized: Kill monsters
+    m_Localized: Kill mutants
     m_Metadata:
       m_Items: []
   - m_Id: 11938458548838462
@@ -2089,7 +2102,7 @@ MonoBehaviour:
   - m_Id: 11981180450119742
     m_Localized: 'Ferocious
 
-      variant'
+      Mutants'
     m_Metadata:
       m_Items: []
   - m_Id: 11981180450119745
@@ -2176,7 +2189,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423298
-    m_Localized: Deal 50% more damage when attacking from behind.
+    m_Localized: Deal 50% more damage when attacking from behind. (Decreases by 1
+      at the end of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423301
@@ -2184,7 +2198,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423302
-    m_Localized: Deal 30% more damage.
+    m_Localized: Deal 30% more damage. (Decreases by 1 at the end of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423303
@@ -2192,7 +2206,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423304
-    m_Localized: Allies with Bond share incoming damage.
+    m_Localized: Allies with Bond share incoming damage. (Decreases by 1 at the end
+      of the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423305
@@ -2268,7 +2283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17531528623431707
-    m_Localized: Grant all mutants {ValueRate1} {E_Corrosion}.
+    m_Localized: Apply {ValueRate1} {E_Corrosion} to all mercenaries.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528623431710
@@ -2351,70 +2366,69 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17531528623431754
-    m_Localized: Abyssal Thrust
+    m_Localized: Shadowstep
     m_Metadata:
       m_Items: []
   - m_Id: 17531528623431755
-    m_Localized: Deal {ValueRate1} {E_Pierce} to the area.
+    m_Localized: Teleport to the Shadow's location.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528623431757
-    m_Localized: Rend Darkness
+    m_Localized: Abyssal Thrust
     m_Metadata:
       m_Items: []
   - m_Id: 17531528623431760
-    m_Localized: Shadow Vortex
+    m_Localized: Rend Darkness
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627625984
-    m_Localized: Deal {ValueRate1} {E_Strike} to the area and apply {E_Grab} for
-      {ValueRate2} tiles.
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627625987
-    m_Localized: Move 1 tile away from the nearest character.
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {E_Grab}
+      for {ValueRate2} tiles.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627625992
-    m_Localized: Spirit Explosion
+    m_Localized: Spectral Rush
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627625995
-    m_Localized: Blood Curse
+    m_Localized: Spirit Explosion
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627625996
-    m_Localized: Apply {ValueRate1} {E_Bleed} at the nearest target's location.
+    m_Localized: Deal {ValueRate1} {E_Strike} at the farthest target's location.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626002
-    m_Localized: Mark all characters' starting positions and deal {ValueRate1} {E_Strike}
-      to those positions.
+    m_Localized: Move 1 or 2 tiles away from the nearest character.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626004
-    m_Localized: Rend All Sides
+    m_Localized: Hunting Mark
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626007
-    m_Localized: Web Armor
+    m_Localized: Rend All Sides
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626008
-    m_Localized: Gain {ValueRate1} {E_Barrier}.
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626010
-    m_Localized: Plant Cocoons
+    m_Localized: Web Armor
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626011
-    m_Localized: Create {ValueRate1} {E_Spawn_Spider_Egg} around yourself.
+    m_Localized: Gain {ValueRate1} {E_Barrier}.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626020
-    m_Localized: Deal {ValueRate1} {E_Strike} to the area and apply {ValueRate2}
-      {E_Poison}.
+    m_Localized: Leap to the Stigma, deal {ValueRate1} {E_Strike} to targets in the
+      area, and apply {E_Knockback} for {ValueRate2} tiles.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626025
@@ -2446,7 +2460,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626038
-    m_Localized: A Cinder hatches after {Duration} turns.
+    m_Localized: If not destroyed, a Cinder hatches after {Duration} turns.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626039
@@ -2454,7 +2468,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626040
-    m_Localized: Multiply the Mana cost of movement by {ValueRate1}.
+    m_Localized: Double the Mana cost of movement on the next turn.
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626041
@@ -2488,7 +2502,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626068
-    m_Localized: Reduce attack power by the effect value.
+    m_Localized: Reduce attack power by the effect value. (Expires at the end of
+      the turn.)
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626077
@@ -2538,7 +2553,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626088
-    m_Localized: Blob, blob
+    m_Localized: Blob, Blob
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626089
@@ -2679,8 +2694,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164549
-    m_Localized: For each enemy defeated by this skill, increase its damage value
-      from the next use onward.
+    m_Localized: For each enemy defeated with this Memory, its damage increases from
+      the next use onward.
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164550
@@ -2714,7 +2729,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164557
-    m_Localized: Attempting to move cancels the action.
+    m_Localized: Attempting to move cancels the action. (Decreases by 1 when moving.)
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164558
@@ -2832,13 +2847,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866573
-    m_Localized: After the last attack, deal Pierce damage once for each consecutively
-      queued attack.
+    m_Localized: After the final attack, deal Pierce damage equal to the number of
+      consecutively queued attacks.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866574
-    m_Localized: After the last attack, deal Pierce damage once for each consecutively
-      queued attack.
+    m_Localized: After the final attack, deal Pierce damage equal to the number of
+      consecutively queued attacks.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866575
@@ -2915,7 +2930,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060865
-    m_Localized: Gain Karma equal to the value for each enemy defeated.
+    m_Localized: Gain Karma equal to the effect value for each enemy defeated.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060866
@@ -2987,7 +3002,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975823
-    m_Localized: Gain 10 Armor at the start of each turn.
+    m_Localized: Gain 10 {E_Armor} at the start of the turn.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975824
@@ -3003,7 +3018,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975827
-    m_Localized: Revive mutants in the Remains state with 50% of their maximum HP.
+    m_Localized: Revive mutants in the {GR_Skull_bone} state with 50% of their maximum
+      HP.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975828
@@ -3011,7 +3027,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975829
-    m_Localized: Create a Spider Web at the start of each turn.
+    m_Localized: Place a {GR_spider_web} in front of a nearby mercenary at the start
+      of the turn.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975830
@@ -3043,7 +3060,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26084960622206976
-    m_Localized: Venom Barrage
+    m_Localized: Hunting Assault
     m_Metadata:
       m_Items: []
   - m_Id: 26084960622206977
@@ -3167,11 +3184,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27586697501728768
-    m_Localized: Tutorial (1 blob)
+    m_Localized: Tutorial (1 Blob)
     m_Metadata:
       m_Items: []
   - m_Id: 27586697539477504
-    m_Localized: Tutorial (Draugr, Blight)
+    m_Localized: Tutorial (Draugr, Lancer)
     m_Metadata:
       m_Items: []
   - m_Id: 27586697539477505
@@ -3404,7 +3421,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554324
-    m_Localized: Monster Name
+    m_Localized: Mutant Name
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554325
@@ -3482,7 +3499,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554346
-    m_Localized: Skill Name
+    m_Localized: Memory Name
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554347
@@ -3490,7 +3507,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554348
-    m_Localized: Skill Effect
+    m_Localized: Memory Effect
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554349
@@ -3498,7 +3515,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554350
-    m_Localized: Skill Name
+    m_Localized: Memory Name
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554351
@@ -3506,7 +3523,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554352
-    m_Localized: Skill Effect
+    m_Localized: Memory Effect
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554353
@@ -3514,7 +3531,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554354
-    m_Localized: Skill Name
+    m_Localized: Memory Name
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554355
@@ -3522,7 +3539,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554356
-    m_Localized: Skill Effect
+    m_Localized: Memory Effect
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554357
@@ -4139,7 +4156,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275494246948864
-    m_Localized: Fragment/Skill information is displayed here.
+    m_Localized: Fragment/Memory information is displayed here.
     m_Metadata:
       m_Items: []
   - m_Id: 31275494251143169
@@ -4151,11 +4168,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275494246948866
-    m_Localized: Skill information is displayed here.
+    m_Localized: Memory information is displayed here.
     m_Metadata:
       m_Items: []
   - m_Id: 31275494246948865
-    m_Localized: Skill Information
+    m_Localized: Memory Information
     m_Metadata:
       m_Items: []
   - m_Id: 31271136499310592
@@ -4179,7 +4196,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275309840179202
-    m_Localized: Effect Name 11
+    m_Localized: Effect Name
     m_Metadata:
       m_Items: []
   - m_Id: 31275309840179203
@@ -4347,7 +4364,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373531
-    m_Localized: Monsters Defeated
+    m_Localized: Mutants Defeated
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373532
@@ -4924,23 +4941,24 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 32716823371194372
-    m_Localized: Deal {ValueRate1} {E_Strike} to the area.
+    m_Localized: Deal {ValueRate1} {E_Pierce} to targets in the area.
     m_Metadata:
       m_Items: []
   - m_Id: 32716823371194373
-    m_Localized: Deal {ValueRate1} {E_Pierce} to the area ahead.
+    m_Localized: Move 1 tile away from the nearest character.
     m_Metadata:
       m_Items: []
   - m_Id: 32716823371194374
-    m_Localized: Deal {ValueRate1} {E_Strike} at the farthest target's location.
+    m_Localized: Deal {ValueRate1} {E_Pierce} to targets ahead.
     m_Metadata:
       m_Items: []
   - m_Id: 32716823371194375
-    m_Localized: Moves 1 or 2 tiles away from the nearest character.
+    m_Localized: Apply {ValueRate1} {E_Bleed} at the nearest target's location.
     m_Metadata:
       m_Items: []
   - m_Id: 32716823371194376
-    m_Localized: Deal {ValueRate1} {E_Strike} to the area.
+    m_Localized: Mark all mercenaries' starting positions and deal {ValueRate1} {E_Strike}
+      at those positions.
     m_Metadata:
       m_Items: []
   - m_Id: 32716823371194377
@@ -4984,8 +5002,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33021496949334016
-    m_Localized: Deals additional fixed damage equal to the value after consecutive
-      attacks.
+    m_Localized: Deal additional fixed damage equal to the effect value after consecutive
+      attacks. (Expires when attacking.)
     m_Metadata:
       m_Items: []
   - m_Id: 33785562196582403
@@ -5318,8 +5336,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34940494127800338
-    m_Localized: Consumables apply their effects immediately without reserving an
-      action.
+    m_Localized: Consumables take effect immediately without being queued.
     m_Metadata:
       m_Items: []
   - m_Id: 34940494127800340
@@ -5565,7 +5582,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 62491206725861376
-    m_Localized: No relics left to resonate with.
+    m_Localized: No artifacts available for resonance.
     m_Metadata:
       m_Items: []
   - m_Id: 62491206725861377
@@ -5574,6 +5591,1972 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 11938458548839770
     m_Localized: Embark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290007
+    m_Localized: Cannot combine right now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822804922368
+    m_Localized: Lycan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671104
+    m_Localized: Feral Lycan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248596
+    m_Localized: Strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248597
+    m_Localized: Increases damage dealt by 100%.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248598
+    m_Localized: Hardening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248599
+    m_Localized: Reduces damage taken by 50%.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248600
+    m_Localized: Remove First Debuff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248601
+    m_Localized: Removes the earliest applied debuffs, up to the effect value.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248602
+    m_Localized: Reduce Erosion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248603
+    m_Localized: Immediately reduces Erosion by the effect value.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248604
+    m_Localized: Invulnerability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248605
+    m_Localized: All damage taken this turn is reduced to 1.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248606
+    m_Localized: Revive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248607
+    m_Localized: Revives an incapacitated target with the specified percentage of
+      its maximum HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671116
+    m_Localized: Ember
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671117
+    m_Localized: On death, apply 2 {E_Boost} to all Mercenaries and Mutants.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671118
+    m_Localized: Resistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671119
+    m_Localized: If this is the only surviving Mutant, increase attack damage by
+      2.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671120
+    m_Localized: Raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671121
+    m_Localized: Each turn, create {GR_Stigma} on one of the 8 tiles surrounding
+      the nearest Mercenary.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671122
+    m_Localized: Wildness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671123
+    m_Localized: Gain 1 Wildness when Blood Fang hits. Increase attack damage by
+      the amount of Wildness.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671124
+    m_Localized: Tracking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671125
+    m_Localized: Each turn, immediately move adjacent to the nearest Mercenary affected
+      by {E_Bleed}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671126
+    m_Localized: Frenzy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671127
+    m_Localized: Queue up to 2 moves each turn. With 3 or more Wildness, restore
+      2 HP when Blood Fang hits.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918829080576
+    m_Localized: Chain Sickle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440704
+    m_Localized: Apply the effects of the first Memory queued in slot 3 {ValueRate1}
+      additional times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440705
+    m_Localized: Fang of Curses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440706
+    m_Localized: The debuff values of Memories queued in slot 3 increase by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440707
+    m_Localized: Broken Compass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440708
+    m_Localized: Movement costs no Mana, but you cannot queue movement and a Memory
+      in the same slot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440709
+    m_Localized: Cracked Bowl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440710
+    m_Localized: In slots with no actions queued by other allies, Memory damage increases
+      by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440711
+    m_Localized: Monocle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440712
+    m_Localized: If none of your Memories are in odd-numbered slots when the turn
+      is executed, gain {ValueRate1} {E_Smite} next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440713
+    m_Localized: Telescope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440714
+    m_Localized: If none of your Memories are in even-numbered slots when the turn
+      is executed, gain {ValueRate1} {E_Boost} next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440715
+    m_Localized: Crescent Moon Brooch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440716
+    m_Localized: In odd-numbered slots, Memories that grant buffs cost {ValueRate1}
+      less Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440717
+    m_Localized: Full Moon Pendant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440718
+    m_Localized: In even-numbered slots, damage-dealing Memories cost {ValueRate1}
+      less Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440719
+    m_Localized: Horseshoe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440720
+    m_Localized: If allies use Memories in every slot, all allies gain {ValueRate1}
+      {E_Charge} at the end of the turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440721
+    m_Localized: Bookmark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440722
+    m_Localized: Memories queued in slots you used last turn have their effect values
+      increased by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440723
+    m_Localized: Interlocking Rings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440724
+    m_Localized: When you use a Memory in the same slot as an ally, gain {ValueRate1}
+      {E_Armor}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440725
+    m_Localized: Oath Bracelet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440726
+    m_Localized: Restore half a bar of Karma at the start of battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440727
+    m_Localized: Divine Beast Horn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440728
+    m_Localized: If you end your turn without dealing damage, gain {ValueRate1} {E_Armor}
+      next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440729
+    m_Localized: Scarred Horn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440730
+    m_Localized: If you lost HP this turn, gain {ValueRate1} {E_Armor} next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440731
+    m_Localized: Bloodred Candle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440732
+    m_Localized: When you spend HP to use a Memory, deal {ValueRate1} damage to all
+      enemies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440733
+    m_Localized: Guardian Shackles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440734
+    m_Localized: At the end of the turn, gain {E_Armor} equal to your remaining Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440735
+    m_Localized: Block House
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440736
+    m_Localized: Restore an additional {ValueRate1} HP when resting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440737
+    m_Localized: Chainmail Vest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440738
+    m_Localized: Reduce all incoming damage by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440739
+    m_Localized: Armored Larva Threshold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440740
+    m_Localized: Gain Armor when the total resources actually spent to use a Memory
+      meet or exceed this threshold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440741
+    m_Localized: Armored Larva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440742
+    m_Localized: Amount of Armor gained when using a Memory that meets the resource
+      cost requirement.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440743
+    m_Localized: Defender's Banner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440744
+    m_Localized: The first {E_Armor} gained from using a Memory each turn is multiplied
+      by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440745
+    m_Localized: Sharp Hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440746
+    m_Localized: If a damage-dealing Memory deals less than {ValueRate1} damage,
+      set its damage to {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440747
+    m_Localized: Jewelry Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440748
+    m_Localized: Upon equipping, fill empty Artifact slots with random Artifacts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440749
+    m_Localized: Black Iron Prayer Beads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440750
+    m_Localized: Gain {E_Armor} equal to {ValueRate1} times the Karma spent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440751
+    m_Localized: Spider Web
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43116918858440752
+    m_Localized: Movement Mana costs are doubled next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059763
+    m_Localized: Awakening Core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059764
+    m_Localized: A core of condensed, intense red light and unstable power.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248608
+    m_Localized: White Essence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248609
+    m_Localized: Apply {ValueRate1} {E_Invulnerable} to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248610
+    m_Localized: Shield Gel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248611
+    m_Localized: Reduce Erosion by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248612
+    m_Localized: Seed of Life
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248613
+    m_Localized: Revive all incapacitated allies with {ValueRate1}% of their maximum
+      HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348983488512
+    m_Localized: Dragon Scales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877120
+    m_Localized: Gain {ValueRate1} {E_Armor} each turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877121
+    m_Localized: Dragon Blood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877122
+    m_Localized: Lose {ValueRate2} HP and gain {ValueRate1} {E_Lifesteal} each turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877123
+    m_Localized: Momentum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877124
+    m_Localized: Gain {ValueRate1} {E_Elasticity} each turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877125
+    m_Localized: Keen Edge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877126
+    m_Localized: Apply {ValueRate1} {E_Bleed} to all enemies at the start of battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877127
+    m_Localized: Circulation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877128
+    m_Localized: Apply {ValueRate1} {E_Charge} to all allies each turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348991877129
+    m_Localized: Toxicity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071424
+    m_Localized: Apply {ValueRate1} {E_Poison} to all enemies at the start of battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071425
+    m_Localized: Oath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071426
+    m_Localized: All allies gain {ValueRate1} {E_Armor} each turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071427
+    m_Localized: Ardor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071428
+    m_Localized: Apply {ValueRate1} {E_Vulnerable} to all enemies at the start of
+      battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071429
+    m_Localized: Dragon's Blessing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071430
+    m_Localized: All allies gain {ValueRate1} {E_Armor}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071431
+    m_Localized: Blood Slash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071432
+    m_Localized: Deal {E_MissingHPStrike} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071433
+    m_Localized: Mighty Roar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071434
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {E_Knockback}
+      for {ValueRate2} tiles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071435
+    m_Localized: Gale Flurry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071436
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071437
+    m_Localized: Moonshadow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071438
+    m_Localized: Deal {ValueRate1} {E_Pierce} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071439
+    m_Localized: Sever
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071440
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Bleed}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071441
+    m_Localized: Activation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071442
+    m_Localized: Apply {ValueRate1} {E_Grit} and {ValueRate2} {E_Charge} to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071443
+    m_Localized: Envenom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071444
+    m_Localized: Apply {ValueRate1} {E_Poison} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071445
+    m_Localized: Debilitate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071446
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Weaken}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071447
+    m_Localized: Grace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071448
+    m_Localized: Apply {ValueRate1} {E_Heal} to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071449
+    m_Localized: Execution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071450
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Vulnerable}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071451
+    m_Localized: Sanctuary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071452
+    m_Localized: All allies gain {ValueRate1} {E_Armor} and {ValueRate2} {E_Ward}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071453
+    m_Localized: Crescent Slash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071454
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071455
+    m_Localized: Sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071456
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071457
+    m_Localized: Ground Slam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071458
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {E_Knockback}
+      for {ValueRate2} tiles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071459
+    m_Localized: 'Second Form: Blade Dance'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071460
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071461
+    m_Localized: 'First Form: White Night'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071462
+    m_Localized: Deal {ValueRate1} {E_Pierce} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071463
+    m_Localized: 'Fifth Form: Falling Blossom'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071464
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Bleed}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071465
+    m_Localized: Lumen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071466
+    m_Localized: Apply {ValueRate1} {E_Boost} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071467
+    m_Localized: Venom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071468
+    m_Localized: Apply {ValueRate1} {E_Poison} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071469
+    m_Localized: Pulse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071470
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071471
+    m_Localized: Mercy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071472
+    m_Localized: Restore {ValueRate1} HP to allies in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071473
+    m_Localized: Retribution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071474
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Vulnerable}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071475
+    m_Localized: Protection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071476
+    m_Localized: Apply {ValueRate1} {E_Armor} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071477
+    m_Localized: Guardian Aura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071478
+    m_Localized: Apply {ValueRate1} {E_Armor} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071479
+    m_Localized: Blood Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071480
+    m_Localized: Spend {ResourceCostValue} HP to gain {ValueRate1} {E_Armor}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071481
+    m_Localized: Tail Sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071482
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {E_Knockback}
+      for {ValueRate2} tiles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071483
+    m_Localized: Armor Break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071484
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Vulnerable}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071485
+    m_Localized: Thorn Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071486
+    m_Localized: Gain {ValueRate1} {E_Ward}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071487
+    m_Localized: Battle Momentum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071488
+    m_Localized: Apply {ValueRate1} {E_Smite} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071489
+    m_Localized: Overwhelm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071490
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Weaken}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071491
+    m_Localized: Blessing of Life
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071492
+    m_Localized: Grant {ValueRate1} {E_Armor} and restore {ValueRate2} HP to targets
+      in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071493
+    m_Localized: Reckless Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071494
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area. If the attack
+      misses, take {ValueRate2} {E_Strike}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071495
+    m_Localized: Thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071496
+    m_Localized: Spend {ResourceCostValue} HP to gain {ValueRate1} {E_Lifesteal}
+      and {ValueRate2} {E_Boost}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071497
+    m_Localized: Armored Charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071498
+    m_Localized: Charge forward and deal {E_Strike} equal to your current {E_Armor}
+      to the enemy you collide with.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071499
+    m_Localized: Blood Harvest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071500
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area. Permanently
+      increase this attack's damage by {ValueRate2} for each enemy killed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071501
+    m_Localized: Insight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071502
+    m_Localized: Gain {ValueRate1} {E_Blindside}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071503
+    m_Localized: Soaring Blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071504
+    m_Localized: Advance {ValueRate1} tiles and deal {ValueRate2} {E_Strike} to targets
+      in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071505
+    m_Localized: Swallow Blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071506
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area, then retreat
+      {ValueRate2} tiles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071507
+    m_Localized: Combat Instinct
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071508
+    m_Localized: Gain {ValueRate1} {E_Boost}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071509
+    m_Localized: Deathblow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071510
+    m_Localized: Apply {ValueRate1} {E_Bleed} and {ValueRate2} {E_Weaken} to targets
+      in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071511
+    m_Localized: Flash Slash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071512
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071513
+    m_Localized: Vital Slash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071514
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Fatigue}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071515
+    m_Localized: Storm Rush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071516
+    m_Localized: Deal {ValueRate1} {E_Pierce} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071517
+    m_Localized: Bloodline Spike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071518
+    m_Localized: Deal {ValueRate1} {E_Pierce} to targets in the area and apply {ValueRate2}
+      {E_Bleed} to targets hit at the far end of the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071519
+    m_Localized: Crimson Bloom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071520
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area. Deal 50% more
+      damage to enemies with {E_Bleed}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071521
+    m_Localized: Phantom Blade Dance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071522
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area. Increase the
+      number of hits by the number of different buffs you have.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071523
+    m_Localized: Void Cleave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071524
+    m_Localized: Deal {ValueRate1} {E_Pierce} to targets in the area. Each hit increases
+      this attack's damage by {ValueRate2} for the rest of the battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071525
+    m_Localized: Lantern's Radiance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071526
+    m_Localized: Apply {ValueRate1} {E_Smite} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071527
+    m_Localized: Mana Spark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071528
+    m_Localized: Apply {ValueRate1} {E_Charge} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071529
+    m_Localized: Piercing Flash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071530
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071531
+    m_Localized: Paralytic Venom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071532
+    m_Localized: Apply {ValueRate1} {E_Poison} and {ValueRate2} {E_Weaken} to targets
+      in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071533
+    m_Localized: Deep Shadow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071534
+    m_Localized: Apply {ValueRate1} {E_Fatigue} and {ValueRate2} {E_Vulnerable} to
+      targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071535
+    m_Localized: Soul Drain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071536
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area. Restore {ValueRate2}
+      Mana for each enemy hit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071537
+    m_Localized: Arcane Resonance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071538
+    m_Localized: Apply {ValueRate1} {E_Focus} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071539
+    m_Localized: Dark Flash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071540
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Weaken}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071541
+    m_Localized: Toxic Proliferation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071542
+    m_Localized: Apply additional {E_Poison} equal to the target's current {E_Poison}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071543
+    m_Localized: Nia's Flame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071544
+    m_Localized: Apply {ValueRate1} {E_Bondage} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071545
+    m_Localized: Nia's Whisper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071546
+    m_Localized: Apply {ValueRate1} {E_Swift} to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071547
+    m_Localized: Virulent Venom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071548
+    m_Localized: Apply {ValueRate1} {E_Poison} to targets in the area. Immediately
+      trigger each affected target's {E_Poison} once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071549
+    m_Localized: Sacrifice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265728
+    m_Localized: Spend {ResourceCostValue} HP to grant {ValueRate1} {E_Armor} and
+      restore {ValueRate2} HP to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265729
+    m_Localized: Weight of Sin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265730
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265731
+    m_Localized: Noble Resolve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265732
+    m_Localized: Grant {ValueRate1} {E_Armor} and {ValueRate2} {E_Ward} to targets
+      in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265733
+    m_Localized: Divine Breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265734
+    m_Localized: Restore {ValueRate1} {E_Karma} and {ValueRate2} HP to yourself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265735
+    m_Localized: Genesis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265736
+    m_Localized: Deal {ValueRate1} {E_Strike} at the location of a random enemy within
+      the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265737
+    m_Localized: Sentence of Ruin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265738
+    m_Localized: Apply {ValueRate1} {E_Vulnerable} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265739
+    m_Localized: Revelation of Pain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265740
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Vulnerable} and {ValueRate3} {E_Bleed}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265741
+    m_Localized: Execution of Judgment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265742
+    m_Localized: Remove {E_Armor} from all targets.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265743
+    m_Localized: Solidarity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265744
+    m_Localized: Apply {ValueRate1} {E_Bond} to all allies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265745
+    m_Localized: Aggravated Punishment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265746
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area. Increase damage
+      by the target's current {E_Vulnerable} value.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265747
+    m_Localized: Causality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265748
+    m_Localized: Multiply the value of the target's highest-value debuff by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265749
+    m_Localized: Salvation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492349000265750
+    m_Localized: Revive one incapacitated ally within the area with {ValueRate1}%
+      HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248590
+    m_Localized: Shadow Vortex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248591
+    m_Localized: Blood Curse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248592
+    m_Localized: Plant Cocoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248593
+    m_Localized: Spawn {ValueRate1} {GR_spider_egg} around yourself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248594
+    m_Localized: Venom Barrage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39235268020248595
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {ValueRate2}
+      {E_Poison}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671105
+    m_Localized: Blood Fang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671106
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets ahead and apply {ValueRate2}
+      {E_Bleed}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671107
+    m_Localized: Rending Claws
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671108
+    m_Localized: Move forward {ValueRate1} tiles, deal {ValueRate2} {E_Strike} to
+      targets ahead, and apply {ValueRate3} {E_Bleed}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671109
+    m_Localized: Claw Afterimage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671110
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets ahead {CountRate1} times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671111
+    m_Localized: "Move 1\u20132 tiles to the same row as the character."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671112
+    m_Localized: Reckless Charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671113
+    m_Localized: Charge and deal {ValueRate1} {E_Strike} to the target.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671114
+    m_Localized: Terrifying Roar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671115
+    m_Localized: Apply {ValueRate1} {E_Weaken} to targets in the area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671128
+    m_Localized: Root of Life
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671129
+    m_Localized: Increase max HP by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671130
+    m_Localized: Aether Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671131
+    m_Localized: Increase max Mana by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671132
+    m_Localized: Silver Clockwork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671133
+    m_Localized: Increase Mana regeneration by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671134
+    m_Localized: Bloodstained Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671135
+    m_Localized: Increase the resource cost of damage-dealing Memories by {ValueRate1},
+      but increase their damage by {ValueRate2}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671136
+    m_Localized: Sharp Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671137
+    m_Localized: Reduce Memory damage by {ValueRate1}, but increase the number of
+      hits by {ValueRate2}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671138
+    m_Localized: Ghost Doll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671139
+    m_Localized: Increase the Mana cost of debuffing Memories by {ValueRate1}, but
+      increase their effect by {ValueRate2}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671140
+    m_Localized: Winged Brooch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671141
+    m_Localized: Reduce the Mana cost of the first Memory queued in slot 1 by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671142
+    m_Localized: Vanguard Armband
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671143
+    m_Localized: Increase the damage of Memories queued in slot 1 by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671144
+    m_Localized: Golden Chalice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671145
+    m_Localized: Increase the buff values of Memories queued in slot 1 by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671146
+    m_Localized: Chain Sickle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671147
+    m_Localized: Apply the effects of the first Memory queued in slot 3 an additional
+      {ValueRate1} times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671148
+    m_Localized: Cursed Fang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671149
+    m_Localized: Increase the debuff values of Memories queued in slot 3 by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671150
+    m_Localized: Frozen Hourglass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671151
+    m_Localized: Reduce the Mana cost of Memories queued in slot 5 by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671152
+    m_Localized: Butcher's Blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822842671153
+    m_Localized: Increase the damage of Memories queued in slot 5 by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865408
+    m_Localized: Obsidian Ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865409
+    m_Localized: Damage from Memories used in slot 5 is dealt as {E_Pierce}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865410
+    m_Localized: Broken Compass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865411
+    m_Localized: Movement costs no Mana, but you cannot queue movement and a Memory
+      in the same slot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865412
+    m_Localized: Cracked Bowl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865413
+    m_Localized: Increase Memory damage by {ValueRate1} in slots where no other ally
+      has queued an action.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865414
+    m_Localized: Shoulder Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865415
+    m_Localized: When the turn is executed, gain {ValueRate1} {E_Armor} for each
+      slot in which you have queued a Memory.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865416
+    m_Localized: Sturdy Helm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865417
+    m_Localized: When the turn is executed, gain {ValueRate1} {E_Armor} for each
+      slot in which you have not queued a Memory.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865418
+    m_Localized: Monocle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865419
+    m_Localized: When the turn is executed, if you have no Memories in odd-numbered
+      slots, gain {ValueRate1} {E_Smite} next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865420
+    m_Localized: Telescope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865421
+    m_Localized: When the turn is executed, if you have no Memories in even-numbered
+      slots, gain {ValueRate1} {E_Boost} next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865422
+    m_Localized: Crescent Brooch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865423
+    m_Localized: Reduce the Mana cost of buffing Memories in odd-numbered slots by
+      {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865424
+    m_Localized: Full Moon Pendant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865425
+    m_Localized: Reduce the Mana cost of damage-dealing Memories in even-numbered
+      slots by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865426
+    m_Localized: Horseshoe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865427
+    m_Localized: If allies use Memories in every slot, all allies gain {ValueRate1}
+      {E_Charge} at the end of the turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865428
+    m_Localized: Bookmark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865429
+    m_Localized: Increase the effect values of Memories queued in slots you used
+      last turn by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865430
+    m_Localized: Interlocking Rings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865431
+    m_Localized: Gain {ValueRate1} {E_Armor} when you use a Memory in the same slot
+      as an ally.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865432
+    m_Localized: Broken Blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865433
+    m_Localized: When the turn is executed, if you have queued only one Memory, increase
+      its damage by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865434
+    m_Localized: Trident
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865435
+    m_Localized: When the turn is executed, if you have queued at least {CountRate1}
+      Memories, increase the damage of all your Memories by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865436
+    m_Localized: Bracelet of Oaths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865437
+    m_Localized: Restore half a bar of Karma at the start of combat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865438
+    m_Localized: Pioneer's Talisman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865439
+    m_Localized: At the start of combat, apply {ValueRate1} each of {E_Vulnerable}
+      and {E_Weaken} to all enemies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865440
+    m_Localized: Plague Censer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865441
+    m_Localized: At the start of combat, apply {ValueRate1} each of {E_Poison} and
+      {E_Bleed} to all enemies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865442
+    m_Localized: Pocket Watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865443
+    m_Localized: At the start of turn {CountRate1}, gain {ValueRate1} {E_Armor}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865444
+    m_Localized: Candlestick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865445
+    m_Localized: At the start of turn {CountRate1}, restore {ValueRate1} each of
+      Mana and Karma.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865446
+    m_Localized: Bar Magnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865447
+    m_Localized: At the start of turn {CountRate1}, gain {ValueRate1} each of {E_Swift}
+      and {E_Boost}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865448
+    m_Localized: Bat Doll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865449
+    m_Localized: At the start of turn {CountRate1}, gain {ValueRate1} each of {E_Lifesteal}
+      and {E_Smite}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865450
+    m_Localized: Steel Anchor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865451
+    m_Localized: Ignore {E_Knockback} and {E_Grab}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865452
+    m_Localized: Abyssal Scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865453
+    m_Localized: Take no collision damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865454
+    m_Localized: Iron Boots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865455
+    m_Localized: Ignore obstacle effects.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865456
+    m_Localized: Sharpened Saw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865457
+    m_Localized: Targets that collide with you take {ValueRate1} additional damage
+      from that collision.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865458
+    m_Localized: Storage Battery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865459
+    m_Localized: Restore {ValueRate1} Mana upon collision.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865460
+    m_Localized: Rust-Green Kettle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865461
+    m_Localized: When healed at full HP, gain {E_Armor} equal to the amount of healing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865462
+    m_Localized: Solid Ice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865463
+    m_Localized: If you end your turn without taking damage, gain {ValueRate1} {E_Smite}
+      next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865464
+    m_Localized: Sacred Beast's Horn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865465
+    m_Localized: If you end your turn without dealing damage, gain {ValueRate1} {E_Armor}
+      next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865466
+    m_Localized: Blood Chalice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865467
+    m_Localized: You cannot restore HP, but gain {ValueRate2}% more {E_Armor}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865468
+    m_Localized: Worn Belt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865469
+    m_Localized: While at 30% HP or less, Memories cost {ValueRate1} less Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865470
+    m_Localized: Bloodstained Claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865471
+    m_Localized: While at 30% HP or less, deal {ValueRate1} additional damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865472
+    m_Localized: Thick Hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865473
+    m_Localized: While at 30% HP or less, take {ValueRate1}% less damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865474
+    m_Localized: Ripe Pear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865475
+    m_Localized: While at 90% HP or more, Mana regeneration increases by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865476
+    m_Localized: Staff of Vitality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865477
+    m_Localized: While at 90% HP or more, Memories that grant buffs cost {ValueRate1}
+      less Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865478
+    m_Localized: Scarred Horn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865479
+    m_Localized: If you lost HP this turn, gain {ValueRate1} {E_Armor} next turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865480
+    m_Localized: Bloodred Candle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865481
+    m_Localized: When you spend HP by using a Memory, deal {ValueRate1} damage to
+      all enemies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822846865482
+    m_Localized: Poison Syringe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059712
+    m_Localized: When you damage an enemy affected by {E_Poison}, deal {ValueRate1}
+      additional damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059713
+    m_Localized: Serrated Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059714
+    m_Localized: When you damage an enemy affected by {E_Bleed}, deal {ValueRate1}
+      additional damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059715
+    m_Localized: Cracked Gauntlet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059716
+    m_Localized: When you damage an enemy affected by {E_Vulnerable}, gain {ValueRate1}
+      {E_Armor}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059717
+    m_Localized: Heavy Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059718
+    m_Localized: When you damage an enemy affected by {E_Weaken}, gain {ValueRate1}
+      {E_Armor}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059719
+    m_Localized: Infected Needle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059720
+    m_Localized: When you damage an enemy that is not poisoned, apply {ValueRate1}
+      {E_Poison}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059721
+    m_Localized: Sacrificial Coffin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059722
+    m_Localized: You cannot apply buffs to yourself, but the buff values of your
+      Memories increase by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059723
+    m_Localized: Pure White Crown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059724
+    m_Localized: While at full HP, the buff values of your Memories increase by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059725
+    m_Localized: Raven Feather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059726
+    m_Localized: When you apply a buff to an ally, restore {ValueRate1} Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059727
+    m_Localized: Glowing Crystal Ball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059728
+    m_Localized: While at maximum Karma, restore {ValueRate1} Mana whenever you restore
+      Karma.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059729
+    m_Localized: Silk Choker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059730
+    m_Localized: While at maximum Karma, Memories cost {ValueRate1} less Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059731
+    m_Localized: Arcane Lens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059732
+    m_Localized: The effect values of Memories that consume Karma increase by {ValueRate1}%.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059733
+    m_Localized: Arcane Crystal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059734
+    m_Localized: Apply the effects of Memories that consume Karma {ValueRate1} additional
+      times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059735
+    m_Localized: Flint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059736
+    m_Localized: If you end your turn with 0 Mana, restore {ValueRate1} additional
+      Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059737
+    m_Localized: Guardian Shackles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059738
+    m_Localized: At the end of your turn, gain {E_Armor} equal to your remaining
+      Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059739
+    m_Localized: Unexploded Shell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059740
+    m_Localized: When a damage-dealing Memory fails to hit, restore {ValueRate1}
+      Mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059741
+    m_Localized: Executioner's Glasses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059742
+    m_Localized: Deal {ValueRate1} times as much damage to enemies at full HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059743
+    m_Localized: Block House
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059744
+    m_Localized: Restore {ValueRate1} additional HP when resting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059745
+    m_Localized: Merchant's Gold Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059746
+    m_Localized: Shop prices are reduced by {ValueRate1}%.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059747
+    m_Localized: Marble Pouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059748
+    m_Localized: Gain {ValueRate1}% more Dustium from battle rewards.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059749
+    m_Localized: Field Bandage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059750
+    m_Localized: Restore {ValueRate1} HP at the end of battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059751
+    m_Localized: Chainmail Vest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059752
+    m_Localized: Reduce all incoming damage by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059753
+    m_Localized: Armored Larva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059754
+    m_Localized: When you spend at least {ValueRate1} resources by using a Memory,
+      gain {ValueRate2} {E_Armor}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059755
+    m_Localized: Garrison Banner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059756
+    m_Localized: Each turn, the first amount of {E_Armor} gained by using a Memory
+      is multiplied by {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059757
+    m_Localized: Sharp Hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059758
+    m_Localized: If a damage-dealing Memory deals less than {ValueRate1} damage,
+      set its damage to {ValueRate1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059759
+    m_Localized: Jewelry Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059760
+    m_Localized: Upon equipping, fill empty Artifact slots with random Artifacts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059761
+    m_Localized: Black Iron Prayer Beads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42478822851059762
+    m_Localized: Gain {E_Armor} equal to {ValueRate1} times the amount of Karma spent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935609454305280
+    m_Localized: Mutant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502350
+    m_Localized: Trait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502351
+    m_Localized: Phase 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502352
+    m_Localized: Phase 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289995
+    m_Localized: Effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502349
+    m_Localized: Manifestation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289994
+    m_Localized: Owned Items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289996
+    m_Localized: 1 Tile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502354
+    m_Localized: Recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502355
+    m_Localized: Craft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502357
+    m_Localized: Common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290001
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290005
+    m_Localized: Hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290006
+    m_Localized: Unequip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502359
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502360
+    m_Localized: Abandon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935609466888192
+    m_Localized: Erosion Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290003
+    m_Localized: Exclusive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289997
+    m_Localized: Duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528579735552
+    m_Localized: Select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39642014844952576
+    m_Localized: Display Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289993
+    m_Localized: Save Changes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502337
+    m_Localized: Graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502338
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095680
+    m_Localized: General
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502339
+    m_Localized: Tutorial Progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502340
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502347
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502341
+    m_Localized: Change Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502342
+    m_Localized: Screen Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502345
+    m_Localized: Screen Brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440863502346
+    m_Localized: Background Playback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095681
+    m_Localized: Change Direction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095682
+    m_Localized: Undo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095683
+    m_Localized: Redo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095684
+    m_Localized: Skill 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095685
+    m_Localized: Skill 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095686
+    m_Localized: Skill 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095687
+    m_Localized: Skill 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289984
+    m_Localized: Switch Character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289985
+    m_Localized: Timeline 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289986
+    m_Localized: Timeline 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289987
+    m_Localized: Timeline 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289988
+    m_Localized: Timeline 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289989
+    m_Localized: Timeline 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289990
+    m_Localized: End Turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289991
+    m_Localized: Reset to Defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289992
+    m_Localized: "Move: D-pad / Left Stick \xB7 Map: Right Stick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639440821559296
+    m_Localized: Character Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290002
+    m_Localized: Storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290008
+    m_Localized: Not enough materials.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290009
+    m_Localized: No active Erosion conditions.
     m_Metadata:
       m_Items: []
   references:
