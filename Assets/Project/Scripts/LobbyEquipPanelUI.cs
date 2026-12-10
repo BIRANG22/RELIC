@@ -1313,7 +1313,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             return;
 
         int dataCount = relicIds != null ? relicIds.Count : 0;
-        int targetCount = Mathf.Max(Mathf.Max(1, readyRelicMinimumSlotCount), dataCount);
+        int targetCount = Mathf.Clamp(Mathf.Max(readyRelicMinimumSlotCount, dataCount), 1, ReadyRelicMinimumSlotCount);
         EnsureReadySlotCount(readyRelicContentRoot, readyRelicSlots, prefab, targetCount, "ReadyRelicSlot");
 
         for (int i = 0; i < readyRelicSlots.Count; i++)
