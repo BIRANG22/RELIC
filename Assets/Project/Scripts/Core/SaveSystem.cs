@@ -227,6 +227,16 @@ public class SaveSystem : Singleton<SaveSystem>
             saveData.BattleRoomGridEffects = CloneGridEffectSaves(battleRoomEntryCheckpoint.BattleRoomGridEffects);
             saveData.BattleRoomMonsterCommands = CloneMonsterCommandSaves(battleRoomEntryCheckpoint.BattleRoomMonsterCommands);
         }
+        // A battle-entry resume restarts combat, so preserve the entry consumable state.
+        // Reward/result checkpoints intentionally retain the actual consumption.
+        if (saveData.Resume?.Phase == ResumePhase.BattleEntry &&
+            battleRoomEntryCheckpoint?.Battle != null && saveData.Battle != null &&
+            currentMap != null && currentMap.CurrentNodeIndex == battleRoomEntryCheckpointNodeIndex &&
+            string.Equals(currentMap.CurrentMapId ?? string.Empty, battleRoomEntryCheckpointMapId, StringComparison.Ordinal))
+        {
+            saveData.Battle.ConsumableSlots = CloneSerializable(battleRoomEntryCheckpoint.Battle).ConsumableSlots;
+            saveData.Battle.ConsumablesSettled = battleRoomEntryCheckpoint.Battle.ConsumablesSettled;
+        }
         return WriteSaveData(saveData);
     }
 

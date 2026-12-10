@@ -124,6 +124,7 @@ public class BattleRoomLoader : MonoBehaviour
     public void RefreshBattleHUDs()
     {
         RefreshPlayerHUDs();
+        BattleConsumablePanelUI.EnsureForCanvas(FindChildRecursive(transform, BattleHudCanvasObjectName));
         EnsureBattleCharacterPanel();
 
         if (battleCharacterPanel != null)
