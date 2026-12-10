@@ -47,7 +47,7 @@ public static class GlobalLocalizedTMPFontApplicator
 
     public static bool ApplyToText(TMP_Text text, LocaleFontDatabase database, Locale locale)
     {
-        if (text == null || locale == null)
+        if (text == null || locale == null || LocaleTMPFontGuard.IsFixedTimelineTurnFont(text))
             return false;
 
         // A language selector shows multiple languages at once. Let its

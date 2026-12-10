@@ -20,10 +20,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     [SerializeField] private Image[] ownerIconRootImages;
     [SerializeField] private Image[] ownerIconImages;
     [SerializeField, Min(0f)] private float ownerIconOverlapX = 10f;
-    [SerializeField, Range(0f, 1f)] private float queuedOwnerIconAlpha = 0.5f;
-    [SerializeField, Min(0.01f)] private float ownerIconFadeDuration = 0.24f;
-    [SerializeField, Range(0.001f, 0.5f)] private float ownerIconFadeSoftness = 0.12f;
-    [SerializeField] private Shader ownerIconFadeShader;
+    [SerializeField] private Color queuedOwnerIconColor = new Color32(85, 85, 85, 255);
 
     [Header("Legacy Owner Icon References")]
     [SerializeField] private Image playerIconRootImage;
@@ -99,8 +96,6 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     private readonly HashSet<int> consumedOwnerIconOrderIndices = new();
     private string hoveredOwnerIconKey = string.Empty;
     private int hoveredOwnerIconOrderIndex = -1;
-    private Material[] ownerIconRootMaterials;
-    private Material[] ownerIconContentMaterials;
 
     private BattleTimelineBarUI owner;
     private int slotIndex;
@@ -2254,11 +2249,11 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     {
         switch (index)
         {
-            case 0: return "I";
-            case 1: return "II";
-            case 2: return "III";
-            case 3: return "IV";
-            case 4: return "V";
+            case 0: return "\u2160";
+            case 1: return "\u2161";
+            case 2: return "\u2162";
+            case 3: return "\u2163";
+            case 4: return "\u2164";
             default: return string.Empty;
         }
     }
@@ -2442,18 +2437,6 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         if (fadingViewIndices.Count == 0)
             yield break;
 
-        float elapsed = 0f;
-        float duration = Mathf.Max(0.01f, ownerIconFadeDuration);
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float progress = Mathf.Lerp(-ownerIconFadeSoftness, 1f + ownerIconFadeSoftness,
-                Mathf.Clamp01(elapsed / duration));
-            for (int i = 0; i < fadingViewIndices.Count; i++)
-                SetOwnerIconFadeProgress(fadingViewIndices[i], progress);
-            yield return null;
-        }
-
         for (int i = 0; i < fadingViewIndices.Count; i++)
         {
             OwnerIconQueueItem item = ownerIconEntries[fadingViewIndices[i]];
@@ -2495,11 +2478,11 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
     private void EnsureOwnerIconQueue()
     {
-        const int capacity = 5;
+        const int capacity = 4;
         if (ownerIconRootImages == null || ownerIconRootImages.Length != capacity)
-            ownerIconRootImages = new Image[capacity];
+            System.Array.Resize(ref ownerIconRootImages, capacity);
         if (ownerIconImages == null || ownerIconImages.Length != capacity)
-            ownerIconImages = new Image[capacity];
+            System.Array.Resize(ref ownerIconImages, capacity);
 
         ownerIconRootImages[0] ??= firstIconRootImage;
         ownerIconImages[0] ??= firstIconImage;
@@ -2555,45 +2538,13 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             if (ownerIconRootImages[i] != null)
                 ownerIconRootImages[i].transform.SetAsLastSibling();
 
-        EnsureOwnerIconFadeMaterials();
-    }
-
-    private void EnsureOwnerIconFadeMaterials()
-    {
-        int count = ownerIconRootImages != null ? ownerIconRootImages.Length : 0;
-        if (ownerIconRootMaterials != null && ownerIconRootMaterials.Length == count &&
-            (count == 0 || ownerIconRootMaterials[0] != null))
-            return;
-
-        ownerIconRootMaterials = new Material[count];
-        ownerIconContentMaterials = new Material[count];
-        Shader shader = ownerIconFadeShader != null
-            ? ownerIconFadeShader
-            : Shader.Find("UI/TimelineOwnerIconVerticalFade");
-        if (shader == null)
-            return;
-
-        for (int i = 0; i < count; i++)
-        {
-            if (ownerIconRootImages[i] != null)
-            {
-                ownerIconRootMaterials[i] = new Material(shader) { name = "TimelineOwnerIconRoot (Runtime)" };
-                ownerIconRootImages[i].material = ownerIconRootMaterials[i];
-            }
-            if (ownerIconImages[i] != null)
-            {
-                ownerIconContentMaterials[i] = new Material(shader) { name = "TimelineOwnerIconContent (Runtime)" };
-                ownerIconImages[i].material = ownerIconContentMaterials[i];
-            }
-            SetOwnerIconFadeProgress(i, -ownerIconFadeSoftness);
-        }
     }
 
     private void RefreshOwnerIconQueue()
     {
         EnsureOwnerIconQueue();
         ownerIconEntries.Clear();
-        for (int i = 0; i < currentEntries.Count && ownerIconEntries.Count < 5; i++)
+        for (int i = 0; i < currentEntries.Count && ownerIconEntries.Count < 4; i++)
         {
             BattleTimelinePreviewEntry entry = currentEntries[i];
             if (entry == null || consumedOwnerIconOrderIndices.Contains(entry.OrderIndex))
@@ -2624,7 +2575,6 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
                 ? ownerIconEntries[i].Entry
                 : null;
             ApplyOwnerOrderIcon(ownerIconRootImages[i], ownerIconImages[i], entry);
-            SetOwnerIconFadeProgress(i, -ownerIconFadeSoftness);
         }
 
         firstOwnerEntry = ownerIconEntries.Count > 0 ? ownerIconEntries[0].Entry : null;
@@ -2673,7 +2623,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         }
 
         for (int i = 0; i < count; i++)
-            SetOwnerIconQueueAlpha(i, ResolveOwnerIconAlpha(i, hoveredIndex, queuedOwnerIconAlpha));
+            SetOwnerIconQueueColor(i, hoveredIndex);
     }
 
     private static string ResolveOwnerIconKey(BattleTimelinePreviewEntry entry)
@@ -2695,49 +2645,29 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             SetOwnerIconImage(ownerIconRootImages[i], ownerIconImages[i], null, false, Color.white);
     }
 
-    private void SetOwnerIconQueueAlpha(int index, float alpha)
+    private void SetOwnerIconQueueColor(int index, int hoveredIndex)
     {
-        if (ownerIconRootImages != null && index >= 0 && index < ownerIconRootImages.Length && ownerIconRootImages[index] != null)
-        {
-            Color color = ownerIconRootImages[index].color;
-            color.a = alpha;
-            ownerIconRootImages[index].color = color;
-        }
-        if (ownerIconImages != null && index >= 0 && index < ownerIconImages.Length && ownerIconImages[index] != null)
-        {
-            Color color = ownerIconImages[index].color;
-            color.a = alpha;
-            ownerIconImages[index].color = color;
-        }
-    }
-
-    private void SetOwnerIconFadeProgress(int index, float progress)
-    {
-        if (ownerIconRootMaterials != null && index >= 0 && index < ownerIconRootMaterials.Length && ownerIconRootMaterials[index] != null)
-        {
-            ownerIconRootMaterials[index].SetFloat("_FadeProgress", progress);
-            ownerIconRootMaterials[index].SetFloat("_FadeSoftness", ownerIconFadeSoftness);
-        }
-        if (ownerIconContentMaterials != null && index >= 0 && index < ownerIconContentMaterials.Length && ownerIconContentMaterials[index] != null)
-        {
-            ownerIconContentMaterials[index].SetFloat("_FadeProgress", progress);
-            ownerIconContentMaterials[index].SetFloat("_FadeSoftness", ownerIconFadeSoftness);
-        }
-    }
-
-    private void OnDestroy()
-    {
-        DestroyOwnerIconMaterials(ownerIconRootMaterials);
-        DestroyOwnerIconMaterials(ownerIconContentMaterials);
-    }
-
-    private static void DestroyOwnerIconMaterials(Material[] materials)
-    {
-        if (materials == null)
+        if (index < 0 || index >= ownerIconEntries.Count)
             return;
-        for (int i = 0; i < materials.Length; i++)
-            if (materials[i] != null)
-                Destroy(materials[i]);
+
+        BattleTimelinePreviewEntry entry = ownerIconEntries[index].Entry;
+        bool dead = IsEntryOwnerDead(entry);
+        Color rootColor = dead ? deadReservationColor : (entry.IsMonster ? enemyReservedColor : playerReservedColor);
+        rootColor.a = 1f;
+        if (ownerIconRootImages[index] != null)
+            ownerIconRootImages[index].color = rootColor;
+
+        bool highlighted = hoveredIndex >= 0 ? index == hoveredIndex : index == 0;
+        Color contentColor = dead ? deadReservationColor : Color.white;
+        if (!highlighted)
+        {
+            contentColor.r *= queuedOwnerIconColor.r;
+            contentColor.g *= queuedOwnerIconColor.g;
+            contentColor.b *= queuedOwnerIconColor.b;
+        }
+        contentColor.a = 1f;
+        if (ownerIconImages[index] != null)
+            ownerIconImages[index].color = contentColor;
     }
 
     private void ApplyOwnerOrderIcon(Image rootImage, Image contentImage, BattleTimelinePreviewEntry entry)
@@ -2775,19 +2705,21 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             ApplySkillReservationColor(activeIcon, entry, ownerDead);
         }
 
-        bool firstDead = IsEntryOwnerDead(firstOwnerEntry);
-        if (firstDead != firstOwnerDeadState)
+        int hoveredIndex = -1;
+        if (!string.IsNullOrEmpty(hoveredOwnerIconKey))
         {
-            firstOwnerDeadState = firstDead;
-            ApplyOwnerReservationColor(firstIconRootImage, firstIconImage, firstOwnerEntry, firstDead);
+            List<string> ownerKeys = new(ownerIconEntries.Count);
+            List<IReadOnlyList<int>> orderIndexGroups = new(ownerIconEntries.Count);
+            foreach (OwnerIconQueueItem item in ownerIconEntries)
+            {
+                ownerKeys.Add(item != null ? item.OwnerKey : string.Empty);
+                orderIndexGroups.Add(item != null ? item.OrderIndices : null);
+            }
+            hoveredIndex = ResolveHoveredOwnerIconIndex(ownerKeys, orderIndexGroups,
+                hoveredOwnerIconKey, hoveredOwnerIconOrderIndex);
         }
-
-        bool laterDead = IsEntryOwnerDead(laterOwnerEntry);
-        if (laterDead != laterOwnerDeadState)
-        {
-            laterOwnerDeadState = laterDead;
-            ApplyOwnerReservationColor(laterIconRootImage, laterIconImage, laterOwnerEntry, laterDead);
-        }
+        for (int i = 0; i < ownerIconEntries.Count && i < ownerIconRootImages.Length; i++)
+            SetOwnerIconQueueColor(i, hoveredIndex);
     }
 
     private bool IsEntryOwnerDead(BattleTimelinePreviewEntry entry)

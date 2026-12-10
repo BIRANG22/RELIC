@@ -10,9 +10,18 @@ using UnityEngine.Localization.Settings;
 /// </summary>
 public static class LocaleTMPFontGuard
 {
+    public static bool IsFixedTimelineTurnFont(TMP_Text target)
+    {
+        if (target == null || target.name != "Turn_Text")
+            return false;
+        Transform parent = target.transform.parent;
+        return parent != null && parent.name == "TurnMark" &&
+            parent.GetComponentInParent<BattleTimelineGroupUI>(true) != null;
+    }
+
     public static bool ApplyResolvedFont(TMP_Text target, TMP_FontAsset font)
     {
-        if (target == null || font == null)
+        if (target == null || font == null || IsFixedTimelineTurnFont(target))
             return false;
 
         bool changed = false;

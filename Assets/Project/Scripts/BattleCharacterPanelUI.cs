@@ -308,6 +308,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Header("Battle Utility Buttons")]
     [Tooltip("현재 선택 캐릭터의 방향을 반전해 현재 타임라인 슬롯에 예약합니다. 비어 있으면 Active/Flip을 자동 탐색합니다.")]
     [SerializeField] private Button flipButton;
+    [SerializeField] private Button endButton;
 
     [Tooltip("마지막 플레이어 예약 행동을 취소합니다. 비어 있으면 BattleCharacterPanel/CancelButton을 탐색합니다.")]
     [SerializeField] private Button cancelButton;
@@ -727,6 +728,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         BindReservationHistoryButtons();
         ResolveShortcutKeyLabels();
         RefreshShortcutKeyLabels();
+        RefreshActionButtonLabels();
     }
 
     private void OnDestroy()
@@ -1161,6 +1163,19 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (active == null)
             return;
 
+        // A clicked Selectable must not keep the hover tint after pointer exit.
+        // Preserve normal, hover and disabled colors; use the hover tint while pressed.
+        foreach (Button actionButton in active.GetComponentsInChildren<Button>(true))
+        {
+            if (actionButton.transition != Selectable.Transition.ColorTint)
+                continue;
+
+            ColorBlock colors = actionButton.colors;
+            colors.pressedColor = colors.highlightedColor;
+            colors.selectedColor = colors.normalColor;
+            actionButton.colors = colors;
+        }
+
         Transform move = FindDirectChild(active, "Move");
         Transform flip = FindDirectChild(active, "Flip");
         Transform compound = FindDirectChild(active, "Compound");
@@ -1170,7 +1185,44 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Transform ultimate = FindDirectChild(active, "Ultimate");
 
         if (moveButton == null) moveButton = EnsureButton(move);
-        if (flipButton == null) flipButton = EnsureButton(flip);
+        if (undoRoot == null)
+        {
+            Transform cancel = FindDirectChild(active, "Cancel");
+            if (cancel != null) cancelButton = EnsureButton(cancel);
+        }
+        if (flip != null) flipButton = EnsureButton(flip);
+        if (flipButton != null)
+        {
+            Image flipBack = FindChildImage(flipButton.transform, "Back");
+            if (flipBack != null)
+            {
+                flipButton.targetGraphic = flipBack;
+                flipButton.transition = Selectable.Transition.ColorTint;
+                ColorBlock colors = flipButton.colors;
+                if (moveButton != null && moveButton.transition == Selectable.Transition.ColorTint)
+                    colors.highlightedColor = moveButton.colors.highlightedColor;
+                colors.pressedColor = colors.highlightedColor;
+                colors.selectedColor = colors.normalColor;
+                flipButton.colors = colors;
+            }
+        }
+        Transform end = FindDirectChild(active, "EndButton");
+        if (end != null) endButton = EnsureButton(end);
+        if (endButton != null)
+        {
+            Image endBack = FindChildImage(endButton.transform, "Back");
+            if (endBack != null)
+            {
+                endButton.targetGraphic = endBack;
+                endButton.transition = Selectable.Transition.ColorTint;
+                ColorBlock colors = endButton.colors;
+                if (moveButton != null && moveButton.transition == Selectable.Transition.ColorTint)
+                    colors.highlightedColor = moveButton.colors.highlightedColor;
+                colors.pressedColor = colors.highlightedColor;
+                colors.selectedColor = colors.normalColor;
+                endButton.colors = colors;
+            }
+        }
         if (itemButton == null) itemButton = EnsureButton(compound);
         if (skill01Button == null) skill01Button = EnsureButton(skill01);
         if (skill02Button == null) skill02Button = EnsureButton(skill02);
@@ -1178,6 +1230,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (skill04Button == null) skill04Button = EnsureButton(ultimate);
 
         if (moveIconImage == null) moveIconImage = FindIconImage(move);
+        if (moveNameText == null) moveNameText = FindChildComponent<TMP_Text>(move, "Text");
         if (itemIconImage == null) itemIconImage = FindChildImage(compound, "Icon") ?? FindIconImage(compound);
         if (itemBackImage == null) itemBackImage = FindChildImage(compound, "Back");
         if (itemLineImage == null) itemLineImage = FindChildImage(compound, "Line");
@@ -1186,6 +1239,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (skill02IconImage == null) skill02IconImage = FindIconImage(skill02);
         if (skill03IconImage == null) skill03IconImage = FindIconImage(skill03);
         if (skill04IconImage == null) skill04IconImage = FindIconImage(ultimate);
+        RefreshActionButtonLabels();
     }
 
     private static Button EnsureButton(Transform root)
@@ -3142,6 +3196,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             lastPreviewTimelineSlotIndex = activeSlotIndex;
             lastPreviewReservationVersion = reservationVersion;
             RefreshSkillList();
+            RefreshMoveButton();
 
             if (displayedSkillInfoData != null)
                 ShowSkillInfo(displayedSkillInfoData);
@@ -3859,7 +3914,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         if (moveButton != null)
         {
-            moveButton.interactable = hasMoveSkill;
+            moveButton.interactable = hasMoveSkill && CanUseSkillWithPreviewResource(moveSkillData);
+            ApplyActionGraphicAvailability(moveIconImage, moveButton.interactable);
+            ApplyActionGraphicAvailability(moveNameText, moveButton.interactable);
+            Graphic label = FindChildComponent<TMP_Text>(moveButton.transform, "Text");
+            if (label == null) label = FindChildComponent<Text>(moveButton.transform, "Text");
+            ApplyActionGraphicAvailability(label, moveButton.interactable);
         }
 
         if (moveIconImage != null)
@@ -4043,6 +4103,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
             null,
             BattleCharacterSkillLineFeedbackMode.Instant);
 
+        ConfigureButtonHover(
+            endButton,
+            null,
+            null,
+            null,
+            BattleCharacterSkillLineFeedbackMode.Instant);
     }
 
     private void ConfigureButtonHover(
@@ -4065,9 +4131,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Image normalBackground = FindChildImage(button.transform, normalBackgroundName);
         Image hoverBackground = FindChildImage(button.transform, hoverBackgroundName);
 
-        // Move / Flip / Compound use the simple TooltipUI instead of TooltipPanel.
-        bool isMove = button == moveButton;
-        bool isFlip = button == flipButton;
+        // Only Compound uses the simple action TooltipUI.
         bool isCompound = button == itemButton;
         hover.Configure(
             normalBackground,
@@ -4077,11 +4141,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
             boundRuntime,
             data =>
             {
-                if (!isMove && !isFlip && !isCompound) return;
+                if (!isCompound) return;
                 equipmentTooltipAnchor = button.GetComponent<RectTransform>();
-                ShowActionButtonTooltip(isMove ? 0 : isFlip ? 1 : 2);
+                ShowActionButtonTooltip(2);
             },
-            (isMove || isFlip || isCompound) ? (Action)HideEquipmentTooltip : null
+            isCompound ? (Action)HideEquipmentTooltip : null
         );
 
         hover.SetLineFeedbackMode(lineFeedbackMode, persistentSelectionProvider);
@@ -4283,6 +4347,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void RegisterMoveAndItemButtonListeners()
     {
+        if (endButton != null)
+            endButton.onClick.AddListener(OnEndButtonFeedback);
+
         if (moveButton != null)
             moveButton.onClick.AddListener(OnMoveButtonClicked);
 
@@ -4299,6 +4366,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void UnregisterMoveAndItemButtonListeners()
     {
+        if (endButton != null)
+            endButton.onClick.RemoveListener(OnEndButtonFeedback);
+
         if (moveButton != null)
             moveButton.onClick.RemoveListener(OnMoveButtonClicked);
 
@@ -4313,9 +4383,17 @@ public class BattleCharacterPanelUI : MonoBehaviour
             itemButton.onClick.RemoveListener(OnItemButtonClicked);
     }
 
+    private void OnEndButtonFeedback()
+    {
+        endButton?.GetComponent<BattleCharacterSkillHoverUI>()?.ShowClickSelectionFeedback();
+    }
+
     private void OnMoveButtonClicked()
     {
         if (!BattleFirstTutorialController.CanSelectMove)
+            return;
+
+        if (!CanUseSkillWithPreviewResource(ResolveSkillData(boundRuntime?.MoveSkillId)))
             return;
 
         SelectSkillDirectly(
@@ -4424,17 +4502,25 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return;
 
         button.interactable = available;
-        Image iconImage = FindChildImage(button.transform, "Icon");
-        if (iconImage == null)
+        ApplyActionGraphicAvailability(FindChildImage(button.transform, "Icon"), available);
+        Graphic label = FindChildComponent<TMP_Text>(button.transform, "Text");
+        if (label == null)
+            label = FindChildComponent<Text>(button.transform, "Text");
+        ApplyActionGraphicAvailability(label, available);
+    }
+
+    private void ApplyActionGraphicAvailability(Graphic graphic, bool available)
+    {
+        if (graphic == null)
             return;
 
-        if (!historyButtonOriginalColors.ContainsKey(iconImage))
-            historyButtonOriginalColors.Add(iconImage, iconImage.color);
+        if (!historyButtonOriginalColors.ContainsKey(graphic))
+            historyButtonOriginalColors.Add(graphic, graphic.color);
 
-        Color original = historyButtonOriginalColors[iconImage];
+        Color original = historyButtonOriginalColors[graphic];
         Color disabled = HistoryButtonDisabledColor;
         disabled.a = original.a;
-        iconImage.color = available ? original : disabled;
+        graphic.color = available ? original : disabled;
     }
 
     public static bool CanUseReservationHistoryButtons(
@@ -5056,6 +5142,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         if (moveButton != null)
             moveButton.interactable = false;
+        ApplyActionGraphicAvailability(moveIconImage, false);
+        ApplyActionGraphicAvailability(moveNameText, false);
 
         if (moveIconImage != null)
         {
@@ -5865,8 +5953,30 @@ public class BattleCharacterPanelUI : MonoBehaviour
         };
     }
 
+    private void RefreshActionButtonLabels()
+    {
+        ApplyActionButtonLabel(flipButton, "battle.action.flip.name", "전환");
+        ApplyActionButtonLabel(cancelButton, "common.cancel", "취소");
+    }
+
+    private static void ApplyActionButtonLabel(Button button, string key, string fallback)
+    {
+        if (button == null) return;
+        TMP_Text label = FindChildComponent<TMP_Text>(button.transform, "Text");
+        if (label != null)
+        {
+            LocalizedTMPText.ProtectDynamicOwnership(label);
+            label.text = GameLocalization.Get(key, fallback);
+            return;
+        }
+        Text legacyLabel = FindChildComponent<Text>(button.transform, "Text");
+        if (legacyLabel != null)
+            legacyLabel.text = GameLocalization.Get(key, fallback);
+    }
+
     private void HandleLocaleTableReady(UnityEngine.Localization.Locale _)
     {
+        RefreshActionButtonLabels();
         if (isEquipmentTooltipVisible && equipmentTooltipAnchor != null &&
             itemButton != null && equipmentTooltipAnchor == itemButton.GetComponent<RectTransform>())
             ShowActionButtonTooltip(2);
