@@ -458,11 +458,19 @@ public sealed class UIBlurReplicaSource
     {
         private readonly Image source;
         private readonly Image replica;
+        private readonly LobbyReferenceMesh sourceReferenceMesh;
+        private readonly LobbyReferenceMesh replicaReferenceMesh;
 
         public ImagePair(Image source, Image replica) : base(source, replica)
         {
             this.source = source;
             this.replica = replica;
+            sourceReferenceMesh = source.GetComponent<LobbyReferenceMesh>();
+            if (sourceReferenceMesh != null)
+            {
+                replicaReferenceMesh = replica.gameObject.AddComponent<LobbyReferenceMesh>();
+                sourceReferenceMesh.CopyAppearanceTo(replicaReferenceMesh);
+            }
         }
 
         public override void Sync()
@@ -479,6 +487,10 @@ public sealed class UIBlurReplicaSource
             replica.fillClockwise = source.fillClockwise;
             replica.fillAmount = source.fillAmount;
             replica.pixelsPerUnitMultiplier = source.pixelsPerUnitMultiplier;
+            if (sourceReferenceMesh != null)
+                sourceReferenceMesh.CopyAppearanceTo(replicaReferenceMesh);
+            else if (replicaReferenceMesh != null)
+                replicaReferenceMesh.enabled = false;
         }
     }
 

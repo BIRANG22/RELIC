@@ -28,6 +28,13 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         [Tooltip("Mainicon/Icon에 표시할 원본 이미지입니다. 예: Icon_01/Icon")]
         public Image iconImage;
 
+        [Tooltip("선택된 메뉴 아래의 빛과 마름모 표시입니다.")]
+        public GameObject selectionIndicator;
+
+        [Tooltip("메뉴 고유 색상을 선택/호버 중에도 유지합니다.")]
+        public bool useIconColor;
+        public Color iconColor = Color.white;
+
         [Tooltip("Mainicon/MainText에 표시할 로컬라이제이션 키입니다.")]
         [FormerlySerializedAs("displayName")]
         public string localizationKey;
@@ -48,6 +55,12 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     [Header("Lobby Icon Selection Scale")]
     [Tooltip("Lobby_Icon의 선택/호버 스케일 전환에 걸리는 시간(초)입니다.")]
     [SerializeField] private float iconScaleDuration = 0.15f;
+
+    [Header("Reference Palette")]
+    [SerializeField] private bool useReferencePalette;
+    [SerializeField] private Color normalIconColor = new Color32(0xBB, 0xBB, 0xBD, 0xFF);
+    [SerializeField] private Color hoveredIconColor = new Color32(0xEE, 0xEB, 0xEA, 0xFF);
+    [SerializeField] private Color selectedIconColor = new Color32(0xD1, 0x4A, 0x49, 0xFF);
 
     private readonly Dictionary<Button, UnityAction> boundListeners = new();
     private readonly Dictionary<Transform, Vector3> iconBaseScales = new();
@@ -319,6 +332,12 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
 
             bool selected = selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
             bool hovered = entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
+            if (useReferencePalette && entry.iconImage != null)
+            {
+                entry.iconImage.color = entry.useIconColor
+                    ? Color.Lerp(entry.iconColor, Color.white, selected ? 0.3f : hovered ? 0.2f : 0f)
+                    : selected ? selectedIconColor : hovered ? hoveredIconColor : normalIconColor;
+            }
             if (entry.iconButton != null && entry.iconButton.TryGetComponent(out ActivateObjectsOnClick nameDisplay))
                 nameDisplay.SetSelectionHidden(selected);
             Transform iconTransform = GetShortcutChildIconTransform(entry);
@@ -483,7 +502,11 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
                     continue;
 
                 bool selected = selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
-                RefreshSelectionIndicator(entry.iconButton, selected);
+                bool hovered = entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
+                if (entry.selectionIndicator != null)
+                    SetIndicatorVisible(entry.selectionIndicator.transform, selected || hovered, forceOpaque: true);
+                else
+                    RefreshSelectionIndicator(entry.iconButton, selected);
             }
         }
 
