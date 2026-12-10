@@ -94,6 +94,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     {
         public Transform Root;
         public Image Portrait;
+        public RectTransform PortraitFrame;
         public GameObject ProfilePrefab;
         public SettingProfileRenderTexture ProfilePreview;
         public Image Job;
@@ -120,6 +121,10 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     [SerializeField] private Button openButton;
     [SerializeField] private Button closeButton;
     [SerializeField] private Transform characterContent;
+    [Header("Character Profile Framing")]
+    [SerializeField] private Vector2 profileReferenceSize = new Vector2(750f, 700f);
+    [SerializeField] private Vector3 profilePrefabPosition = new Vector3(0f, -2.3f, 0f);
+    [SerializeField] private Vector3 profilePrefabScale = Vector3.one * 0.8f;
     [SerializeField] private BattleCharacterPanelUI battleCharacterPanel;
 
     private readonly CharacterView[] views = new CharacterView[PartySlotCount];
@@ -464,6 +469,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             CharacterView view = views[i] ?? new CharacterView();
             view.Root = root;
             view.Portrait = GetImage(FindPath(root, "Icon/Mask/Image")) ?? GetIconInSection(root, "Icon");
+            view.PortraitFrame = FindPath(root, "Icon/Mask") as RectTransform ?? view.Portrait?.rectTransform;
             view.Job = GetImage(FindPath(root, "Job/Image"));
             view.Name = FindPath(root, "Name")?.GetComponentInChildren<TMP_Text>(true);
             Transform hp = FindPath(root, "Resources/HP") ?? FindPath(root, "Resources/Hp");
@@ -1259,7 +1265,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         return false;
     }
 
-    private static void Apply(CharacterView view, CharacterSnapshot snapshot, DataManager manager, int slotIndex)
+    private void Apply(CharacterView view, CharacterSnapshot snapshot, DataManager manager, int slotIndex)
     {
         view.Root.gameObject.SetActive(snapshot != null);
         if (snapshot == null)
@@ -1385,10 +1391,11 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         return root.GetComponentInChildren<TMP_Text>(true);
     }
 
-    private static void ApplyPortrait(CharacterView view, CharacterIconDatabase database, string characterId,
+    private void ApplyPortrait(CharacterView view, CharacterIconDatabase database, string characterId,
         Sprite fallback, int slotIndex)
     {
-        if (view.Portrait == null || database == null || !database.TryGetProfilePrefab(characterId, out GameObject prefab))
+        if (view.Portrait == null || view.PortraitFrame == null || database == null ||
+            !database.TryGetProfilePrefab(characterId, out GameObject prefab))
         {
             ClearProfilePreview(view);
             ApplySprite(view.Portrait, fallback);
@@ -1396,23 +1403,29 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         }
 
         if (view.ProfilePreview != null && view.ProfilePrefab == prefab &&
-            view.ProfilePreview.transform.parent == view.Portrait.transform)
+            view.ProfilePreview.transform.parent == view.Portrait.rectTransform)
             return;
 
         ClearProfilePreview(view);
 
-        // Keep the original Image rect and its parent mask as the portrait frame.
-        view.Portrait.enabled = false;
-        var root = new GameObject("Character Profile", typeof(RectTransform), typeof(SettingProfileRenderTexture));
+        RectTransform portrait = view.Portrait.rectTransform;
+        if (portrait != view.PortraitFrame || !view.Portrait.TryGetComponent<Mask>(out _))
+            view.Portrait.enabled = false;
+        var root = new GameObject("__ProfileCanvasVisuals", typeof(RectTransform), typeof(RawImage), typeof(SettingProfileRenderTexture));
         var rect = root.GetComponent<RectTransform>();
-        rect.SetParent(view.Portrait.rectTransform, false);
+        rect.SetParent(portrait, false);
+
+        // Fill the parent Image with a full-stretch RectTransform.
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        rect.localScale = Vector3.one;
         view.ProfilePreview = root.GetComponent<SettingProfileRenderTexture>();
         view.ProfilePrefab = prefab;
-        view.ProfilePreview.Initialize(prefab, rect, 100f, 1f, Vector2.zero, -1, Vector3.zero, Vector3.one,
-            stageIndex: slotIndex + 1, unscaledAnimation: true, fitToPortrait: true);
+        view.ProfilePreview.Initialize(prefab, rect, 100f, 1f, Vector2.zero, -1, profilePrefabPosition, profilePrefabScale,
+            stageIndex: slotIndex + 1, unscaledAnimation: true, referenceFrameSize: profileReferenceSize, useTargetAsVisual: true);
     }
 
     private static void ClearProfilePreview(CharacterView view)
