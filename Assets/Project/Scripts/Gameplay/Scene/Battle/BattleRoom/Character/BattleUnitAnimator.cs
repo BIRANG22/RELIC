@@ -146,6 +146,8 @@ public class BattleUnitAnimator : MonoBehaviour
 
     [Header("Skill VFX")]
     [SerializeField] private SkillVfxDatabase skillVfxDatabase;
+    [SerializeField] private MonsterSkillAttackOverrideDatabase monsterSkillAttackOverrideDatabase;
+    [SerializeField] private MonsterSkillVfxDatabase monsterSkillVfxDatabase;
     [SerializeField] private GridManager gridManager;
 
     [Header("Monster Action Presentations")]
@@ -657,10 +659,11 @@ public class BattleUnitAnimator : MonoBehaviour
             return;
         }
 
-        // 스킬 ID를 설정한 몬스터는 배열 순서가 아닌 정확한 SkillId로 연출을 찾습니다.
-        // 기존 프리팹처럼 ID를 하나도 설정하지 않았다면 ActionIndex 방식으로 호환합니다.
-        if (TryGetMonsterActionPresentation(command, out BattleUnitActionPresentation monsterPresentation) &&
-            HasPresentation(monsterPresentation))
+        // An explicit DB entry (including an intentionally empty one) owns playback.
+        // Only unregistered IDs retain the legacy slot/fallback route.
+        bool hasLegacy = TryGetLegacyMonsterActionPresentation(command, out var legacyPresentation);
+        bool hasDatabase = TryResolveMonsterDatabase(command.MonsterId, command.SkillId, legacyPresentation, out var monsterPresentation);
+        if (hasDatabase || hasLegacy && HasPresentation(monsterPresentation))
         {
             PlayPresentation(monsterPresentation, command);
             return;
@@ -841,6 +844,13 @@ public class BattleUnitAnimator : MonoBehaviour
         if (skillData == null)
         {
             PlayIdle();
+            return;
+        }
+
+        var runtimeOwner = ResolvePersistentIdleOwnerMonster()?.RuntimeData;
+        if (runtimeOwner != null && TryResolveMonsterDatabase(runtimeOwner.MonsterId, skillData.SkillId, null, out var configured))
+        {
+            PlayPresentation(configured);
             return;
         }
 
@@ -1261,10 +1271,37 @@ public class BattleUnitAnimator : MonoBehaviour
     {
         EnsureMonsterActionPresentationArray();
 
-        return monsterActionPresentations[actionIndex - 1];
+        var legacy = monsterActionPresentations[actionIndex - 1];
+        var runtime = ResolvePersistentIdleOwnerMonster()?.RuntimeData;
+        if (runtime != null && !string.IsNullOrWhiteSpace(legacy?.monsterSkillId) &&
+            TryResolveMonsterDatabase(runtime.MonsterId, legacy.monsterSkillId, legacy, out var assigned)) return assigned;
+        if (runtime != null && string.IsNullOrWhiteSpace(legacy?.monsterSkillId) && DataManager.Instance?.MonsterSkillDatabase != null)
+        {
+            foreach (string id in runtime.PossibleSkillIdsByActionIndex)
+                if (!string.IsNullOrWhiteSpace(id) && runtime.GetPresentationActionIndexForSkill(id) == actionIndex &&
+                    TryResolveMonsterDatabase(runtime.MonsterId, id, legacy, out var configured)) return configured;
+        }
+        return legacy;
+    }
+
+    private bool TryResolveMonsterDatabase(string monsterId, string skillId, BattleUnitActionPresentation legacy,
+        out BattleUnitActionPresentation presentation)
+    {
+        var animationDb = monsterSkillAttackOverrideDatabase != null ? monsterSkillAttackOverrideDatabase : DataManager.Instance?.MonsterSkillAttackOverrideDatabase;
+        var vfxDb = monsterSkillVfxDatabase != null ? monsterSkillVfxDatabase : DataManager.Instance?.MonsterSkillVfxDatabase;
+        return MonsterSkillPresentationLookup.TryResolve(animationDb, vfxDb, monsterId, skillId, legacy, out presentation);
     }
 
     private bool TryGetMonsterActionPresentation(
+        MonsterReservedCommand command,
+        out BattleUnitActionPresentation presentation)
+    {
+        bool found = TryGetLegacyMonsterActionPresentation(command, out presentation);
+        if (command == null || command.SkillData == null) return false;
+        return TryResolveMonsterDatabase(command.MonsterId, command.SkillId, presentation, out presentation) || found;
+    }
+
+    private bool TryGetLegacyMonsterActionPresentation(
         MonsterReservedCommand command,
         out BattleUnitActionPresentation presentation)
     {
@@ -1294,7 +1331,7 @@ public class BattleUnitAnimator : MonoBehaviour
         if (hasSkillIdAssignments || !IsValidMonsterActionIndex(command.ActionIndex))
             return false;
 
-        presentation = GetMonsterActionPresentation(command.ActionIndex);
+        presentation = monsterActionPresentations[command.ActionIndex - 1];
         return presentation != null;
     }
 

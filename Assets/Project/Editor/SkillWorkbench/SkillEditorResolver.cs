@@ -46,7 +46,6 @@ namespace Relic.Editor.SkillWorkbench
         public SkillEditorTransaction Workspace;
         public DataManager Context;
         public SoundDatabase SoundSource;
-        public BattleUnitAnimator SceneSource;
 
         public T Db<T>(string field, string defaultPath) where T : Object
         {
@@ -115,7 +114,7 @@ namespace Relic.Editor.SkillWorkbench
             Sections.Clear(); Issues.Clear(); Trace.Clear(); Vfx.Clear(); Clips.Clear(); Sprites.Clear(); Audio.Clear();
             SoundCues.Clear(); PrepareVfx.Clear(); ActionVfx.Clear(); ActionClip = null; PrepareClip = null; PrepareDuration = 0;
             if (Record == null) return;
-            if (!Record.RuntimeMatches) Issues.Add("엑셀과 런타임 데이터 불일치: 현재 게임에는 이 설정이 아직 반영되지 않았을 수 있습니다.");
+            if (Record.SourceMissing) Issues.Add("원본 ID 없음: 기존 DB 설정은 보존됩니다.");
             if (Record.Kind == SkillKind.Character)
                 ArraySection("스킬 아이콘", Db<SkillIconDatabase>("skillIconDatabase", "Assets/DB/SkillIconDatabase.asset"), "entries", "SkillId", Record.Id);
             else
@@ -127,32 +126,10 @@ namespace Relic.Editor.SkillWorkbench
                 Trace.Add("몬스터 아이콘: 스킬 전용 이미지 > 엑셀 공유 키 > UI 기본 이미지. 엑셀 키는 수정하지 않습니다.");
             }
 
-            if (!string.IsNullOrWhiteSpace(Owner))
-            {
-                if (Record.Kind == SkillKind.Character)
-                    ArraySection("사용 캐릭터 프리팹", Db<CharacterPrefabDatabase>("characterPrefabDatabase", "Assets/DB/CharacterPrefabDB.asset"), "entries", "CharacterId", Owner, true);
-                else
-                    ArraySection("사용 몬스터 프리팹", Db<MonsterPrefabDatabase>("monsterPrefabDatabase", "Assets/DB/MonsterPrefabDatabase.asset"), "entries", "monsterId", Owner, true);
-            }
-            GameObject prefab = FindPrefab(Owner, Record.Kind);
-            PreviewPrefab = prefab;
-            if (SceneSource != null)
-            {
-                var sceneDoc = Workspace.OpenSceneComponent(SceneSource);
-                PreviewPrefab = (GameObject)sceneDoc.Draft;
-                Trace.Add("씬 Override 편집: " + sceneDoc.Path + " / " + SceneSource.name);
-                ResolvePresentation(sceneDoc, (BattleUnitAnimator)sceneDoc.SceneDraft);
-            }
-            else if (prefab == null) Issues.Add("사용 대상의 전투 프리팹이 연결되지 않았습니다: " + Owner);
-            else
-            {
-                var doc = Workspace.Open(prefab);
-                var animator = ((GameObject)doc.Draft).GetComponentInChildren<BattleUnitAnimator>(true);
-                if (animator == null) Issues.Add("전투 프리팹에 BattleUnitAnimator가 없습니다.");
-                else ResolvePresentation(doc, animator);
-            }
-            if (Record.Player != null && Record.Player.Category == Category.Unique)
-                ArraySection("캐릭터 컷인·이미지", Db<CharacterIconDatabase>("characterIconDatabase", "Assets/DB/CharacterIconDatabase.asset"), "entries", "CharacterId", Owner, true);
+            PreviewPrefab = FindPrefab(Owner, Record.Kind);
+            var animator = PreviewPrefab != null ? PreviewPrefab.GetComponentInChildren<BattleUnitAnimator>(true) : null;
+            ResolvePresentation(null, animator);
+            if (animator == null) Trace.Add("미리보기 모델 없음. DB 연결은 모델 없이 편집할 수 있습니다.");
             string range = Record.Player != null ? Record.Player.RangeId : Record.Monster.RangeId;
             if (!string.IsNullOrWhiteSpace(range) && range != "0")
                 ArraySection("범위 아이콘", Db<SkillRangeIconDatabase>("skillRangeIconDatabase", "Assets/DB/SkillRangeIconDatabase.asset"), "entries", "RangeId", range, true);
@@ -174,83 +151,192 @@ namespace Relic.Editor.SkillWorkbench
 
         void ResolvePresentation(SkillEditDocument doc, BattleUnitAnimator animator)
         {
-            var so = new SerializedObject(animator);
+            SerializedObject so = animator != null ? new SerializedObject(animator) : null;
             if (Record.Kind == SkillKind.Character)
             {
-                Object vfxDb = so.FindProperty("skillVfxDatabase").objectReferenceValue ?? Db<SkillVfxDatabase>("skillVfxDatabase", "Assets/DB/SkillVfxDatabase.asset");
-                var vfxSection = ArraySection("스킬 VFX·투사체·대상 효과", vfxDb, "entries", "SkillId", Record.Id);
-                if (vfxSection?.PropertyPath != null)
+                Object vfxDb = so?.FindProperty("skillVfxDatabase")?.objectReferenceValue ?? Db<SkillVfxDatabase>("skillVfxDatabase", "Assets/DB/SkillVfxDatabase.asset");
+                var section = ArraySection("스킬 VFX·투사체·대상 효과", vfxDb, "entries", "SkillId", Record.Id);
+                if (section?.PropertyPath != null)
                 {
-                    var vfx = vfxSection.Serialized.FindProperty(vfxSection.PropertyPath).FindPropertyRelative("Vfx").FindPropertyRelative("prefab").objectReferenceValue as GameObject;
+                    using var edit = section.Serialized;
+                    var vfx = edit.FindProperty(section.PropertyPath).FindPropertyRelative("Vfx").FindPropertyRelative("prefab").objectReferenceValue as GameObject;
                     if (vfx != null) ActionVfx.Add(vfx);
                 }
-                Object overrideDb = so.FindProperty("skillAttackOverrideDatabase").objectReferenceValue ?? Db<SkillAttackOverrideDatabase>("skillAttackOverrideDatabase", "Assets/DB/SkillAttackOverrideDatabase.asset");
-                string slot = ResolvePlayerOverride(overrideDb);
-                if (Record.Player.Category == Category.Move)
+                Object animationDb = so?.FindProperty("skillAttackOverrideDatabase")?.objectReferenceValue ?? Db<SkillAttackOverrideDatabase>("skillAttackOverrideDatabase", "Assets/DB/SkillAttackOverrideDatabase.asset");
+                string slot = ResolvePlayerOverride(animationDb);
+                if (animator != null && Record.Player != null)
                 {
-                    Trace.Add("이동 스킬은 Attack Override보다 공통 Move 연출이 우선합니다.");
-                    ResolveClip(animator, so.FindProperty("moveStateName").stringValue, false);
-                    AddComponentSection("공통 이동 VFX", doc, animator, "moveVfx", true);
-                }
-                else if (Record.Player.Category == Category.Passive)
-                    Trace.Add("패시브는 효과/트리거에서 실행되므로 일반 공격 연출을 필수로 요구하지 않습니다.");
-                else
-                {
-                    if (slot == null) slot = Record.Player.SkillType == SkillType.Buff ? "power" : Record.Player.SkillType == SkillType.Debuff ? "skill" : "attack1";
-                    Trace.Add("선택된 연출 슬롯: " + slot + " (공유 프리팹 슬롯을 바꾸면 다른 스킬에도 적용)");
-                    AddPresentation(doc, animator, "playerSkillPresentations." + slot, "캐릭터 행동 연출", true);
-                    foreach (string other in SlotNames.Where(s => s != slot))
-                        AddComponentSection("연출 슬롯 / " + other, doc, animator, "playerSkillPresentations." + other, true);
+                    if (Record.Player.Category == Category.Move)
+                    {
+                        ResolveClip(animator, so.FindProperty("moveStateName").stringValue, false);
+                        var move = so.FindProperty("moveVfx"); Collect(move);
+                        var prefab = move.FindPropertyRelative("prefab").objectReferenceValue as GameObject;
+                        if (prefab != null) ActionVfx.Add(prefab);
+                    }
+                    else if (Record.Player.Category != Category.Passive)
+                    {
+                        slot ??= Record.Player.SkillType == SkillType.Buff ? "power" : Record.Player.SkillType == SkillType.Debuff ? "skill" : "attack1";
+                        ReadPresentation(animator, so.FindProperty("playerSkillPresentations." + slot));
+                    }
                 }
             }
             else
             {
-                var array = so.FindProperty("monsterActionPresentations");
-                bool usesIds = Enumerable.Range(0, array.arraySize).Any(i => !string.IsNullOrWhiteSpace(array.GetArrayElementAtIndex(i).FindPropertyRelative("monsterSkillId").stringValue));
-                var entry = usesIds ? SkillEditorProperties.Find(array, "monsterSkillId", Record.Id) : null;
-                int slot = Catalog.MonsterSlot(Owner, Record.Id);
-                if (!usesIds && slot > 0 && slot <= array.arraySize) entry = array.GetArrayElementAtIndex(slot - 1);
-                Trace.Add(usesIds ? "몬스터 ID 지정 방식: 일치하는 ID가 없으면 순서 방식으로 돌아가지 않습니다." : "몬스터 순서 방식: 이동을 제외한 연출 순서 " + slot);
-                if (entry != null) AddPresentation(doc, animator, entry.propertyPath, "몬스터 행동 연출", true);
-                else if (SkillEditorCatalog.IsMove(Record.Monster))
+                Object animationDb = so?.FindProperty("monsterSkillAttackOverrideDatabase")?.objectReferenceValue ?? Db<MonsterSkillAttackOverrideDatabase>("monsterSkillAttackOverrideDatabase", "Assets/DB/MonsterSkillAttackOverrideDatabase.asset");
+                Object vfxDb = so?.FindProperty("monsterSkillVfxDatabase")?.objectReferenceValue ?? Db<MonsterSkillVfxDatabase>("monsterSkillVfxDatabase", "Assets/DB/MonsterSkillVfxDatabase.asset");
+                var animation = MonsterSection("몬스터 스킬 애니메이션", animationDb);
+                var effects = MonsterSection("몬스터 스킬 VFX·투사체·대상 효과", vfxDb);
+                if (animation?.PropertyPath != null)
                 {
-                    ResolveClip(animator, so.FindProperty("moveStateName").stringValue, false);
-                    AddComponentSection("공통 이동 VFX", doc, animator, "moveVfx", true);
-                }
-                else
-                {
-                    Issues.Add("몬스터의 직접 연출 매핑이 없습니다. 기존 코드의 fallback과 구분해서 설정하세요.");
-                    var section = new SkillEditSection { Title = "몬스터 행동 연출", Document = doc, Target = animator, Explanation = "10개 슬롯 중 비어 있는 슬롯에 연결합니다." };
-                    section.Add = () =>
+                    using var edit = animation.Serialized;
+                    var entry = edit.FindProperty(animation.PropertyPath);
+                    PrepareDuration = entry.FindPropertyRelative("prepareDuration").floatValue;
+                    if (animator != null)
                     {
-                        var edit = new SerializedObject(animator); var list = edit.FindProperty("monsterActionPresentations");
-                        if (!usesIds && slot <= 0) throw new InvalidOperationException("엑셀 소유 관계에서 연출 슬롯을 결정할 수 없습니다.");
-                        int index = usesIds ? Enumerable.Range(0, list.arraySize).Where(i => EmptyPresentation(list.GetArrayElementAtIndex(i))).DefaultIfEmpty(-1).First() : slot - 1;
-                        if (index < 0 || index >= 10) throw new InvalidOperationException("사용 가능한 연출 슬롯이 없습니다.");
-                        Undo.RecordObject(animator, "몬스터 연출 연결");
-                        while (list.arraySize <= index) SkillEditorProperties.Append(list);
-                        var added = list.GetArrayElementAtIndex(index);
-                        SkillEditorProperties.Reset(added); SkillEditorProperties.Defaults(added);
-                        // Preserve legacy mode: never introduce a single ID into an index-based prefab.
-                        added.FindPropertyRelative("monsterSkillId").stringValue = usesIds ? Record.Id : "";
-                        edit.ApplyModifiedProperties(); doc.Touch("monsterActionPresentations"); doc.Mark("몬스터 연출 추가: " + Record.Id);
-                    };
-                    Sections.Add(section);
+                        ResolveClip(animator, entry.FindPropertyRelative("stateName").stringValue, false);
+                        ResolveClip(animator, entry.FindPropertyRelative("prepareStateName").stringValue, true);
+                    }
                 }
-            }
-            foreach (string common in new[] { "idleVfx", "moveVfx", "guardVfx", "hitVfx", "healVfx", "deathVfx", "phaseTransitionVfx", "phaseTwoIdleVfx", "projectileVfxRenderRoutingOverrides" })
-                AddComponentSection("공통 / " + common, doc, animator, common, true);
-            var statusDb = so.FindProperty("statusVfxDatabase")?.objectReferenceValue;
-            if (statusDb != null)
-            {
-                var effects = (Record.Player?.EffectIds ?? Record.Monster?.EffectIds ?? "").Split(';');
-                foreach (var effect in effects.Where(e => !string.IsNullOrWhiteSpace(e)))
+                if (effects?.PropertyPath != null)
                 {
-                    var status = new SerializedObject(Workspace.Current(statusDb));
-                    string list = SkillEditorProperties.Find(status.FindProperty("buffEntries"), "EffectId", effect) != null ? "buffEntries" : "debuffEntries";
-                    ArraySection("상태 효과 VFX / " + effect, statusDb, list, "EffectId", effect, true);
+                    using var edit = effects.Serialized;
+                    ReadEffects(edit.FindProperty(effects.PropertyPath));
                 }
+                if (animator != null && (animation?.PropertyPath == null || effects?.PropertyPath == null))
+                    ReadLegacyMonsterPreview(animator, so, animation?.PropertyPath == null, effects?.PropertyPath == null);
+                Trace.Add("몬스터 연출: 대상 전용 DB > 스킬 공용 DB. 미등록 항목만 기존 프리팹 설정으로 호환합니다.");
             }
+            so?.Dispose();
+        }
+
+        void ReadLegacyMonsterPreview(BattleUnitAnimator animator, SerializedObject so, bool animation, bool effects)
+        {
+            var slots = so.FindProperty("monsterActionPresentations");
+            bool usesIds = Enumerable.Range(0, slots.arraySize).Any(i => !string.IsNullOrWhiteSpace(slots.GetArrayElementAtIndex(i).FindPropertyRelative("monsterSkillId").stringValue));
+            int slot = Catalog.MonsterSlot(Owner, Record.Id);
+            var entry = usesIds ? SkillEditorProperties.Find(slots, "monsterSkillId", Record.Id)
+                : slot > 0 && slot <= slots.arraySize ? slots.GetArrayElementAtIndex(slot - 1) : null;
+            if (entry == null && SkillEditorCatalog.IsMove(Record.Monster))
+            {
+                if (animation) ResolveClip(animator, so.FindProperty("moveStateName").stringValue, false);
+                if (effects)
+                {
+                    var move = so.FindProperty("moveVfx"); Collect(move);
+                    var prefab = move.FindPropertyRelative("prefab").objectReferenceValue as GameObject;
+                    if (prefab != null) ActionVfx.Add(prefab);
+                }
+                return;
+            }
+            if (entry == null && Record.Monster?.TimelineNotation == TimelineActionType.Attack && slot >= 1 && slot <= 3)
+                entry = so.FindProperty("playerSkillPresentations.attack" + slot);
+            if (entry == null) return;
+            if (animation)
+            {
+                ResolveClip(animator, entry.FindPropertyRelative("stateName").stringValue, false);
+                ResolveClip(animator, entry.FindPropertyRelative("prepareStateName").stringValue, true);
+                PrepareDuration = entry.FindPropertyRelative("prepareDuration").floatValue;
+            }
+            if (effects) ReadEffects(entry);
+        }
+
+        SkillEditSection MonsterSection(string title, Object source)
+        {
+            if (source == null) { Issues.Add(title + ": DB가 연결되지 않았습니다."); return null; }
+            var doc = Workspace.Open(source);
+            using var so = new SerializedObject(doc.Draft);
+            var list = so.FindProperty("entries");
+            SerializedProperty specific = null, shared = null;
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                var entry = list.GetArrayElementAtIndex(i);
+                if (!MonsterSkillPresentationLookup.Same(entry.FindPropertyRelative("SkillId").stringValue, Record.Id)) continue;
+                string id = entry.FindPropertyRelative("MonsterId").stringValue;
+                if (string.IsNullOrWhiteSpace(id)) shared ??= entry;
+                else if (MonsterSkillPresentationLookup.Same(id, Owner)) specific ??= entry;
+            }
+            var selected = specific ?? shared;
+            string sharedPath = shared?.propertyPath;
+            var section = new SkillEditSection { Title = title, Document = doc, Target = doc.Draft,
+                PropertyPath = selected?.propertyPath, Shared = specific == null && shared != null,
+                Explanation = doc.Path + " / 대상 전용 > 스킬 공용 (MonsterId가 비어 있으면 공용)" };
+            section.LockedFields.Add("SkillId");
+            section.Add = () =>
+            {
+                Undo.RecordObject(doc.Draft, "몬스터 스킬 DB 연결 추가");
+                using var edit = new SerializedObject(doc.Draft);
+                var entries = edit.FindProperty("entries");
+                for (int i = 0; i < entries.arraySize; i++)
+                {
+                    var candidate = entries.GetArrayElementAtIndex(i);
+                    if (MonsterSkillPresentationLookup.Same(candidate.FindPropertyRelative("SkillId").stringValue, Record.Id) &&
+                        MonsterSkillPresentationLookup.Same(candidate.FindPropertyRelative("MonsterId").stringValue, Owner ?? "")) return;
+                }
+                var entry = SkillEditorProperties.Append(entries); SkillEditorProperties.Defaults(entry);
+                if (sharedPath != null)
+                {
+                    using var sharedSource = new SerializedObject(doc.Draft);
+                    var original = sharedSource.FindProperty(sharedPath);
+                    CopyFields(original, entry);
+                }
+                entry.FindPropertyRelative("MonsterId").stringValue = Owner ?? "";
+                entry.FindPropertyRelative("SkillId").stringValue = Record.Id;
+                edit.ApplyModifiedProperties(); doc.Mark(title + " 추가: " + Owner + "/" + Record.Id);
+            };
+            if (selected != null)
+            {
+                string propertyPath = selected.propertyPath;
+                section.Remove = () =>
+                {
+                    Undo.RecordObject(doc.Draft, "몬스터 스킬 DB 연결 해제");
+                    using var edit = new SerializedObject(doc.Draft);
+                    int index = int.Parse(propertyPath.Split('[').Last().TrimEnd(']'));
+                    edit.FindProperty("entries").DeleteArrayElementAtIndex(index);
+                    edit.ApplyModifiedProperties(); doc.Mark(title + " 해제: " + Record.Id);
+                };
+                Collect(selected);
+            }
+            Sections.Add(section);
+            return section;
+        }
+
+        static void CopyFields(SerializedProperty source, SerializedProperty destination)
+        {
+            var iterator = source.Copy(); var end = source.GetEndProperty();
+            while (iterator.NextVisible(true) && !SerializedProperty.EqualContents(iterator, end))
+            {
+                string suffix = iterator.propertyPath.Substring(source.propertyPath.Length + 1);
+                var target = destination.FindPropertyRelative(suffix);
+                if (target != null && iterator.propertyType != SerializedPropertyType.Generic) target.boxedValue = iterator.boxedValue;
+            }
+        }
+
+        void ReadEffects(SerializedProperty property)
+        {
+            Collect(property);
+            var ready = property.FindPropertyRelative("prepareVfx")?.FindPropertyRelative("prefab")?.objectReferenceValue as GameObject;
+            var action = property.FindPropertyRelative("vfx")?.FindPropertyRelative("prefab")?.objectReferenceValue as GameObject;
+            if (ready != null) PrepareVfx.Add(ready);
+            if (action != null) ActionVfx.Add(action);
+        }
+
+        void ReadPresentation(BattleUnitAnimator animator, SerializedProperty property)
+        {
+            if (property == null) return;
+            ResolveClip(animator, property.FindPropertyRelative("stateName").stringValue, false);
+            ResolveClip(animator, property.FindPropertyRelative("prepareStateName").stringValue, true);
+            PrepareDuration = property.FindPropertyRelative("prepareDuration").floatValue;
+            ReadEffects(property);
+        }
+
+        public string[] AnimationStates()
+        {
+            var unit = PreviewPrefab != null ? PreviewPrefab.GetComponentInChildren<BattleUnitAnimator>(true) : null;
+            if (unit == null) return Array.Empty<string>();
+            using var so = new SerializedObject(unit);
+            var animator = so.FindProperty("animator").objectReferenceValue as Animator ?? unit.GetComponentInChildren<Animator>(true);
+            var runtime = animator != null ? animator.runtimeAnimatorController : null;
+            var controller = (runtime is AnimatorOverrideController overrides ? overrides.runtimeAnimatorController : runtime) as AnimatorController;
+            return controller == null ? Array.Empty<string>() : controller.layers.SelectMany(l => States(l.stateMachine)).Select(s => s.name).Distinct().OrderBy(s => s).ToArray();
         }
 
         public static readonly string[] SlotNames = { "attack1", "attack2", "attack3", "power", "skill", "extra1", "extra2", "extra3", "extra4", "extra5" };
@@ -302,28 +388,6 @@ namespace Relic.Editor.SkillWorkbench
             Sections.Add(section);
             int value = selected?.FindPropertyRelative("AttackSlot").enumValueIndex ?? 0;
             return value > 0 && value <= SlotNames.Length ? SlotNames[value - 1] : null;
-        }
-
-        void AddComponentSection(string title, SkillEditDocument doc, Component target, string path, bool shared)
-        {
-            var so = new SerializedObject(target); var property = so.FindProperty(path);
-            if (property == null) return;
-            var section = new SkillEditSection { Title = title, Target = target, Document = doc, PropertyPath = path,
-                Shared = shared, Explanation = doc.Path + " → " + path };
-            section.LockedFields.Add("monsterSkillId");
-            Sections.Add(section); Collect(property);
-        }
-
-        void AddPresentation(SkillEditDocument doc, BattleUnitAnimator animator, string path, string title, bool shared)
-        {
-            AddComponentSection(title, doc, animator, path, shared);
-            var property = new SerializedObject(animator).FindProperty(path);
-            ResolveClip(animator, property.FindPropertyRelative("stateName").stringValue, false);
-            ResolveClip(animator, property.FindPropertyRelative("prepareStateName").stringValue, true);
-            PrepareDuration = property.FindPropertyRelative("prepareDuration").floatValue;
-            var ready = property.FindPropertyRelative("prepareVfx").FindPropertyRelative("prefab").objectReferenceValue as GameObject;
-            var action = property.FindPropertyRelative("vfx").FindPropertyRelative("prefab").objectReferenceValue as GameObject;
-            if (ready != null) PrepareVfx.Add(ready); if (action != null) ActionVfx.Add(action);
         }
 
         void ResolveClip(BattleUnitAnimator unit, string state, bool prepare)
@@ -394,21 +458,6 @@ namespace Relic.Editor.SkillWorkbench
                     for (int i = 0; i < array.arraySize && match == null; i++)
                     { var e = array.GetArrayElementAtIndex(i); if (e.FindPropertyRelative("vfxPrefab").objectReferenceValue == prefab) match = e; }
                 }
-                var section = new SkillEditSection { Title = "VFX 사운드 / " + prefab.name, Document = soundDoc, Target = soundDoc.Draft,
-                    PropertyPath = match?.propertyPath, Shared = true, Explanation = "이 VFX를 사용하는 모든 스킬에 적용: " + AssetDatabase.GetAssetPath(prefab) };
-                section.LockedFields.Add("vfxPrefab");
-                section.Add = () =>
-                {
-                    Undo.RecordObject(soundDoc.Draft, "VFX 사운드 연결");
-                    var edit = new SerializedObject(soundDoc.Draft);
-                    var array = edit.FindProperty(Record.Kind == SkillKind.Monster ? "monsterSkillVfxSfxList" : "playerSkillVfxSfxList");
-                    var entry = SkillEditorProperties.Append(array);
-                    entry.FindPropertyRelative("displayName").stringValue = Record.Id + " / " + prefab.name;
-                    entry.FindPropertyRelative("vfxPrefab").objectReferenceValue = prefab;
-                    var cue = SkillEditorProperties.Append(entry.FindPropertyRelative("cues")); SkillEditorProperties.Defaults(cue);
-                    edit.ApplyModifiedProperties(); soundDoc.Mark("VFX 사운드 추가: " + prefab.name);
-                };
-                Sections.Add(section);
                 if (match != null)
                 {
                     Collect(match);
@@ -423,17 +472,7 @@ namespace Relic.Editor.SkillWorkbench
                                 pitch = cue.FindPropertyRelative("pitch").floatValue, loop = cue.FindPropertyRelative("loop").boolValue });
                     }
                 }
-                if (prefab.GetComponentsInChildren<DBAudioSource>(true).Length == 0) continue;
-                var prefabDoc = Workspace.Open(prefab);
-                foreach (var trigger in ((GameObject)prefabDoc.Draft).GetComponentsInChildren<DBAudioSource>(true))
-                {
-                    var triggerSo = new SerializedObject(trigger);
-                    foreach (string field in new[] { "soundId", "volume", "playDelay", "playOnEnable", "playOnDisable", "disableSoundId" })
-                        AddComponentSection("내장 사운드 트리거 / " + prefab.name + " / " + trigger.name, prefabDoc, trigger, field, true);
-                    string id = triggerSo.FindProperty("soundId").stringValue;
-                    var entry = SkillEditorProperties.Find(sound.FindProperty("sfxList"), "id", id);
-                    ArraySection("SFX 원본 / " + id, SoundSource, entry != null ? "sfxList" : "eventSfxList", "id", id, true);
-                }
+
             }
         }
 
@@ -443,6 +482,7 @@ namespace Relic.Editor.SkillWorkbench
             foreach (var doc in Workspace.Changed)
             {
                 if (!doc.IsPrefab && !doc.IsScene) ValidateKeys(doc, result);
+                if (doc.Draft is MonsterSkillAttackOverrideDatabase) ValidateMonsterStates(doc, result);
                 IEnumerable<Object> targets = doc.Targets;
                 foreach (var target in targets)
                 {
@@ -477,6 +517,38 @@ namespace Relic.Editor.SkillWorkbench
             return result.Distinct().ToList();
         }
 
+        void ValidateMonsterStates(SkillEditDocument doc, List<string> issues)
+        {
+            using var so = new SerializedObject(doc.Draft);
+            var entries = so.FindProperty("entries");
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                var entry = entries.GetArrayElementAtIndex(i);
+                string id = entry.FindPropertyRelative("SkillId").stringValue;
+                string monsterId = entry.FindPropertyRelative("MonsterId").stringValue;
+                var owners = string.IsNullOrWhiteSpace(monsterId)
+                    ? Catalog.Monsters.Where(m => m.GetPossibleSkillIds().Contains(id)).Select(m => m.MonsterId).ToArray()
+                    : new[] { monsterId };
+                foreach (string field in new[] { "stateName", "prepareStateName" })
+                {
+                    var state = entry.FindPropertyRelative(field);
+                    if (string.IsNullOrWhiteSpace(state.stringValue)) continue;
+                    if (doc.OriginalFields.TryGetValue(state.propertyPath, out string previous) && previous == state.stringValue) continue;
+                    foreach (string actorId in owners)
+                    {
+                        var prefab = FindPrefab(actorId, SkillKind.Monster);
+                        if (prefab == null) continue;
+                        var checker = new SkillEditorResolver { PreviewPrefab = prefab };
+                        var states = checker.AnimationStates();
+                        if (states.Length > 0 && !states.Contains(state.stringValue))
+                            issues.Add(id + " / " + actorId + ": Animator State 없음: " + state.stringValue);
+                    }
+                }
+                if (entry.FindPropertyRelative("prepareDuration").floatValue < 0)
+                    issues.Add(id + ": 준비 시간은 0 이상이어야 합니다.");
+            }
+        }
+
         static void ValidateKeys(SkillEditDocument doc, List<string> issues)
         {
             using var so = new SerializedObject(doc.Draft);
@@ -501,6 +573,10 @@ namespace Relic.Editor.SkillWorkbench
                         if (field == "iconId" || field == "skillId") key = key?.ToUpperInvariant();
                         break;
                     }
+                    if ((doc.Draft is MonsterSkillAttackOverrideDatabase || doc.Draft is MonsterSkillVfxDatabase) && string.IsNullOrWhiteSpace(key))
+                        issues.Add(doc.Path + ": 스킬 ID가 비어 있습니다.");
+                    if (doc.Draft is MonsterSkillAttackOverrideDatabase || doc.Draft is MonsterSkillVfxDatabase)
+                        key = entry.FindPropertyRelative("MonsterId").stringValue.Trim().ToUpperInvariant() + ":" + key?.ToUpperInvariant();
                     if (doc.Draft is SkillAttackOverrideDatabase)
                         key = (entry.FindPropertyRelative("ApplyToAllCharacters").boolValue ? "*" : entry.FindPropertyRelative("CharacterId").stringValue.Trim()) + ":" + key;
                     if (key != null && (key.Length == 0 || !keys.Add(key)))
