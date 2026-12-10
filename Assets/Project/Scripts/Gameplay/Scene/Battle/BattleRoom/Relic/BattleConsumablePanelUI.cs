@@ -16,7 +16,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         public Image Back;
         public Image Line;
         [NonSerialized] public Color NormalBack, NormalLine;
-        [NonSerialized] public bool FeedbackBound, Hovered;
+        [NonSerialized] public bool FeedbackBound, Hovered, HasConsumable;
         [NonSerialized] public float FlashUntil = -1f;
         [NonSerialized] public EventTrigger Trigger;
         [NonSerialized] public EventTrigger.Entry Enter, Exit;
@@ -29,6 +29,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
 
     [Header("Slot Feedback")]
     [SerializeField] private Color hoverBackColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
+    [SerializeField] private Color availableLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     [SerializeField] private Color clickLineColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
     [SerializeField, Min(0f)] private float clickHighlightDuration = 0.15f;
     private ActiveRelicService effectService;
@@ -90,7 +91,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     {
         if (!view.FeedbackBound) return;
         if (view.Back != null) view.Back.color = view.Hovered && view.Button != null && view.Button.IsInteractable() ? hoverBackColor : view.NormalBack;
-        if (view.Line != null) view.Line.color = Time.unscaledTime < view.FlashUntil ? clickLineColor : view.NormalLine;
+        if (view.Line != null) view.Line.color = Time.unscaledTime < view.FlashUntil ? clickLineColor : (view.HasConsumable ? availableLineColor : view.NormalLine);
     }
 
     private void RefreshAfterUse()
@@ -138,6 +139,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
                 : null;
             string itemId = slot?.ItemId ?? string.Empty;
             bool used = slot?.IsUsed == true;
+            view.HasConsumable = !used && !string.IsNullOrWhiteSpace(itemId);
             Sprite icon = null;
             if (!string.IsNullOrWhiteSpace(itemId))
                 DataManager.Instance?.RelicIconDatabase?.TryGetIcon(itemId, out icon);
@@ -160,7 +162,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             if (view.Button != null)
                 view.Button.interactable = reservationPhase &&
                                            hasPartyMember &&
-                                           !used && !string.IsNullOrWhiteSpace(itemId);
+                                           view.HasConsumable;
+            ApplyFeedback(view);
         }
     }
 

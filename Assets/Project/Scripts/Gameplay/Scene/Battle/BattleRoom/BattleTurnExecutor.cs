@@ -1381,31 +1381,12 @@ public class BattleTurnExecutor : MonoBehaviour
 
         SetEndTurnBackground2Visible(false);
 
-        EventTrigger trigger = endTurnButton.GetComponent<EventTrigger>();
-        if (trigger == null)
-            trigger = endTurnButton.gameObject.AddComponent<EventTrigger>();
-
-        if (trigger.triggers == null)
-            trigger.triggers = new List<EventTrigger.Entry>();
-
-        EventTrigger.Entry enterEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-        enterEntry.callback.AddListener(_ => SetEndTurnLineHovered(true));
-        trigger.triggers.Add(enterEntry);
-
-        EventTrigger.Entry exitEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-        exitEntry.callback.AddListener(_ => SetEndTurnLineHovered(false));
-        trigger.triggers.Add(exitEntry);
+        var hover = endTurnButton.GetComponent<BattleCharacterSkillHoverUI>();
+        if (hover != null)
+            hover.SetExternalLineFeedback(true);
 
         endTurnButton.onClick.AddListener(PlayEndTurnClickFeedback);
         endTurnVisualFeedbackInitialized = true;
-    }
-
-    private void SetEndTurnLineHovered(bool hovered)
-    {
-        if (endTurnLineImage == null)
-            return;
-
-        endTurnLineImage.color = hovered ? endTurnLineHoverColor : endTurnLineDefaultColor;
     }
 
     private void RestoreEndTurnLineColor()
@@ -1417,11 +1398,15 @@ public class BattleTurnExecutor : MonoBehaviour
     private void PlayEndTurnClickFeedback()
     {
         InitializeEndTurnVisualFeedback();
+        var hover = endTurnButton != null ? endTurnButton.GetComponent<BattleCharacterSkillHoverUI>() : null;
+        if (hover != null)
+            hover.SetExternalLineFeedback(true);
 
         if (endTurnClickFeedbackCoroutine != null)
             StopCoroutine(endTurnClickFeedbackCoroutine);
 
-        SetEndTurnBackground2Visible(true);
+        if (endTurnLineImage != null)
+            endTurnLineImage.color = endTurnLineHoverColor;
         endTurnClickFeedbackCoroutine = StartCoroutine(EndTurnClickFeedbackRoutine());
     }
 
@@ -1432,7 +1417,7 @@ public class BattleTurnExecutor : MonoBehaviour
         if (duration > 0f)
             yield return new WaitForSecondsRealtime(duration);
 
-        SetEndTurnBackground2Visible(false);
+        RestoreEndTurnLineColor();
         endTurnClickFeedbackCoroutine = null;
     }
 

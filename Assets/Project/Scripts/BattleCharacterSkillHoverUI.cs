@@ -413,8 +413,18 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
                Time.unscaledTime < skillLineClickFeedbackUntil;
     }
 
+    private bool externalLineFeedback;
+
+    public void SetExternalLineFeedback(bool enabled)
+    {
+        externalLineFeedback = enabled;
+    }
+
     private void ApplySelectionLineVisual()
     {
+        if (externalLineFeedback)
+            return;
+
         ResolveLineReference();
 
         if (lineImage == null)

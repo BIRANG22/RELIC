@@ -1,6 +1,5 @@
 using Relic.Gameplay.Data;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -12,11 +11,6 @@ public class ReserveTurnSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEn
     [Header("Click")]
     [SerializeField] private bool autoBindButtonsInChildren = true;
 
-    [Header("Slot Number Text")]
-    [Tooltip("TurnMark/Key/KeyText에 표시할 슬롯 번호 텍스트입니다. 비어 있으면 KeyText를 자동 탐색합니다.")]
-    [SerializeField] private TMP_Text keyText;
-    [SerializeField] private bool autoFindKeyText = true;
-
     [Header("TurnMark Hover")]
     [SerializeField] private Transform turnMarkTransform;
     [SerializeField] private Vector2 turnMarkNormalScale = new Vector2(1.5f, 1f);
@@ -26,7 +20,6 @@ public class ReserveTurnSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEn
 
     private BattleTimelineController owner;
     private int slotIndex;
-    private bool keyTextVisible = true;
 
     public int SlotIndex => slotIndex;
     public IReadOnlyList<PlayerReservedCommand> Commands => commands;
@@ -66,82 +59,19 @@ public class ReserveTurnSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEn
         this.owner = owner;
         this.slotIndex = slotIndex;
 
-        ResolveKeyText();
         ResolveTurnMark();
-        RefreshKeyText();
         BindButtons();
     }
 
     private void Awake()
     {
-        ResolveKeyText();
         ResolveTurnMark();
         BindButtons();
     }
 
-    private void OnEnable()
-    {
-        BattleKeyboardShortcutBindings.Changed -= HandleShortcutChanged;
-        BattleKeyboardShortcutBindings.Changed += HandleShortcutChanged;
-        RefreshKeyText();
-    }
-
     private void OnDisable()
     {
-        BattleKeyboardShortcutBindings.Changed -= HandleShortcutChanged;
         SetTurnMarkHovered(false);
-    }
-
-    private void HandleShortcutChanged(BattleShortcutAction action)
-    {
-        if (action >= BattleShortcutAction.TimelineSlot01 && action <= BattleShortcutAction.TimelineSlot05)
-            RefreshKeyText();
-    }
-
-
-    private void ResolveKeyText()
-    {
-        if (keyText != null || !autoFindKeyText)
-            return;
-
-        Transform[] children = GetComponentsInChildren<Transform>(true);
-        for (int i = 0; i < children.Length; i++)
-        {
-            Transform child = children[i];
-            if (child == null || child.name != "KeyText")
-                continue;
-
-            keyText = child.GetComponent<TMP_Text>();
-            if (keyText != null)
-                return;
-        }
-    }
-
-    public void SetKeyTextVisible(bool visible)
-    {
-        keyTextVisible = visible;
-        RefreshKeyText();
-    }
-
-    private bool hintsUsingGamepad;
-    private void LateUpdate()
-    {
-        if (hintsUsingGamepad == GamepadNavigationRouter.UsingGamepad) return;
-        hintsUsingGamepad = GamepadNavigationRouter.UsingGamepad;
-        RefreshKeyText();
-    }
-    private void RefreshKeyText()
-    {
-        ResolveKeyText();
-
-        if (keyText != null)
-        {
-            string label = !keyTextVisible ? string.Empty
-                : GamepadNavigationRouter.UsingGamepad ? (slotIndex + 1).ToString()
-                : BattleKeyboardShortcutBindings.GetDisplayName(
-                    (BattleShortcutAction)((int)BattleShortcutAction.TimelineSlot01 + slotIndex));
-            if (keyText.text != label) keyText.text = label;
-        }
     }
 
     private void BindButtons()

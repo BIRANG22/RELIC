@@ -80,7 +80,7 @@ public class BattleTimelineBarUI : MonoBehaviour
                 continue;
 
             result[i] = group.GetOrCreateReserveTurnSlot(controller, i);
-            result[i].SetKeyTextVisible(true);
+
         }
 
         return result;
@@ -142,7 +142,7 @@ public class BattleTimelineBarUI : MonoBehaviour
                 ConfigureTrailingAsDecoration(group);
                 group.PrepareTrailingDecorationVisuals();
                 ClearTrailingTurnText(group);
-                HideTrailingKeyText(group);
+
             }
         }
 
@@ -555,7 +555,7 @@ public class BattleTimelineBarUI : MonoBehaviour
             ConfigureTrailingAsDecoration(group);
             group.PrepareTrailingDecorationVisuals();
             ClearTrailingTurnText(group);
-            HideTrailingKeyText(group);
+
             groups.Add(group);
         }
 
@@ -595,22 +595,6 @@ public class BattleTimelineBarUI : MonoBehaviour
 
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
-    }
-
-    private static void HideTrailingKeyText(BattleTimelineGroupUI group)
-    {
-        if (group == null) return;
-        ReserveTurnSlotUI slot = group.GetComponent<ReserveTurnSlotUI>();
-        if (slot != null) slot.SetKeyTextVisible(false);
-        else
-        {
-            Transform key = FindChildRecursive(group.transform, "KeyText");
-            if (key != null)
-            {
-                TMPro.TMP_Text text = key.GetComponent<TMPro.TMP_Text>();
-                if (text != null) text.text = string.Empty;
-            }
-        }
     }
 
     private void ClearTrailingTurnText(BattleTimelineGroupUI group)
