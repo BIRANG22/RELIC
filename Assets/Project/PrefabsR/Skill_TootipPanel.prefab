@@ -529,8 +529,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 5527155334071705985}
-  localizationKey: common.skill
-  koreanSource: 99
+  localizationKey: ui.skill_tootippanel.duration_text.1be56be1
+  koreanSource: "\uC9C0\uC18D"
   automaticallyRegistered: 1
 --- !u!1 &2495570586702621279
 GameObject:

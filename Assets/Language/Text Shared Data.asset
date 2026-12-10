@@ -1759,14 +1759,6 @@ MonoBehaviour:
     m_Key: data.effect.e_counter.tooltip
     m_Metadata:
       m_Items: []
-  - m_Id: 9164888147097975820
-    m_Key: data.effect.e_targeting.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9164888147097975821
-    m_Key: data.effect.e_targeting.tooltip
-    m_Metadata:
-      m_Items: []
   - m_Id: 9164888147097975822
     m_Key: data.effect.e_fortress.name
     m_Metadata:
@@ -1821,550 +1813,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 33021496949334016
     m_Key: data.effect.e_elasticity.tooltip
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915728797874
-    m_Key: data.relic.relic_p_01.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915728797875
-    m_Key: data.relic.relic_p_01.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915728797877
-    m_Key: data.relic.relic_p_02.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915728797878
-    m_Key: data.relic.relic_p_02.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992000
-    m_Key: data.relic.relic_p_03.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992001
-    m_Key: data.relic.relic_p_03.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992003
-    m_Key: data.relic.relic_p_04.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992004
-    m_Key: data.relic.relic_p_04.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992006
-    m_Key: data.relic.relic_p_05.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992007
-    m_Key: data.relic.relic_p_05.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992009
-    m_Key: data.relic.relic_p_06.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992010
-    m_Key: data.relic.relic_p_06.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992012
-    m_Key: data.relic.relic_p_07.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992013
-    m_Key: data.relic.relic_p_07.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992015
-    m_Key: data.relic.relic_p_08.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992016
-    m_Key: data.relic.relic_p_08.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992018
-    m_Key: data.relic.relic_p_09.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992019
-    m_Key: data.relic.relic_p_09.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992021
-    m_Key: data.relic.relic_p_10.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992022
-    m_Key: data.relic.relic_p_10.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992024
-    m_Key: data.relic.relic_p_11.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992025
-    m_Key: data.relic.relic_p_11.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992027
-    m_Key: data.relic.relic_p_12.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992028
-    m_Key: data.relic.relic_p_12.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992030
-    m_Key: data.relic.relic_p_13.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992031
-    m_Key: data.relic.relic_p_13.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992033
-    m_Key: data.relic.relic_p_14.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992034
-    m_Key: data.relic.relic_p_14.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992036
-    m_Key: data.relic.relic_p_15.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992037
-    m_Key: data.relic.relic_p_15.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992039
-    m_Key: data.relic.relic_p_16.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992040
-    m_Key: data.relic.relic_p_16.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992042
-    m_Key: data.relic.relic_p_17.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992043
-    m_Key: data.relic.relic_p_17.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992045
-    m_Key: data.relic.relic_p_18.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992046
-    m_Key: data.relic.relic_p_18.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992048
-    m_Key: data.relic.relic_p_19.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992049
-    m_Key: data.relic.relic_p_19.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992051
-    m_Key: data.relic.relic_p_20.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992052
-    m_Key: data.relic.relic_p_20.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992054
-    m_Key: data.relic.relic_p_21.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992055
-    m_Key: data.relic.relic_p_21.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992057
-    m_Key: data.relic.relic_p_22.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992058
-    m_Key: data.relic.relic_p_22.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992060
-    m_Key: data.relic.relic_p_23.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992061
-    m_Key: data.relic.relic_p_23.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992063
-    m_Key: data.relic.relic_p_24.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992064
-    m_Key: data.relic.relic_p_24.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992066
-    m_Key: data.relic.relic_p_25.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992067
-    m_Key: data.relic.relic_p_25.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992069
-    m_Key: data.relic.relic_p_26.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992070
-    m_Key: data.relic.relic_p_26.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992072
-    m_Key: data.relic.relic_p_27.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992073
-    m_Key: data.relic.relic_p_27.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992075
-    m_Key: data.relic.relic_p_28.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992076
-    m_Key: data.relic.relic_p_28.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992078
-    m_Key: data.relic.relic_p_29.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992079
-    m_Key: data.relic.relic_p_29.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992081
-    m_Key: data.relic.relic_p_30.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992082
-    m_Key: data.relic.relic_p_30.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992084
-    m_Key: data.relic.relic_p_31.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992085
-    m_Key: data.relic.relic_p_31.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992087
-    m_Key: data.relic.relic_p_32.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992088
-    m_Key: data.relic.relic_p_32.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992090
-    m_Key: data.relic.relic_p_33.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992091
-    m_Key: data.relic.relic_p_33.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992093
-    m_Key: data.relic.relic_p_34.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992094
-    m_Key: data.relic.relic_p_34.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992096
-    m_Key: data.relic.relic_p_35.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992097
-    m_Key: data.relic.relic_p_35.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992099
-    m_Key: data.relic.relic_p_36.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992100
-    m_Key: data.relic.relic_p_36.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992102
-    m_Key: data.relic.relic_p_37.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992103
-    m_Key: data.relic.relic_p_37.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992105
-    m_Key: data.relic.relic_p_38.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992106
-    m_Key: data.relic.relic_p_38.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992108
-    m_Key: data.relic.relic_p_39.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992109
-    m_Key: data.relic.relic_p_39.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992111
-    m_Key: data.relic.relic_p_40.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992112
-    m_Key: data.relic.relic_p_40.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992114
-    m_Key: data.relic.relic_p_41.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992115
-    m_Key: data.relic.relic_p_41.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992117
-    m_Key: data.relic.relic_p_42.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992118
-    m_Key: data.relic.relic_p_42.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992120
-    m_Key: data.relic.relic_p_43.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992121
-    m_Key: data.relic.relic_p_43.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992123
-    m_Key: data.relic.relic_p_44.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992124
-    m_Key: data.relic.relic_p_44.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992126
-    m_Key: data.relic.relic_p_45.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992127
-    m_Key: data.relic.relic_p_45.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992129
-    m_Key: data.relic.relic_p_46.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992130
-    m_Key: data.relic.relic_p_46.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992132
-    m_Key: data.relic.relic_p_47.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992133
-    m_Key: data.relic.relic_p_47.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992135
-    m_Key: data.relic.relic_p_48.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992136
-    m_Key: data.relic.relic_p_48.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992138
-    m_Key: data.relic.relic_p_49.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992139
-    m_Key: data.relic.relic_p_49.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992141
-    m_Key: data.relic.relic_p_50.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992142
-    m_Key: data.relic.relic_p_50.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992144
-    m_Key: data.relic.relic_p_51.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992145
-    m_Key: data.relic.relic_p_51.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992147
-    m_Key: data.relic.relic_p_52.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992148
-    m_Key: data.relic.relic_p_52.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992150
-    m_Key: data.relic.relic_p_53.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992151
-    m_Key: data.relic.relic_p_53.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992153
-    m_Key: data.relic.relic_p_54.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992154
-    m_Key: data.relic.relic_p_54.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992156
-    m_Key: data.relic.relic_p_55.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992157
-    m_Key: data.relic.relic_p_55.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992159
-    m_Key: data.relic.relic_p_56.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992160
-    m_Key: data.relic.relic_p_56.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992162
-    m_Key: data.relic.relic_p_57.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992163
-    m_Key: data.relic.relic_p_57.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992165
-    m_Key: data.relic.relic_p_58.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992166
-    m_Key: data.relic.relic_p_58.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992168
-    m_Key: data.relic.relic_p_59.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992169
-    m_Key: data.relic.relic_p_59.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992171
-    m_Key: data.relic.relic_p_60.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992172
-    m_Key: data.relic.relic_p_60.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992174
-    m_Key: data.relic.relic_p_61.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992175
-    m_Key: data.relic.relic_p_61.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992177
-    m_Key: data.relic.relic_p_62.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992178
-    m_Key: data.relic.relic_p_62.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992180
-    m_Key: data.relic.relic_p_63.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992181
-    m_Key: data.relic.relic_p_63.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992183
-    m_Key: data.relic.relic_p_64.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992184
-    m_Key: data.relic.relic_p_64.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915732992186
-    m_Key: data.relic.relic_p_65.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915737186304
-    m_Key: data.relic.relic_p_65.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915737186306
-    m_Key: data.relic.relic_p_66.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915737186307
-    m_Key: data.relic.relic_p_66.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915737186309
-    m_Key: data.relic.relic_p_67.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915737186310
-    m_Key: data.relic.relic_p_67.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915737186312
-    m_Key: data.relic.relic_p_68.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915737186313
-    m_Key: data.relic.relic_p_68.effect_description
     m_Metadata:
       m_Items: []
   - m_Id: 41385915737186360
@@ -4347,10 +3795,6 @@ MonoBehaviour:
     m_Key: ui.record.compound_rarity.epic
     m_Metadata:
       m_Items: []
-  - m_Id: 35203227649810433
-    m_Key: ui.record.tab.monster
-    m_Metadata:
-      m_Items: []
   - m_Id: 894213760556121
     m_Key: ui.record.fast_skill
     m_Metadata:
@@ -4423,20 +3867,12 @@ MonoBehaviour:
     m_Key: ui.lobby.relic_effect
     m_Metadata:
       m_Items: []
-  - m_Id: 13436147038191722
-    m_Key: ui.lobby.relic_name_limit_placeholder
-    m_Metadata:
-      m_Items: []
   - m_Id: 13436147038191727
     m_Key: ui.lobby.relic_name_max_length_placeholder
     m_Metadata:
       m_Items: []
   - m_Id: 13436147038191729
     m_Key: ui.lobby.refresh
-    m_Metadata:
-      m_Items: []
-  - m_Id: 13436147038191730
-    m_Key: ui.lobby.active
     m_Metadata:
       m_Items: []
   - m_Id: 17041964720988218
@@ -4469,14 +3905,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31304009331744770
     m_Key: ui.lobby.play.ready
-    m_Metadata:
-      m_Items: []
-  - m_Id: 35203227603673088
-    m_Key: ui.lobby.text.38f85c80
-    m_Metadata:
-      m_Items: []
-  - m_Id: 35203227649810432
-    m_Key: ui.lobby.text.1c62d921
     m_Metadata:
       m_Items: []
   - m_Id: 17041964720988228
@@ -4515,16 +3943,8 @@ MonoBehaviour:
     m_Key: ui.exploration.result.elapsed_time
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554319
-    m_Key: ui.tooltippanel.type_text.5e14b377
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554359
     m_Key: ui.tooltippanel.type_text.14af3e4f
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554320
-    m_Key: ui.tooltippanel.detail.2a364647
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554360
@@ -4753,14 +4173,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31275309844373521
     m_Key: ui.check.slogan
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309840179205
-    m_Key: ui.erosionslot.catalog_text.b6613bfb
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309840179206
-    m_Key: ui.erosionslot.effect_text.e2798d4b
     m_Metadata:
       m_Items: []
   - m_Id: 31275309840179207
@@ -6679,10 +6091,6 @@ MonoBehaviour:
     m_Key: ui.charbutton.name.6f5c6955
     m_Metadata:
       m_Items: []
-  - m_Id: 39639440863502336
-    m_Key: ui.option.text_tmp.5b818f79
-    m_Metadata:
-      m_Items: []
   - m_Id: 39639440863502337
     m_Key: ui.option.text_tmp.bb116d1c
     m_Metadata:
@@ -6743,10 +6151,6 @@ MonoBehaviour:
     m_Key: ui.lobby.text_tmp.a71f2cb3
     m_Metadata:
       m_Items: []
-  - m_Id: 39639440863502356
-    m_Key: ui.lobby.text_tmp.1bd973ec
-    m_Metadata:
-      m_Items: []
   - m_Id: 39639440863502357
     m_Key: ui.lobby.text_tmp.40ebd6d6
     m_Metadata:
@@ -6761,34 +6165,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 39642014844952576
     m_Key: ui.option.label.5be979a5
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39644867965722624
-    m_Key: ui.record.text_tmp.90c7cba7
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39644867965722625
-    m_Key: ui.canvas.text.cbef7693
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39644867965722626
-    m_Key: ui.canvas.text.6ef5a2a3
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39644867965722627
-    m_Key: ui.canvas.text.8ee7f010
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39644867965722628
-    m_Key: ui.canvas.text.120fcfce
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39644867965722629
-    m_Key: ui.canvas.text_tmp.37831b3b
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39644867965722630
-    m_Key: ui.storagepanel.compoundtext.e006cb2b
     m_Metadata:
       m_Items: []
   - m_Id: 42478822804922368
@@ -7705,6 +7081,138 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43116918858440752
     m_Key: data.effect.e_spider_web.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528579735552
+    m_Key: ui.check.selectlabel.2220e9be
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095680
+    m_Key: ui.option.text_tmp.0a8c3b3d
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095681
+    m_Key: ui.option.actionlabel.fef943be
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095682
+    m_Key: ui.option.actionlabel.c2ccaa54
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095683
+    m_Key: ui.option.actionlabel.e060d593
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095684
+    m_Key: ui.option.actionlabel.686f4907
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095685
+    m_Key: ui.option.actionlabel.696f4a9a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095686
+    m_Key: ui.option.actionlabel.6a6f4c2d
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528609095687
+    m_Key: ui.option.actionlabel.636f4128
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289984
+    m_Key: ui.option.actionlabel.d699419f
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289985
+    m_Key: ui.option.actionlabel.b1019a3f
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289986
+    m_Key: ui.option.actionlabel.b2019bd2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289987
+    m_Key: ui.option.actionlabel.b3019d65
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289988
+    m_Key: ui.option.actionlabel.ac019260
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289989
+    m_Key: ui.option.actionlabel.ad0193f3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289990
+    m_Key: ui.option.actionlabel.58d3a3b9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289991
+    m_Key: ui.option.resettext.28fe845e
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289992
+    m_Key: ui.option.gamepadbindinghelp.7145ca61
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289993
+    m_Key: ui.option.label.505c496f
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289994
+    m_Key: ui.record.owneditems.7f35c3dd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289995
+    m_Key: ui.record.name.400c3b61
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289996
+    m_Key: ui.record.entry_text.b221e5a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613289997
+    m_Key: ui.skill_tootippanel.duration_text.1be56be1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290001
+    m_Key: ui.lobby.label.3ae4a507
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290002
+    m_Key: ui.culturetankpanel.nametext.d7f4c86c
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290003
+    m_Key: ui.charactersettingpanel.text_tmp.ca7fc7e9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290005
+    m_Key: ui.lobby.holdlabel.d32921fc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290006
+    m_Key: ui.lobby.playtext.cb275a00
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290007
+    m_Key: lobby.cannot_combine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290008
+    m_Key: warning.compound.ingredients_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935528613290009
+    m_Key: warning.erosion.no_active_conditions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935609454305280
+    m_Key: ui.record.text_tmp.411959f8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43935609466888192
+    m_Key: ui.explorationresultpanel.erosioniconlabel.4c515cd2
     m_Metadata:
       m_Items: []
   m_Metadata:

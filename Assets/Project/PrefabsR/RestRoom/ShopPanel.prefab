@@ -238,11 +238,13 @@ MonoBehaviour:
   hoverRotationTarget: {fileID: 0}
   hoverZRotationAngle: 5
   hoverRotationDuration: 0.2
+  hoverScaleOnly: 0
   toggleClickState: 1
   keepClickedStateWhenPointerExit: 1
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -503,6 +505,98 @@ MonoBehaviour:
   rareRarityWeight: 30
   epicRarityWeight: 25
   uniqueRarityWeight: 15
+--- !u!114 &880123400000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273546924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 30
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  switchRegionsWithLeftStick: 0
+  secondRegionAdditionalRoots: []
+  explicitTargets: []
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1273546928}
+        m_TargetAssemblyTypeName: RestRoomShopPanel, Assembly-CSharp
+        m_MethodName: Close
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  primaryButton: {fileID: 0}
+  primaryLabel: "\uAC70\uB798 \uC885\uB8CC"
+  primaryHint: {fileID: 0}
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  lobbyIconBar: {fileID: 0}
+  lobbyPanelIcon: {fileID: 0}
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
+  horizontalList: 0
+  verticalList: 0
+  showHorizontalDpadHint: 0
+  showVerticalDpadHint: 0
+  confirmLabel: 
+  selectOnMove: 0
+  allowShortcuts: 0
+  hidePrompt: 0
+  directConfirmation: 0
+  yesButton: {fileID: 0}
+  secondaryButton: {fileID: 0}
+  secondaryLabel: 
+  secondaryHint: {fileID: 0}
+  confirmSecondary: 0
+  primaryUsesCancel: 1
+  cancelInnerOnTab: 0
+  requireTargets: 0
+  eventChoiceRoot: {fileID: 0}
+  eventRoom: {fileID: 0}
+  eventChoicePriority: 46
+  yesHint: {fileID: 0}
+  noHint: {fileID: 0}
+  mapScroll: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  readyUnequipButton: {fileID: 0}
+  readyUnequipHint: {fileID: 0}
+  readyUnequipHoldFill: {fileID: 0}
+  readyActionHoldDuration: 0.5
+  readyPlayHoldFill: {fileID: 0}
+  readyRegionLines: []
+  erosionCatalog: {fileID: 0}
+  relicShop: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  skillRegionLine: {fileID: 0}
+  runeRegionLine: {fileID: 0}
+  characterPreviousHint: {fileID: 0}
+  characterNextHint: {fileID: 0}
+  battleSetting: {fileID: 0}
 --- !u!1 &1618568920
 GameObject:
   m_ObjectHideFlags: 0
@@ -808,38 +902,3 @@ MonoBehaviour:
   localizationKey: common.back
   koreanSource: "\uB4A4\uB85C"
   automaticallyRegistered: 1
---- !u!114 &880123400000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1273546924}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  priority: 30
-  regions: []
-  firstSelection: {fileID: 0}
-  cancelButton: {fileID: 0}
-  onCancel:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1273546928}
-        m_TargetAssemblyTypeName: RestRoomShopPanel, Assembly-CSharp
-        m_MethodName: Close
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument:
-          m_BoolArgument: 0
-        m_CallState: 2
-  primaryButton: {fileID: 0}
-  primaryLabel: "\uac70\ub798 \uc885\ub8cc"
-  tabs: []
-  primaryUsesCancel: 1
