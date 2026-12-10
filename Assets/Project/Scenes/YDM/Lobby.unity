@@ -17773,6 +17773,7 @@ GameObject:
   - component: {fileID: 219312353}
   - component: {fileID: 219312355}
   - component: {fileID: 219312354}
+  - component: {fileID: 219312356}
   m_Layer: 0
   m_Name: PlayText
   m_TagString: Untagged
@@ -17899,6 +17900,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 219312352}
   m_CullTransparentMesh: 1
+--- !u!114 &219312356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219312352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 219312354}
+  localizationKey: ui.lobby.playtext.cb275a00
+  koreanSource: "\uC7A5\uCC29 \uD574\uC81C"
+  automaticallyRegistered: 1
 --- !u!1 &222358685
 GameObject:
   m_ObjectHideFlags: 0
@@ -35048,6 +35065,7 @@ GameObject:
   - component: {fileID: 627731516}
   - component: {fileID: 627731519}
   - component: {fileID: 627731518}
+  - component: {fileID: 627731520}
   m_Layer: 0
   m_Name: PlayText
   m_TagString: Untagged
@@ -35174,6 +35192,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 627731515}
   m_CullTransparentMesh: 1
+--- !u!114 &627731520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627731515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 627731518}
+  localizationKey: ui.ready_panel.depart
+  koreanSource: "\uCD9C\uC815"
+  automaticallyRegistered: 1
 --- !u!1 &629210856
 GameObject:
   m_ObjectHideFlags: 0
@@ -37566,8 +37600,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 685449463}
-  localizationKey: ui.lobby.text_tmp.1bd973ec
-  koreanSource: "\uACE0\uC720"
+  localizationKey: ui.charactersettingpanel.text_tmp.ca7fc7e9
+  koreanSource: "\uC804\uC6A9"
   automaticallyRegistered: 1
 --- !u!1 &686796171
 GameObject:
@@ -57182,6 +57216,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 914450477}
   m_CullTransparentMesh: 1
+--- !u!114 &919921509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880123402100000005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 880123402100000008}
+  localizationKey: ui.lobby.label.3ae4a507
+  koreanSource: "\uCD08\uAE30\uD654"
+  automaticallyRegistered: 1
 --- !u!1 &922872586
 GameObject:
   m_ObjectHideFlags: 0
@@ -69520,6 +69570,7 @@ GameObject:
   - component: {fileID: 1309573391}
   - component: {fileID: 1309573393}
   - component: {fileID: 1309573392}
+  - component: {fileID: 1309573394}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -69646,6 +69697,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1309573390}
   m_CullTransparentMesh: 1
+--- !u!114 &1309573394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1309573390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 1309573392}
+  localizationKey: ui.lobby.refresh
+  koreanSource: "\uC0C8\uB85C\uACE0\uCE68"
+  automaticallyRegistered: 1
 --- !u!1 &1311918785
 GameObject:
   m_ObjectHideFlags: 0
@@ -107745,8 +107812,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 1806657413}
-  localizationKey: ui.lobby.culture.material
-  koreanSource: "\uC7AC\uB8CC"
+  localizationKey: ui.culturetankpanel.nametext.d7f4c86c
+  koreanSource: "\uCC3D\uACE0"
   automaticallyRegistered: 1
 --- !u!114 &1806657413
 MonoBehaviour:
@@ -123311,6 +123378,7 @@ GameObject:
   - component: {fileID: 880130004113}
   - component: {fileID: 880130004115}
   - component: {fileID: 880130004114}
+  - component: {fileID: 880130004118}
   m_Layer: 5
   m_Name: HoldLabel
   m_TagString: Untagged
@@ -123474,6 +123542,22 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 42, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &880130004118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880130004112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 880130004114}
+  localizationKey: ui.lobby.holdlabel.d32921fc
+  koreanSource: "\uD640\uB4DC"
+  automaticallyRegistered: 1
 --- !u!1 &880130004200
 GameObject:
   m_ObjectHideFlags: 0
@@ -123774,6 +123858,7 @@ GameObject:
   - component: {fileID: 880130004213}
   - component: {fileID: 880130004215}
   - component: {fileID: 880130004214}
+  - component: {fileID: 880130004218}
   m_Layer: 5
   m_Name: HoldLabel
   m_TagString: Untagged
@@ -123937,6 +124022,22 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 42, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &880130004218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880130004212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 880130004214}
+  localizationKey: ui.lobby.holdlabel.d32921fc
+  koreanSource: "\uD640\uB4DC"
+  automaticallyRegistered: 1
 --- !u!1 &48034810006524695
 GameObject:
   m_ObjectHideFlags: 0
@@ -125166,6 +125267,7 @@ GameObject:
   - component: {fileID: 880123402100000006}
   - component: {fileID: 880123402100000007}
   - component: {fileID: 880123402100000008}
+  - component: {fileID: 919921509}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged

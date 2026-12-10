@@ -129,11 +129,13 @@ MonoBehaviour:
   hoverRotationTarget: {fileID: 0}
   hoverZRotationAngle: 5
   hoverRotationDuration: 0.2
+  hoverScaleOnly: 0
   toggleClickState: 1
   keepClickedStateWhenPointerExit: 1
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -192,9 +194,15 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 3807724373862350136}
   - {fileID: 3787255267847105856}
+  pressOnly: 0
+  mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
+  useAnimatedFeedback: 0
+  hoverFadeDuration: 0.1
+  pressDuration: 0.24
+  pressScale: 1.05
 --- !u!114 &2651014807065039650
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -350,11 +358,13 @@ MonoBehaviour:
   hoverRotationTarget: {fileID: 0}
   hoverZRotationAngle: 5
   hoverRotationDuration: 0.2
+  hoverScaleOnly: 0
   toggleClickState: 1
   keepClickedStateWhenPointerExit: 1
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -413,9 +423,15 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 7864284941399089744}
   - {fileID: 498102482279700334}
+  pressOnly: 0
+  mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
+  useAnimatedFeedback: 0
+  hoverFadeDuration: 0.1
+  pressDuration: 0.24
+  pressScale: 1.05
 --- !u!114 &3004058933467678228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -725,11 +741,13 @@ MonoBehaviour:
   hoverRotationTarget: {fileID: 0}
   hoverZRotationAngle: 5
   hoverRotationDuration: 0.2
+  hoverScaleOnly: 0
   toggleClickState: 1
   keepClickedStateWhenPointerExit: 1
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -788,9 +806,15 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 1962425458220739673}
   - {fileID: 33039426865221792}
+  pressOnly: 0
+  mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
+  useAnimatedFeedback: 0
+  hoverFadeDuration: 0.1
+  pressDuration: 0.24
+  pressScale: 1.05
 --- !u!114 &4185162109754831970
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -981,6 +1005,7 @@ MonoBehaviour:
   clickSoundId: ui.normal.click
   clickVolume: 1
   playOnDisable: 1
+  playDisableSoundOnRejectedPress: 0
   disableSoundId: ui.back.click
   disableVolume: 1
 --- !u!1 &1212762118
@@ -1812,11 +1837,13 @@ MonoBehaviour:
   hoverRotationTarget: {fileID: 0}
   hoverZRotationAngle: 5
   hoverRotationDuration: 0.2
+  hoverScaleOnly: 0
   toggleClickState: 1
   keepClickedStateWhenPointerExit: 1
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -1835,9 +1862,15 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 1288807458510126384}
   - {fileID: 1263521193203177314}
+  pressOnly: 0
+  mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
+  useAnimatedFeedback: 0
+  hoverFadeDuration: 0.1
+  pressDuration: 0.24
+  pressScale: 1.05
 --- !u!114 &6135092456575369848
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2845,11 +2878,13 @@ MonoBehaviour:
   hoverRotationTarget: {fileID: 0}
   hoverZRotationAngle: 5
   hoverRotationDuration: 0.2
+  hoverScaleOnly: 0
   toggleClickState: 1
   keepClickedStateWhenPointerExit: 1
   usePersistentClickedState: 0
   clearClickedStateWhenAnotherButtonHovered: 1
   usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
@@ -2868,9 +2903,15 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 697839722378869204}
   - {fileID: 7807669517019763478}
+  pressOnly: 0
+  mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
+  useAnimatedFeedback: 0
+  hoverFadeDuration: 0.1
+  pressDuration: 0.24
+  pressScale: 1.05
 --- !u!114 &4417256956646563067
 MonoBehaviour:
   m_ObjectHideFlags: 0
