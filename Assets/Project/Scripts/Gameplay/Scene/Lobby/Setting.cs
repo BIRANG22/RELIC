@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Data;
+using Relic.Gameplay.Data;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -46,7 +46,7 @@ public class Setting : MonoBehaviour
     [SerializeField] private TMP_Text characterExpText;
 
     [Header("Character Level Number Change Effect")]
-    [Tooltip("레벨/경험치 수치가 변할 때 이전 값에서 새 값까지 숫자가 변화하는 시간입니다.")]
+    [Tooltip("??/??? ??? ?? ? ?? ??? ? ??? ??? ???? ?????.")]
     [SerializeField, Min(0f)] private float levelNumberChangeDuration = 0.2f;
 
     [Header("Test Level Settings")]
@@ -78,15 +78,15 @@ public class Setting : MonoBehaviour
     [SerializeField, HideInInspector] private Color tabSelectedColor = new Color(1f, 0.78f, 0.25f, 1f);
 
     [Header("Setting Area Slide Effect")]
-    [Tooltip("스킬 영역에서 함께 이동할 BackGround입니다. 비어 있으면 자동으로 찾습니다.")]
+    [Tooltip("?? ???? ?? ??? BackGround???. ?? ??? ???? ????.")]
     [SerializeField, HideInInspector] private RectTransform skillAreaBackGround;
-    [Tooltip("스킬 영역에서 함께 이동할 SkillSettingPanel입니다. 비어 있으면 자동으로 찾습니다.")]
+    [Tooltip("?? ???? ?? ??? SkillSettingPanel???. ?? ??? ???? ????.")]
     [SerializeField, HideInInspector] private RectTransform skillSettingPanelRect;
-    [Tooltip("룬 영역에서 함께 이동할 BackGround입니다. 비어 있으면 자동으로 찾습니다.")]
+    [Tooltip("? ???? ?? ??? BackGround???. ?? ??? ???? ????.")]
     [SerializeField, HideInInspector] private RectTransform runeAreaBackGround;
-    [Tooltip("룬 영역에서 함께 이동할 RuneSettingPanel입니다. 비어 있으면 자동으로 찾습니다.")]
+    [Tooltip("? ???? ?? ??? RuneSettingPanel???. ?? ??? ???? ????.")]
     [SerializeField, HideInInspector] private RectTransform runeSettingPanelRect;
-    [Tooltip("영역이 목표 위치까지 이동하는 시간입니다.")]
+    [Tooltip("??? ?? ???? ???? ?????.")]
     [SerializeField, HideInInspector] private float areaMoveDuration = 0.25f;
 
     [Header("Setting Area Tab Sound Effect")]
@@ -151,7 +151,7 @@ public class Setting : MonoBehaviour
         BindProfileGradtionIfNeeded();
         ProtectDynamicCharacterName();
 
-        // 탭 전환 중에도 오브젝트가 꺼지지 않도록 두 영역은 항상 활성화한다.
+        // ? ?? ??? ????? ??? ??? ? ??? ?? ?????.
         if (skillArea != null)
             skillArea.SetActive(true);
 
@@ -178,8 +178,8 @@ public class Setting : MonoBehaviour
     }
 
     /// <summary>
-    /// A/D 입력이 탭 버튼 사이의 Unity UI 자동 네비게이션으로 처리되지 않도록 한다.
-    /// 탭 전환은 Tab 키와 직접 클릭으로만 처리한다.
+    /// A/D ??? ? ?? ??? Unity UI ?? ??????? ???? ??? ??.
+    /// ? ??? Tab ?? ?? ????? ????.
     /// </summary>
     private void DisableTabButtonNavigation()
     {
@@ -197,9 +197,9 @@ public class Setting : MonoBehaviour
         navigation.mode = Navigation.Mode.None;
         button.navigation = navigation;
 
-        // 현재 탭 색상은 Setting에서 직접 관리한다.
-        // EventSystem 선택 상태가 CharacterSelect로 이동해도 탭 색상이 깜빡이지 않도록
-        // Button의 Color Tint 전환이 Target Graphic 색상을 덮어쓰지 않게 한다.
+        // ?? ? ??? Setting?? ?? ????.
+        // EventSystem ?? ??? CharacterSelect? ???? ? ??? ???? ???
+        // Button? Color Tint ??? Target Graphic ??? ???? ?? ??.
         button.transition = Selectable.Transition.None;
     }
 
@@ -231,7 +231,7 @@ public class Setting : MonoBehaviour
 
     private IEnumerator OpenPendingPartySettingRoutine()
     {
-        // 패널이 활성화된 첫 프레임의 Start/초기화가 끝난 뒤 선택 캐릭터를 적용합니다.
+        // ??? ???? ? ???? Start/???? ?? ? ?? ???? ?????.
         yield return null;
 
         int partyIndex = pendingPartyIndex;
@@ -268,14 +268,14 @@ public class Setting : MonoBehaviour
     }
 
     /// <summary>
-    /// 외부 키보드 입력 컨트롤러에서 호출한다.
-    /// 프리뷰 → 룬 → 스킬 → 프리뷰 순서로 한 단계만 전환하며,
-    /// 버튼 클릭과 같은 등장/퇴장 효과음을 재생한다.
+    /// ?? ??? ?? ?????? ????.
+    /// ??? ? ? ? ?? ? ??? ??? ? ??? ????,
+    /// ?? ??? ?? ??/?? ???? ????.
     /// </summary>
     public void CycleTabByKeyboard()
     {
-        // CharacterSettingPanel의 탭 전환 버튼은 제거되었습니다.
-        // 스킬/파편 영역은 한 화면에서 항상 고정 표시합니다.
+        // CharacterSettingPanel? ? ?? ??? ???????.
+        // ??/?? ??? ? ???? ?? ?? ?????.
         ShowAllSettingAreasStatic();
     }
 
@@ -334,8 +334,8 @@ public class Setting : MonoBehaviour
 
     private void CloseFromSharedBackground()
     {
-        // BackgroundPanel과 시각적으로 자연스럽게 이어지도록 CharacterSettingPanel도
-        // 페이드 아웃을 끝낸 뒤 비활성화합니다.
+        // BackgroundPanel? ????? ????? ????? CharacterSettingPanel?
+        // ??? ??? ?? ? ???????.
         if (characterSettingClosing)
             return;
 
@@ -356,9 +356,9 @@ public class Setting : MonoBehaviour
     }
 
     /// <summary>
-    /// CharacterSettingPanel 루트 자체는 페이드하지 않고, Gradtion으로 이어지는 경로의
-    /// 형제 가지들만 CanvasGroup으로 묶습니다. 이렇게 하면 Gradtion은 처음부터 그대로
-    /// 보이고 나머지 UI만 부드럽게 나타나고 사라집니다.
+    /// CharacterSettingPanel ?? ??? ????? ??, Gradtion?? ???? ???
+    /// ?? ???? CanvasGroup?? ????. ??? ?? Gradtion? ???? ???
+    /// ??? ??? UI? ???? ???? ?????.
     /// </summary>
     private void BuildCharacterSettingFadeTargets()
     {
@@ -424,7 +424,7 @@ public class Setting : MonoBehaviour
 
         characterSettingClosing = false;
 
-        // 루트 CanvasGroup은 입력 차단에만 사용합니다. 알파를 변경하면 Gradtion도 같이 페이드됩니다.
+        // ?? CanvasGroup? ?? ???? ?????. ??? ???? Gradtion? ?? ??????.
         characterSettingCanvasGroup.alpha = 1f;
         characterSettingCanvasGroup.interactable = false;
         characterSettingCanvasGroup.blocksRaycasts = false;
@@ -588,8 +588,8 @@ public class Setting : MonoBehaviour
     }
 
     /// <summary>
-    /// CharacterSettingPanel/InfoText는 현재 선택 캐릭터에 따라 런타임에서 직접 갱신됩니다.
-    /// 정적 로컬라이징 컴포넌트가 패널 전환 직후 이전 문구를 다시 덮어쓰지 못하게 보호합니다.
+    /// CharacterSettingPanel/InfoText? ?? ?? ???? ?? ????? ?? ?????.
+    /// ?? ????? ????? ?? ?? ?? ?? ??? ?? ???? ??? ?????.
     /// </summary>
     private void ProtectDynamicCharacterInfoText()
     {
@@ -642,8 +642,8 @@ public class Setting : MonoBehaviour
 
     private void InitTabButtons()
     {
-        // 기존 Button OnClick과 UIPanelButton의 클릭 효과음 연결은 건드리지 않는다.
-        // 실제 마우스 클릭의 PointerDown 시점에서만 탭 전환 효과음을 먼저 재생한다.
+        // ?? Button OnClick? UIPanelButton? ?? ??? ??? ???? ???.
+        // ?? ??? ??? PointerDown ????? ? ?? ???? ?? ????.
         SetupTabPointerSoundRelay(previewButton, SettingTab.Preview);
         SetupTabPointerSoundRelay(skillButton, SettingTab.Skill);
         SetupTabPointerSoundRelay(runeButton, SettingTab.Rune);
@@ -734,10 +734,10 @@ public class Setting : MonoBehaviour
 
     public void OpenCharacterSetting(string characterId)
     {
-        // 캐릭터를 전환할 때 이전 캐릭터의 스킬/룬 상태를 다시 저장하지 않는다.
-        // 각 패널에서 변경한 내용은 기존 저장 시점에 처리한다.
+        // ???? ??? ? ?? ???? ??/? ??? ?? ???? ???.
+        // ? ???? ??? ??? ?? ?? ??? ????.
 
-        // CharacterSettingPanel에 들어올 때마다 항상 프리뷰 탭부터 표시한다.
+        // CharacterSettingPanel? ??? ??? ?? ??? ??? ????.
         if (currentTab == SettingTab.Preview)
             currentTab = SettingTab.Skill;
 
@@ -780,8 +780,8 @@ public class Setting : MonoBehaviour
     }
 
     /// <summary>
-    /// CharacterSettingPanel이 아직 비활성 상태면 슬롯 선택을 예약하고,
-    /// 패널 활성화/초기화가 끝난 다음 해당 캐릭터를 엽니다.
+    /// CharacterSettingPanel? ?? ??? ??? ?? ??? ????,
+    /// ?? ???/???? ?? ?? ?? ???? ???.
     /// </summary>
     public void OpenPartySettingWhenActive(int partyIndex)
     {
@@ -812,8 +812,8 @@ public class Setting : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(characterId))
         {
-            // 빈 슬롯이면 현재 파티에 아직 편성되지 않은 캐릭터 중
-            // CharacterSelect에서 가장 앞에 있는 사용 가능한 캐릭터를 보여준다.
+            // ? ???? ?? ??? ?? ???? ?? ??? ?
+            // CharacterSelect?? ?? ?? ?? ?? ??? ???? ????.
             if (charPick == null ||
                 !charPick.TrySelectFirstUnassignedCharacterForSetting(out characterId))
             {
@@ -824,8 +824,8 @@ public class Setting : MonoBehaviour
         }
         else
         {
-            // 외부의 Character1~3 슬롯에서 설정 화면을 연 경우에도
-            // CharacterSelect의 CharBtn 선택 상태를 실제 파티 캐릭터와 맞춘다.
+            // ??? Character1~3 ???? ?? ??? ? ????
+            // CharacterSelect? CharBtn ?? ??? ?? ?? ???? ???.
             if (charPick != null)
                 charPick.SelectViewedCharacterForSetting(characterId);
         }
@@ -860,12 +860,12 @@ public class Setting : MonoBehaviour
         SaveBeforeBattle();
 
         /*
-         * 여기서 실제 프리셋 변경 로직을 처리하면 됨.
-         * 예:
+         * ??? ?? ??? ?? ??? ???? ?.
+         * ?:
          * currentRuntimeData.ActivePresetIndex = presetIndex;
          *
-         * 단, CharacterRuntimeData에 ActivePresetIndex가 아직 없다면
-         * 해당 필드를 추가해야 함.
+         * ?, CharacterRuntimeData? ActivePresetIndex? ?? ???
+         * ?? ??? ???? ?.
          */
 
         RefreshAllPanels();
@@ -919,8 +919,8 @@ public class Setting : MonoBehaviour
     }
 
     /// <summary>
-    /// 사용자가 프리뷰/스킬/룬 버튼을 직접 눌렀을 때만 탭 이동 효과음을 재생한다.
-    /// 초기화나 다른 스크립트에서 Show...Setting()을 호출하는 경우에는 재생하지 않는다.
+    /// ???? ???/??/? ??? ?? ??? ?? ? ?? ???? ????.
+    /// ???? ?? ?????? Show...Setting()? ???? ???? ???? ???.
     /// </summary>
     private void PlayUserTabTransitionSound(SettingTab targetTab)
     {
@@ -931,19 +931,19 @@ public class Setting : MonoBehaviour
 
         if (targetTab == SettingTab.Preview)
         {
-            // 숨겨져 있던 스킬 또는 룬 영역이 다시 등장한다.
+            // ??? ?? ?? ?? ? ??? ?? ????.
             PlayTabTransitionSound(AudioIds.Sfx.CharacterSettingAreaAppear);
             return;
         }
 
         if (previousTab == SettingTab.Preview)
         {
-            // 프리뷰에서 스킬 또는 룬 탭으로 이동하면 한 영역이 나간다.
+            // ????? ?? ?? ? ??? ???? ? ??? ???.
             PlayTabTransitionSound(AudioIds.Sfx.CharacterSettingAreaExit);
             return;
         }
 
-        // 스킬과 룬 사이를 전환하면 기존 영역은 나가고 새 영역은 등장한다.
+        // ??? ? ??? ???? ?? ??? ??? ? ??? ????.
         PlayTabTransitionSound(AudioIds.Sfx.CharacterSettingAreaExit);
         PlayTabTransitionSound(AudioIds.Sfx.CharacterSettingAreaAppear);
     }
@@ -1035,8 +1035,8 @@ public class Setting : MonoBehaviour
         currentRuntimeData = null;
         currentPartyIndex = -1;
 
-        // 캐릭터 정보가 없는 잠금 버튼을 선택해도 빈칸으로 보이지 않도록
-        // 기본 안내 문구와 0 수치를 표시한다.
+        // ??? ??? ?? ?? ??? ???? ???? ??? ???
+        // ?? ?? ??? 0 ??? ????.
         if (characterNameText != null)
             characterNameText.text = GameLocalization.Get(LocalizationKeys.Character.Locked);
 
@@ -1262,8 +1262,8 @@ public class Setting : MonoBehaviour
             return;
 
         /*
-         * CharacterRuntimeData에 ActivePresetIndex 같은 값이 있다면 여기서 사용.
-         * 지금은 임시로 선택 없음 처리.
+         * CharacterRuntimeData? ActivePresetIndex ?? ?? ??? ??? ??.
+         * ??? ??? ?? ?? ??.
          */
         int activePresetIndex = -1;
 
@@ -1288,8 +1288,8 @@ public class Setting : MonoBehaviour
         SetButtonColor(skillButton, currentTab == SettingTab.Skill ? tabSelectedColor : tabNormalColor);
         SetButtonColor(runeButton, currentTab == SettingTab.Rune ? tabSelectedColor : tabNormalColor);
 
-        // EventSystem 포커스와 무관하게 실제 탭 상태를 기준으로 Glow를 동기화합니다.
-        // CharBtn으로 캐릭터를 변경해 탭 UI가 다시 갱신되어도 현재 탭의 Glow가 유지됩니다.
+        // EventSystem ???? ???? ?? ? ??? ???? Glow? ??????.
+        // CharBtn?? ???? ??? ? UI? ?? ????? ?? ?? Glow? ?????.
         SetTabButtonGlowSelected(previewButton, currentTab == SettingTab.Preview);
         SetTabButtonGlowSelected(skillButton, currentTab == SettingTab.Skill);
         SetTabButtonGlowSelected(runeButton, currentTab == SettingTab.Rune);
@@ -1480,10 +1480,10 @@ public class Setting : MonoBehaviour
         if (string.IsNullOrEmpty(introduction))
             return string.Empty;
 
-        // GameData 소개문은 일반 큰따옴표(" "), 스마트 따옴표(“ ”) 둘 다 사용할 수 있습니다.
-        // 따옴표 안에 줄바꿈이 있어도 시작/종료 따옴표 사이 전체를 중앙 정렬합니다.
-        int firstQuote = introduction.IndexOf('“');
-        char closingQuote = '”';
+        // GameData ???? ?? ????(" "), ??? ???(" ") ? ? ??? ? ????.
+        // ??? ?? ???? ??? ??/?? ??? ?? ??? ?? ?????.
+        int firstQuote = introduction.IndexOf('"');
+        char closingQuote = '"';
 
         if (firstQuote < 0)
         {
@@ -1502,8 +1502,8 @@ public class Setting : MonoBehaviour
         string quotedText = introduction.Substring(firstQuote, secondQuote - firstQuote + 1);
         string afterQuote = introduction.Substring(secondQuote + 1);
 
-        // TMP 정렬 태그 안에서도 GameData 셀의 줄바꿈이 확실히 유지되도록
-        // 인용문 내부의 실제 개행 문자를 <br> 태그로 변환합니다.
+        // TMP ?? ?? ???? GameData ?? ???? ??? ?????
+        // ??? ??? ?? ?? ??? <br> ??? ?????.
         quotedText = quotedText
             .Replace("\r\n", "<br>")
             .Replace("\r", "<br>")
@@ -1513,8 +1513,8 @@ public class Setting : MonoBehaviour
     }
 
     /// <summary>
-    /// 새 CharacterSettingPanel 구조에서는 Skill_Area 자체에 SkillSettingPanel이 붙어 있습니다.
-    /// 인스펙터에 예전 참조가 남아 있거나 비어 있어도 현재 Skill_Area의 컴포넌트를 우선 연결합니다.
+    /// ? CharacterSettingPanel ????? Skill_Area ??? SkillSettingPanel? ?? ????.
+    /// ????? ?? ??? ?? ??? ?? ??? ?? Skill_Area? ????? ?? ?????.
     /// </summary>
     private void BindSkillSettingPanelIfNeeded()
     {
@@ -1636,14 +1636,14 @@ public class Setting : MonoBehaviour
 
     private void BindCharacterInfoTextIfNeeded()
     {
-        // 인스펙터 참조가 현재 CharacterSettingPanel 내부의 유효한 텍스트면 그대로 사용합니다.
+        // ???? ??? ?? CharacterSettingPanel ??? ??? ???? ??? ?????.
         if (characterInfoText != null && characterInfoText.transform.IsChildOf(transform))
             return;
 
         characterInfoText = null;
 
-        // 현재 계층 구조의 실제 이름은 InfoText입니다.
-        // 다른 패널에 같은 이름의 TMP가 있어도 잘못 잡지 않도록 Setting 자신의 자식만 검색합니다.
+        // ?? ?? ??? ?? ??? InfoText???.
+        // ?? ??? ?? ??? TMP? ??? ?? ?? ??? Setting ??? ??? ?????.
         TMP_Text[] texts = GetComponentsInChildren<TMP_Text>(true);
 
         for (int i = 0; i < texts.Length; i++)
@@ -1656,7 +1656,7 @@ public class Setting : MonoBehaviour
             }
         }
 
-        // 구 씬/프리팹 호환용 이름도 유지합니다.
+        // ? ?/??? ??? ??? ?????.
         for (int i = 0; i < texts.Length; i++)
         {
             TMP_Text candidate = texts[i];
@@ -1739,8 +1739,8 @@ public class Setting : MonoBehaviour
 }
 
 /// <summary>
-/// 프리뷰/스킬/룬 버튼의 실제 마우스 클릭 시작 시점만 Setting에 전달한다.
-/// Button의 기존 OnClick 및 UIPanelButton 효과음 연결은 변경하지 않는다.
+/// ???/??/? ??? ?? ??? ?? ?? ??? Setting? ????.
+/// Button? ?? OnClick ? UIPanelButton ??? ??? ???? ???.
 /// </summary>
 public sealed class SettingTabPointerSoundRelay : MonoBehaviour, IPointerDownHandler
 {
@@ -1775,19 +1775,20 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
     private float resolutionScale;
     private Vector2 offset;
     private Vector3 origin;
-    private Bounds? portraitBounds;
+    private Vector2 referenceFrameSize;
 
     public Transform PrefabTransformRoot { get; private set; }
 
     public GameObject Initialize(GameObject prefab, RectTransform target,
         float units, float resolution, Vector2 renderOffset, int rendererIndex,
         Vector3 prefabPosition, Vector3 prefabScale, int stageIndex = 0,
-        bool unscaledAnimation = false, bool fitToPortrait = false)
+        bool unscaledAnimation = false, Vector2 referenceFrameSize = default, bool useTargetAsVisual = false)
     {
         root = target;
         unitsToUI = Mathf.Max(0.01f, units);
         resolutionScale = Mathf.Max(0.25f, resolution);
         offset = renderOffset;
+        this.referenceFrameSize = referenceFrameSize;
         stage = new GameObject("__ProfileRenderStage");
         stage.SetActive(false);
         origin = new Vector3(10000f + stageIndex * 256f, 10000f, 0f);
@@ -1828,28 +1829,24 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
         cameraData.SetRenderer(rendererIndex);
         cameraData.renderPostProcessing = false;
 
-        var visual = new GameObject("__ProfileCanvasVisuals", typeof(RectTransform), typeof(RawImage));
-        visual.transform.SetParent(root, false);
-        image = visual.GetComponent<RawImage>();
-        image.raycastTarget = false;
-        var rect = image.rectTransform;
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        rect.localScale = Vector3.one;
-        stage.SetActive(isActiveAndEnabled);
-        if (fitToPortrait)
+        if (useTargetAsVisual)
         {
-            foreach (var renderer in instance.GetComponentsInChildren<Renderer>())
-            {
-                if (!renderer.enabled)
-                    continue;
-
-                Bounds bounds = portraitBounds ?? renderer.bounds;
-                bounds.Encapsulate(renderer.bounds);
-                portraitBounds = bounds;
-            }
+            image = root.GetComponent<RawImage>();
+            if (image == null) image = root.gameObject.AddComponent<RawImage>();
         }
+        else
+        {
+            var visual = new GameObject("__ProfileCanvasVisuals", typeof(RectTransform), typeof(RawImage));
+            visual.transform.SetParent(root, false);
+            image = visual.GetComponent<RawImage>();
+            var rect = image.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            rect.localScale = Vector3.one;
+        }
+        image.raycastTarget = false;
+        stage.SetActive(isActiveAndEnabled);
         UpdateTarget();
         return instance;
     }
@@ -1903,14 +1900,13 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
             image.texture = texture;
         }
         previewCamera.aspect = w / h;
-        previewCamera.orthographicSize = h / (2f * unitsToUI);
+        float displayUnits = unitsToUI;
+        if (referenceFrameSize.x > 0f && referenceFrameSize.y > 0f)
+            displayUnits *= Mathf.Min(w / referenceFrameSize.x, h / referenceFrameSize.y);
+
+        previewCamera.orthographicSize = h / (2f * displayUnits);
         Vector2 center = new Vector2((0.5f - root.pivot.x) * w,
-            (0.5f - root.pivot.y) * h) / unitsToUI + offset;
-        if (portraitBounds is Bounds bounds)
-        {
-            previewCamera.orthographicSize = Mathf.Max(bounds.extents.y, bounds.extents.x / previewCamera.aspect, 0.01f) * 1.08f;
-            center = (Vector2)(bounds.center - origin) + offset;
-        }
+            (0.5f - root.pivot.y) * h) / displayUnits + offset;
         previewCamera.transform.position = origin + new Vector3(center.x, center.y, -20f);
         previewCamera.transform.rotation = Quaternion.identity;
     }
