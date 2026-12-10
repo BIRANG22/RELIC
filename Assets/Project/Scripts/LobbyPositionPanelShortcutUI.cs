@@ -335,8 +335,8 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             if (useReferencePalette && entry.iconImage != null)
             {
                 entry.iconImage.color = entry.useIconColor
-                    ? Color.Lerp(entry.iconColor, Color.white, selected ? 0.3f : hovered ? 0.2f : 0f)
-                    : selected ? selectedIconColor : hovered ? hoveredIconColor : normalIconColor;
+                    ? entry.iconColor
+                    : normalIconColor;
             }
             if (entry.iconButton != null && entry.iconButton.TryGetComponent(out ActivateObjectsOnClick nameDisplay))
                 nameDisplay.SetSelectionHidden(selected);

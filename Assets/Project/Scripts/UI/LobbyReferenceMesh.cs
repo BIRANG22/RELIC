@@ -6,7 +6,7 @@ using UnityEngine.UI;
 [ExecuteAlways, DisallowMultipleComponent, RequireComponent(typeof(Image))]
 public sealed class LobbyReferenceMesh : BaseMeshEffect
 {
-    public enum Shape { Gradient, Ribbon, Frame, RoundedFill, RoundedOutline, Explore, Selection, Divider, HeaderLine, PlatformFill, PlatformOutline, RadialGradient }
+    public enum Shape { Gradient, Ribbon, Frame, RoundedFill, RoundedOutline, Explore, Selection, Divider, HeaderLine, PlatformFill, PlatformOutline, RadialGradient, HexagonOutline }
 
     [SerializeField] private Shape shape;
     [SerializeField] private Color topLeft = Color.white;
@@ -80,7 +80,7 @@ public sealed class LobbyReferenceMesh : BaseMeshEffect
         pixelScale = GetPixelScale();
         vh.Clear();
         if (rect.width <= 0f || rect.height <= 0f) return;
-        if (shape == Shape.Frame || shape == Shape.Ribbon || shape == Shape.PlatformOutline)
+        if (shape == Shape.Frame || shape == Shape.Ribbon || shape == Shape.PlatformOutline || shape == Shape.HexagonOutline)
             rect = InsetForStroke(rect);
         switch (shape)
         {
@@ -91,6 +91,7 @@ public sealed class LobbyReferenceMesh : BaseMeshEffect
             case Shape.RoundedFill: Rounded(false); break;
             case Shape.RoundedOutline: Rounded(true); break;
             case Shape.Explore: Explore(); break;
+            case Shape.HexagonOutline: HexagonOutline(); break;
             case Shape.Selection: Selection(); break;
             case Shape.Divider: Divider(); break;
             case Shape.PlatformFill: Platform(false); break;
@@ -240,6 +241,15 @@ public sealed class LobbyReferenceMesh : BaseMeshEffect
         float margin = Mathf.Max(lineWidth, minimumPixelWidth / pixelScale) * 0.5f + antiAliasPixels / pixelScale;
         margin = Mathf.Min(margin, Mathf.Min(bounds.width, bounds.height) * 0.49f);
         return Rect.MinMaxRect(bounds.xMin + margin, bounds.yMin + margin, bounds.xMax - margin, bounds.yMax - margin);
+    }
+
+    private void HexagonOutline()
+    {
+        float inset = Mathf.Min(rect.height * 0.28f, rect.width * 0.12f);
+        Vector2 a = Point(0, 0.5f), b = Point(0, 1) + Vector2.right * inset;
+        Vector2 c = Point(1, 1) - Vector2.right * inset, d = Point(1, 0.5f);
+        Vector2 e = Point(1, 0) - Vector2.right * inset, f = Point(0, 0) + Vector2.right * inset;
+        Line(a, b); Line(b, c); Line(c, d); Line(d, e); Line(e, f); Line(f, a);
     }
 
     private void Platform(bool outline)
