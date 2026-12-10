@@ -19,9 +19,11 @@ namespace Relic.Editor.SkillWorkbench
         SkillRecord selected;
         DataManager context;
         SoundDatabase sound;
-        BattleUnitAnimator sceneSource;
         string query = "";
         int kind;
+        string gradeFilter = "전체", ownerFilter = "전체";
+        double nextSourceCheck;
+        long sourceStamp;
         int tab;
         string owner;
         string error;
@@ -90,6 +92,16 @@ namespace Relic.Editor.SkillWorkbench
         void Tick()
         {
             if (rebuild) { rebuild = false; Resolve(); }
+            if (!EditorApplication.isPlayingOrWillChangePlaymode && EditorApplication.timeSinceStartup >= nextSourceCheck)
+            {
+                nextSourceCheck = EditorApplication.timeSinceStartup + 1;
+                try
+                {
+                    long stamp = File.GetLastWriteTimeUtc(SkillEditorCatalog.SourcePath).Ticks;
+                    if (stamp != sourceStamp) Refresh();
+                }
+                catch (IOException) { /* Excel may still be saving. Retry without discarding drafts. */ }
+            }
             hasUnsavedChanges = workspace?.HasChanges == true;
             if (hasUnsavedChanges && !reloadLocked) { reloadLocked = true; EditorApplication.LockReloadAssemblies(); }
             else if (!hasUnsavedChanges && reloadLocked) { reloadLocked = false; EditorApplication.UnlockReloadAssemblies(); }
@@ -105,12 +117,11 @@ namespace Relic.Editor.SkillWorkbench
         }
         void LoadCatalog()
         {
-            try { catalog = new SkillEditorCatalog(); catalog.Load(); error = null; }
+            try { var next = new SkillEditorCatalog(); next.Load(); catalog = next; sourceStamp = File.GetLastWriteTimeUtc(SkillEditorCatalog.SourcePath).Ticks; error = null; }
             catch (Exception ex) { error = ex.Message; }
         }
         void Select(SkillRecord record)
         {
-            sceneSource = null;
             selected = record; owner = catalog.Owners(record).FirstOrDefault() ?? "";
             detailScroll = Vector2.zero; codeReferences = null; assetReferences = null;
             Resolve();
@@ -121,7 +132,7 @@ namespace Relic.Editor.SkillWorkbench
             if (selected == null || workspace == null) return;
             try
             {
-                resolver = new SkillEditorResolver { Catalog = catalog, Workspace = workspace, Record = selected, Owner = owner, Context = context, SoundSource = sound, SceneSource = sceneSource };
+                resolver = new SkillEditorResolver { Catalog = catalog, Workspace = workspace, Record = selected, Owner = owner, Context = context, SoundSource = sound };
                 resolver.Resolve(); error = null;
             }
             catch (Exception ex) { error = ex.Message; Debug.LogException(ex); }
@@ -139,7 +150,8 @@ namespace Relic.Editor.SkillWorkbench
             {
                 GUILayout.Label("엑셀 읽기 전용", GUILayout.Width(110));
                 query = GUILayout.TextField(query, GUI.skin.FindStyle("ToolbarSearchTextField") ?? EditorStyles.toolbarTextField, GUILayout.MinWidth(120));
-                kind = EditorGUILayout.Popup(kind, new[] { "전체", "캐릭터", "몬스터" }, EditorStyles.toolbarPopup, GUILayout.Width(85));
+                int nextKind = EditorGUILayout.Popup(kind, new[] { "전체", "캐릭터", "몬스터" }, EditorStyles.toolbarPopup, GUILayout.Width(85));
+                if (nextKind != kind) { kind = nextKind; gradeFilter = ownerFilter = "전체"; }
                 if (GUILayout.Button("목록 새로고침", EditorStyles.toolbarButton, GUILayout.Width(100))) Refresh();
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("변경 검토", EditorStyles.toolbarButton)) tab = 3;
@@ -147,8 +159,9 @@ namespace Relic.Editor.SkillWorkbench
                     if (GUILayout.Button("검증 후 저장", EditorStyles.toolbarButton)) Save();
                 using (new EditorGUI.DisabledScope(!workspace.HasChanges))
                     if (GUILayout.Button("변경 취소", EditorStyles.toolbarButton) && EditorUtility.DisplayDialog("변경 취소", "모든 임시 편집을 취소할까요? 원본은 유지됩니다.", "취소하기", "계속 편집"))
-                    { workspace.Dispose(); hasUnsavedChanges = false; Resolve(); }
+                    { workspace.Dispose(); hasUnsavedChanges = false; Refresh(); Resolve(); }
             }
+            DrawFilters();
             if (!string.IsNullOrEmpty(error)) EditorGUILayout.HelpBox(error, MessageType.Error);
             if (catalog == null) return;
             using (new EditorGUILayout.HorizontalScope())
@@ -165,26 +178,108 @@ namespace Relic.Editor.SkillWorkbench
 
         void Refresh()
         {
-            if (workspace.HasChanges && !EditorUtility.DisplayDialog("목록 새로고침", "임시 편집을 취소하고 엑셀을 다시 읽을까요?", "다시 읽기", "계속 편집")) return;
             string key = selected?.Key;
-            workspace.Dispose(); LoadCatalog();
+            string previousOwner = owner;
+            var previous = catalog;
+            LoadCatalog();
+            if (catalog == previous) return;
+            // Preserve removed IDs still being edited, and never dispose the transaction here.
+            if (previous != null)
+                foreach (var old in previous.Skills.Where(s => !catalog.Skills.Any(n => n.Key == s.Key)))
+                { old.SourceMissing = true; catalog.Skills.Add(old); }
             selected = catalog.Skills.FirstOrDefault(s => s.Key == key);
-            if (selected != null) Select(selected);
+            if (selected != null)
+            {
+                owner = string.IsNullOrEmpty(previousOwner) && selected.Kind == SkillKind.Monster ? "" : catalog.Owners(selected).Contains(previousOwner) ? previousOwner : catalog.Owners(selected).FirstOrDefault() ?? "";
+                Resolve();
+            }
+            Repaint();
+        }
+
+        void DrawFilters()
+        {
+            if (catalog == null) return;
+            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+            {
+                if (kind == 2)
+                {
+                    string[] grades = { "전체", "보스", "엘리트", "노말", "미분류" };
+                    int next = EditorGUILayout.Popup("중분류", Mathf.Max(0, Array.IndexOf(grades, gradeFilter)), grades, GUILayout.Width(260));
+                    if (grades[next] != gradeFilter) { gradeFilter = grades[next]; ownerFilter = "전체"; }
+                }
+                if (kind != 0)
+                {
+                    var ids = new List<string> { "전체", "미연결" };
+                    if (kind == 1) { ids.Add("공용"); ids.AddRange(catalog.Characters.Select(c => c.CharacterId)); }
+                    else ids.AddRange(catalog.Monsters.Where(m => gradeFilter == "전체" || SkillEditorCatalog.GradeName(m.Grade) == gradeFilter).Select(m => m.MonsterId));
+                    ids = ids.Distinct().ToList();
+                    var labels = ids.Select(id => ids.IndexOf(id) < (kind == 1 ? 3 : 2) ? id : catalog.OwnerName(kind == 1 ? SkillKind.Character : SkillKind.Monster, id) + " (" + id + ")").ToArray();
+                    ownerFilter = ids[EditorGUILayout.Popup("소분류", Mathf.Max(0, ids.IndexOf(ownerFilter)), labels, GUILayout.Width(360))];
+                }
+            }
+        }
+
+        bool Visible(SkillRecord skill)
+        {
+            if (kind == 1 && skill.Kind != SkillKind.Character || kind == 2 && skill.Kind != SkillKind.Monster) return false;
+            var owners = catalog.Owners(skill);
+            if (kind == 2 && gradeFilter != "전체" && !catalog.Monsters.Any(m => owners.Contains(m.MonsterId) && SkillEditorCatalog.GradeName(m.Grade) == gradeFilter)) return false;
+            if (kind != 0 && ownerFilter != "전체")
+            {
+                if (ownerFilter == "미연결") { if (owners.Length > 0) return false; }
+                else if (ownerFilter == "공용") { if (!string.Equals(skill.Player?.CharacterId, "ALL", StringComparison.OrdinalIgnoreCase)) return false; }
+                else if (!owners.Contains(ownerFilter)) return false;
+            }
+            string search = skill.Id + " " + skill.Name + " " + string.Join(" ", owners.Select(id => id + " " + catalog.OwnerName(skill.Kind, id)));
+            return string.IsNullOrWhiteSpace(query) || search.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        Sprite ListIcon(SkillRecord skill)
+        {
+            if (skill.Kind == SkillKind.Character)
+            {
+                var db = context != null ? context.SkillIconDatabase : AssetDatabase.LoadAssetAtPath<SkillIconDatabase>("Assets/DB/SkillIconDatabase.asset");
+                if (db == null) return null;
+                using var so = new SerializedObject(workspace.Current(db));
+                return SkillEditorProperties.Find(so.FindProperty("entries"), "SkillId", skill.Id)?.FindPropertyRelative("Icon")?.objectReferenceValue as Sprite;
+            }
+            var monsterDb = context != null ? context.MonsterSkillIconDatabase : AssetDatabase.LoadAssetAtPath<MonsterSkillIconDatabase>("Assets/DB/MonsterSkillIconDatabase.asset");
+            if (monsterDb == null) return null;
+            using var edit = new SerializedObject(workspace.Current(monsterDb));
+            var sprite = SkillEditorProperties.Find(edit.FindProperty("skillOverrides"), "skillId", skill.Id)?.FindPropertyRelative("sprite")?.objectReferenceValue as Sprite;
+            return sprite != null ? sprite : SkillEditorProperties.Find(edit.FindProperty("entries"), "iconId", skill.IconKey)?.FindPropertyRelative("sprite")?.objectReferenceValue as Sprite;
         }
 
         void DrawList()
         {
-            using (new EditorGUILayout.VerticalScope(GUILayout.Width(260)))
+            using (new EditorGUILayout.VerticalScope(GUILayout.Width(340)))
             using (var scroll = new EditorGUILayout.ScrollViewScope(listScroll))
             {
                 listScroll = scroll.scrollPosition;
-                foreach (var skill in catalog.Skills)
+                foreach (var skill in catalog.Skills.Where(Visible))
                 {
-                    if (kind == 1 && skill.Kind != SkillKind.Character || kind == 2 && skill.Kind != SkillKind.Monster) continue;
-                    if (!string.IsNullOrWhiteSpace(query) && (skill.Id + " " + skill.Name + " " + skill.Player?.CharacterId).IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                    string label = (skill.Kind == SkillKind.Character ? "캐릭터" : "몬스터") + " · " + skill.Id + (skill.RuntimeMatches ? "" : " ⚠") + "\n" + skill.Name;
-                    var style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, fontStyle = selected?.Key == skill.Key ? FontStyle.Bold : FontStyle.Normal };
-                    if (GUILayout.Button(label, style, GUILayout.Height(43))) Select(skill);
+                    var ids = catalog.Owners(skill);
+                    string names = string.Join(", ", ids.Select(id => catalog.OwnerName(skill.Kind, id)).Distinct());
+                    string classification = skill.Kind == SkillKind.Character ? "캐릭터 / " + (skill.Player?.CharacterId == "ALL" ? "공용" : names) :
+                        "몬스터 / " + string.Join(", ", catalog.Monsters.Where(m => ids.Contains(m.MonsterId)).Select(m => SkillEditorCatalog.GradeName(m.Grade)).Distinct()) + " / " + names;
+                    if (ids.Length == 0) classification = (skill.Kind == SkillKind.Character ? "캐릭터" : "몬스터") + " / 미연결";
+                    Rect rect = GUILayoutUtility.GetRect(320, 64, GUILayout.ExpandWidth(true));
+                    var style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, padding = new RectOffset(62, 4, 4, 4), fontSize = 11,
+                        fontStyle = selected?.Key == skill.Key ? FontStyle.Bold : FontStyle.Normal };
+                    string label = classification + "\n" + skill.Id + " / " + skill.Name + (skill.SourceMissing ? " [원본 ID 없음]" : !skill.HasDatabaseConnection ? " [DB 미연결]" : "");
+                    if (GUI.Button(rect, label, style))
+                    {
+                        Select(skill);
+                        if (ids.Contains(ownerFilter)) { owner = ownerFilter; Resolve(); }
+                    }
+                    var icon = ListIcon(skill);
+                    var iconRect = new Rect(rect.x + 5, rect.y + 7, 50, 50);
+                    if (icon != null)
+                    {
+                        var texture = AssetPreview.GetAssetPreview(icon) ?? AssetPreview.GetMiniThumbnail(icon);
+                        if (texture != null) GUI.DrawTexture(iconRect, texture, ScaleMode.ScaleToFit);
+                    }
+                    else GUI.Label(iconRect, "아이콘\n미설정", EditorStyles.centeredGreyMiniLabel);
                 }
             }
         }
@@ -195,22 +290,20 @@ namespace Relic.Editor.SkillWorkbench
             using (new EditorGUILayout.HorizontalScope())
             {
                 string[] owners = catalog.Owners(selected);
+                if (selected.Kind == SkillKind.Monster) owners = new[] { "" }.Concat(owners).ToArray();
                 if (owners.Length > 0)
                 {
                     int current = Mathf.Max(0, Array.IndexOf(owners, owner));
-                    int next = EditorGUILayout.Popup("사용 대상 / 페이즈", current, owners);
-                    if (next != current) { owner = owners[next]; sceneSource = null; Resolve(); }
+                    int next = EditorGUILayout.Popup("사용 대상 / 페이즈", current, owners.Select(id => string.IsNullOrEmpty(id) ? "공용 설정" : catalog.OwnerName(selected.Kind, id) + " (" + id + ")").ToArray());
+                    if (next != current) { owner = owners[next]; Resolve(); }
                 }
                 else EditorGUILayout.LabelField("엑셀의 사용 대상 연결 없음");
             }
             var newContext = EditorGUILayout.ObjectField("기준 DataManager", context, typeof(DataManager), true) as DataManager;
             var newSound = EditorGUILayout.ObjectField("기준 Sound DB", sound, typeof(SoundDatabase), false) as SoundDatabase;
-            var newSceneSource = EditorGUILayout.ObjectField("씬 연출 Override (선택)", sceneSource, typeof(BattleUnitAnimator), true) as BattleUnitAnimator;
-            if (newSceneSource != null && EditorUtility.IsPersistent(newSceneSource)) newSceneSource = null;
-            if (newContext != context || newSound != sound || newSceneSource != sceneSource)
-            { context = newContext; sound = newSound; sceneSource = newSceneSource; Resolve(); }
-            EditorGUILayout.LabelField(sceneSource != null ? "선택한 씬 객체의 연출을 편집합니다. 스킬 사용 대상과 맞는 객체인지 확인하세요." :
-                context == null ? "기준 환경: Assets/DB 기본 원본. 특정 씬은 DataManager를 지정하세요." : "선택한 DataManager의 실제 DB 참조를 사용합니다.", EditorStyles.wordWrappedMiniLabel);
+            if (newContext != context || newSound != sound)
+            { context = newContext; sound = newSound; Resolve(); }
+            EditorGUILayout.LabelField("스킬 ID별 DB 연결 편집 · 엑셀은 목록과 분류 조회에만 사용", EditorStyles.wordWrappedMiniLabel);
             tab = GUILayout.Toolbar(tab, new[] { "연결·편집", "미리보기", "원본·적용 경로", "변경·검증" });
             using (var scroll = new EditorGUILayout.ScrollViewScope(detailScroll))
             {
@@ -258,12 +351,14 @@ namespace Relic.Editor.SkillWorkbench
                             section.Document.Touch(section.PropertyPath);
                             section.Document.Mark(selected.Key + " / " + section.Title);
                             hasUnsavedChanges = workspace.HasChanges;
+                            selected.HasDatabaseConnection = true;
                             rebuild = true;
                         }
                     }
                     using (new EditorGUILayout.HorizontalScope())
                     {
                         if (GUILayout.Button("원본 위치")) EditorGUIUtility.PingObject(section.Document.Original);
+                        if (section.Shared && section.Title.StartsWith("몬스터 스킬") && !string.IsNullOrEmpty(owner) && GUILayout.Button("현재 몬스터 전용 설정 추가")) Execute(section.Add);
                         if (section.Shared && section.Title == "스킬 애니메이션 Override" && GUILayout.Button("현재 캐릭터 전용 설정 추가")) Execute(section.Add);
                         if (section.Remove != null && GUILayout.Button("연결 해제") && EditorUtility.DisplayDialog("연결 해제", section.Shared ? "공유 항목입니다. 이 항목을 사용하는 다른 스킬도 영향을 받습니다." : "이 연결을 해제할까요?", "해제", "취소")) Execute(section.Remove);
                     }
@@ -271,7 +366,7 @@ namespace Relic.Editor.SkillWorkbench
             }
         }
 
-        static void DrawProperty(SerializedProperty property, HashSet<string> locked)
+        void DrawProperty(SerializedProperty property, HashSet<string> locked)
         {
             if (property.propertyType != SerializedPropertyType.Generic || property.isArray)
             {
@@ -286,8 +381,28 @@ namespace Relic.Editor.SkillWorkbench
             }
         }
 
-        static void DrawField(SerializedProperty property)
+        void DrawField(SerializedProperty property)
         {
+            if (property.propertyType == SerializedPropertyType.String && property.name == "MonsterId")
+            {
+                var ids = new[] { "" }.Concat(catalog.Monsters.Select(m => m.MonsterId)).Distinct().ToList();
+                if (!ids.Contains(property.stringValue)) ids.Add(property.stringValue);
+                int current = ids.IndexOf(property.stringValue);
+                int next = EditorGUILayout.Popup("적용 대상", Mathf.Max(0, current), ids.Select(id => id.Length == 0 ? "모든 몬스터 (공용)" : catalog.OwnerName(SkillKind.Monster, id) + " (" + id + ")").ToArray());
+                if (next != current) property.stringValue = ids[next];
+                return;
+            }
+            if (property.propertyType == SerializedPropertyType.String && (property.name == "stateName" || property.name == "prepareStateName"))
+            {
+                var states = resolver?.AnimationStates() ?? Array.Empty<string>();
+                if (states.Length == 0) { EditorGUILayout.PropertyField(property); return; }
+                var options = new[] { "" }.Concat(states).ToList();
+                if (!options.Contains(property.stringValue)) options.Add(property.stringValue);
+                int current = options.IndexOf(property.stringValue);
+                int next = EditorGUILayout.Popup(property.displayName, Mathf.Max(0, current), options.Select(s => string.IsNullOrEmpty(s) ? "미설정" : s).ToArray());
+                if (next != current) property.stringValue = options[next];
+                return;
+            }
             bool array = property.isArray && property.propertyType != SerializedPropertyType.String;
             int size = array ? property.arraySize : 0;
             EditorGUILayout.PropertyField(property, true);
@@ -303,7 +418,7 @@ namespace Relic.Editor.SkillWorkbench
 
         void Execute(Action action)
         {
-            try { action?.Invoke(); hasUnsavedChanges = workspace.HasChanges; rebuild = true; GUI.FocusControl(null); }
+            try { action?.Invoke(); if (selected != null) selected.HasDatabaseConnection = true; hasUnsavedChanges = workspace.HasChanges; rebuild = true; GUI.FocusControl(null); }
             catch (Exception ex) { error = ex.Message; }
         }
 
@@ -342,8 +457,7 @@ namespace Relic.Editor.SkillWorkbench
 
         void DrawReferences()
         {
-            EditorGUILayout.LabelField("엑셀 원본 필드 · 읽기 전용", EditorStyles.boldLabel);
-            foreach (var pair in selected.Fields) EditorGUILayout.LabelField(pair.Key, pair.Value, EditorStyles.wordWrappedLabel);
+            EditorGUILayout.LabelField(selected.Key + " / DB 적용 경로", EditorStyles.boldLabel);
             if (resolver != null) foreach (string trace in resolver.Trace) EditorGUILayout.HelpBox(trace, MessageType.None);
             if (GUILayout.Button("코드·씬 Override·에셋 사용처 조사")) ScanReferences();
             if (assetReferences != null) foreach (string reference in assetReferences) EditorGUILayout.SelectableLabel(reference, EditorStyles.wordWrappedMiniLabel, GUILayout.Height(34));
@@ -437,9 +551,7 @@ namespace Relic.Editor.SkillWorkbench
             validation.Clear();
             if (catalog.Skills.GroupBy(s => s.Key).Any(g => g.Count() > 1))
                 validation.Add("엑셀에 중복 스킬 ID가 있습니다. 원본을 정리한 뒤 새로고침하세요.");
-            if (SkillEditorCatalog.Hash(SkillEditorCatalog.SourcePath) != catalog.SourceHash ||
-                SkillEditorCatalog.Hash(SkillEditorCatalog.RuntimePath) != catalog.RuntimeHash)
-                validation.Add("조회 이후 엑셀/CSV가 바뀌었습니다. 변경을 취소한 뒤 목록을 새로고침하세요.");
+            if (SkillEditorCatalog.Hash(SkillEditorCatalog.SourcePath) != catalog.SourceHash) Refresh();
             if (resolver != null) validation.AddRange(resolver.Validate());
             else validation.AddRange(workspace.Conflicts());
         }
@@ -454,7 +566,7 @@ namespace Relic.Editor.SkillWorkbench
                 string summary = string.Join("\n", workspace.Changed.Select(d => d.Path + "\n  " + string.Join(", ", d.Changes)));
                 if (!EditorUtility.DisplayDialog("스킬 설정 저장", "다음 원본에 반영합니다. 공유 항목은 다른 스킬에도 적용됩니다.\n\n" + summary, "저장", "계속 편집")) return false;
                 preview.Playing = false;
-                workspace.Save(); hasUnsavedChanges = false; Resolve(); error = null; return true;
+                workspace.Save(); hasUnsavedChanges = false; Refresh(); Resolve(); error = null; return true;
             }
             catch (Exception ex) { error = ex.ToString(); return false; }
         }

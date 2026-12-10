@@ -24,6 +24,11 @@ public class DataManager : Singleton<DataManager>
     [SerializeField] private MapVisualDatabase mapVisualDatabase;
     [SerializeField] private ErosionIconDatabase erosionIconDatabase;
 
+    [SerializeField] private MonsterSkillAttackOverrideDatabase monsterSkillAttackOverrideDatabase;
+    [SerializeField] private MonsterSkillVfxDatabase monsterSkillVfxDatabase;
+    public MonsterSkillAttackOverrideDatabase MonsterSkillAttackOverrideDatabase => monsterSkillAttackOverrideDatabase;
+    public MonsterSkillVfxDatabase MonsterSkillVfxDatabase => monsterSkillVfxDatabase;
+
     private DataBootstrap dataBootstrap = new();
 
     public CharacterDatabase CharacterDatabase => dataBootstrap.CharacterDatabase;
@@ -93,6 +98,11 @@ public class DataManager : Singleton<DataManager>
                 existing.actionTypeIconDatabase = actionTypeIconDatabase;
                 existing.actionTypeIconDatabase.Initialize();
             }
+
+            if (existing.monsterSkillAttackOverrideDatabase == null && monsterSkillAttackOverrideDatabase != null)
+                existing.monsterSkillAttackOverrideDatabase = monsterSkillAttackOverrideDatabase;
+            if (existing.monsterSkillVfxDatabase == null && monsterSkillVfxDatabase != null)
+                existing.monsterSkillVfxDatabase = monsterSkillVfxDatabase;
 
             if (existing.monsterSkillIconDatabase == null && monsterSkillIconDatabase != null)
                 existing.monsterSkillIconDatabase = monsterSkillIconDatabase;

@@ -2090,6 +2090,8 @@ MonoBehaviour:
   skillRewardPoolDatabase: {fileID: 11400000, guid: 3d6d0559fac6432f91912eab4d583f92, type: 2}
   mapVisualDatabase: {fileID: 11400000, guid: 3686190205ec417ca06c680bcf53da8c, type: 2}
   erosionIconDatabase: {fileID: 11400000, guid: 4da5ff968ff75444d85a86ede406a780, type: 2}
+  monsterSkillAttackOverrideDatabase: {fileID: 11400000, guid: 5287c423834c52a901418efad1438056, type: 2}
+  monsterSkillVfxDatabase: {fileID: 11400000, guid: 739d0eb83332a3321431a2a289832848, type: 2}
 --- !u!1 &1726247874
 GameObject:
   m_ObjectHideFlags: 0

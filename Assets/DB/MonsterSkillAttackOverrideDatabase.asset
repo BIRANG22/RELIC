@@ -1,0 +1,270 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95d8692af1c9d04f03cd3d96db151dfd, type: 3}
+  m_Name: MonsterSkillAttackOverrideDatabase
+  m_EditorClassIdentifier: 
+  entries:
+  - MonsterId: Mon_01
+    SkillId: S_Monster_01
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_01
+    SkillId: S_Monster_02
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_02
+    SkillId: S_Monster_03
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_02
+    SkillId: S_Monster_04
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction2
+  - MonsterId: Mon_03
+    SkillId: S_Monster_05
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_03
+    SkillId: S_Monster_06
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_03
+    SkillId: S_Monster_07
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_04
+    SkillId: S_Monster_08
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_04
+    SkillId: S_Monster_09
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_04
+    SkillId: S_Monster_10
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_05
+    SkillId: S_Monster_11
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_05
+    SkillId: S_Monster_12
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction2
+  - MonsterId: Mon_06
+    SkillId: S_Monster_13
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_06
+    SkillId: S_Monster_14
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_07
+    SkillId: S_Monster_15
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_07
+    SkillId: S_Monster_16
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_07
+    SkillId: S_Monster_17
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction2
+  - MonsterId: Mon_08
+    SkillId: S_Monster_18
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_08
+    SkillId: S_Monster_19
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_08
+    SkillId: S_Monster_20
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction2
+  - MonsterId: Mon_09
+    SkillId: S_Monster_21
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_09
+    SkillId: S_Monster_22
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_09
+    SkillId: S_Monster_23
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction2
+  - MonsterId: Mon_09
+    SkillId: S_Monster_24
+    prepareStateName: AttackAction3
+    prepareDuration: 0.15
+    stateName: AttackAction3
+  - MonsterId: Mon_10
+    SkillId: S_Monster_25
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_10
+    SkillId: S_Monster_26
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_10
+    SkillId: S_Monster_27
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_10
+    SkillId: S_Monster_28
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction2
+  - MonsterId: Mon_10
+    SkillId: S_Monster_29
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction3
+  - MonsterId: Mon_11
+    SkillId: S_Monster_30
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_11
+    SkillId: S_Monster_31
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_11
+    SkillId: S_Monster_32
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction2
+  - MonsterId: Mon_11
+    SkillId: S_Monster_33
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction3
+  - MonsterId: Mon_12_1
+    SkillId: S_Monster_34
+    prepareStateName: AttackAction2
+    prepareDuration: 0.15
+    stateName: AttackAction2
+  - MonsterId: Mon_12_1
+    SkillId: S_Monster_35
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_12_1
+    SkillId: S_Monster_36
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction4
+  - MonsterId: Mon_12_1
+    SkillId: S_Monster_37
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction3
+  - MonsterId: Mon_12_1
+    SkillId: S_Monster_38
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: 
+  - MonsterId: Mon_12_2
+    SkillId: S_Monster_39
+    prepareStateName: AttackAction5_b_1
+    prepareDuration: 0.5
+    stateName: AttackAction5_b_2
+  - MonsterId: Mon_12_2
+    SkillId: S_Monster_35
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction1
+  - MonsterId: Mon_12_2
+    SkillId: S_Monster_36
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: AttackAction4
+  - MonsterId: Mon_12_2
+    SkillId: S_Monster_40
+    prepareStateName: AttackAction4_b
+    prepareDuration: 0.1
+    stateName: AttackAction4_b
+  - MonsterId: Mon_12_2
+    SkillId: S_Monster_41
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: 
+  - MonsterId: Mon_13_1
+    SkillId: S_Monster_42
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_13_1
+    SkillId: S_Monster_43
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: 
+  - MonsterId: Mon_13_1
+    SkillId: S_Monster_44
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: 
+  - MonsterId: Mon_13_1
+    SkillId: S_Monster_45
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: 
+  - MonsterId: Mon_13_2
+    SkillId: S_Monster_46
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
+  - MonsterId: Mon_13_2
+    SkillId: S_Monster_43
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: 
+  - MonsterId: Mon_13_2
+    SkillId: S_Monster_47
+    prepareStateName: 
+    prepareDuration: 0.15
+    stateName: 
+  - MonsterId: Mon_13_2
+    SkillId: S_Monster_48
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: 

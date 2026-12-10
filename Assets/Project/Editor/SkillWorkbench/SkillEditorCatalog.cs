@@ -5,6 +5,7 @@ using System.Linq;
 using Relic.Gameplay.Data;
 using UnityEditor;
 using UnityEngine;
+using AssetDatabase = UnityEditor.AssetDatabase;
 
 namespace Relic.Editor.SkillWorkbench
 {
@@ -17,8 +18,9 @@ namespace Relic.Editor.SkillWorkbench
         public string Name;
         public SkillMasterData Player;
         public MonsterSkillData Monster;
-        public Dictionary<string, string> Fields;
-        public bool RuntimeMatches;
+        public bool SourceMissing;
+        public bool HasDatabaseConnection;
+        public readonly List<string> DatabaseOwners = new();
         public string Key => Kind + ":" + Id;
         public string IconKey => Monster != null ? Monster.SkillIcon : Id;
     }
@@ -34,7 +36,6 @@ namespace Relic.Editor.SkillWorkbench
         public List<MonsterMasterData> Monsters = new();
         public Dictionary<string, List<Dictionary<string, string>>> Workbook;
         public string SourceHash;
-        public string RuntimeHash;
 
         public static byte[] ReadShared(string path)
         {
@@ -57,49 +58,111 @@ namespace Relic.Editor.SkillWorkbench
             if (!File.Exists(SourcePath))
                 throw new FileNotFoundException("엑셀 원본을 찾을 수 없습니다. 조회 기준을 임의로 변경하지 않습니다.", SourcePath);
             Workbook = ExcelWorkbookReader.Read(ReadShared(SourcePath));
-            SourceHash = Hash(SourcePath); RuntimeHash = Hash(RuntimePath);
-            var runtime = File.Exists(RuntimePath)
-                ? ExcelWorkbookReader.Read(ReadShared(RuntimePath))
-                : new Dictionary<string, List<Dictionary<string, string>>>();
-            Add(SkillKind.Character, SkillCsvLoader.LoadSkills(Workbook), null,
-                ExcelSheetSelector.GetSheet(Workbook, "Skill", "SkillMaster", "SkillMasterData"),
-                ExcelSheetSelector.GetSheet(runtime, "Skill", "SkillMaster", "SkillMasterData"));
-            Add(SkillKind.Monster, null, MonsterSkillCsvLoader.Load(Workbook),
-                ExcelSheetSelector.GetSheet(Workbook, "MonsterSkillData", "MonsterSkill", "MonsterSkills"),
-                ExcelSheetSelector.GetSheet(runtime, "MonsterSkillData", "MonsterSkill", "MonsterSkills"));
+            SourceHash = Hash(SourcePath);
+            AddRows(SkillKind.Character, ExcelSheetSelector.GetSheet(Workbook, "Skill", "SkillMaster", "SkillMasterData"));
+            AddRows(SkillKind.Monster, ExcelSheetSelector.GetSheet(Workbook, "MonsterSkillData", "MonsterSkill", "MonsterSkills"));
             Characters = CharacterCsvLoader.Load(Workbook);
             Monsters = MonsterCsvLoader.Load(Workbook).Where(m => !string.IsNullOrWhiteSpace(m.MonsterId)).ToList();
             foreach (var duplicate in Skills.GroupBy(s => s.Key).Where(g => g.Count() > 1))
                 Issues.Add("중복 스킬 ID: " + duplicate.Key);
-            foreach (var skill in Skills.Where(s => !s.RuntimeMatches))
-                Issues.Add(skill.Key + ": 엑셀과 런타임 CSV가 다릅니다. 기존 변환 도구에서 갱신하세요.");
+            IncludeDatabaseIds();
+            IncludeSoundIds();
             Skills.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
         }
 
-        void Add(SkillKind kind, List<SkillMasterData> players, List<MonsterSkillData> monsters,
-            IReadOnlyList<Dictionary<string, string>> source, IReadOnlyList<Dictionary<string, string>> runtime)
+        void AddRows(SkillKind kind, IReadOnlyList<Dictionary<string, string>> rows)
         {
-            var ids = kind == SkillKind.Character ? players.Select(s => s.SkillId) : monsters.Select(s => s.SkillId);
-            foreach (string id in ids)
+            foreach (var row in rows)
             {
-                var row = source.FirstOrDefault(r => Get(r, "SkillId") == id) ?? new Dictionary<string, string>();
-                var run = runtime.FirstOrDefault(r => Get(r, "SkillId") == id);
-                var record = new SkillRecord
+                string id = Get(row, "SkillId");
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                var record = new SkillRecord { Kind = kind, Id = id, Name = Get(row, "Name") };
+                // Only identity/presentation routing metadata. Numeric/effect formulas are never parsed.
+                if (kind == SkillKind.Character)
                 {
-                    Kind = kind, Id = id, Fields = row,
-                    Player = players?.FirstOrDefault(s => s.SkillId == id),
-                    Monster = monsters?.FirstOrDefault(s => s.SkillId == id),
-                    RuntimeMatches = run != null && row.All(kv => Get(run, kv.Key) == (kv.Value ?? "").Trim())
-                };
-                record.Name = record.Player != null ? record.Player.Name : record.Monster.Name;
-                if (id == "S_Move_2" && kind == SkillKind.Character)
+                    Enum.TryParse(Get(row, "Category"), true, out Category category);
+                    Enum.TryParse(Get(row, "SkillType").Replace("Fast", ""), true, out SkillType type);
+                    record.Player = new SkillMasterData { SkillId = id, Name = record.Name,
+                        CharacterId = Get(row, "CharacterID"), Category = category, SkillType = type, RangeId = Get(row, "RangeId") };
+                }
+                else
                 {
-                    record.RuntimeMatches = false;
-                    Issues.Add(id + ": DataBootstrap에서 런타임 목록에서 제외됩니다.");
+                    Enum.TryParse(Get(row, "TimelineNotation"), true, out TimelineActionType notation);
+                    record.Monster = new MonsterSkillData { SkillId = id, Name = record.Name,
+                        SkillIcon = Get(row, "SkillIcon"), RangeId = Get(row, "RangeId"), TimelineNotation = notation,
+                        EffectIds = Get(row, "EffectIds") }; // Legacy move-slot compatibility only.
                 }
                 Skills.Add(record);
             }
         }
+
+        void IncludeDatabaseIds()
+        {
+            foreach (var definition in new[] {
+                (SkillKind.Character, "SkillIconDatabase", "entries", "SkillId"),
+                (SkillKind.Character, "SkillVfxDatabase", "entries", "SkillId"),
+                (SkillKind.Character, "SkillAttackOverrideDatabase", "entries", "SkillId"),
+                (SkillKind.Monster, "MonsterSkillIconDatabase", "skillOverrides", "skillId"),
+                (SkillKind.Monster, "MonsterSkillVfxDatabase", "entries", "SkillId"),
+                (SkillKind.Monster, "MonsterSkillAttackOverrideDatabase", "entries", "SkillId") })
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/DB/" + definition.Item2 + ".asset");
+                if (asset == null) continue;
+                using var so = new SerializedObject(asset);
+                var array = so.FindProperty(definition.Item3);
+                if (array == null) continue;
+                for (int i = 0; i < array.arraySize; i++)
+                {
+                    string id = array.GetArrayElementAtIndex(i).FindPropertyRelative(definition.Item4)?.stringValue?.Trim();
+                    if (string.IsNullOrEmpty(id)) continue;
+                    var existing = Skills.FirstOrDefault(s => s.Kind == definition.Item1 && s.Id == id);
+                    string dbOwner = array.GetArrayElementAtIndex(i).FindPropertyRelative("MonsterId")?.stringValue ?? array.GetArrayElementAtIndex(i).FindPropertyRelative("CharacterId")?.stringValue;
+                    if (existing != null)
+                    {
+                        existing.HasDatabaseConnection = true;
+                        if (!string.IsNullOrWhiteSpace(dbOwner) && !existing.DatabaseOwners.Contains(dbOwner)) existing.DatabaseOwners.Add(dbOwner);
+                        continue;
+                    }
+                    var missing = new SkillRecord { Kind = definition.Item1, Id = id, Name = "원본 ID 없음", SourceMissing = true,
+                        Player = definition.Item1 == SkillKind.Character ? new SkillMasterData { SkillId = id } : null,
+                        Monster = definition.Item1 == SkillKind.Monster ? new MonsterSkillData { SkillId = id } : null, HasDatabaseConnection = true };
+                    if (!string.IsNullOrWhiteSpace(dbOwner)) missing.DatabaseOwners.Add(dbOwner);
+                    Skills.Add(missing);
+                }
+            }
+        }
+
+        void IncludeSoundIds()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<SoundDatabase>("Assets/DB/SoundDatabase.asset");
+            if (asset == null) return;
+            using var so = new SerializedObject(asset);
+            var array = so.FindProperty("skillSfxList");
+            if (array == null) return;
+            for (int i = 0; i < array.arraySize; i++)
+            {
+                string key = array.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue;
+                int separator = key.IndexOf(':');
+                if (separator < 0 || !Enum.TryParse(key.Substring(0, separator), out SkillKind kind)) continue;
+                string id = key.Substring(separator + 1).Trim();
+                if (id.Length == 0) continue;
+                var existing = Skills.FirstOrDefault(s => s.Kind == kind && s.Id == id);
+                if (existing != null) { existing.HasDatabaseConnection = true; continue; }
+                Skills.Add(new SkillRecord { Kind = kind, Id = id, Name = "원본 ID 없음", SourceMissing = true, HasDatabaseConnection = true,
+                    Player = kind == SkillKind.Character ? new SkillMasterData { SkillId = id } : null,
+                    Monster = kind == SkillKind.Monster ? new MonsterSkillData { SkillId = id } : null });
+            }
+        }
+
+        public string OwnerName(SkillKind kind, string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return "미연결";
+            return kind == SkillKind.Character ? Characters.FirstOrDefault(c => c.CharacterId == id)?.Name ?? id
+                : Monsters.FirstOrDefault(m => m.MonsterId == id)?.Name ?? id;
+        }
+
+        public static string GradeName(string grade) => grade?.Trim().ToLowerInvariant() switch
+        { "boss" => "보스", "elite" => "엘리트", "common" or "normal" => "노말", _ => "미분류" };
 
         public static string Get(Dictionary<string, string> row, string key) => row?
             .FirstOrDefault(kv => string.Equals(kv.Key.Replace("_", "").Trim(), key.Replace("_", ""), StringComparison.OrdinalIgnoreCase)).Value?.Trim() ?? "";
@@ -107,9 +170,9 @@ namespace Relic.Editor.SkillWorkbench
         public string[] Owners(SkillRecord skill)
         {
             if (skill.Kind == SkillKind.Monster)
-                return Monsters.Where(m => m.GetPossibleSkillIds().Contains(skill.Id)).Select(m => m.MonsterId).ToArray();
-            return string.Equals(skill.Player.CharacterId, "ALL", StringComparison.OrdinalIgnoreCase)
-                ? Characters.Select(c => c.CharacterId).ToArray() : new[] { skill.Player.CharacterId };
+                return Monsters.Where(m => m.GetPossibleSkillIds().Contains(skill.Id)).Select(m => m.MonsterId).Concat(skill.DatabaseOwners).Distinct().ToArray();
+            return string.Equals(skill.Player?.CharacterId, "ALL", StringComparison.OrdinalIgnoreCase)
+                ? Characters.Select(c => c.CharacterId).ToArray() : new[] { skill.Player?.CharacterId }.Concat(skill.DatabaseOwners).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToArray();
         }
 
         public static bool IsMove(MonsterSkillData skill) => skill != null &&
