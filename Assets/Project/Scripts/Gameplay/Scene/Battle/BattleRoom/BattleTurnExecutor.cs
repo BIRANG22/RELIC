@@ -808,6 +808,7 @@ public class BattleTurnExecutor : MonoBehaviour
             if (roomLoader != null)
                 roomLoader.CaptureTurnEndCostBaseline();
 
+            BattleEquipmentEffectService.CaptureRelicTurnEndMana();
             int phaseVersionBeforeEndEffects = ArabellaPhaseTransition.TurnInterruptVersion;
             yield return runner.ApplyTurnEndEffectsRoutine();
 

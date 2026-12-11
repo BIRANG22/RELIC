@@ -18,6 +18,7 @@ public class BattleEffectContext
     public BattleDirection Direction;
     public GridManager GridManager;
 
+    public bool IsApplyingEffect;
     public string EffectId;
     public int Value;
     public int Count;

@@ -238,7 +238,7 @@ public class CharacterHUDSlot : MonoBehaviour
         }
 
         if (nameText != null)
-            nameText.text = GetDisplayName();
+            LocaleTMPFontGuard.SetText(nameText, GetDisplayName());
 
         int maxHP = boundRuntime.MaxHP > 0
             ? boundRuntime.MaxHP
@@ -432,7 +432,7 @@ public class CharacterHUDSlot : MonoBehaviour
             hpFill.fillAmount = Mathf.Clamp01(value / max);
 
         if (hpValueText != null)
-            hpValueText.text = rounded.ToString();
+            LocaleTMPFontGuard.SetText(hpValueText, rounded.ToString());
     }
 
     private void ApplyShieldDisplay(float value, int maxHP)
@@ -450,7 +450,7 @@ public class CharacterHUDSlot : MonoBehaviour
         if (shieldValueText != null)
         {
             shieldValueText.gameObject.SetActive(shouldShow);
-            shieldValueText.text = "+" + rounded;
+            LocaleTMPFontGuard.SetText(shieldValueText, "+" + rounded);
         }
     }
 
@@ -512,7 +512,7 @@ public class CharacterHUDSlot : MonoBehaviour
         displayedMaxHP = 1;
 
         if (nameText != null)
-            nameText.text = string.Empty;
+            LocaleTMPFontGuard.SetText(nameText, string.Empty);
 
         ApplyHPDisplay(0f, 1);
         ApplyShieldDisplay(0f, 1);

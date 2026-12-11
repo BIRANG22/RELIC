@@ -1024,7 +1024,8 @@ public class AudioManager : Singleton<AudioManager>
 
         float pitch = Mathf.Abs(routedSource.pitch);
         float duration = routedSource.clip.length / Mathf.Max(0.01f, pitch);
-        yield return new WaitForSeconds(duration + 0.05f);
+        // UI sounds continue playing while menus pause the battle clock.
+        yield return new WaitForSecondsRealtime(duration + 0.05f);
 
         StopRoutedSfxSource(routedSource);
     }

@@ -70,6 +70,7 @@ namespace Relic.Gameplay.Data
         public bool RuneNextTurnFirstSkillFreePending;
         public bool RuneNextTurnFirstSkillFreeActive;
 
+        public int RelicTurnEndMana = -1;
         public int RelicPreviousMemorySlotMask;
         public int RelicUsedMemorySlotMask;
         public int RelicPendingArmor;

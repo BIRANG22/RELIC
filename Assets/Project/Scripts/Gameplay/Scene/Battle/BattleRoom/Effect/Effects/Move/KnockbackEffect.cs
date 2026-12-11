@@ -29,7 +29,7 @@ public class KnockbackEffect : BattleEffectBase
         {
             if (playerTarget != null)
             {
-                if (BattleEquipmentEffectService.IsForcedMoveImmune(playerTarget.RuntimeData))
+                if (BattleEquipmentEffectService.IsForcedMoveImmune(playerTarget.RuntimeData, true))
                     break;
 
                 if (WouldMovePlayerOutsideGrid(playerTarget, offset, context.GridManager))

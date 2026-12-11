@@ -60,7 +60,7 @@ public static class BattleDamageModifierUtility
             damage = ApplyTargetModifiers(damage, context.PlayerTarget.RuntimeData.StatusEffects, context.PlayerCaster?.RuntimeData);
             damage = BattleEquipmentEffectService.ModifyIncomingDamageToPlayer(
                 context.PlayerTarget.RuntimeData,
-                damage);
+                damage, context.IsApplyingEffect);
         }
 
         return Mathf.Max(0, Mathf.CeilToInt(damage));

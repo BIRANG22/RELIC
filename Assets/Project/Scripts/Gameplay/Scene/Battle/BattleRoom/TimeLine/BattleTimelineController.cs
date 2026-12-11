@@ -4801,6 +4801,7 @@ public class BattleTimelineController : MonoBehaviour
     public void PreparePreviewCommandForReservation(int slotIndex, PlayerReservedCommand command)
     {
         PrepareCommandForReservation(slotIndex, command);
+        BattleEquipmentEffectService.RefreshRelicMemoryCounts(this, command);
     }
 
     public int GetPreviewGridIndexAtSlotEnd(CharacterRuntimeData runtimeData, int targetSlotIndex)
@@ -5163,6 +5164,7 @@ public class BattleTimelineController : MonoBehaviour
 
     private void RecalculateAllReservedCosts()
     {
+        BattleEquipmentEffectService.RefreshRelicMemoryCounts(this);
         reservationVersion++;
 
         List<CharacterRuntimeData> runtimes = CollectReservedRuntimes();

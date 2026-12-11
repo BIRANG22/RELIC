@@ -15,6 +15,8 @@ public static class RuntimeTMPTextAutoLocalizer
 {
     private static LocalizationBindingResolver resolver = new(Array.Empty<LocalizationBindingEntry>());
     private static readonly HashSet<int> ProcessingTextIds = new();
+    private static readonly HashSet<TMP_Text> PendingTexts = new();
+    private static readonly List<TMP_Text> PendingBatch = new();
     private static bool isReady;
 
     public static bool ShouldProcessTextChange(bool isPlaying) => isPlaying;
@@ -22,6 +24,12 @@ public static class RuntimeTMPTextAutoLocalizer
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static async void Initialize()
     {
+        isReady = false;
+        PendingTexts.Clear();
+        PendingBatch.Clear();
+        ProcessingTextIds.Clear();
+        Canvas.preWillRenderCanvases -= ProcessPendingTexts;
+        Canvas.preWillRenderCanvases += ProcessPendingTexts;
         TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged);
         TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextChanged);
         SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -65,7 +73,22 @@ public static class RuntimeTMPTextAutoLocalizer
         if (changedObject is not TMP_Text text)
             return;
 
-        TryAttach(text);
+        if (Application.isPlaying)
+            PendingTexts.Add(text);
+    }
+
+    private static void ProcessPendingTexts()
+    {
+        if (!Application.isPlaying || !isReady || UnityEngine.UI.CanvasUpdateRegistry.IsRebuildingGraphics())
+            return;
+
+        PendingBatch.Clear();
+        PendingBatch.AddRange(PendingTexts);
+        PendingTexts.Clear();
+        foreach (TMP_Text text in PendingBatch)
+            if (text != null)
+                TryAttach(text);
+        PendingBatch.Clear();
     }
 
     private static void TryAttach(TMP_Text text)

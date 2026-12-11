@@ -478,7 +478,7 @@ public class BattleTimelinePreviewEntry
             ? command.SkillData
             : skillData;
 
-        return MonsterSkillDescriptionFormatter.Format(description, sourceSkillData);
+        return MonsterSkillDescriptionFormatter.Format(description, sourceSkillData, true);
     }
 
 

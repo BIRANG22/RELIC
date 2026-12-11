@@ -166,6 +166,16 @@ public static class BattlePlayerSkillPreviewCalculator
 
         List<SkillEffectEntry> entries = ResolveEntries(skill);
         string description = localizedDescription;
+        string[] displayEffectIds = (skill.EffectIds ?? string.Empty).Split(';');
+        for (int i = 0; i < displayEffectIds.Length; i++)
+        {
+            string original = displayEffectIds[i].Trim();
+            string effective = BattleEquipmentEffectService.GetEffectivePlayerDamageEffectId(
+                preview.Command?.UserRuntime, preview.Command, original);
+            if (original != effective)
+                description = description.Replace("{" + original + "}", "{" + effective + "}");
+            displayEffectIds[i] = effective;
+        }
         string[] valueTexts = new string[preview.EffectValues.Count];
         string[] countTexts = new string[preview.EffectCounts.Count];
 
@@ -210,7 +220,7 @@ public static class BattlePlayerSkillPreviewCalculator
             string.Join(";", countTexts),
             skill.ScalingType,
             preview.Command?.UserRuntime != null,
-            skill.EffectIds);
+            string.Join(";", displayEffectIds));
     }
 
     private static string BuildNumericLink(

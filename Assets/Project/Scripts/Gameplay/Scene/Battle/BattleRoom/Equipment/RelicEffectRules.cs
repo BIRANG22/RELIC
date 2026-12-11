@@ -3,6 +3,24 @@ using System;
 // Pure rules shared by runtime and boundary tests; timeline indices are zero-based.
 public static class RelicEffectRules
 {
+    public static string ResolveDamageEffectId(string effectId, int slotIndex, bool isAttack, bool hasObsidianEffect) =>
+        effectId == "E_Strike" && slotIndex == 4 && isAttack && hasObsidianEffect ? "E_Pierce" : effectId;
+
+    public static int RecoverMana(int current, int maximum, int amount) =>
+        Math.Max(current, Math.Min(Math.Max(0, maximum), Math.Max(0, current) + Math.Max(0, amount)));
+
+    public static int ResolveTurnEndMana(int captured, int current, int reserved) =>
+        captured >= 0 ? captured : Math.Max(0, current - reserved);
+
+    public static int ReservedMemoryDamageBonus(string effectId, int memoryCount, int value, int threshold)
+    {
+        if (effectId == "E_Turn_Start_Boost_If_One_Attack_Command" && memoryCount == 1)
+            return Math.Max(0, value);
+        if (effectId == "E_Turn_Start_Boost_If_Attack_Command_Count_At_Least" && memoryCount >= Math.Max(1, threshold))
+            return Math.Max(0, value);
+        return 0;
+    }
+
     public static bool AreOddSlotsEmpty(int mask) => (mask & 0b10101) == 0;
     public static bool AreEvenSlotsEmpty(int mask) => (mask & 0b01010) == 0;
     public static bool AllSlotsUsed(int mask) => (mask & 0b11111) == 0b11111;

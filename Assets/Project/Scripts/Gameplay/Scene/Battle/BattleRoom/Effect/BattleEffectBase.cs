@@ -18,47 +18,56 @@ public abstract class BattleEffectBase
             return;
 
         int originalValue = context.Value;
-        context.Value = BattleEquipmentEffectService.ModifyContextualPlayerEffectValue(context);
-
-        var affectedMonster = context.PlayerCaster != null ? context.MonsterTarget?.RuntimeData : null;
-        int hpBefore = affectedMonster != null ? affectedMonster.CurrentHP : 0;
-        int shieldBefore = affectedMonster != null ? affectedMonster.CurrentShield : 0;
-        int statusBefore = CountStatusStacks(affectedMonster);
-        int casterHpBeforeEffect = context.PlayerCaster?.RuntimeData?.CurrentHP ?? 0;
-
-        Apply(context);
-
-        if (context.PlayerCaster?.RuntimeData != null && affectedMonster != null &&
-            (affectedMonster.CurrentHP < hpBefore || affectedMonster.CurrentShield < shieldBefore))
-            context.PlayerCaster.RuntimeData.RelicDealtDamage = true;
-
-        if (affectedMonster != null && !affectedMonster.IsDead &&
-            (affectedMonster.CurrentHP != hpBefore ||
-             affectedMonster.CurrentShield != shieldBefore ||
-             CountStatusStacks(affectedMonster) != statusBefore))
+        bool wasApplying = context.IsApplyingEffect;
+        context.IsApplyingEffect = true;
+        try
         {
-            affectedMonster.PendingPlayerEffectEscape = true;
-        }
+            context.Value = BattleEquipmentEffectService.ModifyContextualPlayerEffectValue(context);
 
-        BattleEquipmentEffectService.HandlePlayerEffectApplied(context, casterHpBeforeEffect);
+            var affectedMonster = context.PlayerCaster != null ? context.MonsterTarget?.RuntimeData : null;
+            int hpBefore = affectedMonster != null ? affectedMonster.CurrentHP : 0;
+            int shieldBefore = affectedMonster != null ? affectedMonster.CurrentShield : 0;
+            int statusBefore = CountStatusStacks(affectedMonster);
+            int casterHpBeforeEffect = context.PlayerCaster?.RuntimeData?.CurrentHP ?? 0;
 
-        if (context.PlayerSkillData != null &&
-            context.PlayerSkillData.SkillType == Relic.Gameplay.Data.SkillType.Buff)
-        {
-            BattleCharacter buffTarget = context.PlayerTarget != null
-                ? context.PlayerTarget
-                : context.PlayerCaster;
+            Apply(context);
 
-            if (buffTarget != null)
+            if (context.PlayerCaster?.RuntimeData != null && affectedMonster != null &&
+                (affectedMonster.CurrentHP < hpBefore || affectedMonster.CurrentShield < shieldBefore))
+                context.PlayerCaster.RuntimeData.RelicDealtDamage = true;
+
+            if (affectedMonster != null && !affectedMonster.IsDead &&
+                (affectedMonster.CurrentHP != hpBefore ||
+                 affectedMonster.CurrentShield != shieldBefore ||
+                 CountStatusStacks(affectedMonster) != statusBefore))
             {
-                BattleEquipmentEffectService.HandlePlayerBuffApplied(context, buffTarget);
-                BattleRunStatisticsRecorder.RecordBuffApplied(
-                    context.PlayerCaster?.RuntimeData?.CharacterId,
-                    BattleEffectUtility.GetRepeatedValue(context));
+                affectedMonster.PendingPlayerEffectEscape = true;
             }
-        }
 
-        context.Value = originalValue;
+            BattleEquipmentEffectService.HandlePlayerEffectApplied(context, casterHpBeforeEffect);
+
+            if (context.PlayerSkillData != null &&
+                context.PlayerSkillData.SkillType == Relic.Gameplay.Data.SkillType.Buff)
+            {
+                BattleCharacter buffTarget = context.PlayerTarget != null
+                    ? context.PlayerTarget
+                    : context.PlayerCaster;
+
+                if (buffTarget != null)
+                {
+                    BattleEquipmentEffectService.HandlePlayerBuffApplied(context, buffTarget);
+                    BattleRunStatisticsRecorder.RecordBuffApplied(
+                        context.PlayerCaster?.RuntimeData?.CharacterId,
+                        BattleEffectUtility.GetRepeatedValue(context));
+                }
+            }
+
+        }
+        finally
+        {
+            context.Value = originalValue;
+            context.IsApplyingEffect = wasApplying;
+        }
     }
 
     private static int CountStatusStacks(Relic.Gameplay.Data.MonsterRuntimeData monster)

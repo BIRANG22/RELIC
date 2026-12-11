@@ -574,7 +574,7 @@ public class BattleGridEffectController : MonoBehaviour
         if (character == null || character.RuntimeData == null)
             return BattleGridEffectApplyResult.None;
 
-        if (BattleEquipmentEffectService.IgnoresGridEffects(character.RuntimeData))
+        if (BattleEquipmentEffectService.IgnoresGridEffects(character.RuntimeData, true))
             return BattleGridEffectApplyResult.None;
 
         if (!EnsureDependencies())

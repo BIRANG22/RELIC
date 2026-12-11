@@ -148,6 +148,7 @@ public sealed class BattleNetworkTimelineSlotSnapshot
 [Serializable]
 public sealed class BattleNetworkPlayerCommandSnapshot
 {
+    public int relicReservedMemoryCount;
     public string reservationId;
     public string characterId;
     public string skillId;

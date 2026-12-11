@@ -126,6 +126,8 @@ public sealed class BattleSkillTextPopupUI : MonoBehaviour
         if (useBoldText)
             text.fontStyle = FontStyles.Bold;
 
+        LocaleTMPFontGuard.Prepare(text);
+
         CanvasGroup canvasGroup = textObject.AddComponent<CanvasGroup>();
         canvasGroup.alpha = 1f;
         canvasGroup.interactable = false;

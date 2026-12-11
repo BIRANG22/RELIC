@@ -75,7 +75,7 @@ public class StatusEffectIcon : MonoBehaviour,
             typeIconImage.gameObject.SetActive(false);
 
         if (valueText != null)
-            valueText.text = (data.IsMonsterInnateTrait && data.IsPassive) ? "∞" : (data.Stack > 0 ? data.Stack.ToString() : string.Empty);
+            LocaleTMPFontGuard.SetText(valueText, (data.IsMonsterInnateTrait && data.IsPassive) ? "∞" : (data.Stack > 0 ? data.Stack.ToString() : string.Empty));
 
         // 이미 마우스가 올라가 있는 상태에서 스택/턴만 갱신되면 내용만 새로 반영합니다.
         if (pointerInside)

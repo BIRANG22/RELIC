@@ -23,7 +23,7 @@ public class CrashEffect : BattleEffectBase
 
         if (context.PlayerTarget != null)
         {
-            if (BattleEquipmentEffectService.IsCrashDamageImmune(context.PlayerTarget.RuntimeData))
+            if (BattleEquipmentEffectService.IsCrashDamageImmune(context.PlayerTarget.RuntimeData, true))
                 return;
 
             BattleEffectUtility.DamagePlayer(context.PlayerTarget, damage);

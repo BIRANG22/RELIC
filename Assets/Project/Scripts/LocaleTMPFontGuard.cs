@@ -46,6 +46,15 @@ public static class LocaleTMPFontGuard
         return changed;
     }
 
+    // Resolve the role from the new content before the first mesh is generated.
+    public static void SetText(TMP_Text target, string value)
+    {
+        if (target == null)
+            return;
+        target.text = value;
+        Prepare(target);
+    }
+
     public static void Prepare(TMP_Text target)
     {
         if (target == null)

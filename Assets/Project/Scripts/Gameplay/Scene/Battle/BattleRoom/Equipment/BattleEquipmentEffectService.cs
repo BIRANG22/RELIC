@@ -215,8 +215,11 @@ public static partial class BattleEquipmentEffectService
 
         int battleStartResource = GetBattleStartUniqueResource(runtime, masterData);
         UniqueResourceRuntimeUtility.SetAtLeastDisplay(runtime, battleStartResource, maxResource);
-        KarmaFixedPoint.AddHalfUnits(runtime, SumConfiguredEffectValues(runtime, StartHalfKarma),
+        int addedHalfKarma = KarmaFixedPoint.AddHalfUnits(runtime, SumConfiguredEffectValues(runtime, StartHalfKarma),
             maxResource, UniqueResourceRuntimeUtility.IsKarma(runtime));
+        PublishRelicResult(runtime, StartHalfKarma, StartHalfKarma, addedHalfKarma);
+        PublishRelicResult(runtime, MaxHpEffectId, MaxHpEffectId, SumConfiguredEffectValues(runtime, MaxHpEffectId));
+        PublishRelicResult(runtime, MaxCostEffectId, MaxCostEffectId, SumConfiguredEffectValues(runtime, MaxCostEffectId));
         runtime.CurrentMoveLevel = Mathf.Max(0, GetEffectiveMoveValue(runtime, masterData));
         SyncMoveSkillForMoveValue(runtime);
         runtime.ClearReservedCosts();
@@ -298,6 +301,7 @@ public static partial class BattleEquipmentEffectService
         else
             runtime.AppliedBattleEquipmentEffectIds.Clear();
 
+        runtime.RelicTurnEndMana = -1;
         runtime.RelicPreviousMemorySlotMask = 0;
         runtime.RelicUsedMemorySlotMask = 0;
         runtime.RelicPendingArmor = 0;
@@ -515,9 +519,9 @@ public static partial class BattleEquipmentEffectService
             return;
 
         int restoredCost = requestedAmount * costRestorePerResource;
-        runtime.CurrentCost = Mathf.Min(
-            Mathf.Max(0, runtime.MaxCost),
-            Mathf.Max(0, runtime.CurrentCost) + restoredCost);
+        int before = runtime.CurrentCost;
+        runtime.CurrentCost = Mathf.Min(Mathf.Max(0, runtime.MaxCost), Mathf.Max(0, before) + restoredCost);
+        PublishRelicResult(runtime, UniqueResourceOverflowToCostEffectId, "ManaRecovery", runtime.CurrentCost - before);
     }
 
     private static void ApplyRuneMaxResourceEnemyVulnerable(CharacterRuntimeData runtime)
@@ -694,6 +698,7 @@ public static partial class BattleEquipmentEffectService
             return;
         }
 
+        command.CostRelicResults.Clear();
         int hpCost = command.HPCost;
         int cost = command.Cost;
         int resourceCost = command.ResourceCost;
@@ -702,6 +707,8 @@ public static partial class BattleEquipmentEffectService
         if (IsMoveCommand(command) && (SumConfiguredEffectValues(command.UserRuntime, MoveCostZeroEffectId) > 0 ||
             SumConfiguredEffectValues(command.UserRuntime, ExclusiveFreeMove) > 0))
         {
+            SumConfiguredEffectValues(command.UserRuntime, MoveCostZeroEffectId, command.CostRelicResults);
+            SumConfiguredEffectValues(command.UserRuntime, ExclusiveFreeMove, command.CostRelicResults);
             command.SetCosts(0, 0, 0, 0);
             command.MarkReservationCostModifiersApplied();
             return;
@@ -721,11 +728,10 @@ public static partial class BattleEquipmentEffectService
                 ref shieldCost);
         }
 
-        int attackResourceCostDelta = SelectAttackResourceCostDelta(
-            command.SkillData,
-            SumConfiguredRelicEffectValues(
-                command.UserRuntime,
-                AttackResourceCostDeltaEffectId));
+        int attackResourceCostDelta = SelectAttackResourceCostDelta(command.SkillData, 1) != 0
+            ? SumConfiguredRelicEffectValues(command.UserRuntime, AttackResourceCostDeltaEffectId, command.CostRelicResults) +
+              SumConfiguredRelicEffectValues(command.UserRuntime, "E_Attack_Cost_Delta", command.CostRelicResults)
+            : 0;
         command.SetCosts(hpCost, cost, resourceCost, shieldCost);
         command.RecalculateVariableCostForAdditionalDelta(attackResourceCostDelta);
         hpCost = command.HPCost;
@@ -754,7 +760,7 @@ public static partial class BattleEquipmentEffectService
         {
             int lowHpCostDelta = SumConfiguredEffectValues(
                 command.UserRuntime,
-                LowHpSkillCostDeltaEffectId);
+                LowHpSkillCostDeltaEffectId, command.CostRelicResults);
 
             if (lowHpCostDelta < 0)
                 ApplyNegativeCostDelta(ref hpCost, ref cost, ref resourceCost, ref shieldCost, lowHpCostDelta);
@@ -883,9 +889,9 @@ public static partial class BattleEquipmentEffectService
             return normalizedEffectId;
         }
 
-        return SumConfiguredEffectValues(runtime, Slot5AttackPierceEffectId) > 0
-            ? "E_Pierce"
-            : normalizedEffectId;
+        return RelicEffectRules.ResolveDamageEffectId(normalizedEffectId, command.TimelineSlotIndex,
+            command.SkillData.SkillType == SkillType.Attack,
+            SumConfiguredEffectValues(runtime, Slot5AttackPierceEffectId) > 0);
     }
 
     public static bool IsSlotBlockedByEquipment(CharacterRuntimeData runtime, int slotIndex)
@@ -906,7 +912,7 @@ public static partial class BattleEquipmentEffectService
 
     public static float ModifyIncomingDamageToPlayer(
         CharacterRuntimeData runtime,
-        float damage)
+        float damage, bool publishResult = false)
     {
         float result = Mathf.Max(0f, damage);
 
@@ -921,6 +927,9 @@ public static partial class BattleEquipmentEffectService
             return result;
 
         float multiplier = Mathf.Clamp01(1f - reductionPercent / 100f);
+        if (publishResult)
+            PublishRelicResult(runtime, LowHpDamageReductionPercentEffectId, LowHpDamageReductionPercentEffectId,
+                Mathf.CeilToInt(result) - Mathf.CeilToInt(result * multiplier));
         return result * multiplier;
     }
 
@@ -1046,7 +1055,10 @@ public static partial class BattleEquipmentEffectService
         if (buffTarget == null || buffTarget.RuntimeData == null)
             return false;
 
-        return buffTarget.RuntimeData.CharacterId == context.PlayerCaster.RuntimeData.CharacterId;
+        bool blocked = buffTarget.RuntimeData.CharacterId == context.PlayerCaster.RuntimeData.CharacterId;
+        if (blocked) PublishRelicResult(context.PlayerCaster.RuntimeData, SelfBuffBlockedBuffValueDeltaEffectId,
+            SelfBuffBlockedBuffValueDeltaEffectId, 1);
+        return blocked;
     }
 
     public static void HandlePlayerBuffApplied(
@@ -1113,12 +1125,12 @@ public static partial class BattleEquipmentEffectService
             {
                 case TurnStartArmorPerUsedSlotEffectId:
                     if (TryMarkBattleEffectApplied(runtime, applyKey))
-                        ApplyTurnStartArmor(runtime, occupiedSlotCount * value);
+                        ApplyTurnStartArmor(runtime, occupiedSlotCount * value, effect.SourceId);
                     break;
 
                 case TurnStartArmorPerEmptySlotEffectId:
                     if (TryMarkBattleEffectApplied(runtime, applyKey))
-                        ApplyTurnStartArmor(runtime, emptySlotCount * value);
+                        ApplyTurnStartArmor(runtime, emptySlotCount * value, effect.SourceId);
                     break;
 
                 case TurnStartSmiteIfSlotsEmptyMaskEffectId:
@@ -1145,22 +1157,6 @@ public static partial class BattleEquipmentEffectService
                     }
                     break;
 
-                case TurnStartBoostIfOneAttackCommandEffectId:
-                    if (attackSkillCommandCount == 1 &&
-                        TryMarkBattleEffectApplied(runtime, applyKey))
-                    {
-                        AddPassiveStatus(runtime, "E_Boost", value, effect.SourceId);
-                    }
-                    break;
-
-                case TurnStartBoostIfAttackCountAtLeastEffectId:
-                    int threshold = Mathf.Max(1, entry.CountAmount);
-                    if (attackSkillCommandCount >= threshold &&
-                        TryMarkBattleEffectApplied(runtime, applyKey))
-                    {
-                        AddPassiveStatus(runtime, "E_Boost", value, effect.SourceId);
-                    }
-                    break;
             }
         }
     }
@@ -1172,6 +1168,8 @@ public static partial class BattleEquipmentEffectService
 
         EndRelicTurn(runtime);
         int remainingCost = Mathf.Max(0, runtime.CurrentCost - runtime.ReservedCost);
+        int flintMana = RelicEffectRules.ResolveTurnEndMana(runtime.RelicTurnEndMana, runtime.CurrentCost, 0);
+        runtime.RelicTurnEndMana = -1;
 
         runtime.RuneNextTurnFirstSkillFreePending =
             SumConfiguredEffectValues(runtime, RuneZeroManaNextFirstSkillFreeEffectId) > 0 &&
@@ -1183,12 +1181,10 @@ public static partial class BattleEquipmentEffectService
 
         int recovery = SumConfiguredEffectValues(runtime, OnceBattleEndTurnZeroCostChargeEffectId);
 
-        if (recovery <= 0 || remainingCost > 0)
+        if (recovery <= 0 || flintMana > 0)
             return;
 
-        runtime.CurrentCost = Mathf.Min(
-            Mathf.Max(0, runtime.MaxCost),
-            Mathf.Max(0, runtime.CurrentCost) + recovery);
+        RecoverRelicMana(runtime, OnceBattleEndTurnZeroCostChargeEffectId);
     }
 
     public static void TryApplyAttackMissCharge(CharacterRuntimeData runtime)
@@ -1201,9 +1197,7 @@ public static partial class BattleEquipmentEffectService
         if (recovery <= 0)
             return;
 
-        runtime.CurrentCost = Mathf.Min(
-            Mathf.Max(0, runtime.MaxCost),
-            Mathf.Max(0, runtime.CurrentCost) + recovery);
+        RecoverRelicMana(runtime, OnceBattleAttackMissChargeEffectId);
     }
 
     public static float ModifyPlayerDamageToMonster(
@@ -1232,7 +1226,13 @@ public static partial class BattleEquipmentEffectService
         {
             int multiplier = SumConfiguredEffectValues(runtime, OnceBattleFullHpTargetDamagePercentEffectId);
             if (multiplier > 0)
+            {
+                float before = result;
                 result *= multiplier;
+                if (context.IsApplyingEffect)
+                    PublishRelicResult(runtime, OnceBattleFullHpTargetDamagePercentEffectId, "DamageBonus",
+                        Mathf.CeilToInt(result - before), targetRuntime.RuntimeId, true);
+            }
         }
 
         return result;
@@ -1251,7 +1251,9 @@ public static partial class BattleEquipmentEffectService
         if (runtime == null || runtime.IsDead)
             return 0;
 
-        return Mathf.Max(0, SumConfiguredEffectValues(runtime, CollisionTargetDamageDeltaEffectId));
+        int amount = Mathf.Max(0, SumConfiguredEffectValues(runtime, CollisionTargetDamageDeltaEffectId));
+        PublishRelicResult(runtime, CollisionTargetDamageDeltaEffectId, "DamageBonus", amount);
+        return amount;
     }
 
     public static void ApplyPlayerCollisionEffects(
@@ -1273,7 +1275,7 @@ public static partial class BattleEquipmentEffectService
         int charge = SumConfiguredEffectValues(runtime, CollisionChargeEffectId);
 
         if (charge > 0)
-            AddPassiveStatus(runtime, "E_Charge", charge, CollisionChargeEffectId);
+            RecoverRelicMana(runtime, CollisionChargeEffectId);
 
         if (!targetKilled)
             return;
@@ -1281,7 +1283,7 @@ public static partial class BattleEquipmentEffectService
         int karmaRecovery = SumConfiguredEffectValues(runtime, CollisionKillFocusEffectId);
 
         if (karmaRecovery > 0)
-            RecoverUniqueResource(runtime, karmaRecovery);
+            RecoverUniqueResource(runtime, karmaRecovery, CollisionKillFocusEffectId);
     }
 
     public static int ModifyRestHealAmountForParty(int baseAmount)
@@ -1328,28 +1330,38 @@ public static partial class BattleEquipmentEffectService
             if (heal <= 0)
                 continue;
 
+            int before = runtime.CurrentHP;
             runtime.CurrentHP = Mathf.Clamp(runtime.CurrentHP + heal, 1, runtime.MaxHP);
+            PublishRelicResult(runtime, BattleEndHealEffectId, "E_Cure", runtime.CurrentHP - before);
         }
     }
 
-    public static bool IsForcedMoveImmune(CharacterRuntimeData runtime)
+    public static bool IsForcedMoveImmune(CharacterRuntimeData runtime, bool publishResult = false)
     {
-        return SumConfiguredEffectValues(runtime, ForcedMoveImmuneEffectId) > 0;
+        bool immune = SumConfiguredEffectValues(runtime, ForcedMoveImmuneEffectId) > 0;
+        if (immune && publishResult) PublishRelicResult(runtime, ForcedMoveImmuneEffectId, ForcedMoveImmuneEffectId, 1);
+        return immune;
     }
 
-    public static bool IsCrashDamageImmune(CharacterRuntimeData runtime)
+    public static bool IsCrashDamageImmune(CharacterRuntimeData runtime, bool publishResult = false)
     {
-        return SumConfiguredEffectValues(runtime, CrashDamageImmuneEffectId) > 0;
+        bool immune = SumConfiguredEffectValues(runtime, CrashDamageImmuneEffectId) > 0;
+        if (immune && publishResult) PublishRelicResult(runtime, CrashDamageImmuneEffectId, CrashDamageImmuneEffectId, 1);
+        return immune;
     }
 
-    public static bool IgnoresGridEffects(CharacterRuntimeData runtime)
+    public static bool IgnoresGridEffects(CharacterRuntimeData runtime, bool publishResult = false)
     {
-        return SumConfiguredEffectValues(runtime, GridEffectImmuneEffectId) > 0;
+        bool immune = SumConfiguredEffectValues(runtime, GridEffectImmuneEffectId) > 0;
+        if (immune && publishResult) PublishRelicResult(runtime, GridEffectImmuneEffectId, GridEffectImmuneEffectId, 1);
+        return immune;
     }
 
     public static bool ShouldBlockPlayerHealing(CharacterRuntimeData runtime)
     {
-        return SumConfiguredEffectValues(runtime, HealingBlockedEffectId) > 0;
+        bool blocked = SumConfiguredEffectValues(runtime, HealingBlockedEffectId) > 0;
+        if (blocked) PublishRelicResult(runtime, HealingBlockedEffectId, HealingBlockedEffectId, 1);
+        return blocked;
     }
 
     public static int GetOverhealArmorAmount(CharacterRuntimeData runtime, int healValue)
@@ -1361,12 +1373,16 @@ public static partial class BattleEquipmentEffectService
             return 0;
 
         int multiplier = SumConfiguredEffectValues(runtime, OverhealToArmorEffectId);
-        return multiplier > 0 ? healValue * multiplier : 0;
+        int amount = multiplier > 0 ? healValue * multiplier : 0;
+        PublishRelicResult(runtime, OverhealToArmorEffectId, "E_Armor", amount);
+        return amount;
     }
 
     public static int ModifyArmorGainForPlayer(CharacterRuntimeData runtime, int baseValue)
     {
-        return ModifyArmorGain(runtime, baseValue);
+        int amount = ModifyArmorGain(runtime, baseValue);
+        PublishRelicResult(runtime, ArmorGainPercentEffectId, "E_Armor", amount - baseValue);
+        return amount;
     }
 
     public static void MarkPlayerDamagedThisTurn(CharacterRuntimeData runtime)
@@ -1412,7 +1428,7 @@ public static partial class BattleEquipmentEffectService
         CharacterRuntimeData runtime,
         PlayerReservedCommand command,
         SkillEffectEntry entry,
-        int baseValue)
+        int baseValue, List<BattleRelicEffectResult> results = null)
     {
         int value = Mathf.Max(0, baseValue);
 
@@ -1430,7 +1446,7 @@ public static partial class BattleEquipmentEffectService
                 SumConfiguredRuneEffectValues(runtime, HealValueDeltaEffectId));
             value += SumConfiguredRuneEffectValues(
                 runtime, RuneTargetHealValueDeltaEffectId);
-            value += SumConfiguredRelicEffectValues(runtime, HealValueDeltaEffectId);
+            value += SumConfiguredRelicEffectValues(runtime, HealValueDeltaEffectId, results);
         }
 
         if (entry.EffectId == "E_Armor")
@@ -1445,7 +1461,7 @@ public static partial class BattleEquipmentEffectService
                 entry.EffectId,
                 skillType,
                 SumConfiguredRuneEffectValues(runtime, SkillArmorValueDeltaEffectId));
-            value += SumConfiguredRelicEffectValues(runtime, SkillArmorValueDeltaEffectId);
+            value += SumConfiguredRelicEffectValues(runtime, SkillArmorValueDeltaEffectId, results);
         }
 
         if (entry.EffectId == "E_Poison")
@@ -1454,7 +1470,7 @@ public static partial class BattleEquipmentEffectService
                 entry.EffectId,
                 skillType,
                 SumConfiguredRuneEffectValues(runtime, PoisonValueDeltaEffectId));
-            value += SumConfiguredRelicEffectValues(runtime, PoisonValueDeltaEffectId);
+            value += SumConfiguredRelicEffectValues(runtime, PoisonValueDeltaEffectId, results);
         }
 
         if (entry.EffectId == "E_Bleed")
@@ -1463,7 +1479,7 @@ public static partial class BattleEquipmentEffectService
                 entry.EffectId,
                 skillType,
                 SumConfiguredRuneEffectValues(runtime, BleedValueDeltaEffectId));
-            value += SumConfiguredRelicEffectValues(runtime, BleedValueDeltaEffectId);
+            value += SumConfiguredRelicEffectValues(runtime, BleedValueDeltaEffectId, results);
         }
 
         if (entry.EffectId == "E_Boost")
@@ -1488,11 +1504,11 @@ public static partial class BattleEquipmentEffectService
                     SumConfiguredRuneEffectValues(runtime, AttackValueDeltaEffectId)) +
                 SumConfiguredRuneEffectValues(
                     runtime, RuneTargetDamageValueDeltaEffectId));
-            value = ApplyOrderedRelicDamageModifiers(runtime, command, value);
+            value = ApplyOrderedRelicDamageModifiers(runtime, command, value, results);
         }
         else
         {
-            int configuredDelta = GetConfiguredEffectValueDelta(runtime, command, entry);
+            int configuredDelta = GetConfiguredEffectValueDelta(runtime, command, entry, results);
             value = Mathf.Max(0, value + configuredDelta);
         }
 
@@ -1514,9 +1530,10 @@ public static partial class BattleEquipmentEffectService
             value += 1;
         }
 
-        value = Mathf.Max(0, value + RelicMemoryValueDelta(runtime, command, entry));
-        if (IsRelicMemory(command) && IsPlayerDamageEffect(entry.EffectId))
-            value = Mathf.Max(value, SumConfiguredEffectValues(runtime, MinimumMemoryDamage));
+        value = Mathf.Max(0, value + RelicMemoryValueDelta(runtime, command, entry, results));
+        if (IsRelicMemory(command) && IsPlayerDamageEffect(entry.EffectId) &&
+            value < SumConfiguredEffectValues(runtime, MinimumMemoryDamage))
+            value = SumConfiguredEffectValues(runtime, MinimumMemoryDamage, results);
 
         // 전투 중 획득한 적용량 변경 상태는 파편/유물 계산 이후에 반영합니다.
         // 같은 종류가 여러 개라면 StatusEffects에 기록된 부여 순서를 그대로 따릅니다.
@@ -1546,7 +1563,7 @@ public static partial class BattleEquipmentEffectService
         CharacterRuntimeData runtime,
         PlayerReservedCommand command,
         SkillEffectEntry entry,
-        int baseCount)
+        int baseCount, List<BattleRelicEffectResult> results = null)
     {
         int count = Mathf.Max(0, baseCount);
 
@@ -1574,14 +1591,14 @@ public static partial class BattleEquipmentEffectService
 
             count = Mathf.Max(
                 0,
-                count + SumConfiguredRelicEffectValues(runtime, AttackCountDeltaEffectId));
+                count + SumConfiguredRelicEffectValues(runtime, AttackCountDeltaEffectId, results));
         }
 
         if (UsesUniqueResource(command.SkillData))
         {
             count = Mathf.Max(
                 0,
-                count + SumConfiguredRelicEffectValues(runtime, UniqueSkillCountDeltaEffectId));
+                count + SumConfiguredRelicEffectValues(runtime, UniqueSkillCountDeltaEffectId, results));
         }
 
         if (!IsPlayerHitCountEffect(entry.EffectId) ||
@@ -1591,7 +1608,7 @@ public static partial class BattleEquipmentEffectService
             return count;
         }
 
-        int randomAttackCountDelta = SumConfiguredRelicEffectValues(runtime, RandomAttackCountDeltaEffectId);
+        int randomAttackCountDelta = SumConfiguredRelicEffectValues(runtime, RandomAttackCountDeltaEffectId, results);
         if (randomAttackCountDelta != 0 &&
             IsRelic07SelectedAttackSkill(runtime, command.SkillId))
         {
@@ -1796,24 +1813,24 @@ public static partial class BattleEquipmentEffectService
 
             if (entry.EffectId == TurnStartArmorEffectId)
             {
-                ApplyTurnStartArmor(runtime, Mathf.Max(0, entry.ValueAmount));
+                ApplyTurnStartArmor(runtime, Mathf.Max(0, entry.ValueAmount), effect.SourceId);
 
                 continue;
             }
 
             if (entry.EffectId == TurnStartCostRecoveryEffectId)
             {
-                ApplyTurnStartCostRecovery(runtime, Mathf.Max(0, entry.ValueAmount));
+                ApplyTurnStartCostRecovery(runtime, Mathf.Max(0, entry.ValueAmount), effect.SourceId);
                 continue;
             }
 
             if (entry.EffectId == TurnStartUniqueResourceRecoveryEffectId)
             {
-                ApplyTurnStartUniqueResourceRecovery(runtime, Mathf.Max(0, entry.ValueAmount));
+                RecoverUniqueResource(runtime, Mathf.Max(0, entry.ValueAmount), effect.SourceId);
                 continue;
             }
 
-            if (TryApplyEnemyTurnStartStatusEffect(entry, effect.SourceId, playerTurnNumber))
+            if (TryApplyEnemyTurnStartStatusEffect(runtime, entry, effect.SourceId, playerTurnNumber))
                 continue;
 
             if (TryApplyConditionalUniqueResourceTurnStartEffect(runtime, entry))
@@ -2001,14 +2018,16 @@ public static partial class BattleEquipmentEffectService
         RemoveBattleEffectApplied(runtime, DamageTakenThisTurnStateId);
     }
 
-    private static void ApplyTurnStartCostRecovery(CharacterRuntimeData runtime, int amount)
+    private static void ApplyTurnStartCostRecovery(CharacterRuntimeData runtime, int amount, string sourceId = null)
     {
         if (runtime == null || amount <= 0)
             return;
 
+        int before = runtime.CurrentCost;
         runtime.CurrentCost = Mathf.Min(
             Mathf.Max(0, runtime.MaxCost),
             Mathf.Max(0, runtime.CurrentCost) + amount);
+        PublishRelicResult(runtime, sourceId, "ManaRecovery", runtime.CurrentCost - before);
     }
 
     private static void ApplyTurnStartUniqueResourceRecovery(CharacterRuntimeData runtime, int amount)
@@ -2032,7 +2051,7 @@ public static partial class BattleEquipmentEffectService
         return Mathf.Max(0, masterData.MaxResource);
     }
 
-    private static void RecoverUniqueResource(CharacterRuntimeData runtime, int amount)
+    private static void RecoverUniqueResource(CharacterRuntimeData runtime, int amount, string sourceId = null)
     {
         if (runtime == null || amount <= 0)
             return;
@@ -2051,6 +2070,7 @@ public static partial class BattleEquipmentEffectService
             maxResource);
 
         UniqueResourceRuntimeUtility.AddDisplay(runtime, modifiedAmount, maxResource);
+        PublishRelicResult(runtime, sourceId, "E_Focus", UniqueResourceRuntimeUtility.GetDisplayCurrent(runtime) - previousResource);
 
         if (UniqueResourceRuntimeUtility.GetDisplayCurrent(runtime) == previousResource)
             return;
@@ -2066,21 +2086,23 @@ public static partial class BattleEquipmentEffectService
         }
     }
 
-    private static void ApplyTurnStartArmor(CharacterRuntimeData runtime, int baseArmor)
+    private static void ApplyTurnStartArmor(CharacterRuntimeData runtime, int baseArmor, string sourceId = null)
     {
         if (runtime == null)
             return;
 
-        int gainedArmor = ModifyArmorGain(runtime, Mathf.Max(0, baseArmor));
+        int gainedArmor = ModifyArmorGainForPlayer(runtime, Mathf.Max(0, baseArmor));
 
         if (gainedArmor <= 0)
             return;
 
         runtime.CurrentShield += gainedArmor;
+        PublishRelicResult(runtime, sourceId, "E_Armor", gainedArmor);
         BattleDamageTextPopupUI.ShowArmorGain(runtime.CharacterId, gainedArmor);
     }
 
     private static bool TryApplyEnemyTurnStartStatusEffect(
+        CharacterRuntimeData owner,
         SkillEffectEntry entry,
         string sourceId,
         int playerTurnNumber)
@@ -2099,7 +2121,6 @@ public static partial class BattleEquipmentEffectService
             FindObjectsInactive.Exclude,
             FindObjectsSortMode.None);
 
-        bool applied = false;
         for (int i = 0; i < monsters.Length; i++)
         {
             MonsterUnit monster = monsters[i];
@@ -2108,11 +2129,10 @@ public static partial class BattleEquipmentEffectService
                 continue;
 
             BattleEffectUtility.AddStatusToMonster(monster, statusEffectId, stack, 1);
-            applied = true;
+            PublishRelicResult(owner, sourceId, statusEffectId, stack, monster.RuntimeData.RuntimeId, true);
         }
 
-        if (applied)
-            BattleEffectInfoFeed.NotifyEnemyWideEquipmentStatus(sourceId, statusEffectId, playerTurnNumber);
+        // Each affected target has its own result; UI groups/queues those results.
 
         return true;
     }
@@ -2186,36 +2206,36 @@ public static partial class BattleEquipmentEffectService
             runtime, RuneTargetSkillCostDeltaEffectId);
 
         if (skillType == SkillType.Buff)
-            delta += SumConfiguredRelicEffectValues(runtime, BuffCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, BuffCostDeltaEffectId, command.CostRelicResults);
 
         if (skillType == SkillType.Debuff)
-            delta += SumConfiguredRelicEffectValues(runtime, DebuffCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, DebuffCostDeltaEffectId, command.CostRelicResults);
 
         if (IsMoveCommand(command))
-            delta += SumConfiguredRelicEffectValues(runtime, MoveCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, MoveCostDeltaEffectId, command.CostRelicResults);
 
         if (skillType == SkillType.Buff && !hadEarlierMoveInSlot)
-            delta += SumConfiguredRelicEffectValues(runtime, NoMoveInSlotBuffCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, NoMoveInSlotBuffCostDeltaEffectId, command.CostRelicResults);
 
         if (skillType == SkillType.Debuff && hadEarlierMoveInSlot)
-            delta += SumConfiguredRelicEffectValues(runtime, AfterMoveDebuffCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, AfterMoveDebuffCostDeltaEffectId, command.CostRelicResults);
 
         if (skillType == SkillType.Buff && ShouldApplyHighHp(runtime))
-            delta += SumConfiguredRelicEffectValues(runtime, HighHpBuffCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, HighHpBuffCostDeltaEffectId, command.CostRelicResults);
 
         if (IsUniqueResourceFull(runtime))
-            delta += SumConfiguredRelicEffectValues(runtime, UniqueResourceMaxSkillCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, UniqueResourceMaxSkillCostDeltaEffectId, command.CostRelicResults);
 
         if (slotIndex == 0)
         {
-            delta += SumConfiguredRelicEffectValues(runtime, Slot1SkillCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, Slot1SkillCostDeltaEffectId, command.CostRelicResults);
 
             if (isFirstSkillInSlot)
-                delta += SumConfiguredRelicEffectValues(runtime, Slot1FirstSkillCostDeltaEffectId);
+                delta += SumConfiguredRelicEffectValues(runtime, Slot1FirstSkillCostDeltaEffectId, command.CostRelicResults);
         }
 
         if (slotIndex == LastTimelineSlotIndex)
-            delta += SumConfiguredRelicEffectValues(runtime, Slot5SkillCostDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, Slot5SkillCostDeltaEffectId, command.CostRelicResults);
 
         return delta;
     }
@@ -2293,7 +2313,20 @@ public static partial class BattleEquipmentEffectService
             extraFixedDamage += SumConfiguredEffectValues(runtime, DamageBleedingFixedEffectId);
 
         if (extraFixedDamage > 0)
+        {
+            int before = target.RuntimeData.CurrentHP + target.RuntimeData.CurrentShield;
             BattleEffectUtility.StatusDamageMonster(target, extraFixedDamage);
+            int applied = before - target.RuntimeData.CurrentHP - target.RuntimeData.CurrentShield;
+            if (applied > 0)
+            {
+                if (HasStatus(target.RuntimeData.StatusEffects, "E_Poison"))
+                    PublishRelicResult(runtime, DamagePoisonedFixedEffectId, "E_Strike",
+                        Mathf.Min(applied, SumConfiguredEffectValues(runtime, DamagePoisonedFixedEffectId)), target.RuntimeData.RuntimeId, true);
+                if (HasStatus(target.RuntimeData.StatusEffects, "E_Bleed"))
+                    PublishRelicResult(runtime, DamageBleedingFixedEffectId, "E_Strike",
+                        Mathf.Min(applied, SumConfiguredEffectValues(runtime, DamageBleedingFixedEffectId)), target.RuntimeData.RuntimeId, true);
+            }
+        }
 
         int gainedArmor = 0;
 
@@ -2304,14 +2337,23 @@ public static partial class BattleEquipmentEffectService
             gainedArmor += SumConfiguredEffectValues(runtime, DamageWeakenedArmorEffectId);
 
         if (gainedArmor > 0)
+        {
             BattleEffectUtility.AddShieldToPlayer(caster, gainedArmor);
+            if (HasStatus(target.RuntimeData.StatusEffects, "E_Vulnerable"))
+                PublishRelicResult(runtime, DamageVulnerableArmorEffectId, "E_Armor", SumConfiguredEffectValues(runtime, DamageVulnerableArmorEffectId));
+            if (HasStatus(target.RuntimeData.StatusEffects, "E_Weaken"))
+                PublishRelicResult(runtime, DamageWeakenedArmorEffectId, "E_Armor", SumConfiguredEffectValues(runtime, DamageWeakenedArmorEffectId));
+        }
 
         if (!HasStatus(target.RuntimeData.StatusEffects, "E_Poison"))
         {
             int poison = SumConfiguredEffectValues(runtime, DamageNonPoisonedApplyPoisonEffectId);
 
             if (poison > 0)
+            {
                 BattleEffectUtility.AddStatusToMonster(target, "E_Poison", poison, 1);
+                PublishRelicResult(runtime, DamageNonPoisonedApplyPoisonEffectId, "E_Poison", poison, target.RuntimeData.RuntimeId, true);
+            }
         }
     }
 
@@ -2374,13 +2416,15 @@ public static partial class BattleEquipmentEffectService
             ? runtime.MaxCost
             : runtime.CurrentCost + refund;
 
+        int before = runtime.CurrentCost;
         runtime.CurrentCost = Mathf.Min(maxCost, runtime.CurrentCost + refund);
+        PublishRelicResult(runtime, Slot5AttackKillCostRefundEffectId, "ManaRecovery", runtime.CurrentCost - before);
     }
 
     private static int GetConfiguredEffectValueDelta(
         CharacterRuntimeData runtime,
         PlayerReservedCommand command,
-        SkillEffectEntry entry)
+        SkillEffectEntry entry, List<BattleRelicEffectResult> results = null)
     {
         if (runtime == null ||
             command == null ||
@@ -2396,46 +2440,46 @@ public static partial class BattleEquipmentEffectService
 
         if (skillType == SkillType.Attack && isDamageEffect)
         {
-            delta += SumConfiguredRelicEffectValues(runtime, AttackValueDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, AttackValueDeltaEffectId, results);
 
             if (command.TimelineSlotIndex == 0)
-                delta += SumConfiguredRelicEffectValues(runtime, Slot1AttackValueDeltaEffectId);
+                delta += SumConfiguredRelicEffectValues(runtime, Slot1AttackValueDeltaEffectId, results);
 
             if (command.TimelineSlotIndex == LastTimelineSlotIndex)
-                delta += SumConfiguredRelicEffectValues(runtime, Slot5AttackValueDeltaEffectId);
+                delta += SumConfiguredRelicEffectValues(runtime, Slot5AttackValueDeltaEffectId, results);
 
             if (command.HadEarlierMoveInSlot)
             {
-                int perCost = SumConfiguredRelicEffectValues(runtime, AfterMoveAttackValuePerCostEffectId);
+                int perCost = SumConfiguredRelicEffectValues(runtime, AfterMoveAttackValuePerCostEffectId, results);
                 delta += Mathf.Max(0, command.SameSlotMoveCostBeforeCommand) * perCost;
             }
 
             if (ShouldApplyLowHp(runtime))
-                delta += SumConfiguredRelicEffectValues(runtime, LowHpAttackValueDeltaEffectId);
+                delta += SumConfiguredRelicEffectValues(runtime, LowHpAttackValueDeltaEffectId, results);
         }
 
         if (skillType == SkillType.Buff && !isDamageEffect)
         {
-            delta += SumConfiguredRelicEffectValues(runtime, BuffValueDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, BuffValueDeltaEffectId, results);
 
             if (command.TimelineSlotIndex == 0)
-                delta += SumConfiguredRelicEffectValues(runtime, Slot1BuffValueDeltaEffectId);
+                delta += SumConfiguredRelicEffectValues(runtime, Slot1BuffValueDeltaEffectId, results);
 
             if (ShouldApplyFullHp(runtime))
-                delta += SumConfiguredRelicEffectValues(runtime, FullHpBuffValueDeltaEffectId);
+                delta += SumConfiguredRelicEffectValues(runtime, FullHpBuffValueDeltaEffectId, results);
 
-            delta += SumConfiguredRelicEffectValues(runtime, SelfBuffBlockedBuffValueDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, SelfBuffBlockedBuffValueDeltaEffectId, results);
         }
 
         if (skillType == SkillType.Debuff && !isDamageEffect)
         {
-            delta += SumConfiguredRelicEffectValues(runtime, DebuffValueDeltaEffectId);
+            delta += SumConfiguredRelicEffectValues(runtime, DebuffValueDeltaEffectId, results);
 
             if (command.TimelineSlotIndex == 0)
-                delta += SumConfiguredRelicEffectValues(runtime, Slot1DebuffValueDeltaEffectId);
+                delta += SumConfiguredRelicEffectValues(runtime, Slot1DebuffValueDeltaEffectId, results);
 
             if (command.HadEarlierMoveInSlot)
-                delta += SumConfiguredRelicEffectValues(runtime, AfterMoveDebuffValueDeltaEffectId);
+                delta += SumConfiguredRelicEffectValues(runtime, AfterMoveDebuffValueDeltaEffectId, results);
         }
 
         return delta;
@@ -2480,7 +2524,7 @@ public static partial class BattleEquipmentEffectService
 
     private static int SumConfiguredRelicEffectValues(
         CharacterRuntimeData runtime,
-        string effectId)
+        string effectId, List<BattleRelicEffectResult> results = null)
     {
         if (runtime == null || string.IsNullOrWhiteSpace(effectId))
             return 0;
@@ -2493,7 +2537,10 @@ public static partial class BattleEquipmentEffectService
         {
             SkillEffectEntry entry = effects[i].Entry;
             if (entry != null && entry.EffectId == effectId)
+            {
                 total += GetRepeatedEntryValue(entry);
+                CollectRelicResult(results, runtime, effects[i].SourceId, effectId, GetRepeatedEntryValue(entry));
+            }
         }
 
         return total;
@@ -2501,7 +2548,7 @@ public static partial class BattleEquipmentEffectService
 
     private static int SumConfiguredEffectValues(
         CharacterRuntimeData runtime,
-        string effectId)
+        string effectId, List<BattleRelicEffectResult> results = null)
     {
         if (runtime == null || string.IsNullOrWhiteSpace(effectId))
             return 0;
@@ -2517,6 +2564,8 @@ public static partial class BattleEquipmentEffectService
                 continue;
 
             total += GetRepeatedEntryValue(entry);
+            if (effects[i].SourceId.StartsWith("Relic_", System.StringComparison.Ordinal))
+                CollectRelicResult(results, runtime, effects[i].SourceId, effectId, GetRepeatedEntryValue(entry));
         }
 
         return total;
@@ -2913,7 +2962,7 @@ public static partial class BattleEquipmentEffectService
         CharacterRuntimeData runtime,
         string effectId,
         int stack,
-        string sourceId)
+        string sourceId, CharacterRuntimeData sourceOwner = null)
     {
         if (runtime == null || string.IsNullOrWhiteSpace(effectId) || stack <= 0)
             return;
@@ -2931,6 +2980,7 @@ public static partial class BattleEquipmentEffectService
             existing.TurnCount = Mathf.Max(existing.TurnCount, 1);
             existing.IsPassive = false;
             existing.SourceSkillId = sourceId;
+            PublishRelicResult(sourceOwner ?? runtime, sourceId, effectId, stack, runtime.CharacterId);
             return;
         }
 
@@ -2942,6 +2992,7 @@ public static partial class BattleEquipmentEffectService
             IsPassive = false,
             SourceSkillId = sourceId
         });
+        PublishRelicResult(sourceOwner ?? runtime, sourceId, effectId, stack, runtime.CharacterId);
     }
 
     private static void AddPassiveStatus(
@@ -2964,6 +3015,7 @@ public static partial class BattleEquipmentEffectService
             IsPassive = true,
             SourceSkillId = sourceId
         });
+        PublishRelicResult(runtime, sourceId, effectId, stack);
     }
 
     private static bool IsRelic07SelectedAttackSkill(
@@ -3087,7 +3139,7 @@ public static partial class BattleEquipmentEffectService
     private static int ApplyOrderedRelicDamageModifiers(
         CharacterRuntimeData runtime,
         PlayerReservedCommand command,
-        int baseValue)
+        int baseValue, List<BattleRelicEffectResult> results = null)
     {
         int value = Mathf.Max(0, baseValue);
         if (runtime == null || command?.SkillData == null)
@@ -3104,16 +3156,24 @@ public static partial class BattleEquipmentEffectService
             if (relicEffect.EffectId == UniqueSkillValuePercentEffectId)
             {
                 if (UsesUniqueResource(command.SkillData))
+                {
+                    int before = value;
                     value = ApplyDamageRelicModifier(
                         value,
                         relicEffect.EffectId,
                         relicEffect.ValueAmount);
+                    CollectRelicResult(results, runtime, effects[i].SourceId, relicEffect.EffectId, value - before);
+                }
                 continue;
             }
 
             int delta = GetRelicDamageDeltaForEntry(runtime, command, relicEffect);
             if (delta != 0)
+            {
+                int before = value;
                 value = ApplyDamageRelicModifier(value, relicEffect.EffectId, delta);
+                CollectRelicResult(results, runtime, effects[i].SourceId, relicEffect.EffectId, value - before);
+            }
         }
 
         return value;
@@ -3124,6 +3184,12 @@ public static partial class BattleEquipmentEffectService
         PlayerReservedCommand command,
         SkillEffectEntry relicEffect)
     {
+        if (runtime != null && relicEffect != null && IsRelicMemory(command))
+        {
+            int conditional = RelicEffectRules.ReservedMemoryDamageBonus(relicEffect.EffectId,
+                command.RelicReservedMemoryCount, relicEffect.ValueAmount, relicEffect.CountAmount);
+            if (conditional != 0) return conditional;
+        }
         if (runtime == null || command?.SkillData == null || relicEffect == null ||
             command.SkillData.SkillType != SkillType.Attack)
         {

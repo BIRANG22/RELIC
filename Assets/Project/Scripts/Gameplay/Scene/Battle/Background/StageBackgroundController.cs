@@ -160,9 +160,9 @@ public class StageBackgroundController : MonoBehaviour
 
         if (targetPrefab == null)
         {
-            ClearCurrentBackground();
+            // Keep the last valid background when a new reference is missing.
             Debug.LogWarning(
-                $"[StageBackgroundController] No background is configured for row {row}.",
+                $"[StageBackgroundController] No background is configured for row {row} (MapId: {mapId}). Keeping the current background, if any.",
                 this);
             return;
         }

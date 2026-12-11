@@ -141,7 +141,7 @@ public class GridEffectHpUI : MonoBehaviour
 
         lastCurrentHp = currentHp;
         lastMaxHp = maxHp;
-        hpText.text = $"{Mathf.Max(0, currentHp)}/{Mathf.Max(0, maxHp)}";
+        LocaleTMPFontGuard.SetText(hpText, $"{Mathf.Max(0, currentHp)}/{Mathf.Max(0, maxHp)}");
     }
 
     private void RefreshPosition()
