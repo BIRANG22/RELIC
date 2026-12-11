@@ -37,6 +37,16 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
     [SerializeField] private GameObject material1Selection;
     [SerializeField] private GameObject material2Selection;
     [SerializeField] private GameObject material3Selection;
+
+    [Header("Material Back Colors")]
+    [Tooltip("연성제/재료 칸에 마우스를 올렸을 때 Back 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color materialHoverBackColor = UIHoverColor.LobbyBackHighlight;
+    [Tooltip("연성제/재료 칸을 누르는 중일 때 Back 색입니다.")]
+    [SerializeField] private Color materialPressedBackColor = new Color32(0x11, 0x11, 0x11, 0xFF);
+    [Tooltip("패드 포커스일 때 Back 색입니다. 다른 상태보다 우선합니다.")]
+    [SerializeField] private Color materialGamepadFocusBackColor = UIHoverColor.LobbyBackHighlight;
+    [Tooltip("클릭 확정 직후 0.16초 동안 섞이는 깜빡임 색입니다. (최대 60%)")]
+    [SerializeField] private Color materialConfirmFlashColor = Color.white;
     private LobbyCultureTankPanelPresenter cultureTankPresenter;
     internal string CompoundId { get; private set; }
 
@@ -180,6 +190,7 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
             () => cultureTankPresenter != null && cultureTankPresenter.IsRecipeMaterialSelected(materialId1) &&
                 cultureTankPresenter.IsRecipeMaterialSelected(materialId2) && cultureTankPresenter.IsRecipeMaterialSelected(materialId3),
             compoundSelection, allowReadOnlyFocus: true);
+        ApplyMaterialColors(interaction);
     }
 
     private void ConfigureMaterialInteraction(
@@ -218,7 +229,14 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
             displayNameProvider,
             () => cultureTankPresenter != null && cultureTankPresenter.IsRecipeMaterialSelected(normalizedItemId),
             icon == material1Icon ? material1Selection : icon == material2Icon ? material2Selection : material3Selection);
+        ApplyMaterialColors(interaction);
     }
+    private void ApplyMaterialColors(CompoundRecipeMaterialInteraction interaction)
+    {
+        if (interaction != null)
+            interaction.SetColors(materialHoverBackColor, materialPressedBackColor, materialGamepadFocusBackColor, materialConfirmFlashColor);
+    }
+
 
     private static void ConfigureNameHoverArea(
         Transform root,
@@ -401,6 +419,23 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
     private CompoundReferenceNameTooltip nameTooltip;
     private RectTransform nameTarget;
     private System.Func<string> displayNameProvider;
+    // 색상은 CompoundRecipeSlotUI의 인스펙터 값을 SetColors로 전달받습니다.
+    private Color hoverColor = UIHoverColor.LobbyBackHighlight;
+    private Color pressedColor = PressedColor;
+    private Color gamepadFocusColor = UIHoverColor.LobbyBackHighlight;
+    private Color confirmFlashColor = Color.white;
+
+    internal void SetColors(Color hover, Color pressed, Color gamepadFocus, Color confirmFlash)
+    {
+        hoverColor = hover;
+        pressedColor = pressed;
+        gamepadFocusColor = gamepadFocus;
+        confirmFlashColor = confirmFlash;
+
+        if (isActiveAndEnabled)
+            RefreshBack();
+    }
+
 
     public void Configure(
         Image targetBack,
@@ -437,7 +472,7 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
             return;
 
         pointerInside = true;
-        ApplyRgb(UIHoverColor.LobbyBackHighlight);
+        ApplyRgb(hoverColor);
         if (nameTooltip != null && nameTarget != null && displayNameProvider != null)
             nameTooltip.Show(nameTarget, displayNameProvider);
     }
@@ -462,7 +497,7 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
 
         pointerPressed = true;
         clickCanceledByExit = false;
-        ApplyRgb(PressedColor);
+        ApplyRgb(pressedColor);
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -498,10 +533,10 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
 
     private void RefreshBack()
     {
-        ApplyRgb(pointerPressed ? PressedColor : pointerInside ? UIHoverColor.LobbyBackHighlight : NormalColor);
+        ApplyRgb(pointerPressed ? pressedColor : pointerInside ? hoverColor : (Color)NormalColor);
     }
 
-    private void ApplyRgb(Color32 rgb)
+    private void ApplyRgb(Color rgb)
     {
         bool gamepadFocused = isActiveAndEnabled && GamepadNavigationRouter.IsGamepadFocused(transform);
         bool selected = isActiveAndEnabled && IsRegistered;
@@ -515,9 +550,9 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         if (back == null)
             return;
 
-        Color color = gamepadFocused ? UIHoverColor.LobbyBackHighlight : rgb;
+        Color color = gamepadFocused ? gamepadFocusColor : rgb;
         float flash = Mathf.Clamp01((confirmFlashEnd - Time.unscaledTime) / ConfirmFlashDuration);
-        color = Color.Lerp(color, Color.white, flash * 0.6f);
+        color = Color.Lerp(color, confirmFlashColor, flash * 0.6f);
         color.a = back.color.a;
         back.color = color;
     }
