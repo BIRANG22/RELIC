@@ -52,10 +52,10 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
             : panel.IsSelectingConsumable);
         if (line != null)
         {
-            Color color = highlightGuide
-                ? LobbyEquipPanelUI.InfoEquipmentLineHighlightColor
+            Color idleColor = string.IsNullOrWhiteSpace(displayedItemId)
+                ? LobbyEquipPanelUI.InfoEquipmentLineDisabledColor
                 : LobbyEquipPanelUI.InfoEquipmentLineNormalColor;
-            ApplyTint(line, color);
+            ApplyTint(line, highlightGuide ? LobbyEquipPanelUI.InfoEquipmentLineHighlightColor : idleColor);
         }
 
         if (placeholder != null)

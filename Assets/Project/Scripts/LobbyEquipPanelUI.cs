@@ -23,6 +23,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     private const int CharacterCount = 3;
     private const int VisibleRelicSlotCount = 6;
     private const int InfoPanelRelicSlotCount = 1;
+    internal const int InfoPanelRelicSlotIndex = 1;
     private const int VisibleSkillSlotCount = 3;
     private const int CompoundMinimumSlotCount = 15;
     private const int ReadyRelicMinimumSlotCount = 3;
@@ -1315,6 +1316,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         int dataCount = relicIds != null ? relicIds.Count : 0;
         int targetCount = Mathf.Clamp(Mathf.Max(readyRelicMinimumSlotCount, dataCount), 1, ReadyRelicMinimumSlotCount);
         EnsureReadySlotCount(readyRelicContentRoot, readyRelicSlots, prefab, targetCount, "ReadyRelicSlot");
+        Image prefabLine = prefab.transform.Find("Line")?.GetComponent<Image>();
 
         for (int i = 0; i < readyRelicSlots.Count; i++)
         {
@@ -1329,6 +1331,15 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
             ApplyReadySlotScale(slot);
             slot.SetQuantityVisible(false);
+
+            Image line = slot.transform.Find("Line")?.GetComponent<Image>();
+            if (line != null && prefabLine != null)
+            {
+                Color tint = i < dataCount ? prefabLine.color : InfoEquipmentLineDisabledColor;
+                tint.a = line.color.a;
+                if (line.color != tint)
+                    line.color = tint;
+            }
 
             if (i < dataCount)
             {
@@ -1563,7 +1574,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             if (relicSlot != null)
             {
                 const int visibleIndex = 0;
-                const int runtimeRelicSlotIndex = 1;
+                const int runtimeRelicSlotIndex = InfoPanelRelicSlotIndex;
 
                 ConfigureInfoEquipmentInteractionTargets(
                     relicSlot,
@@ -1713,7 +1724,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
                     : null;
 
                 string relicId = null;
-                const int runtimeRelicSlotIndex = 1;
+                const int runtimeRelicSlotIndex = InfoPanelRelicSlotIndex;
                 if (isRegistered && runtime?.EquippedRelicIds != null &&
                     runtimeRelicSlotIndex < runtime.EquippedRelicIds.Length)
                 {
@@ -1721,6 +1732,13 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
                 }
 
                 bool hasRelic = !string.IsNullOrWhiteSpace(relicId);
+
+                if (!isRegistered)
+                {
+                    Image line = FindLineImage(relicRoot);
+                    if (line != null)
+                        line.color = InfoEquipmentLineDisabledColor;
+                }
 
                 // 유물이 해제된 상태에서는 Relic/Back을 반드시 기본 검정색으로 복원합니다.
                 if (!hasRelic)
@@ -1922,10 +1940,6 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
                               IsEquipmentType(readyDetailPinnedSlot.ItemId, isCompound: false);
 
         // 선택한 아이템과 같은 종류의 슬롯만 흰색으로 안내합니다.
-        // 반대 종류 슬롯은 비활성 회색으로 바꾸지 않고 기본 A9B1BE를 유지합니다.
-        Color relicLineColor = highlightRelic
-            ? InfoEquipmentLineHighlightColor
-            : InfoEquipmentLineNormalColor;
         Color compoundLineColor = highlightCompound
             ? InfoEquipmentLineHighlightColor
             : InfoEquipmentLineNormalColor;
@@ -1935,8 +1949,13 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             for (int slotIndex = 0; slotIndex < InfoPanelRelicSlotCount; slotIndex++)
             {
                 Image line = infoRelicTargetLines[partyIndex, slotIndex];
-                if (line != null)
-                    line.color = relicLineColor;
+                if (line == null)
+                    continue;
+
+                Color normalColor = TryGetEquippedItemId(partyIndex, InfoPanelRelicSlotIndex + slotIndex, out _)
+                    ? InfoEquipmentLineNormalColor
+                    : InfoEquipmentLineDisabledColor;
+                line.color = highlightRelic ? InfoEquipmentLineHighlightColor : normalColor;
             }
 
             Image compoundLine = infoCompoundTargetLines[partyIndex];
@@ -1979,7 +1998,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
         int runtimeSlotIndex = isCompound
             ? ActiveRelicRuntimeUtility.ActiveRelicSlotIndex
-            : 1;
+            : InfoPanelRelicSlotIndex;
 
         OnInfoEquipmentSlotClicked(partyIndex, runtimeSlotIndex, isCompound);
         return true;
@@ -2228,32 +2247,16 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         ClearEquipmentDragState();
     }
 
-    // Char 영역으로 드롭할 때는 드래그 중인 장비 종류에 맞는 슬롯으로 보냅니다.
-    // 개별 Relic/Compound 슬롯 위에 드롭하는 기존 동작은 변경하지 않습니다.
     public void CompleteEquipmentDropOnCharacter(string characterId)
     {
-        if (equipmentDragIsCompound) return;
-        if (string.IsNullOrWhiteSpace(equipmentDragItemId) || string.IsNullOrWhiteSpace(characterId))
+        if (equipmentDragIsCompound || string.IsNullOrWhiteSpace(equipmentDragItemId))
             return;
 
         int partyIndex = ResolvePartySlotByCharacterId(characterId);
-        if (partyIndex < 0 || !TryGetCharacterRuntime(partyIndex, out CharacterRuntimeData runtime))
+        if (partyIndex < 0)
             return;
 
-        int runtimeSlotIndex;
-        if (equipmentDragIsCompound)
-        {
-            runtimeSlotIndex = ActiveRelicRuntimeUtility.ActiveRelicSlotIndex;
-        }
-        else
-        {
-            runtimeSlotIndex = FirstEmptyRelicRuntimeSlotIndex(runtime);
-            // 빈 슬롯이 없으면 기존 첫 번째 유물 슬롯을 대상으로 합니다.
-            if (runtimeSlotIndex < 0)
-                runtimeSlotIndex = 1;
-        }
-
-        CompleteEquipmentDrop(partyIndex, runtimeSlotIndex, equipmentDragIsCompound);
+        CompleteEquipmentDrop(partyIndex, InfoPanelRelicSlotIndex, isCompound: false);
     }
 
     private void CompleteEquipmentDrop(int targetPartyIndex, int targetRuntimeSlotIndex, bool isCompound)

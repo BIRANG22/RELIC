@@ -856,7 +856,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         ActiveRelicRuntimeUtility.EnsureRelicSlots(runtime);
         int slotIndex = isCompound
             ? ActiveRelicRuntimeUtility.ActiveRelicSlotIndex
-            : 1;
+            : LobbyEquipPanelUI.InfoPanelRelicSlotIndex;
 
         return runtime.EquippedRelicIds != null &&
                slotIndex >= 0 &&
@@ -885,15 +885,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             return false;
         }
 
-        if (!dataManager.CharacterRuntimeStore.TryGet(characterId, out CharacterRuntimeData runtime))
-            return false;
-
-        ActiveRelicRuntimeUtility.EnsureRelicSlots(runtime);
-
-        int targetSlot = FindFirstEmptyRelicSlot(runtime);
-        if (targetSlot < 0)
-            return false;
-
         LobbyRuntimeData lobby = dataManager.LobbyRuntimeStore?.GetOrCreate();
         if (lobby?.OwnedRelicIds == null)
             return false;
@@ -903,7 +894,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             lobby.OwnedRelicIds,
             dataManager.RelicDatabase);
 
-        return service.EquipRelic(characterId, targetSlot, relicId);
+        return service.EquipRelic(characterId, LobbyEquipPanelUI.InfoPanelRelicSlotIndex, relicId);
     }
 
     private bool UnequipRelic(string characterId, CharacterRuntimeData runtime)
@@ -918,7 +909,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         }
 
         ActiveRelicRuntimeUtility.EnsureRelicSlots(runtime);
-        const int runtimeRelicSlotIndex = 1;
+        const int runtimeRelicSlotIndex = LobbyEquipPanelUI.InfoPanelRelicSlotIndex;
         if (runtime.EquippedRelicIds == null ||
             runtimeRelicSlotIndex >= runtime.EquippedRelicIds.Length ||
             string.IsNullOrWhiteSpace(runtime.EquippedRelicIds[runtimeRelicSlotIndex]))
@@ -936,26 +927,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             dataManager.RelicDatabase);
 
         return service.UnequipRelic(characterId, runtimeRelicSlotIndex);
-    }
-
-    private static int FindFirstEmptyRelicSlot(CharacterRuntimeData runtime)
-    {
-        if (runtime == null)
-            return -1;
-
-        ActiveRelicRuntimeUtility.EnsureRelicSlots(runtime);
-
-        // 0���� Compound(Active Relic) ���� �����̹Ƿ� �Ϲ� ������ 1������ ã���ϴ�.
-        for (int i = 1; i < runtime.EquippedRelicIds.Length; i++)
-        {
-            if (BattleErosionEffectService.IsRelicSlotLocked(i))
-                continue;
-
-            if (string.IsNullOrWhiteSpace(runtime.EquippedRelicIds[i]))
-                return i;
-        }
-
-        return -1;
     }
 
     private static int FindStoredItemIndex(IList<string> ids, string targetId)
