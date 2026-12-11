@@ -10,16 +10,15 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     [SerializeField] private Image placeholder;
     [SerializeField] private Image line;
     private string displayedItemId;
-    private Color normalBackColor;
+
+    [Header("Back Colors")]
+    [Tooltip("평소 Back 색입니다. 알파는 패널 페이드가 조절하므로 RGB만 적용됩니다.")]
+    [SerializeField] private Color backNormalColor = new Color(0.1f, 0.1f, 0.1f, 1f);
+    [Tooltip("마우스를 올렸을 때 Back 색입니다. 알파는 패널 페이드가 조절하므로 RGB만 적용됩니다.")]
+    [SerializeField] private Color backHoverColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
     private bool hovered;
 
     public bool GamepadInteractable => panel != null && panel.CanUseSlot(displayedItemId);
-
-    private void Awake()
-    {
-        if (back != null)
-            normalBackColor = back.color;
-    }
 
     private void OnEnable() => displayedItemId = null;
 
@@ -44,9 +43,7 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
         bool canHighlight = hovered && GamepadInteractable;
         if (back != null)
         {
-            Color tint = canHighlight
-                ? LobbyInfoEquipmentTargetRelay.EquipHoverColorWithAlpha(back.color.a)
-                : normalBackColor;
+            Color tint = canHighlight ? backHoverColor : backNormalColor;
             ApplyTint(back, tint);
         }
 

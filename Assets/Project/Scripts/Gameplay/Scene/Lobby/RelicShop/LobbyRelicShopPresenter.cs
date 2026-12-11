@@ -12,7 +12,8 @@ using UnityEngine.Serialization;
 public sealed class LobbyRelicShopPresenter : MonoBehaviour
 {
     private const int RelicDescriptionSlotCount = 3;
-    private static readonly Color FocusedBacklineColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
+    [Tooltip("선택(호버/패드 포커스)된 유물의 Backline 색입니다. 알파는 Line의 현재 값을 유지합니다.")]
+    [SerializeField] private Color focusedBacklineColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
 
     [SerializeField] private Transform[] worldAnchors = new Transform[3];
     [SerializeField] private LobbyBlueDustiumHudUI blueDustiumHud;
@@ -1079,7 +1080,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     private void SetOfferBacklineColor(int slotIndex, bool focused)
     {
-        Color color = focused ? FocusedBacklineColor : relicBacklineOriginalColors[slotIndex];
+        Color color = focused ? focusedBacklineColor : relicBacklineOriginalColors[slotIndex];
         SetLineColor(relicBacklineImages[slotIndex], color);
     }
 

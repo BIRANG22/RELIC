@@ -37,7 +37,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private Graphic[] catalogRegionLines = Array.Empty<Graphic>();
     [SerializeField] private Graphic[] selectedRegionLines = Array.Empty<Graphic>();
     private static readonly Color InactiveRegionLineColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
-    private static readonly Color RegionFocusColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
+    [Tooltip("패드 포커스가 있는 영역의 Line 색입니다. 알파는 Line의 현재 값을 유지합니다.")]
+    [SerializeField] private Color regionFocusColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
     private Color[] catalogRegionOriginalColors;
     private Color[] selectedRegionOriginalColors;
 
@@ -149,9 +150,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     private void LateUpdate()
     {
         SetRegionLinesFocused(catalogRegionLines, GamepadNavigationRouter.IsGamepadFocused(catalogGroup),
-            ref catalogRegionOriginalColors);
+            regionFocusColor, ref catalogRegionOriginalColors);
         SetRegionLinesFocused(selectedRegionLines, GamepadNavigationRouter.IsGamepadFocused(erosionSlotContent),
-            ref selectedRegionOriginalColors);
+            regionFocusColor, ref selectedRegionOriginalColors);
     }
 
     private void OnDisable()
@@ -163,11 +164,11 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         if (clearErosionHint != null)
             clearErosionHint.gameObject.SetActive(false);
         HideErosionTooltipImmediate();
-        SetRegionLinesFocused(catalogRegionLines, false, ref catalogRegionOriginalColors);
-        SetRegionLinesFocused(selectedRegionLines, false, ref selectedRegionOriginalColors);
+        SetRegionLinesFocused(catalogRegionLines, false, regionFocusColor, ref catalogRegionOriginalColors);
+        SetRegionLinesFocused(selectedRegionLines, false, regionFocusColor, ref selectedRegionOriginalColors);
     }
 
-    private static void SetRegionLinesFocused(Graphic[] lines, bool focused, ref Color[] originalColors)
+    private static void SetRegionLinesFocused(Graphic[] lines, bool focused, Color focusColor, ref Color[] originalColors)
     {
         bool captureColors = originalColors == null;
         originalColors ??= new Color[lines.Length];
@@ -180,7 +181,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             if (captureColors)
                 originalColors[i] = line.color;
 
-            Color color = focused ? RegionFocusColor : originalColors[i];
+            Color color = focused ? focusColor : originalColors[i];
             color.a = line.color.a;
             if (line.color != color)
                 line.color = color;

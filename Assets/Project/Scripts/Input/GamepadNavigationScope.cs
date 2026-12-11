@@ -92,6 +92,10 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public Setting characterSetting;
     public Graphic skillRegionLine;
     public Graphic runeRegionLine;
+    [Tooltip("선택된 영역의 Skill/Rune Line 색입니다.")]
+    public Color regionLineActiveColor = Color.white;
+    [Tooltip("선택되지 않은 영역의 Skill/Rune Line 색입니다.")]
+    public Color regionLineInactiveColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
     public TMPro.TMP_Text characterPreviousHint;
     public TMPro.TMP_Text characterNextHint;
     public BattleSettingPanelUI battleSetting;
@@ -138,11 +142,10 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     }
     internal void SetCharacterRegionHighlight(bool visible)
     {
-        Color inactiveColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
         if (skillRegionLine != null)
-            skillRegionLine.color = visible && regionIndex == 0 ? Color.white : inactiveColor;
+            skillRegionLine.color = visible && regionIndex == 0 ? regionLineActiveColor : regionLineInactiveColor;
         if (runeRegionLine != null)
-            runeRegionLine.color = visible && regionIndex == 1 ? Color.white : inactiveColor;
+            runeRegionLine.color = visible && regionIndex == 1 ? regionLineActiveColor : regionLineInactiveColor;
     }
 
     internal void SetReadyRegionHighlight(bool visible)
