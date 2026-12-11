@@ -51,7 +51,7 @@ namespace Relic.Gameplay.Data
             if (lobby == null || slotIndex < 0 || slotIndex >= SlotCount || string.IsNullOrEmpty(normalized)) return false;
             string previous = NormalizeId(lobby.EquippedConsumableIds[slotIndex]);
             if (previous == normalized) return true;
-            int storedIndex = FindIndex(lobby.StoredCompoundIds, normalized);
+            int storedIndex = lobby.StoredCompoundIds.FindLastIndex(id => NormalizeId(id) == normalized);
             if (storedIndex < 0) return false;
             lobby.StoredCompoundIds.RemoveAt(storedIndex);
             if (!string.IsNullOrEmpty(previous)) lobby.StoredCompoundIds.Add(previous);
@@ -159,13 +159,6 @@ namespace Relic.Gameplay.Data
             if (source == null) return result;
             for (int i = 0; i < Math.Min(source.Length, result.Length); i++) result[i] = NormalizeId(source[i]);
             return result;
-        }
-
-        private static int FindIndex(List<string> ids, string target)
-        {
-            if (ids == null) return -1;
-            for (int i = 0; i < ids.Count; i++) if (NormalizeId(ids[i]) == target) return i;
-            return -1;
         }
 
         private static string NormalizeId(string value) => string.IsNullOrWhiteSpace(value) ? string.Empty : value.Trim();

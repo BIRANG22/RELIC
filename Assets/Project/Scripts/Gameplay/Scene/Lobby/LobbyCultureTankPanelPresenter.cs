@@ -1300,6 +1300,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             if (slot == null)
                 continue;
 
+            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             storageSlots.Add(slot);
         }
     }
@@ -1318,6 +1319,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             slot.name = $"{storageSlotPrefab.name}_{index}";
             slot.gameObject.SetActive(true);
             slot.Clear(null, null, null);
+            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             storageSlots.Add(slot);
         }
 
@@ -1428,7 +1430,6 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     {
         private static readonly Color EmptyBacklineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
         private static readonly Color FilledBacklineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-        private static readonly Color HoverBacklineColor = Color.white;
 
         [SerializeField] private GameObject root;
         [SerializeField] private Image background;
@@ -1438,6 +1439,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         [SerializeField] private Image itemIcon;
         [SerializeField] private GameObject cultureText;
 
+        private Image hoverBackground;
+        private Color normalBackgroundColor;
         private LobbyCultureTankRowHoverRelay hoverRelay;
         private bool filled;
 
@@ -1453,9 +1456,19 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
             Image hierarchyBackline = Find(root.transform, "backline")?.GetComponent<Image>() ??
                                       Find(root.transform, "Backline")?.GetComponent<Image>();
+            Image backImage = Find(root.transform, "back")?.GetComponent<Image>() ??
+                              Find(root.transform, "Back")?.GetComponent<Image>();
             if (hierarchyBackline != null) background = hierarchyBackline;
-            if (background == null) background = Find(root.transform, "back")?.GetComponent<Image>();
-            if (background == null) background = root.GetComponent<Image>();
+            if (background == null) background = backImage ?? root.GetComponent<Image>();
+
+            Image hoverTarget = backImage != background ? backImage : null;
+            if (hoverBackground != hoverTarget)
+            {
+                SetHovered(false);
+                hoverBackground = hoverTarget;
+                if (hoverBackground != null)
+                    normalBackgroundColor = hoverBackground.color;
+            }
 
             if (button == null) button = root.GetComponent<Button>() ?? root.AddComponent<Button>();
             Image clickSurface = root.GetComponent<Image>();
@@ -1504,21 +1517,14 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             if (!hasIngredient && hoverRelay != null)
                 hoverRelay.ResetHover();
 
-            bool hovered = hasIngredient && hoverRelay != null && hoverRelay.IsHovered;
-            SetBacklineRgb(hasIngredient
-                ? (hovered ? HoverBacklineColor : FilledBacklineColor)
-                : EmptyBacklineColor);
+            SetBacklineRgb(hasIngredient ? FilledBacklineColor : EmptyBacklineColor);
+            SetHovered(hoverRelay != null && hoverRelay.IsHovered);
         }
 
         private void SetHovered(bool isHovered)
         {
-            if (!filled)
-            {
-                SetBacklineRgb(EmptyBacklineColor);
-                return;
-            }
-
-            SetBacklineRgb(isHovered ? HoverBacklineColor : FilledBacklineColor);
+            if (hoverBackground != null)
+                hoverBackground.color = filled && isHovered ? UIHoverColor.LobbyBackHighlight : normalBackgroundColor;
         }
 
         private void SetBacklineRgb(Color rgb)
@@ -1557,6 +1563,8 @@ public sealed class LobbyCultureTankRowHoverRelay : MonoBehaviour, IPointerEnter
         hovered = false;
         onHoverChanged?.Invoke(false);
     }
+
+    private void OnDisable() => ResetHover();
 
     public void ResetHover()
     {
