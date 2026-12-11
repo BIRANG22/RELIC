@@ -187,6 +187,48 @@ public class GridManager : MonoBehaviour
         OnCellHoverExited?.Invoke(cell);
     }
 
+    public GridCell GetCellAtScreenPosition(Vector2 screenPosition)
+    {
+        Camera camera = Camera.main;
+        if (camera == null || cellMap == null)
+            return null;
+
+        Ray ray = camera.ScreenPointToRay(screenPosition);
+        float closestDistance = camera.farClipPlane;
+        GridCell closestCell = null;
+
+        foreach (GridCell cell in cellMap)
+        {
+            if (cell == null || !cell.gameObject.activeInHierarchy)
+                continue;
+
+            foreach (Collider collider in cell.GetComponentsInChildren<Collider>())
+            {
+                if (!collider.enabled || !collider.Raycast(ray, out RaycastHit hit, closestDistance))
+                    continue;
+
+                closestDistance = hit.distance;
+                closestCell = cell;
+            }
+
+            foreach (Collider2D collider in cell.GetComponentsInChildren<Collider2D>())
+            {
+                if (!collider.enabled)
+                    continue;
+
+                Plane plane = new Plane(collider.transform.forward, collider.transform.position);
+                if (!plane.Raycast(ray, out float distance) || distance > closestDistance ||
+                    !collider.OverlapPoint(ray.GetPoint(distance)))
+                    continue;
+
+                closestDistance = distance;
+                closestCell = cell;
+            }
+        }
+
+        return closestCell;
+    }
+
     public GridCell GetCell(int x, int y)
     {
         if (!IsValidCoord(x, y))

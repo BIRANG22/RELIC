@@ -80,7 +80,7 @@ public class GridEffectHoverTarget : MonoBehaviour
 
     private void Update()
     {
-        if (BattleResultChecker.Instance != null && BattleResultChecker.Instance.BattleEnded)
+        if (GridEffectTooltipUI.IsDisplayBlocked)
         {
             SetHovered(false);
             return;
@@ -116,8 +116,7 @@ public class GridEffectHoverTarget : MonoBehaviour
             if (tooltipUI != null && tooltipUI.IsOwnedBy(this))
             {
                 RefreshTooltipIfDurationChanged();
-                GetTooltipWorldSideAnchors(out Vector3 leftAnchor, out Vector3 rightAnchor);
-                tooltipUI.SetWorldSideAnchors(leftAnchor, rightAnchor, mainCamera);
+                tooltipUI.SetWorldAnchor(GetTooltipWorldTopRight(), mainCamera, alignTooltipTopLeft: true);
             }
         }
     }
@@ -160,7 +159,7 @@ public class GridEffectHoverTarget : MonoBehaviour
 
     private void EnsurePreferredTooltipVisible()
     {
-        if (!isHovered || GetPreferredHoveredTarget() != this ||
+        if (GridEffectTooltipUI.IsDisplayBlocked || !isHovered || GetPreferredHoveredTarget() != this ||
             string.IsNullOrWhiteSpace(gridEffectId))
         {
             return;
@@ -222,8 +221,8 @@ public class GridEffectHoverTarget : MonoBehaviour
             lastDisplayedDuration = int.MinValue;
         }
 
-        GetTooltipWorldSideAnchors(out Vector3 leftAnchor, out Vector3 rightAnchor);
-        tooltipUI.ShowWorldAutoSide(this, data, leftAnchor, rightAnchor, mainCamera, remainingDuration);
+        tooltipUI.ShowWorld(this, data, GetTooltipWorldTopRight(), mainCamera, remainingDuration,
+            alignTooltipTopLeft: true);
     }
 
     private void RefreshTooltipIfDurationChanged()
@@ -247,19 +246,13 @@ public class GridEffectHoverTarget : MonoBehaviour
                gridEffectController.State.TryGetRemainingDuration(gridIndex, out remainingDuration);
     }
 
-    private void GetTooltipWorldSideAnchors(out Vector3 leftAnchor, out Vector3 rightAnchor)
+    private Vector3 GetTooltipWorldTopRight()
     {
-        if (hoverCollider != null)
-        {
-            Bounds bounds = hoverCollider.bounds;
-            float z = transform.position.z;
-            leftAnchor = new Vector3(bounds.min.x, bounds.center.y, z);
-            rightAnchor = new Vector3(bounds.max.x, bounds.center.y, z);
-            return;
-        }
+        if (hoverCollider == null)
+            return transform.position;
 
-        leftAnchor = transform.position;
-        rightAnchor = transform.position;
+        Bounds bounds = hoverCollider.bounds;
+        return new Vector3(bounds.max.x, bounds.max.y, bounds.center.z);
     }
 
     private void HideTooltip()

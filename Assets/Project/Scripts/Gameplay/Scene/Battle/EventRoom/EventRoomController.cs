@@ -280,7 +280,7 @@ public class EventRoomController : MonoBehaviour
         int count = Mathf.Min(3, choiceSlots.Length);
         for (int index = 0; index < count; index++)
         {
-            if (Input.GetKeyDown(BattleKeyboardShortcutBindings.GetTimelineSlot(index)))
+            if (Input.GetKeyDown(BattleKeyboardShortcutBindings.GetEventChoiceKey(index)))
                 choiceSlots[index]?.InvokeShortcut();
         }
     }

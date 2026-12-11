@@ -921,6 +921,11 @@ public partial class OptionPanelUI : MonoBehaviour
 
         if (showPadBindings) { RefreshPadRows(); return; }
         SetShortcutRowsVisible(false);
+        foreach (ShortcutRow row in shortcutRows ?? System.Array.Empty<ShortcutRow>())
+        {
+            if (row?.nameText != null && row.action == BattleShortcutAction.LegacyTimelineSlot05)
+                row.nameText.transform.parent.gameObject.SetActive(false);
+        }
 
         foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
         {
@@ -979,12 +984,11 @@ public partial class OptionPanelUI : MonoBehaviour
             case BattleShortcutAction.Skill02: return LocalizedOptionText("스킬 2", "Skill 2", "スキル 2", "技能 2", "技能 2", "Habilidad 2");
             case BattleShortcutAction.Skill03: return LocalizedOptionText("스킬 3", "Skill 3", "スキル 3", "技能 3", "技能 3", "Habilidad 3");
             case BattleShortcutAction.Skill04: return LocalizedOptionText("스킬 4", "Skill 4", "スキル 4", "技能 4", "技能 4", "Habilidad 4");
-            case BattleShortcutAction.CharacterCycle: return LocalizedOptionText("캐릭터 순환", "Cycle character", "キャラ切替", "切换角色", "切換角色", "Cambiar personaje");
-            case BattleShortcutAction.TimelineSlot01: return LocalizedOptionText("타임라인 1", "Timeline 1", "タイムライン 1", "时间轴 1", "時間軸 1", "Cronología 1");
-            case BattleShortcutAction.TimelineSlot02: return LocalizedOptionText("타임라인 2", "Timeline 2", "タイムライン 2", "时间轴 2", "時間軸 2", "Cronología 2");
-            case BattleShortcutAction.TimelineSlot03: return LocalizedOptionText("타임라인 3", "Timeline 3", "タイムライン 3", "时间轴 3", "時間軸 3", "Cronología 3");
-            case BattleShortcutAction.TimelineSlot04: return LocalizedOptionText("타임라인 4", "Timeline 4", "タイムライン 4", "时间轴 4", "時間軸 4", "Cronología 4");
-            case BattleShortcutAction.TimelineSlot05: return LocalizedOptionText("타임라인 5", "Timeline 5", "タイムライン 5", "时间轴 5", "時間軸 5", "Cronología 5");
+            case BattleShortcutAction.Character01: return LocalizedOptionText("캐릭터 1 선택", "Select character 1", "キャラ1を選択", "选择角色1", "選擇角色1", "Elegir personaje 1");
+            case BattleShortcutAction.Character02: return LocalizedOptionText("캐릭터 2 선택", "Select character 2", "キャラ2を選択", "选择角色2", "選擇角色2", "Elegir personaje 2");
+            case BattleShortcutAction.Character03: return LocalizedOptionText("캐릭터 3 선택", "Select character 3", "キャラ3を選択", "选择角色3", "選擇角色3", "Elegir personaje 3");
+            case BattleShortcutAction.TimelineLeft: return LocalizedOptionText("이전 타임라인 슬롯", "Previous timeline slot", "前のタイムライン枠", "上一个时间轴槽位", "上一個時間軸欄位", "Ranura anterior");
+            case BattleShortcutAction.TimelineRight: return LocalizedOptionText("다음 타임라인 슬롯", "Next timeline slot", "次のタイムライン枠", "下一个时间轴槽位", "下一個時間軸欄位", "Ranura siguiente");
             default: return LocalizedOptionText("턴 실행", "Execute turn", "ターン実行", "执行回合", "執行回合", "Ejecutar turno");
         }
     }

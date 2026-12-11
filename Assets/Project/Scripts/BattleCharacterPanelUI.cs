@@ -12,7 +12,7 @@ using UnityEngine.UI;
 public enum BattleShortcutAction
 {
     Move, Flip, Compound, Undo, Redo, Skill01, Skill02, Skill03, Skill04,
-    CharacterCycle, TimelineSlot01, TimelineSlot02, TimelineSlot03, TimelineSlot04, TimelineSlot05, EndTurn
+    Character01, Character02, Character03, TimelineLeft, TimelineRight, LegacyTimelineSlot05, EndTurn
 }
 
 public static class BattleKeyboardShortcutBindings
@@ -22,20 +22,20 @@ public static class BattleKeyboardShortcutBindings
         new Dictionary<BattleShortcutAction, KeyCode>
         {
             { BattleShortcutAction.Move, KeyCode.F },
-            { BattleShortcutAction.Flip, KeyCode.D },
+            { BattleShortcutAction.Flip, KeyCode.G },
             { BattleShortcutAction.Compound, KeyCode.C },
-            { BattleShortcutAction.Undo, KeyCode.None },
+            { BattleShortcutAction.Undo, KeyCode.Z },
             { BattleShortcutAction.Redo, KeyCode.None },
             { BattleShortcutAction.Skill01, KeyCode.Q },
             { BattleShortcutAction.Skill02, KeyCode.W },
             { BattleShortcutAction.Skill03, KeyCode.E },
             { BattleShortcutAction.Skill04, KeyCode.R },
-            { BattleShortcutAction.CharacterCycle, KeyCode.Tab },
-            { BattleShortcutAction.TimelineSlot01, KeyCode.Alpha1 },
-            { BattleShortcutAction.TimelineSlot02, KeyCode.Alpha2 },
-            { BattleShortcutAction.TimelineSlot03, KeyCode.Alpha3 },
-            { BattleShortcutAction.TimelineSlot04, KeyCode.Alpha4 },
-            { BattleShortcutAction.TimelineSlot05, KeyCode.Alpha5 },
+            { BattleShortcutAction.Character01, KeyCode.Alpha1 },
+            { BattleShortcutAction.Character02, KeyCode.Alpha2 },
+            { BattleShortcutAction.Character03, KeyCode.Alpha3 },
+            { BattleShortcutAction.TimelineLeft, KeyCode.A },
+            { BattleShortcutAction.TimelineRight, KeyCode.D },
+            { BattleShortcutAction.LegacyTimelineSlot05, KeyCode.Alpha5 },
             { BattleShortcutAction.EndTurn, KeyCode.Space }
         };
 
@@ -49,18 +49,23 @@ public static class BattleKeyboardShortcutBindings
     public static KeyCode Skill02 => Get(BattleShortcutAction.Skill02);
     public static KeyCode Skill03 => Get(BattleShortcutAction.Skill03);
     public static KeyCode Skill04 => Get(BattleShortcutAction.Skill04);
-    public static KeyCode CharacterCycle => Get(BattleShortcutAction.CharacterCycle);
-    public static KeyCode TimelineSlot01 => Get(BattleShortcutAction.TimelineSlot01);
-    public static KeyCode TimelineSlot02 => Get(BattleShortcutAction.TimelineSlot02);
-    public static KeyCode TimelineSlot03 => Get(BattleShortcutAction.TimelineSlot03);
-    public static KeyCode TimelineSlot04 => Get(BattleShortcutAction.TimelineSlot04);
-    public static KeyCode TimelineSlot05 => Get(BattleShortcutAction.TimelineSlot05);
+    public static KeyCode TimelineLeft => Get(BattleShortcutAction.TimelineLeft);
+    public static KeyCode TimelineRight => Get(BattleShortcutAction.TimelineRight);
     public static KeyCode EndTurn => Get(BattleShortcutAction.EndTurn);
 
-    public static KeyCode GetTimelineSlot(int slotIndex)
+    public static BattleShortcutAction GetCharacterAction(int index) =>
+        (BattleShortcutAction)((int)BattleShortcutAction.Character01 + index);
+
+    public static KeyCode GetCharacterKey(int index) => Get(GetCharacterAction(index));
+
+    public static KeyCode GetEventChoiceKey(int index)
     {
-        if (slotIndex < 0 || slotIndex > 4) return KeyCode.None;
-        return Get((BattleShortcutAction)((int)BattleShortcutAction.TimelineSlot01 + slotIndex));
+        if (index < 0 || index >= 5)
+            return KeyCode.None;
+
+        KeyCode defaultKey = KeyCode.Alpha1 + index;
+        int stored = PlayerPrefs.GetInt(PreferencePrefix + $"TimelineSlot{index + 1:00}", (int)defaultKey);
+        return System.Enum.IsDefined(typeof(KeyCode), stored) ? (KeyCode)stored : defaultKey;
     }
 
     public static KeyCode Get(BattleShortcutAction action)
@@ -75,7 +80,7 @@ public static class BattleKeyboardShortcutBindings
     {
         foreach (var binding in Defaults)
         {
-            if (Get(binding.Key) != binding.Value)
+            if (binding.Key != BattleShortcutAction.LegacyTimelineSlot05 && Get(binding.Key) != binding.Value)
                 return true;
         }
 
@@ -103,7 +108,7 @@ public static class BattleKeyboardShortcutBindings
         KeyCode key = Get(action);
         if (key == KeyCode.None) return false;
         foreach (BattleShortcutAction candidate in System.Enum.GetValues(typeof(BattleShortcutAction)))
-            if (candidate != action && Get(candidate) == key) return true;
+            if (candidate != action && candidate != BattleShortcutAction.LegacyTimelineSlot05 && Get(candidate) == key) return true;
         return false;
     }
 
@@ -126,9 +131,12 @@ public static class BattleKeyboardShortcutBindings
         }
     }
 
-    public static string GetPreferenceKey(BattleShortcutAction action) =>
-        (action == BattleShortcutAction.Undo || action == BattleShortcutAction.Redo
-            ? PreferencePrefix + "HistoryUnbound.v2." : PreferencePrefix) + action;
+    public static string GetPreferenceKey(BattleShortcutAction action) => action switch
+    {
+        BattleShortcutAction.Flip or BattleShortcutAction.Undo => PreferencePrefix + "BattleHud.v3." + action,
+        BattleShortcutAction.Redo => PreferencePrefix + "HistoryUnbound.v2." + action,
+        _ => PreferencePrefix + action
+    };
 }
 /// <summary>
 /// BattleCharacterPanel의 Char01~03 상시 정보, Char_Select 선택, Active 영역과 패널/BattleSlot 이동을 관리합니다.
@@ -142,6 +150,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [SerializeField, SoundId(SoundCategory.Sfx)] private string resetCancelSfxId = AudioIds.Sfx.BattleSkillResetCancel;
 
     private const int PartySlotCount = 3;
+    [SerializeField] private Image[] partyChoiceImages = new Image[PartySlotCount];
     private static readonly Color32 PartyKarmaOnColor = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
     private static readonly Color32 PartyKarmaOffColor = new Color32(0x77, 0x77, 0x77, 0xFF);
     private static readonly Color32 HistoryButtonDisabledColor = new Color32(0x55, 0x55, 0x55, 0xFF);
@@ -154,7 +163,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private sealed class PartySlotView
     {
         public Transform Root;
+        public Vector3 NormalScale;
+        public Vector3 ScaleStart;
+        public Vector3 ScaleTarget;
+        public float ScaleTransitionStartedAt;
         public Image CharacterIcon;
+        public TMP_Text ChoiceStatus;
+        public Image ChoiceLine;
         public RectTransform CharacterMask;
         public GameObject SelectionVfx;
         public CanvasGroup SelectionVfxCanvasGroup;
@@ -185,6 +200,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
         public int LastHash = int.MinValue;
         public readonly List<StatusEffectIcon> SpawnedStatusIcons = new();
     }
+
+    [Header("CharHUD Selection")]
+    [SerializeField, Min(1f)] private float selectedPartySlotScale = 1.1f;
+    [SerializeField, Min(0f)] private float partySlotScaleTransitionDuration = 0.18f;
 
     [Header("CharHUD Resource Fill Animation")]
     [Tooltip("HP와 Cost의 Fill 및 FillBefore가 목표 값으로 부드럽게 이동하는 시간입니다.")]
@@ -398,6 +417,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [SerializeField] private Image skillTooltipRangeImage;
     [SerializeField] private Image skillTooltipResourceIconImage;
     [SerializeField] private TMP_Text skillTooltipResourceValueText;
+    private TMP_Text skillTooltipDurationText;
     private TMP_Text skillTooltipResourceValueOriginalText;
     private float skillTooltipResourceValueOriginalFontSize;
     private bool skillTooltipResourceValueOriginalAutoSizing;
@@ -430,23 +450,23 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [SerializeField] private Color skillTooltipMoveLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
 
     [Header("Skill Tooltip Position")]
-    [Tooltip("Skill01~03 및 Ultimate 툴팁의 기준입니다. 비어 있으면 BattleCharacterPanel/Active를 자동 탐색합니다.")]
+    [Tooltip("스킬 버튼을 찾을 수 없을 때 사용하는 툴팁 기준입니다. 비어 있으면 BattleCharacterPanel/Active를 사용합니다.")]
     [SerializeField] private RectTransform skillTooltipActiveAnchor;
-    [Tooltip("Active 중심을 기준으로 Skill01~03 및 Ultimate 툴팁을 이동할 X/Y 오프셋입니다.")]
+    [Tooltip("현재 호버 중인 Skill01~03 또는 Ultimate 버튼의 중앙 상단에 적용할 X/Y 오프셋입니다.")]
     [FormerlySerializedAs("skillTooltipFixedPosition")]
     [SerializeField] private Vector2 skillTooltipActiveOffset = Vector2.zero;
-    [Tooltip("각 캐릭터 Passive 버튼의 오른쪽 끝 중앙을 기준으로 하는 X/Y 오프셋입니다.")]
+    [Tooltip("각 캐릭터 Passive 슬롯의 오른쪽 위 모서리를 기준으로 하는 X/Y 오프셋입니다.")]
     [FormerlySerializedAs("skillTooltipButtonOffset")]
     [FormerlySerializedAs("skillTooltipCursorOffset")]
-    [SerializeField] private Vector2 passiveTooltipButtonOffset = new Vector2(40f, -40f);
+    [SerializeField] private Vector2 passiveTooltipButtonOffset = Vector2.zero;
     [Tooltip("TooltipPanel이 화면 밖으로 빠지지 않도록 확보할 X/Y 여백입니다.")]
     [SerializeField] private Vector2 skillTooltipScreenPadding = new Vector2(8f, 8f);
 
     [Header("Skill Effect Tooltip Position")]
-    [Tooltip("TooltipPanel 내부 효과 설명 툴팁의 기준입니다. 비어 있으면 TooltipPanel을 사용합니다.")]
+    [Tooltip("스킬 효과 카드의 기준점입니다. 비어 있으면 스킬 툴팁 배경을 사용합니다.")]
     [SerializeField] private RectTransform skillEffectTooltipAnchor;
-    [Tooltip("TooltipPanel(또는 지정한 Anchor)의 왼쪽 상단에서 이동할 X/Y UI 좌표입니다. 해상도 변경에도 기준을 유지합니다.")]
-    [SerializeField] private Vector2 skillEffectTooltipOffset = new Vector2(120f, 0f);
+    [Tooltip("스킬 툴팁 배경의 오른쪽 위 모서리에 적용할 X/Y 오프셋입니다.")]
+    [SerializeField] private Vector2 skillEffectTooltipOffset = Vector2.zero;
     [Tooltip("스킬/패시브 효과 툴팁 사이와 TooltipPanel 사이의 세로 간격입니다.")]
     [SerializeField, Min(0f)] private float skillEffectTooltipVerticalSpacing = 8f;
 
@@ -497,6 +517,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private Coroutine equipmentTooltipFadeCoroutine;
     private bool isEquipmentTooltipVisible;
     private RectTransform equipmentTooltipAnchor;
+    private RectTransform topAlignedEquipmentTooltipAnchor;
+    private RectTransform equipmentTooltipBackgroundRect;
 
     [Header("Panel Position Animation")]
     [Tooltip("전투 진행 중 패널이 내려가 있을 Y 위치입니다.")]
@@ -508,6 +530,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Header("Battle Slot Position Animation")]
     [Tooltip("BattleSlot 오브젝트의 RectTransform입니다.")]
     [SerializeField] private RectTransform battleSlotRectTransform;
+    [SerializeField] private CanvasGroup[] timelineArrowGroups = Array.Empty<CanvasGroup>();
+    private float timelineArrowAlpha;
 
     [Tooltip("전투방에 처음 입장했을 때 BattleSlot이 대기하는 Y 위치입니다.")]
     [SerializeField] private float battleSlotDefaultPositionY = 190f;
@@ -760,6 +784,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
             PartySlotView slot = partySlots[i];
             if (slot != null)
             {
+                if (slot.Root != null)
+                    slot.Root.localScale = slot.NormalScale;
+                slot.ScaleTarget = slot.NormalScale;
                 if (slot.SelectionVfxFadeCoroutine != null)
                 {
                     StopCoroutine(slot.SelectionVfxFadeCoroutine);
@@ -822,6 +849,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         StopNumberChangeCoroutine();
         StopPanelMoveCoroutine();
+        SetTimelineArrowVisibility(0f, false);
         hasDisplayedStats = false;
     }
 
@@ -829,24 +857,28 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void ResolveShortcutKeyLabels()
     {
-        if (shortcutKeyLabels.Count > 0)
-            return;
+        shortcutKeyLabels.Clear();
+        BindShortcutKeyLabel(moveButton?.transform, BattleShortcutAction.Move);
+        BindShortcutKeyLabel(flipButton?.transform, BattleShortcutAction.Flip);
+        BindShortcutKeyLabel(itemButton?.transform, BattleShortcutAction.Compound);
+        BindShortcutKeyLabel(cancelButton?.transform, BattleShortcutAction.Undo);
+        BindShortcutKeyLabel(endButton?.transform, BattleShortcutAction.EndTurn);
+        BindShortcutKeyLabel(skill01Button?.transform, BattleShortcutAction.Skill01);
+        BindShortcutKeyLabel(skill02Button?.transform, BattleShortcutAction.Skill02);
+        BindShortcutKeyLabel(skill03Button?.transform, BattleShortcutAction.Skill03);
+        BindShortcutKeyLabel(skill04Button?.transform, BattleShortcutAction.Skill04);
+        BindShortcutKeyLabel(battleSlotRectTransform?.Find("Button_L"), BattleShortcutAction.TimelineLeft);
+        BindShortcutKeyLabel(battleSlotRectTransform?.Find("Button_R"), BattleShortcutAction.TimelineRight);
 
-        TMP_Text[] texts = FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        foreach (TMP_Text text in texts)
-        {
-            if (text == null || text.gameObject.scene != gameObject.scene || text.name != "KeyText")
-                continue;
+        for (int i = 0; i < PartySlotCount && i < partyChoiceImages.Length; i++)
+            BindShortcutKeyLabel(partyChoiceImages[i]?.transform, BattleKeyboardShortcutBindings.GetCharacterAction(i));
+    }
 
-            string value = text.text == null ? string.Empty : text.text.Trim();
-            foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
-            {
-                if (!string.Equals(value, BattleKeyboardShortcutBindings.FormatKey(BattleKeyboardShortcutBindings.GetDefault(action)), StringComparison.OrdinalIgnoreCase))
-                    continue;
-                shortcutKeyLabels[text] = action;
-                break;
-            }
-        }
+    private void BindShortcutKeyLabel(Transform root, BattleShortcutAction action)
+    {
+        TMP_Text label = root?.Find("Key/KeyText")?.GetComponent<TMP_Text>();
+        if (label != null)
+            shortcutKeyLabels[label] = action;
     }
 
     private void RefreshShortcutKeyLabels()
@@ -1049,10 +1081,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (equipmentTooltipDetailText == null)
             equipmentTooltipDetailText = FindChildComponent<TMP_Text>(tooltipRoot, "Detail");
 
+        if (equipmentTooltipBackgroundRect == null)
+            equipmentTooltipBackgroundRect = FindDirectChild(tooltipRoot, "Background") as RectTransform;
+
         if (equipmentTooltipLineImage == null)
         {
-            Transform background = FindDirectChild(tooltipRoot, "Background");
-            Transform line = background != null ? FindDirectChild(background, "Line") : null;
+            Transform line = equipmentTooltipBackgroundRect != null
+                ? FindDirectChild(equipmentTooltipBackgroundRect, "Line")
+                : null;
             if (line != null)
                 equipmentTooltipLineImage = line.GetComponent<Image>();
         }
@@ -1116,13 +1152,18 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         if (skillTooltipResourceIconImage == null)
         {
-            Transform resourceIcon = FindDirectChild(tooltipRoot, "Resources_Icon");
+            Transform resourceIcon = FindDirectChild(tooltipRoot, "Resources_Image")
+                ?? FindDirectChild(tooltipRoot, "Resources_Icon");
             if (resourceIcon != null)
                 skillTooltipResourceIconImage = resourceIcon.GetComponent<Image>();
         }
 
         if (skillTooltipResourceValueText == null)
-            skillTooltipResourceValueText = FindChildComponent<TMP_Text>(tooltipRoot, "Resources_Value");
+            skillTooltipResourceValueText = FindChildComponent<TMP_Text>(tooltipRoot, "Resources_Text")
+                ?? FindChildComponent<TMP_Text>(tooltipRoot, "Resources_Value");
+
+        if (skillTooltipDurationText == null)
+            skillTooltipDurationText = FindChildComponent<TMP_Text>(tooltipRoot, "Duration_Text");
 
         // 일반 스킬에서 사용할 기본 글자 크기와 자동 크기 설정을 보존합니다.
         if (skillTooltipResourceValueText != null &&
@@ -1301,7 +1342,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     public bool SelectPartyIndex(int index)
     {
-        // 행동 실행 중 초상화 클릭으로 캐릭터 선택이 바뀌지 않게 합니다.
+        if (UIPanelButton.IsMenuPanelOpen || TutorialGuideController.IsModalOpen ||
+            UIManager.Instance?.IsConfirmDialogOpen == true || BattleBossCinematicInputGate.IsBlocked)
+            return false;
+
+        // 행동 실행 중에는 캐릭터 선택을 막습니다.
         BattleTurnExecutor activeExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
         if (activeExecutor == null || !activeExecutor.CanAcceptPlayerInput)
             return false;
@@ -1351,25 +1396,23 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 partySlots[i] = BuildPartySlotView(slotRoot);
             }
 
-            // CharHUD의 Back 이미지를 클릭하면 기존 캐릭터 선택 흐름을 실행합니다.
-            // 선택 표시와 카메라 포커스는 SelectPartyIndex에서 처리합니다.
-            if (partySlots[i]?.Root != null)
+            PartySlotView slot = partySlots[i];
+            Image choiceImage = null;
+            if (slot?.Root != null)
             {
-                DBAudioSource directClickAudio = partySlots[i].Root.GetComponent<DBAudioSource>();
-                directClickAudio?.SetClickSoundEnabled(false);
-
-                Transform back = FindDirectChild(partySlots[i].Root, "Back");
-                if (back != null)
+                slot.Root.GetComponent<DBAudioSource>()?.SetClickSoundEnabled(false);
+                choiceImage = i < partyChoiceImages.Length ? partyChoiceImages[i] : null;
+                if (choiceImage == null)
+                    choiceImage = slot.Root.Find("Choice/Image")?.GetComponent<Image>();
+                BindPartySelectionClick(slot.Root.Find("Back")?.GetComponent<Image>(), i, choiceImage);
+                if (choiceImage != null)
                 {
-                    Image backImage = back.GetComponent<Image>();
-                    if (backImage != null)
-                    {
-                        backImage.raycastTarget = true;
-                        BattlePartyHudClickTarget clickTarget = back.GetComponent<BattlePartyHudClickTarget>();
-                        if (clickTarget == null)
-                            clickTarget = back.gameObject.AddComponent<BattlePartyHudClickTarget>();
-                        clickTarget.Configure(this, i);
-                    }
+                    Transform choice = choiceImage.transform;
+                    slot.ChoiceStatus = choice.Find("Text (TMP)")?.GetComponent<TMP_Text>();
+                    if (slot.ChoiceStatus != null)
+                        LocalizedTMPText.ProtectDynamicOwnership(slot.ChoiceStatus);
+                    slot.ChoiceLine = choice.Find("Line")?.GetComponent<Image>();
+                    BindPartySelectionClick(choiceImage, i, choiceImage);
                 }
             }
 
@@ -1382,6 +1425,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 target = selectRoot.gameObject.AddComponent<BattleCharacterSelectTarget>();
 
             target.Configure(this, i);
+            target.enabled = choiceImage == null;
             partySelectTargets[i] = target;
 
             // Char_Select/Char0X/Mask/Icon 구조에서 HUD 초상화를 찾습니다.
@@ -1398,6 +1442,18 @@ public class BattleCharacterPanelUI : MonoBehaviour
         ResolvePartyControllers();
     }
 
+    private void BindPartySelectionClick(Image image, int index, Image hoverImage)
+    {
+        if (image == null)
+            return;
+
+        image.raycastTarget = true;
+        BattlePartyHudClickTarget target = image.GetComponent<BattlePartyHudClickTarget>();
+        if (target == null)
+            target = image.gameObject.AddComponent<BattlePartyHudClickTarget>();
+        target.Configure(this, index, hoverImage);
+    }
+
     private void ResolvePartyControllers()
     {
         if (partyRoomLoader == null)
@@ -1410,7 +1466,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (root == null)
             return null;
 
-        PartySlotView view = new PartySlotView { Root = root };
+        PartySlotView view = new PartySlotView
+        {
+            Root = root,
+            NormalScale = root.localScale,
+            ScaleTarget = root.localScale
+        };
         view.CharacterIcon = GetImage(FindPath(root, "Icon/Mask/Image"));
         view.CharacterMask = FindPath(root, "Icon/Mask") as RectTransform;
         view.PassiveIcon = GetImage(FindPath(root, "Passive/Icon"));
@@ -1522,6 +1583,23 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (slot.HpFillBefore != null) slot.HpFillBefore.fillAmount = slot.HpFillBeforeTarget;
         if (slot.CostFill != null) slot.CostFill.fillAmount = slot.CostFillTarget;
         if (slot.CostFillBefore != null) slot.CostFillBefore.fillAmount = slot.CostFillBeforeTarget;
+    }
+
+    private void AnimatePartySlotScales()
+    {
+        foreach (PartySlotView slot in partySlots)
+        {
+            if (slot?.Root == null || slot.Root.localScale.Equals(slot.ScaleTarget))
+                continue;
+
+            float progress = partySlotScaleTransitionDuration > 0f
+                ? Mathf.Clamp01((Time.unscaledTime - slot.ScaleTransitionStartedAt) / partySlotScaleTransitionDuration)
+                : 1f;
+            float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
+            slot.Root.localScale = progress >= 1f
+                ? slot.ScaleTarget
+                : Vector3.LerpUnclamped(slot.ScaleStart, slot.ScaleTarget, easedProgress);
+        }
     }
 
     private void AnimatePartyResourceFills()
@@ -1677,7 +1755,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
             hasData
                 ? (isRune
                     ? () => { equipmentTooltipAnchor = iconImage.rectTransform; ShowPartyRuneTooltip(capturedId); }
-        : () => { equipmentTooltipAnchor = iconImage.rectTransform; ShowPartyArtifactTooltip(capturedId); })
+                    : () =>
+                    {
+                        equipmentTooltipAnchor = iconImage.transform.parent as RectTransform ?? iconImage.rectTransform;
+                        topAlignedEquipmentTooltipAnchor = equipmentTooltipAnchor;
+                        ShowPartyArtifactTooltip(capturedId);
+                    })
                 : null,
             HideEquipmentTooltip,
             iconImage.transform.parent,
@@ -1722,6 +1805,35 @@ public class BattleCharacterPanelUI : MonoBehaviour
             relicData.Rarity);
     }
 
+    internal bool TryShowConsumableTooltip(RectTransform anchor, CompoundData compound)
+    {
+        if (!isActiveAndEnabled || anchor == null || compound == null)
+            return false;
+
+        equipmentTooltipAnchor = anchor;
+        topAlignedEquipmentTooltipAnchor = anchor;
+        ShowCompoundTooltip(compound);
+        return isEquipmentTooltipVisible;
+    }
+
+    internal void HideConsumableTooltip(RectTransform anchor)
+    {
+        if (anchor == null || topAlignedEquipmentTooltipAnchor != anchor)
+            return;
+
+        topAlignedEquipmentTooltipAnchor = null;
+        if (equipmentTooltipAnchor == anchor)
+            HideEquipmentTooltip();
+    }
+
+    private void ShowCompoundTooltip(CompoundData compound)
+    {
+        ShowEquipmentTooltip(
+            GameDataLocalization.CompoundName(compound),
+            GameDataLocalization.CompoundEffectDescription(compound),
+            compound.Rarity);
+    }
+
     // The simple button tooltips share TooltipUI with rune and artifact tooltips.
     // Localization keys can be added to the UI string table; Korean is the fallback.
     private void ShowActionButtonTooltip(int action)
@@ -1748,9 +1860,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
                     HideEquipmentTooltip();
                     return;
                 }
-                name = GameDataLocalization.CompoundName(compound);
-                detail = GameDataLocalization.CompoundEffectDescription(compound);
-                ShowEquipmentTooltip(name, detail, compound.Rarity);
+                ShowCompoundTooltip(compound);
                 return;
         }
         ShowEquipmentTooltip(name, detail, string.Empty);
@@ -1900,18 +2010,19 @@ public class BattleCharacterPanelUI : MonoBehaviour
         equipmentTooltipFadeCoroutine = null;
     }
 
-    // 버튼 중심(스킬) 또는 오른쪽 끝 중앙(TooltipUI)을 부모 로컬 좌표로 변환합니다.
+    // 버튼의 기준점을 툴팁 부모의 로컬 좌표로 변환합니다.
     // 커서 좌표는 위치 계산에 사용하지 않습니다.
     private static bool TryGetTooltipAnchorPoint(RectTransform anchor, RectTransform parentRect,
-        Camera canvasCamera, out Vector2 anchorLocalPoint, bool useRightEdge = false)
+        Camera canvasCamera, out Vector2 anchorLocalPoint, bool useRightEdge = false, bool useTopEdge = false)
     {
         anchorLocalPoint = Vector2.zero;
         if (anchor == null || !anchor.gameObject.activeInHierarchy || parentRect == null)
             return false;
 
-        Vector2 pointOnButton = useRightEdge
-            ? new Vector2(anchor.rect.xMax, anchor.rect.center.y)
-            : anchor.rect.center;
+        Rect anchorBounds = anchor.rect;
+        Vector2 pointOnButton = new Vector2(
+            useRightEdge ? anchorBounds.xMax : anchorBounds.center.x,
+            useTopEdge ? anchorBounds.yMax : anchorBounds.center.y);
         Vector3 worldCenter = anchor.TransformPoint(pointOnButton);
         Vector2 screenCenter = RectTransformUtility.WorldToScreenPoint(canvasCamera, worldCenter);
         return RectTransformUtility.ScreenPointToLocalPointInRectangle(
@@ -1937,9 +2048,16 @@ public class BattleCharacterPanelUI : MonoBehaviour
             ? canvas.worldCamera
             : null;
 
+        bool alignToSlotTop = topAlignedEquipmentTooltipAnchor != null && equipmentTooltipAnchor == topAlignedEquipmentTooltipAnchor;
         if (!TryGetTooltipAnchorPoint(equipmentTooltipAnchor, parentRect, canvasCamera,
-                out Vector2 anchorLocalPoint, useRightEdge: true))
+                out Vector2 anchorLocalPoint, useRightEdge: true, useTopEdge: alignToSlotTop))
             return;
+
+        if (alignToSlotTop)
+        {
+            AlignEquipmentTooltipTopLeft(parentRect, anchorLocalPoint);
+            return;
+        }
 
         Vector2 desiredLocalPoint = anchorLocalPoint + equipmentTooltipButtonOffset;
         Vector3 localPosition = equipmentTooltipRectTransform.localPosition;
@@ -2000,6 +2118,21 @@ public class BattleCharacterPanelUI : MonoBehaviour
         equipmentTooltipRectTransform.localPosition = localPosition;
     }
 
+    private void AlignEquipmentTooltipTopLeft(RectTransform parentRect, Vector2 slotTopRight)
+    {
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(equipmentTooltipRectTransform);
+
+        RectTransform bounds = equipmentTooltipBackgroundRect != null
+            ? equipmentTooltipBackgroundRect
+            : equipmentTooltipRectTransform;
+        Rect rect = bounds.rect;
+        Vector3 worldTopLeft = bounds.TransformPoint(new Vector3(rect.xMin, rect.yMax));
+        Vector2 tooltipTopLeft = parentRect.InverseTransformPoint(worldTopLeft);
+        Vector2 correction = slotTopRight - tooltipTopLeft;
+        equipmentTooltipRectTransform.localPosition += new Vector3(correction.x, correction.y);
+    }
+
     // The battle loader selects the first character while player input is still locked.
     // Refresh the selection visuals explicitly before the tutorial dialogue.
     public void RefreshTutorialInitialSelectionHighlight()
@@ -2046,6 +2179,22 @@ public class BattleCharacterPanelUI : MonoBehaviour
             bool selected = runtime != null &&
                             !string.IsNullOrWhiteSpace(selectedCharacterId) &&
                             string.Equals(runtime.CharacterId, selectedCharacterId, StringComparison.Ordinal);
+
+            PartySlotView slot = partySlots[i];
+            if (slot?.Root != null)
+            {
+                Vector3 targetScale = selected ? slot.NormalScale * selectedPartySlotScale : slot.NormalScale;
+                if (!slot.ScaleTarget.Equals(targetScale))
+                {
+                    slot.ScaleStart = slot.Root.localScale;
+                    slot.ScaleTarget = targetScale;
+                    slot.ScaleTransitionStartedAt = Time.unscaledTime;
+                }
+            }
+            if (slot?.ChoiceStatus != null)
+                slot.ChoiceStatus.text = selected ? "조작" : "대기";
+            if (slot?.ChoiceLine != null)
+                slot.ChoiceLine.color = selected ? PartyKarmaOnColor : PartyKarmaOffColor;
 
             UpdateSelectedCharacterVfx(i, selected);
             UpdateSelectedRuneVisual(i, selected);
@@ -2128,8 +2277,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             effectRect.anchorMin = new Vector2(0.5f, 0.5f);
             effectRect.anchorMax = new Vector2(0.5f, 0.5f);
             effectRect.pivot = new Vector2(0.5f, 0.5f);
-            effectRect.anchoredPosition = (charRect != null ? charRect.rect.center : Vector2.zero)
-                + selectedCharacterVfxOffset;
+            effectRect.anchoredPosition = selectedCharacterVfxOffset;
             if (charRect != null)
                 effectRect.sizeDelta = charRect.rect.size;
             effectRect.localRotation = Quaternion.identity;
@@ -2366,6 +2514,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             {
                 icon = Instantiate(statusEffectIconPrefab, slot.StatusContent);
                 icon.gameObject.name = $"StatusEffect_{effectId}";
+                icon.SetTooltipAnchor(icon.transform as RectTransform);
             }
             else
             {
@@ -2787,6 +2936,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
             : Vector3.one;
         Vector3 battleSlotTargetScale = Vector3.one * battleSlotTargetScaleValue;
 
+        bool showTimelineArrows = ShouldShowTimelineArrows(panelTargetY);
+        float startArrowAlpha = timelineArrowAlpha;
+        float targetArrowAlpha = showTimelineArrows ? 1f : 0f;
+        bool keepArrowsInteractable = showTimelineArrows && Mathf.Approximately(startArrowAlpha, 1f);
+        SetTimelineArrowVisibility(startArrowAlpha, keepArrowsInteractable);
+
         // 실제 BattleSlot 이동이 시작되는 지점에서만 SFX를 판정합니다.
         // 이벤트 발생 여부가 아니라 현재 위치와 목표 위치를 기준으로 하므로
         // 전투 실행/예약 복귀의 실제 UI 이동과 정확히 동기화됩니다.
@@ -2805,6 +2960,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
             float normalizedTime = Mathf.Clamp01(elapsed / duration);
             float smoothTime = normalizedTime * normalizedTime * (3f - 2f * normalizedTime);
+            SetTimelineArrowVisibility(Mathf.Lerp(startArrowAlpha, targetArrowAlpha, smoothTime), keepArrowsInteractable);
 
             if (panelRectTransform != null)
             {
@@ -2832,6 +2988,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             yield return null;
         }
 
+        SetTimelineArrowVisibility(targetArrowAlpha, showTimelineArrows);
         if (panelRectTransform != null)
             panelRectTransform.anchoredPosition = panelTargetPosition;
 
@@ -2842,8 +2999,29 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
     }
 
+    private bool ShouldShowTimelineArrows(float targetY) =>
+        !isBattleExecutionInProgress && Mathf.Approximately(targetY, reservationPositionY);
+
+    private void SetTimelineArrowVisibility(float alpha, bool interactable)
+    {
+        timelineArrowAlpha = alpha;
+        foreach (CanvasGroup group in timelineArrowGroups)
+        {
+            if (group == null)
+                continue;
+
+            group.alpha = alpha;
+            if (group.interactable != interactable)
+                group.interactable = interactable;
+            if (group.blocksRaycasts != interactable)
+                group.blocksRaycasts = interactable;
+        }
+    }
+
     private void SetPanelPositionYImmediate(float targetY)
     {
+        bool showTimelineArrows = ShouldShowTimelineArrows(targetY);
+        SetTimelineArrowVisibility(showTimelineArrows ? 1f : 0f, showTimelineArrows);
         if (Mathf.Approximately(targetY, executionPositionY))
             ReturnCameraToDefaultForPanelDown();
 
@@ -2869,6 +3047,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void SetPanelAndBattleSlotDefaultImmediate(bool returnCameraToDefault = true)
     {
         StopPanelMoveCoroutine();
+        SetTimelineArrowVisibility(0f, false);
         if (returnCameraToDefault)
             ReturnCameraToDefaultForPanelDown();
 
@@ -2992,7 +3171,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (UIPanelButton.IsMenuPanelOpen)
             return;
 
-        if (!isActiveAndEnabled || IsTypingInputFieldSelected())
+        if (!isActiveAndEnabled || IsTypingInputFieldSelected() || UIManager.Instance?.IsConfirmDialogOpen == true)
             return;
 
         EnsureTurnExecutor();
@@ -3044,6 +3223,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
             return;
         }
+
+        if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo))
+            OnCancelButtonClicked();
 
         if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Move))
         {
@@ -3159,6 +3341,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         RefreshPartyFromRuntimeStore();
         RefreshChangedPartySlots();
         AnimatePartyResourceFills();
+        AnimatePartySlotScales();
 
         // 다른 UI 갱신이나 레이아웃 처리로 BattleSlot의 위치만 되돌아가는 경우를 막습니다.
         // 전투 진행 중에는 이동 애니메이션이 끝난 뒤 Y 위치만 고정하고 BattleSlot 크기는 기본 크기를 유지합니다.
@@ -5349,27 +5532,22 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         if (skillTooltipResourceValueText != null)
         {
-            LocalizedTMPText.ProtectDynamicOwnership(skillTooltipResourceValueText);
-            BattlePlayerSkillPreview preview = GetSkillPreview(skillData);
-            int resourceValue = preview != null
-                ? Mathf.Max(0, preview.PayAmount)
-                : Mathf.Max(0, skillData.ResourceCostValue);
-            if (isPassiveTooltipSkill)
+            if (isPassiveTooltipSkill && skillTooltipDurationText == null)
             {
                 skillTooltipResourceValueText.enableAutoSizing = false;
                 skillTooltipResourceValueText.fontSize = 20f;
-                skillTooltipResourceValueText.text = GameLocalization.Get("battle.skill.passive_duration");
             }
-            else
+            else if (skillTooltipResourceValueStyleCaptured)
             {
-                if (skillTooltipResourceValueStyleCaptured)
-                {
-                    skillTooltipResourceValueText.fontSize = skillTooltipResourceValueOriginalFontSize;
-                    skillTooltipResourceValueText.enableAutoSizing = skillTooltipResourceValueOriginalAutoSizing;
-                }
-                skillTooltipResourceValueText.text = resourceValue.ToString();
+                skillTooltipResourceValueText.fontSize = skillTooltipResourceValueOriginalFontSize;
+                skillTooltipResourceValueText.enableAutoSizing = skillTooltipResourceValueOriginalAutoSizing;
             }
         }
+
+        BattlePlayerSkillPreview resourcePreview = GetSkillPreview(skillData);
+        SetSkillTooltipResourceLabels(
+            skillTooltipResourceValueText, skillTooltipDurationText, isPassiveTooltipSkill,
+            Mathf.Max(0, resourcePreview != null ? resourcePreview.PayAmount : skillData.ResourceCostValue));
 
         EnsureSkillTooltipCanvasGroup();
         isSkillTooltipVisible = true;
@@ -5378,6 +5556,24 @@ public class BattleCharacterPanelUI : MonoBehaviour
         UpdateSkillTooltipPosition();
         skillEffectTooltipReadyFrame = Time.frameCount + 1;
         StartSkillTooltipFade(1f, skillTooltipFadeInDuration, false);
+    }
+
+    internal static void SetSkillTooltipResourceLabels(
+        TMP_Text resourceText, TMP_Text durationText, bool passive, int resourceCost)
+    {
+        bool useDurationText = passive && durationText != null && durationText != resourceText;
+        TMP_Text label = useDurationText ? durationText : resourceText;
+        if (label != null)
+        {
+            LocalizedTMPText.ProtectDynamicOwnership(label);
+            label.horizontalAlignment = HorizontalAlignmentOptions.Center;
+            label.text = passive ? GameLocalization.Get("battle.skill.passive_duration", "지속") : resourceCost.ToString();
+        }
+
+        if (durationText != null && durationText != resourceText)
+            durationText.gameObject.SetActive(useDurationText);
+        if (resourceText != null)
+            resourceText.gameObject.SetActive(!useDurationText);
     }
 
     private void HideSkillTooltip()
@@ -5416,7 +5612,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         if (skillTooltipPanel == null)
             return null;
-        Transform back = skillTooltipPanel.transform.Find("Background/Back");
+        Transform back = skillTooltipPanel.transform.Find("Background/Back")
+            ?? skillTooltipPanel.transform.Find("BackGround/Back");
         return back != null ? back as RectTransform : skillTooltipRectTransform;
     }
 
@@ -5609,14 +5806,19 @@ public class BattleCharacterPanelUI : MonoBehaviour
             skillTooltipRectTransform = skillTooltipPanel.GetComponent<RectTransform>();
         if (skillTooltipRectTransform == null)
             return;
+
+        RectTransform effectAnchor = skillEffectTooltipAnchor != null
+            ? skillEffectTooltipAnchor
+            : GetSkillTooltipBackRect();
         if (activeSkillEffectSignature == signature)
         {
             detailEffectTooltip.UpdateSkillEffectListPosition(
                 this,
                 skillTooltipRectTransform,
-                skillEffectTooltipAnchor,
+                effectAnchor,
                 skillEffectTooltipOffset,
-                skillEffectTooltipVerticalSpacing);
+                skillEffectTooltipVerticalSpacing,
+                SkillEffectTooltipPlacement.AboveRight);
             return;
         }
 
@@ -5628,7 +5830,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 manager.EffectDatabase.TryGet(id, out EffectMasterData effect) && effect != null)
                 detailEffectPreview.Add(new StatusEffectRuntimeData(id, 1));
         }
-        detailEffectTooltip.ShowSkillEffectList(this, detailEffectPreview, skillTooltipRectTransform, skillEffectTooltipAnchor, skillEffectTooltipOffset, skillEffectTooltipVerticalSpacing, skillTooltipFadeInDuration, skillTooltipFadeOutDuration);
+        detailEffectTooltip.ShowSkillEffectList(
+            this, detailEffectPreview, skillTooltipRectTransform, effectAnchor,
+            skillEffectTooltipOffset, skillEffectTooltipVerticalSpacing,
+            skillTooltipFadeInDuration, skillTooltipFadeOutDuration,
+            SkillEffectTooltipPlacement.AboveRight);
         activeSkillEffectSignature = signature;
     }
 
@@ -5793,36 +5999,32 @@ public class BattleCharacterPanelUI : MonoBehaviour
             ? canvas.worldCamera
             : null;
 
-        Vector2 localPoint;
-        if (isPassiveSkillTooltip)
-        {
-            if (!TryGetTooltipAnchorPoint(skillTooltipAnchor, parentRect, canvasCamera,
-                    out Vector2 anchorLocalPoint, useRightEdge: true))
-                return;
-            localPoint = anchorLocalPoint + passiveTooltipButtonOffset;
-        }
-        else
-        {
-            // All four active skill buttons use the same Active RectTransform reference.
-            if (skillTooltipActiveAnchor == null)
-                skillTooltipActiveAnchor = FindDirectChild(transform, "Active") as RectTransform;
-            if (!TryGetTooltipAnchorPoint(skillTooltipActiveAnchor, parentRect, canvasCamera,
-                    out Vector2 anchorLocalPoint))
-                return;
-            localPoint = anchorLocalPoint + skillTooltipActiveOffset;
-        }
+        if (skillTooltipActiveAnchor == null)
+            skillTooltipActiveAnchor = FindDirectChild(transform, "Active") as RectTransform;
 
-        Vector3 localPosition = skillTooltipRectTransform.localPosition;
-        localPosition.x = localPoint.x;
-        localPosition.y = localPoint.y;
-        skillTooltipRectTransform.localPosition = localPosition;
+        RectTransform sourceAnchor = isPassiveSkillTooltip
+            ? (skillTooltipAnchor?.parent as RectTransform ?? skillTooltipAnchor)
+            : GetSkillTooltipSourceRect() ?? skillTooltipActiveAnchor;
+        if (!TryGetTooltipAnchorPoint(sourceAnchor, parentRect, canvasCamera,
+                out Vector2 anchorLocalPoint, useRightEdge: isPassiveSkillTooltip, useTopEdge: true))
+            return;
 
-        // 실제 렌더링된 네 모서리를 화면 좌표로 검사해서 화면 밖으로 빠지는 만큼 다시 밀어 넣습니다.
+        Vector2 offset = isPassiveSkillTooltip ? passiveTooltipButtonOffset : skillTooltipActiveOffset;
+        Vector2 targetLocalPoint = anchorLocalPoint + offset;
+
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(skillTooltipRectTransform);
 
+        RectTransform tooltipBack = GetSkillTooltipBackRect() ?? skillTooltipRectTransform;
         Vector3[] worldCorners = new Vector3[4];
-        skillTooltipRectTransform.GetWorldCorners(worldCorners);
+        tooltipBack.GetWorldCorners(worldCorners);
+        Vector3 worldAlignmentPoint = isPassiveSkillTooltip
+            ? worldCorners[1]
+            : (worldCorners[0] + worldCorners[3]) * 0.5f;
+        Vector2 currentLocalPoint = parentRect.InverseTransformPoint(worldAlignmentPoint);
+        Vector2 correction = targetLocalPoint - currentLocalPoint;
+        skillTooltipRectTransform.localPosition += new Vector3(correction.x, correction.y);
+        tooltipBack.GetWorldCorners(worldCorners);
 
         float minScreenX = float.MaxValue;
         float minScreenY = float.MaxValue;
@@ -5870,7 +6072,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return;
         }
 
-        localPosition = skillTooltipRectTransform.localPosition;
+        Vector3 localPosition = skillTooltipRectTransform.localPosition;
         localPosition.x = correctedLocalPoint.x;
         localPosition.y = correctedLocalPoint.y;
         skillTooltipRectTransform.localPosition = localPosition;
@@ -7046,24 +7248,54 @@ public sealed class BattleCharacterSelectTarget : MonoBehaviour, IPointerClickHa
 
 
 /// <summary>
-/// CharHUD/Char01~03/Back의 클릭을 기존 파티 캐릭터 선택에 전달합니다.
+/// CharHUD의 Back과 Choice/Image 클릭을 파티 캐릭터 선택에 전달합니다.
 /// </summary>
-public sealed class BattlePartyHudClickTarget : MonoBehaviour, IPointerClickHandler
+public sealed class BattlePartyHudClickTarget : MonoBehaviour,
+    IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
+    private static readonly Color32 HoverColor = new Color32(0x19, 0x2B, 0x46, 0xFF);
+
     private BattleCharacterPanelUI owner;
     private int partyIndex;
+    private Image hoverImage;
+    private Color normalColor;
 
-    public void Configure(BattleCharacterPanelUI panel, int index)
+    public void Configure(BattleCharacterPanelUI panel, int index, Image image)
     {
         owner = panel;
         partyIndex = index;
+
+        if (hoverImage == image)
+            return;
+
+        RestoreColor();
+        hoverImage = image;
+        if (hoverImage != null)
+            normalColor = hoverImage.color;
     }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (hoverImage != null)
+            hoverImage.color = HoverColor;
+    }
+
+    public void OnPointerExit(PointerEventData eventData) => RestoreColor();
+
+    private void OnDisable() => RestoreColor();
 
     public void OnPointerClick(PointerEventData eventData)
     {
         if (eventData == null || eventData.button != PointerEventData.InputButton.Left)
             return;
 
+        RestoreColor();
         owner?.SelectPartyIndex(partyIndex);
+    }
+
+    private void RestoreColor()
+    {
+        if (hoverImage != null)
+            hoverImage.color = normalColor;
     }
 }

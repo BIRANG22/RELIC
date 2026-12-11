@@ -442,9 +442,11 @@ public class ButtonAnimationCoroutine :
         pressOnlyResetCoroutine = null;
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+    public void OnPointerClick(PointerEventData eventData) => PlayClickFeedback();
+
+    public void PlayClickFeedback()
     {
-        if (hoverScaleOnly || IsInteractionBlocked())
+        if (!isActiveAndEnabled || hoverScaleOnly || IsInteractionBlocked())
         {
             return;
         }

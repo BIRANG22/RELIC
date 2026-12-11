@@ -87,6 +87,8 @@ public class BattleTimelineController : MonoBehaviour
 
     [Header("Keyboard Input")]
     [SerializeField] private bool enableKeyboardSlotMoveInput = true;
+    [SerializeField] private Button previousTimelineSlotButton;
+    [SerializeField] private Button nextTimelineSlotButton;
     [SerializeField] private BattleTurnExecutor turnExecutor;
 
     [Header("Timeline Bar Slide")]
@@ -278,6 +280,10 @@ public class BattleTimelineController : MonoBehaviour
     private void Awake()
     {
         BattleTimelinePreviewEntry.FlipTimelineIcon = flipTimelineIcon;
+        previousTimelineSlotButton?.onClick.AddListener(SelectPreviousTimelineSlot);
+        nextTimelineSlotButton?.onClick.AddListener(SelectNextTimelineSlot);
+        previousTimelineSlotButton?.GetComponent<DBAudioSource>()?.SetClickSoundEnabled(false);
+        nextTimelineSlotButton?.GetComponent<DBAudioSource>()?.SetClickSoundEnabled(false);
         InitializeMonsterCommandSlots();
         AutoFindSelectedSlotValueTextIfNeeded();
         AutoFindSelectedSlotEffectIfNeeded();
@@ -315,7 +321,7 @@ public class BattleTimelineController : MonoBehaviour
 
     private void Update()
     {
-        HandleKeyboardSlotSelectInput();
+        HandleKeyboardSlotMoveInput();
         HandleKeyboardUndoRedoReservationInput();
         HandleEndButtonHoverOutsidePolling();
         HandleSelectionCancelRightClick();
@@ -489,129 +495,48 @@ public class BattleTimelineController : MonoBehaviour
         if (gridManager == null)
             gridManager = FindFirstObjectByType<GridManager>(FindObjectsInactive.Include);
 
-        if (gridManager == null)
-            return false;
-
-        Camera camera = Camera.main;
-        if (camera == null)
-            return false;
-
-        Ray ray = camera.ScreenPointToRay(screenPosition);
-        float maxDistance = camera.farClipPlane;
-
-        for (int x = 0; x < gridManager.Width; x++)
-        {
-            for (int y = 0; y < gridManager.Height; y++)
-            {
-                GridCell cell = gridManager.GetCell(x, y);
-                if (cell == null || !cell.gameObject.activeInHierarchy)
-                    continue;
-
-                Collider[] colliders = cell.GetComponentsInChildren<Collider>(false);
-                for (int i = 0; i < colliders.Length; i++)
-                {
-                    Collider cellCollider = colliders[i];
-                    if (cellCollider == null || !cellCollider.enabled)
-                        continue;
-
-                    if (cellCollider.Raycast(ray, out _, maxDistance))
-                        return true;
-                }
-
-                Collider2D[] colliders2D = cell.GetComponentsInChildren<Collider2D>(false);
-                for (int i = 0; i < colliders2D.Length; i++)
-                {
-                    Collider2D cellCollider = colliders2D[i];
-                    if (cellCollider == null || !cellCollider.enabled)
-                        continue;
-
-                    Plane cellPlane = new Plane(
-                        cellCollider.transform.forward,
-                        cellCollider.transform.position);
-
-                    if (!cellPlane.Raycast(ray, out float enter))
-                        continue;
-
-                    Vector3 worldPoint = ray.GetPoint(enter);
-                    if (cellCollider.OverlapPoint(worldPoint))
-                        return true;
-                }
-            }
-        }
-
-        return false;
+        return gridManager != null && gridManager.GetCellAtScreenPosition(screenPosition) != null;
     }
 
-    private void HandleKeyboardSlotSelectInput()
+    private void OnDestroy()
     {
-        if (TutorialGuideController.IsModalOpen) return;
-        if (TutorialBattleSequence.IsPresentationRunning && !TutorialFocusGuideRunner.IsRunning) return;
-        if (UIPanelButton.IsMenuPanelOpen)
-            return;
-
-        if (!isActiveAndEnabled)
-            return;
-
-        if (IsTypingInputFieldSelected())
-            return;
-
-        if (!TutorialBattleSequence.IsBattleKeyboardInputAllowed(BattleKeyboardShortcutBindings.TimelineSlot01) &&
-            !TutorialBattleSequence.IsBattleKeyboardInputAllowed(BattleKeyboardShortcutBindings.TimelineSlot02) &&
-            !TutorialBattleSequence.IsBattleKeyboardInputAllowed(BattleKeyboardShortcutBindings.TimelineSlot03) &&
-            !TutorialBattleSequence.IsBattleKeyboardInputAllowed(BattleKeyboardShortcutBindings.TimelineSlot04) &&
-            !TutorialBattleSequence.IsBattleKeyboardInputAllowed(BattleKeyboardShortcutBindings.TimelineSlot05))
-            return;
-
-        if (turnExecutor == null)
-            turnExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
-
-        if (turnExecutor != null && !turnExecutor.CanAcceptPlayerInput)
-            return;
-
-        for (int i = 0; i < 5; i++)
-        {
-            KeyCode configured = BattleKeyboardShortcutBindings.GetTimelineSlot(i);
-            KeyCode keypad = (KeyCode)((int)KeyCode.Keypad1 + i);
-            KeyCode alpha = (KeyCode)((int)KeyCode.Alpha1 + i);
-            if (!Input.GetKeyDown(configured) && (configured != alpha || !Input.GetKeyDown(keypad)))
-                continue;
-            if (!TutorialBattleSequence.IsBattleKeyboardInputAllowed(configured))
-                continue;
-            if (!TutorialFocusGuideRunner.AllowsSlot(i))
-                continue;
-            OnTimelineSlotClicked(i);
-        }
+        previousTimelineSlotButton?.onClick.RemoveListener(SelectPreviousTimelineSlot);
+        nextTimelineSlotButton?.onClick.RemoveListener(SelectNextTimelineSlot);
     }
 
     private void HandleKeyboardSlotMoveInput()
     {
-        if (TutorialGuideController.IsModalOpen) return;
-        if (TutorialBattleSequence.IsPresentationRunning) return;
-        if (!enableKeyboardSlotMoveInput)
+        if (!enableKeyboardSlotMoveInput || IsTypingInputFieldSelected())
             return;
 
-        if (UIPanelButton.IsMenuPanelOpen)
+        KeyCode leftKey = BattleKeyboardShortcutBindings.TimelineLeft;
+        KeyCode rightKey = BattleKeyboardShortcutBindings.TimelineRight;
+        if (Input.GetKeyDown(leftKey))
+            TryMoveTimelineSlot(-1, leftKey, previousTimelineSlotButton);
+        else if (Input.GetKeyDown(rightKey))
+            TryMoveTimelineSlot(1, rightKey, nextTimelineSlotButton);
+    }
+
+    private void SelectPreviousTimelineSlot() => TryMoveTimelineSlot(-1, BattleKeyboardShortcutBindings.TimelineLeft);
+
+    private void SelectNextTimelineSlot() => TryMoveTimelineSlot(1, BattleKeyboardShortcutBindings.TimelineRight);
+
+    private void TryMoveTimelineSlot(int direction, KeyCode actionKey, Button shortcutButton = null)
+    {
+        if (!isActiveAndEnabled || TutorialGuideController.IsModalOpen || UIPanelButton.IsMenuPanelOpen ||
+            UIManager.Instance?.IsConfirmDialogOpen == true ||
+            !TutorialBattleSequence.IsBattleKeyboardInputAllowed(actionKey))
             return;
 
-        if (!isActiveAndEnabled)
-            return;
+        if (shortcutButton != null)
+        {
+            if (!shortcutButton.isActiveAndEnabled || !shortcutButton.IsInteractable())
+                return;
 
-        if (IsTypingInputFieldSelected())
-            return;
+            shortcutButton.GetComponent<ButtonAnimationCoroutine>()?.PlayClickFeedback();
+        }
 
-        int direction = 0;
-
-        if (Input.GetKeyDown(KeyCode.RightArrow) &&
-            TutorialBattleSequence.IsBattleKeyboardInputAllowed(KeyCode.RightArrow))
-            direction = 1;
-        else if (Input.GetKeyDown(KeyCode.LeftArrow) &&
-                 TutorialBattleSequence.IsBattleKeyboardInputAllowed(KeyCode.LeftArrow))
-            direction = -1;
-
-        if (direction == 0)
-            return;
-
-        MoveSelectedTimelineSlot(direction);
+        MoveSelectedTimelineSlot(direction, respectTutorialSlot: true);
     }
 
     private void HandleKeyboardUndoRedoReservationInput()
@@ -626,10 +551,11 @@ public class BattleTimelineController : MonoBehaviour
         if (UIPanelButton.IsMenuPanelOpen)
             return;
 
-        if (IsTypingInputFieldSelected())
+        if (IsTypingInputFieldSelected() || UIManager.Instance?.IsConfirmDialogOpen == true)
             return;
 
-        if (BattleKeyboardShortcutBindings.Undo != KeyCode.None &&
+        if (TutorialBattleSequence.IsPresentationRunning &&
+            BattleKeyboardShortcutBindings.Undo != KeyCode.None &&
             Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo) &&
             TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Undo))
         {
@@ -825,7 +751,9 @@ public class BattleTimelineController : MonoBehaviour
         return true;
     }
 
-    public void MoveSelectedTimelineSlot(int direction)
+    public void MoveSelectedTimelineSlot(int direction) => MoveSelectedTimelineSlot(direction, respectTutorialSlot: false);
+
+    private void MoveSelectedTimelineSlot(int direction, bool respectTutorialSlot)
     {
         if (direction == 0)
             return;
@@ -856,7 +784,7 @@ public class BattleTimelineController : MonoBehaviour
             nextIndex -= slotCount;
 
         int safety = 0;
-        while (safety < slotCount && !IsTimelineSlotSelectable(nextIndex))
+        while (safety < slotCount && !CanMoveToTimelineSlot(nextIndex, respectTutorialSlot))
         {
             nextIndex += direction;
 
@@ -869,11 +797,14 @@ public class BattleTimelineController : MonoBehaviour
             safety++;
         }
 
-        if (!IsTimelineSlotSelectable(nextIndex))
+        if (!CanMoveToTimelineSlot(nextIndex, respectTutorialSlot))
             return;
 
         OnTimelineSlotClicked(nextIndex);
     }
+
+    private bool CanMoveToTimelineSlot(int index, bool respectTutorialSlot) =>
+        IsTimelineSlotSelectable(index) && (!respectTutorialSlot || TutorialFocusGuideRunner.AllowsSlot(index));
 
     private bool IsTypingInputFieldSelected()
     {
@@ -1345,16 +1276,22 @@ public class BattleTimelineController : MonoBehaviour
 
         // 사용자가 직접 고른 슬롯은 바로 다음 캐릭터 선택에서 자동 슬롯 선택보다 우선합니다.
 
-        if (SteamBattleStateSynchronizer.TryHandleTimelineSlotClicked(this, slotIndex))
-            return true;
+        int previousSlotIndex = activeSlotIndex;
+        bool handledByNetwork = SteamBattleStateSynchronizer.TryHandleTimelineSlotClicked(this, slotIndex);
+        if (!handledByNetwork && !SetActiveTimelineSlot(slotIndex, true))
+            return false;
 
-        if (SetActiveTimelineSlot(slotIndex, true))
+        if (activeSlotIndex == slotIndex && activeSlotIndex != previousSlotIndex)
         {
-            TryRestoreLastSelectedCharacterForTimelineSlot();
-            return true;
+            string selectionSfxId = GetActiveTimelineBarUI()?.GetSlotSelectionSfxId(slotIndex)
+                ?? AudioIds.Sfx.BattleTimelineMarkerClick;
+            AudioManager.Instance?.PlaySfx(selectionSfxId);
         }
 
-        return false;
+        if (!handledByNetwork)
+            TryRestoreLastSelectedCharacterForTimelineSlot();
+
+        return true;
     }
 
     /// <summary>

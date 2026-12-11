@@ -124,8 +124,9 @@ public class BattleRoomLoader : MonoBehaviour
     public void RefreshBattleHUDs()
     {
         RefreshPlayerHUDs();
-        BattleConsumablePanelUI.EnsureForCanvas(FindChildRecursive(transform, BattleHudCanvasObjectName));
         EnsureBattleCharacterPanel();
+        BattleConsumablePanelUI.EnsureForCanvas(
+            FindChildRecursive(transform, BattleHudCanvasObjectName), battleCharacterPanel);
 
         if (battleCharacterPanel != null)
             battleCharacterPanel.Refresh();
@@ -156,58 +157,14 @@ public class BattleRoomLoader : MonoBehaviour
         if (UIPanelButton.IsMenuPanelOpen)
             return;
 
-        HandleCharacterCycleInput();
         HandleCharacterNumberSelectInput();
-    }
-
-    private void HandleCharacterCycleInput()
-    {
-        if (TutorialGuideController.IsModalOpen) return;
-        if (!TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.CharacterCycle))
-            return;
-        if (!Input.GetKeyDown(BattleKeyboardShortcutBindings.CharacterCycle))
-            return;
-
-        if (IsTypingInputFieldSelected())
-            return;
-
-        if (turnExecutor == null)
-            EnsureTurnExecutor();
-
-        if (turnExecutor != null && !turnExecutor.CanAcceptPlayerInput)
-            return;
-
-        if (playerPartyRuntimes.Count <= 0)
-            return;
-
-        int currentIndex = -1;
-        for (int i = 0; i < playerPartyRuntimes.Count; i++)
-        {
-            if (playerPartyRuntimes[i] == selectedPlayerRuntime)
-            {
-                currentIndex = i;
-                break;
-            }
-        }
-
-        for (int offset = 1; offset <= playerPartyRuntimes.Count; offset++)
-        {
-            int nextIndex = (currentIndex + offset + playerPartyRuntimes.Count) % playerPartyRuntimes.Count;
-            CharacterRuntimeData nextRuntime = playerPartyRuntimes[nextIndex];
-
-            if (nextRuntime == null || nextRuntime.IsDead)
-                continue;
-
-            // Tab으로 캐릭터를 바꿀 때 슬롯 유지 여부는 BattleTimelineController가 판단합니다.
-            // 현재 슬롯에 등록 가능하면 유지하고, 불가능하면 가장 앞의 등록 가능 슬롯으로 이동합니다.
-            SelectPlayerHUD(nextRuntime);
-            return;
-        }
     }
 
     private void HandleCharacterNumberSelectInput()
     {
-        if (TutorialGuideController.IsModalOpen) return;
+        if (TutorialGuideController.IsModalOpen || UIManager.Instance?.IsConfirmDialogOpen == true ||
+            BattleBossCinematicInputGate.IsBlocked)
+            return;
         if (!enableCharacterNumberSelectInput)
             return;
 
@@ -220,16 +177,14 @@ public class BattleRoomLoader : MonoBehaviour
         if (turnExecutor != null && !turnExecutor.CanAcceptPlayerInput)
             return;
 
-        if (IsTimelineShortcutPressed(0, KeyCode.Keypad1)) SelectPlayerCharacterByNumberIndex(0);
-        if (IsTimelineShortcutPressed(1, KeyCode.Keypad2)) SelectPlayerCharacterByNumberIndex(1);
-        if (IsTimelineShortcutPressed(2, KeyCode.Keypad3)) SelectPlayerCharacterByNumberIndex(2);
-    }
-
-    private static bool IsTimelineShortcutPressed(int slotIndex, KeyCode legacyKeypadKey)
-    {
-        KeyCode configured = BattleKeyboardShortcutBindings.GetTimelineSlot(slotIndex);
-        return Input.GetKeyDown(configured) ||
-               (configured == (KeyCode)((int)KeyCode.Alpha1 + slotIndex) && Input.GetKeyDown(legacyKeypadKey));
+        for (int i = 0; i < 3; i++)
+        {
+            KeyCode key = BattleKeyboardShortcutBindings.GetCharacterKey(i);
+            bool keypadPressed = key == KeyCode.Alpha1 + i && Input.GetKeyDown(KeyCode.Keypad1 + i);
+            if ((Input.GetKeyDown(key) || keypadPressed) &&
+                TutorialBattleSequence.IsBattleKeyboardInputAllowed(key))
+                SelectPlayerCharacterByNumberIndex(i);
+        }
     }
 
     public bool SelectFirstAlivePlayerCharacterIfNeeded()
@@ -262,10 +217,14 @@ public class BattleRoomLoader : MonoBehaviour
             return;
 
         CharacterRuntimeData runtimeData = playerPartyRuntimes[characterIndex];
-        if (runtimeData == null)
+        if (runtimeData == null || runtimeData.IsDead)
             return;
 
-        SelectPlayerHUD(runtimeData);
+        EnsureBattleCharacterPanel();
+        if (battleCharacterPanel != null)
+            battleCharacterPanel.SelectPartyIndex(characterIndex);
+        else if (SteamBattleStateSynchronizer.CanLocalPlayerControlCharacter(runtimeData.CharacterId))
+            SelectPlayerHUD(runtimeData);
     }
 
     private void EnsureBattleCharacterPanel()

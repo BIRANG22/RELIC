@@ -18,20 +18,19 @@ public class BattleKeyboardShortcutBindingsTests
     }
 
     [TestCase(BattleShortcutAction.Move, KeyCode.F)]
-    [TestCase(BattleShortcutAction.Flip, KeyCode.D)]
+    [TestCase(BattleShortcutAction.Flip, KeyCode.G)]
     [TestCase(BattleShortcutAction.Compound, KeyCode.C)]
-    [TestCase(BattleShortcutAction.Undo, KeyCode.None)]
+    [TestCase(BattleShortcutAction.Undo, KeyCode.Z)]
     [TestCase(BattleShortcutAction.Redo, KeyCode.None)]
     [TestCase(BattleShortcutAction.Skill01, KeyCode.Q)]
     [TestCase(BattleShortcutAction.Skill02, KeyCode.W)]
     [TestCase(BattleShortcutAction.Skill03, KeyCode.E)]
     [TestCase(BattleShortcutAction.Skill04, KeyCode.R)]
-    [TestCase(BattleShortcutAction.CharacterCycle, KeyCode.Tab)]
-    [TestCase(BattleShortcutAction.TimelineSlot01, KeyCode.Alpha1)]
-    [TestCase(BattleShortcutAction.TimelineSlot02, KeyCode.Alpha2)]
-    [TestCase(BattleShortcutAction.TimelineSlot03, KeyCode.Alpha3)]
-    [TestCase(BattleShortcutAction.TimelineSlot04, KeyCode.Alpha4)]
-    [TestCase(BattleShortcutAction.TimelineSlot05, KeyCode.Alpha5)]
+    [TestCase(BattleShortcutAction.Character01, KeyCode.Alpha1)]
+    [TestCase(BattleShortcutAction.Character02, KeyCode.Alpha2)]
+    [TestCase(BattleShortcutAction.Character03, KeyCode.Alpha3)]
+    [TestCase(BattleShortcutAction.TimelineLeft, KeyCode.A)]
+    [TestCase(BattleShortcutAction.TimelineRight, KeyCode.D)]
     [TestCase(BattleShortcutAction.EndTurn, KeyCode.Space)]
     public void Get_WithoutSavedValue_ReturnsDefault(BattleShortcutAction action, KeyCode expected)
     {
@@ -54,10 +53,10 @@ public class BattleKeyboardShortcutBindingsTests
     [Test]
     public void Set_AllowsDuplicateBetweenExistingAndAdditionalShortcut()
     {
-        BattleKeyboardShortcutBindings.Set(BattleShortcutAction.Move, KeyCode.Tab);
+        BattleKeyboardShortcutBindings.Set(BattleShortcutAction.Move, KeyCode.A);
 
         Assert.That(BattleKeyboardShortcutBindings.IsDuplicate(BattleShortcutAction.Move), Is.True);
-        Assert.That(BattleKeyboardShortcutBindings.IsDuplicate(BattleShortcutAction.CharacterCycle), Is.True);
+        Assert.That(BattleKeyboardShortcutBindings.IsDuplicate(BattleShortcutAction.TimelineLeft), Is.True);
     }
 
     [Test]
@@ -92,7 +91,8 @@ public class BattleKeyboardShortcutBindingsTests
     [TestCase(BattleShortcutAction.Redo)]
     public void HistoryBindings_CanBeAssignedAndCleared(BattleShortcutAction action)
     {
-        Assert.That(BattleKeyboardShortcutBindings.GetDisplayName(action), Is.Empty);
+        Assert.That(BattleKeyboardShortcutBindings.Get(action),
+            Is.EqualTo(action == BattleShortcutAction.Undo ? KeyCode.Z : KeyCode.None));
         Assert.That(BattleKeyboardShortcutBindings.IsDuplicate(action), Is.False);
         BattleKeyboardShortcutBindings.Set(action, KeyCode.G);
         Assert.That(BattleKeyboardShortcutBindings.Get(action), Is.EqualTo(KeyCode.G));
