@@ -7433,10 +7433,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86627, y: -22.410492}
+  bottomLeft: {x: -81.86615, y: -22.410492}
   bottomRight: {x: 69.798035, y: -22.410492}
-  topLeft: {x: -65.61505, y: 22.410492}
-  topRight: {x: 77.683044, y: 22.410492}
+  topLeft: {x: -65.61481, y: 22.410522}
+  topRight: {x: 77.68317, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &60155465
 GameObject:
@@ -7688,10 +7688,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41573, y: -22.410515}
-  bottomRight: {x: 65.61503, y: -22.410515}
-  topLeft: {x: -61.431847, y: 22.4105}
-  topRight: {x: 90.232704, y: 22.4105}
+  bottomLeft: {x: -94.41573, y: -22.410545}
+  bottomRight: {x: 65.61503, y: -22.410545}
+  topLeft: {x: -61.431602, y: 22.410515}
+  topRight: {x: 90.23258, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &77634718
 GameObject:
@@ -9167,12 +9167,11 @@ MonoBehaviour:
   autoBindOnAwake: 1
   catalogRegionLines:
   - {fileID: 657836037}
-  - {fileID: 283136401}
-  - {fileID: 1822726418}
-  - {fileID: 686796173}
+  - {fileID: 1729340226}
   selectedRegionLines:
   - {fileID: 1323189877}
   - {fileID: 0}
+  regionFocusColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
   selectedBackColor: {r: 0.24705882, g: 0.078431375, b: 0.09019608, a: 1}
   groupDimmedColor: {r: 0.46666667, g: 0.46666667, b: 0.46666667, a: 1}
   hoverBackColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
@@ -16822,9 +16821,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.59906, y: -22.410477}
-  bottomRight: {x: 69.79816, y: -22.410477}
-  topLeft: {x: -65.61493, y: 22.410507}
+  bottomLeft: {x: -98.598816, y: -22.410507}
+  bottomRight: {x: 69.79828, y: -22.410507}
+  topLeft: {x: -65.61481, y: 22.410507}
   topRight: {x: 94.41583, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &183454274
@@ -20581,10 +20580,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -102.78215, y: -22.410507}
-  bottomRight: {x: 73.98128, y: -22.410507}
-  topLeft: {x: -69.79802, y: 22.410507}
-  topRight: {x: 98.59895, y: 22.410507}
+  bottomLeft: {x: -102.78203, y: -22.410522}
+  bottomRight: {x: 73.9814, y: -22.410522}
+  topLeft: {x: -69.79802, y: 22.410492}
+  topRight: {x: 98.59895, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &263304650
 GameObject:
@@ -22048,8 +22047,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bottomLeft: {x: -90.23264, y: -22.410492}
   bottomRight: {x: 61.431664, y: -22.410492}
-  topLeft: {x: -57.248512, y: 22.410492}
-  topRight: {x: 86.04934, y: 22.410492}
+  topLeft: {x: -57.248512, y: 22.410522}
+  topRight: {x: 86.04946, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &299909525
 GameObject:
@@ -23572,10 +23571,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.599045, y: -22.410507}
-  bottomRight: {x: 78.16438, y: -22.410507}
-  topLeft: {x: -73.98137, y: 22.410507}
-  topRight: {x: 94.4156, y: 22.410507}
+  bottomLeft: {x: -98.5988, y: -22.410522}
+  bottomRight: {x: 78.16438, y: -22.410522}
+  topLeft: {x: -73.981125, y: 22.410492}
+  topRight: {x: 94.41585, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &345635225
 GameObject:
@@ -28074,8 +28073,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41569, y: -22.410477}
-  bottomRight: {x: 73.981285, y: -22.410477}
+  bottomLeft: {x: -94.41569, y: -22.410507}
+  bottomRight: {x: 73.981285, y: -22.410507}
   topLeft: {x: -69.79801, y: 22.410507}
   topRight: {x: 90.232506, y: 22.410507}
   filterRaycasts: 1
@@ -28575,10 +28574,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.232574, y: -22.410515}
-  bottomRight: {x: 69.79794, y: -22.410515}
-  topLeft: {x: -65.6149, y: 22.4105}
-  topRight: {x: 86.04941, y: 22.4105}
+  bottomLeft: {x: -90.23245, y: -22.410545}
+  bottomRight: {x: 69.798065, y: -22.410545}
+  topLeft: {x: -65.6149, y: 22.410515}
+  topRight: {x: 86.04941, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &462661375
 GameObject:
@@ -28743,10 +28742,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41568, y: -22.410507}
-  bottomRight: {x: 82.3475, y: -22.410507}
-  topLeft: {x: -78.16446, y: 22.410507}
-  topRight: {x: 90.23251, y: 22.410507}
+  bottomLeft: {x: -94.41556, y: -22.410522}
+  bottomRight: {x: 82.34775, y: -22.410522}
+  topLeft: {x: -78.16446, y: 22.410492}
+  topRight: {x: 90.23251, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &467927555
 GameObject:
@@ -30278,10 +30277,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -102.78215, y: -22.410507}
-  bottomRight: {x: 73.98128, y: -22.410507}
-  topLeft: {x: -69.79802, y: 22.410507}
-  topRight: {x: 98.59895, y: 22.410507}
+  bottomLeft: {x: -102.78203, y: -22.410522}
+  bottomRight: {x: 73.9814, y: -22.410522}
+  topLeft: {x: -69.79802, y: 22.410492}
+  topRight: {x: 98.59895, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &503281903
 GameObject:
@@ -32845,9 +32844,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.59906, y: -22.410477}
-  bottomRight: {x: 69.79816, y: -22.410477}
-  topLeft: {x: -65.61493, y: 22.410507}
+  bottomLeft: {x: -98.598816, y: -22.410507}
+  bottomRight: {x: 69.79828, y: -22.410507}
+  topLeft: {x: -65.61481, y: 22.410507}
   topRight: {x: 94.41583, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &569670630
@@ -33425,10 +33424,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.232574, y: -22.410515}
-  bottomRight: {x: 69.79794, y: -22.410515}
-  topLeft: {x: -65.6149, y: 22.4105}
-  topRight: {x: 86.04941, y: 22.4105}
+  bottomLeft: {x: -90.23245, y: -22.410545}
+  bottomRight: {x: 69.798065, y: -22.410545}
+  topLeft: {x: -65.6149, y: 22.410515}
+  topRight: {x: 86.04941, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &585048670
 GameObject:
@@ -33555,7 +33554,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32941177, g: 0.32941177, b: 0.32941177, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -34610,8 +34609,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41569, y: -22.410477}
-  bottomRight: {x: 73.981285, y: -22.410477}
+  bottomLeft: {x: -94.41569, y: -22.410507}
+  bottomRight: {x: 73.981285, y: -22.410507}
   topLeft: {x: -69.79801, y: 22.410507}
   topRight: {x: 90.232506, y: 22.410507}
   filterRaycasts: 1
@@ -35328,9 +35327,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bottomLeft: {x: -86.04947, y: -22.410492}
-  bottomRight: {x: 65.61484, y: -22.410492}
-  topLeft: {x: -61.431793, y: 22.410492}
-  topRight: {x: 81.8663, y: 22.410492}
+  bottomRight: {x: 65.61496, y: -22.410492}
+  topLeft: {x: -61.43167, y: 22.410522}
+  topRight: {x: 81.8663, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &629417864
 GameObject:
@@ -35721,10 +35720,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.04941, y: -22.410515}
-  bottomRight: {x: 73.98135, y: -22.410515}
-  topLeft: {x: -69.79794, y: 22.4105}
-  topRight: {x: 81.86612, y: 22.4105}
+  bottomLeft: {x: -86.04941, y: -22.410545}
+  bottomRight: {x: 73.98135, y: -22.410545}
+  topLeft: {x: -69.79794, y: 22.410515}
+  topRight: {x: 81.86624, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &636707286
 GameObject:
@@ -36195,10 +36194,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -77.683136, y: -22.410501}
-  bottomRight: {x: 65.61496, y: -22.410501}
-  topLeft: {x: -61.43167, y: 22.410482}
-  topRight: {x: 73.49997, y: 22.410482}
+  bottomLeft: {x: -77.683136, y: -22.410486}
+  bottomRight: {x: 65.61496, y: -22.410486}
+  topLeft: {x: -61.431793, y: 22.410482}
+  topRight: {x: 73.50009, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &656357418
 GameObject:
@@ -37180,10 +37179,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41573, y: -22.410515}
-  bottomRight: {x: 65.61503, y: -22.410515}
-  topLeft: {x: -61.431847, y: 22.4105}
-  topRight: {x: 90.232704, y: 22.4105}
+  bottomLeft: {x: -94.41573, y: -22.410545}
+  bottomRight: {x: 65.61503, y: -22.410545}
+  topLeft: {x: -61.431602, y: 22.410515}
+  topRight: {x: 90.23258, y: 22.410515}
   filterRaycasts: 1
 --- !u!1001 &684125844
 PrefabInstance:
@@ -38166,10 +38165,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -77.683136, y: -22.410501}
-  bottomRight: {x: 65.61496, y: -22.410501}
-  topLeft: {x: -61.43167, y: 22.410482}
-  topRight: {x: 73.49997, y: 22.410482}
+  bottomLeft: {x: -77.683136, y: -22.410486}
+  bottomRight: {x: 65.61496, y: -22.410486}
+  topLeft: {x: -61.431793, y: 22.410482}
+  topRight: {x: 73.50009, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &695294351
 GameObject:
@@ -38444,10 +38443,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.049545, y: -22.410501}
-  bottomRight: {x: 57.248547, y: -22.410501}
+  bottomLeft: {x: -86.04942, y: -22.410486}
+  bottomRight: {x: 57.248547, y: -22.410486}
   topLeft: {x: -53.06542, y: 22.410482}
-  topRight: {x: 81.86623, y: 22.410482}
+  topRight: {x: 81.86635, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &703714109
 GameObject:
@@ -39420,9 +39419,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.232544, y: -22.410477}
-  bottomRight: {x: 78.16443, y: -22.410477}
-  topLeft: {x: -73.98132, y: 22.410507}
+  bottomLeft: {x: -90.232544, y: -22.410507}
+  bottomRight: {x: 78.16443, y: -22.410507}
+  topLeft: {x: -73.9812, y: 22.410507}
   topRight: {x: 86.04944, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &727276908
@@ -42549,9 +42548,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.232544, y: -22.410477}
-  bottomRight: {x: 78.16443, y: -22.410477}
-  topLeft: {x: -73.98132, y: 22.410507}
+  bottomLeft: {x: -90.232544, y: -22.410507}
+  bottomRight: {x: 78.16443, y: -22.410507}
+  topLeft: {x: -73.9812, y: 22.410507}
   topRight: {x: 86.04944, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &804959810
@@ -42642,10 +42641,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -102.78215, y: -22.410507}
-  bottomRight: {x: 73.98128, y: -22.410507}
-  topLeft: {x: -69.79802, y: 22.410507}
-  topRight: {x: 98.59895, y: 22.410507}
+  bottomLeft: {x: -102.78203, y: -22.410522}
+  bottomRight: {x: 73.9814, y: -22.410522}
+  topLeft: {x: -69.79802, y: 22.410492}
+  topRight: {x: 98.59895, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &808207848
 GameObject:
@@ -48129,6 +48128,7 @@ MonoBehaviour:
   storageRegionLines:
   - {fileID: 193844507}
   - {fileID: 1683766185}
+  focusedRegionLineColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
   storageEffectTooltipPrefab: {fileID: 7221581189119387402, guid: b0c686fdb9fb8794ea397210d3ba2d16, type: 3}
   rows:
   - root: {fileID: 2064631277}
@@ -50393,7 +50393,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32941177, g: 0.32941177, b: 0.32941177, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -50866,8 +50866,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86609, y: -22.410501}
-  bottomRight: {x: 61.431763, y: -22.410501}
+  bottomLeft: {x: -81.86609, y: -22.410486}
+  bottomRight: {x: 61.431885, y: -22.410486}
   topLeft: {x: -57.248413, y: 22.410482}
   topRight: {x: 77.68323, y: 22.410482}
   filterRaycasts: 1
@@ -51337,10 +51337,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.599045, y: -22.410507}
-  bottomRight: {x: 78.16438, y: -22.410507}
-  topLeft: {x: -73.98137, y: 22.410507}
-  topRight: {x: 94.4156, y: 22.410507}
+  bottomLeft: {x: -98.5988, y: -22.410522}
+  bottomRight: {x: 78.16438, y: -22.410522}
+  topLeft: {x: -73.981125, y: 22.410492}
+  topRight: {x: 94.41585, y: 22.410492}
   filterRaycasts: 1
 --- !u!114 &890000002
 MonoBehaviour:
@@ -58758,7 +58758,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32941177, g: 0.32941177, b: 0.32941177, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -60062,10 +60062,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86627, y: -22.410492}
+  bottomLeft: {x: -81.86615, y: -22.410492}
   bottomRight: {x: 69.798035, y: -22.410492}
-  topLeft: {x: -65.61505, y: 22.410492}
-  topRight: {x: 77.683044, y: 22.410492}
+  topLeft: {x: -65.61481, y: 22.410522}
+  topRight: {x: 77.68317, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &996344673
 GameObject:
@@ -60284,9 +60284,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.232544, y: -22.410477}
-  bottomRight: {x: 78.16443, y: -22.410477}
-  topLeft: {x: -73.98132, y: 22.410507}
+  bottomLeft: {x: -90.232544, y: -22.410507}
+  bottomRight: {x: 78.16443, y: -22.410507}
+  topLeft: {x: -73.9812, y: 22.410507}
   topRight: {x: 86.04944, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &999125861
@@ -62784,10 +62784,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.049545, y: -22.410501}
-  bottomRight: {x: 57.248547, y: -22.410501}
+  bottomLeft: {x: -86.04942, y: -22.410486}
+  bottomRight: {x: 57.248547, y: -22.410486}
   topLeft: {x: -53.06542, y: 22.410482}
-  topRight: {x: 81.86623, y: 22.410482}
+  topRight: {x: 81.86635, y: 22.410482}
   filterRaycasts: 1
 --- !u!1001 &1057374189
 PrefabInstance:
@@ -65042,9 +65042,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.59906, y: -22.410477}
-  bottomRight: {x: 69.79816, y: -22.410477}
-  topLeft: {x: -65.61493, y: 22.410507}
+  bottomLeft: {x: -98.598816, y: -22.410507}
+  bottomRight: {x: 69.79828, y: -22.410507}
+  topLeft: {x: -65.61481, y: 22.410507}
   topRight: {x: 94.41583, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &1140649887
@@ -65135,10 +65135,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.04941, y: -22.410515}
-  bottomRight: {x: 73.98135, y: -22.410515}
-  topLeft: {x: -69.79794, y: 22.4105}
-  topRight: {x: 81.86612, y: 22.4105}
+  bottomLeft: {x: -86.04941, y: -22.410545}
+  bottomRight: {x: 73.98135, y: -22.410545}
+  topLeft: {x: -69.79794, y: 22.410515}
+  topRight: {x: 81.86624, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &1146042783
 GameObject:
@@ -66282,10 +66282,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41573, y: -22.410515}
-  bottomRight: {x: 65.61503, y: -22.410515}
-  topLeft: {x: -61.431847, y: 22.4105}
-  topRight: {x: 90.232704, y: 22.4105}
+  bottomLeft: {x: -94.41573, y: -22.410545}
+  bottomRight: {x: 65.61503, y: -22.410545}
+  topLeft: {x: -61.431602, y: 22.410515}
+  topRight: {x: 90.23258, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &1183660880
 GameObject:
@@ -68073,10 +68073,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41568, y: -22.410507}
-  bottomRight: {x: 82.3475, y: -22.410507}
-  topLeft: {x: -78.16446, y: 22.410507}
-  topRight: {x: 90.23251, y: 22.410507}
+  bottomLeft: {x: -94.41556, y: -22.410522}
+  bottomRight: {x: 82.34775, y: -22.410522}
+  topLeft: {x: -78.16446, y: 22.410492}
+  topRight: {x: 90.23251, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &1242111479
 GameObject:
@@ -68203,7 +68203,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32941177, g: 0.32941177, b: 0.32941177, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -69397,10 +69397,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.04941, y: -22.410515}
-  bottomRight: {x: 73.98135, y: -22.410515}
-  topLeft: {x: -69.79794, y: 22.4105}
-  topRight: {x: 81.86612, y: 22.4105}
+  bottomLeft: {x: -86.04941, y: -22.410545}
+  bottomRight: {x: 73.98135, y: -22.410545}
+  topLeft: {x: -69.79794, y: 22.410515}
+  topRight: {x: 81.86624, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &1287925226
 GameObject:
@@ -73933,10 +73933,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -77.683136, y: -22.410501}
-  bottomRight: {x: 65.61496, y: -22.410501}
-  topLeft: {x: -61.43167, y: 22.410482}
-  topRight: {x: 73.49997, y: 22.410482}
+  bottomLeft: {x: -77.683136, y: -22.410486}
+  bottomRight: {x: 65.61496, y: -22.410486}
+  topLeft: {x: -61.431793, y: 22.410482}
+  topRight: {x: 73.50009, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &1401808476
 GameObject:
@@ -75463,8 +75463,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86609, y: -22.410501}
-  bottomRight: {x: 61.431763, y: -22.410501}
+  bottomLeft: {x: -81.86609, y: -22.410486}
+  bottomRight: {x: 61.431885, y: -22.410486}
   topLeft: {x: -57.248413, y: 22.410482}
   topRight: {x: 77.68323, y: 22.410482}
   filterRaycasts: 1
@@ -76912,10 +76912,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41568, y: -22.410507}
-  bottomRight: {x: 82.3475, y: -22.410507}
-  topLeft: {x: -78.16446, y: 22.410507}
-  topRight: {x: 90.23251, y: 22.410507}
+  bottomLeft: {x: -94.41556, y: -22.410522}
+  bottomRight: {x: 82.34775, y: -22.410522}
+  topLeft: {x: -78.16446, y: 22.410492}
+  topRight: {x: 90.23251, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &1491629166
 GameObject:
@@ -83995,8 +83995,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bottomLeft: {x: -90.23264, y: -22.410492}
   bottomRight: {x: 61.431664, y: -22.410492}
-  topLeft: {x: -57.248512, y: 22.410492}
-  topRight: {x: 86.04934, y: 22.410492}
+  topLeft: {x: -57.248512, y: 22.410522}
+  topRight: {x: 86.04946, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &1558799853
 GameObject:
@@ -84245,10 +84245,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.232574, y: -22.410515}
-  bottomRight: {x: 69.79794, y: -22.410515}
-  topLeft: {x: -65.6149, y: 22.4105}
-  topRight: {x: 86.04941, y: 22.4105}
+  bottomLeft: {x: -90.23245, y: -22.410545}
+  bottomRight: {x: 69.798065, y: -22.410545}
+  topLeft: {x: -65.6149, y: 22.410515}
+  topRight: {x: 86.04941, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &1566408958
 GameObject:
@@ -91071,10 +91071,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.049545, y: -22.410501}
-  bottomRight: {x: 57.248547, y: -22.410501}
+  bottomLeft: {x: -86.04942, y: -22.410486}
+  bottomRight: {x: 57.248547, y: -22.410486}
   topLeft: {x: -53.06542, y: 22.410482}
-  topRight: {x: 81.86623, y: 22.410482}
+  topRight: {x: 81.86635, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &1636204286
 GameObject:
@@ -97541,7 +97541,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32941177, g: 0.32941177, b: 0.32941177, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -100231,8 +100231,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41569, y: -22.410477}
-  bottomRight: {x: 73.981285, y: -22.410477}
+  bottomLeft: {x: -94.41569, y: -22.410507}
+  bottomRight: {x: 73.981285, y: -22.410507}
   topLeft: {x: -69.79801, y: 22.410507}
   topRight: {x: 90.232506, y: 22.410507}
   filterRaycasts: 1
@@ -101323,8 +101323,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bottomLeft: {x: -90.23264, y: -22.410492}
   bottomRight: {x: 61.431664, y: -22.410492}
-  topLeft: {x: -57.248512, y: 22.410492}
-  topRight: {x: 86.04934, y: 22.410492}
+  topLeft: {x: -57.248512, y: 22.410522}
+  topRight: {x: 86.04946, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &1776544754
 GameObject:
@@ -101414,8 +101414,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86609, y: -22.410501}
-  bottomRight: {x: 61.431763, y: -22.410501}
+  bottomLeft: {x: -81.86609, y: -22.410486}
+  bottomRight: {x: 61.431885, y: -22.410486}
   topLeft: {x: -57.248413, y: 22.410482}
   topRight: {x: 77.68323, y: 22.410482}
   filterRaycasts: 1
@@ -110991,7 +110991,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.32941177, g: 0.32941177, b: 0.32941177, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -116445,10 +116445,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86627, y: -22.410492}
+  bottomLeft: {x: -81.86615, y: -22.410492}
   bottomRight: {x: 69.798035, y: -22.410492}
-  topLeft: {x: -65.61505, y: 22.410492}
-  topRight: {x: 77.683044, y: 22.410492}
+  topLeft: {x: -65.61481, y: 22.410522}
+  topRight: {x: 77.68317, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &2020136502
 GameObject:
@@ -116539,9 +116539,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bottomLeft: {x: -86.04947, y: -22.410492}
-  bottomRight: {x: 65.61484, y: -22.410492}
-  topLeft: {x: -61.431793, y: 22.410492}
-  topRight: {x: 81.8663, y: 22.410492}
+  bottomRight: {x: 65.61496, y: -22.410492}
+  topLeft: {x: -61.43167, y: 22.410522}
+  topRight: {x: 81.8663, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &2023525547
 GameObject:
@@ -117992,9 +117992,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bottomLeft: {x: -86.04947, y: -22.410492}
-  bottomRight: {x: 65.61484, y: -22.410492}
-  topLeft: {x: -61.431793, y: 22.410492}
-  topRight: {x: 81.8663, y: 22.410492}
+  bottomRight: {x: 65.61496, y: -22.410492}
+  topLeft: {x: -61.43167, y: 22.410522}
+  topRight: {x: 81.8663, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &2051536290
 GameObject:
@@ -121881,10 +121881,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.599045, y: -22.410507}
-  bottomRight: {x: 78.16438, y: -22.410507}
-  topLeft: {x: -73.98137, y: 22.410507}
-  topRight: {x: 94.4156, y: 22.410507}
+  bottomLeft: {x: -98.5988, y: -22.410522}
+  bottomRight: {x: 78.16438, y: -22.410522}
+  topLeft: {x: -73.981125, y: 22.410492}
+  topRight: {x: 94.41585, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &2147206407
 GameObject:
@@ -122021,6 +122021,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8a1abf9d74d457f93e3a4894ea4cda6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  focusedBacklineColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
   worldAnchors:
   - {fileID: 0}
   - {fileID: 0}
@@ -126481,6 +126482,8 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 1, g: 1, b: 1, a: 1}
+  regionLineInactiveColor: {r: 0.6392157, g: 0.6627451, b: 0.7019608, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}
@@ -126581,6 +126584,8 @@ MonoBehaviour:
   characterSetting: {fileID: 1880677616}
   skillRegionLine: {fileID: 974976530}
   runeRegionLine: {fileID: 896987905}
+  regionLineActiveColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
+  regionLineInactiveColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   characterPreviousHint: {fileID: 1695887037}
   characterNextHint: {fileID: 1881052976}
   battleSetting: {fileID: 0}
@@ -126675,6 +126680,8 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
+  regionLineInactiveColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}
@@ -126770,6 +126777,8 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
+  regionLineInactiveColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}
@@ -126864,6 +126873,8 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
+  regionLineInactiveColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}
@@ -126951,6 +126962,8 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
+  regionLineInactiveColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   characterPreviousHint: {fileID: 479261830}
   characterNextHint: {fileID: 291002667}
   battleSetting: {fileID: 0}
@@ -127031,6 +127044,8 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 1, g: 1, b: 1, a: 1}
+  regionLineInactiveColor: {r: 0.6392157, g: 0.6627451, b: 0.7019608, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}
@@ -127111,6 +127126,8 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 1, g: 1, b: 1, a: 1}
+  regionLineInactiveColor: {r: 0.6392157, g: 0.6627451, b: 0.7019608, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}
