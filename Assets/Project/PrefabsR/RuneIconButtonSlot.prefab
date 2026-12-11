@@ -567,7 +567,7 @@ MonoBehaviour:
   unavailableLineColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
   lockedIconColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
   unpurchasedIconTint: {r: 0.35, g: 0.35, b: 0.35, a: 1}
-  hoverBackColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+  hoverBackColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
 --- !u!114 &3415858123764514496
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -829,14 +829,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+  m_Color: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 051f437eb2d4534448acce55b6eee904, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

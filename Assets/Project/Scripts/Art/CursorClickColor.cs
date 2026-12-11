@@ -206,22 +206,40 @@ public class CursorClickColor : MonoBehaviour
         return false;
     }
 
+    private const float GamepadCursorReferenceHeight = 1080f;
+
     internal static void DrawGamepadPointer(Vector2 position, bool overControl, bool clicked)
     {
-        CursorClickColor style = instance;
-        if (style == null || style.normalCursor == null)
-        {
-            GUI.Label(new Rect(position.x - 7f, Screen.height - position.y - 11f, 20f, 22f), "+");
-            return;
-        }
-
-        Texture2D texture = clicked && style.clickedCursor != null ? style.clickedCursor :
-            overControl && style.hoverCursor != null ? style.hoverCursor : style.normalCursor;
+        var resolution = ResolutionManager.CurrentResolution;
+        Rect viewport = ResolutionManager.CalculateLetterboxRect(
+            Screen.width, Screen.height, resolution.Width, resolution.Height);
+        float scale = Screen.height > 0 ? Screen.height * viewport.height / GamepadCursorReferenceHeight : 1f;
+        Vector2 drawPosition = new Vector2(position.x, Screen.height - position.y);
+        Matrix4x4 previousMatrix = GUI.matrix;
         int previousDepth = GUI.depth;
-        GUI.depth = -1000;
-        GUI.DrawTexture(new Rect(position.x - style.hotSpot.x, Screen.height - position.y - style.hotSpot.y,
-            texture.width, texture.height), texture);
-        GUI.depth = previousDepth;
+
+        try
+        {
+            GUI.depth = -1000;
+            GUIUtility.ScaleAroundPivot(Vector2.one * scale, drawPosition);
+
+            CursorClickColor style = instance;
+            if (style == null || style.normalCursor == null)
+            {
+                GUI.Label(new Rect(drawPosition.x - 7f, drawPosition.y - 11f, 20f, 22f), "+");
+                return;
+            }
+
+            Texture2D texture = clicked && style.clickedCursor != null ? style.clickedCursor :
+                overControl && style.hoverCursor != null ? style.hoverCursor : style.normalCursor;
+            GUI.DrawTexture(new Rect(drawPosition.x - style.hotSpot.x, drawPosition.y - style.hotSpot.y,
+                texture.width, texture.height), texture);
+        }
+        finally
+        {
+            GUI.matrix = previousMatrix;
+            GUI.depth = previousDepth;
+        }
     }
 
     private void SetNormalCursor()
