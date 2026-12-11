@@ -707,6 +707,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             if (isMoveSkill)
             {
                 PreviewMoveSelectableCells();
+                PreviewMoveAtMousePosition();
             }
             else if (CanUseRangeData())
             {
@@ -912,6 +913,18 @@ public class PlayerSkillReservationController : MonoBehaviour
         {
             new List<Vector2Int> { Vector2Int.zero }
         };
+    }
+
+    private void PreviewMoveAtMousePosition()
+    {
+        if (gridManager == null || currentMoveSelectableIndices.Count == 0 ||
+            GamepadNavigationRouter.UsingGamepad || TutorialGuideController.IsModalOpen ||
+            IsGridPointerInteractionBlocked())
+            return;
+
+        GridCell cell = gridManager.GetCellAtScreenPosition(Input.mousePosition);
+        if (cell != null && TutorialFocusGuideRunner.AllowsGrid(cell.Index))
+            HandleCellHovered(cell);
     }
 
     private void HandleCellHovered(GridCell cell)

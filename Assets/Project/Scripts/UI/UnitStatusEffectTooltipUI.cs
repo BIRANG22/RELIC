@@ -10,6 +10,13 @@ public enum UnitStatusEffectTooltipSide
     Left
 }
 
+public enum SkillEffectTooltipPlacement
+{
+    AboveLeft,
+    Right,
+    AboveRight
+}
+
 /// <summary>
 /// 상태효과 아이콘용 단일 툴팁입니다.
 /// UnitStatusEffectTooltipUI 오브젝트 자체는 고정하고,
@@ -69,6 +76,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
     private Object currentOwner;
     private bool isVisible;
     private bool pinnedToOwner;
+    private RectTransform pinnedStatusAnchor;
     private bool cursorRightPinned;
     private float cursorRightGapOverride = -1f;
     private float cursorTopOffsetOverride = float.NaN;
@@ -129,6 +137,12 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (isVisible && currentOwner != null && pinnedStatusAnchor != null)
+        {
+            UpdateStatusAnchorPosition();
+            return;
+        }
+
         if (isVisible && cursorRightPinned && currentOwner != null)
         {
             UpdateCursorRightPosition(currentOwner, Input.mousePosition);
@@ -175,6 +189,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         }
 
         pinnedToOwner = false;
+        pinnedStatusAnchor = null;
         cursorRightPinned = false;
         currentOwner = owner;
         currentSide = UnitStatusEffectTooltipSide.Right;
@@ -196,14 +211,22 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         if (!cursorRightPinned || currentOwner != owner || itemRect == null || itemParentRect == null)
             return;
 
-        Camera camera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay
-            ? (rootCanvas.worldCamera != null ? rootCanvas.worldCamera : Camera.main) : null;
         // Cursor offsets are SCREEN PIXELS, not Canvas Scaler units.
         // Multiplying by canvas.scaleFactor changes their visible distance
         // when the Game view resolution or Canvas Scaler scale changes.
         Vector2 topLeftScreenPosition = cursorScreenPosition +
             new Vector2(cursorRightGapOverride >= 0f ? cursorRightGapOverride : monsterInfoCursorRightGap,
                 float.IsNaN(cursorTopOffsetOverride) ? monsterInfoCursorTopOffset : cursorTopOffsetOverride);
+        PlaceItemTopLeft(topLeftScreenPosition);
+    }
+
+    private void PlaceItemTopLeft(Vector2 topLeftScreenPosition)
+    {
+        if (itemRect == null || itemParentRect == null)
+            return;
+
+        Camera camera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? (rootCanvas.worldCamera != null ? rootCanvas.worldCamera : Camera.main) : null;
         if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(
                 itemParentRect, topLeftScreenPosition, camera, out Vector3 requestedTopLeft))
             return;
@@ -215,6 +238,29 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
     }
 
     private readonly Vector3[] cursorTooltipCorners = new Vector3[4];
+
+    internal void ShowBesideAnchor(
+        Object owner, IReadOnlyList<StatusEffectRuntimeData> statusEffects, RectTransform anchor)
+    {
+        Show(owner, statusEffects, Vector2.zero, UnitStatusEffectTooltipSide.Right);
+        if (currentOwner != owner || anchor == null)
+            return;
+
+        pinnedToOwner = true;
+        pinnedStatusAnchor = anchor;
+        UpdateStatusAnchorPosition();
+    }
+
+    private void UpdateStatusAnchorPosition()
+    {
+        Canvas anchorCanvas = pinnedStatusAnchor.GetComponentInParent<Canvas>();
+        Camera camera = anchorCanvas != null && anchorCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? anchorCanvas.worldCamera ?? Camera.main
+            : null;
+        Rect bounds = pinnedStatusAnchor.rect;
+        Vector3 topRight = pinnedStatusAnchor.TransformPoint(new Vector3(bounds.xMax, bounds.yMax));
+        PlaceItemTopLeft(RectTransformUtility.WorldToScreenPoint(camera, topRight));
+    }
 
     // Only this owner's tooltip uses a fixed location; other status tooltips still follow the mouse.
     public void ShowPinned(Object owner, IReadOnlyList<StatusEffectRuntimeData> statusEffects, Vector2 screenPosition)
@@ -275,6 +321,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         }
 
         pinnedToOwner = false;
+        pinnedStatusAnchor = null;
         cursorRightPinned = false;
         currentOwner = owner;
         currentSide = side;
@@ -311,7 +358,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
     public void ShowSkillEffectList(Object owner, IReadOnlyList<StatusEffectRuntimeData> effects,
         RectTransform tooltipPanel, RectTransform customAnchor, Vector2 offset, float verticalSpacing = -1f,
         float listFadeInDuration = 0.12f, float listFadeOutDuration = 0.05f,
-        bool anchorTopRightStackDown = false)
+        SkillEffectTooltipPlacement placement = SkillEffectTooltipPlacement.AboveLeft)
     {
         InitializeIfNeeded();
         List<StatusEffectRuntimeData> valid = GetValidStatusEffects(effects);
@@ -345,7 +392,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         gameObject.SetActive(true);
         if (canvasGroup != null)
             canvasGroup.alpha = 1f;
-        UpdateSkillEffectListPosition(owner, tooltipPanel, customAnchor, offset, verticalSpacing, anchorTopRightStackDown);
+        UpdateSkillEffectListPosition(owner, tooltipPanel, customAnchor, offset, verticalSpacing, placement);
         if (listFadeInDuration > 0f)
             skillEffectListFadeRoutine = StartCoroutine(FadeSkillEffectItems(
                 new List<UnitStatusEffectTooltipItemUI>(skillEffectItems), 1f,
@@ -353,7 +400,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
     }
 
     public void UpdateSkillEffectListPosition(Object owner, RectTransform tooltipPanel, RectTransform customAnchor, Vector2 offset,
-        float verticalSpacing = -1f, bool anchorTopRightStackDown = false)
+        float verticalSpacing = -1f, SkillEffectTooltipPlacement placement = SkillEffectTooltipPlacement.AboveLeft)
     {
         if (skillEffectOwner != owner || skillEffectRects.Count == 0 ||
             itemRoot == null || tooltipPanel == null)
@@ -361,7 +408,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
 
         InitializeIfNeeded();
         Canvas.ForceUpdateCanvases();
-        // Inspector의 별도 Anchor가 없으면 스킬 TooltipPanel 왼쪽 상단을 사용합니다.
+        // Inspector의 별도 Anchor가 없으면 스킬 TooltipPanel의 상단 모서리를 사용합니다.
         // 오프셋은 기준 RectTransform의 로컬 UI 단위로 적용하여 해상도에 따라 함께 이동합니다.
         RectTransform anchor = customAnchor != null ? customAnchor : tooltipPanel;
         Canvas anchorCanvas = anchor.GetComponentInParent<Canvas>();
@@ -371,19 +418,19 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
             ? rootCanvas.worldCamera : null;
         Vector3[] anchorCorners = new Vector3[4];
         anchor.GetWorldCorners(anchorCorners);
-        Vector3 targetWorld = anchorCorners[anchorTopRightStackDown ? 2 : 1] +
+        Vector3 targetWorld = anchorCorners[placement == SkillEffectTooltipPlacement.AboveLeft ? 1 : 2] +
             anchor.TransformVector(new Vector3(offset.x, offset.y, 0f));
-        Vector2 topLeftScreen = RectTransformUtility.WorldToScreenPoint(anchorCamera, targetWorld);
+        Vector2 anchorScreen = RectTransformUtility.WorldToScreenPoint(anchorCamera, targetWorld);
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                itemRoot, topLeftScreen, effectCamera, out Vector2 topLeftLocal))
+                itemRoot, anchorScreen, effectCamera, out Vector2 anchorLocal))
             return;
 
         float spacing = verticalSpacing >= 0f ? verticalSpacing : skillEffectVerticalSpacing;
-        if (anchorTopRightStackDown)
+        if (placement == SkillEffectTooltipPlacement.Right)
         {
             // Place each tooltip item's top-left corner to the right of item/Background's
             // top-right corner, stacking subsequent items downward.
-            float nextTopY = topLeftLocal.y;
+            float nextTopY = anchorLocal.y;
             Vector3[] downwardCorners = new Vector3[4];
             for (int i = 0; i < skillEffectRects.Count; i++)
             {
@@ -396,14 +443,15 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
                 Vector3 bottomLeft = itemRoot.InverseTransformPoint(downwardCorners[0]);
                 float height = topLeft.y - bottomLeft.y;
                 Vector3 delta = itemRoot.TransformVector(new Vector3(
-                    topLeftLocal.x - topLeft.x, nextTopY - topLeft.y, 0f));
+                    anchorLocal.x - topLeft.x, nextTopY - topLeft.y, 0f));
                 rect.position += delta;
                 nextTopY -= height + spacing;
             }
             return;
         }
-        float bottomY = topLeftLocal.y + spacing;
-        float leftX = topLeftLocal.x;
+        bool alignRight = placement == SkillEffectTooltipPlacement.AboveRight;
+        float bottomY = anchorLocal.y + spacing;
+        float anchorX = anchorLocal.x;
         Vector3[] itemCorners = new Vector3[4];
         // 역순 배치: 마지막 효과(3번)가 TooltipPanel과 가장 가깝고, 1번이 맨 위입니다.
         for (int i = skillEffectRects.Count - 1; i >= 0; i--)
@@ -412,12 +460,13 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
             if (rect == null)
                 continue;
             LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-            rect.GetWorldCorners(itemCorners);
-            Vector3 bottomLeft = itemRoot.InverseTransformPoint(itemCorners[0]);
-            Vector3 topLeft = itemRoot.InverseTransformPoint(itemCorners[1]);
-            float height = topLeft.y - bottomLeft.y;
+            RectTransform bounds = alignRight ? skillEffectItems[i].BackgroundRect : rect;
+            bounds.GetWorldCorners(itemCorners);
+            Vector3 bottomCorner = itemRoot.InverseTransformPoint(itemCorners[alignRight ? 3 : 0]);
+            Vector3 topCorner = itemRoot.InverseTransformPoint(itemCorners[alignRight ? 2 : 1]);
+            float height = topCorner.y - bottomCorner.y;
             Vector3 delta = itemRoot.TransformVector(new Vector3(
-                leftX - bottomLeft.x, bottomY - bottomLeft.y, 0f));
+                anchorX - bottomCorner.x, bottomY - bottomCorner.y, 0f));
             rect.position += delta;
             bottomY += height + spacing;
         }
@@ -795,6 +844,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
 
         currentOwner = null;
         pinnedToOwner = false;
+        pinnedStatusAnchor = null;
         cursorRightPinned = false;
         HideWithFade();
     }
@@ -1090,6 +1140,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         isVisible = false;
         currentOwner = null;
         pinnedToOwner = false;
+        pinnedStatusAnchor = null;
 
         if (fadeCoroutine != null)
         {

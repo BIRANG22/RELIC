@@ -1,5 +1,6 @@
 using System;
 using Relic.Gameplay.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -19,6 +20,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         [NonSerialized] public bool FeedbackBound, Hovered, HasConsumable;
         [NonSerialized] public float FlashUntil = -1f;
         [NonSerialized] public EventTrigger Trigger;
+        [NonSerialized] public GameObject KeyHint;
+        [NonSerialized] public string TooltipItemId;
         [NonSerialized] public EventTrigger.Entry Enter, Exit;
     }
 
@@ -33,16 +36,26 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     [SerializeField] private Color clickLineColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
     [SerializeField, Min(0f)] private float clickHighlightDuration = 0.15f;
     private ActiveRelicService effectService;
+    private BattleCharacterPanelUI tooltipOwner;
+    private SlotView hoveredSlot;
+    private RectTransform tooltipAnchor;
+    private string shownTooltipItemId;
     private readonly Button[] boundButtons = new Button[PartyConsumableRuntime.SlotCount];
     private readonly UnityEngine.Events.UnityAction[] clickHandlers = new UnityEngine.Events.UnityAction[PartyConsumableRuntime.SlotCount];
 
-    public static BattleConsumablePanelUI EnsureForCanvas(Transform canvas)
+    public static BattleConsumablePanelUI EnsureForCanvas(
+        Transform canvas, BattleCharacterPanelUI tooltipOwner)
     {
         Transform root = canvas != null ? canvas.Find("Consumable") : null;
         if (root == null) return null;
         var panel = root.GetComponent<BattleConsumablePanelUI>();
         if (panel == null) panel = root.gameObject.AddComponent<BattleConsumablePanelUI>();
         if (panel.slotRoot == null) panel.slotRoot = root.Find("Content") ?? root;
+        if (panel.tooltipOwner != tooltipOwner)
+        {
+            panel.HideSlotTooltip();
+            panel.tooltipOwner = tooltipOwner;
+        }
         panel.Refresh();
         return panel;
     }
@@ -64,10 +77,27 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
                 targets.Add(slot.Button.gameObject);
     }
 
+    private static KeyCode GetSlotShortcut(int index) => KeyCode.F1 + index;
+
     private void OnEnable() => Refresh();
     private void Update()
     {
         Refresh();
+
+        GameObject focusedObject = EventSystem.current?.currentSelectedGameObject;
+        if (focusedObject != null &&
+            (focusedObject.GetComponentInParent<TMP_InputField>() != null ||
+             focusedObject.GetComponentInParent<InputField>() != null))
+            return;
+
+        for (int i = 0; i < PartyConsumableRuntime.SlotCount; i++)
+        {
+            if (!Input.GetKeyDown(GetSlotShortcut(i)))
+                continue;
+
+            RequestUseSlot(i);
+            break;
+        }
     }
 
     private void LateUpdate()
@@ -78,6 +108,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        hoveredSlot = null;
+        HideSlotTooltip();
         foreach (var view in slots)
         {
             if (view == null) continue;
@@ -92,6 +124,53 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         if (!view.FeedbackBound) return;
         if (view.Back != null) view.Back.color = view.Hovered && view.Button != null && view.Button.IsInteractable() ? hoverBackColor : view.NormalBack;
         if (view.Line != null) view.Line.color = Time.unscaledTime < view.FlashUntil ? clickLineColor : (view.HasConsumable ? availableLineColor : view.NormalLine);
+    }
+
+    private void SetSlotHovered(SlotView view, bool hovered)
+    {
+        view.Hovered = hovered;
+        if (hovered)
+            hoveredSlot = view;
+        else if (hoveredSlot == view)
+            hoveredSlot = null;
+
+        ApplyFeedback(view);
+        RefreshSlotTooltip();
+    }
+
+    private void RefreshSlotTooltip()
+    {
+        string itemId = hoveredSlot?.TooltipItemId;
+        UIManager ui = UIManager.Instance;
+        if (tooltipOwner == null || string.IsNullOrWhiteSpace(itemId) ||
+            UIPanelButton.IsMenuPanelOpen || TutorialGuideController.IsModalOpen ||
+            (ui != null && (ui.IsConfirmDialogOpen || ui.IsOptionPanelOpen || ui.IsRecordPanelOpen)))
+        {
+            HideSlotTooltip();
+            return;
+        }
+
+        RectTransform anchor = hoveredSlot.Button?.transform as RectTransform;
+        if (tooltipAnchor == anchor && string.Equals(shownTooltipItemId, itemId, StringComparison.Ordinal))
+            return;
+
+        HideSlotTooltip();
+        if (anchor == null || DataManager.Instance?.CompoundDatabase == null ||
+            !DataManager.Instance.CompoundDatabase.TryGet(itemId, out CompoundData compound) ||
+            !tooltipOwner.TryShowConsumableTooltip(anchor, compound))
+            return;
+
+        tooltipAnchor = anchor;
+        shownTooltipItemId = itemId;
+    }
+
+    private void HideSlotTooltip()
+    {
+        if (tooltipOwner != null && tooltipAnchor != null)
+            tooltipOwner.HideConsumableTooltip(tooltipAnchor);
+
+        tooltipAnchor = null;
+        shownTooltipItemId = null;
     }
 
     private void RefreshAfterUse()
@@ -127,11 +206,14 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
         if (battle != null) PartyConsumableRuntime.NormalizeBattle(battle);
         bool reservationPhase = turnExecutor == null || turnExecutor.CanAcceptPlayerInput;
+        bool showKeyboardHints = !GamepadNavigationRouter.UsingGamepad;
         bool hasPartyMember = BattleConsumableService.GetPartyMembers(DataManager.Instance?.PartyRuntimeStore, DataManager.Instance?.CharacterRuntimeStore).Count > 0;
         for (int i = 0; i < PartyConsumableRuntime.SlotCount; i++)
         {
             SlotView view = slots != null && i < slots.Length ? slots[i] : null;
             if (view == null) continue;
+            if (view.KeyHint != null && view.KeyHint.activeSelf != showKeyboardHints)
+                view.KeyHint.SetActive(showKeyboardHints);
             if (view.Button != null && !view.Button.gameObject.activeSelf)
                 view.Button.gameObject.SetActive(true);
             BattleConsumableSlotRuntimeData slot = battle?.ConsumableSlots != null && i < battle.ConsumableSlots.Count
@@ -140,6 +222,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             string itemId = slot?.ItemId ?? string.Empty;
             bool used = slot?.IsUsed == true;
             view.HasConsumable = !used && !string.IsNullOrWhiteSpace(itemId);
+            view.TooltipItemId = view.HasConsumable ? itemId : null;
             Sprite icon = null;
             if (!string.IsNullOrWhiteSpace(itemId))
                 DataManager.Instance?.RelicIconDatabase?.TryGetIcon(itemId, out icon);
@@ -165,6 +248,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
                                            view.HasConsumable;
             ApplyFeedback(view);
         }
+
+        RefreshSlotTooltip();
     }
 
     [ContextMenu("Find Slot References")]
@@ -200,8 +285,21 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             if (root == null) continue;
             Transform legacyLabel = root.Find("Compound");
             if (legacyLabel != null) legacyLabel.gameObject.SetActive(false);
-            Transform legacyKey = root.Find("Key");
-            if (legacyKey != null) legacyKey.gameObject.SetActive(false);
+            SlotView slot = slots[i];
+            if (slot.KeyHint == null)
+            {
+                Transform key = root.Find("Key");
+                if (key != null)
+                {
+                    slot.KeyHint = key.gameObject;
+                    TMP_Text label = key.Find("KeyText")?.GetComponent<TMP_Text>();
+                    if (label != null)
+                    {
+                        LocalizedTMPText.ProtectDynamicOwnership(label);
+                        label.text = BattleKeyboardShortcutBindings.FormatKey(GetSlotShortcut(i));
+                    }
+                }
+            }
 
             Transform icon = root.Find("Icon");
             if (slots[i].Icon == null) slots[i].Icon = icon != null ? icon.GetComponent<Image>() : null;
@@ -230,8 +328,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
                     view.Trigger = root.GetComponent<EventTrigger>() ?? root.gameObject.AddComponent<EventTrigger>();
                     view.Enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
                     view.Exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-                    view.Enter.callback.AddListener(_ => { view.Hovered = true; ApplyFeedback(view); });
-                    view.Exit.callback.AddListener(_ => { view.Hovered = false; ApplyFeedback(view); });
+                    view.Enter.callback.AddListener(_ => SetSlotHovered(view, true));
+                    view.Exit.callback.AddListener(_ => SetSlotHovered(view, false));
                     view.Trigger.triggers.Add(view.Enter);
                     view.Trigger.triggers.Add(view.Exit);
                     view.FeedbackBound = true;
@@ -253,18 +351,45 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             if (boundButtons[i] == button) continue;
             if (boundButtons[i] != null) boundButtons[i].onClick.RemoveListener(clickHandlers[i]);
             boundButtons[i] = button;
-            clickHandlers[i] = () => UseSlot(slotIndex);
+            clickHandlers[i] = () => RequestUseSlot(slotIndex);
             if (button != null) button.onClick.AddListener(clickHandlers[i]);
         }
     }
 
-    private void UseSlot(int slotIndex)
+    private void RequestUseSlot(int slotIndex)
+    {
+        UIManager ui = UIManager.Instance;
+        if (ui == null || ui.IsConfirmDialogOpen || ui.IsOptionPanelOpen || ui.IsRecordPanelOpen ||
+            UIPanelButton.IsMenuPanelOpen || TutorialGuideController.IsModalOpen ||
+            TutorialBattleSequence.IsPresentationRunning || BattleBossCinematicInputGate.IsBlocked)
+            return;
+
+        BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
+        Button button = slots[slotIndex]?.Button;
+        if (battle == null || button == null || !button.isActiveAndEnabled || !button.IsInteractable())
+            return;
+
+        string itemId = battle.ConsumableSlots[slotIndex].ItemId;
+        ui.ShowConfirmDialog(GameLocalization.Get("battle.confirm_use_consumable", "이 소모품을 사용하시겠습니까?"),
+            () =>
+            {
+                ui.HideConfirmDialog();
+                if (isActiveAndEnabled && ReferenceEquals(DataManager.Instance?.BattleRuntimeStore?.Get(), battle))
+                    UseSlot(slotIndex, itemId);
+            },
+            ui.HideConfirmDialog);
+    }
+
+    private void UseSlot(int slotIndex, string confirmedItemId)
     {
         BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
         if (battle == null || slotIndex < 0 || slotIndex >= PartyConsumableRuntime.SlotCount || DataManager.Instance?.CompoundDatabase == null) return;
         PartyConsumableRuntime.NormalizeBattle(battle);
         BattleConsumableSlotRuntimeData slot = battle.ConsumableSlots[slotIndex];
         string itemId = slot.ItemId;
+        if (!string.Equals(itemId, confirmedItemId, StringComparison.Ordinal))
+            return;
+
         effectService ??= new ActiveRelicService(DataManager.Instance.CompoundDatabase);
         ActiveRelicAvailability availability = effectService.GetConsumableAvailability(itemId);
         bool reservationPhase = turnExecutor == null || turnExecutor.CanAcceptPlayerInput;

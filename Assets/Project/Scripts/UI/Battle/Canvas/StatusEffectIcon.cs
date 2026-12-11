@@ -26,6 +26,9 @@ public class StatusEffectIcon : MonoBehaviour,
     private readonly List<StatusEffectRuntimeData> tooltipStatusEffects = new(1);
     private StatusEffectRuntimeData currentData;
     private bool pointerInside;
+    private RectTransform tooltipAnchor;
+
+    public void SetTooltipAnchor(RectTransform anchor) => tooltipAnchor = anchor;
 
     public void SetTooltipEnabled(bool enabled)
     {
@@ -87,7 +90,7 @@ public class StatusEffectIcon : MonoBehaviour,
 
     public void OnPointerMove(PointerEventData eventData)
     {
-        if (!pointerInside || statusTooltipUI == null)
+        if (!pointerInside || statusTooltipUI == null || tooltipAnchor != null)
             return;
 
         Vector2 position = eventData != null
@@ -130,6 +133,12 @@ public class StatusEffectIcon : MonoBehaviour,
 
         tooltipStatusEffects.Clear();
         tooltipStatusEffects.Add(currentData);
+
+        if (tooltipAnchor != null)
+        {
+            statusTooltipUI.ShowBesideAnchor(this, tooltipStatusEffects, tooltipAnchor);
+            return;
+        }
 
         Vector2 mousePosition = Input.mousePosition;
         UnitStatusEffectTooltipSide side = mousePosition.x >= Screen.width * 0.5f

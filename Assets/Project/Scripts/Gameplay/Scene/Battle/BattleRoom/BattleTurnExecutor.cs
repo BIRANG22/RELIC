@@ -365,7 +365,7 @@ public class BattleTurnExecutor : MonoBehaviour
         if (!enableSpaceEndTurnInput)
             return;
 
-        if (!Input.GetKeyDown(BattleKeyboardShortcutBindings.EndTurn))
+        if (UIManager.Instance?.IsConfirmDialogOpen == true || !Input.GetKeyDown(BattleKeyboardShortcutBindings.EndTurn))
             return;
 
         // 튜토리얼 진행 중에는 턴 종료 단계(29번)에서만 Space 입력을 허용합니다.
@@ -387,6 +387,7 @@ public class BattleTurnExecutor : MonoBehaviour
         yield return new WaitForEndOfFrame();
         if (!TutorialGuideController.IsModalOpen &&
             !UIPanelButton.IsMenuPanelOpen &&
+            UIManager.Instance?.IsConfirmDialogOpen != true &&
             CanAcceptPlayerInput)
             ExecuteTurn();
     }

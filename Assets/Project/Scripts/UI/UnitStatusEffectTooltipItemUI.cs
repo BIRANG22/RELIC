@@ -15,6 +15,10 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text descriptionText;
 
+    internal RectTransform BackgroundRect => backgroundImage != null
+        ? backgroundImage.rectTransform
+        : transform as RectTransform;
+
     [Header("Grid Effect Icons")]
     [Tooltip("����(GR_Skull_bone) ������ ǥ���� �������Դϴ�.")]
     [SerializeField] private Sprite skullBoneGridIcon;

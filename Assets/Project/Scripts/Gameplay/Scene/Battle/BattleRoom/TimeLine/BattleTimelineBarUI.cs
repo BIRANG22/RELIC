@@ -47,6 +47,15 @@ public class BattleTimelineBarUI : MonoBehaviour
         return owner != null && owner.OnTimelineSlotClicked(slotIndex);
     }
 
+    internal string GetSlotSelectionSfxId(int slotIndex)
+    {
+        if (timelineGroups != null && slotIndex >= 0 && slotIndex < timelineGroups.Length &&
+            timelineGroups[slotIndex] != null)
+            return timelineGroups[slotIndex].SlotSelectionSfxId;
+
+        return AudioIds.Sfx.BattleTimelineMarkerClick;
+    }
+
     public bool HandleReservationDrop(int slotIndex, int playerInsertionIndex)
     {
         return owner != null && owner.HandleTimelineReservationDrop(

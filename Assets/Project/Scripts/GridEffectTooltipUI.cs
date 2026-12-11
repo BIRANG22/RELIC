@@ -10,6 +10,10 @@ public class GridEffectTooltipUI : MonoBehaviour
 {
     private static GridEffectTooltipUI instance;
 
+    internal static bool IsDisplayBlocked =>
+        UIManager.Instance?.IsConfirmDialogOpen == true ||
+        (BattleResultChecker.Instance != null && BattleResultChecker.Instance.BattleEnded);
+
     [Header("References")]
     [SerializeField] private RectTransform tooltipRect;
     [SerializeField] private CanvasGroup canvasGroup;
@@ -28,15 +32,14 @@ public class GridEffectTooltipUI : MonoBehaviour
 
     private Canvas rootCanvas;
     private Camera canvasCamera;
+    private RectTransform tooltipBackgroundRect;
     private Object currentOwner;
     private Vector2 lastScreenPosition;
     private Coroutine fadeCoroutine;
     private bool targetVisible;
     private bool useWorldAnchor;
     private Vector3 lastWorldAnchor;
-    private Vector3 lastWorldLeftAnchor;
-    private Vector3 lastWorldRightAnchor;
-    private bool hasWorldSideAnchors;
+    private bool alignWorldAnchorToTopLeft;
     private Camera worldAnchorCamera;
 
     /// <summary>
@@ -96,7 +99,7 @@ public class GridEffectTooltipUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (BattleResultChecker.Instance != null && BattleResultChecker.Instance.BattleEnded)
+        if (IsDisplayBlocked)
         {
             if (currentOwner != null || (canvasGroup != null && canvasGroup.alpha > 0f))
             {
@@ -154,7 +157,7 @@ public class GridEffectTooltipUI : MonoBehaviour
 
     public void Show(Object owner, GridEffectData data, Vector2 screenPosition, int? remainingDuration)
     {
-        if (BattleResultChecker.Instance != null && BattleResultChecker.Instance.BattleEnded)
+        if (IsDisplayBlocked)
         {
             currentOwner = null;
             SetVisibleImmediate(false);
@@ -180,7 +183,7 @@ public class GridEffectTooltipUI : MonoBehaviour
 
         currentOwner = owner;
         useWorldAnchor = false;
-        hasWorldSideAnchors = false;
+        alignWorldAnchorToTopLeft = false;
         worldAnchorCamera = null;
         lastScreenPosition = screenPosition;
 
@@ -230,7 +233,7 @@ public class GridEffectTooltipUI : MonoBehaviour
 
         currentOwner = null;
         useWorldAnchor = false;
-        hasWorldSideAnchors = false;
+        alignWorldAnchorToTopLeft = false;
         worldAnchorCamera = null;
         SetVisible(false);
     }
@@ -243,9 +246,15 @@ public class GridEffectTooltipUI : MonoBehaviour
     /// <summary>
     /// 월드 오브젝트 기준으로 툴팁을 표시합니다.
     /// 월드 좌표를 매 프레임 화면 좌표로 다시 변환하므로 해상도나 화면 비율이 바뀌어도
-    /// 그리드 이펙트와 툴팁 사이의 UI 오프셋이 동일하게 유지됩니다.
+    /// 월드 오브젝트와 연결된 화면 기준점이 유지됩니다.
     /// </summary>
-    public void ShowWorld(Object owner, GridEffectData data, Vector3 worldAnchor, Camera sourceCamera, int? remainingDuration = null)
+    public void ShowWorld(
+        Object owner,
+        GridEffectData data,
+        Vector3 worldAnchor,
+        Camera sourceCamera,
+        int? remainingDuration = null,
+        bool alignTooltipTopLeft = false)
     {
         if (sourceCamera == null)
             return;
@@ -256,66 +265,17 @@ public class GridEffectTooltipUI : MonoBehaviour
         if (currentOwner != owner)
             return;
 
+        SetWorldAnchor(worldAnchor, sourceCamera, alignTooltipTopLeft);
+    }
+
+    public void SetWorldAnchor(Vector3 worldAnchor, Camera sourceCamera, bool alignTooltipTopLeft = false)
+    {
+        if (sourceCamera == null)
+            return;
+
         useWorldAnchor = true;
-        hasWorldSideAnchors = false;
+        alignWorldAnchorToTopLeft = alignTooltipTopLeft;
         lastWorldAnchor = worldAnchor;
-        worldAnchorCamera = sourceCamera;
-        UpdateWorldAnchorPosition();
-    }
-
-    /// <summary>
-    /// 월드 오브젝트의 좌/우 기준점을 함께 전달합니다.
-    /// 기본적으로 오른쪽 기준점에 표시하고, 오른쪽 배치 시 화면 밖으로 나가면
-    /// 자동으로 왼쪽 기준점으로 전환합니다.
-    /// </summary>
-    public void ShowWorldAutoSide(
-        Object owner,
-        GridEffectData data,
-        Vector3 leftWorldAnchor,
-        Vector3 rightWorldAnchor,
-        Camera sourceCamera,
-        int? remainingDuration = null)
-    {
-        if (sourceCamera == null)
-            return;
-
-        Vector2 initialScreenPosition = sourceCamera.WorldToScreenPoint(rightWorldAnchor);
-        Show(owner, data, initialScreenPosition, remainingDuration);
-
-        if (currentOwner != owner)
-            return;
-
-        useWorldAnchor = true;
-        hasWorldSideAnchors = true;
-        lastWorldLeftAnchor = leftWorldAnchor;
-        lastWorldRightAnchor = rightWorldAnchor;
-        lastWorldAnchor = rightWorldAnchor;
-        worldAnchorCamera = sourceCamera;
-        UpdateWorldAnchorPosition();
-    }
-
-    public void SetWorldAnchor(Vector3 worldAnchor, Camera sourceCamera)
-    {
-        if (sourceCamera == null)
-            return;
-
-        useWorldAnchor = true;
-        hasWorldSideAnchors = false;
-        lastWorldAnchor = worldAnchor;
-        worldAnchorCamera = sourceCamera;
-        UpdateWorldAnchorPosition();
-    }
-
-    public void SetWorldSideAnchors(Vector3 leftWorldAnchor, Vector3 rightWorldAnchor, Camera sourceCamera)
-    {
-        if (sourceCamera == null)
-            return;
-
-        useWorldAnchor = true;
-        hasWorldSideAnchors = true;
-        lastWorldLeftAnchor = leftWorldAnchor;
-        lastWorldRightAnchor = rightWorldAnchor;
-        lastWorldAnchor = rightWorldAnchor;
         worldAnchorCamera = sourceCamera;
         UpdateWorldAnchorPosition();
     }
@@ -331,31 +291,15 @@ public class GridEffectTooltipUI : MonoBehaviour
         if (!useWorldAnchor || worldAnchorCamera == null)
             return;
 
-        if (hasWorldSideAnchors)
-        {
-            SetPositionFromWorldSideAnchors();
-            return;
-        }
-
         Vector3 screen = worldAnchorCamera.WorldToScreenPoint(lastWorldAnchor);
         if (screen.z < 0f)
             return;
 
-        SetPositionFromWorldCenter(new Vector2(screen.x, screen.y));
-    }
-
-    private void SetPositionFromWorldSideAnchors()
-    {
-        if (worldAnchorCamera == null)
-            return;
-
-        // 좌/우 경계가 아닌 그리드 이펙트의 정중앙을 기준으로 위치를 계산합니다.
-        Vector3 center = (lastWorldLeftAnchor + lastWorldRightAnchor) * 0.5f;
-        Vector3 screen = worldAnchorCamera.WorldToScreenPoint(center);
-        if (screen.z < 0f)
-            return;
-
-        SetPositionFromWorldCenter(new Vector2(screen.x, screen.y));
+        Vector2 screenPoint = new Vector2(screen.x, screen.y);
+        if (alignWorldAnchorToTopLeft)
+            PlaceTooltipTopLeftAtScreenPoint(screenPoint);
+        else
+            SetPositionFromWorldCenter(screenPoint);
     }
 
     private void SetPositionFromWorldCenter(Vector2 centerScreen)
@@ -424,57 +368,29 @@ public class GridEffectTooltipUI : MonoBehaviour
         tooltipRect.position += targetWorld - worldCenter;
     }
 
-    private void PlaceTooltipEdgeAtScreenPoint(
-        RectTransform parentRect,
-        Camera uiCamera,
-        Vector2 anchorScreen,
-        float horizontalGap,
-        float verticalOffset,
-        bool placeOnRight)
+    private void PlaceTooltipTopLeftAtScreenPoint(Vector2 screenPoint)
     {
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                parentRect,
-                anchorScreen,
-                uiCamera,
-                out Vector2 anchorLocal))
-        {
+        InitializeReferences();
+        if (tooltipRect == null || tooltipRect.parent is not RectTransform parentRect)
             return;
-        }
 
-        Vector3 localPosition = tooltipRect.localPosition;
-        localPosition.x = anchorLocal.x;
-        localPosition.y = anchorLocal.y;
-        tooltipRect.localPosition = localPosition;
+        Canvas canvas = tooltipRect.GetComponentInParent<Canvas>();
+        Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera
+            : null;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                parentRect, screenPoint, uiCamera, out Vector2 targetLocal))
+            return;
 
         Canvas.ForceUpdateCanvases();
         UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRect);
 
-        GetTooltipScreenBounds(uiCamera, out float minX, out _, out float maxX, out _);
-
-        float targetEdgeX = placeOnRight
-            ? anchorScreen.x + horizontalGap
-            : anchorScreen.x - horizontalGap;
-        float currentEdgeX = placeOnRight ? minX : maxX;
-        float deltaX = targetEdgeX - currentEdgeX;
-
-        Vector2 currentPivotScreen = RectTransformUtility.WorldToScreenPoint(uiCamera, tooltipRect.position);
-        Vector2 correctedPivotScreen = new(
-            currentPivotScreen.x + deltaX,
-            anchorScreen.y + verticalOffset);
-
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                parentRect,
-                correctedPivotScreen,
-                uiCamera,
-                out Vector2 correctedLocal))
-        {
-            return;
-        }
-
-        localPosition = tooltipRect.localPosition;
-        localPosition.x = correctedLocal.x;
-        localPosition.y = correctedLocal.y;
-        tooltipRect.localPosition = localPosition;
+        RectTransform bounds = tooltipBackgroundRect != null ? tooltipBackgroundRect : tooltipRect;
+        Rect rect = bounds.rect;
+        Vector3 worldTopLeft = bounds.TransformPoint(new Vector3(rect.xMin, rect.yMax));
+        Vector2 currentLocal = parentRect.InverseTransformPoint(worldTopLeft);
+        Vector2 correction = targetLocal - currentLocal;
+        tooltipRect.localPosition += new Vector3(correction.x, correction.y);
     }
 
     private void GetTooltipScreenBounds(
@@ -607,6 +523,9 @@ public class GridEffectTooltipUI : MonoBehaviour
         // Inspector에서 연결한 값은 절대 교체하지 않습니다.
         if (tooltipRect == null)
             tooltipRect = transform as RectTransform;
+
+        if (tooltipBackgroundRect == null && tooltipRect != null)
+            tooltipBackgroundRect = tooltipRect.Find("Background") as RectTransform;
 
         if (canvasGroup == null)
             canvasGroup = GetComponent<CanvasGroup>();

@@ -136,6 +136,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     // A consumed marker must not reappear during timeline preview refreshes.
     private bool turnMarkAlreadyPassed;
     public bool IsTurnMarkAlreadyPassed => turnMarkAlreadyPassed;
+    internal string SlotSelectionSfxId => markerClickSfxId;
 
     public void SetTurnMarkAlreadyPassed(bool passed)
     {
@@ -1940,7 +1941,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
         button.transition = Selectable.Transition.None;
         button.onClick.RemoveAllListeners();
-        button.onClick.AddListener(OnClickTurnMark);
+        button.onClick.AddListener(OnClickTimelineSlot);
     }
 
     private void EnsureButton()
@@ -1972,15 +1973,6 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
         if (owner != null)
             owner.OnTimelineSlotClicked(slotIndex);
-    }
-
-    private void OnClickTurnMark()
-    {
-        if (IsBattleEnded())
-            return;
-
-        if (owner != null && owner.OnTimelineSlotClicked(slotIndex))
-            AudioManager.Instance?.PlaySfx(markerClickSfxId);
     }
 
     private static bool IsBattleEnded()

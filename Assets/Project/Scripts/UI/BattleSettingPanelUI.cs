@@ -171,10 +171,12 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     [Header("Setting Skill Tooltip References")]
     [SerializeField] private GameObject skillTooltipPanel;
     private RectTransform skillTooltipRect;
+    private RectTransform skillTooltipBackgroundRect;
     [SerializeField] private TMP_Text skillTooltipName;
     [SerializeField] private TMP_Text skillTooltipDetail;
     [SerializeField] private TMP_Text skillTooltipType;
     [SerializeField] private TMP_Text skillTooltipResourceValue;
+    private TMP_Text skillTooltipDurationText;
     private float skillTooltipResourceOriginalFontSize;
     private bool skillTooltipResourceOriginalAutoSizing;
     private bool skillTooltipResourceStyleCaptured;
@@ -578,17 +580,25 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         {
             skillTooltipPanel = skill.gameObject;
             skillTooltipRect = skill as RectTransform;
+            skillTooltipBackgroundRect = (FindPath(skill, "Background/Back")
+                ?? FindPath(skill, "BackGround/Back")) as RectTransform;
             if (skillTooltipName == null) skillTooltipName = ResolveSkillTooltipField<TMP_Text>(skill, "Name", "Name");
             if (skillTooltipDetail == null) skillTooltipDetail = ResolveSkillTooltipField<TMP_Text>(skill, "Detail", "Detail");
             if (skillTooltipType == null) skillTooltipType = ResolveSkillTooltipField<TMP_Text>(skill, "Type/Type_text", "Type_text");
-            if (skillTooltipResourceValue == null) skillTooltipResourceValue = ResolveSkillTooltipField<TMP_Text>(skill, "Resources_Value", "Resources_Value");
+            if (skillTooltipResourceValue == null)
+                skillTooltipResourceValue = ResolveSkillTooltipField<TMP_Text>(skill, "Resources_Text", "Resources_Text")
+                    ?? ResolveSkillTooltipField<TMP_Text>(skill, "Resources_Value", "Resources_Value");
+            if (skillTooltipDurationText == null)
+                skillTooltipDurationText = ResolveSkillTooltipField<TMP_Text>(skill, "Duration_Text", "Duration_Text");
             if (skillTooltipResourceValue != null && !skillTooltipResourceStyleCaptured)
             {
                 skillTooltipResourceOriginalFontSize = skillTooltipResourceValue.fontSize;
                 skillTooltipResourceOriginalAutoSizing = skillTooltipResourceValue.enableAutoSizing;
                 skillTooltipResourceStyleCaptured = true;
             }
-            if (skillTooltipResourceIcon == null) skillTooltipResourceIcon = ResolveSkillTooltipField<Image>(skill, "Resources_Icon", "Resources_Icon");
+            if (skillTooltipResourceIcon == null)
+                skillTooltipResourceIcon = ResolveSkillTooltipField<Image>(skill, "Resources_Image", "Resources_Image")
+                    ?? ResolveSkillTooltipField<Image>(skill, "Resources_Icon", "Resources_Icon");
             if (skillTooltipRangeIcon == null) skillTooltipRangeIcon = ResolveSkillTooltipField<Image>(skill, "Range", "Range");
             if (skillTooltipLine == null) skillTooltipLine = ResolveSkillTooltipField<Image>(skill, "Background/Line", "Line");
             if (skillTooltipEntries == null || skillTooltipEntries.Length != 3)
@@ -896,23 +906,22 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         }
         if (skillTooltipResourceValue != null)
         {
-            BattlePlayerSkillPreview preview = BattlePlayerSkillPreviewCalculator.CreatePreview(runtime, skill, -1, null);
-            if (passive)
+            if (passive && skillTooltipDurationText == null)
             {
                 skillTooltipResourceValue.enableAutoSizing = false;
                 skillTooltipResourceValue.fontSize = 20f;
-                skillTooltipResourceValue.text = GameLocalization.Get("battle.skill.passive_duration", "지속");
             }
-            else
+            else if (skillTooltipResourceStyleCaptured)
             {
-                if (skillTooltipResourceStyleCaptured)
-                {
-                    skillTooltipResourceValue.fontSize = skillTooltipResourceOriginalFontSize;
-                    skillTooltipResourceValue.enableAutoSizing = skillTooltipResourceOriginalAutoSizing;
-                }
-                skillTooltipResourceValue.text = Mathf.Max(0, preview != null ? preview.PayAmount : skill.ResourceCostValue).ToString();
+                skillTooltipResourceValue.fontSize = skillTooltipResourceOriginalFontSize;
+                skillTooltipResourceValue.enableAutoSizing = skillTooltipResourceOriginalAutoSizing;
             }
         }
+
+        BattlePlayerSkillPreview resourcePreview = BattlePlayerSkillPreviewCalculator.CreatePreview(runtime, skill, -1, null);
+        BattleCharacterPanelUI.SetSkillTooltipResourceLabels(
+            skillTooltipResourceValue, skillTooltipDurationText, passive,
+            Mathf.Max(0, resourcePreview != null ? resourcePreview.PayAmount : skill.ResourceCostValue));
     }
 
     private void ShowEquipmentTooltip(string name, string detail, string rarity, bool nameOnly)
@@ -1204,6 +1213,12 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         effectTooltip ??= UnitStatusEffectTooltipUI.GetOrCreate();
         if (effectTooltip == null) return;
 
+        SkillEffectTooltipPlacement placement = skill
+            ? SkillEffectTooltipPlacement.AboveRight
+            : SkillEffectTooltipPlacement.AboveLeft;
+        RectTransform effectAnchor = skill ? skillTooltipBackgroundRect : null;
+        Vector2 effectOffset = skill ? Vector2.zero : linkedEffectTooltipOffset;
+
         if (activeEffectId != signature || activeEffectAnchor != anchor)
         {
             List<StatusEffectRuntimeData> currentEffects = new List<StatusEffectRuntimeData>(effectPreview);
@@ -1211,14 +1226,14 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             effectPreview.AddRange(currentEffects);
             activeEffectId = signature;
             activeEffectAnchor = anchor;
-            effectTooltip.ShowSkillEffectList(this, effectPreview, anchor, null,
-                linkedEffectTooltipOffset, linkedEffectTooltipSpacing,
-                tooltipFadeInDuration, tooltipFadeOutDuration);
+            effectTooltip.ShowSkillEffectList(this, effectPreview, anchor, effectAnchor,
+                effectOffset, linkedEffectTooltipSpacing,
+                tooltipFadeInDuration, tooltipFadeOutDuration, placement);
         }
         else
         {
-            effectTooltip.UpdateSkillEffectListPosition(this, anchor, null,
-                linkedEffectTooltipOffset, linkedEffectTooltipSpacing);
+            effectTooltip.UpdateSkillEffectListPosition(this, anchor, effectAnchor,
+                effectOffset, linkedEffectTooltipSpacing, placement);
         }
 
         // The setting panel is a high-sorting-order modal, so the linked
