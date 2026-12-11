@@ -84,7 +84,6 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     [SerializeField, Tooltip("Focus lines in Ready region order: CharacterSelect, Relic, Compound.")]
     private Graphic[] readyRegionLines = System.Array.Empty<Graphic>();
     private Color[] readyRegionOriginalColors;
-    private static readonly Color ReadyRegionFocusColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
     public ErosionDifficultyCatalogUI erosionCatalog;
     public LobbyRelicShopPresenter relicShop;
     public UIPanelButton slidingPanelButton;
@@ -96,6 +95,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public Color regionLineActiveColor = Color.white;
     [Tooltip("선택되지 않은 영역의 Skill/Rune Line 색입니다.")]
     public Color regionLineInactiveColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
+    [Tooltip("Ready 패널에서 패드 포커스가 있는 영역의 Line 색입니다. 알파는 Line의 현재 값을 유지합니다.")]
+    public Color readyRegionFocusColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
     public TMPro.TMP_Text characterPreviousHint;
     public TMPro.TMP_Text characterNextHint;
     public BattleSettingPanelUI battleSetting;
@@ -166,7 +167,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 readyRegionOriginalColors[i] = line.color;
 
             bool focused = focus != null && i < regions.Length && regions[i] != null && focus.IsChildOf(regions[i]);
-            Color color = focused ? ReadyRegionFocusColor : readyRegionOriginalColors[i];
+            Color color = focused ? readyRegionFocusColor : readyRegionOriginalColors[i];
             color.a = line.color.a;
             if (line.color != color)
                 line.color = color;

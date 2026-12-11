@@ -10635,7 +10635,7 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_NormalColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
     m_HighlightedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
     m_PressedColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -13485,9 +13485,9 @@ RectTransform:
   - {fileID: 6690329440681086105}
   m_Father: {fileID: 8588437606787618584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 790, y: -70}
   m_SizeDelta: {x: 240, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4273905644959220086
@@ -13521,9 +13521,9 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.16470589, g: 0.28235295, b: 0.4509804, a: 1}
-    m_SelectedColor: {r: 0.16470589, g: 0.28235295, b: 0.4509804, a: 1}
-    m_DisabledColor: {r: 0.14901961, g: 0.14901961, b: 0.14901961, a: 1}
+    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -16698,7 +16698,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2255047954973496637
 RectTransform:
   m_ObjectHideFlags: 0
@@ -17060,6 +17060,9 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 1, g: 1, b: 1, a: 1}
+  regionLineInactiveColor: {r: 0.6392157, g: 0.6627451, b: 0.7019608, a: 1}
+  readyRegionFocusColor: {r: 0.8666667, g: 0.8666667, b: 0.8666667, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}
@@ -20187,7 +20190,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.1618298, g: 0.2797439, b: 0.4490565, a: 1}
+  m_Color: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -22207,9 +22210,9 @@ RectTransform:
   - {fileID: 1096248417516461690}
   m_Father: {fileID: 8588437606787618584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 450, y: -70}
   m_SizeDelta: {x: 240, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6113125848501652223
@@ -22243,9 +22246,9 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.16470589, g: 0.28235295, b: 0.4509804, a: 1}
-    m_SelectedColor: {r: 0.16470589, g: 0.28235295, b: 0.4509804, a: 1}
-    m_DisabledColor: {r: 0.14901961, g: 0.14901961, b: 0.14901961, a: 1}
+    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -22367,9 +22370,9 @@ RectTransform:
   - {fileID: 8584143512981880792}
   m_Father: {fileID: 8588437606787618584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1470, y: -70}
   m_SizeDelta: {x: 240, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1053896068683311128
@@ -22403,9 +22406,9 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.16470589, g: 0.28235295, b: 0.4509804, a: 1}
-    m_SelectedColor: {r: 0.16470589, g: 0.28235295, b: 0.4509804, a: 1}
-    m_DisabledColor: {r: 0.14901961, g: 0.14901961, b: 0.14901961, a: 1}
+    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -24331,7 +24334,7 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_NormalColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
     m_HighlightedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
     m_PressedColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -25744,9 +25747,9 @@ RectTransform:
   - {fileID: 2661520770920311658}
   m_Father: {fileID: 8588437606787618584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1130, y: -70}
   m_SizeDelta: {x: 240, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4790611245855607861
@@ -25780,9 +25783,9 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.16470589, g: 0.28235295, b: 0.4509804, a: 1}
-    m_SelectedColor: {r: 0.16470589, g: 0.28235295, b: 0.4509804, a: 1}
-    m_DisabledColor: {r: 0.14901961, g: 0.14901961, b: 0.14901961, a: 1}
+    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:

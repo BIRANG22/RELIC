@@ -20,8 +20,15 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
     [Tooltip("마우스 오버 상태를 표시할 Back 이미지입니다. 비어 있으면 자식 이름 'Back'으로 자동으로 찾습니다.")]
     [SerializeField] private Image buttonImage;
 
-    private static readonly Color32 LockedVisualColor = new Color32(0x77, 0x77, 0x77, 0xFF);
-    private static readonly Color32 DefaultLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+    [Header("Colors")]
+    [Tooltip("잠긴 기억의 아이콘 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color lockedIconColor = new Color32(0x77, 0x77, 0x77, 0xFF);
+    [Tooltip("잠긴 기억의 Line 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color lockedLineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
+    [Tooltip("해제된 기억의 Line 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color defaultLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+    [Tooltip("마우스를 올렸을 때 Back 색입니다. 잠긴 기억에는 적용되지 않습니다.")]
+    [SerializeField] private Color hoverBackColor = UIHoverColor.LobbyBackHighlight;
 
     private Color originalIconColor = Color.white;
     private Color originalButtonColor = Color.white;
@@ -157,7 +164,7 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
             // 알파값은 변경하지 않고 RGB만 잠금 색으로 바꿉니다.
             if (isLocked)
             {
-                SetRgbPreserveAlpha(iconImage, LockedVisualColor);
+                SetRgbPreserveAlpha(iconImage, lockedIconColor);
             }
             else
             {
@@ -260,7 +267,7 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (buttonImage != null)
         {
             Color target = (hovered && !isLocked)
-                ? (Color)UIHoverColor.LobbyBackHighlight
+                ? hoverBackColor
                 : originalButtonColor;
             SetRgbPreserveAlpha(buttonImage, target);
         }
@@ -299,7 +306,7 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (lineImage == null)
             return;
 
-        Color32 rgb = isLocked ? LockedVisualColor : DefaultLineColor;
+        Color rgb = isLocked ? lockedLineColor : defaultLineColor;
         SetRgbPreserveAlpha(lineImage, rgb);
     }
 
@@ -349,17 +356,29 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
         if (lockObject == null)
         {
-            Transform unlockTransform = transform.Find("unlock");
-            if (unlockTransform == null)
-                unlockTransform = FindChildByName(transform, "unlock");
+            // 잠금 표시 그룹(lock: lock_back / lock_icon / unlock)을 우선 사용하고,
+            // 없으면 예전 구조처럼 unlock 텍스트만 켜고 끕니다.
+            Transform lockTransform = transform.Find("lock");
+            if (lockTransform == null)
+                lockTransform = FindChildByName(transform, "lock");
+            if (lockTransform == null)
+                lockTransform = transform.Find("unlock");
+            if (lockTransform == null)
+                lockTransform = FindChildByName(transform, "unlock");
+
+            if (lockTransform != null)
+                lockObject = lockTransform.gameObject;
+        }
+
+        if (lockText == null && lockObject != null)
+        {
+            // LV 텍스트는 lock 그룹 안의 unlock 텍스트에 표시합니다.
+            Transform unlockTransform = lockObject.name == "unlock"
+                ? lockObject.transform
+                : FindChildByName(lockObject.transform, "unlock");
 
             if (unlockTransform != null)
-            {
-                lockObject = unlockTransform.gameObject;
-
-                if (lockText == null)
-                    lockText = unlockTransform.GetComponent<TMP_Text>();
-            }
+                lockText = unlockTransform.GetComponent<TMP_Text>();
         }
 
         DisableLockRaycastBlocking();

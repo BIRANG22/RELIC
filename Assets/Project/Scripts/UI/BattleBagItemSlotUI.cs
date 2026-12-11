@@ -8,7 +8,12 @@ using UnityEngine.UI;
 public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, IPointerClickHandler
 {
     private static readonly Color NormalIconColor = Color.white;
-    private Color32 focusBackColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    [Header("Border Colors")]
+    [Tooltip("패드 포커스일 때 테두리 색입니다. 호버보다 우선합니다. (코드에서 SetFocusBackColor를 호출하면 덮어씁니다)")]
+    [SerializeField] private Color gamepadFocusBorderColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    [Tooltip("아이템이 있는 슬롯에 마우스를 올렸을 때 테두리 색입니다. (코드에서 SetFocusBackColor를 호출하면 덮어씁니다)")]
+    [SerializeField] private Color hoverBorderColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+
     [SerializeField] private GameObject gamepadFocusIndicator;
 
     [Header("UI")]
@@ -170,7 +175,8 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     internal void SetFocusBackColor(Color32 color)
     {
-        focusBackColor = color;
+        gamepadFocusBorderColor = color;
+        hoverBorderColor = color;
         RefreshHighlight();
     }
 
@@ -357,7 +363,9 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
         if (borderImage == null)
             return;
 
-        borderImage.color = showGamepadFocus || (HasItem && isHovered) ? (Color)focusBackColor : normalBorderColor;
+        borderImage.color = showGamepadFocus
+            ? gamepadFocusBorderColor
+            : (HasItem && isHovered) ? hoverBorderColor : normalBorderColor;
     }
 
     private void AutoBind()

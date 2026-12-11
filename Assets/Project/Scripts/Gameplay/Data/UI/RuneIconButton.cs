@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
@@ -24,14 +24,27 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [SerializeField] private bool useUnscaledTime = true;
 
     [Header("Equipped UI")]
+    [Tooltip("장착 중일 때 켜는 오브젝트입니다. 비어 있으면 자식 이름 'Select_line'(없으면 'Installation')으로 자동으로 찾습니다.")]
     [SerializeField] private GameObject equippedObject;
 
     [Header("Locked UI")]
     [SerializeField] private GameObject lockedObject;
     [SerializeField] private TMP_Text requiredLevelText;
+    [Tooltip("잠금 또는 공용 룬 미구매 상태일 때 켜는 오브젝트입니다. 비어 있으면 자식 이름 'lock_back'으로 자동으로 찾습니다.")]
+    [SerializeField] private GameObject lockBackObject;
 
     [Header("Purchase Selection UI")]
     [SerializeField] private GameObject selectedObject;
+
+    [Header("Colors")]
+    [Tooltip("잠금 또는 공용 룬 미구매 상태일 때 Line 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color unavailableLineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
+    [Tooltip("잠긴 룬의 아이콘 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color lockedIconColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+    [Tooltip("미구매 공용 룬 아이콘에 곱하는 색입니다. 흰색이면 원래 색 그대로, 검정이면 완전히 어두워집니다.")]
+    [SerializeField] private Color unpurchasedIconTint = new Color(0.35f, 0.35f, 0.35f, 1f);
+    [Tooltip("마우스를 올렸을 때 Back 색입니다. 해금되었거나 구매한 룬에만 적용됩니다.")]
+    [SerializeField] private Color hoverBackColor = UIHoverColor.LobbyBackHighlight;
 
     private RuneSettingPanel owner;
     private RuneData currentRuneData;
@@ -163,6 +176,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             equippedObject.SetActive(equipped);
 
         ApplyIconVisualState();
+        ApplyEquippedScale();
     }
 
     public void SetPurchaseState(bool commonRune, bool purchased, bool selectedForPurchase)
@@ -175,6 +189,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         RefreshValueHoverState();
         ApplyIconVisualState();
         ApplyLineVisualState();
+        RefreshLockBackState();
     }
 
     public void SetPurchaseSelected(bool selected)
@@ -249,7 +264,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             return;
 
         bool isUnavailable = isLocked || (isCommonRune && !isPurchased);
-        Color target = isUnavailable ? ParseColorOrWhite("#777777") : originalLineColor;
+        Color target = isUnavailable ? unavailableLineColor : originalLineColor;
         Color current = lineImage.color;
         current.r = target.r;
         current.g = target.g;
@@ -269,7 +284,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         // 전용 파편은 해금된 경우에만, 공용 파편은 구매한 경우에만 Back 호버 색상을 사용합니다.
         // 잠금/미구매 상태에서도 스케일 호버는 별도로 정상 동작합니다.
         bool canChangeBackColor = hovered && !isLocked && (!isCommonRune || isPurchased);
-        Color target = canChangeBackColor ? (Color)UIHoverColor.LobbyBackHighlight : originalBackColor;
+        Color target = canChangeBackColor ? hoverBackColor : originalBackColor;
         color.r = target.r;
         color.g = target.g;
         color.b = target.b;
@@ -322,12 +337,17 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (equippedObject != null)
             return;
 
-        Transform installationTransform = transform.Find("Installation");
-        if (installationTransform == null)
-            installationTransform = FindDeepChild(transform, "Installation");
+        // 장착 표시는 Select_line을 사용하고, 없을 때만 예전 Installation을 사용합니다.
+        Transform equippedTransform = transform.Find("Select_line");
+        if (equippedTransform == null)
+            equippedTransform = FindDeepChild(transform, "Select_line");
+        if (equippedTransform == null)
+            equippedTransform = transform.Find("Installation");
+        if (equippedTransform == null)
+            equippedTransform = FindDeepChild(transform, "Installation");
 
-        if (installationTransform != null)
-            equippedObject = installationTransform.gameObject;
+        if (equippedTransform != null)
+            equippedObject = equippedTransform.gameObject;
     }
 
     private void ResolvePurchaseSelectionUI()
@@ -367,6 +387,41 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             requiredLevelText = lockedObject.GetComponentInChildren<TMP_Text>(true);
     }
 
+    private void ResolveLockBackReference()
+    {
+        if (lockBackObject != null)
+            return;
+
+        Transform lockBackTransform = transform.Find("lock_back");
+        if (lockBackTransform == null)
+            lockBackTransform = FindDeepChild(transform, "lock_back");
+
+        if (lockBackTransform == null)
+            return;
+
+        lockBackObject = lockBackTransform.gameObject;
+
+        // lock_back이 클릭/드래그를 가로막지 않도록 Raycast를 끕니다.
+        Graphic[] graphics = lockBackObject.GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < graphics.Length; i++)
+            graphics[i].raycastTarget = false;
+    }
+
+    /// <summary>
+    /// 잠금 또는 공용 룬 미구매 상태일 때 lock_back을 표시합니다.
+    /// </summary>
+    private void RefreshLockBackState()
+    {
+        ResolveLockBackReference();
+
+        if (lockBackObject == null)
+            return;
+
+        bool isUnavailable = currentRuneData != null && (isLocked || (isCommonRune && !isPurchased));
+        if (lockBackObject.activeSelf != isUnavailable)
+            lockBackObject.SetActive(isUnavailable);
+    }
+
     private static Transform FindDeepChild(Transform parent, string targetName)
     {
         if (parent == null)
@@ -399,6 +454,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             button.interactable = currentRuneData != null;
 
         RefreshUnlockHoverState();
+        RefreshLockBackState();
         ApplyLineVisualState();
     }
 
@@ -428,9 +484,9 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (isLocked)
         {
             Color lockedColor = iconImage.color;
-            lockedColor.r = 0.35f;
-            lockedColor.g = 0.35f;
-            lockedColor.b = 0.35f;
+            lockedColor.r = lockedIconColor.r;
+            lockedColor.g = lockedIconColor.g;
+            lockedColor.b = lockedIconColor.b;
             iconImage.color = lockedColor;
             return;
         }
@@ -439,9 +495,9 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         {
             // 구매 대상으로 선택되어도 아이콘 밝기는 바꾸지 않습니다.
             Color baseColor = GetRuneDisplayColor(currentRuneData);
-            baseColor.r *= 0.35f;
-            baseColor.g *= 0.35f;
-            baseColor.b *= 0.35f;
+            baseColor.r *= unpurchasedIconTint.r;
+            baseColor.g *= unpurchasedIconTint.g;
+            baseColor.b *= unpurchasedIconTint.b;
             iconImage.color = baseColor;
             return;
         }
@@ -498,7 +554,8 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         RefreshUnlockHoverState();
         SetBackHoverState(false);
         RefreshValueHoverState();
-        StopHoverScaleEffect(true);
+        // 장착 중인 룬은 호버 배율을 유지합니다.
+        StopHoverScaleEffect(!isEquipped);
         owner?.HideRuneTooltip();
 
         // 프리뷰에서는 호버가 끝나면 기본 안내 정보로 돌아갑니다.
@@ -595,6 +652,27 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         if (resetScale && scaleTarget != null && isScaleCached)
             scaleTarget.localScale = originalScale;
+    }
+
+    /// <summary>
+    /// 장착 중인 룬은 마우스를 내려도 호버 배율(hoverScale)을 유지합니다.
+    /// </summary>
+    private void ApplyEquippedScale()
+    {
+        CacheOriginalScale();
+
+        if (scaleTarget == null || !isScaleCached)
+            return;
+
+        if (isEquipped && currentRuneData != null)
+        {
+            StopHoverScaleEffect(false);
+            scaleTarget.localScale = originalScale * hoverScale;
+        }
+        else if (!isPointerInside)
+        {
+            StopHoverScaleEffect(true);
+        }
     }
 
     private IEnumerator HoverScaleRoutine()

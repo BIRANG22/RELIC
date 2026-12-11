@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.Serialization;
 
 public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
 {
@@ -17,21 +18,25 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [Tooltip("호버 시 색상이 변경되는 Back 이미지입니다. 비어 있으면 자식 이름 'Back'으로 자동 연결합니다.")]
     [SerializeField] private Image backImage;
 
-    [Header("Hover Scale Effect")]
-    [SerializeField] private Transform scaleTarget;
-    [SerializeField] private float hoverScale = 1.1f;
-    [SerializeField] private float scaleInDuration = 0.08f;
-    [SerializeField] private bool useUnscaledTime = true;
     [Tooltip("잠긴 슬롯에 표시할 unlock 텍스트 오브젝트입니다. 비어 있으면 자식 이름 'unlock'으로 자동으로 찾습니다.")]
     [SerializeField] private GameObject unlockObject;
+    [Tooltip("잠긴 슬롯에 표시할 lock_back 오브젝트입니다. 비어 있으면 자식 이름 'lock_back'으로 자동으로 찾습니다.")]
+    [SerializeField] private GameObject lockBackObject;
 
     [Header("Rune Slot Lock Visual")]
     [Tooltip("슬롯의 Line 이미지입니다. 비어 있으면 자식 이름 'Line'으로 자동으로 찾습니다.")]
     [SerializeField] private Image lineImage;
-    [Tooltip("파편이 장착된 슬롯에 표시할 Select_Line 오브젝트입니다. 비어 있으면 자식 이름 'Select_Line'으로 자동으로 찾습니다.")]
-    [SerializeField] private GameObject selectLineObject;
-    private static readonly Color LockedLineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
-    private static readonly Color UnlockedLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+    [Tooltip("잠긴 슬롯의 Line 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color lockedLineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
+    [Tooltip("잠기지 않은 슬롯에 룬이 장착되어 있을 때 Line 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color equippedLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+    [Tooltip("잠기지 않은 빈 슬롯의 Line 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [FormerlySerializedAs("unlockedLineColor")]
+    [SerializeField] private Color unequippedLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+
+    [Header("Hover Color")]
+    [Tooltip("마우스를 올렸을 때 Back 색입니다. 잠긴 슬롯에는 적용되지 않습니다.")]
+    [SerializeField] private Color hoverBackColor = UIHoverColor.LobbyBackHighlight;
 
     [Header("Border Color")]
     [SerializeField] private string equippedBorderColorHex = "#4E66DF";
@@ -49,9 +54,6 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private bool isPointerInside;
     private Color originalBackColor = Color.white;
     private bool isBackColorCached;
-    private Vector3 originalScale = Vector3.one;
-    private bool isScaleCached;
-    private Coroutine hoverScaleCoroutine;
     private bool suppressClickOnce;
 
     public int SlotIndex => slotIndex;
@@ -62,27 +64,22 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         ResolveUnlockObject();
         ResolveLineImage();
-        ResolveSelectLineObject();
         ResolveHoverVisualReferences();
         CacheOriginalBackColor();
-        CacheOriginalScale();
         CacheRootImage();
         CacheBorderImage();
         CacheNormalBorderColor();
         ApplyLockVisualState();
         ApplyBorderVisualState();
         ApplyRootImageVisualState();
-        ApplySelectLineState();
     }
 
     private void OnEnable()
     {
         ResolveUnlockObject();
         ResolveLineImage();
-        ResolveSelectLineObject();
         ResolveHoverVisualReferences();
         CacheOriginalBackColor();
-        CacheOriginalScale();
         SetBackHoverState(false);
         CacheRootImage();
         CacheBorderImage();
@@ -90,14 +87,11 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         ApplyLockVisualState();
         ApplyBorderVisualState();
         ApplyRootImageVisualState();
-        ApplySelectLineState();
-        ApplyEquippedScaleState();
     }
 
     private void OnDisable()
     {
         SetBackHoverState(false);
-        StopHoverScaleEffect(true);
 
         if (isPointerInside)
         {
@@ -115,10 +109,8 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         ResolveUnlockObject();
         ResolveLineImage();
-        ResolveSelectLineObject();
         ResolveHoverVisualReferences();
         CacheOriginalBackColor();
-        CacheOriginalScale();
         SetBackHoverState(false);
         CacheRootImage();
         CacheBorderImage();
@@ -126,8 +118,6 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         ApplyLockVisualState();
         ApplyBorderVisualState();
         ApplyRootImageVisualState();
-        ApplySelectLineState();
-        ApplyEquippedScaleState();
 
         if (button != null)
         {
@@ -139,7 +129,6 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public void OnPointerEnter(PointerEventData eventData)
     {
         SetBackHoverState(true);
-        StartHoverScaleEffect();
 
         if (!isPointerInside)
         {
@@ -158,14 +147,6 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public void OnPointerExit(PointerEventData eventData)
     {
         SetBackHoverState(false);
-        CacheOriginalScale();
-        if (scaleTarget != null && isScaleCached)
-        {
-            Vector3 targetScale = equippedRune != null
-                ? originalScale * hoverScale
-                : originalScale;
-            StartScaleTransition(targetScale);
-        }
 
         if (isPointerInside)
         {
@@ -246,8 +227,7 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         ApplyBorderVisualState();
         ApplyRootImageVisualState();
-        ApplySelectLineState();
-        ApplyEquippedScaleState();
+        ApplyLineColorState();
     }
 
     public void SetLocked(bool locked)
@@ -276,8 +256,6 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
                 backImage = backTransform.GetComponent<Image>();
         }
 
-        if (scaleTarget == null)
-            scaleTarget = transform;
     }
 
     private void CacheOriginalBackColor()
@@ -302,99 +280,13 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         Color target = originalBackColor;
         // 잠긴 슬롯은 호버 시 스케일만 반응하고 Back 색상은 변경하지 않습니다.
         if (hovered && !isLocked)
-            target = UIHoverColor.LobbyBackHighlight;
+            target = hoverBackColor;
 
         Color color = backImage.color;
         color.r = target.r;
         color.g = target.g;
         color.b = target.b;
         backImage.color = color;
-    }
-
-    private void CacheOriginalScale()
-    {
-        ResolveHoverVisualReferences();
-
-        if (scaleTarget == null || isScaleCached)
-            return;
-
-        originalScale = scaleTarget.localScale;
-        isScaleCached = true;
-    }
-
-    private void StartHoverScaleEffect()
-    {
-        if (!isActiveAndEnabled)
-            return;
-
-        CacheOriginalScale();
-
-        if (scaleTarget == null)
-            return;
-
-        StartScaleTransition(originalScale * hoverScale);
-    }
-
-    private void StopHoverScaleEffect(bool resetScale)
-    {
-        if (hoverScaleCoroutine != null)
-        {
-            StopCoroutine(hoverScaleCoroutine);
-            hoverScaleCoroutine = null;
-        }
-
-        if (resetScale && scaleTarget != null && isScaleCached)
-            scaleTarget.localScale = originalScale;
-    }
-
-    private void ApplyEquippedScaleState()
-    {
-        CacheOriginalScale();
-
-        if (scaleTarget == null || !isScaleCached)
-            return;
-
-        Vector3 targetScale = (equippedRune != null || isPointerInside)
-            ? originalScale * hoverScale
-            : originalScale;
-
-        if (isActiveAndEnabled)
-            StartScaleTransition(targetScale);
-        else
-            scaleTarget.localScale = targetScale;
-    }
-
-    private void StartScaleTransition(Vector3 targetScale)
-    {
-        if (!isActiveAndEnabled || scaleTarget == null)
-            return;
-
-        if (hoverScaleCoroutine != null)
-        {
-            StopCoroutine(hoverScaleCoroutine);
-            hoverScaleCoroutine = null;
-        }
-
-        hoverScaleCoroutine = StartCoroutine(ScaleTransitionRoutine(targetScale));
-    }
-
-    private IEnumerator ScaleTransitionRoutine(Vector3 targetScale)
-    {
-        float safeDuration = Mathf.Max(0.01f, scaleInDuration);
-        float elapsed = 0f;
-        Vector3 startScale = scaleTarget.localScale;
-
-        while (elapsed < safeDuration)
-        {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / safeDuration);
-            t = Mathf.SmoothStep(0f, 1f, t);
-            scaleTarget.localScale = Vector3.LerpUnclamped(startScale, targetScale, t);
-            yield return null;
-        }
-
-        scaleTarget.localScale = targetScale;
-        hoverScaleCoroutine = null;
     }
 
     private void ResolveUnlockObject()
@@ -405,6 +297,23 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             if (unlockTransform != null)
                 unlockObject = unlockTransform.gameObject;
         }
+        if (lockBackObject == null)
+        {
+            Transform lockBackTransform = FindDeepChild(transform, "lock_back");
+            if (lockBackTransform != null)
+            {
+                lockBackObject = lockBackTransform.gameObject;
+
+                // lock_back이 클릭을 가로막지 않도록 Raycast를 끕니다. (잠긴 슬롯도 클릭 시 경고를 표시해야 함)
+                Graphic[] lockBackGraphics = lockBackObject.GetComponentsInChildren<Graphic>(true);
+                for (int i = 0; i < lockBackGraphics.Length; i++)
+                {
+                    if (lockBackGraphics[i] != null)
+                        lockBackGraphics[i].raycastTarget = false;
+                }
+            }
+        }
+
 
         DisableUnlockRaycastBlocking();
     }
@@ -430,27 +339,6 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     }
 
 
-    private void ResolveSelectLineObject()
-    {
-        if (selectLineObject != null)
-            return;
-
-        Transform selectLineTransform = FindDeepChild(transform, "Select_Line");
-        if (selectLineTransform == null)
-            selectLineTransform = FindDeepChild(transform, "SelectLine");
-
-        if (selectLineTransform != null)
-            selectLineObject = selectLineTransform.gameObject;
-    }
-
-    private void ApplySelectLineState()
-    {
-        ResolveSelectLineObject();
-
-        if (selectLineObject != null)
-            selectLineObject.SetActive(equippedRune != null);
-    }
-
     private void ResolveLineImage()
     {
         if (lineImage != null)
@@ -465,16 +353,30 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         if (unlockObject != null)
             unlockObject.SetActive(isLocked);
+        if (lockBackObject != null)
+            lockBackObject.SetActive(isLocked);
 
-        if (lineImage != null)
-        {
-            Color rgb = isLocked ? LockedLineColor : UnlockedLineColor;
-            Color color = lineImage.color;
-            color.r = rgb.r;
-            color.g = rgb.g;
-            color.b = rgb.b;
-            lineImage.color = color;
-        }
+        ApplyLineColorState();
+    }
+
+    /// <summary>
+    /// Line 색: 잠김 > 장착 중 > 미장착 순서로 결정합니다. 알파는 유지합니다.
+    /// </summary>
+    private void ApplyLineColorState()
+    {
+        ResolveLineImage();
+
+        if (lineImage == null)
+            return;
+
+        Color rgb = isLocked
+            ? lockedLineColor
+            : (equippedRune != null ? equippedLineColor : unequippedLineColor);
+        Color color = lineImage.color;
+        color.r = rgb.r;
+        color.g = rgb.g;
+        color.b = rgb.b;
+        lineImage.color = color;
     }
 
     private void CacheRootImage()

@@ -726,6 +726,10 @@ MonoBehaviour:
   material1Selection: {fileID: 0}
   material2Selection: {fileID: 0}
   material3Selection: {fileID: 0}
+  materialHoverBackColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+  materialPressedBackColor: {r: 0.06666667, g: 0.06666667, b: 0.06666667, a: 1}
+  materialGamepadFocusBackColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+  materialConfirmFlashColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
 --- !u!1 &3323701720736315934
 GameObject:
   m_ObjectHideFlags: 0

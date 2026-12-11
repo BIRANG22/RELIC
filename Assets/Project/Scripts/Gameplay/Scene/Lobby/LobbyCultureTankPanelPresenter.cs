@@ -1300,7 +1300,6 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             if (slot == null)
                 continue;
 
-            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             storageSlots.Add(slot);
         }
     }
@@ -1319,7 +1318,6 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             slot.name = $"{storageSlotPrefab.name}_{index}";
             slot.gameObject.SetActive(true);
             slot.Clear(null, null, null);
-            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             storageSlots.Add(slot);
         }
 
