@@ -526,6 +526,11 @@ public sealed class UIBlurReplicaSource
         private readonly List<CanvasRenderer> subMeshRenderers = new();
         private readonly List<CanvasRenderer> hiddenSubMeshRenderers = new();
         private bool subMeshesHidden;
+        private string checkedContent;
+        private TMP_FontAsset checkedFont;
+        private UnityEngine.Localization.Locale checkedLocale;
+        private LocaleFontDatabase checkedDatabase;
+        private bool fontChecked;
 
         public TmpTextPair(TMP_Text source, TMP_Text replica) : base(source, replica)
         {
@@ -544,9 +549,19 @@ public sealed class UIBlurReplicaSource
             var currentDatabase = LocaleFontDatabaseProvider.LoadDefault();
             // World-object names can be assigned by presenters without a
             // LocalizedTMPText component. Resolve their font before cloning it.
-            GlobalLocalizedTMPFontApplicator.ApplyToText(source, currentDatabase, currentLocale);
-            EnsureDisplayFontSupportsText(source, currentDatabase, currentLocale);
-            replica.text = source.text;
+            if (!fontChecked || checkedContent != source.text || checkedFont != source.font ||
+                checkedLocale != currentLocale || checkedDatabase != currentDatabase)
+            {
+                GlobalLocalizedTMPFontApplicator.ApplyToText(source, currentDatabase, currentLocale);
+                EnsureDisplayFontSupportsText(source, currentDatabase, currentLocale);
+                checkedContent = source.text;
+                checkedFont = source.font;
+                checkedLocale = currentLocale;
+                checkedDatabase = currentDatabase;
+                fontChecked = true;
+            }
+            if (replica.text != source.text)
+                replica.text = source.text;
             if (replica.font != source.font)
                 replica.font = source.font;
             // TMP font materials are tied to their atlas. A font switch can
@@ -561,31 +576,51 @@ public sealed class UIBlurReplicaSource
                 targetMaterial = fontMaterial;
             if (targetMaterial != null && replica.fontSharedMaterial != targetMaterial)
                 replica.fontSharedMaterial = targetMaterial;
-            replica.fontSize = source.fontSize;
-            replica.fontStyle = source.fontStyle;
-            replica.alignment = source.alignment;
-            replica.enableAutoSizing = source.enableAutoSizing;
-            replica.fontSizeMin = source.fontSizeMin;
-            replica.fontSizeMax = source.fontSizeMax;
-            replica.overflowMode = source.overflowMode;
-            replica.textWrappingMode = source.textWrappingMode;
-            replica.margin = source.margin;
-            replica.characterSpacing = source.characterSpacing;
-            replica.wordSpacing = source.wordSpacing;
-            replica.lineSpacing = source.lineSpacing;
-            replica.paragraphSpacing = source.paragraphSpacing;
-            replica.richText = source.richText;
-            replica.extraPadding = source.extraPadding;
-            replica.parseCtrlCharacters = source.parseCtrlCharacters;
-            replica.isRightToLeftText = source.isRightToLeftText;
-            replica.horizontalMapping = source.horizontalMapping;
-            replica.verticalMapping = source.verticalMapping;
-            replica.geometrySortingOrder = source.geometrySortingOrder;
+            if (replica.fontSize != source.fontSize)
+                replica.fontSize = source.fontSize;
+            if (replica.fontStyle != source.fontStyle)
+                replica.fontStyle = source.fontStyle;
+            if (replica.alignment != source.alignment)
+                replica.alignment = source.alignment;
+            if (replica.enableAutoSizing != source.enableAutoSizing)
+                replica.enableAutoSizing = source.enableAutoSizing;
+            if (replica.fontSizeMin != source.fontSizeMin)
+                replica.fontSizeMin = source.fontSizeMin;
+            if (replica.fontSizeMax != source.fontSizeMax)
+                replica.fontSizeMax = source.fontSizeMax;
+            if (replica.overflowMode != source.overflowMode)
+                replica.overflowMode = source.overflowMode;
+            if (replica.textWrappingMode != source.textWrappingMode)
+                replica.textWrappingMode = source.textWrappingMode;
+            if (replica.margin != source.margin)
+                replica.margin = source.margin;
+            if (replica.characterSpacing != source.characterSpacing)
+                replica.characterSpacing = source.characterSpacing;
+            if (replica.wordSpacing != source.wordSpacing)
+                replica.wordSpacing = source.wordSpacing;
+            if (replica.lineSpacing != source.lineSpacing)
+                replica.lineSpacing = source.lineSpacing;
+            if (replica.paragraphSpacing != source.paragraphSpacing)
+                replica.paragraphSpacing = source.paragraphSpacing;
+            if (replica.richText != source.richText)
+                replica.richText = source.richText;
+            if (replica.extraPadding != source.extraPadding)
+                replica.extraPadding = source.extraPadding;
+            if (replica.parseCtrlCharacters != source.parseCtrlCharacters)
+                replica.parseCtrlCharacters = source.parseCtrlCharacters;
+            if (replica.isRightToLeftText != source.isRightToLeftText)
+                replica.isRightToLeftText = source.isRightToLeftText;
+            if (replica.horizontalMapping != source.horizontalMapping)
+                replica.horizontalMapping = source.horizontalMapping;
+            if (replica.verticalMapping != source.verticalMapping)
+                replica.verticalMapping = source.verticalMapping;
+            if (replica.geometrySortingOrder != source.geometrySortingOrder)
+                replica.geometrySortingOrder = source.geometrySortingOrder;
             // The source text may change locale in the same frame that the
             // blur replica syncs. Do not force the replica to rasterize using
             // an outdated or unsupported font (which logs missing glyphs).
             // Normal TMP canvas rebuild will refresh it after sync.
-            replica.SetAllDirty();
+            // Property setters dirty only the geometry/layout that changed.
         }
 
         public override void SetOriginalRenderingHidden(bool hidden)

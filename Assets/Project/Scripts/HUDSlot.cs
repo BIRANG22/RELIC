@@ -402,7 +402,7 @@ public class HUDSlot : MonoBehaviour
         }
 
         if (nameText != null)
-            nameText.text = GetDisplayName();
+            LocaleTMPFontGuard.SetText(nameText, GetDisplayName());
 
         int maxHP = Mathf.Max(1, GetMaxHP());
         int newTargetHP = Mathf.Clamp(GetCurrentHP(), 0, maxHP);
@@ -682,7 +682,7 @@ public class HUDSlot : MonoBehaviour
     private void OnLocaleTableReady(UnityEngine.Localization.Locale _)
     {
         if (nameText != null && (boundMonsterRuntime != null || boundCharacterRuntime != null))
-            nameText.text = GetDisplayName();
+            LocaleTMPFontGuard.SetText(nameText, GetDisplayName());
     }
 
     private void ProtectDynamicNameText()
@@ -843,7 +843,7 @@ public class HUDSlot : MonoBehaviour
             hpFill.fillAmount = Mathf.Clamp01(value / max);
 
         if (hpValueText != null)
-            hpValueText.text = rounded.ToString();
+            LocaleTMPFontGuard.SetText(hpValueText, rounded.ToString());
     }
 
     private void ApplyShieldDisplay(float value, int maxHP)
@@ -861,7 +861,7 @@ public class HUDSlot : MonoBehaviour
         if (shieldValueText != null)
         {
             shieldValueText.gameObject.SetActive(shouldShow);
-            shieldValueText.text = "+" + rounded;
+            LocaleTMPFontGuard.SetText(shieldValueText, "+" + rounded);
         }
     }
 
@@ -912,7 +912,7 @@ public class HUDSlot : MonoBehaviour
         displayedMaxHP = 1;
 
         if (nameText != null)
-            nameText.text = string.Empty;
+            LocaleTMPFontGuard.SetText(nameText, string.Empty);
 
         ApplyHPDisplay(0f, 1);
         ApplyShieldDisplay(0f, 1);

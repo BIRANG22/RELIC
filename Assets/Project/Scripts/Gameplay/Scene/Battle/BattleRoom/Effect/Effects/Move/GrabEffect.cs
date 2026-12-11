@@ -29,7 +29,7 @@ public class GrabEffect : BattleEffectBase
         {
             if (playerTarget != null)
             {
-                if (BattleEquipmentEffectService.IsForcedMoveImmune(playerTarget.RuntimeData))
+                if (BattleEquipmentEffectService.IsForcedMoveImmune(playerTarget.RuntimeData, true))
                     break;
 
                 if (!TryMovePlayer(playerTarget, offset, context.GridManager))

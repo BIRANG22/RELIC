@@ -1907,6 +1907,7 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
             return null;
 
         PlayerReservedCommand command = new(runtime, skill, snapshot.reservationId);
+        command.RelicReservedMemoryCount = snapshot.relicReservedMemoryCount;
         if (snapshot.isFacingFlipCommand)
             command.SetFacingFlipCommand();
         command.SetFlipBeforeAction(snapshot.flipBeforeAction);
@@ -2231,6 +2232,7 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
 
         return new BattleNetworkPlayerCommandSnapshot
         {
+            relicReservedMemoryCount = command.RelicReservedMemoryCount,
             reservationId = command.ReservationId,
             characterId = command.CharacterId,
             skillId = command.SkillId,

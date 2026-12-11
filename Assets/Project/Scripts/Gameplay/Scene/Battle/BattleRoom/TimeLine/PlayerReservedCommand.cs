@@ -11,6 +11,10 @@ public enum BattleDirection
 
 public class PlayerReservedCommand
 {
+    public readonly List<BattleRelicEffectResult> PendingRelicResults = new();
+    public readonly List<BattleRelicEffectResult> CostRelicResults = new();
+    public readonly HashSet<string> PresentedRelicResults = new();
+    public int RelicReservedMemoryCount;
     public bool RelicFirstMemoryInSlot;
     public bool RelicHasOtherAllyReservation;
     public bool RelicExecutionRecorded;

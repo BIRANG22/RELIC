@@ -51,6 +51,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     private float nextEntryTime;
     [SerializeField, Min(0f)] private float equipmentBatchWindow = 0.2f;
 
+    private readonly System.Collections.Generic.Dictionary<string, int> explicitStatusAmounts = new();
     private static BattleEffectInfoFeed instance;
     private static bool deferInitialEffects;
     private static bool capturePassiveEffects;
@@ -179,8 +180,60 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (contentRoot == null) contentRoot = transform;
     }
 
+    private void OnEnable() => BattleRelicEffectEvents.Applied += ShowRelicResult;
+
+    private void ShowRelicResult(BattleRelicEffectResult result)
+    {
+        var manager = DataManager.Instance;
+        if (manager?.RelicDatabase == null ||
+            !manager.RelicDatabase.TryGet(result.RelicId, out RelicData relic)) return;
+        Sprite icon = null;
+        manager.RelicIconDatabase?.TryGetIcon(result.RelicId, out icon);
+        string statusKey = result.TargetId + "|" + result.EffectId;
+        explicitStatusAmounts.TryGetValue(statusKey, out int alreadyReported);
+        explicitStatusAmounts[statusKey] = alreadyReported + Mathf.Max(0, result.Amount);
+        string effectName = string.Empty;
+        if (result.EffectId == "ManaRecovery")
+            effectName = GameLocalization.Get("battle.effect_info.mana_recovery", "마나 회복");
+        else if (result.EffectId == "DamageBonus" ||
+            result.EffectId == "E_Turn_Start_Boost_If_One_Attack_Command" ||
+            result.EffectId == "E_Turn_Start_Boost_If_Attack_Command_Count_At_Least")
+            effectName = GameLocalization.Get("common.damage", "피해량");
+        else if (manager.EffectDatabase != null && manager.EffectDatabase.TryGet(result.EffectId, out EffectMasterData effect))
+            effectName = GameDataLocalization.EffectName(effect);
+        string amountText = result.EffectId == BattleEquipmentEffectService.StartHalfKarma
+            ? (result.Amount / 2f).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
+            : result.Amount.ToString();
+        string label = GameDataLocalization.RelicName(relic) +
+            (string.IsNullOrWhiteSpace(effectName) ? string.Empty : " · " + effectName) + " " + amountText;
+        System.Action showWorld = () =>
+        {
+            Transform target = null;
+            if (result.Enemy)
+            {
+                foreach (var unit in Object.FindObjectsByType<Relic.Gameplay.Monster.MonsterUnit>(FindObjectsSortMode.None))
+                    if (unit.RuntimeData?.RuntimeId == result.TargetId) { target = unit.transform; break; }
+            }
+            else
+            {
+                foreach (var unit in Object.FindObjectsByType<BattleCharacter>(FindObjectsSortMode.None))
+                    if (unit.RuntimeData?.CharacterId == result.TargetId) { target = unit.transform; break; }
+            }
+            if (target != null) BattleSkillTextPopupUI.Show(target, label);
+        };
+        if (deferInitialEffects)
+        {
+            pendingInitialEffects.Add(System.Tuple.Create(label, icon, result.Enemy));
+            pendingInitialPriorities.Add(1);
+            pendingInitialActions.Add(showWorld);
+        }
+        else SpawnWithCallback(label, icon, result.Enemy, 1, showWorld);
+    }
+
     private void OnDisable()
     {
+        BattleRelicEffectEvents.Applied -= ShowRelicResult;
+        explicitStatusAmounts.Clear();
         queuedEntries.Clear();
         entryCallbacks.Clear();
         queueRoutine = null;
@@ -312,8 +365,9 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     }
 
     // Capture runtime stacks to avoid reporting passive refreshes as new gains.
-    public static System.Collections.Generic.Dictionary<string, int> CaptureStatusSnapshot()
+    public static System.Collections.Generic.Dictionary<string, int> CaptureStatusSnapshot(bool beginCapture = true)
     {
+        if (beginCapture && instance != null) instance.explicitStatusAmounts.Clear();
         var snapshot = new System.Collections.Generic.Dictionary<string, int>();
         foreach (BattleCharacter character in Object.FindObjectsByType<BattleCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             if (character != null && character.RuntimeData != null)
@@ -363,13 +417,14 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (before == null) return;
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null) return;
-        var after = CaptureStatusSnapshot();
+        var after = CaptureStatusSnapshot(false);
         var shownRunes = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         var shownRelics = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         foreach (var entry in after)
         {
             before.TryGetValue(entry.Key, out int oldValue);
-            int gained = entry.Value - oldValue;
+            feed.explicitStatusAmounts.TryGetValue(entry.Key, out int explicitlyReported);
+            int gained = entry.Value - oldValue - explicitlyReported;
             if (gained <= 0) continue;
             int separator = entry.Key.LastIndexOf('|');
             if (separator < 0) continue;
@@ -404,6 +459,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             feed.Spawn(effectName, icon, IsEnemyStatusKey(entry.Key));
         }
         suppressedEquipmentStatuses.Clear();
+        feed.explicitStatusAmounts.Clear();
     }
 
     // Resolve the equipment that created the status before displaying the status itself.
@@ -639,7 +695,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (nameTransform != null)
         {
             TMP_Text text = nameTransform.GetComponent<TMP_Text>();
-            if (text != null) text.text = label;
+            if (text != null) LocaleTMPFontGuard.SetText(text, label);
             // This text is dynamic. A fixed localization key would overwrite it.
             Behaviour localized = nameTransform.GetComponent("LocalizedTMPText") as Behaviour;
             if (localized != null) localized.enabled = false;

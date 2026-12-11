@@ -344,7 +344,7 @@ public sealed class BattleMonsterInfoCanvasUI : MonoBehaviour
         lastStatusSignature = int.MinValue;
 
         if (monsterNameText != null)
-            monsterNameText.text = string.Empty;
+            LocaleTMPFontGuard.SetText(monsterNameText, string.Empty);
 
         if (monsterInfoPanel != null)
             monsterInfoPanel.SetActive(false);
@@ -835,7 +835,7 @@ public sealed class BattleMonsterInfoCanvasUI : MonoBehaviour
 
         if (boundRuntime == null)
         {
-            monsterNameText.text = string.Empty;
+            LocaleTMPFontGuard.SetText(monsterNameText, string.Empty);
             return;
         }
 
@@ -845,7 +845,7 @@ public sealed class BattleMonsterInfoCanvasUI : MonoBehaviour
                 ? boundRuntime.Name
                 : boundRuntime.MonsterId;
 
-        monsterNameText.text = displayName ?? string.Empty;
+        LocaleTMPFontGuard.SetText(monsterNameText, displayName ?? string.Empty);
     }
 
     private bool IsPanelOpen()

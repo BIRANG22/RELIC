@@ -909,7 +909,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         plusText.textWrappingMode = TextWrappingModes.NoWrap;
         plusText.color = popupColor;
         plusText.fontSize = GetEffectiveStartFontSize();
-        plusText.text = sign;
+        LocaleTMPFontGuard.SetText(plusText, sign);
 
         if (useBoldText)
             plusText.fontStyle = FontStyles.Bold;
@@ -1002,7 +1002,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.color = GetPopupColor(popupType);
         text.fontSize = GetEffectiveStartFontSize();
-        text.text = ShouldShowRecoveryPrefix(popupType) ? $"{(popupType == PopupType.HealthLoss ? "-" : "+")}{damage}" : damage.ToString();
+        LocaleTMPFontGuard.SetText(text, ShouldShowRecoveryPrefix(popupType) ? $"{(popupType == PopupType.HealthLoss ? "-" : "+")}{damage}" : damage.ToString());
 
         if (useBoldText)
             text.fontStyle = FontStyles.Bold;
@@ -1042,7 +1042,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
             ? fontSize * (GetEffectiveEndFontSize() / defaultStartFontSize)
             : GetEffectiveEndFontSize();
         text.fontSize = popupStartFontSize;
-        text.text = message;
+        LocaleTMPFontGuard.SetText(text, message);
 
         if (useBoldText)
             text.fontStyle = FontStyles.Bold;

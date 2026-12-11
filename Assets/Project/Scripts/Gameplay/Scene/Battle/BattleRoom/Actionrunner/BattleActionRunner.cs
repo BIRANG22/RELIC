@@ -1934,6 +1934,7 @@ public class BattleActionRunner
         }
 
         command.MarkMoveCostConsumed();
+        BattleEquipmentEffectService.PublishCommandRelicResults(command, true);
     }
 
     private void RecordPlayerMoveExecutionDistance(
@@ -3862,7 +3863,19 @@ public class BattleActionRunner
     {
         try
         {
+            if (!SkillEffectTargetingDatabase.AcceptsTarget(effectId, context))
+            {
+                context.PlayerCommand?.PendingRelicResults.Clear();
+                return;
+            }
             effectExecutor.Execute(effectId, context);
+            BattleEquipmentEffectService.PublishCommandRelicResults(context.PlayerCommand);
+            if (effectId == "E_Pierce" && context.PlayerCommand?.SkillData?.EffectIds?.Contains("E_Strike") == true &&
+                BattleEquipmentEffectService.GetEffectivePlayerDamageEffectId(context.PlayerCommand.UserRuntime,
+                    context.PlayerCommand, "E_Strike") == "E_Pierce" &&
+                context.PlayerCommand.PresentedRelicResults.Add("Slot5Pierce"))
+                BattleEquipmentEffectService.PublishRelicResult(context.PlayerCommand.UserRuntime,
+                    "E_Slot5_Attack_Pierce", "E_Pierce", 1);
         }
         catch (System.Exception e)
         {
@@ -3903,7 +3916,7 @@ public class BattleActionRunner
             command.UserRuntime,
             command,
             entry,
-            baseValue);
+            baseValue, command.PendingRelicResults);
     }
 
     private int GetPlayerEffectCount(PlayerReservedCommand command, SkillEffectEntry entry)
@@ -3926,7 +3939,7 @@ public class BattleActionRunner
             command.UserRuntime,
             command,
             entry,
-            baseCount);
+            baseCount, command.PendingRelicResults);
     }
 
     private static bool IsFirstDirectDamageEntry(SkillMasterData skill, int entryIndex)

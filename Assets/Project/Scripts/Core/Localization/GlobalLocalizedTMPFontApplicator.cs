@@ -12,8 +12,29 @@ using UnityEngine.SceneManagement;
 public static class GlobalLocalizedTMPFontApplicator
 {
     private static readonly HashSet<int> ProcessingTextIds = new();
-    private static readonly HashSet<int> KnownTextIds = new();
-    private static readonly HashSet<int> CurrentTextIds = new();
+    private static readonly HashSet<TMP_Text> PendingTexts = new();
+    private static readonly List<TMP_Text> PendingBatch = new();
+    private sealed class TrackedText
+    {
+        public TMP_Text Text;
+        public int Id;
+        public string Content;
+        public TMP_FontAsset Font;
+        public Material Material;
+
+        public bool HasChanged => Text.text != Content || Text.font != Font ||
+                                  Text.fontSharedMaterial != Material;
+
+        public void Capture()
+        {
+            Content = Text.text;
+            Font = Text.font;
+            Material = Text.fontSharedMaterial;
+        }
+    }
+
+    private static readonly Dictionary<int, TrackedText> TrackedById = new();
+    private static readonly List<TrackedText> TrackedTexts = new();
     private static LocaleFontDatabase defaultDatabase;
     private static readonly Dictionary<int, string> SourceRoleByTextId = new();
     private static readonly Dictionary<int, TMP_FontAsset> OriginalFonts = new();
@@ -23,8 +44,10 @@ public static class GlobalLocalizedTMPFontApplicator
     {
         Unsubscribe();
         ProcessingTextIds.Clear();
-        KnownTextIds.Clear();
-        CurrentTextIds.Clear();
+        PendingTexts.Clear();
+        PendingBatch.Clear();
+        TrackedById.Clear();
+        TrackedTexts.Clear();
         defaultDatabase = null;
         SourceRoleByTextId.Clear();
         OriginalFonts.Clear();
@@ -37,7 +60,6 @@ public static class GlobalLocalizedTMPFontApplicator
         SceneManager.sceneLoaded += OnSceneLoaded;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextChanged);
-        Application.onBeforeRender += OnBeforeRender;
         Canvas.preWillRenderCanvases += OnCanvasPreRender;
 
         RefreshAll(LocalizationSettings.SelectedLocale);
@@ -61,6 +83,12 @@ public static class GlobalLocalizedTMPFontApplicator
             return false;
 
         int textId = text.GetInstanceID();
+        if (!TrackedById.ContainsKey(textId))
+        {
+            var tracked = new TrackedText { Text = text, Id = textId };
+            TrackedById.Add(textId, tracked);
+            TrackedTexts.Add(tracked);
+        }
         if (!OriginalFonts.ContainsKey(textId))
             OriginalFonts[textId] = text.font;
 
@@ -115,11 +143,9 @@ public static class GlobalLocalizedTMPFontApplicator
             FindObjectsInactive.Include,
             FindObjectsSortMode.None);
 
-        KnownTextIds.Clear();
+        RemoveDestroyedTexts();
         for (int i = 0; i < texts.Length; i++)
         {
-            if (texts[i] != null)
-                KnownTextIds.Add(texts[i].GetInstanceID());
             ApplySafely(texts[i], database, locale);
         }
     }
@@ -143,22 +169,23 @@ public static class GlobalLocalizedTMPFontApplicator
             !ShouldProcessRuntimeCallback(Application.isPlaying))
             return;
 
-        KnownTextIds.Add(text.GetInstanceID());
-        ApplySafely(
-            text,
-            GetDefaultDatabase(),
-            LocalizationSettings.SelectedLocale);
+        PendingTexts.Add(text);
     }
 
     // Unity renders TMP UI through Canvas events. Apply the locale font before
     // TMP generates its mesh, including texts changed on an existing object.
     private static void OnCanvasPreRender()
     {
-        RefreshExistingTexts();
-    }
+        if (!Application.isPlaying || UnityEngine.UI.CanvasUpdateRegistry.IsRebuildingGraphics())
+            return;
 
-    private static void OnBeforeRender()
-    {
+        PendingBatch.Clear();
+        PendingBatch.AddRange(PendingTexts);
+        PendingTexts.Clear();
+        foreach (TMP_Text text in PendingBatch)
+            if (text != null)
+                ApplySafely(text, GetDefaultDatabase(), LocalizationSettings.SelectedLocale);
+        PendingBatch.Clear();
         RefreshExistingTexts();
     }
 
@@ -167,38 +194,33 @@ public static class GlobalLocalizedTMPFontApplicator
         if (!ShouldProcessRuntimeCallback(Application.isPlaying))
             return;
 
-        TMP_Text[] texts = Object.FindObjectsByType<TMP_Text>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None);
-        CurrentTextIds.Clear();
-
-        for (int i = 0; i < texts.Length; i++)
+        RemoveDestroyedTexts();
+        Locale locale = LocalizationSettings.SelectedLocale;
+        LocaleFontDatabase database = GetDefaultDatabase();
+        // No scene-wide discovery or temporary collections in the render path.
+        // TMP events register new runtime labels; localized writers still prepare
+        // their font explicitly before generating geometry.
+        for (int i = 0; i < TrackedTexts.Count; i++)
         {
-            TMP_Text text = texts[i];
-            if (text == null)
+            TrackedText tracked = TrackedTexts[i];
+            if (tracked.Text != null && tracked.Text.isActiveAndEnabled && tracked.HasChanged)
+                ApplySafely(tracked.Text, database, locale);
+        }
+    }
+
+    private static void RemoveDestroyedTexts()
+    {
+        for (int i = TrackedTexts.Count - 1; i >= 0; i--)
+        {
+            TrackedText tracked = TrackedTexts[i];
+            if (tracked.Text != null)
                 continue;
 
-            int instanceId = text.GetInstanceID();
-            CurrentTextIds.Add(instanceId);
-            KnownTextIds.Add(instanceId);
-            // Do not restrict the refresh to newly-created objects. Controllers
-            // frequently replace the text of existing TMP labels at runtime.
-            ApplySafely(
-                text,
-                GetDefaultDatabase(),
-                LocalizationSettings.SelectedLocale);
+            TrackedById.Remove(tracked.Id);
+            SourceRoleByTextId.Remove(tracked.Id);
+            OriginalFonts.Remove(tracked.Id);
+            TrackedTexts.RemoveAt(i);
         }
-
-        KnownTextIds.IntersectWith(CurrentTextIds);
-        // Clean up caches for scene objects destroyed since the previous frame.
-        var stale = new List<int>();
-        foreach (int id in SourceRoleByTextId.Keys)
-            if (!CurrentTextIds.Contains(id)) stale.Add(id);
-        for (int i = 0; i < stale.Count; i++) SourceRoleByTextId.Remove(stale[i]);
-        stale.Clear();
-        foreach (int id in OriginalFonts.Keys)
-            if (!CurrentTextIds.Contains(id)) stale.Add(id);
-        for (int i = 0; i < stale.Count; i++) OriginalFonts.Remove(stale[i]);
     }
 
     private static LocaleFontDatabase GetDefaultDatabase()
@@ -213,7 +235,6 @@ public static class GlobalLocalizedTMPFontApplicator
         SceneManager.sceneLoaded -= OnSceneLoaded;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged);
-        Application.onBeforeRender -= OnBeforeRender;
         Canvas.preWillRenderCanvases -= OnCanvasPreRender;
     }
 
@@ -274,6 +295,8 @@ public static class GlobalLocalizedTMPFontApplicator
         try
         {
             ApplyToText(text, database, locale);
+            if (text != null && TrackedById.TryGetValue(instanceId, out TrackedText tracked))
+                tracked.Capture();
         }
         finally
         {

@@ -875,6 +875,7 @@ public class BattleRoomLoader : MonoBehaviour
                     runtimeData.CurrentCost + totalRecovery
                 );
 
+            BattleEquipmentEffectService.PublishRelicManaRegeneration(runtimeData, runtimeData.CurrentCost - costBefore);
             int costBeforeTurnEnd = turnEndCostBeforeEffects.TryGetValue(characterId, out int baseline)
                 ? baseline
                 : costBefore;

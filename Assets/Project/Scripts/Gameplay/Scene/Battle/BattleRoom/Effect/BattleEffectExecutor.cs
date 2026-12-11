@@ -15,6 +15,8 @@ public class BattleEffectExecutor
 
     public void Execute(string effectId, BattleEffectContext context)
     {
+        if (!SkillEffectTargetingDatabase.AcceptsTarget(effectId, context))
+            return;
         BattleEffectBase effect = registry.Get(effectId);
 
         if (effect == null)
