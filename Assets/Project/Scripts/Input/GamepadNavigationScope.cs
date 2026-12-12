@@ -195,6 +195,46 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     }
     public Transform CurrentRoot => regions != null && regions.Length > 0
         ? regions[Mathf.Clamp(regionIndex, 0, regions.Length - 1)] : transform;
+    /// <summary>
+    /// Ready 패널 묶음 영역에서 커서가 있는 쪽에 맞게 regionIndex를 CharacterSelect/Relic/Compound로 맞춥니다.
+    /// (연성제 스크롤 처리, 영역 라인 하이라이트 등이 이 값을 사용합니다)
+    /// </summary>
+    internal void SyncReadyRegionToSelection()
+    {
+        if (readyPanel == null || selected == null || regions.Length <= ReadyCompoundRegion)
+            return;
+
+        Transform current = selected.transform;
+        if (regions[ReadyCharacterRegion] != null && current.IsChildOf(regions[ReadyCharacterRegion]))
+            regionIndex = ReadyCharacterRegion;
+        else if (regions[ReadyRelicRegion] != null && current.IsChildOf(regions[ReadyRelicRegion]))
+            regionIndex = ReadyRelicRegion;
+        else
+            regionIndex = ReadyCompoundRegion;
+    }
+    /// <summary>
+    /// Ready 패널 십자패드 위아래 이동 순서입니다. 0=Relic, 1=Compound, 2=CharacterSelect, 3~=Bag(추가 루트)
+    /// </summary>
+    internal int ReadyRowCount => 3 + (secondRegionAdditionalRoots != null ? secondRegionAdditionalRoots.Length : 0);
+
+    internal int GetReadyRowIndex(Transform target)
+    {
+        if (readyPanel == null || target == null || regions.Length <= ReadyCompoundRegion)
+            return -1;
+        if (regions[ReadyRelicRegion] != null && target.IsChildOf(regions[ReadyRelicRegion]))
+            return 0;
+        if (regions[ReadyCompoundRegion] != null && target.IsChildOf(regions[ReadyCompoundRegion]))
+            return 1;
+        if (regions[ReadyCharacterRegion] != null && target.IsChildOf(regions[ReadyCharacterRegion]))
+            return 2;
+        if (secondRegionAdditionalRoots != null)
+        {
+            for (int i = 0; i < secondRegionAdditionalRoots.Length; i++)
+                if (secondRegionAdditionalRoots[i] != null && target.IsChildOf(secondRegionAdditionalRoots[i]))
+                    return 3 + i;
+        }
+        return -1;
+    }
     public bool CancelInner()
     {
         foreach (var dropdown in GetComponentsInChildren<TMPro.TMP_Dropdown>())
@@ -254,6 +294,16 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 if (IsUsable(toggle.gameObject)) targets.Add(toggle.gameObject);
             if (targets.Count > 0) return;
         }
+        // Ready 패널: CharacterSelect, Relic, Compound(+추가 루트)를 하나의 영역으로 묶어 십자패드로 오갈 수 있게 합니다.
+        if (readyPanel != null && regions.Length > ReadyCompoundRegion &&
+            !(placement != null && placement.GamepadHasSelection))
+        {
+            for (int i = ReadyCharacterRegion; i <= ReadyCompoundRegion; i++)
+                if (regions[i] != null) CollectRoot(regions[i], targets, optionsPrimary, optionsSave);
+            foreach (var additionalRoot in secondRegionAdditionalRoots)
+                if (additionalRoot != null) CollectRoot(additionalRoot, targets, optionsPrimary, optionsSave);
+            return;
+        }
         CollectRoot(root, targets, optionsPrimary, optionsSave);
         int regionWithAdditionalRoots = readyPanel != null ? ReadyCompoundRegion : 1;
         if (regionIndex == regionWithAdditionalRoots && !(placement != null && placement.GamepadHasSelection))
@@ -273,8 +323,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 !(component is CompoundRecipeMaterialInteraction)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
-            if (readyPanel != null && regionIndex == ReadyRelicRegion && root == CurrentRoot &&
-                (!component.TryGetComponent(out BattleBagItemSlotUI relicSlot) || !relicSlot.HasItem)) continue;
+            // Ready 패널: 캐릭터가 장착한 유물 칸(CharBtn/Relic 아래)은 이동 대상에서 뺍니다. (빈 유물 칸은 포함)
+            if (readyPanel != null && IsInsideCharacterRelicSlot(component.transform)) continue;
             if (switchRegionsWithLeftStick && characterSetting == null &&
                 !component.TryGetComponent<CompoundRecipeMaterialInteraction>(out _) &&
                 !component.TryGetComponent<BattleBagItemSlotUI>(out _)) continue;
@@ -287,9 +337,21 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 primaryButton != null && component.gameObject == primaryButton.gameObject) continue;
             if (battle != null && regionIndex == 0 && battle.IsConsumableTarget(component.gameObject)) continue;
             if (IsUsable(component.gameObject) ||
-                (switchRegionsWithLeftStick && component.TryGetComponent<CultureTankInventorySlotClickRelay>(out _)))
+                (switchRegionsWithLeftStick && component.TryGetComponent<CultureTankInventorySlotClickRelay>(out _)) ||
+                // Ready 패널: 빈 PartyConsumables 칸도 이동 대상에 포함합니다.
+                (readyPanel != null && component.gameObject.activeInHierarchy && component.TryGetComponent<LobbyConsumableSlotUI>(out _)))
                 targets.Add(component.gameObject);
         }
+    }
+    // 캐릭터가 장착한 유물 칸(CharBtn/Relic 아래)인지 확인합니다.
+    static bool IsInsideCharacterRelicSlot(Transform target)
+    {
+        CharBtn charButton = target.GetComponentInParent<CharBtn>();
+        if (charButton == null)
+            return false;
+
+        Transform relic = charButton.transform.Find("Relic");
+        return relic != null && target.IsChildOf(relic);
     }
     public static bool IsUsable(GameObject target)
     {

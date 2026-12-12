@@ -360,11 +360,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
         if (readyRegionPressed)
         {
-            scope.CancelInner();
-            int region = scope.regionIndex == GamepadNavigationScope.ReadyRelicRegion
-                ? GamepadNavigationScope.ReadyCompoundRegion : GamepadNavigationScope.ReadyRelicRegion;
-            if (!TryFocusPanelRegion(region) && scope.regionIndex != GamepadNavigationScope.ReadyCompoundRegion)
-                TryFocusPanelRegion(GamepadNavigationScope.ReadyCompoundRegion);
+            // Ready 패널은 L3로 영역을 나누지 않습니다. (십자패드 위아래로 영역 이동)
             RefreshOverlay(pad);
             return;
         }
@@ -1275,11 +1271,18 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             int index = Mathf.Max(0, targets.IndexOf(scope.selected));
             next = targets[Mathf.Clamp(index + delta, 0, targets.Count - 1)];
         }
+        else if (scope.readyPanel != null && !IsChoosingReadyEquipmentTarget() && direction.y != 0 && scope.selected != null &&
+            scope.GetReadyRowIndex(scope.selected.transform) >= 0)
+        {
+            // Ready 패널: 위아래는 Relic → Compound → CharacterSelect → Bag 순서로 한 줄씩 이동합니다.
+            next = FindReadyRowTarget(direction.y);
+        }
         else
         {
             Vector2 origin = Position(scope.selected);
             bool canMoveAcrossReadyCharacters = direction.x != 0 && scope.readyPanel != null;
-            CharBtn readyCharacter = scope.readyPanel != null && !canMoveAcrossReadyCharacters && scope.selected != null
+            // 장비를 집은 상태(장착 대상 고르기)에서만 CharBtn 안에서 위아래 이동을 제한합니다.
+            CharBtn readyCharacter = scope.readyPanel != null && IsChoosingReadyEquipmentTarget() && !canMoveAcrossReadyCharacters && scope.selected != null
                 ? scope.selected.GetComponentInParent<CharBtn>() : null;
             ScrollRect compoundScroll = direction.x != 0 && scope.readyPanel != null &&
                 scope.regionIndex == GamepadNavigationScope.ReadyCompoundRegion &&
@@ -1287,6 +1290,9 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 ? scope.selected.GetComponentInParent<ScrollRect>() : null;
             RectTransform compoundContent = compoundScroll != null && compoundScroll.horizontal &&
                 compoundScroll.transform.IsChildOf(scope.CurrentRoot) ? compoundScroll.content : null;
+            // Ready 패널: 좌우 이동은 같은 줄 안에서만 합니다.
+            int readyRow = scope.readyPanel != null && !IsChoosingReadyEquipmentTarget() && scope.selected != null
+                ? scope.GetReadyRowIndex(scope.selected.transform) : -1;
             float best = float.PositiveInfinity;
             foreach (var target in targets)
             {
@@ -1294,6 +1300,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 if (readyCharacter != null && !target.transform.IsChildOf(readyCharacter.transform)) continue;
                 if (compoundContent != null && (!target.transform.IsChildOf(compoundContent) ||
                     !target.TryGetComponent<BattleBagItemSlotUI>(out _))) continue;
+                if (readyRow >= 0 && scope.GetReadyRowIndex(target.transform) != readyRow) continue;
                 Vector2 offset = Position(target) - origin;
                 if (scope.switchRegionsWithLeftStick && scope.characterSetting == null && direction.x != 0 &&
                     !IsSamePanelRow(scope.selected, target, offset.y)) continue;
@@ -1307,10 +1314,44 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (next == null || next == scope.selected) return;
         if (record != null && next.TryGetComponent(out Button category) && record.GamepadCategories.Contains(category))
             next = RecordCategoryFocus(record) ?? next;
-        scope.selected = next; SetHover(next); Reveal(next, direction.y);
+        scope.selected = next; scope.SyncReadyRegionToSelection(); SetHover(next); Reveal(next, direction.y);
         if (record != null) record.SelectGamepadIcon(next);
         if (scope.selectOnMove) Activate(next);
     }
+    // Ready 패널: 바로 위/아래 줄(Relic → Compound → CharacterSelect → Bag)에서 가로 위치가 가장 가까운 칸을 찾습니다.
+    // 그 줄에 갈 칸이 없으면 다음 줄로 건너뛰고, 더 갈 줄이 없으면 null을 돌려줍니다.
+    GameObject FindReadyRowTarget(int verticalDirection)
+    {
+        int row = scope.GetReadyRowIndex(scope.selected.transform);
+        if (row < 0)
+            return null;
+
+        Vector2 origin = Position(scope.selected);
+        int step = verticalDirection > 0 ? -1 : 1;
+        for (int r = row + step; r >= 0 && r < scope.ReadyRowCount; r += step)
+        {
+            GameObject rowBest = null;
+            float bestDistance = float.PositiveInfinity;
+            foreach (var target in targets)
+            {
+                if (target == scope.selected || scope.GetReadyRowIndex(target.transform) != r)
+                    continue;
+
+                float distance = Mathf.Abs(Position(target).x - origin.x);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    rowBest = target;
+                }
+            }
+
+            if (rowBest != null)
+                return rowBest;
+        }
+
+        return null;
+    }
+
     void FocusErosionRegion(int region) => FocusSecondaryRegion(region, skipEmpty: true);
 
     static bool IsSamePanelRow(GameObject current, GameObject target, float verticalOffset)
@@ -2294,8 +2335,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 else if ((targets.Count > 1 || (inErosionRegion && scope.regionIndex == 1 && targets.Count == 1)) &&
                          scope != lobbyIconBar && focusedLobbyIcon == null)
                 {
-                    bool readyCharacterMovement = scope.readyPanel != null && !HasInnerSelection() &&
-                        scope.regionIndex == GamepadNavigationScope.ReadyCharacterRegion;
+                    // Ready 패널은 십자패드 전방향으로 영역을 이동합니다.
+                    bool readyCharacterMovement = false;
                     string movementIcon = scope.showHorizontalDpadHint || IsChoosingReadyEquipmentTarget() || readyCharacterMovement
                         ? profile.DpadHorizontalIcon(pad)
                         : scope.showVerticalDpadHint ? profile.DpadVerticalIcon(pad) : profile.MovementIcon(pad);
@@ -2314,7 +2355,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 if (scope.secondaryHint == null && scope.secondaryButton != null &&
                     GamepadNavigationScope.IsUsable(scope.secondaryButton.gameObject))
                     text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Secondary), pad) + " " + scope.secondaryLabel;
-                if (scope.readyPanel != null || inErosionRegion || (scope.switchRegionsWithLeftStick && focusedLobbyIcon == null))
+                if (inErosionRegion || (scope.switchRegionsWithLeftStick && focusedLobbyIcon == null))
                     text += "   " + profile.Icon(GamepadButton.LeftStick, pad) + " 영역 전환";
                 if (scope.battle != null) text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.ChangeRegion), pad) + " 영역 전환";
                 if (scope.allowShortcuts) text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Modifier), pad) + " 패널";

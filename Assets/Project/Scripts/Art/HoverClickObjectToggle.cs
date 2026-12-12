@@ -11,6 +11,8 @@ public class HoverClickObjectToggle : MonoBehaviour,
     [Header("Targets")]
     [Tooltip("호버 또는 클릭 선택 상태일 때 활성화할 오브젝트들입니다. Inspector에서 원하는 만큼 추가할 수 있습니다.")]
     [SerializeField] private GameObject[] targetObjects;
+    [Tooltip("호버 또는 클릭 선택 상태일 때 비활성화할 오브젝트들입니다. Target Objects와 반대로 동작하며, 상태가 끝나면 다시 활성화됩니다.")]
+    [SerializeField] private GameObject[] hideObjects;
 
     [Header("Click")]
     [Tooltip("Show the targets only for a short pulse on click, including gamepad shortcuts.")]
@@ -233,7 +235,7 @@ public class HoverClickObjectToggle : MonoBehaviour,
     private void SetHoverOpacity(float opacity)
     {
         hoverOpacity = opacity;
-        if (targetObjects == null)
+        if (targetObjects == null && hideObjects == null)
             return;
 
         bool visible = opacity > 0f;
@@ -251,15 +253,27 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
     private void SetTargetsActive(bool active)
     {
-        if (targetObjects == null)
-            return;
-
-        for (int i = 0; i < targetObjects.Length; i++)
+        if (targetObjects != null)
         {
-            GameObject target = targetObjects[i];
+            for (int i = 0; i < targetObjects.Length; i++)
+            {
+                GameObject target = targetObjects[i];
 
-            if (target != null)
-                target.SetActive(active);
+                if (target != null)
+                    target.SetActive(active);
+            }
+        }
+
+        // 숨길 오브젝트는 Target Objects와 반대로 켜고 끕니다.
+        if (hideObjects != null)
+        {
+            for (int i = 0; i < hideObjects.Length; i++)
+            {
+                GameObject hideTarget = hideObjects[i];
+
+                if (hideTarget != null && hideTarget.activeSelf == active)
+                    hideTarget.SetActive(!active);
+            }
         }
     }
 }

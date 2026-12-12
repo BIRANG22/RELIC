@@ -48,6 +48,10 @@ public class CharBtn : MonoBehaviour,
     [SerializeField] private float charBtnHoverTransitionDuration = 0.15f;
     [Tooltip("Info_Panel의 CharBtn Back에 마우스를 올렸을 때 사용할 색입니다.")]
     [SerializeField] private Color infoPanelHoverBackgroundColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    [Tooltip("CharBtn의 Line에 마우스를 올렸을 때 색입니다. 잠긴 캐릭터에는 적용되지 않습니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color characterHoverLineColor = new Color32(0xEE, 0xEE, 0xEE, 0xFF);
+    [Tooltip("CharBtn의 평소 Line 색입니다. 알파는 유지하고 RGB만 적용됩니다.")]
+    [SerializeField] private Color characterNormalLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
 
     [Header("Info Panel Character Button")]
     [Tooltip("Char/Image. 비워두면 새 Info_Panel 구조에서 자동으로 찾습니다.")]
@@ -94,8 +98,6 @@ public class CharBtn : MonoBehaviour,
     [SerializeField] private float viewedCharacterScale = 1.2f;
     [SerializeField] private float viewedCharacterTransitionDuration = 0.2f;
 
-    private static readonly Color CharacterHoverLineColor = new Color32(0xEE, 0xEE, 0xEE, 0xFF);
-    private static readonly Color CharacterNormalLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     private Image characterHoverLine;
 
     private void UpdateCharacterHoverLine(bool hovering)
@@ -106,7 +108,7 @@ public class CharBtn : MonoBehaviour,
             if (line != null) characterHoverLine = line.GetComponent<Image>();
         }
         if (characterHoverLine == null) return;
-        Color color = hovering && !isLocked ? CharacterHoverLineColor : CharacterNormalLineColor;
+        Color color = hovering && !isLocked ? characterHoverLineColor : characterNormalLineColor;
         color.a = characterHoverLine.color.a;
         characterHoverLine.color = color;
     }

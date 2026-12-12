@@ -17,10 +17,58 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     [Tooltip("마우스를 올렸을 때 Back 색입니다. 알파는 패널 페이드가 조절하므로 RGB만 적용됩니다.")]
     [SerializeField] private Color backHoverColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
     private bool hovered;
+    [Tooltip("패드 커서가 이 칸에 있을 때 켜는 오브젝트입니다. 비어 있으면 자식 이름 'Select'로 자동으로 찾습니다.")]
+    [SerializeField] private GameObject gamepadFocusIndicator;
+    private bool gamepadFocusIndicatorResolved;
+    private bool gamepadFocusApplied;
+    private bool lastGamepadFocused;
 
     public bool GamepadInteractable => panel != null && panel.CanUseSlot(displayedItemId);
 
-    private void OnEnable() => displayedItemId = null;
+    private void OnEnable()
+    {
+        displayedItemId = null;
+        gamepadFocusApplied = false;
+    }
+
+    // 패드 커서가 이 칸으로 들어오거나 나갈 때 Select(gamepadFocusIndicator)를 갱신합니다.
+    private void LateUpdate()
+    {
+        ResolveGamepadFocusIndicator();
+        if (gamepadFocusIndicator == null)
+            return;
+
+        bool focused = GamepadNavigationRouter.IsGamepadFocused(transform);
+        if (gamepadFocusApplied && focused == lastGamepadFocused)
+            return;
+
+        gamepadFocusApplied = true;
+        lastGamepadFocused = focused;
+        if (gamepadFocusIndicator.activeSelf != focused)
+            gamepadFocusIndicator.SetActive(focused);
+    }
+
+    private void ResolveGamepadFocusIndicator()
+    {
+        if (gamepadFocusIndicatorResolved)
+            return;
+
+        gamepadFocusIndicatorResolved = true;
+        if (gamepadFocusIndicator == null)
+        {
+            Transform select = transform.Find("Select");
+            if (select != null)
+                gamepadFocusIndicator = select.gameObject;
+        }
+
+        // Select가 클릭/드롭을 가로막지 않도록 Raycast를 끕니다.
+        if (gamepadFocusIndicator != null)
+        {
+            Graphic[] graphics = gamepadFocusIndicator.GetComponentsInChildren<Graphic>(true);
+            for (int i = 0; i < graphics.Length; i++)
+                graphics[i].raycastTarget = false;
+        }
+    }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
