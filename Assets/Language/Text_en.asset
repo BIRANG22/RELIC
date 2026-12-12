@@ -4500,7 +4500,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31304009331744770
-    m_Localized: Ready
+    m_Localized: Prepare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11938458548839771
+    m_Localized: Open
     m_Metadata:
       m_Items: []
   - m_Id: 31308790607618048

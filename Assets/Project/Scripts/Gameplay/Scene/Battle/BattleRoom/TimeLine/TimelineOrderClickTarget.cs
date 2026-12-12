@@ -16,6 +16,7 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
     private bool baseScaleCached;
     private Coroutine scaleRoutine;
     private TimelineSkillIconHoverUI gamepadHoveredSkill;
+    private BattleTimelineMonsterHoverTarget gamepadHoveredMonster;
     private bool hasGamepadFocus;
     private GameObject focusedSkillSelect;
 
@@ -72,7 +73,11 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
                 SetGamepadFocus(true);
                 gamepadHoveredSkill = GetComponentInChildren<TimelineSkillIconHoverUI>();
                 if (gamepadHoveredSkill != null && gamepadHoveredSkill.gameObject != gameObject)
+                {
                     gamepadHoveredSkill.OnPointerEnter(eventData);
+                    if (gamepadHoveredSkill.TryGetComponent(out gamepadHoveredMonster))
+                        gamepadHoveredMonster.OnPointerEnter(eventData);
+                }
                 else
                     gamepadHoveredSkill = null;
             }
@@ -114,6 +119,9 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
         if (gamepadHoveredSkill != null)
             gamepadHoveredSkill.OnPointerExit(eventData);
         gamepadHoveredSkill = null;
+        if (gamepadHoveredMonster != null)
+            gamepadHoveredMonster.OnPointerExit(eventData);
+        gamepadHoveredMonster = null;
     }
 
     private void CacheBaseScale()

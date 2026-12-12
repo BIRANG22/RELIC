@@ -34,7 +34,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     internal static readonly Color InfoEquipmentLineNormalColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     internal static readonly Color InfoEquipmentLineHighlightColor = Color.white;
     internal static readonly Color InfoEquipmentLineDisabledColor = new Color32(0x77, 0x77, 0x77, 0xFF);
-    private static readonly Color InfoEquipmentBackHoverColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    private static readonly Color InfoEquipmentBackHoverColor = UIHoverColor.LobbyBackHighlight;
     private static readonly Color InfoRelicBackNormalColor = new Color32(0x00, 0x00, 0x00, 0xFF);
     private static readonly Color InfoCompoundBackNormalColor = new Color32(0x00, 0x00, 0x00, 0xFF);
 

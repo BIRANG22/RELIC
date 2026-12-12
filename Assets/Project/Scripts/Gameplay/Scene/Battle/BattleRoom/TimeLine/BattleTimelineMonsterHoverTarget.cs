@@ -6,9 +6,14 @@ public class BattleTimelineMonsterHoverTarget : MonoBehaviour, IPointerEnterHand
 {
     private string monsterRuntimeId;
     private MonsterUnit hoveredMonster;
+    private bool showFocusedStatusEffects;
 
     public void SetMonsterRuntimeId(string runtimeId)
     {
+        if (monsterRuntimeId == runtimeId)
+            return;
+
+        ClearHover();
         monsterRuntimeId = runtimeId;
     }
 
@@ -22,29 +27,35 @@ public class BattleTimelineMonsterHoverTarget : MonoBehaviour, IPointerEnterHand
             hoveredMonster = monster;
             monster.SetTimelineHoverHighlight(true);
             monster.ShowTemporaryHUD(0f);
+            monster.ShowAttackRangePreviewFromTimeline();
+            showFocusedStatusEffects = GamepadNavigationRouter.UsingGamepad &&
+                !GamepadNavigationRouter.UsingGamepadPointer && GamepadNavigationRouter.Dispatching;
+            if (showFocusedStatusEffects)
+                monster.ShowStatusHoverTooltip();
         }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        MonsterUnit monster = hoveredMonster != null ? hoveredMonster : FindMonster();
-
-        if (monster != null)
-        {
-            monster.SetTimelineHoverHighlight(false);
-            monster.HideTemporaryHUD();
-        }
-
-        hoveredMonster = null;
+        ClearHover();
     }
 
     private void OnDisable()
+    {
+        ClearHover();
+    }
+
+    private void ClearHover()
     {
         if (hoveredMonster == null)
             return;
 
         hoveredMonster.SetTimelineHoverHighlight(false);
+        hoveredMonster.HideAttackRangePreviewFromTimeline();
         hoveredMonster.HideTemporaryHUD();
+        if (showFocusedStatusEffects)
+            hoveredMonster.HideStatusHoverTooltip();
+        showFocusedStatusEffects = false;
         hoveredMonster = null;
     }
 
@@ -60,7 +71,7 @@ public class BattleTimelineMonsterHoverTarget : MonoBehaviour, IPointerEnterHand
 
         for (int i = 0; i < monsters.Length; i++)
         {
-            if (monsters[i] == null || monsters[i].RuntimeData == null)
+            if (monsters[i] == null || monsters[i].RuntimeData == null || monsters[i].RuntimeData.IsDead)
                 continue;
 
             if (monsters[i].RuntimeData.RuntimeId == monsterRuntimeId)

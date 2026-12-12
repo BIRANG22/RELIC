@@ -4750,7 +4750,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31304009331744770
-    m_Localized: "\uC900\uBE44"
+    m_Localized: "\uC815\uBE44"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11938458548839771
+    m_Localized: "\uC5F4\uAE30"
     m_Metadata:
       m_Items: []
   - m_Id: 31308790607618048

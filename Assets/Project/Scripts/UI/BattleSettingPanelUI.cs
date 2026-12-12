@@ -93,6 +93,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     private sealed class CharacterView
     {
         public Transform Root;
+        public Image FocusLine;
+        public Color OriginalFocusLineColor;
         public Image Portrait;
         public RectTransform PortraitFrame;
         public GameObject ProfilePrefab;
@@ -121,6 +123,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     [SerializeField] private Button openButton;
     [SerializeField] private Button closeButton;
     [SerializeField] private Transform characterContent;
+    [SerializeField] private Color characterFocusLineColor = new Color32(0x91, 0x86, 0x60, 0xFF);
     [Header("Character Profile Framing")]
     [SerializeField] private Vector2 profileReferenceSize = new Vector2(750f, 700f);
     [SerializeField] private Vector3 profilePrefabPosition = new Vector3(0f, -2.3f, 0f);
@@ -128,19 +131,142 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     [SerializeField] private BattleCharacterPanelUI battleCharacterPanel;
 
     private readonly CharacterView[] views = new CharacterView[PartySlotCount];
-    public void CollectGamepadTargets(List<GameObject> targets)
+    private GameObject activeGamepadSelect;
+    private Image focusedSlotBack;
+    private Color focusedSlotOriginalColor;
+    internal bool ShowingGamepadEffects { get; private set; }
+
+    internal void ToggleGamepadEffects() => ShowingGamepadEffects = !ShowingGamepadEffects;
+
+    private int FindCharacterSlot(GameObject selected)
     {
-        targets.Clear();
+        return selected == null ? -1 : Array.FindIndex(views, view => view?.Root != null &&
+            selected.transform.IsChildOf(view.Root));
+    }
+
+    internal GameObject GetAdjacentCharacterTarget(GameObject selected, int direction, List<GameObject> targets)
+    {
+        int currentSlot = FindCharacterSlot(selected);
+        string targetPath = string.Empty;
+        if (currentSlot >= 0)
+        {
+            for (Transform child = selected.transform; child != views[currentSlot].Root; child = child.parent)
+                targetPath = string.IsNullOrEmpty(targetPath) ? child.name : child.name + "/" + targetPath;
+        }
+        else
+        {
+            currentSlot = direction < 0 ? 0 : views.Length - 1;
+        }
+
+        for (int step = 1; step <= views.Length; step++)
+        {
+            int slot = (currentSlot + direction * step + views.Length) % views.Length;
+            Transform root = views[slot]?.Root;
+            if (root == null || !root.gameObject.activeInHierarchy)
+                continue;
+
+            CollectCharacterTargets(views[slot], targets);
+            if (targets.Count == 0)
+                continue;
+
+            Transform matchingTarget = FindPath(root, targetPath);
+            return matchingTarget != null && targets.Contains(matchingTarget.gameObject)
+                ? matchingTarget.gameObject : targets[0];
+        }
+
+        CollectGamepadTargets(targets, selected);
+        return selected;
+    }
+
+    private void RefreshGamepadCharacterFocus(GameObject selected)
+    {
+        Transform focus = selected != null ? selected.transform : null;
+        GameObject nextSelect = null;
+        Image nextBack = null;
         foreach (var view in views)
         {
-            if (view == null || view.Root == null || !view.Root.gameObject.activeInHierarchy) continue;
-            Add(view.Passive); Add(view.Ultimate);
-            foreach (var slot in view.Memories) Add(slot);
-            Add(view.ActiveRelic);
-            foreach (var slot in view.Artifacts) Add(slot);
-            foreach (var slot in view.Runes) Add(slot);
-            Add(view.HpHoverArea); Add(view.ManaHoverArea); Add(view.RegenHoverArea); Add(view.KarmaHoverArea);
+            if (view?.Root == null)
+                continue;
+
+            bool focused = focus != null && view.Root.gameObject.activeInHierarchy && focus.IsChildOf(view.Root);
+            if (view.FocusLine != null)
+            {
+                Color color = focused ? characterFocusLineColor : view.OriginalFocusLineColor;
+                color.a = view.FocusLine.color.a;
+                if (view.FocusLine.color != color)
+                    view.FocusLine.color = color;
+            }
+
+            if (!focused)
+                continue;
+
+            for (Transform current = focus; current != null && current != view.Root; current = current.parent)
+            {
+                nextBack ??= GetImage(current.Find("Back")) ?? GetImage(current.Find("back"));
+                Transform marker = current.Find("Select");
+                if (marker == null)
+                    continue;
+
+                nextSelect = marker.gameObject;
+                break;
+            }
         }
+
+        if (focusedSlotBack != nextBack)
+        {
+            if (focusedSlotBack != null)
+                focusedSlotBack.color = focusedSlotOriginalColor;
+            focusedSlotBack = nextBack;
+            if (focusedSlotBack != null)
+            {
+                focusedSlotOriginalColor = focusedSlotBack.color;
+                Color highlight = UIHoverColor.LobbyBackHighlight;
+                highlight.a = focusedSlotOriginalColor.a;
+                focusedSlotBack.color = highlight;
+            }
+        }
+
+        if (activeGamepadSelect == nextSelect)
+            return;
+
+        if (activeGamepadSelect != null)
+            activeGamepadSelect.SetActive(false);
+        activeGamepadSelect = nextSelect;
+        if (activeGamepadSelect != null)
+            activeGamepadSelect.SetActive(true);
+    }
+
+    public void CollectGamepadTargets(List<GameObject> targets, GameObject selected)
+    {
+        targets.Clear();
+        int slot = FindCharacterSlot(selected);
+        if (slot >= 0)
+        {
+            CollectCharacterTargets(views[slot], targets);
+            if (targets.Count != 0)
+                return;
+        }
+
+        foreach (CharacterView view in views)
+        {
+            CollectCharacterTargets(view, targets);
+            if (targets.Count != 0)
+                return;
+        }
+    }
+
+    private static void CollectCharacterTargets(CharacterView view, List<GameObject> targets)
+    {
+        targets.Clear();
+        if (view?.Root == null || !view.Root.gameObject.activeInHierarchy)
+            return;
+
+        Add(view.Passive);
+        foreach (var slot in view.Memories) Add(slot);
+        Add(view.Ultimate);
+        foreach (var slot in view.Artifacts) Add(slot);
+        foreach (var slot in view.Runes) Add(slot);
+
         void Add(Component target)
         {
             if (target != null && GamepadNavigationScope.IsUsable(target.gameObject) && !targets.Contains(target.gameObject))
@@ -148,22 +274,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         }
     }
 
-    private void RefreshGamepadResourceHover()
-    {
-        resourceHoverState.Clear();
-        foreach (var view in views)
-        {
-            if (view == null || view.Root == null || !view.Root.gameObject.activeInHierarchy) continue;
-            Check(view.HpHoverArea, TooltipKind.HP);
-            Check(view.ManaHoverArea, TooltipKind.Mana);
-            Check(view.RegenHoverArea, TooltipKind.Recovery);
-            Check(view.KarmaHoverArea, TooltipKind.Karma);
-        }
-        void Check(RectTransform target, TooltipKind kind)
-        {
-            if (GamepadNavigationRouter.IsGamepadFocused(target)) resourceHoverState.Enter(target, kind);
-        }
-    }
     private readonly List<TooltipBinding> tooltipBindings = new List<TooltipBinding>(60);
     private readonly ResourceHoverState resourceHoverState = new ResourceHoverState();
     private TooltipBinding activeTooltipBinding;
@@ -286,6 +396,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             BringPanelToFront();
             MaintainPause();
             Refresh(false);
+            bool usingPadFocus = GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
+            RefreshGamepadCharacterFocus(usingPadFocus ? EventSystem.current?.currentSelectedGameObject : null);
             UpdateTooltipHover();
             UpdateTooltipFades();
         }
@@ -319,6 +431,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
     public void Close()
     {
+        ShowingGamepadEffects = false;
+        RefreshGamepadCharacterFocus(null);
         resourceHoverState.Clear();
         displayedResourceTarget = null;
         HideAllTooltips();
@@ -472,6 +586,10 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
             CharacterView view = views[i] ?? new CharacterView();
             view.Root = root;
+            Image focusLine = GetImage(FindPath(root, "Back/Line"));
+            if (view.FocusLine != focusLine && focusLine != null)
+                view.OriginalFocusLineColor = focusLine.color;
+            view.FocusLine = focusLine;
             view.Portrait = GetImage(FindPath(root, "Icon/Mask/Image")) ?? GetIconInSection(root, "Icon");
             view.PortraitFrame = FindPath(root, "Icon/Mask") as RectTransform ?? view.Portrait?.rectTransform;
             view.Job = GetImage(FindPath(root, "Job/Image"));
@@ -706,7 +824,9 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
     private void UpdateTooltipHover()
     {
-        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer) RefreshGamepadResourceHover();
+        bool usingPadFocus = GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
+        if (usingPadFocus)
+            resourceHoverState.Clear();
         RectTransform resourceTarget = resourceHoverState.Target;
         if (resourceTarget != displayedResourceTarget)
         {
@@ -723,7 +843,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             return;
         }
 
-        TooltipBinding hovered = FindHoveredBinding(tooltipBindings);
+        TooltipBinding hovered = usingPadFocus && !ShowingGamepadEffects ? null : FindHoveredBinding(tooltipBindings);
         // When the pointer moves from an icon onto its description, keep that
         // popup open so its underlined links can actually be hovered.
         if (hovered == null && activeTooltipBinding != null &&

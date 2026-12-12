@@ -6,6 +6,7 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
 {
     [SerializeField] private LobbyConsumablePanelUI panel;
     [SerializeField] private Image back;
+    [SerializeField] private LobbyReferenceMesh zoneMesh;
     [SerializeField] private Image icon;
     [SerializeField] private Image placeholder;
     [SerializeField] private Image line;
@@ -14,8 +15,8 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     [Header("Back Colors")]
     [Tooltip("평소 Back 색입니다. 알파는 패널 페이드가 조절하므로 RGB만 적용됩니다.")]
     [SerializeField] private Color backNormalColor = new Color(0.1f, 0.1f, 0.1f, 1f);
-    [Tooltip("마우스를 올렸을 때 Back 색입니다. 알파는 패널 페이드가 조절하므로 RGB만 적용됩니다.")]
-    [SerializeField] private Color backHoverColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    [Tooltip("마우스 호버와 패드 포커스에 사용하는 Back 색입니다. 알파는 패널 페이드가 조절합니다.")]
+    [SerializeField] private Color backHoverColor = UIHoverColor.LobbyBackHighlight;
     private bool hovered;
     [Tooltip("패드 커서가 이 칸에 있을 때 켜는 오브젝트입니다. 비어 있으면 자식 이름 'Select'로 자동으로 찾습니다.")]
     [SerializeField] private GameObject gamepadFocusIndicator;
@@ -35,17 +36,15 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     private void LateUpdate()
     {
         ResolveGamepadFocusIndicator();
-        if (gamepadFocusIndicator == null)
-            return;
-
         bool focused = GamepadNavigationRouter.IsGamepadFocused(transform);
         if (gamepadFocusApplied && focused == lastGamepadFocused)
             return;
 
         gamepadFocusApplied = true;
         lastGamepadFocused = focused;
-        if (gamepadFocusIndicator.activeSelf != focused)
+        if (gamepadFocusIndicator != null && gamepadFocusIndicator.activeSelf != focused)
             gamepadFocusIndicator.SetActive(focused);
+        RefreshFeedback();
     }
 
     private void ResolveGamepadFocusIndicator()
@@ -72,7 +71,8 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        hovered = true;
+        if (!GamepadNavigationRouter.Dispatching)
+            hovered = true;
         RefreshFeedback();
     }
 
@@ -88,7 +88,10 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
 
     private void RefreshFeedback()
     {
-        bool canHighlight = hovered && GamepadInteractable;
+        bool canHighlight = isActiveAndEnabled &&
+            (hovered || GamepadNavigationRouter.IsGamepadFocused(transform));
+        if (zoneMesh != null)
+            zoneMesh.SetFillHighlight(canHighlight ? backHoverColor : (Color?)null);
         if (back != null)
         {
             Color tint = canHighlight ? backHoverColor : backNormalColor;

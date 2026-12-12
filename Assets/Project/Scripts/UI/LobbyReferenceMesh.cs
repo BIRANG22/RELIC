@@ -24,7 +24,15 @@ public sealed class LobbyReferenceMesh : BaseMeshEffect
     private VertexHelper mesh;
     private Rect rect;
     private Color tint;
+    private Color? fillHighlight;
     private float pixelScale = 1f;
+
+    internal void SetFillHighlight(Color? color)
+    {
+        if (fillHighlight == color) return;
+        fillHighlight = color;
+        if (graphic != null) graphic.SetVerticesDirty();
+    }
 
     // Blur replicas copy presentation only; no source behaviour or UI state is cloned.
     internal void CopyAppearanceTo(LobbyReferenceMesh target)
@@ -46,6 +54,7 @@ public sealed class LobbyReferenceMesh : BaseMeshEffect
         target.verticalEdgeFade = verticalEdgeFade;
         target.minimumPixelWidth = minimumPixelWidth;
         target.antiAliasPixels = antiAliasPixels;
+        target.SetFillHighlight(fillHighlight);
         target.enabled = enabled;
         if (changed && target.graphic != null) target.graphic.SetVerticesDirty();
     }
@@ -110,6 +119,12 @@ public sealed class LobbyReferenceMesh : BaseMeshEffect
         float x = Mathf.InverseLerp(rect.xMin, rect.xMax, p.x);
         float y = Mathf.InverseLerp(rect.yMin, rect.yMax, p.y);
         Color c = Color.Lerp(Color.Lerp(bottomLeft, bottomRight, x), Color.Lerp(topLeft, topRight, x), y) * tint;
+        if (fillHighlight is Color highlight)
+        {
+            highlight.a *= c.a;
+            c = highlight;
+        }
+
         if (shape == Shape.RadialGradient)
         {
             float distance = new Vector2(x * 2f - 1f, y * 2f - 1f).magnitude;

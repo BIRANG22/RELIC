@@ -243,8 +243,7 @@ public class BattlePlayButton : MonoBehaviour
 
     private void ResolveButtonLabel()
     {
-        // The play button can contain other TMP labels. Bind specifically to PlayText.
-        Transform playText = transform.Find("PlayText");
+        Transform playText = transform.Find(openReadyPanelOnly ? "Label" : "PlayText");
         if (playText != null)
         {
             TMP_Text exactLabel = playText.GetComponent<TMP_Text>();
@@ -389,9 +388,8 @@ public class BattlePlayButton : MonoBehaviour
         if (buttonLabel == null)
             return;
 
-        bool isDepartureLabel = !openReadyPanelOnly && buttonLabel.name == "PlayText";
-        string key = isDepartureLabel ? "ui.ready_panel.depart" : "ui.ready_panel.playtext.fbc84ad2";
-        string koreanFallback = isDepartureLabel ? "\uCD9C\uC815" : "탐사";
+        string key = openReadyPanelOnly ? "ui.lobby.play.ready" : "ui.ready_panel.playtext.fbc84ad2";
+        string koreanFallback = openReadyPanelOnly ? "정비" : "탐사";
         LocalizedTMPText localizer = buttonLabel.GetComponent<LocalizedTMPText>();
         if (localizer == null)
             localizer = buttonLabel.gameObject.AddComponent<LocalizedTMPText>();
@@ -644,7 +642,7 @@ internal static class LobbyReadyButtonLocalizationRepair
                     candidate.transform.parent.name != "Lobby_button")
                     continue;
 
-                Transform textChild = candidate.transform.Find("Text (TMP)");
+                Transform textChild = candidate.transform.Find("Label") ?? candidate.transform.Find("Text (TMP)");
                 TMP_Text label = textChild != null
                     ? textChild.GetComponent<TMP_Text>()
                     : candidate.GetComponentInChildren<TMP_Text>(true);
@@ -654,7 +652,7 @@ internal static class LobbyReadyButtonLocalizationRepair
                 LocalizedTMPText localizer = label.GetComponent<LocalizedTMPText>();
                 if (localizer == null)
                     localizer = label.gameObject.AddComponent<LocalizedTMPText>();
-                localizer.Configure(ReadyLabelKey, "준비", false);
+                localizer.Configure(ReadyLabelKey, "정비", false);
             }
         }
     }
