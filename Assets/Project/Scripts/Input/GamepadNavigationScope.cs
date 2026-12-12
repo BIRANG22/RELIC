@@ -255,9 +255,9 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             if (cancelButton != null && IsUsable(cancelButton.gameObject)) targets.Add(cancelButton.gameObject);
             return;
         }
-        if (battle != null && regionIndex == 1)
+        if (battle != null && battle.IsInspectingTimelineOrders)
         { battle.CollectTimelineTargets(targets); return; }
-        if (battle != null && regionIndex == 2)
+        if (battle != null && battle.IsSelectingConsumable)
         { battle.CollectConsumableTargets(targets); return; }
         if (battleSetting != null)
         {
@@ -314,6 +314,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     }
     void CollectRoot(Transform root, List<GameObject> targets, GameObject optionsPrimary, GameObject optionsSave)
     {
+        bool battleActionFocus = regionIndex == 0 && battle?.timeline != null && battle.timeline.IsPlayerReservationInputActive;
         foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(false))
         {
             // Audio observes clicks; it does not make a panel an actionable control.
@@ -336,7 +337,9 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             if (equipmentSelection != null && equipmentSelection.GamepadHasSelection &&
                 primaryButton != null && component.gameObject == primaryButton.gameObject) continue;
             if (battle != null && regionIndex == 0 && battle.IsConsumableTarget(component.gameObject)) continue;
-            if (IsUsable(component.gameObject) ||
+            bool canFocusAction = battleActionFocus && component is Button &&
+                component.TryGetComponent(out BattleCharacterSkillHoverUI actionHover) && actionHover.HasGamepadFocusIndicator;
+            if (canFocusAction || IsUsable(component.gameObject) ||
                 (switchRegionsWithLeftStick && component.TryGetComponent<CultureTankInventorySlotClickRelay>(out _)) ||
                 // Ready 패널: 빈 PartyConsumables 칸도 이동 대상에 포함합니다.
                 (readyPanel != null && component.gameObject.activeInHierarchy && component.TryGetComponent<LobbyConsumableSlotUI>(out _)))
