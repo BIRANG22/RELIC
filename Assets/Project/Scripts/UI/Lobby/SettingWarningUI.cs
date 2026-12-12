@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization.Components;
+using UnityEngine.Localization.Settings;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SettingWarningUI : MonoBehaviour
@@ -39,14 +40,20 @@ public class SettingWarningUI : MonoBehaviour
     [SerializeField] private int topSortingOrder = MinimumTopSortingOrder;
     [SerializeField] private bool setAsLastSiblingOnShow = true;
 
+    [Header("Sound")]
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string lobbyWarningSound = "ui.warning.text";
+
     private Canvas sortingCanvas;
     private Vector2 baseAnchoredPosition;
     private float timer;
+    private float currentShowDuration;
     private bool isShowing;
+    private Scene messageScene;
 
     private void Awake()
     {
         Instance = this;
+        SceneManager.activeSceneChanged += HandleActiveSceneChanged;
 
         EnsureRuntimeOwnedMessageText();
 
@@ -90,18 +97,27 @@ public class SettingWarningUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
         if (Instance == this)
             Instance = null;
     }
 
-    public static bool ShowMessage(string message)
+    private void HandleActiveSceneChanged(Scene previousScene, Scene nextScene)
+    {
+        if (isShowing && messageScene == previousScene)
+            HideImmediate();
+    }
+
+    public static bool ShowMessage(string message) => ShowMessage(message, null);
+
+    internal static bool ShowMessage(string message, float? holdDuration)
     {
         SettingWarningUI warningUI = ResolveInstance();
 
         if (warningUI == null)
             return false;
 
-        warningUI.Show(message);
+        warningUI.Show(message, holdDuration);
         return true;
     }
 
@@ -141,13 +157,6 @@ public class SettingWarningUI : MonoBehaviour
         return FindFirstObjectByType<SettingWarningUI>(FindObjectsInactive.Include);
     }
 
-    private void OnEnable()
-    {
-        EnsureTopSorting();
-
-        if (moveTarget != null && !isShowing)
-            baseAnchoredPosition = moveTarget.anchoredPosition;
-    }
 
     private void Update()
     {
@@ -160,24 +169,29 @@ public class SettingWarningUI : MonoBehaviour
         UpdateMotion(timer);
         UpdateScale(timer);
 
-        float totalDuration = fadeInTime + showDuration + fadeOutTime;
+        float totalDuration = fadeInTime + currentShowDuration + fadeOutTime;
 
         if (timer >= totalDuration)
             HideImmediate();
     }
 
-    public void Show(string message)
+    public void Show(string message) => Show(message, null);
+
+    private void Show(string message, float? holdDuration)
     {
         if (string.IsNullOrEmpty(message))
             return;
 
-        EnsureRuntimeOwnedMessageText();
+        messageScene = SceneManager.GetActiveScene();
+        bool playSound = !isShowing && messageScene.name == SceneName.Lobby &&
+            !string.IsNullOrWhiteSpace(lobbyWarningSound);
 
-        if (moveTarget != null)
-            baseAnchoredPosition = moveTarget.anchoredPosition - endOffset;
+        gameObject.SetActive(true);
+        BringToFront();
 
         if (messageText != null)
         {
+            LocaleTMPFontGuard.PrepareLocalized(messageText, LocalizationSettings.SelectedLocale);
             messageText.text = message;
             messageText.color = warningTextColor;
         }
@@ -185,11 +199,12 @@ public class SettingWarningUI : MonoBehaviour
         if (backgroundImage != null)
             backgroundImage.color = normalBackgroundColor;
 
-        gameObject.SetActive(true);
-        BringToFront();
-
         timer = 0f;
+        currentShowDuration = holdDuration ?? showDuration;
         isShowing = true;
+
+        if (playSound && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySfx(lobbyWarningSound);
 
         SetAlpha(0f);
 
@@ -205,23 +220,18 @@ public class SettingWarningUI : MonoBehaviour
 
     private void EnsureRuntimeOwnedMessageText()
     {
-        if (GetComponent<LocalizationAutoBindingIgnore>() == null)
-            gameObject.AddComponent<LocalizationAutoBindingIgnore>();
-
         if (messageText == null)
             return;
 
-        LocalizedTMPText staticLocalizer = messageText.GetComponent<LocalizedTMPText>();
-        if (staticLocalizer != null)
-            staticLocalizer.enabled = false;
+        LocalizedTMPText.ProtectDynamicOwnership(messageText);
+        if (!messageText.TryGetComponent<LocalizationAutoBindingIgnore>(out _))
+            messageText.gameObject.AddComponent<LocalizationAutoBindingIgnore>();
 
         DynamicLocalizedTMPText dynamicLocalizer = messageText.GetComponent<DynamicLocalizedTMPText>();
         if (dynamicLocalizer != null)
             dynamicLocalizer.enabled = false;
 
-        LocalizeStringEvent stringEvent = messageText.GetComponent<LocalizeStringEvent>();
-        if (stringEvent != null)
-            stringEvent.enabled = false;
+
     }
 
     public void HideImmediate()
@@ -253,10 +263,10 @@ public class SettingWarningUI : MonoBehaviour
             return Mathf.Clamp01(time / fadeInTime);
         }
 
-        if (time <= fadeInTime + showDuration)
+        if (time <= fadeInTime + currentShowDuration)
             return 1f;
 
-        float fadeOutElapsed = time - fadeInTime - showDuration;
+        float fadeOutElapsed = time - fadeInTime - currentShowDuration;
 
         if (fadeOutTime <= 0f)
             return 0f;

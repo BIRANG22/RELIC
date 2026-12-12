@@ -14,7 +14,8 @@ public enum SkillEffectTooltipPlacement
 {
     AboveLeft,
     Right,
-    AboveRight
+    AboveRight,
+    BelowCenter
 }
 
 /// <summary>
@@ -438,19 +439,19 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
             ? rootCanvas.worldCamera : null;
         Vector3[] anchorCorners = new Vector3[4];
         anchor.GetWorldCorners(anchorCorners);
-        Vector3 targetWorld = anchorCorners[placement == SkillEffectTooltipPlacement.AboveLeft ? 1 : 2] +
-            anchor.TransformVector(new Vector3(offset.x, offset.y, 0f));
+        bool below = placement == SkillEffectTooltipPlacement.BelowCenter;
+        Vector3 anchorPoint = below ? (anchorCorners[0] + anchorCorners[3]) * 0.5f :
+            anchorCorners[placement == SkillEffectTooltipPlacement.AboveLeft ? 1 : 2];
+        Vector3 targetWorld = anchorPoint + anchor.TransformVector(new Vector3(offset.x, offset.y, 0f));
         Vector2 anchorScreen = RectTransformUtility.WorldToScreenPoint(anchorCamera, targetWorld);
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 itemRoot, anchorScreen, effectCamera, out Vector2 anchorLocal))
             return;
 
         float spacing = verticalSpacing >= 0f ? verticalSpacing : skillEffectVerticalSpacing;
-        if (placement == SkillEffectTooltipPlacement.Right)
+        if (below || placement == SkillEffectTooltipPlacement.Right)
         {
-            // Place each tooltip item's top-left corner to the right of item/Background's
-            // top-right corner, stacking subsequent items downward.
-            float nextTopY = anchorLocal.y;
+            float nextTopY = below ? anchorLocal.y - spacing : anchorLocal.y;
             Vector3[] downwardCorners = new Vector3[4];
             for (int i = 0; i < skillEffectRects.Count; i++)
             {
@@ -458,12 +459,16 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
                 if (rect == null)
                     continue;
                 LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-                rect.GetWorldCorners(downwardCorners);
+                RectTransform bounds = below ? skillEffectItems[i].BackgroundRect : rect;
+                bounds.GetWorldCorners(downwardCorners);
                 Vector3 topLeft = itemRoot.InverseTransformPoint(downwardCorners[1]);
                 Vector3 bottomLeft = itemRoot.InverseTransformPoint(downwardCorners[0]);
                 float height = topLeft.y - bottomLeft.y;
+                float itemX = below
+                    ? itemRoot.InverseTransformPoint((downwardCorners[1] + downwardCorners[2]) * 0.5f).x
+                    : topLeft.x;
                 Vector3 delta = itemRoot.TransformVector(new Vector3(
-                    anchorLocal.x - topLeft.x, nextTopY - topLeft.y, 0f));
+                    anchorLocal.x - itemX, nextTopY - topLeft.y, 0f));
                 rect.position += delta;
                 nextTopY -= height + spacing;
             }

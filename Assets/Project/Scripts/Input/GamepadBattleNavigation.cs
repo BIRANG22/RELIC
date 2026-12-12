@@ -51,6 +51,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     readonly List<GameObject> regionTargets = new List<GameObject>();
     private readonly List<TimelineOrderClickTarget> timelineOrders = new List<TimelineOrderClickTarget>();
     public bool Targeting => reservation != null && reservation.IsGridSelectionActive();
+    internal bool IsMoveTargeting => Targeting && reservation.IsMoveSkillSelectionActive();
     private void OnEnable()
     {
         RequestReservationFocus();
@@ -261,7 +262,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             ExitTimelineOrderFocus();
             return true;
         }
-        if (HandleXButton(pad))
+        if (HandleMainAction(pad[profile.MainAction]))
             return true;
         if (pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame)
         {
@@ -275,23 +276,23 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         return true;
     }
 
-    private bool HandleXButton(Gamepad pad)
+    private bool HandleMainAction(UnityEngine.InputSystem.Controls.ButtonControl button)
     {
         if (!CanUseBattleShortcuts) return false;
 
-        if (pad.buttonWest.wasPressedThisFrame)
+        if (button.wasPressedThisFrame)
         {
             endTurnHoldStartedAt = Time.unscaledTime;
             endTurnHoldCanComplete = CanHoldEndTurn;
         }
 
-        if (endTurnHoldStartedAt < 0f) return pad.buttonWest.isPressed;
+        if (endTurnHoldStartedAt < 0f) return button.isPressed;
 
         endTurnHoldCanComplete &= CanHoldEndTurn;
         float elapsed = Time.unscaledTime - endTurnHoldStartedAt;
         float duration = Mathf.Max(0.1f, endTurnHoldDuration);
-        bool released = pad.buttonWest.wasReleasedThisFrame;
-        if (!pad.buttonWest.isPressed)
+        bool released = button.wasReleasedThisFrame;
+        if (!button.isPressed)
         {
             bool endTurn = released && elapsed >= duration && endTurnHoldCanComplete;
             ResetEndTurnHold();
@@ -320,7 +321,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         if (endTurnHoldFill != null) endTurnHoldFill.fillAmount = 0f;
     }
 
-    internal bool HandleYButton(Gamepad pad)
+    internal bool HandleEffectAction(UnityEngine.InputSystem.Controls.ButtonControl button)
     {
         if (!CanUseBattleShortcuts)
         {
@@ -328,19 +329,19 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             return false;
         }
 
-        if (pad.buttonNorth.wasPressedThisFrame)
+        if (button.wasPressedThisFrame)
             effectHoldStartedAt = Time.unscaledTime;
         if (effectHoldStartedAt < 0f) return false;
 
         bool isHold = Time.unscaledTime - effectHoldStartedAt >= Mathf.Max(0.1f, statusEffectHoldDuration);
-        if (pad.buttonNorth.isPressed)
+        if (button.isPressed)
         {
             if (isHold && characters != null) characters.SetGamepadStatusPreview(true);
             return false;
         }
 
         ResetEffectHold();
-        if (isHold || !pad.buttonNorth.wasReleasedThisFrame) return false;
+        if (isHold || !button.wasReleasedThisFrame) return false;
 
         ShowingGamepadEffects = !ShowingGamepadEffects;
         return true;

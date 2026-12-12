@@ -41,6 +41,7 @@ namespace Relic.Gameplay.Monster
         public MonsterRuntimeData RuntimeData { get; private set; }
 
         private MonsterAIBase ai;
+        internal bool UsesCinderAi => ai is CinderAI;
         private bool aiEnabled = true;
         private HUDSlot hud;
         private Collider2D clickCollider2D;

@@ -24,9 +24,7 @@ public static class BattleKeyboardShortcutBindings
         {
             { BattleShortcutAction.Move, KeyCode.F },
             { BattleShortcutAction.Flip, KeyCode.G },
-            { BattleShortcutAction.Compound, KeyCode.C },
             { BattleShortcutAction.Undo, KeyCode.Z },
-            { BattleShortcutAction.Redo, KeyCode.None },
             { BattleShortcutAction.Skill01, KeyCode.Q },
             { BattleShortcutAction.Skill02, KeyCode.W },
             { BattleShortcutAction.Skill03, KeyCode.E },
@@ -36,16 +34,13 @@ public static class BattleKeyboardShortcutBindings
             { BattleShortcutAction.Character03, KeyCode.Alpha3 },
             { BattleShortcutAction.TimelineLeft, KeyCode.A },
             { BattleShortcutAction.TimelineRight, KeyCode.D },
-            { BattleShortcutAction.LegacyTimelineSlot05, KeyCode.Alpha5 },
             { BattleShortcutAction.EndTurn, KeyCode.Space }
         };
 
     public static event System.Action<BattleShortcutAction> Changed;
     public static KeyCode Move => Get(BattleShortcutAction.Move);
     public static KeyCode Flip => Get(BattleShortcutAction.Flip);
-    public static KeyCode Compound => Get(BattleShortcutAction.Compound);
     public static KeyCode Undo => Get(BattleShortcutAction.Undo);
-    public static KeyCode Redo => Get(BattleShortcutAction.Redo);
     public static KeyCode Skill01 => Get(BattleShortcutAction.Skill01);
     public static KeyCode Skill02 => Get(BattleShortcutAction.Skill02);
     public static KeyCode Skill03 => Get(BattleShortcutAction.Skill03);
@@ -71,17 +66,20 @@ public static class BattleKeyboardShortcutBindings
 
     public static KeyCode Get(BattleShortcutAction action)
     {
-        int stored = PlayerPrefs.GetInt(GetPreferenceKey(action), (int)GetDefault(action));
-        return System.Enum.IsDefined(typeof(KeyCode), stored) ? (KeyCode)stored : GetDefault(action);
+        if (!Defaults.TryGetValue(action, out KeyCode defaultKey))
+            return KeyCode.None;
+
+        int stored = PlayerPrefs.GetInt(GetPreferenceKey(action), (int)defaultKey);
+        return System.Enum.IsDefined(typeof(KeyCode), stored) ? (KeyCode)stored : defaultKey;
     }
 
-    public static KeyCode GetDefault(BattleShortcutAction action) => Defaults[action];
+    public static KeyCode GetDefault(BattleShortcutAction action) => Defaults.TryGetValue(action, out KeyCode key) ? key : KeyCode.None;
 
     internal static bool HasCustomBindings()
     {
         foreach (var binding in Defaults)
         {
-            if (binding.Key != BattleShortcutAction.LegacyTimelineSlot05 && Get(binding.Key) != binding.Value)
+            if (Get(binding.Key) != binding.Value)
                 return true;
         }
 
@@ -90,6 +88,8 @@ public static class BattleKeyboardShortcutBindings
 
     public static void Set(BattleShortcutAction action, KeyCode key)
     {
+        if (!Defaults.ContainsKey(action)) return;
+
         PlayerPrefs.SetInt(GetPreferenceKey(action), (int)key);
         PlayerPrefs.Save();
         Changed?.Invoke(action);
@@ -108,8 +108,8 @@ public static class BattleKeyboardShortcutBindings
     {
         KeyCode key = Get(action);
         if (key == KeyCode.None) return false;
-        foreach (BattleShortcutAction candidate in System.Enum.GetValues(typeof(BattleShortcutAction)))
-            if (candidate != action && candidate != BattleShortcutAction.LegacyTimelineSlot05 && Get(candidate) == key) return true;
+        foreach (BattleShortcutAction candidate in Defaults.Keys)
+            if (candidate != action && Get(candidate) == key) return true;
         return false;
     }
 
@@ -868,7 +868,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         shortcutKeyLabels.Clear();
         BindShortcutKeyLabel(moveButton?.transform, BattleShortcutAction.Move);
         BindShortcutKeyLabel(flipButton?.transform, BattleShortcutAction.Flip);
-        BindShortcutKeyLabel(itemButton?.transform, BattleShortcutAction.Compound);
+        itemButton?.transform.Find("Key")?.gameObject.SetActive(false);
         BindShortcutKeyLabel(cancelButton?.transform, BattleShortcutAction.Undo);
         BindShortcutKeyLabel(endButton?.transform, BattleShortcutAction.EndTurn);
         BindShortcutKeyLabel(skill01Button?.transform, BattleShortcutAction.Skill01);
@@ -892,6 +892,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void RefreshShortcutKeyLabels()
     {
         bool usingGamepad = GamepadNavigationRouter.UsingGamepad;
+        bool hideGamepadHints = usingGamepad && GamepadNavigationRouter.AreControlHintsSuppressed;
         var pad = UnityEngine.InputSystem.Gamepad.current;
         var profile = GamepadNavigationRouter.ActiveProfile;
         foreach (KeyValuePair<TMP_Text, BattleShortcutAction> pair in shortcutKeyLabels)
@@ -900,7 +901,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
             LocalizedTMPText.ProtectDynamicOwnership(pair.Key);
             bool timelineLeft = pair.Value == BattleShortcutAction.TimelineLeft;
             bool timelineArrow = timelineLeft || pair.Value == BattleShortcutAction.TimelineRight;
-            bool showKey = !isBattleExecutionInProgress && (pair.Value != BattleShortcutAction.EndTurn || !usingGamepad);
+            bool showKey = !isBattleExecutionInProgress && !hideGamepadHints &&
+                (pair.Value != BattleShortcutAction.EndTurn || !usingGamepad);
             GameObject keyGroup = pair.Key.transform.parent.gameObject;
             if (keyGroup.activeSelf != showKey) keyGroup.SetActive(showKey);
 
@@ -3307,18 +3309,23 @@ public class BattleCharacterPanelUI : MonoBehaviour
     }
 
     private bool hintsUsingGamepad;
+    private bool gamepadHintsSuppressed;
     private UnityEngine.InputSystem.Gamepad hintGamepad;
-    private void Update()
+
+    private void Update() => HandleBattleKeyboardShortcuts();
+
+    private void RefreshShortcutHintsIfChanged()
     {
         bool usingGamepad = GamepadNavigationRouter.UsingGamepad;
+        bool suppressed = usingGamepad && GamepadNavigationRouter.AreControlHintsSuppressed;
         var pad = usingGamepad ? UnityEngine.InputSystem.Gamepad.current : null;
-        if (hintsUsingGamepad != usingGamepad || hintGamepad != pad)
-        {
-            hintsUsingGamepad = usingGamepad;
-            hintGamepad = pad;
-            RefreshShortcutKeyLabels();
-        }
-        HandleBattleKeyboardShortcuts();
+        if (hintsUsingGamepad == usingGamepad && gamepadHintsSuppressed == suppressed && hintGamepad == pad)
+            return;
+
+        hintsUsingGamepad = usingGamepad;
+        gamepadHintsSuppressed = suppressed;
+        hintGamepad = pad;
+        RefreshShortcutKeyLabels();
     }
 
     private void HandleBattleKeyboardShortcuts()
@@ -3354,10 +3361,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             }
             if (TutorialFocusGuideRunner.IsRunning)
             {
-                if (TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Compound) && Input.GetKeyDown(BattleKeyboardShortcutBindings.Compound))
-                {
-                    OnItemButtonClicked();
-                }
+
                 if (TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Skill04) && Input.GetKeyDown(BattleKeyboardShortcutBindings.Skill04))
                 {
                     StartKeyboardSkillWithRangePreview(3, skill04Button);
@@ -3394,10 +3398,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
             OnFlipButtonClicked();
         }
 
-        if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Compound))
-        {
-            OnItemButtonClicked();
-        }
 
         pressedSkillSlots.Clear();
         pressedSkillButtons.Clear();
@@ -3488,6 +3488,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void LateUpdate()
     {
+        RefreshShortcutHintsIfChanged();
         UpdateSkillTooltipHoverRetention();
         if (isSkillTooltipVisible)
             UpdateSkillTooltipPosition();

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.Pool;
 using UnityEngine.UI;
 
 // Authored on each screen/prefab. Descendant lookup stays inside explicitly assigned roots.
@@ -44,6 +45,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public bool selectOnMove;
     public bool allowShortcuts;
     public bool hidePrompt;
+    [Tooltip("Only use the confirm action and show its button icon in this scope.")]
+    public bool confirmOnly;
     public bool directConfirmation;
     public Button yesButton;
     public Button secondaryButton;
@@ -51,16 +54,32 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public TMPro.TMP_Text secondaryHint;
     public bool confirmSecondary;
     public bool primaryUsesCancel;
+    public bool useWestForSkip;
+    public bool useWestForPrimary;
     public bool cancelInnerOnTab;
     public bool requireTargets;
     public Transform eventChoiceRoot;
     public EventRoomController eventRoom;
     public int eventChoicePriority = 46;
+    public BattleRewardPanelUI rewardPanel;
+    public BattleRewardRelicPanelUI relicRewardPanel;
+    internal Button WestActionButton
+    {
+        get
+        {
+            if (useWestForPrimary)
+                return primaryButton != null && IsUsable(primaryButton.gameObject) ? primaryButton : null;
+
+            return rewardPanel != null ? eventRoom?.GamepadContinueButton ?? rewardPanel.GamepadNextButton : null;
+        }
+    }
+    internal bool HasActiveEventChoices => eventRoom != null && eventRoom.GamepadChoicesAvailable &&
+        eventChoiceRoot != null && eventChoiceRoot.gameObject.activeInHierarchy;
     public int InputPriority
     {
         get
         {
-            if (eventRoom != null && eventRoom.GamepadChoicesAvailable && eventChoiceRoot != null && eventChoiceRoot.gameObject.activeInHierarchy)
+            if (HasActiveEventChoices)
                 foreach (var choice in eventChoiceRoot.GetComponentsInChildren<EventChoiceSlotUI>())
                     if (choice.GamepadButton != null && IsUsable(choice.GamepadButton.gameObject)) return eventChoicePriority;
             return priority;
@@ -70,6 +89,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public TMPro.TMP_Text noHint;
 
     public ScrollRect mapScroll;
+    public BattleErosionSelectedLevelsUI mapErosionList;
+    internal bool CanToggleMapErosionList => mapScroll != null && mapErosionList != null && mapErosionList.isActiveAndEnabled;
     public GamepadBattleNavigation battle;
     public SpawnGridPanel placement;
     public LobbyEquipPanelUI readyPanel;
@@ -264,6 +285,11 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             battleSetting.CollectGamepadTargets(targets, selected);
             return;
         }
+        if (relicRewardPanel != null)
+        {
+            relicRewardPanel.CollectGamepadTargets(targets);
+            return;
+        }
         if (equipmentSelection != null && equipmentSelection.GamepadHasSelection)
         {
             equipmentSelection.CollectGamepadEquipmentTargets(targets, transform);
@@ -314,7 +340,9 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     void CollectRoot(Transform root, List<GameObject> targets, GameObject optionsPrimary, GameObject optionsSave)
     {
         bool battleActionFocus = regionIndex == 0 && battle?.timeline != null && battle.timeline.IsPlayerReservationInputActive;
-        foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(false))
+        using var pooledComponents = ListPool<MonoBehaviour>.Get(out var components);
+        root.GetComponentsInChildren(false, components);
+        foreach (var component in components)
         {
             // Audio observes clicks; it does not make a panel an actionable control.
             // Real buttons/slot handlers on the same object are collected separately.
@@ -329,6 +357,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 !component.TryGetComponent<CompoundRecipeMaterialInteraction>(out _) &&
                 !component.TryGetComponent<BattleBagItemSlotUI>(out _)) continue;
             if (component.gameObject == optionsPrimary || component.gameObject == optionsSave ||
+                (rewardPanel != null && component.gameObject == rewardPanel.SharedNextButton?.gameObject) ||
+                (useWestForPrimary && component.gameObject == primaryButton?.gameObject) ||
                 (characterPreviousHint != null && component.transform == characterPreviousHint.transform.parent) ||
                 (characterNextHint != null && component.transform == characterNextHint.transform.parent) ||
                 (previousTabButton != null && component.gameObject == previousTabButton.gameObject) ||
@@ -365,12 +395,14 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         var equipment = target.GetComponent<LobbyInfoEquipmentTargetRelay>();
         if (equipment != null && !equipment.GamepadInteractable) return false;
         var bagSlot = target.GetComponent<BattleBagItemSlotUI>();
-        if (bagSlot != null && !bagSlot.HasItem) return false;
+        if (bagSlot != null && !bagSlot.HasItem && !bagSlot.CanFocusEmpty) return false;
         var recipe = target.GetComponent<CompoundRecipeMaterialInteraction>();
         if (recipe != null && !recipe.GamepadInteractable) return false;
         var selectable = target.GetComponent<Selectable>();
         if (selectable != null && (!selectable.isActiveAndEnabled || !selectable.IsInteractable())) return false;
-        foreach (var group in target.GetComponentsInParent<CanvasGroup>())
+        using var pooledCanvasGroups = ListPool<CanvasGroup>.Get(out var canvasGroups);
+        target.GetComponentsInParent(false, canvasGroups);
+        foreach (var group in canvasGroups)
         { if (group.alpha < 0.05f || !group.interactable) return false; if (group.ignoreParentGroups) break; }
         return true;
     }

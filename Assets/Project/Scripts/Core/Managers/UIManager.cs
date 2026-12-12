@@ -615,7 +615,7 @@ public class UIManager : Singleton<UIManager>
             if (canvas == null)
                 continue;
 
-            if (canvas == optionCanvas)
+            if (canvas == optionCanvas || canvas.TryGetComponent<SettingWarningUI>(out _))
                 continue;
 
             if (!canvas.gameObject.activeInHierarchy)
@@ -665,14 +665,15 @@ public class UIManager : Singleton<UIManager>
             HideConfirmDialog);
     }
 
-    public void ShowConfirmDialog(string message, System.Action yesAction, System.Action noAction)
+    public void ShowConfirmDialog(string message, System.Action yesAction, System.Action noAction, int? dustiumAmount = null)
     {
         ShowConfirmDialog(
             message,
             GameLocalization.Get(LocalizationKeys.Dialog.Yes),
             GameLocalization.Get(LocalizationKeys.Dialog.No),
             yesAction,
-            noAction);
+            noAction,
+            dustiumAmount);
     }
 
     public void ShowConfirmDialog(
@@ -680,7 +681,8 @@ public class UIManager : Singleton<UIManager>
         string yesText,
         string noText,
         System.Action yesAction,
-        System.Action noAction)
+        System.Action noAction,
+        int? dustiumAmount = null)
     {
         if (confirmDialogInstance == null)
             CreateConfirmDialog();
@@ -699,7 +701,8 @@ public class UIManager : Singleton<UIManager>
             string.IsNullOrWhiteSpace(yesText) ? GameLocalization.Get(LocalizationKeys.Dialog.Yes) : yesText,
             string.IsNullOrWhiteSpace(noText) ? GameLocalization.Get(LocalizationKeys.Dialog.No) : noText,
             yesAction,
-            noAction);
+            noAction,
+            dustiumAmount);
         confirmDialogInstance.SetActive(true);
         BringConfirmDialogToFront();
     }

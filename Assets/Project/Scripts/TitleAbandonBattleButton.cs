@@ -115,6 +115,9 @@ public class TitleAbandonBattleButton : MonoBehaviour
         if (string.IsNullOrWhiteSpace(message))
             return;
 
+        if (SettingWarningUI.ShowMessage(message))
+            return;
+
         TitleWarningUI warningUI = TitleWarningUI.Instance;
         if (warningUI == null)
             warningUI = FindFirstObjectByType<TitleWarningUI>(FindObjectsInactive.Include);

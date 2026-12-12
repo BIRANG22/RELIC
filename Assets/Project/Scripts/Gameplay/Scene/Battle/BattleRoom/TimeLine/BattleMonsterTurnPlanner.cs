@@ -186,7 +186,7 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
                         new Vector2Int(saved.SimulatedMoveX, saved.SimulatedMoveY));
                 }
 
-                timelineController.AddMonsterCommand(saved.SlotIndex, command);
+                timelineController.AddMonsterCommand(saved.SlotIndex, command, refreshOnlyChangedSlot: true);
                 ShowArabellaStigmaPreview(command);
                 // 포털은 턴 시작 행동 애니메이션과 동시에 표시합니다.
                 restoredCount++;
@@ -339,7 +339,7 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
                 continue;
 
             Stopwatch registerWatch = logReservationPerformance ? Stopwatch.StartNew() : null;
-            timelineController.AddMonsterCommand(plans[i].SlotIndex, plans[i].Command);
+            timelineController.AddMonsterCommand(plans[i].SlotIndex, plans[i].Command, refreshOnlyChangedSlot: true);
             ShowArabellaStigmaPreview(plans[i].Command);
             // 포털은 턴 시작 행동 애니메이션과 동시에 표시합니다.
             if (registerWatch != null)
@@ -410,7 +410,7 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
             if (plans[i].SlotIndex < 0 || plans[i].SlotIndex >= timelineController.SlotCount)
                 continue;
 
-            timelineController.AddMonsterCommand(plans[i].SlotIndex, plans[i].Command);
+            timelineController.AddMonsterCommand(plans[i].SlotIndex, plans[i].Command, refreshOnlyChangedSlot: true);
             ShowArabellaStigmaPreview(plans[i].Command);
             // 포털은 턴 시작 행동 애니메이션과 동시에 표시합니다.
         }
@@ -656,10 +656,13 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
             if (runtime.IsDead)
                 continue;
 
-            // 앞서 이동 예약한 몬스터가 비우는 칸을 신더의 후보에 포함합니다.
-            // 실제 예약 승인 시에는 슬롯 순서를 다시 검사합니다.
-            CinderAI.SetPreviouslyVacatedCells(GetPreviouslyVacatedMonsterCells(monsterUnits, plans));
-            CinderAI.SetReservedDestinationCells(GetPreviouslyReservedMonsterDestinations(monsterUnits, plans));
+            // Only Cinder uses the earlier reservations to evaluate move candidates.
+            bool usesCinderAi = monsterUnit.UsesCinderAi;
+            if (usesCinderAi)
+            {
+                CinderAI.SetPreviouslyVacatedCells(GetPreviouslyVacatedMonsterCells(monsterUnits, plans));
+                CinderAI.SetReservedDestinationCells(GetPreviouslyReservedMonsterDestinations(monsterUnits, plans));
+            }
             Stopwatch aiWatch = logReservationPerformance ? Stopwatch.StartNew() : null;
             BattleDirection projectedDirection = runtime.Direction;
             MonsterAIPlan plan = null;
@@ -682,10 +685,13 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
             }
             finally
             {
+                if (usesCinderAi)
+                {
+                    CinderAI.SetPreviouslyVacatedCells(null);
+                    CinderAI.SetReservedDestinationCells(null);
+                }
                 RestoreMonsterPlanningDirection(monsterUnit, projectedDirection);
             }
-            CinderAI.SetPreviouslyVacatedCells(null);
-            CinderAI.SetReservedDestinationCells(null);
             if (aiWatch != null)
             {
                 aiWatch.Stop();

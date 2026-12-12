@@ -92,12 +92,12 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         }
     }
 
-    private static KeyCode GetSlotShortcut(int index) => KeyCode.F1 + index;
+    internal static KeyCode GetSlotShortcut(int index) => KeyCode.F1 + index;
 
     private void OnEnable() => Refresh();
     private void Update()
     {
-        Refresh();
+        Refresh(rebindSlots: false);
 
         GameObject focusedObject = EventSystem.current?.currentSelectedGameObject;
         if (focusedObject != null &&
@@ -117,6 +117,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
 
     private void LateUpdate()
     {
+        RefreshGamepadHint(GamepadNavigationRouter.UsingGamepad &&
+            (turnExecutor == null || turnExecutor.CanAcceptPlayerInput));
         foreach (var view in slots)
             if (view != null) ApplyFeedback(view);
     }
@@ -209,8 +211,6 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
 
     private void Awake()
     {
-        turnExecutor ??= FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
-        AutoBindSlots();
         Refresh();
     }
 
@@ -226,18 +226,26 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             if (boundButtons[i] != null) boundButtons[i].onClick.RemoveListener(clickHandlers[i]);
     }
 
-    public void Refresh()
+    public void Refresh() => Refresh(rebindSlots: true);
+
+    private void Refresh(bool rebindSlots)
     {
-        AutoBindSlots();
-        BindButtons();
+        if (rebindSlots || !HasBoundSlots())
+        {
+            AutoBindSlots();
+            BindButtons();
+        }
         if (turnExecutor == null) turnExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
-        BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
+        DataManager data = DataManager.Instance;
+        BattleRuntimeData battle = data?.BattleRuntimeStore?.Get();
         if (battle != null) PartyConsumableRuntime.NormalizeBattle(battle);
         bool reservationPhase = turnExecutor == null || turnExecutor.CanAcceptPlayerInput;
         bool usingGamepad = GamepadNavigationRouter.UsingGamepad;
         bool showKeyboardHints = !usingGamepad && reservationPhase;
-        RefreshGamepadHint(usingGamepad && reservationPhase);
-        bool hasPartyMember = BattleConsumableService.GetPartyMembers(DataManager.Instance?.PartyRuntimeStore, DataManager.Instance?.CharacterRuntimeStore).Count > 0;
+        if (rebindSlots)
+            RefreshGamepadHint(usingGamepad && reservationPhase);
+        bool hasPartyMember = reservationPhase &&
+            BattleConsumableService.HasPartyMember(data?.PartyRuntimeStore, data?.CharacterRuntimeStore);
         for (int i = 0; i < PartyConsumableRuntime.SlotCount; i++)
         {
             SlotView view = slots != null && i < slots.Length ? slots[i] : null;
@@ -255,7 +263,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             view.TooltipItemId = view.HasConsumable ? itemId : null;
             Sprite icon = null;
             if (!string.IsNullOrWhiteSpace(itemId))
-                DataManager.Instance?.RelicIconDatabase?.TryGetIcon(itemId, out icon);
+                data?.RelicIconDatabase?.TryGetIcon(itemId, out icon);
             if (view.Icon != null)
             {
                 view.Icon.sprite = icon;
@@ -267,7 +275,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
                 if (view.Icon != view.Back && view.Icon != view.Line)
                 {
                     view.Icon.color = Color.white;
-                    view.Icon.canvasRenderer.SetColor(Color.white);
+                    if (view.Icon.canvasRenderer.GetColor() != Color.white)
+                        view.Icon.canvasRenderer.SetColor(Color.white);
                 }
             }
             if (view.UsedOverlay != null && view.UsedOverlay != view.Button?.gameObject)
@@ -276,15 +285,32 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
                 view.Button.interactable = reservationPhase &&
                                            hasPartyMember &&
                                            view.HasConsumable;
-            ApplyFeedback(view);
+            if (rebindSlots)
+                ApplyFeedback(view);
         }
 
         RefreshSlotTooltip();
     }
 
+    private bool HasBoundSlots()
+    {
+        if (slots == null || slots.Length != PartyConsumableRuntime.SlotCount) return false;
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            SlotView view = slots[i];
+            if (view == null || view.Button == null || view.Icon == null ||
+                !view.FeedbackBound || boundButtons[i] != view.Button)
+                return false;
+        }
+
+        return true;
+    }
+
     private void RefreshGamepadHint(bool visible)
     {
         if (gamepadHint == null) return;
+        visible &= !GamepadNavigationRouter.AreControlHintsSuppressed;
         if (gamepadHint.gameObject.activeSelf != visible) gamepadHint.gameObject.SetActive(visible);
         if (!visible || GamepadNavigationRouter.ActiveProfile == null) return;
 

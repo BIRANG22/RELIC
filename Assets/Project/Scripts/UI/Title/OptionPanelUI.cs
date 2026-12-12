@@ -44,6 +44,10 @@ public partial class OptionPanelUI : MonoBehaviour
 
     [Header("Scene Shortcut Rows")]
     [SerializeField] private ShortcutRow[] shortcutRows;
+    [SerializeField] private ShortcutRow confirmOrMenuGuide;
+    [SerializeField] private ShortcutRow panelActionGuide;
+    [SerializeField] private ShortcutRow escapeGuide;
+    [SerializeField] private ShortcutRow fourthConsumableGuide;
     [SerializeField] private Button shortcutResetButton;
     [SerializeField] private TMP_Text shortcutResetText;
     [SerializeField] private TMP_Text shortcutResetHint;
@@ -551,7 +555,11 @@ public partial class OptionPanelUI : MonoBehaviour
         return result;
     }
 
-    private void OnSelectedLanguageChanged(Locale _) => RefreshLanguageLabel();
+    private void OnSelectedLanguageChanged(Locale _)
+    {
+        RefreshLanguageLabel();
+        RefreshShortcutRows();
+    }
 
     private void SetLanguageButtonsInteractable(bool value)
     {
@@ -867,6 +875,8 @@ public partial class OptionPanelUI : MonoBehaviour
             {
                 if (row == null || row.keyButton == null || row.keyText == null || row.nameText == null)
                     continue;
+                LocalizedTMPText.ProtectDynamicOwnership(row.nameText);
+                LocalizedTMPText.ProtectDynamicOwnership(row.keyText);
                 if (!row.colorsCaptured)
                 {
                     row.normalButtonColor = row.keyButton.image != null ? row.keyButton.image.color : Color.white;
@@ -881,6 +891,10 @@ public partial class OptionPanelUI : MonoBehaviour
                 shortcutKeyTexts[action] = row.keyText;
             }
         }
+        confirmOrMenuGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
+        panelActionGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
+        escapeGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
+        fourthConsumableGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
         if (shortcutResetButton != null)
             shortcutResetButton.onClick.AddListener(ResetSelectedDeviceBindings);
     }
@@ -891,6 +905,10 @@ public partial class OptionPanelUI : MonoBehaviour
             foreach (ShortcutRow row in shortcutRows)
                 if (row?.keyButton != null && row.listener != null)
                     row.keyButton.onClick.RemoveListener(row.listener);
+        confirmOrMenuGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
+        panelActionGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
+        escapeGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
+        fourthConsumableGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
         if (shortcutResetButton != null)
             shortcutResetButton.onClick.RemoveListener(ResetSelectedDeviceBindings);
     }
@@ -898,6 +916,11 @@ public partial class OptionPanelUI : MonoBehaviour
     private void BeginShortcutCapture(BattleShortcutAction action)
     {
         if (showPadBindings) { BeginPadCapture(action); return; }
+        if (GetConsumableGuideIndex(action) >= 0)
+        {
+            ShowFixedControlWarning();
+            return;
+        }
         capturingShortcut = action;
         RefreshShortcutRows();
     }
@@ -919,16 +942,24 @@ public partial class OptionPanelUI : MonoBehaviour
             PrepareOptionLocalizedText(shortcutResetText);
         }
 
+        ArrangeControlGuideRows();
         if (showPadBindings) { RefreshPadRows(); return; }
-        SetShortcutRowsVisible(false);
-        foreach (ShortcutRow row in shortcutRows ?? System.Array.Empty<ShortcutRow>())
-        {
-            if (row?.nameText != null && row.action == BattleShortcutAction.LegacyTimelineSlot05)
-                row.nameText.transform.parent.gameObject.SetActive(false);
-        }
+        SetControlGuideRow(confirmOrMenuGuide, ConfirmOrSelectLabel(),
+            LocalizedOptionText("좌클릭", "Left click", "左クリック", "鼠标左键", "滑鼠左鍵", "Clic izquierdo"));
+        SetControlGuideRow(panelActionGuide, CancelControlLabel(),
+            LocalizedOptionText("우클릭", "Right click", "右クリック", "鼠标右键", "滑鼠右鍵", "Clic derecho"));
+        SetControlGuideRow(escapeGuide, CancelControlLabel(), "ESC");
 
         foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
         {
+            int consumableIndex = GetConsumableGuideIndex(action);
+            if (consumableIndex >= 0)
+            {
+                ShortcutRow consumableRow = System.Array.Find(shortcutRows, row => row != null && row.action == action);
+                SetKeyboardConsumableGuide(consumableRow, consumableIndex);
+                continue;
+            }
+
             if (shortcutNameTexts.TryGetValue(action, out TMP_Text nameText))
             {
                 nameText.text = GetShortcutActionName(action);
@@ -950,6 +981,66 @@ public partial class OptionPanelUI : MonoBehaviour
             if (shortcutButtons.TryGetValue(action, out Button button) && button.image != null)
                 button.image.color = duplicate ? new Color(0.48f, 0.05f, 0.05f, 0.98f) : row.normalButtonColor;
         }
+
+        SetKeyboardConsumableGuide(fourthConsumableGuide, 3);
+    }
+
+    private static int GetConsumableGuideIndex(BattleShortcutAction action) => action switch
+    {
+        BattleShortcutAction.Compound => 0,
+        BattleShortcutAction.Redo => 1,
+        BattleShortcutAction.LegacyTimelineSlot05 => 2,
+        _ => -1
+    };
+
+    private void SetKeyboardConsumableGuide(ShortcutRow row, int index)
+    {
+        if (row?.nameText == null)
+            return;
+
+        string label = LocalizedOptionText("소모품 슬롯 {0}", "Consumable slot {0}", "消耗品枠 {0}",
+            "消耗品栏位 {0}", "消耗品欄位 {0}", "Ranura de consumibles {0}");
+        SetControlGuideRow(row, string.Format(label, index + 1),
+            BattleKeyboardShortcutBindings.FormatKey(BattleConsumablePanelUI.GetSlotShortcut(index)));
+        row.nameText.transform.parent.SetAsLastSibling();
+    }
+
+    private void ArrangeControlGuideRows()
+    {
+        if (shortcutRows != null)
+        {
+            for (int i = 0; i < shortcutRows.Length; i++)
+            {
+                TMP_Text label = shortcutRows[i]?.nameText;
+                if (label == null)
+                    continue;
+
+                Transform row = label.transform.parent;
+                row.SetSiblingIndex(i);
+                if (!showPadBindings)
+                    row.gameObject.SetActive(true);
+            }
+        }
+
+        Transform confirmGuide = confirmOrMenuGuide?.nameText != null ? confirmOrMenuGuide.nameText.transform.parent : null;
+        Transform cancelGuide = panelActionGuide?.nameText != null ? panelActionGuide.nameText.transform.parent : null;
+        if (showPadBindings)
+        {
+            confirmGuide?.SetAsLastSibling();
+            cancelGuide?.SetAsLastSibling();
+        }
+        else
+        {
+            confirmGuide?.SetSiblingIndex(0);
+            cancelGuide?.SetSiblingIndex(1);
+            if (escapeGuide?.nameText != null)
+                escapeGuide.nameText.transform.parent.SetSiblingIndex(2);
+        }
+
+        if (escapeGuide?.nameText != null)
+            escapeGuide.nameText.transform.parent.gameObject.SetActive(!showPadBindings);
+        if (fourthConsumableGuide?.nameText != null)
+            fourthConsumableGuide.nameText.transform.parent.gameObject.SetActive(!showPadBindings);
     }
 
     private void RefreshTabLabels()
@@ -971,25 +1062,29 @@ public partial class OptionPanelUI : MonoBehaviour
         PrepareOptionLocalizedText(text);
     }
 
+    private static string UseMemoryLabel(int slot) =>
+        string.Format(LocalizedOptionText("{0}번 기억 사용", "Use Memory {0}", "記憶{0}を使用",
+            "使用记忆{0}", "使用記憶{0}", "Usar memoria {0}"), slot);
+
     private static string GetShortcutActionName(BattleShortcutAction action)
     {
         switch (action)
         {
             case BattleShortcutAction.Move: return LocalizedOptionText("이동", "Move", "移動", "移动", "移動", "Mover");
-            case BattleShortcutAction.Flip: return LocalizedOptionText("뒤집기", "Flip", "反転", "翻转", "翻轉", "Voltear");
-            case BattleShortcutAction.Compound: return LocalizedOptionText("조합", "Combine", "合成", "合成", "合成", "Combinar");
-            case BattleShortcutAction.Undo: return LocalizedOptionText("실행 취소", "Undo", "元に戻す", "撤销", "復原", "Deshacer");
-            case BattleShortcutAction.Redo: return LocalizedOptionText("다시 실행", "Redo", "やり直す", "重做", "重做", "Rehacer");
-            case BattleShortcutAction.Skill01: return LocalizedOptionText("스킬 1", "Skill 1", "スキル 1", "技能 1", "技能 1", "Habilidad 1");
-            case BattleShortcutAction.Skill02: return LocalizedOptionText("스킬 2", "Skill 2", "スキル 2", "技能 2", "技能 2", "Habilidad 2");
-            case BattleShortcutAction.Skill03: return LocalizedOptionText("스킬 3", "Skill 3", "スキル 3", "技能 3", "技能 3", "Habilidad 3");
-            case BattleShortcutAction.Skill04: return LocalizedOptionText("스킬 4", "Skill 4", "スキル 4", "技能 4", "技能 4", "Habilidad 4");
+            case BattleShortcutAction.Flip: return LocalizedOptionText("방향전환", "Change facing", "向き変更", "改变朝向", "改變朝向", "Cambiar orientación");
+            case BattleShortcutAction.Undo: return LocalizedOptionText("예약 취소 / 실행 취소", "Cancel reservation / Undo", "予約取消 / 元に戻す", "取消预约 / 撤销", "取消預約 / 復原", "Cancelar reserva / Deshacer");
+            case BattleShortcutAction.Skill01: return UseMemoryLabel(1);
+            case BattleShortcutAction.Skill02: return UseMemoryLabel(2);
+            case BattleShortcutAction.Skill03: return UseMemoryLabel(3);
+            case BattleShortcutAction.Skill04: return LocalizedOptionText("해방기억 사용", "Use Liberation Memory", "解放記憶を使用", "使用解放记忆", "使用解放記憶", "Usar memoria liberada");
             case BattleShortcutAction.Character01: return LocalizedOptionText("캐릭터 1 선택", "Select character 1", "キャラ1を選択", "选择角色1", "選擇角色1", "Elegir personaje 1");
             case BattleShortcutAction.Character02: return LocalizedOptionText("캐릭터 2 선택", "Select character 2", "キャラ2を選択", "选择角色2", "選擇角色2", "Elegir personaje 2");
             case BattleShortcutAction.Character03: return LocalizedOptionText("캐릭터 3 선택", "Select character 3", "キャラ3を選択", "选择角色3", "選擇角色3", "Elegir personaje 3");
-            case BattleShortcutAction.TimelineLeft: return LocalizedOptionText("이전 타임라인 슬롯", "Previous timeline slot", "前のタイムライン枠", "上一个时间轴槽位", "上一個時間軸欄位", "Ranura anterior");
-            case BattleShortcutAction.TimelineRight: return LocalizedOptionText("다음 타임라인 슬롯", "Next timeline slot", "次のタイムライン枠", "下一个时间轴槽位", "下一個時間軸欄位", "Ranura siguiente");
-            default: return LocalizedOptionText("턴 실행", "Execute turn", "ターン実行", "执行回合", "執行回合", "Ejecutar turno");
+            case BattleShortcutAction.TimelineLeft:
+                return LocalizedOptionText("이전 타임라인 슬롯으로 이동", "Previous timeline slot", "前のタイムライン枠へ", "移到上一个时间轴栏位", "移到上一個時間軸欄位", "Ir a la ranura anterior");
+            case BattleShortcutAction.TimelineRight:
+                return LocalizedOptionText("다음 타임라인 슬롯으로 이동", "Next timeline slot", "次のタイムライン枠へ", "移到下一个时间轴栏位", "移到下一個時間軸欄位", "Ir a la ranura siguiente");
+            default: return LocalizedOptionText("턴 종료", "End turn", "ターン終了", "结束回合", "結束回合", "Terminar turno");
         }
     }
 

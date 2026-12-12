@@ -7507,6 +7507,22 @@ MonoBehaviour:
     m_Localized: "\u6575\u3092\u5012\u3059\u3068\u3001\u30DE\u30CA\u3092{ValueRate1}\u56DE\u5FA9\u3059\u308B\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 31275482117021704
+    m_Localized: 'マルチプレイではホストのみバッグのアイテムを捨てられます。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021705
+    m_Localized: '先に捨てるアイテムを選択してください。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021706
+    m_Localized: '選択したアイテムがバッグにありません。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021707
+    m_Localized: 'このアイテムを捨てますか？'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

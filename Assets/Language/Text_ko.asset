@@ -8315,6 +8315,22 @@ MonoBehaviour:
       \uD68C\uBCF5\uD55C\uB2E4."
     m_Metadata:
       m_Items: []
+  - m_Id: 31275482117021704
+    m_Localized: '멀티플레이에서는 호스트만 가방의 아이템을 버릴 수 있습니다.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021705
+    m_Localized: '버릴 아이템을 먼저 선택해 주세요.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021706
+    m_Localized: '선택한 아이템이 가방에 없습니다.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021707
+    m_Localized: '이 아이템을 버리시겠습니까?'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

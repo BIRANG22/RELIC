@@ -97,6 +97,7 @@ public class BattleSceneController : MonoBehaviour
     private MapRuntimeStore mapRuntimeStore;
     private MapRuntimeData mapRuntime;
     private bool isChangingRoom;
+    internal bool IsRoomTransitionInProgress => isChangingRoom;
     private bool isOpeningMapFromController;
     private bool isStarted;
     private bool wasAnyRoomActiveLastFrame;

@@ -121,6 +121,60 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     [SerializeField] private CharacterReferences[] characters = new CharacterReferences[3];
 
     private readonly CharacterEntry[] entries = new CharacterEntry[3];
+    internal bool ShowingGamepadEffects { get; private set; }
+
+    internal void ToggleGamepadEffects(GameObject selected)
+    {
+        ShowingGamepadEffects = !ShowingGamepadEffects;
+        if (selected != null && selected.TryGetComponent(out BattleRelicSlotTooltipHover relicSlot))
+            relicSlot.RefreshTooltip();
+    }
+
+    internal void CollectGamepadTargets(System.Collections.Generic.List<GameObject> targets)
+    {
+        foreach (CharacterEntry entry in entries)
+        {
+            if (entry == null || !GamepadNavigationScope.IsUsable(entry.root))
+                continue;
+
+            targets.Add(entry.root);
+            foreach (BattleRelicSlotTooltipHover slot in entry.tooltipHovers)
+                if (slot != null && slot.HasRelic && GamepadNavigationScope.IsUsable(slot.gameObject))
+                    targets.Add(slot.gameObject);
+        }
+    }
+
+    internal GameObject GetAdjacentGamepadTarget(GameObject selected, Vector2Int direction,
+        System.Collections.Generic.List<GameObject> targets)
+    {
+        if (selected == null)
+            return null;
+
+        int character = Array.FindIndex(entries, entry => entry?.root != null && selected.transform.IsChildOf(entry.root.transform));
+        if (character < 0)
+            return null;
+
+        if (direction.y != 0)
+        {
+            int step = -direction.y;
+            for (int i = character + step; i >= 0 && i < entries.Length; i += step)
+                if (entries[i]?.root != null && targets.Contains(entries[i].root))
+                    return entries[i].root;
+            return selected;
+        }
+
+        CharacterEntry row = entries[character];
+        int slotIndex = Array.FindIndex(row.tooltipHovers, slot => slot != null && slot.gameObject == selected);
+        int slotStep = direction.x;
+        int first = slotIndex >= 0 ? slotIndex + slotStep : slotStep > 0 ? 0 : row.tooltipHovers.Length - 1;
+        for (int i = first; i >= 0 && i < row.tooltipHovers.Length; i += slotStep)
+        {
+            BattleRelicSlotTooltipHover slot = row.tooltipHovers[i];
+            if (slot != null && targets.Contains(slot.gameObject))
+                return slot.gameObject;
+        }
+        return row.root;
+    }
     private BattleRewardData current;
     private Action onResolved;
     private bool resolving;
@@ -306,7 +360,34 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
     public void ExtractReward()
     {
-        if (current == null || resolving || itemIntroCoroutine != null || firstTutorialRelicGuideActive) return;
+        BattleRewardData reward = current;
+        if (reward == null || resolving || itemIntroCoroutine != null || firstTutorialRelicGuideActive) return;
+
+        UIManager ui = UIManager.Instance;
+        RelicDatabase relics = DataManager.Instance?.RelicDatabase;
+        if (ui == null || ui.IsConfirmDialogOpen || relics == null ||
+            !relics.TryGet(reward.RewardId, out RelicData relic) || relic == null)
+            return;
+
+        int amount = BattleRelicExtractionService.GetExtractionAmount(
+            relic, commonExtraction, rareExtraction, epicExtraction, uniqueExtraction);
+        ui.ShowConfirmDialog(
+            GameLocalization.Get("battle.confirm_extract_relic", "유물을 추출하시겠습니까?"),
+            () =>
+            {
+                ui.HideConfirmDialog();
+                ConfirmExtraction(reward);
+            },
+            ui.HideConfirmDialog,
+            dustiumAmount: amount);
+    }
+
+    private void ConfirmExtraction(BattleRewardData reward)
+    {
+        if (!isActiveAndEnabled || !ReferenceEquals(current, reward) || resolving ||
+            itemIntroCoroutine != null || firstTutorialRelicGuideActive)
+            return;
+
         DataManager dataManager = DataManager.Instance;
         if (dataManager == null ||
             !BattleRelicExtractionService.TryExtract(
@@ -405,6 +486,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        ShowingGamepadEffects = false;
         ResetItemIntro();
         RestoreRarityColorImage();
         ClearRarityIndicatorVfx();
@@ -1277,6 +1359,20 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         EquipTo(characterIndex);
     }
 
+    internal void SetGamepadRelicSlotHighlight(int characterIndex, int slotIndex, bool focused)
+    {
+        CharacterEntry entry = entries[characterIndex];
+        Image line = entry?.relicLines[slotIndex];
+        if (line != null)
+        {
+            Color color = equippedRelicLineColor;
+            if (focused)
+                line.color = new Color(1f, 1f, 1f, color.a);
+            else
+                SetRelicLine(entry, slotIndex, entry.tooltipHovers[slotIndex]?.HasRelic == true);
+        }
+    }
+
     private void SetRelicLine(CharacterEntry entry, int slotIndex, bool occupied)
     {
         if (entry == null || slotIndex < 0 || slotIndex >= entry.relicLines.Length)
@@ -1859,6 +1955,7 @@ public sealed class BattleRelicSlotTooltipHover : MonoBehaviour, IPointerEnterHa
     private RectTransform slot;
     private string relicId;
     private bool isHovered;
+    private bool hasGamepadFocus;
     private int characterIndex;
     private int slotIndex;
     public bool HasRelic => !string.IsNullOrWhiteSpace(relicId);
@@ -1875,29 +1972,47 @@ public sealed class BattleRelicSlotTooltipHover : MonoBehaviour, IPointerEnterHa
     {
         if (string.Equals(relicId, value, StringComparison.Ordinal)) return;
         relicId = value;
-        if (!isHovered) return;
-        if (string.IsNullOrWhiteSpace(relicId))
-        {
-            panel?.HideEquippedRelicTooltip();
-        }
+        RefreshTooltip();
+    }
+
+    internal void RefreshTooltip()
+    {
+        if (!isHovered || panel == null)
+            return;
+
+        if (HasRelic && (!hasGamepadFocus || panel.ShowingGamepadEffects))
+            panel.ShowEquippedRelicTooltip(slot, relicId);
         else
-        {
-            panel?.ShowEquippedRelicTooltip(slot, relicId);
-        }
+            panel.HideEquippedRelicTooltip();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
         isHovered = true;
-        panel?.SetRelicSlotHover(characterIndex, slotIndex, true);
-        if (string.IsNullOrWhiteSpace(relicId)) return;
-        panel?.ShowEquippedRelicTooltip(slot, relicId);
+        hasGamepadFocus = GamepadNavigationRouter.Dispatching && GamepadNavigationRouter.IsGamepadFocused(transform);
+        if (hasGamepadFocus)
+            panel?.SetGamepadRelicSlotHighlight(characterIndex, slotIndex, true);
+        else
+            panel?.SetRelicSlotHover(characterIndex, slotIndex, true);
+        RefreshTooltip();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        ClearHover();
+    }
+
+    private void ClearHover()
+    {
+        if (!isHovered)
+            return;
+
         isHovered = false;
-        panel?.SetRelicSlotHover(characterIndex, slotIndex, false);
+        if (hasGamepadFocus)
+            panel?.SetGamepadRelicSlotHighlight(characterIndex, slotIndex, false);
+        else
+            panel?.SetRelicSlotHover(characterIndex, slotIndex, false);
+        hasGamepadFocus = false;
         panel?.HideEquippedRelicTooltip();
     }
 
@@ -1907,11 +2022,7 @@ public sealed class BattleRelicSlotTooltipHover : MonoBehaviour, IPointerEnterHa
             panel?.EquipRelicSlot(characterIndex, slotIndex);
     }
 
-    private void OnDisable()
-    {
-        isHovered = false;
-        panel?.HideEquippedRelicTooltip();
-    }
+    private void OnDisable() => ClearHover();
 }
 
 

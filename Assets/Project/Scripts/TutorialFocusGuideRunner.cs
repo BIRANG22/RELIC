@@ -941,11 +941,9 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
         if (Active.tutorial05Running)
         {
             int order05 = Active.step?.Order ?? -1;
-            return (order05 == 6 && key == BattleKeyboardShortcutBindings.Compound) ||
-                   (order05 == 7 && key == BattleKeyboardShortcutBindings.Skill01) ||
+            return (order05 == 7 && key == BattleKeyboardShortcutBindings.Skill01) ||
                    (order05 == 8 && key == BattleKeyboardShortcutBindings.Skill04) ||
-                   (order05 == 9 && key == BattleKeyboardShortcutBindings.Undo) ||
-                   (order05 == 10 && key == BattleKeyboardShortcutBindings.Redo);
+                   (order05 == 9 && key == BattleKeyboardShortcutBindings.Undo);
         }
         if (Active.tutorial03Continuation)
         {

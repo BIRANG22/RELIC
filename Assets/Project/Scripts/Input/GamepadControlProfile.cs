@@ -65,30 +65,77 @@ public sealed class GamepadControlProfile : ScriptableObject
         GamepadButton.RightTrigger, GamepadButton.Start, GamepadButton.Select,
         GamepadButton.LeftStick, GamepadButton.RightStick
     };
+    private static readonly Binding[] Bindings = (Binding[])System.Enum.GetValues(typeof(Binding));
+
     public GamepadButton GetBinding(Binding binding)
     {
         GamepadButton fallback = DefaultBinding(binding);
-        var saved = (GamepadButton)PlayerPrefs.GetInt(PreferencePrefix + binding, (int)fallback);
-        return System.Array.IndexOf(RebindableButtons, saved) >= 0 ? saved : fallback;
+        GamepadButton saved = ReadBinding(binding);
+        if (saved == fallback) return fallback;
+
+        // Keep swaps from older profiles only if the affected bindings can still use their saved buttons.
+        Binding current = binding;
+        for (int i = 0; i < Bindings.Length; i++)
+        {
+            GamepadButton button = ReadBinding(current);
+            if (!CanUseButton(current, button)) return fallback;
+
+            Binding? defaultOwner = null;
+            foreach (Binding candidate in Bindings)
+                if (DefaultBinding(candidate) == button)
+                {
+                    defaultOwner = candidate;
+                    break;
+                }
+
+            if (!defaultOwner.HasValue || defaultOwner.Value == binding) return saved;
+            if (defaultOwner.Value == current) return fallback;
+            current = defaultOwner.Value;
+        }
+
+        return fallback;
+    }
+
+    private GamepadButton ReadBinding(Binding binding) => binding == Binding.ChangeRegion
+        ? GamepadButton.LeftStick
+        : (GamepadButton)PlayerPrefs.GetInt(PreferencePrefix + binding, (int)DefaultBinding(binding));
+
+    private static bool CanUseButton(Binding binding, GamepadButton button)
+    {
+        if (binding == Binding.ChangeRegion) return button == GamepadButton.LeftStick;
+        if (button == GamepadButton.LeftStick) return false;
+        if (binding is Binding.Secondary or Binding.Primary &&
+            button is GamepadButton.LeftTrigger or GamepadButton.RightTrigger or
+                GamepadButton.LeftShoulder or GamepadButton.RightShoulder or GamepadButton.RightStick)
+            return false;
+
+        return System.Array.IndexOf(RebindableButtons, button) >= 0;
     }
     GamepadButton DefaultBinding(Binding binding) => binding switch
     {
         Binding.Confirm => swapConfirmCancel ? cancel : confirm,
         Binding.Cancel => swapConfirmCancel ? confirm : cancel,
         Binding.Previous => previous, Binding.Next => next, Binding.Secondary => secondary,
-        Binding.Primary => primary, Binding.Modifier => modifier, Binding.ChangeRegion => changeRegion,
+        Binding.Primary => primary, Binding.Modifier => modifier, Binding.ChangeRegion => GamepadButton.LeftStick,
         _ => menu
     };
-    public void SetBinding(Binding binding, GamepadButton button)
+    public bool SetBinding(Binding binding, GamepadButton button)
     {
-        if (System.Array.IndexOf(RebindableButtons, button) < 0) return;
+        if (binding == Binding.ChangeRegion || !CanUseButton(binding, button)) return false;
         GamepadButton old = GetBinding(binding);
-        // Swap occupied bindings so confirm/cancel and modifier remain reachable.
-        foreach (Binding other in System.Enum.GetValues(typeof(Binding)))
-            if (other != binding && GetBinding(other) == button)
-                PlayerPrefs.SetInt(PreferencePrefix + other, (int)old);
+        if (old == button) return true;
+
+        foreach (Binding other in Bindings)
+        {
+            if (other == binding || GetBinding(other) != button) continue;
+            if (!CanUseButton(other, old)) return false;
+            PlayerPrefs.SetInt(PreferencePrefix + other, (int)old);
+            break;
+        }
+
         PlayerPrefs.SetInt(PreferencePrefix + binding, (int)button);
         PlayerPrefs.Save();
+        return true;
     }
     internal bool HasCustomBindings()
     {
@@ -107,6 +154,8 @@ public sealed class GamepadControlProfile : ScriptableObject
             PlayerPrefs.DeleteKey(PreferencePrefix + binding);
         PlayerPrefs.Save();
     }
+    public GamepadButton MainAction => GetBinding(Binding.Secondary);
+    public GamepadButton EffectAction => GetBinding(Binding.Primary);
     public GamepadButton Confirm => GetBinding(Binding.Confirm);
     public GamepadButton Cancel => GetBinding(Binding.Cancel);
     public bool Pressed(Gamepad pad, GamepadButton button) => pad != null && pad[button].wasPressedThisFrame;

@@ -14,6 +14,10 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     [SerializeField] private TMP_Text tmpMessageText;
     [SerializeField] private Text legacyMessageText;
 
+    [Header("Extraction Reward")]
+    [SerializeField] private Image dustiumIcon;
+    [SerializeField] private TMP_Text dustiumValue;
+
     [Header("Buttons")]
     [SerializeField] private Button yesButton;
     [SerializeField] private Button noButton;
@@ -247,7 +251,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         UnregisterButtonEvents();
     }
 
-    public void Configure(string message, string yesText, string noText, Action yesAction, Action noAction)
+    public void Configure(string message, string yesText, string noText, Action yesAction, Action noAction, int? dustiumAmount = null)
     {
         ResolveReferencesIfNeeded();
         RegisterButtonEvents();
@@ -259,7 +263,19 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         configuredYesText = yesText ?? string.Empty;
         configuredNoText = noText ?? string.Empty;
 
+        SetDustiumAmount(dustiumAmount);
         ReapplyConfiguredTexts();
+    }
+
+    private void SetDustiumAmount(int? amount)
+    {
+        if (dustiumIcon != null)
+            dustiumIcon.gameObject.SetActive(amount.HasValue);
+        if (dustiumValue != null)
+        {
+            dustiumValue.gameObject.SetActive(amount.HasValue);
+            SetTmpText(dustiumValue, amount.HasValue ? $"+{amount.Value}" : string.Empty);
+        }
     }
 
     private void ApplyGamepadDialogLayout()
@@ -458,8 +474,8 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     private void ResolveReferencesIfNeeded()
     {
-        // CHECK ÇÁ¸®ÆÕÀÇ ¸Þ½ÃÁö´Â ÇöÀç HierarchyÀÇ SloganÀ» ¿ì¼± »ç¿ëÇÑ´Ù.
-        // ¿¹Àü Inspector ÂüÁ¶°¡ ³²¾Æ ÀÖ¾îµµ »õ Slogan¿¡ ±¸¸Å È®ÀÎ ¹®±¸°¡ Ç¥½ÃµÇ¾î¾ß ÇÑ´Ù.
+        // CHECK ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Þ½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Hierarchyï¿½ï¿½ Sloganï¿½ï¿½ ï¿½ì¼± ï¿½ï¿½ï¿½ï¿½Ñ´ï¿½.
+        // ï¿½ï¿½ï¿½ï¿½ Inspector ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ö¾îµµ ï¿½ï¿½ Sloganï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ÃµÇ¾ï¿½ï¿½ ï¿½Ñ´ï¿½.
         ResolveMessageTextIfNeeded();
 
         if (!autoBindReferences)
@@ -475,7 +491,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         if (namedSlogan != null)
         {
             tmpMessageText = namedSlogan;
-            // µ¿Àû È®ÀÎ ¹®±¸¸¦ Á¤Àû ¹ø¿ª ÄÄÆ÷³ÍÆ®°¡ µ¤¾î¾²Áö ¾Êµµ·Ï º¸È£ÇÕ´Ï´Ù.
+            // ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½î¾²ï¿½ï¿½ ï¿½Êµï¿½ï¿½ï¿½ ï¿½ï¿½È£ï¿½Õ´Ï´ï¿½.
             LocalizedTMPText.ProtectDynamicOwnership(namedSlogan);
         }
         else if (tmpMessageText == null)

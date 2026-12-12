@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
 
 public partial class OptionPanelUI
@@ -20,8 +21,7 @@ public partial class OptionPanelUI
     [SerializeField] private Button vibrationNextButton;
     [SerializeField] private TMP_Text vibrationLabel;
     [SerializeField] private TMP_Text vibrationValue;
-    private const int MenuMovementRow = (int)GamepadControlProfile.Binding.Menu + 1;
-    private const int MapMovementRow = MenuMovementRow + 1;
+    private const int PadBindingRowCount = (int)GamepadControlProfile.Binding.Menu + 1;
     private const float PadCaptureCancelHoldDuration = 0.5f;
     private const string ControlDevicePreferenceKey = "Option.ControlDevice";
 
@@ -29,7 +29,7 @@ public partial class OptionPanelUI
 
     private ControlDeviceMode controlDeviceMode;
     private bool showPadBindings;
-    private float fixedPadBindingWarningUntil;
+    private float fixedControlWarningUntil;
     private GamepadControlProfile.Binding? capturingPadBinding;
     private float padCaptureDeadline;
     private float padCaptureCancelPressedAt = -1f;
@@ -84,7 +84,7 @@ public partial class OptionPanelUI
         vibrationNextButton?.onClick.RemoveListener(ToggleVibration);
         if (capturingPadBinding.HasValue || capturingShortcut.HasValue) captureEndFrame = Time.frameCount;
         capturingPadBinding = null;
-        fixedPadBindingWarningUntil = 0f;
+        fixedControlWarningUntil = 0f;
         if (captureOwner == this) captureOwner = null;
     }
     private void SelectPreviousControlDevice() => CycleControlDevice(-1);
@@ -99,7 +99,7 @@ public partial class OptionPanelUI
             selected = (ControlDeviceMode)(((int)selected + modeCount + direction) % modeCount);
 
         pendingControlDeviceMode = selected != controlDeviceMode ? selected : null;
-        RefreshDeviceLabels();
+        RefreshShortcutRows();
         UpdateSaveOptionsButton();
     }
 
@@ -108,7 +108,7 @@ public partial class OptionPanelUI
         if (capturingPadBinding.HasValue || capturingShortcut.HasValue) captureEndFrame = Time.frameCount;
         capturingPadBinding = null;
         capturingShortcut = null;
-        fixedPadBindingWarningUntil = 0f;
+        fixedControlWarningUntil = 0f;
         controlDeviceMode = mode;
         if (saveSelection)
         {
@@ -121,9 +121,12 @@ public partial class OptionPanelUI
             scroll.verticalNormalizedPosition = 1;
     }
 
-    private bool ResolvePadBindings() => gamepadProfile != null &&
-        (controlDeviceMode == ControlDeviceMode.Gamepad ||
-         (controlDeviceMode == ControlDeviceMode.Automatic && GamepadNavigationRouter.UsingGamepad));
+    private bool ResolvePadBindings()
+    {
+        ControlDeviceMode mode = pendingControlDeviceMode ?? controlDeviceMode;
+        return gamepadProfile != null && (mode == ControlDeviceMode.Gamepad ||
+            (mode == ControlDeviceMode.Automatic && GamepadNavigationRouter.UsingGamepad));
+    }
 
     private void OnInputDeviceChanged()
     {
@@ -131,7 +134,7 @@ public partial class OptionPanelUI
             showPadBindings == ResolvePadBindings())
             return;
 
-        fixedPadBindingWarningUntil = 0f;
+        fixedControlWarningUntil = 0f;
         RefreshShortcutRows();
     }
     private void ToggleVibration()
@@ -198,9 +201,10 @@ public partial class OptionPanelUI
     private void RefreshBindingHelp()
     {
         Gamepad pad = Gamepad.current;
-        bool showWarning = fixedPadBindingWarningUntil > Time.unscaledTime;
+        bool showWarning = fixedControlWarningUntil > Time.unscaledTime;
         bool keyboardCapture = !showPadBindings && IsCapturingKeyboardShortcut;
-        bool visible = keyboardCapture || (showPadBindings && (showWarning || pad == null || capturingPadBinding.HasValue));
+        LocalizedTMPText.ProtectDynamicOwnership(gamepadBindingHelp);
+        bool visible = showWarning || keyboardCapture || (showPadBindings && (pad == null || capturingPadBinding.HasValue));
         gamepadBindingHelp.gameObject.SetActive(visible);
         if (!visible)
             return;
@@ -237,26 +241,53 @@ public partial class OptionPanelUI
 
         PrepareOptionLocalizedText(gamepadBindingHelp);
     }
-    private void SetShortcutRowsVisible(bool pad)
+    private void ShowFixedControlWarning()
     {
-        if (shortcutRows == null) return;
-        for (int i = 0; i < shortcutRows.Length; i++)
-            if (shortcutRows[i]?.nameText != null)
-                shortcutRows[i].nameText.transform.parent.gameObject.SetActive(!pad || i <= MapMovementRow);
+        fixedControlWarningUntil = Time.unscaledTime + 2f;
+        if (gamepadBindingHelp != null)
+            RefreshBindingHelp();
     }
+
+    private static string ConfirmOrSelectLabel() =>
+        LocalizedOptionText("확인 / 선택", "Confirm / Select", "決定 / 選択", "确认 / 选择", "確認 / 選擇", "Confirmar / Seleccionar");
+
+    private static string CancelControlLabel() =>
+        LocalizedOptionText("취소", "Cancel", "キャンセル", "取消", "取消", "Cancelar");
+
+    private static string TimelineChangeLabel() =>
+        LocalizedOptionText("타임라인 변경", "Switch timeline slot", "タイムライン切替", "切换时间轴", "切換時間軸", "Cambiar ranura de la cronología");
+
+    private void SetControlGuideRow(ShortcutRow row, string label, string input)
+    {
+        if (row?.nameText == null || row.keyText == null)
+            return;
+
+        LocalizedTMPText.ProtectDynamicOwnership(row.nameText);
+        LocalizedTMPText.ProtectDynamicOwnership(row.keyText);
+        row.nameText.transform.parent.gameObject.SetActive(true);
+        row.nameText.text = label;
+        if (showPadBindings)
+            gamepadProfile.ApplyIcons(row.keyText, Gamepad.current);
+        row.keyText.text = input;
+        row.keyText.color = row.colorsCaptured ? row.normalTextColor : Color.white;
+        if (row.colorsCaptured && row.keyButton?.image != null)
+            row.keyButton.image.color = row.normalButtonColor;
+        PrepareOptionLocalizedText(row.nameText);
+        PrepareOptionLocalizedText(row.keyText);
+    }
+
     private void BeginPadCapture(BattleShortcutAction action)
     {
         int index = Array.FindIndex(shortcutRows, row => row != null && row.action == action);
-        if (index == MenuMovementRow || index == MapMovementRow)
+        // Battle area switching uses the physical L3 button.
+        if (index == (int)GamepadControlProfile.Binding.ChangeRegion || index >= PadBindingRowCount)
         {
-            fixedPadBindingWarningUntil = Time.unscaledTime + 2f;
-            if (gamepadBindingHelp != null)
-                RefreshBindingHelp();
+            ShowFixedControlWarning();
             return;
         }
 
-        if (index < 0 || index >= MenuMovementRow || Gamepad.current == null) return;
-        fixedPadBindingWarningUntil = 0f;
+        if (index < 0 || Gamepad.current == null) return;
+        fixedControlWarningUntil = 0f;
         capturingShortcut = null;
         captureOwner = this;
         capturingPadBinding = (GamepadControlProfile.Binding)index;
@@ -267,9 +298,9 @@ public partial class OptionPanelUI
     }
     private bool UpdatePadCapture()
     {
-        if (fixedPadBindingWarningUntil > 0f && Time.unscaledTime >= fixedPadBindingWarningUntil)
+        if (fixedControlWarningUntil > 0f && Time.unscaledTime >= fixedControlWarningUntil)
         {
-            fixedPadBindingWarningUntil = 0f;
+            fixedControlWarningUntil = 0f;
             if (gamepadBindingHelp != null)
                 RefreshBindingHelp();
         }
@@ -305,8 +336,7 @@ public partial class OptionPanelUI
             }
             else if (!cancelControl.isPressed)
             {
-                gamepadProfile.SetBinding(capturingPadBinding.Value, cancelButton);
-                EndPadCapture();
+                ApplyPadBinding(cancelButton);
             }
             return true;
         }
@@ -314,12 +344,18 @@ public partial class OptionPanelUI
         foreach (var button in GamepadControlProfile.RebindableButtons)
             if (pad[button].wasPressedThisFrame)
             {
-                gamepadProfile.SetBinding(capturingPadBinding.Value, button);
-                EndPadCapture();
+                ApplyPadBinding(button);
                 break;
             }
         return true;
     }
+    private void ApplyPadBinding(GamepadButton button)
+    {
+        bool changed = gamepadProfile.SetBinding(capturingPadBinding.Value, button);
+        EndPadCapture();
+        if (!changed) ShowFixedControlWarning();
+    }
+
     private void EndPadCapture()
     {
         capturingPadBinding = null;
@@ -353,38 +389,67 @@ public partial class OptionPanelUI
     }
     private void RefreshPadRows()
     {
-        SetShortcutRowsVisible(true);
         RefreshDeviceLabels();
-        string[] names = {
-            LocalizedOptionText("확인", "Confirm", "決定", "确认", "確認", "Confirmar"),
-            LocalizedOptionText("취소 / 뒤로", "Cancel / Back", "戻る", "取消 / 返回", "取消 / 返回", "Cancelar / Volver"),
+        string[] bindingLabels = {
+            ConfirmOrSelectLabel(),
+            LocalizedOptionText("취소 / 나가기", "Cancel / Back", "キャンセル / 戻る", "取消 / 返回", "取消 / 返回", "Cancelar / Volver"),
             LocalizedOptionText("이전 탭 / 캐릭터", "Previous tab / character", "前のタブ / キャラ", "上个标签 / 角色", "上個分頁 / 角色", "Pestaña / personaje anterior"),
             LocalizedOptionText("다음 탭 / 캐릭터", "Next tab / character", "次のタブ / キャラ", "下个标签 / 角色", "下個分頁 / 角色", "Pestaña / personaje siguiente"),
-            LocalizedOptionText("보조 동작 / 조합: 캐릭터", "Secondary / Combo: Character", "補助 / 組合: キャラ", "辅助 / 组合: 角色", "輔助 / 組合: 角色", "Secundario / Combo: personaje"),
-            LocalizedOptionText("제작·탐사 / 조합: 가방", "Craft / Explore / Combo: Bag", "製作・探索 / 組合: バッグ", "制作·探索 / 组合: 背包", "製作·探索 / 組合: 背包", "Crear / Explorar / Combo: bolsa"),
-            LocalizedOptionText("조합 버튼 (누르고 있기)", "Combo modifier (hold)", "組合ボタン (長押し)", "组合按钮 (按住)", "組合按鈕 (按住)", "Modificador (mantener)"),
-            LocalizedOptionText("전투 조작 영역 전환", "Switch battle area", "戦闘操作エリア切替", "切换战斗区域", "切換戰鬥區域", "Cambiar área de combate"),
-            LocalizedOptionText("일시정지 / 설정", "Pause / Settings", "一時停止 / 設定", "暂停 / 设置", "暫停 / 設定", "Pausa / Ajustes"),
-            LocalizedOptionText("메뉴 조작", "Menu controls", "メニュー操作", "菜单操作", "選單操作", "Controles del menú"),
-            LocalizedOptionText("지도 이동", "Move map", "マップ移動", "移动地图", "移動地圖", "Mover mapa") };
+            LocalizedOptionText(
+                "주 동작 · 버튼 클릭",
+                "Primary action · Click button",
+                "主操作 · ボタンを押す",
+                "主要操作 · 点击按钮",
+                "主要操作 · 點擊按鈕",
+                "Acción principal · Pulsar botón"),
+            LocalizedOptionText(
+                "보조 동작 · 효과 보기 / 상태 효과(홀드)",
+                "Secondary · Toggle effects / Status effects (hold)",
+                "補助操作 · 効果表示切替 / 状態効果（長押し）",
+                "辅助操作 · 切换效果显示 / 状态效果（按住）",
+                "輔助操作 · 切換效果顯示 / 狀態效果（按住）",
+                "Acción secundaria · Mostrar u ocultar efectos / Estados (mantener)"),
+            LocalizedOptionText("일부 메뉴 단축키 (홀드)", "Menu shortcuts (hold)", "一部メニューのショートカット (長押し)", "部分菜单快捷键（按住）", "部分選單快捷鍵（按住）", "Atajos de menú (mantener)"),
+            LocalizedOptionText("슬롯 / 행동 전환", "Switch timeline / actions", "スロット / 行動切替", "切换时间轴 / 行动", "切換時間軸 / 行動", "Cambiar ranuras / acciones"),
+            LocalizedOptionText("일시정지 / 설정", "Pause / Settings", "一時停止 / 設定", "暂停 / 设置", "暫停 / 設定", "Pausa / Ajustes") };
         Gamepad pad = Gamepad.current;
-        for (int i = 0; shortcutRows != null && i < Mathf.Min(names.Length, shortcutRows.Length); i++)
+        for (int i = 0; shortcutRows != null && i < Mathf.Min(bindingLabels.Length, shortcutRows.Length); i++)
         {
-            var row = shortcutRows[i];
-            if (row?.nameText == null || row.keyText == null) continue;
-            row.nameText.text = names[i];
-            gamepadProfile.ApplyIcons(row.keyText, pad);
-            row.keyText.text = i switch
-            {
-                MenuMovementRow => "<sprite name=\"Dpad\"> / <sprite name=\"L_2D\">",
-                MapMovementRow => "<sprite name=\"R_2D\">",
-                _ => capturingPadBinding == (GamepadControlProfile.Binding)i ? "..." :
-                    gamepadProfile.Icon(gamepadProfile.GetBinding((GamepadControlProfile.Binding)i), pad)
-            };
-            row.keyText.color = row.normalTextColor;
-            if (row.keyButton?.image != null) row.keyButton.image.color = row.normalButtonColor;
-            PrepareOptionLocalizedText(row.nameText);
-            PrepareOptionLocalizedText(row.keyText);
+            var binding = (GamepadControlProfile.Binding)i;
+            string icon = capturingPadBinding == binding ? "..." : gamepadProfile.Icon(gamepadProfile.GetBinding(binding), pad);
+            SetControlGuideRow(shortcutRows[i], bindingLabels[i], icon);
+        }
+
+        string directions = gamepadProfile.LeftStickMovementIcon(pad) + " / " +
+            (gamepadProfile.Icons(pad) != null ? "<sprite name=\"Dpad\">" : "D-pad");
+        string[] guideLabels = {
+            LocalizedOptionText("메뉴 / 전투 행동 이동", "Navigate menus / battle actions", "メニュー / 戦闘行動の移動", "菜单 / 战斗行动导航", "選單 / 戰鬥行動導覽", "Moverse por menús / acciones"),
+            LocalizedOptionText("지도 스크롤(좌우) / 다음 노드 이동(상하)", "Scroll map (left/right) / Move between nodes (up/down)", "マップ横スクロール / 次のノードを上下移動", "地图左右滚动 / 上下移动节点", "地圖左右捲動 / 上下移動節點", "Desplazar mapa (↔) / Moverse entre nodos (↕)"),
+            LocalizedOptionText("커서 이동 / 클릭(R3)", "Move cursor / Click (R3)", "カーソル移動 / クリック(R3)", "移动光标 / 点击(R3)", "移動游標 / 點擊(R3)", "Mover cursor / Clic (R3)"),
+            TimelineChangeLabel(),
+
+            LocalizedOptionText("소모품 슬롯 조작(홀드)", "Consumable slots (hold)", "消耗品枠の操作 (長押し)", "操作消耗品栏位（按住）", "操作消耗品欄位（按住）", "Ranuras de consumibles (mantener)") };
+        string[] guideInputs = {
+            directions,
+            directions,
+            gamepadProfile.Icons(pad) != null ? "<sprite name=\"R_2D\">" : "RS",
+            gamepadProfile.Icon(GamepadButton.LeftShoulder, pad) + " / " + gamepadProfile.Icon(GamepadButton.RightShoulder, pad),
+
+            gamepadProfile.Icon(GamepadButton.LeftTrigger, pad) };
+        for (int i = 0; shortcutRows != null && i < guideLabels.Length && i + PadBindingRowCount < shortcutRows.Length; i++)
+            SetControlGuideRow(shortcutRows[i + PadBindingRowCount], guideLabels[i], guideInputs[i]);
+
+        SetControlGuideRow(confirmOrMenuGuide,
+            LocalizedOptionText("세팅 / 가방 / 메뉴 선택(홀드)", "Settings / Bag / Menu (hold)", "設定 / バッグ / メニュー (長押し)",
+                "设置 / 背包 / 菜单（按住）", "設定 / 背包 / 選單（按住）", "Ajustes / Bolsa / Menú (mantener)"),
+            gamepadProfile.Icon(GamepadButton.RightTrigger, pad));
+        if (panelActionGuide?.nameText != null)
+            panelActionGuide.nameText.transform.parent.gameObject.SetActive(false);
+        if (shortcutRows != null)
+        {
+            for (int i = PadBindingRowCount + guideLabels.Length; i < shortcutRows.Length; i++)
+                if (shortcutRows[i]?.nameText != null)
+                    shortcutRows[i].nameText.transform.parent.gameObject.SetActive(false);
         }
     }
 }

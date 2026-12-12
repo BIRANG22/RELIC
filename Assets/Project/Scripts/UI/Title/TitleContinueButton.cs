@@ -88,6 +88,10 @@ public class TitleContinueButton : MonoBehaviour
 
     private void ShowMissingContinueWarning()
     {
+        string message = GameLocalization.Get("system.continue.missing");
+        if (SettingWarningUI.ShowMessage(message))
+            return;
+
         TitleWarningUI warningUI = TitleWarningUI.Instance;
 
         if (warningUI == null)
@@ -95,11 +99,11 @@ public class TitleContinueButton : MonoBehaviour
 
         if (warningUI != null)
         {
-            warningUI.Show(GameLocalization.Get("system.continue.missing"));
+            warningUI.Show(message);
             return;
         }
 
-        Debug.LogWarning($"[TitleContinueButton] {GameLocalization.Get("system.continue.missing")}");
+        Debug.LogWarning($"[TitleContinueButton] {message}");
     }
 
     private void PlayClickSound()
