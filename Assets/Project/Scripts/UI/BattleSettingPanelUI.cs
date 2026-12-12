@@ -67,6 +67,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     private sealed class TooltipBinding
     {
         public RectTransform Target;
+        public Image Back;
         public TooltipKind Kind;
         public string DataId;
         public string CharacterId;
@@ -132,8 +133,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
     private readonly CharacterView[] views = new CharacterView[PartySlotCount];
     private GameObject activeGamepadSelect;
-    private Image focusedSlotBack;
-    private Color focusedSlotOriginalColor;
+    private Image highlightedSlotBack;
+    private Color highlightedSlotOriginalColor;
     internal bool ShowingGamepadEffects { get; private set; }
 
     internal void ToggleGamepadEffects() => ShowingGamepadEffects = !ShowingGamepadEffects;
@@ -178,11 +179,11 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         return selected;
     }
 
-    private void RefreshGamepadCharacterFocus(GameObject selected)
+    private void RefreshGamepadCharacterFocus(GameObject selected, Image pointerBack = null)
     {
         Transform focus = selected != null ? selected.transform : null;
         GameObject nextSelect = null;
-        Image nextBack = null;
+        Image nextBack = pointerBack;
         foreach (var view in views)
         {
             if (view?.Root == null)
@@ -202,7 +203,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
             for (Transform current = focus; current != null && current != view.Root; current = current.parent)
             {
-                nextBack ??= GetImage(current.Find("Back")) ?? GetImage(current.Find("back"));
+                nextBack ??= GetSlotBack(current);
                 Transform marker = current.Find("Select");
                 if (marker == null)
                     continue;
@@ -212,19 +213,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             }
         }
 
-        if (focusedSlotBack != nextBack)
-        {
-            if (focusedSlotBack != null)
-                focusedSlotBack.color = focusedSlotOriginalColor;
-            focusedSlotBack = nextBack;
-            if (focusedSlotBack != null)
-            {
-                focusedSlotOriginalColor = focusedSlotBack.color;
-                Color highlight = UIHoverColor.LobbyBackHighlight;
-                highlight.a = focusedSlotOriginalColor.a;
-                focusedSlotBack.color = highlight;
-            }
-        }
+        SetSlotBackHighlight(nextBack);
 
         if (activeGamepadSelect == nextSelect)
             return;
@@ -234,6 +223,27 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         activeGamepadSelect = nextSelect;
         if (activeGamepadSelect != null)
             activeGamepadSelect.SetActive(true);
+    }
+
+    private static Image GetSlotBack(Transform slot) =>
+        GetImage(slot.Find("Back")) ?? GetImage(slot.Find("back"));
+
+    private void SetSlotBackHighlight(Image back)
+    {
+        if (highlightedSlotBack == back)
+            return;
+
+        if (highlightedSlotBack != null)
+            highlightedSlotBack.color = highlightedSlotOriginalColor;
+
+        highlightedSlotBack = back;
+        if (highlightedSlotBack != null)
+        {
+            highlightedSlotOriginalColor = highlightedSlotBack.color;
+            Color highlight = UIHoverColor.LobbyBackHighlight;
+            highlight.a = highlightedSlotOriginalColor.a;
+            highlightedSlotBack.color = highlight;
+        }
     }
 
     public void CollectGamepadTargets(List<GameObject> targets, GameObject selected)
@@ -397,10 +407,21 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             MaintainPause();
             Refresh(false);
             bool usingPadFocus = GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
-            RefreshGamepadCharacterFocus(usingPadFocus ? EventSystem.current?.currentSelectedGameObject : null);
-            UpdateTooltipHover();
+            RefreshGamepadCharacterFocus(
+                usingPadFocus ? EventSystem.current?.currentSelectedGameObject : null,
+                usingPadFocus ? null : FindHoveredSlotBack());
+            UpdateTooltipHover(usingPadFocus);
             UpdateTooltipFades();
         }
+        else
+        {
+            SetSlotBackHighlight(null);
+        }
+    }
+
+    private void OnDisable()
+    {
+        RefreshGamepadCharacterFocus(null);
     }
 
     public void Open()
@@ -787,26 +808,31 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (view == null || snapshot == null)
             return;
 
-        AddBinding(view.Passive, TooltipKind.Skill, snapshot.PassiveSkillId, snapshot.CharacterId);
-        AddBinding(view.Ultimate, TooltipKind.Skill, snapshot.UniqueSkillId, snapshot.CharacterId);
-        for (int i = 0; i < view.Memories.Length; i++) AddBinding(view.Memories[i], TooltipKind.Skill, snapshot.MemorySkillIds[i], snapshot.CharacterId);
-        AddBinding(view.ActiveRelic, TooltipKind.Compound, snapshot.ActiveRelicId);
-        for (int i = 0; i < view.Artifacts.Length; i++) AddBinding(view.Artifacts[i], TooltipKind.Relic, snapshot.ArtifactIds[i]);
-        for (int i = 0; i < view.Runes.Length; i++) AddBinding(view.Runes[i], TooltipKind.Rune, snapshot.RuneIds[i]);
+        Add(view.Passive, TooltipKind.Skill, snapshot.PassiveSkillId, snapshot.CharacterId);
+        Add(view.Ultimate, TooltipKind.Skill, snapshot.UniqueSkillId, snapshot.CharacterId);
+        for (int i = 0; i < view.Memories.Length; i++) Add(view.Memories[i], TooltipKind.Skill, snapshot.MemorySkillIds[i], snapshot.CharacterId);
+        Add(view.ActiveRelic, TooltipKind.Compound, snapshot.ActiveRelicId);
+        for (int i = 0; i < view.Artifacts.Length; i++) Add(view.Artifacts[i], TooltipKind.Relic, snapshot.ArtifactIds[i]);
+        for (int i = 0; i < view.Runes.Length; i++) Add(view.Runes[i], TooltipKind.Rune, snapshot.RuneIds[i]);
 
-    }
+        void Add(Image icon, TooltipKind kind, string dataId, string characterId = null)
+        {
+            if (icon == null)
+                return;
 
-    private void AddBinding(Image image, TooltipKind kind, string dataId) =>
-        AddBinding(image != null ? image.rectTransform : null, kind, dataId, null);
+            Image back = null;
+            for (Transform slot = icon.transform; slot != null && slot != view.Root && back == null; slot = slot.parent)
+                back = GetSlotBack(slot);
 
-    private void AddBinding(Image image, TooltipKind kind, string dataId, string characterId) =>
-        AddBinding(image != null ? image.rectTransform : null, kind, dataId, characterId);
-
-    private void AddBinding(RectTransform target, TooltipKind kind, string dataId, string characterId = null)
-    {
-        if (target == null || !CanShowTooltip(kind, dataId))
-            return;
-        tooltipBindings.Add(new TooltipBinding { Target = target, Kind = kind, DataId = dataId, CharacterId = characterId });
+            tooltipBindings.Add(new TooltipBinding
+            {
+                Target = icon.rectTransform,
+                Back = back,
+                Kind = kind,
+                DataId = dataId,
+                CharacterId = characterId
+            });
+        }
     }
 
     private void BindResourceHover(RectTransform target, TooltipKind kind)
@@ -822,9 +848,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             graphic.raycastTarget = true;
     }
 
-    private void UpdateTooltipHover()
+    private void UpdateTooltipHover(bool usingPadFocus)
     {
-        bool usingPadFocus = GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
         if (usingPadFocus)
             resourceHoverState.Clear();
         RectTransform resourceTarget = resourceHoverState.Target;
@@ -895,12 +920,26 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         resourceHoverState.Exit(target);
     }
 
+    private Image FindHoveredSlotBack()
+    {
+        Vector2 pointer = GamepadNavigationRouter.HoverScreenPosition;
+        for (int i = tooltipBindings.Count - 1; i >= 0; i--)
+        {
+            Image back = tooltipBindings[i].Back;
+            if (back != null && back.isActiveAndEnabled &&
+                RectTransformUtility.RectangleContainsScreenPoint(back.rectTransform, pointer, ResolveEventCamera(back.canvas)))
+                return back;
+        }
+        return null;
+    }
+
     private static TooltipBinding FindHoveredBinding(List<TooltipBinding> bindings)
     {
         for (int i = bindings.Count - 1; i >= 0; i--)
         {
             TooltipBinding candidate = bindings[i];
-            if (candidate.Target == null || !candidate.Target.gameObject.activeInHierarchy)
+            if (candidate.Target == null || !candidate.Target.gameObject.activeInHierarchy ||
+                !CanShowTooltip(candidate.Kind, candidate.DataId))
                 continue;
             if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer)
             {

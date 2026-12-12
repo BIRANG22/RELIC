@@ -140,6 +140,10 @@ public class TitleManager : MonoBehaviour
 
     public void ShowUnavailableWarning()
     {
+        string message = GameLocalization.Get(LocalizationKeys.Warning.FeatureUnavailable);
+        if (SettingWarningUI.ShowMessage(message))
+            return;
+
         TitleWarningUI targetWarningUI = GetWarningUI();
 
         if (targetWarningUI == null)
@@ -148,7 +152,7 @@ public class TitleManager : MonoBehaviour
             return;
         }
 
-        targetWarningUI.Show(GameLocalization.Get(LocalizationKeys.Warning.FeatureUnavailable));
+        targetWarningUI.Show(message);
     }
 
     public void OnClickExitGame()

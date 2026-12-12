@@ -47,6 +47,8 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public string ItemId => itemId;
     public bool HasItem => !string.IsNullOrWhiteSpace(itemId);
+    internal bool AllowEmptyInteraction { get; set; }
+    internal bool CanFocusEmpty => AllowEmptyInteraction && !displayOnly;
     public int Quantity => quantity;
     public RectTransform RectTransform => transform as RectTransform;
 
@@ -183,7 +185,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void SetHovered(bool hovered)
     {
-        isHovered = hovered && HasItem;
+        isHovered = hovered && (HasItem || CanFocusEmpty);
         RefreshHighlight();
     }
 
@@ -215,7 +217,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
             filledRoot.SetActive(hasItem);
 
         if (button != null)
-            button.interactable = hasItem;
+            button.interactable = hasItem || CanFocusEmpty;
 
         if (!hasItem)
         {
@@ -380,7 +382,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
         borderImage.color = showGamepadFocus
             ? gamepadFocusBorderColor
-            : (HasItem && isHovered) ? hoverBorderColor : normalBorderColor;
+            : isHovered ? hoverBorderColor : normalBorderColor;
     }
 
     private void AutoBind()
@@ -539,24 +541,16 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
         if (UIPanelButton.IsMenuPanelOpen)
             return;
 
-        if (gamepadFocusIndicator != null)
-            RefreshHighlight();
-        if (!HasItem)
-            return;
-
         SetHovered(true);
-        onFocus?.Invoke(this);
+        if (HasItem)
+            onFocus?.Invoke(this);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (gamepadFocusIndicator != null)
-            RefreshHighlight();
-        if (!HasItem)
-            return;
-
         SetHovered(false);
-        onExit?.Invoke(this);
+        if (HasItem)
+            onExit?.Invoke(this);
     }
 
     public void OnSelect(BaseEventData eventData)

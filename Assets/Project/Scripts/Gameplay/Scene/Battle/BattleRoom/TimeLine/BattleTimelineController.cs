@@ -322,7 +322,7 @@ public class BattleTimelineController : MonoBehaviour
     private void Update()
     {
         HandleKeyboardSlotMoveInput();
-        HandleKeyboardUndoRedoReservationInput();
+        HandleKeyboardUndoReservationInput();
         HandleEndButtonHoverOutsidePolling();
         HandleSelectionCancelRightClick();
         HandleCharacterSelectionOutsideGridClick();
@@ -546,12 +546,11 @@ public class BattleTimelineController : MonoBehaviour
         MoveSelectedTimelineSlot(direction, respectTutorialSlot: true);
     }
 
-    private void HandleKeyboardUndoRedoReservationInput()
+    private void HandleKeyboardUndoReservationInput()
     {
         if (TutorialGuideController.IsModalOpen) return;
-        if (TutorialBattleSequence.IsPresentationRunning &&
-            !TutorialFocusGuideRunner.AllowsTutorial05HistoryButton(PlayerReservationHistoryAction.Undo) &&
-            !TutorialFocusGuideRunner.AllowsTutorial05HistoryButton(PlayerReservationHistoryAction.Redo)) return;
+        if (!TutorialBattleSequence.IsPresentationRunning ||
+            !TutorialFocusGuideRunner.AllowsTutorial05HistoryButton(PlayerReservationHistoryAction.Undo)) return;
         if (!isActiveAndEnabled)
             return;
 
@@ -561,18 +560,12 @@ public class BattleTimelineController : MonoBehaviour
         if (IsTypingInputFieldSelected() || UIManager.Instance?.IsConfirmDialogOpen == true)
             return;
 
-        if (TutorialBattleSequence.IsPresentationRunning &&
-            BattleKeyboardShortcutBindings.Undo != KeyCode.None &&
+        if (BattleKeyboardShortcutBindings.Undo != KeyCode.None &&
             Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo) &&
             TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Undo))
         {
             UndoLastPlayerReservation();
         }
-
-        if (BattleKeyboardShortcutBindings.Redo != KeyCode.None &&
-            Input.GetKeyDown(BattleKeyboardShortcutBindings.Redo) &&
-            TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Redo))
-            RedoLastPlayerReservation();
     }
 
     public bool UndoLastPlayerReservation()
@@ -5603,7 +5596,10 @@ public class BattleTimelineController : MonoBehaviour
         }
     }
 
-    public void AddMonsterCommand(int slotIndex, MonsterReservedCommand command)
+    public void AddMonsterCommand(int slotIndex, MonsterReservedCommand command) =>
+        AddMonsterCommand(slotIndex, command, refreshOnlyChangedSlot: false);
+
+    internal void AddMonsterCommand(int slotIndex, MonsterReservedCommand command, bool refreshOnlyChangedSlot)
     {
         InitializeMonsterCommandSlots();
 
@@ -5624,7 +5620,12 @@ public class BattleTimelineController : MonoBehaviour
         monsterCommandsBySlot[resolvedSlotIndex].Add(command);
         reservationVersion++;
 
-        RefreshTimeline();
+        // The planner clears the timeline before registering commands, so only this slot changed.
+        BattleTimelineBarUI activeBar = refreshOnlyChangedSlot ? GetActiveTimelineBarUI() : null;
+        if (activeBar != null)
+            activeBar.Refresh(reserveSlots, monsterCommandsBySlot, resolvedSlotIndex);
+        else
+            RefreshTimeline();
     }
 
     public void RefreshMonsterCommandPresentation()

@@ -139,6 +139,7 @@ public class EventRoomController : MonoBehaviour
     private bool isChestOpened;
     private bool isRelicClaimed;
     private Button nextButton;
+    private bool showingEventContinue;
     private Coroutine relicAcquireRoutine;
     private bool hasRelicFlyRootOriginalState;
     private Vector2 relicFlyRootOriginalAnchoredPosition;
@@ -261,6 +262,9 @@ public class EventRoomController : MonoBehaviour
         HideRelicFlyObjects();
     }
 
+    internal Button GamepadContinueButton => showingEventContinue && isActiveAndEnabled && nextButton != null &&
+        GamepadNavigationScope.IsUsable(nextButton.gameObject) ? nextButton : null;
+
     public bool GamepadChoicesAvailable => isDataEventActive && !isEventResolved && !waitForEventEntranceReveal &&
         !isEventRewardPanelOpen && !isSelectingEquippedRelicCost && !isSelectingSkillAwaken &&
         !waitingForEvent06ShopClose && !pendingEvent06ShopOpen;
@@ -378,6 +382,7 @@ public class EventRoomController : MonoBehaviour
 
     private void OnDisable()
     {
+        showingEventContinue = false;
         LocalizationSettings.SelectedLocaleChanged -= OnEventLocaleChanged;
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnEventLocaleChanged;
         if (coinResultVisualRoutine != null)
@@ -6937,6 +6942,7 @@ public class EventRoomController : MonoBehaviour
     private void SetNextButtonVisible(bool visible)
     {
         EnsureNextButtonRoot();
+        showingEventContinue = visible;
 
         if (nextButtonRoot != null)
         {

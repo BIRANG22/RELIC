@@ -73,6 +73,20 @@ public static class BattleConsumableService
         return members;
     }
 
+    internal static bool HasPartyMember(PartyRuntimeStore party, CharacterRuntimeStore characters)
+    {
+        if (party == null || characters == null) return false;
+
+        for (int i = 0; i < party.MaxPartyCountValue; i++)
+        {
+            string id = party.GetCharacterId(i);
+            if (!string.IsNullOrWhiteSpace(id) && characters.TryGet(id, out var member) && member != null)
+                return true;
+        }
+
+        return false;
+    }
+
     public static bool ApplyToLivingParty(IReadOnlyList<CharacterRuntimeData> party, Func<CharacterRuntimeData, bool> apply)
     {
         if (party == null || apply == null) return false;

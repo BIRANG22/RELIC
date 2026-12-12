@@ -7500,6 +7500,22 @@ MonoBehaviour:
     m_Localized: "\u64CA\u6557\u6575\u4EBA\u6642\uFF0C\u6062\u5FA9{ValueRate1}\u9EDE\u6CD5\u529B\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 31275482117021704
+    m_Localized: '在多人遊戲中，只有房主可以丟棄背包中的物品。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021705
+    m_Localized: '請先選擇要丟棄的物品。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021706
+    m_Localized: '背包中已沒有選中的物品。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021707
+    m_Localized: '要丟棄這件物品嗎？'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

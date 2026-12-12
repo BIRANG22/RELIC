@@ -30,6 +30,7 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
     [Header("Animated Feedback")]
     [SerializeField] private bool useAnimatedFeedback;
+    [SerializeField] private bool animatePointerClick = true;
     [SerializeField, Min(0f)] private float hoverFadeDuration = 0.1f;
     [SerializeField, Min(0.01f)] private float pressDuration = 0.24f;
     [SerializeField, Min(1f)] private float pressScale = 1.05f;
@@ -121,7 +122,7 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
         if (useAnimatedFeedback)
         {
-            if (!GamepadNavigationRouter.Dispatching)
+            if (animatePointerClick && !GamepadNavigationRouter.Dispatching)
                 PulsePress(pressDuration);
             return;
         }
@@ -172,20 +173,24 @@ public class HoverClickObjectToggle : MonoBehaviour,
         RefreshTargetState();
     }
 
-    internal void PulsePress(float duration)
+    internal float PulsePress() => PulsePress(mousePressDuration);
+
+    internal float PulsePress(float duration)
     {
         if (!isActiveAndEnabled)
-            return;
+            return 0f;
 
         if (useAnimatedFeedback)
         {
-            pressUntil = Time.unscaledTime + Mathf.Max(0.01f, pressDuration);
-            return;
+            duration = Mathf.Max(0.01f, pressDuration);
+            pressUntil = Time.unscaledTime + duration;
+            return duration;
         }
 
         if (pressPulse != null)
             StopCoroutine(pressPulse);
         pressPulse = StartCoroutine(ShowPress(duration));
+        return duration;
     }
 
     private IEnumerator ShowPress(float duration)

@@ -7802,6 +7802,22 @@ MonoBehaviour:
     m_Localized: When you defeat an enemy, restore {ValueRate1} Mana.
     m_Metadata:
       m_Items: []
+  - m_Id: 31275482117021704
+    m_Localized: 'Only the host can discard items from the bag in multiplayer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021705
+    m_Localized: 'Select an item to discard first.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021706
+    m_Localized: 'The selected item is no longer in the bag.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021707
+    m_Localized: 'Discard this item?'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

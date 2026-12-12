@@ -7903,6 +7903,22 @@ MonoBehaviour:
     m_Localized: "Al derrotar a un enemigo, recuperas {ValueRate1} de man\xE1."
     m_Metadata:
       m_Items: []
+  - m_Id: 31275482117021704
+    m_Localized: 'Solo el anfitrión puede descartar objetos de la bolsa en multijugador.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021705
+    m_Localized: 'Selecciona primero el objeto que quieres descartar.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021706
+    m_Localized: 'El objeto seleccionado ya no está en la bolsa.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021707
+    m_Localized: '¿Descartar este objeto?'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

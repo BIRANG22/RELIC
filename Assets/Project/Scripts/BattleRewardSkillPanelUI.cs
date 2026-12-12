@@ -60,6 +60,8 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private int previewEquippedIndex = -1;
     private bool previewFromReplacement;
     private int previewOfferedCardIndex = -1;
+    private const float FastTypeGap = 8f;
+    private readonly Dictionary<TMP_Text, (Vector4 Margin, TextOverflowModes Overflow)> cardTitleLayouts = new();
 
     [Header("Rarity VFX Prefabs")]
     [SerializeField] private GameObject commonVfxPrefab;
@@ -135,11 +137,21 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     public float RewardEffectCursorRightGap => rewardEffectCursorRightGap;
     public float RewardEffectCursorTopOffset => rewardEffectCursorTopOffset;
 
-    [Header("Offered Skill Effect Tooltip (Card Top Right)")]
+    [Header("Offered Skill Effect Tooltip (Below Card)")]
     [SerializeField, Min(0f)] private float offeredSkillEffectTooltipVerticalSpacing = 8f;
     private UnitStatusEffectTooltipUI offeredSkillEffectTooltip;
     private readonly List<StatusEffectRuntimeData> offeredSkillEffectPreview = new();
     private int offeredSkillEffectCardIndex = -1;
+    private Matrix4x4 offeredEffectAnchorMatrix;
+    private Rect offeredEffectAnchorRect;
+    internal bool ShowingGamepadEffects { get; private set; }
+
+    internal void ToggleGamepadEffects()
+    {
+        ShowingGamepadEffects = !ShowingGamepadEffects;
+        if (!ShowingGamepadEffects)
+            HideOfferedSkillEffectTooltip();
+    }
 
     [Header("Skip Reward Button")]
     [Tooltip("Assign Skill_panel/SkipButton. If empty, the direct child SkipButton is found automatically.")]
@@ -293,6 +305,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             tutorial03RewardDialogueRoutine = null;
         }
         tutorial03RewardDialoguePending = false;
+        ShowingGamepadEffects = false;
         HideOfferedSkillEffectTooltip();
         HideEquippedSkillTooltipImmediately();
         SetSkipRevealState(false);
@@ -322,6 +335,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             return;
 
         RefreshLocalizedText();
+        HideOfferedSkillEffectTooltip();
     }
 
 
@@ -460,14 +474,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             Transform select = FindChild(card, "Mask/Skill/Select") ?? FindChild(card, "Skill/Select") ?? FindChild(card, "Select");
             if (select == null && SkillRef(i)?.select != null) select = SkillRef(i).select.transform;
             if (select != null)
-            {
                 select.gameObject.SetActive(false);
-                foreach (Graphic graphic in select.GetComponentsInChildren<Graphic>(true))
-                    graphic.raycastTarget = false;
-                RewardSkillCardHover hover = card.GetComponent<RewardSkillCardHover>();
-                if (hover == null) hover = card.gameObject.AddComponent<RewardSkillCardHover>();
-                hover.Configure(select.gameObject, this, i);
-            }
+
+            RewardSkillCardHover hover = card.GetComponent<RewardSkillCardHover>();
+            if (hover == null) hover = card.gameObject.AddComponent<RewardSkillCardHover>();
+            hover.Configure(GetImage(card, "Background/Back"), this, i);
         }
         BindPartyContent();
         BattleUIBlurRootCollector.ConfigureForPanel(gameObject);
@@ -493,7 +504,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             if (skillRoot == null) continue;
             // Skill information reveal is timed independently from the card dissolve sequence.
             float revealDelay = Mathf.Max(0f, skillRevealDelay);
-            if (revealDelay <= 0f) skillRoot.gameObject.SetActive(true);
+            if (revealDelay <= 0f) RevealSkillContent(i, skillRoot);
             else pendingSkillReveal[i] = StartCoroutine(RevealSkillAfterDelay(i, skillRoot, revealDelay));
         }
         for (int i = 0; i < 3; i++)
@@ -589,8 +600,14 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         pendingSkillReveal[index] = null;
         if (reward != null && skillRoot != null && gameObject.activeInHierarchy &&
             skillRoot.parent != null && skillRoot.parent.gameObject.activeInHierarchy)
-            skillRoot.gameObject.SetActive(true);
+            RevealSkillContent(index, skillRoot);
         RefreshSkipRevealState();
+    }
+
+    private void RevealSkillContent(int index, Transform skillRoot)
+    {
+        skillRoot.gameObject.SetActive(true);
+        PositionFastType(scaleCardRoots[index]);
     }
 
     private void StopSkillReveal(int index)
@@ -607,17 +624,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (index < 0 || index >= cardHovered.Length) return;
         cardHovered[index] = clickedCardIndex < 0 && pendingReplacementCard < 0 && !processing && cardInteractionReady[index] && hovered;
         if (cardHovered[index])
-        {
             ShowPreviewForOfferedCard(index);
-            // Effect tooltips are shown only when hovering a linked word in Detail.
-        }
-        else if (!hovered)
-        {
-            HideOfferedSkillEffectTooltip(index);
-
-            if (!previewFromReplacement && previewOfferedCardIndex == index)
-                ClearSkillSlotPreviewVfx();
-        }
     }
 
     public static List<StatusEffectRuntimeData> BuildEffectPreview(SkillMasterData skill)
@@ -669,56 +676,65 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         return result;
     }
 
-    private void ShowOfferedSkillEffectTooltip(int index)
+    private void RefreshOfferedSkillEffectTooltip()
     {
-        if (index < 0 || index >= offeredSkills.Length || offeredSkills[index] == null)
+        int index = -1;
+        if (ShowingGamepadEffects && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer &&
+            !UIPanelButton.IsMenuPanelOpen && UIManager.Instance?.IsConfirmDialogOpen != true &&
+            UIManager.Instance?.IsOptionPanelOpen != true && UIManager.Instance?.IsRecordPanelOpen != true)
+        {
+            for (int i = 0; i < scaleCardRoots.Length; i++)
+            {
+                if (!IsCardInteractionReady(i) || offeredSkills[i] == null ||
+                    scaleCardRoots[i] is not RectTransform || !GamepadNavigationRouter.IsGamepadFocused(scaleCardRoots[i]))
+                    continue;
+
+                index = i;
+                break;
+            }
+        }
+
+        if (index != offeredSkillEffectCardIndex)
         {
             HideOfferedSkillEffectTooltip();
+            if (index >= 0)
+                ShowOfferedSkillEffectTooltip(index, (RectTransform)scaleCardRoots[index]);
             return;
         }
 
-        Transform card = scaleCardRoots[index];
-        RectTransform anchor = card as RectTransform;
-        if (anchor == null)
-        {
-            HideOfferedSkillEffectTooltip();
+        if (index < 0 || offeredSkillEffectPreview.Count == 0 || offeredSkillEffectTooltip == null)
             return;
-        }
 
-        offeredSkillEffectPreview.Clear();
+        var anchor = (RectTransform)scaleCardRoots[index];
+        if (offeredEffectAnchorMatrix == anchor.localToWorldMatrix && offeredEffectAnchorRect == anchor.rect)
+            return;
+
+        offeredEffectAnchorMatrix = anchor.localToWorldMatrix;
+        offeredEffectAnchorRect = anchor.rect;
+        offeredSkillEffectTooltip.UpdateSkillEffectListPosition(this, anchor, null, Vector2.zero,
+            offeredSkillEffectTooltipVerticalSpacing, SkillEffectTooltipPlacement.BelowCenter);
+    }
+
+    private void ShowOfferedSkillEffectTooltip(int index, RectTransform anchor)
+    {
+        offeredSkillEffectCardIndex = index;
         offeredSkillEffectPreview.AddRange(BuildEffectPreview(offeredSkills[index]));
         if (offeredSkillEffectPreview.Count == 0)
-        {
-            HideOfferedSkillEffectTooltip();
             return;
-        }
 
         offeredSkillEffectTooltip ??= UnitStatusEffectTooltipUI.GetOrCreate();
         if (offeredSkillEffectTooltip == null)
             return;
 
-        offeredSkillEffectCardIndex = index;
-        // The attached card is the anchor; no resolution-dependent pixel offset.
-        offeredSkillEffectTooltip.ShowSkillEffectList(
-            this,
-            offeredSkillEffectPreview,
-            anchor,
-            null,
-            Vector2.zero,
-            offeredSkillEffectTooltipVerticalSpacing);
-        SkillEffectTooltipDownwardLayout.Apply(
-            offeredSkillEffectTooltip,
-            anchor,
-            null,
-            Vector2.zero,
-            offeredSkillEffectTooltipVerticalSpacing);
+        offeredEffectAnchorMatrix = anchor.localToWorldMatrix;
+        offeredEffectAnchorRect = anchor.rect;
+        offeredSkillEffectTooltip.ShowSkillEffectList(this, offeredSkillEffectPreview,
+            anchor, null, Vector2.zero, offeredSkillEffectTooltipVerticalSpacing,
+            placement: SkillEffectTooltipPlacement.BelowCenter);
     }
 
-    private void HideOfferedSkillEffectTooltip(int cardIndex = -1)
+    private void HideOfferedSkillEffectTooltip()
     {
-        if (cardIndex >= 0 && offeredSkillEffectCardIndex != cardIndex)
-            return;
-
         offeredSkillEffectCardIndex = -1;
         offeredSkillEffectPreview.Clear();
         offeredSkillEffectTooltip?.HideSkillEffectList(this);
@@ -732,6 +748,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             equippedSkillTooltipPanel.gameObject.activeInHierarchy)
             PositionEquippedSkillTooltip();
         if (reward == null) return;
+        RefreshOfferedSkillEffectTooltip();
+        // Treat exits and enters in the same frame as a single focus change.
+        if (!previewFromReplacement && previewOfferedCardIndex >= 0 && !cardHovered[previewOfferedCardIndex])
+            ClearSkillSlotPreviewVfx();
+
         bool isPaused = Time.timeScale <= 0.0001f;
         if (isPaused != cardAudioSuspendedForPause)
         {
@@ -1038,7 +1059,10 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (activeSkillSlotPreviewVfx != null &&
             previewEquippedIndex == equippedIndex && previewFromReplacement == replacement &&
             string.Equals(previewCharacterId, characterId, StringComparison.OrdinalIgnoreCase))
+        {
+            previewOfferedCardIndex = cardIndex;
             return;
+        }
 
         ClearSkillSlotPreviewVfx();
         RectTransform slotRect = FindEquippedSkillIconRect(characterId, equippedIndex);
@@ -1249,7 +1273,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             if (scaleCardRoots[i] != null)
             {
                 RewardSkillCardHover hover = scaleCardRoots[i].GetComponent<RewardSkillCardHover>();
-                if (hover != null) hover.HideSelection();
+                if (hover != null) hover.ClearHover();
             }
         }
 
@@ -1949,8 +1973,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     {
         if (card == null) return;
         RestoreCardRarityImageColor(card);
-        SetText(card, "Type/Type_text", string.Empty);
-        SetText(card, "Name", string.Empty);
+        BindCardTitle(card, null);
         SetText(card, "Detail", string.Empty);
         SetText(card, "Resources/Value", string.Empty);
         SetSprite(GetImage(card, "Icon/Icon"), null);
@@ -2033,13 +2056,12 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             }
         }
         SetSprite(portrait, side);
-        SetText(card, "Type/Type_text", GetSkillTypeName(skill));
         Sprite icon = null;
         if (DataManager.Instance.SkillIconDatabase != null)
             DataManager.Instance.SkillIconDatabase.TryGetIcon(skill.SkillId, out icon);
         if (icon == null) icon = skill.Icon;
         SetSprite(GetImage(card, "Icon/Icon"), icon);
-        SetText(card, "Name", GameDataLocalization.SkillName(skill));
+        BindCardTitle(card, skill);
         SetDetailText(card, skill);
         UpdateEntrySlotBacks(card, skill.Entry);
         Image range = GetImage(card, "Range") ?? GetImage(card, "Range/Icon");
@@ -2066,6 +2088,58 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     public static string GetResourceCostDisplayText(SkillMasterData skill)
     {
         return SkillDescriptionFormatter.GetResourceCostDisplayText(skill);
+    }
+
+    private static RectTransform FindCardType(Transform card) =>
+        (FindChild(card, "Skill/Type") ?? FindChild(card, "Type")) as RectTransform;
+
+    private void BindCardTitle(Transform card, SkillMasterData skill)
+    {
+        TMP_Text name = GetText(card, "Name");
+        RectTransform badge = FindCardType(card);
+        TMP_Text badgeText = GetText(card, "Type/Type_text");
+        bool showBadge = skill?.IsFastSkill == 1 && name != null && badge != null && badgeText != null;
+        if (badge != null)
+            badge.gameObject.SetActive(showBadge);
+
+        if (name == null)
+            return;
+
+        if (!cardTitleLayouts.TryGetValue(name, out var layout))
+        {
+            layout = (name.margin, name.overflowMode);
+            cardTitleLayouts.Add(name, layout);
+        }
+
+        Vector4 margin = layout.Margin;
+        if (showBadge)
+            margin.z += badge.rect.width + FastTypeGap;
+        name.margin = margin;
+        name.overflowMode = showBadge ? TextOverflowModes.Ellipsis : layout.Overflow;
+        SetDynamicText(name, skill != null ? GameDataLocalization.SkillName(skill) : string.Empty);
+        SetDynamicText(badgeText, showBadge ? GameLocalization.Get("ui.record.fast_skill", "선행") : string.Empty);
+        if (showBadge)
+            PositionFastType(card);
+    }
+
+    private void PositionFastType(Transform card)
+    {
+        RectTransform badge = FindCardType(card);
+        if (badge == null || !badge.gameObject.activeInHierarchy)
+            return;
+
+        TMP_Text name = GetText(card, "Name");
+        if (name == null || badge.parent == null)
+            return;
+
+        LocaleTMPFontGuard.Prepare(name);
+        name.ForceMeshUpdate();
+        Vector3 rightOfName = name.rectTransform.TransformPoint(
+            new Vector3(name.textBounds.max.x, name.rectTransform.rect.center.y, 0f));
+        Vector3 position = badge.parent.InverseTransformPoint(rightOfName);
+        position.x += FastTypeGap + badge.rect.width * badge.pivot.x;
+        position.z = badge.localPosition.z;
+        badge.localPosition = position;
     }
 
     private static string GetSkillTypeName(SkillMasterData skill)
@@ -2099,8 +2173,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             if (skill == null || card == null)
                 continue;
 
-            SetText(card, "Type/Type_text", GetSkillTypeName(skill));
-            SetText(card, "Name", GameDataLocalization.SkillName(skill));
+            BindCardTitle(card, skill);
             SetDetailText(card, skill);
         }
 
@@ -2646,66 +2719,66 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 // 카드의 호버 표시만 담당합니다. 보상 선택은 Button.onClick에서만 실행됩니다.
 public sealed class RewardSkillCardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private GameObject selection;
+    private Image background;
+    private Color normalColor;
+    private bool highlighted;
     private BattleRewardSkillPanelUI panel;
     private int cardIndex = -1;
 
-    public void Configure(GameObject target, BattleRewardSkillPanelUI owner, int index)
+    public void Configure(Image target, BattleRewardSkillPanelUI owner, int index)
     {
-        selection = target;
+        ClearHover();
+        background = target;
         panel = owner;
         cardIndex = index;
-        if (selection != null) selection.SetActive(false);
-        if (panel != null) panel.SetCardHovered(cardIndex, false);
     }
 
-    public void HideSelection()
-    {
-        if (selection != null) selection.SetActive(false);
-        if (panel != null) panel.SetCardHovered(cardIndex, false);
-    }
+    public void ClearHover() => SetHovered(false);
 
-    // A card can become selectable without the mouse moving. Detect the pointer
-    // already over its rectangle when the reveal animation finishes.
+    // Refresh both input modes when a card unlocks under an existing pointer or focus.
     public void RefreshPointerAfterUnlock()
     {
-        if (panel == null || !panel.IsCardInteractionReady(cardIndex))
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer)
         {
-            HideSelection();
+            SetHovered(GamepadNavigationRouter.IsGamepadFocused(transform));
             return;
         }
 
-        RectTransform rect = transform as RectTransform;
-        if (rect == null) return;
         Canvas canvas = GetComponentInParent<Canvas>();
         Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
             ? canvas.worldCamera : null;
-        bool overCard = RectTransformUtility.RectangleContainsScreenPoint(rect, Input.mousePosition, camera);
-        if (selection != null) selection.SetActive(overCard);
-        panel.SetCardHovered(cardIndex, overCard);
+        bool overCard = transform is RectTransform rect &&
+            RectTransformUtility.RectangleContainsScreenPoint(rect, GamepadNavigationRouter.HoverScreenPosition, camera);
+        SetHovered(overCard);
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    public void OnPointerEnter(PointerEventData eventData) => SetHovered(true);
+
+    public void OnPointerExit(PointerEventData eventData) => ClearHover();
+
+    private void OnDisable() => ClearHover();
+
+    private void SetHovered(bool hovered)
     {
-        if (panel == null || !panel.IsCardInteractionReady(cardIndex))
+        bool showHighlight = hovered && panel != null && panel.IsCardInteractionReady(cardIndex);
+        if (background != null && highlighted != showHighlight)
         {
-            HideSelection();
-            return;
+            if (showHighlight)
+            {
+                normalColor = background.color;
+                Color tint = UIHoverColor.LobbyBackHighlight;
+                tint.a = normalColor.a;
+                background.color = tint;
+            }
+            else
+            {
+                background.color = normalColor;
+            }
         }
-        if (selection != null) selection.SetActive(true);
-        panel.SetCardHovered(cardIndex, true);
-    }
 
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (selection != null) selection.SetActive(false);
-        if (panel != null) panel.SetCardHovered(cardIndex, false);
-    }
-
-    private void OnDisable()
-    {
-        if (selection != null) selection.SetActive(false);
-        if (panel != null) panel.SetCardHovered(cardIndex, false);
+        highlighted = showHighlight;
+        if (panel != null)
+            panel.SetCardHovered(cardIndex, showHighlight);
     }
 }
 

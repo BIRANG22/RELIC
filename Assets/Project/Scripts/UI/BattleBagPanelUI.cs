@@ -66,6 +66,8 @@ public class BattleBagPanelUI : MonoBehaviour
     [SerializeField] private TMP_Text detailValueText;
     [Tooltip("StoragePanel/TooltipPanel/Line입니다. 비워두면 자동으로 찾습니다.")]
     [SerializeField] private Image detailLineImage;
+    [Tooltip("When assigned, align this background's top-right corner to the slot icon's top-left corner.")]
+    [SerializeField] private RectTransform detailPanelBackground;
     [SerializeField] private Vector2 detailPanelOffset = new Vector2(12f, 0f);
 
     [Header("Detail Tooltip Fade")]
@@ -87,6 +89,7 @@ public class BattleBagPanelUI : MonoBehaviour
     private Action<string> itemSelectionCallback;
     private Action itemSelectionClosedCallback;
     private Coroutine detailFadeCoroutine;
+    internal bool ShowingGamepadEffects { get; private set; }
 
     private void Awake()
     {
@@ -107,13 +110,14 @@ public class BattleBagPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        ShowingGamepadEffects = false;
         EndItemSelectionMode(false, true);
         HideDetailImmediately();
     }
 
     private void Update()
     {
-        if (selectedSlot == null)
+        if (selectedSlot == null || UIManager.Instance?.IsConfirmDialogOpen == true)
             return;
 
         if (!Input.GetMouseButtonDown(0))
@@ -138,6 +142,10 @@ public class BattleBagPanelUI : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (detailPanelBackground != null && detailPanel != null && detailPanel.activeSelf &&
+            hoveredSlot != null && hoveredSlot.isActiveAndEnabled)
+            PositionDetailPanel(hoveredSlot);
+
         // 외부 로컬라이즈/공용 패널 갱신이 같은 프레임 뒤쪽에서 제목을 덮어써도
         // StoragePanel 내부의 고정 섹션 제목은 항상 의도한 값으로 유지합니다.
         ProtectFixedStorageHeaders();
@@ -430,6 +438,8 @@ public class BattleBagPanelUI : MonoBehaviour
             if (slot == null)
                 continue;
 
+            slot.AllowEmptyInteraction = true;
+            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             slot.gameObject.SetActive(true);
 
             if (i < visibleStackCount)
@@ -457,6 +467,8 @@ public class BattleBagPanelUI : MonoBehaviour
         {
             BattleBagItemSlotUI slot = Instantiate(storageSlotPrefab, storageContentRoot, false);
             slot.name = $"{storageSlotPrefab.name}_{i}";
+            slot.AllowEmptyInteraction = true;
+            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             slot.gameObject.SetActive(true);
 
             if (i < stackCount)
@@ -658,7 +670,12 @@ public class BattleBagPanelUI : MonoBehaviour
 
         hoveredSlot = slot;
         slot.SetHovered(true);
-        ShowDetail(slot);
+        bool isBattleBagGamepadFocus = slot.AllowEmptyInteraction &&
+            GamepadNavigationRouter.Dispatching && GamepadNavigationRouter.IsGamepadFocused(slot.transform);
+        if (!isBattleBagGamepadFocus || ShowingGamepadEffects)
+            ShowDetail(slot);
+        else
+            HideDetail();
     }
 
     private void OnExitSlot(BattleBagItemSlotUI slot)
@@ -673,6 +690,35 @@ public class BattleBagPanelUI : MonoBehaviour
         HideDetail();
     }
 
+    internal void ToggleGamepadEffects(GameObject focused)
+    {
+        ShowingGamepadEffects = !ShowingGamepadEffects;
+        if (ShowingGamepadEffects && focused != null &&
+            focused.TryGetComponent(out BattleBagItemSlotUI slot) && slot.HasItem)
+        {
+            hoveredSlot = slot;
+            ShowDetail(slot);
+        }
+        else
+        {
+            HideDetail();
+        }
+    }
+
+    internal string GetGamepadSelectionLabel(GameObject focused)
+    {
+        if (focused == null || !focused.TryGetComponent(out BattleBagItemSlotUI slot))
+            return null;
+
+        if (WillClearDiscardSelection(slot))
+            return selectedSlot != null ? "취소" : null;
+
+        return slot.HasItem ? "선택" : null;
+    }
+
+    private bool WillClearDiscardSelection(BattleBagItemSlotUI slot) =>
+        !isItemSelectionMode && (!slot.HasItem || selectedSlot == slot);
+
     private void OnClickSlot(BattleBagItemSlotUI slot)
     {
         if (UIPanelButton.IsMenuPanelOpen)
@@ -683,7 +729,7 @@ public class BattleBagPanelUI : MonoBehaviour
 
         // Normal bag mode: a second click on the selected slot, or a click on
         // an empty slot, clears the discard selection.
-        if (!isItemSelectionMode && (!slot.HasItem || selectedSlot == slot))
+        if (WillClearDiscardSelection(slot))
         {
             ClearSelectedSlot();
             return;
@@ -797,7 +843,7 @@ public class BattleBagPanelUI : MonoBehaviour
         }
 
         ShowDetail(slot.ItemId);
-        MoveDetailPanelToRightOfSlot(slot);
+        PositionDetailPanel(slot);
     }
 
     private void ShowDetail(string itemId)
@@ -921,6 +967,28 @@ public class BattleBagPanelUI : MonoBehaviour
             return new Color32(0xFF, 0xD1, 0x53, 0xFF);
 
         return Color.white;
+    }
+
+    private void PositionDetailPanel(BattleBagItemSlotUI slot)
+    {
+        if (detailPanelBackground == null)
+        {
+            MoveDetailPanelToRightOfSlot(slot);
+            return;
+        }
+
+        RectTransform icon = slot.TooltipAnchor;
+        if (icon == null || detailPanel == null || !(detailPanel.transform.parent is RectTransform parent))
+            return;
+
+        Rect iconRect = icon.rect;
+        Rect backgroundRect = detailPanelBackground.rect;
+        Vector3 iconTopLeft = parent.InverseTransformPoint(icon.TransformPoint(new Vector2(iconRect.xMin, iconRect.yMax)));
+        Vector3 backgroundTopRight = parent.InverseTransformPoint(
+            detailPanelBackground.TransformPoint(new Vector2(backgroundRect.xMax, backgroundRect.yMax)));
+        Vector2 delta = (Vector2)(iconTopLeft - backgroundTopRight) + detailPanelOffset;
+        if (delta.sqrMagnitude > 0.0001f)
+            detailPanel.transform.localPosition += (Vector3)delta;
     }
 
     private void MoveDetailPanelToRightOfSlot(BattleBagItemSlotUI slot)
@@ -1123,13 +1191,12 @@ public class BattleBagPanelUI : MonoBehaviour
     {
         if (discardButton != null)
         {
-            discardButton.interactable = !isItemSelectionMode && IsDiscardAllowed() && selectedSlot != null && selectedSlot.HasItem;
+            bool hasSelection = selectedSlot != null && selectedSlot.HasItem;
+            discardButton.interactable = !isItemSelectionMode && hasSelection && IsDiscardAllowed();
             BattleBagDiscardButtonVisual visual = discardButton.GetComponent<BattleBagDiscardButtonVisual>();
             if (visual != null)
             {
-                // Keep the discard line highlighted while an item is selected,
-                // even when the pointer is no longer over the button.
-                visual.SetItemSelected(selectedSlot != null && selectedSlot.HasItem);
+                visual.SetItemSelected(hasSelection);
             }
         }
     }
@@ -1160,31 +1227,51 @@ public class BattleBagPanelUI : MonoBehaviour
     {
         if (IsNetworkBattleClientReadOnly())
         {
-            BattleWarningUI.ShowMessage(GameLocalization.Get("battle.host_only_bag_change"));
+            BattleWarningUI.ShowMessage(GameLocalization.Get("battle.host_only_bag_change", "멀티플레이에서는 호스트만 가방의 아이템을 버릴 수 있습니다."));
             return;
         }
 
         IInventoryRuntimeContext context = ResolveRuntimeContext();
-
-        if (!IsDiscardAllowed(context))
+        if (isItemSelectionMode || context == null || !IsDiscardAllowed(context))
             return;
 
-        if (selectedSlot == null || !selectedSlot.HasItem)
+        BattleBagItemSlotUI target = selectedSlot;
+        if (target == null || !target.HasItem)
         {
-            BattleWarningUI.ShowMessage(GameLocalization.Get("battle.select_item_to_discard"));
+            BattleWarningUI.ShowMessage(GameLocalization.Get("battle.select_item_to_discard", "버릴 아이템을 먼저 선택해 주세요."));
             return;
         }
 
-        if (context == null)
+        UIManager ui = UIManager.Instance;
+        if (ui == null || ui.IsConfirmDialogOpen)
             return;
 
-        string removedItemId = selectedSlot.ItemId;
+        string itemId = target.ItemId;
+        ui.ShowConfirmDialog(
+            GameLocalization.Get("battle.confirm_discard_item", "이 아이템을 버리시겠습니까?"),
+            () =>
+            {
+                ui.HideConfirmDialog();
+                ConfirmDiscard(target, itemId);
+            },
+            ui.HideConfirmDialog);
+    }
+
+    private void ConfirmDiscard(BattleBagItemSlotUI target, string removedItemId)
+    {
+        if (!isActiveAndEnabled || isItemSelectionMode || target == null ||
+            target != selectedSlot || !target.isActiveAndEnabled || target.ItemId != removedItemId)
+            return;
+
+        IInventoryRuntimeContext context = ResolveRuntimeContext();
+        if (context == null || !IsDiscardAllowed(context))
+            return;
 
         List<string> displayedIds = GetMutableDisplayedIds(context, removedItemId);
 
         if (!BagItemStackUtility.RemoveOne(displayedIds, removedItemId))
         {
-            BattleWarningUI.ShowMessage(GameLocalization.Get("battle.selected_item_not_found"));
+            BattleWarningUI.ShowMessage(GameLocalization.Get("battle.selected_item_not_found", "선택한 아이템이 가방에 없습니다."));
             Refresh();
             return;
         }

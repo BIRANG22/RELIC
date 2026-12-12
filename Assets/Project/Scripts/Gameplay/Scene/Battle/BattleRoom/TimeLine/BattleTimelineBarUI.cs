@@ -201,7 +201,8 @@ public class BattleTimelineBarUI : MonoBehaviour
     }
     public void Refresh(
         ReserveTurnSlotUI[] reserveSlots,
-        IReadOnlyList<MonsterReservedCommand>[] monsterCommandsBySlot)
+        IReadOnlyList<MonsterReservedCommand>[] monsterCommandsBySlot,
+        int onlySlotIndex = -1)
     {
         // Do not call InitGroups here. Group.Init clears the existing Order UI,
         // which would erase cancelled orders before their fade-out can start.
@@ -216,7 +217,12 @@ public class BattleTimelineBarUI : MonoBehaviour
         if (slotHasTimelineEntry == null || slotHasTimelineEntry.Length != timelineGroups.Length)
             slotHasTimelineEntry = new bool[timelineGroups.Length];
 
-        for (int i = 0; i < timelineGroups.Length; i++)
+        if (onlySlotIndex >= timelineGroups.Length)
+            return;
+
+        int firstSlot = onlySlotIndex < 0 ? 0 : onlySlotIndex;
+        int endSlot = onlySlotIndex < 0 ? timelineGroups.Length : onlySlotIndex + 1;
+        for (int i = firstSlot; i < endSlot; i++)
         {
             List<BattleTimelinePreviewEntry> entries = new();
 

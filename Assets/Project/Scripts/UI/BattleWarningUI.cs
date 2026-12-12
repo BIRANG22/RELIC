@@ -15,7 +15,8 @@ public class BattleWarningUI : MonoBehaviour
     [SerializeField] private GameObject lineObject;
 
     [Header("Timing")]
-    [SerializeField] private float showDuration = 1.2f;
+    private const float DefaultShowDuration = 1.2f;
+    [SerializeField] private float showDuration = DefaultShowDuration;
     [SerializeField] private float fadeInTime = 0.08f;
     [SerializeField] private float fadeOutTime = 0.25f;
 
@@ -101,6 +102,9 @@ public class BattleWarningUI : MonoBehaviour
     public static void ShowMessage(string message)
     {
         if (string.IsNullOrWhiteSpace(message))
+            return;
+
+        if (SettingWarningUI.ShowMessage(message, DefaultShowDuration))
             return;
 
         BattleWarningUI warningUI = Instance;

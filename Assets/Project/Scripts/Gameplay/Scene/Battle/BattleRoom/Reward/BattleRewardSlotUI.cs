@@ -11,6 +11,8 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private Button button;
+    [SerializeField] private Image back;
+    [SerializeField] private GameObject select;
     [Header("Character Memory Mark")]
     [SerializeField] private GameObject markRoot;
     [SerializeField] private Image markIconImage;
@@ -25,6 +27,9 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
     private Action<BattleRewardSlotUI> onFocus;
     private Action<BattleRewardSlotUI> onExit;
     private bool pointerDownOnSlot;
+    private bool mouseHovered;
+    private Color backNormalColor;
+    private Color backHoverColor;
     private int validClickFrame = -1;
 
     public BattleRewardData Reward => reward;
@@ -33,6 +38,13 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     private void Awake()
     {
+        if (back != null)
+        {
+            backNormalColor = back.color;
+            backHoverColor = UIHoverColor.LobbyBackHighlight;
+            backHoverColor.a = backNormalColor.a;
+        }
+
         // Prefab hierarchy: RewardSlot / Icon, Text.
         if (iconImage == null)
         {
@@ -68,6 +80,32 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
             button.onClick = new Button.ButtonClickedEvent();
             button.onClick.AddListener(HandleClick);
         }
+    }
+
+    private void LateUpdate()
+    {
+        bool canHighlight = reward != null && button != null && button.IsInteractable();
+        bool focused = canHighlight && GamepadNavigationRouter.IsGamepadFocused(transform);
+        GameObject pointerTarget = GamepadNavigationRouter.GamepadPointerTarget;
+        bool hovered = GamepadNavigationRouter.UsingGamepadPointer
+            ? pointerTarget != null && pointerTarget.transform.IsChildOf(transform)
+            : !GamepadNavigationRouter.UsingGamepad && mouseHovered;
+        UpdateHighlight(canHighlight && (focused || hovered), focused);
+    }
+
+    private void OnDisable()
+    {
+        mouseHovered = false;
+        UpdateHighlight(false, false);
+    }
+
+    private void UpdateHighlight(bool highlightBack, bool showSelect)
+    {
+        Color color = highlightBack ? backHoverColor : backNormalColor;
+        if (back != null && back.color != color)
+            back.color = color;
+        if (select != null && select.activeSelf != showSelect)
+            select.SetActive(showSelect);
     }
 
     public void Setup(
@@ -287,11 +325,15 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
         if (reward == null)
             return;
 
+        if (!GamepadNavigationRouter.Dispatching && !GamepadNavigationRouter.UsingGamepadPointer)
+            mouseHovered = true;
         onFocus?.Invoke(this);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (!GamepadNavigationRouter.Dispatching && !GamepadNavigationRouter.UsingGamepadPointer)
+            mouseHovered = false;
         pointerDownOnSlot = false;
         validClickFrame = -1;
         if (reward == null)

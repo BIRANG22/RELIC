@@ -8,6 +8,7 @@ public class BattlePlayButton : MonoBehaviour
     [Header("Button")]
     [SerializeField] private Button button;
     [SerializeField] private LobbyQuestGate questGate;
+    [SerializeField] private HoverClickObjectToggle departureClickFeedback;
 
     [Header("Ready Panel")]
     [SerializeField] private LobbyEquipPanelUI readyPanel;
@@ -159,6 +160,17 @@ public class BattlePlayButton : MonoBehaviour
         try
         {
             PlayClickSound();
+            float feedbackDuration = departureClickFeedback != null ? departureClickFeedback.PulsePress() : 0f;
+            float transitionStartTime = Time.unscaledTime + feedbackDuration;
+
+            // Mouse clicks and gamepad holds both enter through this button's onClick.
+            while (Time.unscaledTime < transitionStartTime)
+            {
+                await Awaitable.NextFrameAsync();
+                if (this == null || !isActiveAndEnabled || waitingForReadyTransition ||
+                    (readyPanel != null && !readyPanel.IsOpen) || SceneFlowManager.Instance?.IsLoading == true)
+                    return;
+            }
 
             if (!CanLocalPlayerStartBattle())
             {

@@ -201,6 +201,9 @@ namespace Relic.Gameplay.Data
             BattleRewardSkillPanelUI skillPanel = targetText.GetComponentInParent<BattleRewardSkillPanelUI>();
             if (skillPanel != null)
             {
+                if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer)
+                    return false;
+
                 // A card's interaction is locked as soon as the player chooses
                 // a memory, even if its fade-out has not yet finished.
                 node = targetText.transform;
