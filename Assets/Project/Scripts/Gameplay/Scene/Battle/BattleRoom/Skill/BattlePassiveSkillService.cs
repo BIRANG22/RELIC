@@ -241,7 +241,7 @@ public class BattlePassiveSkillService
             if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
                 continue;
 
-            BattleEffectUtility.AddStatusToMonster(monster, effectId, finalStack, 1);
+            BattleEffectUtility.AddStatusToMonster(monster, effectId, finalStack, 1, ownerRuntime);
             appliedCount++;
 
             Debug.Log(

@@ -35,7 +35,7 @@ public class PoisonTriggerEffect : BattleEffectBase
         if (context.MonsterTarget != null)
         {
             if (addValue > 0)
-                BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, PoisonEffectId, addValue, 1);
+                BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, PoisonEffectId, addValue, 1, context.PlayerCaster?.RuntimeData);
             TriggerMonster(context.MonsterTarget);
         }
     }

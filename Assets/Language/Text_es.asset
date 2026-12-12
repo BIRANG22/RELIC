@@ -6809,12 +6809,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671134
-    m_Localized: Espada ensangrentada
+    m_Localized: "Espada solitaria"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671135
-    m_Localized: "Aumenta el coste de recursos de los Recuerdos que infligen da\xF1o
-      en {ValueRate1}, pero aumenta su da\xF1o en {ValueRate2}."
+    m_Localized: "Si solo hay Recuerdos tuyos programados en la ranura 1, su da\u00f1o aumenta en {ValueRate1}."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671136
@@ -6822,17 +6821,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671137
-    m_Localized: "Reduce el da\xF1o de los Recuerdos en {ValueRate1}, pero aumenta
-      su n\xFAmero de golpes en {ValueRate2}."
+    m_Localized: "Los Recuerdos infligen {ValueRate1} menos de da\u00f1o, pero infligen da\u00f1o {CountRate2} vez/veces adicionales."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671138
-    m_Localized: "Mu\xF1eca fantasmal"
+    m_Localized: "Emblema de uni\u00f3n"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671139
-    m_Localized: "Aumenta el coste de man\xE1 de los Recuerdos que aplican debilitaciones
-      en {ValueRate1}, pero aumenta su efecto en {ValueRate2}."
+    m_Localized: "Cuando todos los aliados usan un Recuerdo en la misma ranura, todos obtienen {ValueRate1} de {E_Armor}."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671140
@@ -6845,21 +6842,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671142
-    m_Localized: Brazalete de vanguardia
+    m_Localized: "Pluma del viento"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671143
-    m_Localized: "Aumenta en {ValueRate1} el da\xF1o de los Recuerdos reservados
-      en la ranura 1."
+    m_Localized: "Tu primer movimiento de cada turno no consume man\u00e1."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671144
-    m_Localized: "C\xE1liz dorado"
+    m_Localized: "Alas plegadas"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671145
-    m_Localized: Aumenta en {ValueRate1} los valores de mejora de los Recuerdos reservados
-      en la ranura 1.
+    m_Localized: "Si no te mueves durante un turno, obtienes {ValueRate1} de {E_Swift} en el siguiente turno."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671146
@@ -6867,17 +6862,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671147
-    m_Localized: Aplica los efectos del primer Recuerdo reservado en la ranura 3
-      {ValueRate1} veces adicionales.
+    m_Localized: "Usa el primer Recuerdo programado en la ranura 3 {CountRate1} vez/veces adicionales."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671148
-    m_Localized: Colmillo maldito
+    m_Localized: "Pesa pesada"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671149
-    m_Localized: "Aumenta en {ValueRate1} los valores de debilitaci\xF3n de los Recuerdos
-      reservados en la ranura 3."
+    m_Localized: "Al aplicar {E_Knockback} a un enemigo, le aplicas {ValueRate1} de {E_Vulnerable}."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671150
@@ -6944,39 +6937,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865418
-    m_Localized: "Mon\xF3culo"
+    m_Localized: "Brazalete magn\u00e9tico"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865419
-    m_Localized: Al ejecutar el turno, si no tienes Recuerdos en ranuras impares,
-      obtienes {ValueRate1} de {E_Smite} el siguiente turno.
+    m_Localized: "Al aplicar {E_Grab} a un enemigo, obtienes {ValueRate1} de {E_Armor}."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865420
-    m_Localized: Telescopio
+    m_Localized: "Pluma blanca"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865421
-    m_Localized: Al ejecutar el turno, si no tienes Recuerdos en ranuras pares, obtienes
-      {ValueRate1} de {E_Boost} el siguiente turno.
+    m_Localized: "Los Recuerdos usados en aliados con {ValueRate2}% de vida o menos restauran {ValueRate1} de vida adicional."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865422
-    m_Localized: Broche de luna creciente
+    m_Localized: "Campana de sanaci\u00f3n"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865423
-    m_Localized: "En las ranuras impares, reduce en {ValueRate1} el coste de man\xE1
-      de los Recuerdos que otorgan mejoras."
+    m_Localized: "Al curar a un aliado que haya perdido vida este turno, restauras {ValueRate1} de vida adicional."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865424
-    m_Localized: Colgante de luna llena
+    m_Localized: "Coraz\u00f3n podrido"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865425
-    m_Localized: "En las ranuras pares, reduce en {ValueRate1} el coste de man\xE1
-      de los Recuerdos que infligen da\xF1o."
+    m_Localized: "Al derrotar a un enemigo con {E_Poison}, aplicas {ValueRate1} de {E_Poison} a todos los enemigos."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865426
@@ -6993,8 +6982,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865429
-    m_Localized: Aumenta en {ValueRate1} los valores de efecto de los Recuerdos reservados
-      en ranuras que usaste el turno anterior.
+    m_Localized: "Los Recuerdos programados en una ranura que usaste el turno anterior infligen {ValueRate1} de da\u00f1o adicional."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865430
@@ -7029,7 +7017,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865437
-    m_Localized: Restaura media barra de Karma al inicio del combate.
+    m_Localized: "Al inicio del combate, recuperas {ValueRate1} de Karma."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865438
@@ -7203,8 +7191,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865477
-    m_Localized: "Mientras tengas un 90% de PV o m\xE1s, los Recuerdos que otorgan
-      mejoras cuestan {ValueRate1} menos de man\xE1."
+    m_Localized: "Con un 90% de vida o m\u00e1s, el primer Recuerdo que usas cada turno cuesta {ValueRate1} menos de man\u00e1."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865478
@@ -7230,8 +7217,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059712
-    m_Localized: "Al infligir da\xF1o a un enemigo afectado por {E_Poison}, infliges
-      {ValueRate1} de da\xF1o adicional."
+    m_Localized: "Cada vez que aplicas {E_Poison}, aplicas {ValueRate1} de {E_Poison} adicional."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059713
@@ -7239,8 +7225,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059714
-    m_Localized: "Al infligir da\xF1o a un enemigo afectado por {E_Bleed}, infliges
-      {ValueRate1} de da\xF1o adicional."
+    m_Localized: "Al aplicar {E_Knockback} a un enemigo con {E_Bleed}, le aplicas {ValueRate1} de {E_Bleed}."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059715
@@ -7271,21 +7256,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059721
-    m_Localized: "Ata\xFAd sacrificial"
+    m_Localized: "Colmillo sanguinario"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059722
-    m_Localized: No puedes aplicarte mejoras a ti mismo, pero los valores de mejora
-      de tus Recuerdos aumentan en {ValueRate1}.
+    m_Localized: "Al derrotar a un enemigo con {E_Bleed}, recuperas {ValueRate1} de vida."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059723
-    m_Localized: Corona blanca pura
+    m_Localized: "Punz\u00f3n de la grieta"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059724
-    m_Localized: "Mientras tengas los PV al m\xE1ximo, los valores de mejora de tus
-      Recuerdos aumentan en {ValueRate1}."
+    m_Localized: "La primera vez que aplicas {E_Vulnerable} mediante un Recuerdo, aplicas {ValueRate1} veces la cantidad."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059725
@@ -7293,7 +7276,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059726
-    m_Localized: "Al aplicar una mejora a un aliado, recuperas {ValueRate1} de man\xE1."
+    m_Localized: "Al restaurar vida a otro aliado, recuperas {ValueRate1} de man\u00e1."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059727
@@ -7315,12 +7298,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059731
-    m_Localized: Lente arcana
+    m_Localized: "Escudo maldito"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059732
-    m_Localized: Los valores de efecto de los Recuerdos que consumen Karma aumentan
-      en un {ValueRate1}%.
+    m_Localized: "Recibes {ValueRate1} menos de da\u00f1o de enemigos con {E_Weaken}."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059733
@@ -7328,8 +7310,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059734
-    m_Localized: Aplica los efectos de los Recuerdos que consumen Karma {ValueRate1}
-      veces adicionales.
+    m_Localized: "Usa los Recuerdos que consumen Karma {CountRate1} vez/veces adicionales."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059735
@@ -7354,8 +7335,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059740
-    m_Localized: "Cuando un Recuerdo que inflige da\xF1o falla, recuperas {ValueRate1}
-      de man\xE1."
+    m_Localized: "Si un Recuerdo falla, recuperas {ValueRate1} de man\u00e1."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059741
@@ -7409,12 +7389,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059753
-    m_Localized: Larva acorazada
+    m_Localized: "M\u00e1scara de berserker"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059754
-    m_Localized: Al gastar al menos {ValueRate1} recursos usando un Recuerdo, obtienes
-      {ValueRate2} de {E_Armor}.
+    m_Localized: "Al consumir {E_Smite}, obtienes {ValueRate1} de {E_Armor}."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059755
@@ -7431,8 +7410,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059758
-    m_Localized: "Si un Recuerdo que inflige da\xF1o causa menos de {ValueRate1}
-      de da\xF1o, fija su da\xF1o en {ValueRate1}."
+    m_Localized: "Si el da\u00f1o de un Recuerdo es inferior a {ValueRate1}, su da\u00f1o pasa a ser {ValueRate1}."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059759
@@ -7449,8 +7427,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059762
-    m_Localized: Obtienes {E_Armor} igual a {ValueRate1} veces la cantidad de Karma
-      gastada.
+    m_Localized: "Al consumir Karma, obtienes {E_Armor} equivalente a {ValueRate1} veces la cantidad consumida."
     m_Metadata:
       m_Items: []
   - m_Id: 43935609454305280
@@ -7659,6 +7636,230 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43935528613290009
     m_Localized: "No hay condiciones de Erosi\xF3n activas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975832
+    m_Localized: "Al final del turno, si tienes {E_Boost}, recuperas {ValueRate1} de man\u00e1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975833
+    m_Localized: "Cristal azul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975834
+    m_Localized: "La primera vez cada turno que aplicas {E_Boost} a otro aliado, aplicas {ValueRate1} de {E_Boost} adicional."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975835
+    m_Localized: "Piedra de resonancia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975836
+    m_Localized: "La primera vez cada turno que aplicas al menos {CountRate1} de {E_Boost} a otro aliado, tambi\u00e9n aplicas {ValueRate1} de {E_Charge}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975837
+    m_Localized: "Brazalete de resonancia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975838
+    m_Localized: "Al derrotar a un enemigo, recuperas {ValueRate1} de man\u00e1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975839
+    m_Localized: "Recolector de almas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975840
+    m_Localized: "Bast\u00f3n de vitalidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975841
+    m_Localized: "Con un 90% de vida o m\u00e1s, el primer Recuerdo que usas cada turno cuesta {ValueRate1} menos de man\u00e1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975842
+    m_Localized: "Jeringa venenosa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975843
+    m_Localized: "Cada vez que aplicas {E_Poison}, aplicas {ValueRate1} de {E_Poison} adicional."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975844
+    m_Localized: "Daga dentada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975845
+    m_Localized: "Al aplicar {E_Knockback} a un enemigo con {E_Bleed}, le aplicas {ValueRate1} de {E_Bleed}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975846
+    m_Localized: "Pluma de cuervo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975847
+    m_Localized: "Al restaurar vida a otro aliado, recuperas {ValueRate1} de man\u00e1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975848
+    m_Localized: "Espada solitaria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975849
+    m_Localized: "Si solo hay Recuerdos tuyos programados en la ranura 1, su da\u00f1o aumenta en {ValueRate1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975850
+    m_Localized: "Emblema de uni\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975851
+    m_Localized: "Cuando todos los aliados usan un Recuerdo en la misma ranura, todos obtienen {ValueRate1} de {E_Armor}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975852
+    m_Localized: "Pluma del viento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975853
+    m_Localized: "Tu primer movimiento de cada turno no consume man\u00e1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975854
+    m_Localized: "Alas plegadas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975855
+    m_Localized: "Si no te mueves durante un turno, obtienes {ValueRate1} de {E_Swift} en el siguiente turno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975856
+    m_Localized: "Pesa pesada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975857
+    m_Localized: "Al aplicar {E_Knockback} a un enemigo, le aplicas {ValueRate1} de {E_Vulnerable}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975858
+    m_Localized: "Marcap\u00e1ginas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975859
+    m_Localized: "Los Recuerdos programados en una ranura que usaste el turno anterior infligen {ValueRate1} de da\u00f1o adicional."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975860
+    m_Localized: "Brazalete de juramentos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975861
+    m_Localized: "Al inicio del combate, recuperas {ValueRate1} de Karma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975862
+    m_Localized: "Brazalete magn\u00e9tico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975863
+    m_Localized: "Al aplicar {E_Grab} a un enemigo, obtienes {ValueRate1} de {E_Armor}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975864
+    m_Localized: "Pluma blanca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975865
+    m_Localized: "Los Recuerdos usados en aliados con {ValueRate2}% de vida o menos restauran {ValueRate1} de vida adicional."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975866
+    m_Localized: "Umbral de vida de Pluma blanca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975867
+    m_Localized: "Aplica la curaci\u00f3n adicional de Pluma blanca cuando el porcentaje de vida del objetivo es igual o inferior a este valor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975868
+    m_Localized: "Campana de sanaci\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975869
+    m_Localized: "Al curar a un aliado que haya perdido vida este turno, restauras {ValueRate1} de vida adicional."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975870
+    m_Localized: "Coraz\u00f3n podrido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975871
+    m_Localized: "Al derrotar a un enemigo con {E_Poison}, aplicas {ValueRate1} de {E_Poison} a todos los enemigos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975872
+    m_Localized: "Colmillo sanguinario"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975873
+    m_Localized: "Al derrotar a un enemigo con {E_Bleed}, recuperas {ValueRate1} de vida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975874
+    m_Localized: "Punz\u00f3n de la grieta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975875
+    m_Localized: "La primera vez que aplicas {E_Vulnerable} mediante un Recuerdo, aplicas {ValueRate1} veces la cantidad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975876
+    m_Localized: "Escudo maldito"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975877
+    m_Localized: "Recibes {ValueRate1} menos de da\u00f1o de enemigos con {E_Weaken}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975878
+    m_Localized: "M\u00e1scara de berserker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975879
+    m_Localized: "Al consumir {E_Smite}, obtienes {ValueRate1} de {E_Armor}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975880
+    m_Localized: "Cristal azul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975881
+    m_Localized: "Al final del turno, si tienes {E_Boost}, recuperas {ValueRate1} de man\u00e1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975882
+    m_Localized: "Piedra de resonancia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975883
+    m_Localized: "La primera vez cada turno que aplicas {E_Boost} a otro aliado, aplicas {ValueRate1} de {E_Boost} adicional."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975884
+    m_Localized: "Brazalete de resonancia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975885
+    m_Localized: "La primera vez cada turno que aplicas al menos {CountRate1} de {E_Boost} a otro aliado, tambi\u00e9n aplicas {ValueRate1} de {E_Charge}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975886
+    m_Localized: "Recolector de almas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975887
+    m_Localized: "Al derrotar a un enemigo, recuperas {ValueRate1} de man\u00e1."
     m_Metadata:
       m_Items: []
   references:

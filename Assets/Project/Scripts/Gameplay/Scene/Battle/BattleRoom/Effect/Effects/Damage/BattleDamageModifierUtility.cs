@@ -63,7 +63,7 @@ public static class BattleDamageModifierUtility
                 damage, context.IsApplyingEffect);
         }
 
-        return Mathf.Max(0, Mathf.CeilToInt(damage));
+        return BattleEquipmentEffectService.ReduceWeakenedEnemyDamage(context, Mathf.Max(0, Mathf.CeilToInt(damage)));
     }
 
     public static int CalculateFinalDamageToMonster(BattleEffectContext context, int baseDamage)

@@ -215,7 +215,7 @@ public static partial class BattleEquipmentEffectService
 
         int battleStartResource = GetBattleStartUniqueResource(runtime, masterData);
         UniqueResourceRuntimeUtility.SetAtLeastDisplay(runtime, battleStartResource, maxResource);
-        int addedHalfKarma = KarmaFixedPoint.AddHalfUnits(runtime, SumConfiguredEffectValues(runtime, StartHalfKarma),
+        int addedHalfKarma = KarmaFixedPoint.AddHalfUnits(runtime, SumConfiguredEffectValues(runtime, StartHalfKarma) * KarmaFixedPoint.UnitsPerDisplayValue,
             maxResource, UniqueResourceRuntimeUtility.IsKarma(runtime));
         PublishRelicResult(runtime, StartHalfKarma, StartHalfKarma, addedHalfKarma);
         PublishRelicResult(runtime, MaxHpEffectId, MaxHpEffectId, SumConfiguredEffectValues(runtime, MaxHpEffectId));
@@ -301,6 +301,14 @@ public static partial class BattleEquipmentEffectService
         else
             runtime.AppliedBattleEquipmentEffectIds.Clear();
 
+        runtime.RelicMovedThisTurn = false;
+        runtime.RelicMemoryUsedThisTurn = false;
+        runtime.RelicPendingSwift = 0;
+        runtime.RelicFirstVulnerableApplied = false;
+        runtime.RelicFirstAllyBoostApplied = false;
+        runtime.RelicFirstQualifyingAllyBoostApplied = false;
+        runtime.RelicPartyArmorSlotMask = 0;
+        runtime.RelicHadBoostAtTurnEnd = false;
         runtime.RelicTurnEndMana = -1;
         runtime.RelicPreviousMemorySlotMask = 0;
         runtime.RelicUsedMemorySlotMask = 0;
@@ -326,6 +334,7 @@ public static partial class BattleEquipmentEffectService
 
     public static void MarkMovedBeforeNextAttack(CharacterRuntimeData runtime)
     {
+        if (runtime != null) runtime.RelicMovedThisTurn = true;
         if (GetStatusStack(runtime, MoveFirstAttackPowerEffectId) <= 0)
             return;
 
@@ -375,6 +384,7 @@ public static partial class BattleEquipmentEffectService
                 runtime.StatusEffects.RemoveAt(i);
 
             TryMarkBattleEffectApplied(runtime, SmiteConsumedThisTurnStateId);
+            ApplyTurnStartArmor(runtime, SumConfiguredEffectValues(runtime, SmiteArmor), SmiteArmor);
             return true;
         }
 
@@ -404,7 +414,7 @@ public static partial class BattleEquipmentEffectService
         if (healAmount <= 0)
             return;
 
-        BattleEffectUtility.HealPlayer(context.PlayerCaster, healAmount);
+        BattleEffectUtility.HealPlayer(context.PlayerCaster, healAmount, context.PlayerCaster.RuntimeData);
 
         // Lifesteal stacks are consumed once per executed attack action,
         // not once per damaging hit. See ConsumePlayerLifestealOnAttack.
@@ -786,6 +796,11 @@ public static partial class BattleEquipmentEffectService
                 cost *= multiplier;
 
             cost = BattleErosionEffectService.ModifyMoveFinalCost(cost);
+            if (isFirstMoveCommand && SumConfiguredEffectValues(command.UserRuntime, FirstMoveFree) > 0)
+            {
+                SumConfiguredEffectValues(command.UserRuntime, FirstMoveFree, command.CostRelicResults);
+                cost = 0;
+            }
         }
 
         command.SetCosts(
@@ -969,13 +984,14 @@ public static partial class BattleEquipmentEffectService
         {
             int bleed = SumConfiguredEffectValues(runtime, RunePierceHitBleedEffectId);
             if (bleed > 0)
-                BattleEffectUtility.AddStatusToMonster(target, "E_Bleed", bleed, 1);
+                BattleEffectUtility.AddStatusToMonster(target, "E_Bleed", bleed, 1, runtime);
         }
 
         bool targetKilledAfterExtras = killedTarget || target.RuntimeData.IsDead;
         if (!targetKilledAfterExtras)
             return;
 
+        BattleEffectUtility.HandleRelicKill(runtime, target);
         ApplyKillTriggeredEffects(runtime, context.PlayerCaster, context.PlayerCommand);
     }
 
@@ -1912,7 +1928,7 @@ public static partial class BattleEquipmentEffectService
         {
             int poison = SumConfiguredEffectValues(runtime, RuneDebuffApplyPoisonEffectId);
             if (poison > 0)
-                BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, "E_Poison", poison, 1);
+                BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, "E_Poison", poison, 1, runtime);
         }
 
         BattleCharacter healedCharacter = context.PlayerTarget != null
@@ -2128,7 +2144,7 @@ public static partial class BattleEquipmentEffectService
             if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
                 continue;
 
-            BattleEffectUtility.AddStatusToMonster(monster, statusEffectId, stack, 1);
+            BattleEffectUtility.AddStatusToMonster(monster, statusEffectId, stack, 1, owner);
             PublishRelicResult(owner, sourceId, statusEffectId, stack, monster.RuntimeData.RuntimeId, true);
         }
 
@@ -2220,8 +2236,9 @@ public static partial class BattleEquipmentEffectService
         if (skillType == SkillType.Debuff && hadEarlierMoveInSlot)
             delta += SumConfiguredRelicEffectValues(runtime, AfterMoveDebuffCostDeltaEffectId, command.CostRelicResults);
 
-        if (skillType == SkillType.Buff && ShouldApplyHighHp(runtime))
-            delta += SumConfiguredRelicEffectValues(runtime, HighHpBuffCostDeltaEffectId, command.CostRelicResults);
+        if (IsRelicMemory(command) && command.EarlierSkillReservationCount == 0 &&
+            !runtime.RelicMemoryUsedThisTurn && ShouldApplyHighHp(runtime))
+            delta += SumConfiguredRelicEffectValues(runtime, HighHpFirstMemoryCost, command.CostRelicResults);
 
         if (IsUniqueResourceFull(runtime))
             delta += SumConfiguredRelicEffectValues(runtime, UniqueResourceMaxSkillCostDeltaEffectId, command.CostRelicResults);
@@ -2351,7 +2368,7 @@ public static partial class BattleEquipmentEffectService
 
             if (poison > 0)
             {
-                BattleEffectUtility.AddStatusToMonster(target, "E_Poison", poison, 1);
+                BattleEffectUtility.AddStatusToMonster(target, "E_Poison", poison, 1, runtime);
                 PublishRelicResult(runtime, DamageNonPoisonedApplyPoisonEffectId, "E_Poison", poison, target.RuntimeData.RuntimeId, true);
             }
         }
@@ -3189,6 +3206,8 @@ public static partial class BattleEquipmentEffectService
             int conditional = RelicEffectRules.ReservedMemoryDamageBonus(relicEffect.EffectId,
                 command.RelicReservedMemoryCount, relicEffect.ValueAmount, relicEffect.CountAmount);
             if (conditional != 0) return conditional;
+            if (relicEffect.EffectId == SoloFirstSlotDamage && CanApplySoloSlotDamage(command))
+                return relicEffect.ValueAmount;
         }
         if (runtime == null || command?.SkillData == null || relicEffect == null ||
             command.SkillData.SkillType != SkillType.Attack)

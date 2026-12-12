@@ -38,19 +38,19 @@ public class SwiftEffect : BattleEffectBase
 
         if (context.PlayerCaster != null)
         {
-            BattleEffectUtility.AddStatusToPlayer(context.PlayerTarget, EffectId, context.Value, context.Count);
+            BattleEffectUtility.AddStatusToPlayer(context.PlayerTarget, EffectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
             return;
         }
 
         if (context.MonsterTarget != null)
         {
-            BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, EffectId, context.Value, context.Count);
+            BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, EffectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
             return;
         }
 
         if (context.MonsterCaster != null)
         {
-            BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, EffectId, context.Value, context.Count);
+            BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, EffectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
         }
     }
 

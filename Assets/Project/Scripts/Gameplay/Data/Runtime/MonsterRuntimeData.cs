@@ -8,6 +8,7 @@ namespace Relic.Gameplay.Data
     public class MonsterRuntimeData
     {
         public string RuntimeId;
+        public string RelicDefeatedByCharacterId;
         public string MonsterId;
         public int Phase;
         public string Name;

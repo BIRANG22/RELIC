@@ -13,6 +13,7 @@ namespace Relic.Gameplay.Data
         // Monster innate traits are neither buffs nor debuffs in the status UI.
         public bool IsMonsterInnateTrait;
         public string SourceSkillId;
+        public string SourceCharacterId;
         public StatusEffectRuntimeData()
         {
         }

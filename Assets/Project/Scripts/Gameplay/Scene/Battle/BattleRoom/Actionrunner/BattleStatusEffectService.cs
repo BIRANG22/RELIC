@@ -572,6 +572,10 @@ public class BattleStatusEffectService
         if (monster == null || monster.RuntimeData == null)
             return;
 
+        string sourceId = null;
+        foreach (var status in monster.RuntimeData.StatusEffects)
+            if (status != null && status.EffectId == "E_Bleed" && status.Stack > 0)
+            { sourceId = status.SourceCharacterId; break; }
         int bleedStack = ConsumeBleedMoveStep(monster.RuntimeData.StatusEffects);
 
         if (bleedStack <= 0)
@@ -580,7 +584,10 @@ public class BattleStatusEffectService
         BattleEffectUtility.StatusDamageMonster(monster, bleedStack);
 
         if (monster.RuntimeData.IsDead)
+        {
+            BattleEffectUtility.HandleRelicKill(BattleEquipmentEffectService.FindRelicOwner(sourceId), monster, true);
             deathService.HandleMonsterDead(monster);
+        }
     }
 
     public static int ConsumeBleedMoveStep(List<StatusEffectRuntimeData> statusEffects)
@@ -689,7 +696,7 @@ public class BattleStatusEffectService
 
             if (status.EffectId == "E_Heal")
             {
-                BattleEffectUtility.HealPlayer(character, Mathf.Max(0, status.Stack));
+                BattleEffectUtility.HealPlayer(character, Mathf.Max(0, status.Stack), BattleEquipmentEffectService.FindRelicOwner(status.SourceCharacterId));
                 playedPresentation = true;
             }
 
@@ -745,6 +752,8 @@ public class BattleStatusEffectService
             if (status.EffectId == "E_Poison")
             {
                 BattleEffectUtility.PoisonDamageMonster(monster, status.Stack);
+                if (monster.RuntimeData.IsDead)
+                    BattleEffectUtility.HandleRelicKill(BattleEquipmentEffectService.FindRelicOwner(status.SourceCharacterId), monster);
                 playedPresentation = true;
 
                 if (monster.RuntimeData.IsDead)

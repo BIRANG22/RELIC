@@ -9,6 +9,33 @@ public static class BattleEffectUtility
     private const string BarrierEffectId = "E_Barrier";
     private const string BondEffectId = "E_Bond";
 
+    // Scene adapter: core kill rewards only receive runtime snapshots and stable IDs.
+    public static void HandleRelicKill(CharacterRuntimeData owner, MonsterUnit victim, bool wasBleeding = false)
+    {
+        if (owner == null || owner.IsDead || victim?.RuntimeData == null || !victim.RuntimeData.IsDead ||
+            !string.IsNullOrEmpty(victim.RuntimeData.RelicDefeatedByCharacterId)) return;
+        var units = Object.FindObjectsByType<MonsterUnit>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        System.Array.Sort(units, (a, b) => string.CompareOrdinal(a.RuntimeData?.RuntimeId, b.RuntimeData?.RuntimeId));
+        var enemies = new List<MonsterRuntimeData>();
+        var before = new Dictionary<string, int>();
+        foreach (var unit in units)
+        {
+            var runtime = unit.RuntimeData;
+            if (runtime == null || string.IsNullOrEmpty(runtime.RuntimeId) || before.ContainsKey(runtime.RuntimeId)) continue;
+            enemies.Add(runtime);
+            before[runtime.RuntimeId] = BattleEquipmentEffectService.RelicStatusStack(runtime.StatusEffects, "E_Poison");
+        }
+        if (!BattleEquipmentEffectService.HandleRelicKill(owner, victim.RuntimeData, enemies, wasBleeding)) return;
+        foreach (var unit in units)
+        {
+            var runtime = unit.RuntimeData;
+            if (runtime == null || string.IsNullOrEmpty(runtime.RuntimeId) || !before.TryGetValue(runtime.RuntimeId, out int old)) continue;
+            if (BattleEquipmentEffectService.RelicStatusStack(runtime.StatusEffects, "E_Poison") <= old) continue;
+            PlayStatusVfx(ResolveUnitAnimator(unit), "E_Poison");
+            unit.ShowTemporaryHUDForEffect();
+        }
+    }
+
     public static System.Action<BattleCharacter> OnPlayerDamaged;
     public static System.Action<BattleCharacter> OnPlayerHudRefreshRequested;
     // Raised as soon as Swift is actually applied, before the skill animation finishes.
@@ -41,7 +68,7 @@ public static class BattleEffectUtility
         List<StatusEffectRuntimeData> statusEffects,
         string effectId,
         int value,
-        int count = 1)
+        int count = 1, string sourceCharacterId = null)
     {
         if (statusEffects == null)
             return false;
@@ -68,8 +95,9 @@ public static class BattleEffectUtility
             // 패시브 갱신 시 IsPassive 상태만 제거되므로 서로 합치면 일반 스택도 함께 사라질 수 있습니다.
             if (status.IsPassive)
                 continue;
-
             status.Stack += stack;
+            // Keep one stack per effect; periodic effects credit the latest contributor.
+            status.SourceCharacterId = sourceCharacterId;
             status.TurnCount = Mathf.Max(status.TurnCount, 1);
             return true;
         }
@@ -78,7 +106,8 @@ public static class BattleEffectUtility
         {
             EffectId = effectId,
             Stack = stack,
-            TurnCount = 1
+            TurnCount = 1,
+            SourceCharacterId = sourceCharacterId
         });
 
         return true;
@@ -111,13 +140,13 @@ public static class BattleEffectUtility
             return false;
 
         if (context.PlayerTarget != null)
-            return AddStatusToPlayer(context.PlayerTarget, effectId, context.Value, context.Count);
+            return AddStatusToPlayer(context.PlayerTarget, effectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
 
         if (context.PlayerCaster != null)
-            return AddStatusToPlayer(context.PlayerCaster, effectId, context.Value, context.Count);
+            return AddStatusToPlayer(context.PlayerCaster, effectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
 
         if (context.MonsterTarget != null)
-            return AddStatusToMonster(context.MonsterTarget, effectId, context.Value, context.Count);
+            return AddStatusToMonster(context.MonsterTarget, effectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
 
         if (context.MonsterCaster != null)
             return AddStatusToMonster(context.MonsterCaster, effectId, context.Value, context.Count);
@@ -129,7 +158,7 @@ public static class BattleEffectUtility
         BattleCharacter target,
         string effectId,
         int stack,
-        int count = 1)
+        int count = 1, CharacterRuntimeData sourceOwner = null)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return false;
@@ -137,8 +166,11 @@ public static class BattleEffectUtility
         if (string.IsNullOrWhiteSpace(effectId) || GetRepeatedValue(stack, count) <= 0)
             return false;
 
-        if (AddOrStackStatus(target.RuntimeData.StatusEffects, effectId, stack, count))
+        int original = GetRepeatedValue(stack, count);
+        int total = effectId == "E_Boost" ? BattleEquipmentEffectService.ModifyRelicAllyBoost(sourceOwner, target.RuntimeData, original) : original;
+        if (AddOrStackStatus(target.RuntimeData.StatusEffects, effectId, total, 1, sourceOwner?.CharacterId))
         {
+            if (effectId == "E_Boost") BattleEquipmentEffectService.RecordRelicAllyBoost(sourceOwner, target.RuntimeData, original, total);
             PlayStatusVfx(ResolveUnitAnimator(target), effectId);
             OnPlayerHudRefreshRequested?.Invoke(target);
             if (effectId == "E_Swift")
@@ -153,12 +185,17 @@ public static class BattleEffectUtility
         MonsterUnit target,
         string effectId,
         int stack,
-        int count = 1)
+        int count = 1, CharacterRuntimeData sourceOwner = null)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return false;
 
-        bool applied = AddOrStackStatus(target.RuntimeData.StatusEffects, effectId, stack, count);
+        int original = GetRepeatedValue(stack, count);
+        int total = effectId == "E_Poison" ? BattleEquipmentEffectService.ModifyRelicPoisonApplication(sourceOwner, original) : original;
+        bool applied = AddOrStackStatus(target.RuntimeData.StatusEffects, effectId, total, 1, sourceOwner?.CharacterId);
+        if (applied && total > original)
+            BattleEquipmentEffectService.PublishRelicResult(sourceOwner, BattleEquipmentEffectService.PoisonApplyDelta,
+                effectId, total - original, target.RuntimeData.RuntimeId, true);
 
         if (applied)
         {
@@ -717,7 +754,7 @@ public static class BattleEffectUtility
         return false;
     }
 
-    public static void HealPlayer(BattleCharacter target, int value)
+    public static void HealPlayer(BattleCharacter target, int value, CharacterRuntimeData sourceOwner = null, bool memory = false)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return;
@@ -727,6 +764,8 @@ public static class BattleEffectUtility
         if (BattleEquipmentEffectService.ShouldBlockPlayerHealing(target.RuntimeData))
             return;
 
+        int baseHealingValue = value;
+        value = BattleEquipmentEffectService.ModifyRelicHealing(sourceOwner, target.RuntimeData, value, memory);
         int overhealArmor = BattleEquipmentEffectService.GetOverhealArmorAmount(
             target.RuntimeData,
             value);
@@ -745,6 +784,7 @@ public static class BattleEffectUtility
         {
             target.RuntimeData.CurrentHP += value;
             int healedValue = Mathf.Max(0, target.RuntimeData.CurrentHP - hpBefore);
+            BattleEquipmentEffectService.HandleRelicHealing(sourceOwner, target.RuntimeData, hpBefore, baseHealingValue, memory);
 
             if (healedValue > 0)
             {
@@ -762,6 +802,7 @@ public static class BattleEffectUtility
             Mathf.Min(maxHP, target.RuntimeData.CurrentHP + value);
 
         int healedAmount = Mathf.Max(0, target.RuntimeData.CurrentHP - hpBefore);
+        BattleEquipmentEffectService.HandleRelicHealing(sourceOwner, target.RuntimeData, hpBefore, baseHealingValue, memory);
         if (healedAmount > 0)
         {
             PlayHealVfx(ResolveUnitAnimator(target));

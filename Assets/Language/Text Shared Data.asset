@@ -7215,6 +7215,230 @@ MonoBehaviour:
     m_Key: tutorial.battle_guide.05
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975832
+    m_Key: data.relic.relic_p_077.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975833
+    m_Key: data.relic.relic_p_077.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975834
+    m_Key: data.relic.relic_p_078.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975835
+    m_Key: data.relic.relic_p_078.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975836
+    m_Key: data.relic.relic_p_079.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975837
+    m_Key: data.relic.relic_p_079.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975838
+    m_Key: data.relic.relic_p_080.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975839
+    m_Key: data.relic.relic_p_080.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975840
+    m_Key: data.effect.e_high_hp_first_memory_per_turn_cost_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975841
+    m_Key: data.effect.e_high_hp_first_memory_per_turn_cost_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975842
+    m_Key: data.effect.e_poison_apply_value_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975843
+    m_Key: data.effect.e_poison_apply_value_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975844
+    m_Key: data.effect.e_knockback_bleeding_enemy_bleed.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975845
+    m_Key: data.effect.e_knockback_bleeding_enemy_bleed.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975846
+    m_Key: data.effect.e_heal_other_ally_mana_recovery.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975847
+    m_Key: data.effect.e_heal_other_ally_mana_recovery.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975848
+    m_Key: data.effect.e_slot1_only_self_memory_damage_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975849
+    m_Key: data.effect.e_slot1_only_self_memory_damage_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975850
+    m_Key: data.effect.e_all_allies_same_slot_memory_party_armor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975851
+    m_Key: data.effect.e_all_allies_same_slot_memory_party_armor.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975852
+    m_Key: data.effect.e_first_move_cost_zero.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975853
+    m_Key: data.effect.e_first_move_cost_zero.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975854
+    m_Key: data.effect.e_no_move_previous_turn_swift.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975855
+    m_Key: data.effect.e_no_move_previous_turn_swift.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975856
+    m_Key: data.effect.e_knockback_enemy_vulnerable.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975857
+    m_Key: data.effect.e_knockback_enemy_vulnerable.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975858
+    m_Key: data.effect.e_previous_turn_memory_slot_damage_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975859
+    m_Key: data.effect.e_previous_turn_memory_slot_damage_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975860
+    m_Key: data.effect.e_battle_start_karma_recovery.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975861
+    m_Key: data.effect.e_battle_start_karma_recovery.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975862
+    m_Key: data.effect.e_grab_enemy_armor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975863
+    m_Key: data.effect.e_grab_enemy_armor.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975864
+    m_Key: data.effect.e_low_hp_ally_memory_heal_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975865
+    m_Key: data.effect.e_low_hp_ally_memory_heal_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975866
+    m_Key: data.effect.e_ally_heal_hp_threshold_percent.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975867
+    m_Key: data.effect.e_ally_heal_hp_threshold_percent.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975868
+    m_Key: data.effect.e_hp_lost_this_turn_ally_heal_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975869
+    m_Key: data.effect.e_hp_lost_this_turn_ally_heal_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975870
+    m_Key: data.effect.e_kill_poisoned_all_enemy_poison.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975871
+    m_Key: data.effect.e_kill_poisoned_all_enemy_poison.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975872
+    m_Key: data.effect.e_kill_bleeding_heal.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975873
+    m_Key: data.effect.e_kill_bleeding_heal.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975874
+    m_Key: data.effect.e_first_memory_vulnerable_multiplier.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975875
+    m_Key: data.effect.e_first_memory_vulnerable_multiplier.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975876
+    m_Key: data.effect.e_weakened_enemy_damage_reduction.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975877
+    m_Key: data.effect.e_weakened_enemy_damage_reduction.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975878
+    m_Key: data.effect.e_smite_consumed_armor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975879
+    m_Key: data.effect.e_smite_consumed_armor.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975880
+    m_Key: data.effect.e_end_turn_has_boost_mana_recovery.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975881
+    m_Key: data.effect.e_end_turn_has_boost_mana_recovery.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975882
+    m_Key: data.effect.e_first_ally_boost_per_turn_value_delta.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975883
+    m_Key: data.effect.e_first_ally_boost_per_turn_value_delta.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975884
+    m_Key: data.effect.e_first_ally_boost_threshold_per_turn_charge.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975885
+    m_Key: data.effect.e_first_ally_boost_threshold_per_turn_charge.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975886
+    m_Key: data.effect.e_kill_enemy_mana_recovery.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975887
+    m_Key: data.effect.e_kill_enemy_mana_recovery.tooltip
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
