@@ -45,6 +45,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [Header("Colors")]
     [FormerlySerializedAs("selectedBaskColor")]
     [SerializeField] private Color selectedBackColor = new Color32(0x76, 0x00, 0x00, 0xFF);
+    [Tooltip("선택된 칸의 Line 색입니다. 알파는 유지하고 RGB만 적용됩니다. (그룹 비활성 상태에는 적용되지 않습니다)")]
+    [SerializeField] private Color selectedLineColor = new Color32(0x80, 0x80, 0x80, 0xFF);
+    internal Color SelectedLineColor => selectedLineColor;
     [SerializeField] private Color groupDimmedColor = new Color32(0x77, 0x77, 0x77, 0xFF);
 
     [FormerlySerializedAs("hoverBaskColor")]
@@ -1887,7 +1890,11 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
             return;
         }
 
-        ApplyRgbPreserveCurrentAlpha(lineGraphic, isSelectable ? originalLineColor : UnavailableColor);
+        // 선택된 칸의 Line은 Selected Line Color를 사용합니다.
+        Color lineColor = !isSelectable
+            ? UnavailableColor
+            : isSelected && owner != null ? owner.SelectedLineColor : originalLineColor;
+        ApplyRgbPreserveCurrentAlpha(lineGraphic, lineColor);
         ApplyRgbPreserveCurrentAlpha(iconGraphic, isSelectable ? originalIconColor : UnavailableColor);
         ApplyRgbPreserveCurrentAlpha(valueGraphic, originalValueColor);
     }

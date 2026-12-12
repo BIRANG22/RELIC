@@ -43,6 +43,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
     private string displayLabel = string.Empty;
     private Color normalBorderColor = Color.white;
     private bool hasCachedNormalBorderColor;
+    private bool lastGamepadFocused;
 
     public string ItemId => itemId;
     public bool HasItem => !string.IsNullOrWhiteSpace(itemId);
@@ -345,6 +346,20 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
         quantityText.text = quantity.ToString();
         LocaleTMPFontGuard.Prepare(quantityText);
         quantityText.ForceMeshUpdate();
+    }
+
+    // 패드 커서가 이 슬롯으로 들어오거나 나갈 때 Select(gamepadFocusIndicator)를 바로 갱신합니다.
+    private void LateUpdate()
+    {
+        if (gamepadFocusIndicator == null)
+            return;
+
+        bool focused = GamepadNavigationRouter.IsGamepadFocused(transform);
+        if (focused == lastGamepadFocused)
+            return;
+
+        lastGamepadFocused = focused;
+        RefreshHighlight();
     }
 
     private void RefreshHighlight(bool ignoreGamepadFocus = false)
