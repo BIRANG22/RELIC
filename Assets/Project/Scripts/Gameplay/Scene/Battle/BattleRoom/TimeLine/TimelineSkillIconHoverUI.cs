@@ -47,7 +47,7 @@ public class TimelineSkillIconHoverUI : MonoBehaviour, IPointerEnterHandler, IPo
     {
         FindReferencesIfNeeded();
 
-        if (hoverPreview != null && entry != null)
+        if (hoverPreview != null && entry?.IsPlayer == true)
             hoverPreview.Show(entry);
 
         if (hoverPopup != null && !GamepadNavigationRouter.SuppressBattleFocusTooltip)
@@ -80,8 +80,8 @@ public class TimelineSkillIconHoverUI : MonoBehaviour, IPointerEnterHandler, IPo
     {
         FindReferencesIfNeeded();
 
-        if (hoverPreview != null)
-            hoverPreview.Hide();
+        if (hoveredEntry?.IsPlayer == true)
+            hoverPreview?.Hide();
 
         if (hoverPopup != null)
             hoverPopup.Hide(this);

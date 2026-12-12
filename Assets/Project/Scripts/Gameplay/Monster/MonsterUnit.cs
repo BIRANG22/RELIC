@@ -419,7 +419,7 @@ namespace Relic.Gameplay.Monster
                 GetStatusTooltipScreenPosition(UnitStatusEffectTooltipSide.Left));
         }
 
-        private void ShowStatusHoverTooltip()
+        internal void ShowStatusHoverTooltip()
         {
             // Monster information takes priority over world-space status hover tooltips.
             if (infoSelectedMonster != null)
@@ -461,6 +461,7 @@ namespace Relic.Gameplay.Monster
             if (statusTooltipUI == null)
                 return;
 
+            isStatusTooltipHovering = true;
             statusTooltipUI.ShowMonsterPrefab(
                 this,
                 displayStatuses,
@@ -488,7 +489,7 @@ namespace Relic.Gameplay.Monster
             return mainCamera.WorldToScreenPoint(worldPosition);
         }
 
-        private void HideStatusHoverTooltip()
+        internal void HideStatusHoverTooltip()
         {
             isStatusTooltipHovering = false;
 
@@ -685,7 +686,6 @@ namespace Relic.Gameplay.Monster
                     hud.Show();
 
                 ShowAttackRangePreview();
-                isStatusTooltipHovering = true;
                 ShowStatusHoverTooltip();
                 return;
             }
@@ -701,13 +701,11 @@ namespace Relic.Gameplay.Monster
             }
 
             ShowAttackRangePreview();
-            isStatusTooltipHovering = true;
             ShowStatusHoverTooltip();
         }
 
         private void HideWorldPointerHover()
         {
-            isStatusTooltipHovering = false;
             HideStatusHoverTooltip();
 
             if (UIPanelButton.IsMenuPanelOpen)

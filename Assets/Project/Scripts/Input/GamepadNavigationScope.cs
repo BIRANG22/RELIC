@@ -261,8 +261,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         { battle.CollectConsumableTargets(targets); return; }
         if (battleSetting != null)
         {
-            battleSetting.CollectGamepadTargets(targets);
-            if (cancelButton != null && IsUsable(cancelButton.gameObject)) targets.Add(cancelButton.gameObject);
+            battleSetting.CollectGamepadTargets(targets, selected);
             return;
         }
         if (equipmentSelection != null && equipmentSelection.GamepadHasSelection)

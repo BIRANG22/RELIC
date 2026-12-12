@@ -1202,7 +1202,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         if (monsterHoverTarget == null)
             monsterHoverTarget = hoverObject.AddComponent<BattleTimelineMonsterHoverTarget>();
 
-        monsterHoverTarget.SetMonsterRuntimeId(entry != null ? entry.MonsterRuntimeId : "");
+        monsterHoverTarget.SetMonsterRuntimeId(entry?.MonsterRuntimeId);
 
         TimelineSkillIconHoverUI skillHoverUI =
             hoverObject.GetComponent<TimelineSkillIconHoverUI>();
@@ -1269,7 +1269,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             target.GetComponent<BattleTimelineMonsterHoverTarget>();
 
         if (monsterHoverTarget != null)
-            monsterHoverTarget.SetMonsterRuntimeId("");
+            monsterHoverTarget.SetMonsterRuntimeId(null);
 
         BattleTimelineCharacterHoverTarget characterHoverTarget =
             target.GetComponent<BattleTimelineCharacterHoverTarget>();

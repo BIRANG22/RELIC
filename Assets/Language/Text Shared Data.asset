@@ -5843,6 +5843,10 @@ MonoBehaviour:
     m_Key: ui.lobby.playtext.cb275a00
     m_Metadata:
       m_Items: []
+  - m_Id: 11938458548839771
+    m_Key: ui.lobby.gamepad.open_selected
+    m_Metadata:
+      m_Items: []
   - m_Id: 17041964720988228
     m_Key: ui.title.start_demo
     m_Metadata:

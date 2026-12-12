@@ -25,7 +25,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     [SerializeField, SoundId(SoundCategory.Sfx)] private string equipmentEquipSfxId = AudioIds.Sfx.LobbyEquipmentEquip;
 
     private const string InfoPanelName = "Info_Panel";
-    private static readonly Color EquipTargetHoverColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
 
     [Header("Panel")]
     [SerializeField] private GameObject panelRoot;
@@ -1145,7 +1144,7 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
 
     internal static Color EquipHoverColorWithAlpha(float alpha)
     {
-        Color color = new Color32(0x3C, 0x44, 0x76, 0xFF);
+        Color color = UIHoverColor.LobbyBackHighlight;
         color.a = alpha;
         return color;
     }
