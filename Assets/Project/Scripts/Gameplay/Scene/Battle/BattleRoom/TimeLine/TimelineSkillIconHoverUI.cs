@@ -50,7 +50,7 @@ public class TimelineSkillIconHoverUI : MonoBehaviour, IPointerEnterHandler, IPo
         if (hoverPreview != null && entry != null)
             hoverPreview.Show(entry);
 
-        if (hoverPopup != null)
+        if (hoverPopup != null && !GamepadNavigationRouter.SuppressBattleFocusTooltip)
             hoverPopup.Show(entry, rectTransform, this);
 
         if (entry != null)

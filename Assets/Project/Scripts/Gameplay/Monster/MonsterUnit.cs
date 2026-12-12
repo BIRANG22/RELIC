@@ -54,6 +54,8 @@ namespace Relic.Gameplay.Monster
         private PlayerSkillReservationController reservationController;
         private bool isAttackRangePreviewVisible;
 
+        private static readonly List<RaycastHit2D> pointerHits = new();
+        private static MonsterUnit worldPointerHoveredMonster;
         private static MonsterUnit selectedMonster;
         private static MonsterUnit infoSelectedMonster;
         private static int selectedMonsterClickFrame = -1000;
@@ -306,6 +308,9 @@ namespace Relic.Gameplay.Monster
 
         private void OnDisable()
         {
+            if (worldPointerHoveredMonster == this)
+                worldPointerHoveredMonster = null;
+
             HideAttackRangePreview();
             HideTemporaryHUD();
 
@@ -467,7 +472,7 @@ namespace Relic.Gameplay.Monster
         {
             Camera mainCamera = Camera.main;
             if (mainCamera == null)
-                return Input.mousePosition;
+                return GamepadNavigationRouter.HoverScreenPosition;
 
             Bounds bounds;
             Collider2D collider = GetClickCollider2D();
@@ -598,28 +603,81 @@ namespace Relic.Gameplay.Monster
 #pragma warning restore CS0162
         }
 
+        internal static void UpdateGamepadPointerHover(Vector2 screenPosition)
+        {
+            MonsterUnit target = null;
+            if (Camera.main is Camera camera && camera.pixelRect.Contains(screenPosition))
+            {
+                Ray ray = camera.ScreenPointToRay(screenPosition);
+                int count = Physics2D.GetRayIntersection(ray, Mathf.Infinity, pointerHits,
+                    camera.cullingMask & camera.eventMask);
+                for (int i = 0; i < count; i++)
+                {
+                    MonsterUnit monster = pointerHits[i].collider.GetComponentInParent<MonsterUnit>();
+                    if (monster == null || !monster.CanShowWorldPointerHover())
+                        continue;
+
+                    target = monster;
+                    break;
+                }
+            }
+
+            SetWorldPointerHover(target);
+        }
+
+        internal static bool IsWorldPointerHoverHud(Transform target)
+        {
+            return worldPointerHoveredMonster != null && worldPointerHoveredMonster.hud != null &&
+                   target.IsChildOf(worldPointerHoveredMonster.hud.transform);
+        }
+
+        internal static void ClearWorldPointerHover()
+        {
+            SetWorldPointerHover(null);
+        }
+
+        private static void SetWorldPointerHover(MonsterUnit target)
+        {
+            if (worldPointerHoveredMonster == target)
+                return;
+
+            MonsterUnit previous = worldPointerHoveredMonster;
+            worldPointerHoveredMonster = target;
+            if (previous != null)
+                previous.HideWorldPointerHover();
+            if (target != null)
+                target.ShowWorldPointerHover();
+        }
+
+        private bool CanShowWorldPointerHover()
+        {
+            return isActiveAndEnabled && RuntimeData != null && !RuntimeData.IsDead &&
+                   infoSelectedMonster == null && !reservationVisualActive &&
+                   !TutorialGuideController.IsModalOpen && !TutorialBattleSequence.IsPresentationRunning &&
+                   !BattleBossCinematicInputGate.IsBlocked && !UIPanelButton.IsMenuPanelOpen &&
+                   UIManager.Instance?.IsConfirmDialogOpen != true;
+        }
+
         private void OnMouseEnter()
         {
-            if (TutorialGuideController.IsModalOpen || BattleBossCinematicInputGate.IsBlocked) return;
-            // Do not show status tooltips for any monster while a monster info panel is open.
-            if (infoSelectedMonster != null)
-                return;
+            if (!GamepadNavigationRouter.UsingGamepad && CanShowWorldPointerHover() && !IsPointerOverUI())
+                SetWorldPointerHover(this);
+        }
 
-            if (TutorialBattleSequence.IsPresentationRunning)
-                return;
+        private void OnMouseOver()
+        {
+            if (worldPointerHoveredMonster != this)
+                OnMouseEnter();
+        }
 
-            if (UIPanelButton.IsMenuPanelOpen)
-                return;
+        private void OnMouseExit()
+        {
+            if (!GamepadNavigationRouter.UsingGamepad && worldPointerHoveredMonster == this)
+                ClearWorldPointerHover();
+        }
 
-            if (reservationVisualActive)
-                return;
-
-            if (RuntimeData == null || RuntimeData.IsDead)
-                return;
-
-            if (IsPointerOverUI())
-                return;
-
+        private void ShowWorldPointerHover()
+        {
             if (IsBattleExecutionActive())
             {
                 // 턴 실행 중에는 실제 선택 상태를 만들지 않고 호버 정보만 표시합니다.
@@ -647,7 +705,7 @@ namespace Relic.Gameplay.Monster
             ShowStatusHoverTooltip();
         }
 
-        private void OnMouseExit()
+        private void HideWorldPointerHover()
         {
             isStatusTooltipHovering = false;
             HideStatusHoverTooltip();

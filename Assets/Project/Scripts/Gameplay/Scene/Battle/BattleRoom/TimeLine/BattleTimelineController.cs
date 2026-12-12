@@ -517,6 +517,13 @@ public class BattleTimelineController : MonoBehaviour
             TryMoveTimelineSlot(1, rightKey, nextTimelineSlotButton);
     }
 
+    internal void MoveTimelineSlotWithGamepad(int direction)
+    {
+        bool previous = direction < 0;
+        TryMoveTimelineSlot(direction, previous ? BattleKeyboardShortcutBindings.TimelineLeft : BattleKeyboardShortcutBindings.TimelineRight,
+            previous ? previousTimelineSlotButton : nextTimelineSlotButton);
+    }
+
     private void SelectPreviousTimelineSlot() => TryMoveTimelineSlot(-1, BattleKeyboardShortcutBindings.TimelineLeft);
 
     private void SelectNextTimelineSlot() => TryMoveTimelineSlot(1, BattleKeyboardShortcutBindings.TimelineRight);
@@ -2294,7 +2301,7 @@ public class BattleTimelineController : MonoBehaviour
 
     private bool IsPointerInsideEndButtonHoverBounds()
     {
-        Vector2 screenPosition = Input.mousePosition;
+        Vector2 screenPosition = GamepadNavigationRouter.HoverScreenPosition;
 
         return IsScreenPositionInsideRectTransformBounds(endButtonHoverRotationTarget, screenPosition);
     }

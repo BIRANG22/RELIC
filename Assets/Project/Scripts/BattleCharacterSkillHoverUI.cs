@@ -22,6 +22,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
     [SerializeField] private Image hoverBackgroundImage;
     [SerializeField] private RectTransform scaleTarget;
     [SerializeField] private Image lineImage;
+    [SerializeField] private GameObject gamepadFocusIndicator;
 
     [Header("Back Color")]
     [SerializeField] private Image backImage;
@@ -60,6 +61,9 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
     private Vector3 normalScale = Vector3.one;
     private bool scaleCaptured;
     private bool isPointerOver;
+    private bool isGamepadFocused;
+    internal bool HasGamepadFocusIndicator => gamepadFocusIndicator != null;
+    internal bool KeepsGamepadTooltip => isGamepadFocused && isActiveAndEnabled && IsInteractable();
     private bool isSelected;
     private float directionClickFeedbackUntil = -1f;
     private float skillLineClickFeedbackUntil = -1f;
@@ -67,6 +71,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
     private BattleTimelineController battleTimelineController;
     private SkillMasterData skillData;
     private CharacterRuntimeData previewRuntime;
+    private bool suppressHoveredTooltip;
     private Action<SkillMasterData> skillInfoHandler;
     private Action skillInfoExitHandler;
     private Func<bool> persistentSelectionProvider;
@@ -101,10 +106,12 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
     private void LateUpdate()
     {
         ApplyBackColor();
+        if (isGamepadFocused) ApplyGamepadBackTint(true);
     }
 
     private void OnDisable()
     {
+        SetGamepadFocus(false);
         directionClickFeedbackUntil = -1f;
         skillLineClickFeedbackUntil = -1f;
         if (tooltipClickFeedbackRoutine != null)
@@ -261,7 +268,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         }
 
         // 클릭 후에도 같은 스킬 위에 커서가 남아 있을 때만 다시 페이드인합니다.
-        if (isPointerOver && isActiveAndEnabled && IsInteractable() && skillData != null)
+        if (!suppressHoveredTooltip && isPointerOver && isActiveAndEnabled && IsInteractable() && skillData != null)
             skillInfoHandler?.Invoke(skillData);
 
         tooltipClickFeedbackRoutine = null;
@@ -275,6 +282,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (GamepadNavigationRouter.Dispatching) SetGamepadFocus(true);
         if (!IsInteractable())
             return;
 
@@ -286,11 +294,13 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         ApplySelectionLineVisual();
         ApplyScale(false);
         ShowSkillRangePreview();
-        skillInfoHandler?.Invoke(skillData);
+        suppressHoveredTooltip = GamepadNavigationRouter.SuppressBattleFocusTooltip;
+        if (!suppressHoveredTooltip) skillInfoHandler?.Invoke(skillData);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (GamepadNavigationRouter.Dispatching) SetGamepadFocus(false);
         isPointerOver = false;
         ClearSkillRangePreview();
         ApplyBackColor();
@@ -298,6 +308,29 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         ApplySelectionLineVisual();
         ApplyScale(false);
         skillInfoExitHandler?.Invoke();
+    }
+
+    private void SetGamepadFocus(bool focused)
+    {
+        if (gamepadFocusIndicator == null || isGamepadFocused == focused)
+            return;
+
+        isGamepadFocused = focused;
+        gamepadFocusIndicator.SetActive(focused);
+        ApplyGamepadBackTint(focused);
+    }
+
+    private void ApplyGamepadBackTint(bool focused)
+    {
+        if (backImage == null || !TryGetComponent(out Button button) || button.targetGraphic != backImage)
+            return;
+
+        ColorBlock colors = button.colors;
+        Color tint = focused ? colors.highlightedColor * colors.colorMultiplier : Color.white;
+        if (!focused && button.transition == Selectable.Transition.ColorTint)
+            tint = (button.IsInteractable() ? colors.normalColor : colors.disabledColor) * colors.colorMultiplier;
+        if (backImage.canvasRenderer.GetColor() != tint)
+            backImage.CrossFadeColor(tint, 0f, true, true);
     }
 
     private void ResetVisual(bool instant)
@@ -561,7 +594,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         if (target == null)
             return;
 
-        Color color = IsInteractable() ? interactableBackColor : nonInteractableBackColor;
+        Color color = IsInteractable() || isGamepadFocused ? interactableBackColor : nonInteractableBackColor;
         if (target.color != color)
             target.color = color;
     }

@@ -124,7 +124,7 @@ public class GridEffectTooltipUI : MonoBehaviour
         }
         else if (followMouse)
         {
-            SetPosition(Input.mousePosition);
+            SetPosition(GamepadNavigationRouter.HoverScreenPosition);
         }
         else
         {

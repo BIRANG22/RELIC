@@ -84,8 +84,8 @@ public class StatusEffectIcon : MonoBehaviour,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        pointerInside = true;
-        ShowTooltip();
+        pointerInside = !GamepadNavigationRouter.SuppressBattleFocusTooltip;
+        if (pointerInside) ShowTooltip();
     }
 
     public void OnPointerMove(PointerEventData eventData)
@@ -95,7 +95,7 @@ public class StatusEffectIcon : MonoBehaviour,
 
         Vector2 position = eventData != null
             ? eventData.position
-            : (Vector2)Input.mousePosition;
+            : GamepadNavigationRouter.HoverScreenPosition;
 
         if (GetComponentInParent<BattleMonsterInfoPanelUI>() != null)
             statusTooltipUI.UpdateCursorRightPosition(this, position);
@@ -140,7 +140,7 @@ public class StatusEffectIcon : MonoBehaviour,
             return;
         }
 
-        Vector2 mousePosition = Input.mousePosition;
+        Vector2 mousePosition = GamepadNavigationRouter.HoverScreenPosition;
         UnitStatusEffectTooltipSide side = mousePosition.x >= Screen.width * 0.5f
             ? UnitStatusEffectTooltipSide.Left
             : UnitStatusEffectTooltipSide.Right;

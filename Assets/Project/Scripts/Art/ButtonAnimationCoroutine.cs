@@ -139,10 +139,7 @@ public class ButtonAnimationCoroutine :
 
         wasBlocked = isBlocked;
 
-        if (GamepadNavigationRouter.UsingGamepadPointer)
-            return;
-
-        if (GamepadNavigationRouter.UsingGamepad)
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer)
         {
             bool focused = !hoverScaleOnly && !isBlocked && GamepadNavigationRouter.IsGamepadFocused(transform);
             if (focused && !isPointerInside) OnPointerEnter(null);
@@ -155,7 +152,7 @@ public class ButtonAnimationCoroutine :
         // ?? ??? ??? ??? ?? ?? ?? ???? ?? ?????.
         if (!isBlocked && isPointerInside && hasCachedHoverScreenRect)
         {
-            if (cachedHoverScreenRect.Contains(Input.mousePosition))
+            if (cachedHoverScreenRect.Contains(GamepadNavigationRouter.HoverScreenPosition))
             {
                 pointerOutsideTime = 0f;
             }
@@ -271,7 +268,7 @@ public class ButtonAnimationCoroutine :
 
         Vector2 pointerPosition = eventData != null
             ? eventData.position
-            : (Vector2)Input.mousePosition;
+            : GamepadNavigationRouter.HoverScreenPosition;
 
         // ???? ?? ?? ?? ?? ?? ??? Exit ???? ???? ?????.
         if (hasCachedHoverScreenRect &&

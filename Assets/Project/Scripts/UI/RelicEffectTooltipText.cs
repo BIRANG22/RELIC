@@ -78,7 +78,7 @@ namespace Relic.Gameplay.Data
         private void RefreshRewardEffectHover()
         {
             if (targetText == null || !isActiveAndEnabled || !targetText.isActiveAndEnabled ||
-                (hasShopGamepadEffects && GamepadNavigationRouter.UsingGamepad))
+                (hasShopGamepadEffects && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer))
             {
                 ClearRewardEffectHover();
                 return;
@@ -95,7 +95,7 @@ namespace Relic.Gameplay.Data
             Canvas canvas = targetText.canvas;
             Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
                 ? canvas.worldCamera : null;
-            Vector2 cursor = Input.mousePosition;
+            Vector2 cursor = GamepadNavigationRouter.HoverScreenPosition;
             if (!RectTransformUtility.RectangleContainsScreenPoint(targetText.rectTransform, cursor, camera))
             {
                 ClearRewardEffectHover();
@@ -169,7 +169,7 @@ namespace Relic.Gameplay.Data
         private bool IsEffectTextVisibleAndInteractive()
         {
             // Shop goods stay active behind the relic reward panel. This component
-            // checks TMP links via Input.mousePosition, bypassing EventSystem UI
+            // checks TMP links via GamepadNavigationRouter.HoverScreenPosition, bypassing EventSystem UI
             // occlusion, so explicitly suppress shop link hover while the reward
             // panel is open. Keep the reward panel's own effect links interactive.
             RestRoomShopPanel shopPanel = targetText.GetComponentInParent<RestRoomShopPanel>();
