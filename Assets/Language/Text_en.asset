@@ -6727,11 +6727,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671134
-    m_Localized: "Lonely Sword"
+    m_Localized: Lonely Sword
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671135
-    m_Localized: "If only your Memories are queued in slot 1, their damage increases by {ValueRate1}."
+    m_Localized: If only your Memories are queued in slot 1, their damage increases
+      by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671136
@@ -6739,15 +6740,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671137
-    m_Localized: "Memories deal {ValueRate1} less damage but deal damage {CountRate2} additional time(s)."
+    m_Localized: Memories deal {ValueRate1} less damage but deal damage {CountRate2}
+      additional time(s).
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671138
-    m_Localized: "Emblem of Unity"
+    m_Localized: Emblem of Unity
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671139
-    m_Localized: "When all allies use a Memory in the same slot, all allies gain {ValueRate1} {E_Armor}."
+    m_Localized: When all allies use a Memory in the same slot, all allies gain {ValueRate1}
+      {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671140
@@ -6759,19 +6762,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671142
-    m_Localized: "Wind Feather"
+    m_Localized: Wind Feather
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671143
-    m_Localized: "Your first movement each turn costs no Mana."
+    m_Localized: Your first movement each turn costs no Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671144
-    m_Localized: "Folded Wings"
+    m_Localized: Folded Wings
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671145
-    m_Localized: "If you do not move during a turn, gain {ValueRate1} {E_Swift} next turn."
+    m_Localized: If you do not move during a turn, gain {ValueRate1} {E_Swift} next
+      turn.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671146
@@ -6779,15 +6783,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671147
-    m_Localized: "Use the first Memory queued in slot 3 {CountRate1} additional time(s)."
+    m_Localized: Use the first Memory queued in slot 3 {CountRate1} additional time(s).
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671148
-    m_Localized: "Heavy Weight"
+    m_Localized: Heavy Weight
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671149
-    m_Localized: "When you {E_Knockback} an enemy, apply {ValueRate1} {E_Vulnerable} to that enemy."
+    m_Localized: When you {E_Knockback} an enemy, apply {ValueRate1} {E_Vulnerable}
+      to that enemy.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671150
@@ -6851,35 +6856,38 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865418
-    m_Localized: "Magnetic Bracelet"
+    m_Localized: Magnetic Bracelet
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865419
-    m_Localized: "When you {E_Grab} an enemy, gain {ValueRate1} {E_Armor}."
+    m_Localized: When you {E_Grab} an enemy, gain {ValueRate1} {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865420
-    m_Localized: "Pure White Feather"
+    m_Localized: Pure White Feather
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865421
-    m_Localized: "Memories used on allies at or below {ValueRate2}% Health restore {ValueRate1} additional Health."
+    m_Localized: Memories used on allies at or below {ValueRate2}% Health restore
+      {ValueRate1} additional Health.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865422
-    m_Localized: "Healing Bell"
+    m_Localized: Healing Bell
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865423
-    m_Localized: "Healing an ally who lost Health this turn restores {ValueRate1} additional Health."
+    m_Localized: Healing an ally who lost Health this turn restores {ValueRate1}
+      additional Health.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865424
-    m_Localized: "Rotten Heart"
+    m_Localized: Rotten Heart
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865425
-    m_Localized: "When you defeat an enemy with {E_Poison}, apply {ValueRate1} {E_Poison} to all enemies."
+    m_Localized: When you defeat an enemy with {E_Poison}, apply {ValueRate1} {E_Poison}
+      to all enemies.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865426
@@ -6896,7 +6904,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865429
-    m_Localized: "Memories queued in a slot you used last turn deal {ValueRate1} additional damage."
+    m_Localized: Memories queued in a slot you used last turn deal {ValueRate1} additional
+      damage.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865430
@@ -6931,7 +6940,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865437
-    m_Localized: "At the start of battle, restore {ValueRate1} Karma."
+    m_Localized: At the start of battle, restore {ValueRate1} Karma.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865438
@@ -7099,7 +7108,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865477
-    m_Localized: "While at or above 90% Health, the first Memory you use each turn costs {ValueRate1} less Mana."
+    m_Localized: While at or above 90% Health, the first Memory you use each turn
+      costs {ValueRate1} less Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865478
@@ -7124,7 +7134,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059712
-    m_Localized: "Whenever you apply {E_Poison}, apply {ValueRate1} additional {E_Poison}."
+    m_Localized: Whenever you apply {E_Poison}, apply {ValueRate1} additional {E_Poison}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059713
@@ -7132,7 +7142,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059714
-    m_Localized: "When you {E_Knockback} an enemy with {E_Bleed}, apply {ValueRate1} {E_Bleed}."
+    m_Localized: When you {E_Knockback} an enemy with {E_Bleed}, apply {ValueRate1}
+      {E_Bleed}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059715
@@ -7163,19 +7174,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059721
-    m_Localized: "Bloodthirsty Fang"
+    m_Localized: Bloodthirsty Fang
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059722
-    m_Localized: "When you defeat an enemy with {E_Bleed}, restore {ValueRate1} Health."
+    m_Localized: When you defeat an enemy with {E_Bleed}, restore {ValueRate1} Health.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059723
-    m_Localized: "Rift Awl"
+    m_Localized: Rift Awl
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059724
-    m_Localized: "The first time you apply {E_Vulnerable} through a Memory, apply {ValueRate1} times as much."
+    m_Localized: The first time you apply {E_Vulnerable} through a Memory, apply
+      {ValueRate1} times as much.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059725
@@ -7183,7 +7195,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059726
-    m_Localized: "When you restore Health to another ally, restore {ValueRate1} Mana."
+    m_Localized: When you restore Health to another ally, restore {ValueRate1} Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059727
@@ -7204,11 +7216,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059731
-    m_Localized: "Cursed Shield"
+    m_Localized: Cursed Shield
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059732
-    m_Localized: "Take {ValueRate1} less damage from enemies with {E_Weaken}."
+    m_Localized: Take {ValueRate1} less damage from enemies with {E_Weaken}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059733
@@ -7216,7 +7228,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059734
-    m_Localized: "Use Memories that consume Karma {CountRate1} additional time(s)."
+    m_Localized: Use Memories that consume Karma {CountRate1} additional time(s).
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059735
@@ -7242,7 +7254,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059740
-    m_Localized: "If a Memory misses, restore {ValueRate1} Mana."
+    m_Localized: If a Memory misses, restore {ValueRate1} Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059741
@@ -7294,11 +7306,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059753
-    m_Localized: "Berserker Mask"
+    m_Localized: Berserker Mask
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059754
-    m_Localized: "When you consume {E_Smite}, gain {ValueRate1} {E_Armor}."
+    m_Localized: When you consume {E_Smite}, gain {ValueRate1} {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059755
@@ -7315,7 +7327,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059758
-    m_Localized: "If a Memory deals less than {ValueRate1} damage, set its damage to {ValueRate1}."
+    m_Localized: If a Memory deals less than {ValueRate1} damage, set its damage
+      to {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059759
@@ -7331,7 +7344,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822851059762
-    m_Localized: "When you consume Karma, gain {E_Armor} equal to {ValueRate1} times the amount consumed."
+    m_Localized: When you consume Karma, gain {E_Armor} equal to {ValueRate1} times
+      the amount consumed.
     m_Metadata:
       m_Items: []
   - m_Id: 43935609454305280
@@ -7543,227 +7557,245 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975832
-    m_Localized: "At the end of your turn, if you have {E_Boost}, restore {ValueRate1} Mana."
+    m_Localized: At the end of your turn, if you have {E_Boost}, restore {ValueRate1}
+      Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975833
-    m_Localized: "Blue Crystal"
+    m_Localized: Blue Crystal
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975834
-    m_Localized: "The first time each turn you apply {E_Boost} to another ally, apply {ValueRate1} additional {E_Boost}."
+    m_Localized: The first time each turn you apply {E_Boost} to another ally, apply
+      {ValueRate1} additional {E_Boost}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975835
-    m_Localized: "Resonance Stone"
+    m_Localized: Resonance Stone
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975836
-    m_Localized: "The first time each turn you apply at least {CountRate1} {E_Boost} to another ally, also apply {ValueRate1} {E_Charge}."
+    m_Localized: The first time each turn you apply at least {CountRate1} {E_Boost}
+      to another ally, also apply {ValueRate1} {E_Charge}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975837
-    m_Localized: "Resonance Bracelet"
+    m_Localized: Resonance Bracelet
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975838
-    m_Localized: "When you defeat an enemy, restore {ValueRate1} Mana."
+    m_Localized: When you defeat an enemy, restore {ValueRate1} Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975839
-    m_Localized: "Soul Collector"
+    m_Localized: Soul Collector
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975840
-    m_Localized: "Staff of Vitality"
+    m_Localized: Staff of Vitality
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975841
-    m_Localized: "While at or above 90% Health, the first Memory you use each turn costs {ValueRate1} less Mana."
+    m_Localized: While at or above 90% Health, the first Memory you use each turn
+      costs {ValueRate1} less Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975842
-    m_Localized: "Poison Syringe"
+    m_Localized: Poison Syringe
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975843
-    m_Localized: "Whenever you apply {E_Poison}, apply {ValueRate1} additional {E_Poison}."
+    m_Localized: Whenever you apply {E_Poison}, apply {ValueRate1} additional {E_Poison}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975844
-    m_Localized: "Serrated Dagger"
+    m_Localized: Serrated Dagger
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975845
-    m_Localized: "When you {E_Knockback} an enemy with {E_Bleed}, apply {ValueRate1} {E_Bleed}."
+    m_Localized: When you {E_Knockback} an enemy with {E_Bleed}, apply {ValueRate1}
+      {E_Bleed}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975846
-    m_Localized: "Raven Feather"
+    m_Localized: Raven Feather
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975847
-    m_Localized: "When you restore Health to another ally, restore {ValueRate1} Mana."
+    m_Localized: When you restore Health to another ally, restore {ValueRate1} Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975848
-    m_Localized: "Lonely Sword"
+    m_Localized: Lonely Sword
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975849
-    m_Localized: "If only your Memories are queued in slot 1, their damage increases by {ValueRate1}."
+    m_Localized: If only your Memories are queued in slot 1, their damage increases
+      by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975850
-    m_Localized: "Emblem of Unity"
+    m_Localized: Emblem of Unity
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975851
-    m_Localized: "When all allies use a Memory in the same slot, all allies gain {ValueRate1} {E_Armor}."
+    m_Localized: When all allies use a Memory in the same slot, all allies gain {ValueRate1}
+      {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975852
-    m_Localized: "Wind Feather"
+    m_Localized: Wind Feather
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975853
-    m_Localized: "Your first movement each turn costs no Mana."
+    m_Localized: Your first movement each turn costs no Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975854
-    m_Localized: "Folded Wings"
+    m_Localized: Folded Wings
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975855
-    m_Localized: "If you do not move during a turn, gain {ValueRate1} {E_Swift} next turn."
+    m_Localized: If you do not move during a turn, gain {ValueRate1} {E_Swift} next
+      turn.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975856
-    m_Localized: "Heavy Weight"
+    m_Localized: Heavy Weight
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975857
-    m_Localized: "When you {E_Knockback} an enemy, apply {ValueRate1} {E_Vulnerable} to that enemy."
+    m_Localized: When you {E_Knockback} an enemy, apply {ValueRate1} {E_Vulnerable}
+      to that enemy.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975858
-    m_Localized: "Bookmark"
+    m_Localized: Bookmark
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975859
-    m_Localized: "Memories queued in a slot you used last turn deal {ValueRate1} additional damage."
+    m_Localized: Memories queued in a slot you used last turn deal {ValueRate1} additional
+      damage.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975860
-    m_Localized: "Bracelet of Oaths"
+    m_Localized: Bracelet of Oaths
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975861
-    m_Localized: "At the start of battle, restore {ValueRate1} Karma."
+    m_Localized: At the start of battle, restore {ValueRate1} Karma.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975862
-    m_Localized: "Magnetic Bracelet"
+    m_Localized: Magnetic Bracelet
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975863
-    m_Localized: "When you {E_Grab} an enemy, gain {ValueRate1} {E_Armor}."
+    m_Localized: When you {E_Grab} an enemy, gain {ValueRate1} {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975864
-    m_Localized: "Pure White Feather"
+    m_Localized: Pure White Feather
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975865
-    m_Localized: "Memories used on allies at or below {ValueRate2}% Health restore {ValueRate1} additional Health."
+    m_Localized: Memories used on allies at or below {ValueRate2}% Health restore
+      {ValueRate1} additional Health.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975866
-    m_Localized: "Pure White Feather Health Threshold"
+    m_Localized: Pure White Feather Health Threshold
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975867
-    m_Localized: "Apply Pure White Feather's additional healing when the target's Health percentage is at or below this value."
+    m_Localized: Apply Pure White Feather's additional healing when the target's
+      Health percentage is at or below this value.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975868
-    m_Localized: "Healing Bell"
+    m_Localized: Healing Bell
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975869
-    m_Localized: "Healing an ally who lost Health this turn restores {ValueRate1} additional Health."
+    m_Localized: Healing an ally who lost Health this turn restores {ValueRate1}
+      additional Health.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975870
-    m_Localized: "Rotten Heart"
+    m_Localized: Rotten Heart
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975871
-    m_Localized: "When you defeat an enemy with {E_Poison}, apply {ValueRate1} {E_Poison} to all enemies."
+    m_Localized: When you defeat an enemy with {E_Poison}, apply {ValueRate1} {E_Poison}
+      to all enemies.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975872
-    m_Localized: "Bloodthirsty Fang"
+    m_Localized: Bloodthirsty Fang
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975873
-    m_Localized: "When you defeat an enemy with {E_Bleed}, restore {ValueRate1} Health."
+    m_Localized: When you defeat an enemy with {E_Bleed}, restore {ValueRate1} Health.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975874
-    m_Localized: "Rift Awl"
+    m_Localized: Rift Awl
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975875
-    m_Localized: "The first time you apply {E_Vulnerable} through a Memory, apply {ValueRate1} times as much."
+    m_Localized: The first time you apply {E_Vulnerable} through a Memory, apply
+      {ValueRate1} times as much.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975876
-    m_Localized: "Cursed Shield"
+    m_Localized: Cursed Shield
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975877
-    m_Localized: "Take {ValueRate1} less damage from enemies with {E_Weaken}."
+    m_Localized: Take {ValueRate1} less damage from enemies with {E_Weaken}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975878
-    m_Localized: "Berserker Mask"
+    m_Localized: Berserker Mask
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975879
-    m_Localized: "When you consume {E_Smite}, gain {ValueRate1} {E_Armor}."
+    m_Localized: When you consume {E_Smite}, gain {ValueRate1} {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975880
-    m_Localized: "Blue Crystal"
+    m_Localized: Blue Crystal
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975881
-    m_Localized: "At the end of your turn, if you have {E_Boost}, restore {ValueRate1} Mana."
+    m_Localized: At the end of your turn, if you have {E_Boost}, restore {ValueRate1}
+      Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975882
-    m_Localized: "Resonance Stone"
+    m_Localized: Resonance Stone
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975883
-    m_Localized: "The first time each turn you apply {E_Boost} to another ally, apply {ValueRate1} additional {E_Boost}."
+    m_Localized: The first time each turn you apply {E_Boost} to another ally, apply
+      {ValueRate1} additional {E_Boost}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975884
-    m_Localized: "Resonance Bracelet"
+    m_Localized: Resonance Bracelet
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975885
-    m_Localized: "The first time each turn you apply at least {CountRate1} {E_Boost} to another ally, also apply {ValueRate1} {E_Charge}."
+    m_Localized: The first time each turn you apply at least {CountRate1} {E_Boost}
+      to another ally, also apply {ValueRate1} {E_Charge}.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975886
-    m_Localized: "Soul Collector"
+    m_Localized: Soul Collector
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975887
-    m_Localized: "When you defeat an enemy, restore {ValueRate1} Mana."
+    m_Localized: When you defeat an enemy, restore {ValueRate1} Mana.
     m_Metadata:
       m_Items: []
   references:
