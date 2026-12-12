@@ -1479,7 +1479,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
             ClearHover();
             return;
         }
-        if (recordPanel != null && (GamepadNavigationRouter.UsingGamepad ||
+        if (recordPanel != null && ((GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer) ||
             !recordPanel.CanShowMonsterEffectTooltip || targetText.canvasRenderer.cull))
         {
             ClearHover();
@@ -1493,7 +1493,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
 
         int linkIndex = TMP_TextUtilities.FindIntersectingLink(
             targetText,
-            Input.mousePosition,
+            GamepadNavigationRouter.HoverScreenPosition,
             camera);
         if (linkIndex < 0)
         {
@@ -1519,9 +1519,9 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         if (string.Equals(activeEffectId, hoverKey, StringComparison.OrdinalIgnoreCase))
         {
             if (recordPanel != null)
-                recordPanel.UpdateMonsterEffectTooltipPosition(this, Input.mousePosition);
+                recordPanel.UpdateMonsterEffectTooltipPosition(this, GamepadNavigationRouter.HoverScreenPosition);
             else
-                tooltip?.UpdateCursorRightPosition(this, Input.mousePosition);
+                tooltip?.UpdateCursorRightPosition(this, GamepadNavigationRouter.HoverScreenPosition);
             return;
         }
 
@@ -1533,7 +1533,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
 
         if (recordPanel != null)
         {
-            if (recordPanel.ShowMonsterEffectTooltip(this, effectId, gridData, Input.mousePosition))
+            if (recordPanel.ShowMonsterEffectTooltip(this, effectId, gridData, GamepadNavigationRouter.HoverScreenPosition))
             {
                 activeEffectId = hoverKey;
                 isTooltipVisible = true;
@@ -1548,14 +1548,14 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         activeEffectId = hoverKey;
         effectPreview.Clear();
         if (gridLink)
-            tooltip.ShowGridCursorRight(this, gridData, Input.mousePosition);
+            tooltip.ShowGridCursorRight(this, gridData, GamepadNavigationRouter.HoverScreenPosition);
         else
         {
             effectPreview.Add(new StatusEffectRuntimeData(effectId, 1));
-            tooltip.ShowCursorRight(this, effectPreview, Input.mousePosition);
+            tooltip.ShowCursorRight(this, effectPreview, GamepadNavigationRouter.HoverScreenPosition);
         }
         isTooltipVisible = true;
-        tooltip.UpdateCursorRightPosition(this, Input.mousePosition);
+        tooltip.UpdateCursorRightPosition(this, GamepadNavigationRouter.HoverScreenPosition);
     }
 
     private void AlignTooltipTopLeftToPointer()
@@ -1585,7 +1585,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
                 : null;
             if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(
                     parentRect,
-                    Input.mousePosition,
+                    GamepadNavigationRouter.HoverScreenPosition,
                     camera,
                     out Vector3 pointerWorld))
             {
@@ -1629,7 +1629,7 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         }
 
         if (float.IsNegativeInfinity(right))
-            return Input.mousePosition;
+            return GamepadNavigationRouter.HoverScreenPosition;
 
         Vector3 localPoint = new Vector3(right, (top + bottom) * 0.5f, 0f);
         Vector3 worldPoint = targetText.rectTransform.TransformPoint(localPoint);

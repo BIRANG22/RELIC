@@ -1688,6 +1688,16 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
                currentEntries[orderIndex] != null;
     }
 
+    internal GameObject GetOrderGamepadSelect(int orderIndex)
+    {
+        if (!HasOrderEntry(orderIndex))
+            return null;
+
+        int size = Mathf.Clamp(currentEntries[orderIndex].OccupiedOrders, 1, 3);
+        Transform root = FindSizeRoot(orderIndex, size);
+        return root != null && root.gameObject.activeInHierarchy ? root.Find("Select")?.gameObject : null;
+    }
+
     public void OnOrderClicked(int orderIndex)
     {
         if (cachedTurnExecutor == null)

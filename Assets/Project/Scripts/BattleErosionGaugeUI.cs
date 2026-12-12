@@ -17,6 +17,7 @@ public sealed class BattleErosionGaugeUI : MonoBehaviour, IPointerEnterHandler, 
     [SerializeField] private RectTransform hoverBackRect;
     private Canvas hoverCanvas;
     private bool isHovering;
+    private bool showGamepadEffectValue;
 
     [Header("Erosion Add Animation")]
     [Tooltip("침식도 증가량을 표시할 Add 텍스트입니다. 비워두면 Erosion/Add를 자동으로 찾습니다.")]
@@ -63,6 +64,7 @@ public sealed class BattleErosionGaugeUI : MonoBehaviour, IPointerEnterHandler, 
     {
         BattleErosionRuntimeService.ValueChanged -= HandleValueChanged;
         isHovering = false;
+        showGamepadEffectValue = false;
         RefreshValueVisibility(false);
 
         if (animationCoroutine != null)
@@ -96,12 +98,16 @@ public sealed class BattleErosionGaugeUI : MonoBehaviour, IPointerEnterHandler, 
         }
 
         bool hovered = IsPointerOverBack();
-        if (hovered != isHovering || (valueText != null && valueText.gameObject.activeSelf != hovered))
+        bool shouldShow = hovered || showGamepadEffectValue;
+        if (hovered != isHovering || (valueText != null && valueText.gameObject.activeSelf != shouldShow))
             RefreshValueVisibility(hovered);
     }
 
     private bool IsPointerOverBack()
     {
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer)
+            return false;
+
         if (hoverBackRect == null)
             AutoBind();
 
@@ -116,7 +122,7 @@ public sealed class BattleErosionGaugeUI : MonoBehaviour, IPointerEnterHandler, 
         if (hoverCanvas != null && hoverCanvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
             eventCamera = hoverCanvas.rootCanvas.worldCamera;
 
-        return RectTransformUtility.RectangleContainsScreenPoint(target, Input.mousePosition, eventCamera);
+        return RectTransformUtility.RectangleContainsScreenPoint(target, GamepadNavigationRouter.HoverScreenPosition, eventCamera);
     }
 
     public void Initialize()
@@ -207,6 +213,13 @@ public sealed class BattleErosionGaugeUI : MonoBehaviour, IPointerEnterHandler, 
         RefreshValueVisibility(IsPointerOverBack());
     }
 
+    internal void SetGamepadEffectValueVisible(bool visible)
+    {
+        if (showGamepadEffectValue == visible) return;
+        showGamepadEffectValue = visible;
+        RefreshValueVisibility(IsPointerOverBack());
+    }
+
     private void RefreshValueVisibility(bool hovered)
     {
         if (valueText == null)
@@ -216,7 +229,7 @@ public sealed class BattleErosionGaugeUI : MonoBehaviour, IPointerEnterHandler, 
             return;
 
         isHovering = hovered;
-        bool shouldShow = showingDecreaseValue || !showValueOnlyOnHover || hovered;
+        bool shouldShow = showingDecreaseValue || !showValueOnlyOnHover || hovered || showGamepadEffectValue;
         if (valueText.gameObject.activeSelf != shouldShow)
             valueText.gameObject.SetActive(shouldShow);
     }

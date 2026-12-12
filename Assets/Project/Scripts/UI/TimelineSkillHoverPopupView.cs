@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,10 +30,13 @@ public class TimelineSkillHoverPopupView : MonoBehaviour
     [SerializeField] private string emptyNameText = "";
 
     private readonly List<RectTransform> backgroundRects = new List<RectTransform>();
+    private float authoredDescriptionHeight;
 
     private void Awake()
     {
         AutoBindReferences();
+        if (descriptionText != null)
+            authoredDescriptionHeight = descriptionText.rectTransform.rect.height;
         DisableRaycastTargets();
         ApplyFontAsset();
     }
@@ -44,7 +48,7 @@ public class TimelineSkillHoverPopupView : MonoBehaviour
         AutoBindReferences();
     }
 
-    public void Set(string skillName, string effectDescription)
+    public void Set(string skillName, string effectDescription, Sprite rangeIcon = null)
     {
         if (!gameObject.activeSelf)
             gameObject.SetActive(true);
@@ -56,22 +60,23 @@ public class TimelineSkillHoverPopupView : MonoBehaviour
         if (nameText != null)
         {
             string displayName = string.IsNullOrWhiteSpace(skillName) ? emptyNameText : skillName;
-            nameText.text = descriptionText == null && !string.IsNullOrWhiteSpace(effectDescription)
-                ? $"{displayName}\n{effectDescription}"
-                : displayName;
+            if (descriptionText == null && !string.IsNullOrWhiteSpace(effectDescription))
+                SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(nameText, $"{displayName}\n{effectDescription}");
+            else
+                nameText.text = displayName;
         }
 
         bool showDescription = !string.IsNullOrWhiteSpace(effectDescription);
         if (descriptionText != null)
         {
-            descriptionText.text = showDescription ? effectDescription : string.Empty;
+            SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(descriptionText, effectDescription);
             descriptionText.gameObject.SetActive(showDescription);
         }
 
         if (rangeIconImage != null)
         {
-            rangeIconImage.sprite = null;
-            rangeIconImage.gameObject.SetActive(false);
+            rangeIconImage.sprite = rangeIcon;
+            rangeIconImage.gameObject.SetActive(rangeIcon != null);
         }
 
         RefreshSize();
@@ -129,7 +134,8 @@ public class TimelineSkillHoverPopupView : MonoBehaviour
         if (descriptionText != null && descriptionText.gameObject.activeSelf && IsFixedAnchor(descriptionText.rectTransform))
         {
             descriptionText.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, descriptionSize.x);
-            descriptionText.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, descriptionSize.y);
+            float descriptionHeight = Mathf.Max(authoredDescriptionHeight, descriptionSize.y);
+            descriptionText.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, descriptionHeight);
         }
 
         if (!resizeBackgrounds)
@@ -197,10 +203,16 @@ public class TimelineSkillHoverPopupView : MonoBehaviour
             nameText = FindText("Name");
 
         if (descriptionText == null)
+            descriptionText = FindText("DetailText");
+
+        if (descriptionText == null)
             descriptionText = FindText("DescriptionText");
 
         if (descriptionText == null)
             descriptionText = FindText("Description");
+
+        if (rangeIconImage == null)
+            rangeIconImage = FindImage("Range");
 
         if (rangeIconImage == null)
             rangeIconImage = FindImage("RangeIcon");

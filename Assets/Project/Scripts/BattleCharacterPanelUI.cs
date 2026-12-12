@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -190,6 +191,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
         public TMP_Text NameText;
         public readonly Image[] Karma = new Image[5];
         public Transform StatusContent;
+        public RectTransform StatusBack;
+        public readonly List<StatusEffectRuntimeData> StatusTooltipEffects = new();
+        public readonly List<UnitStatusEffectTooltipItemUI> StatusTooltipCards = new();
         public RectTransform RuneRoot;
         public CanvasGroup RuneCanvasGroup;
         public Vector2 RuneVisiblePosition;
@@ -200,6 +204,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
         public int LastHash = int.MinValue;
         public readonly List<StatusEffectIcon> SpawnedStatusIcons = new();
     }
+
+    private bool showingPartyStatusPreview;
 
     [Header("CharHUD Selection")]
     [SerializeField, Min(1f)] private float selectedPartySlotScale = 1.1f;
@@ -321,6 +327,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     [Header("Move Button")]
     private Button moveButton;
+    internal GameObject MoveFocusTarget => moveButton != null ? moveButton.gameObject : null;
     private Image moveIconImage;
     private TMP_Text moveNameText;
 
@@ -764,6 +771,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        SetGamepadStatusPreview(false);
         UnbindReservationHistoryButtons();
         if (skillReservationTooltipCoroutine != null)
             StopCoroutine(skillReservationTooltipCoroutine);
@@ -883,11 +891,26 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void RefreshShortcutKeyLabels()
     {
+        bool usingGamepad = GamepadNavigationRouter.UsingGamepad;
+        var pad = UnityEngine.InputSystem.Gamepad.current;
+        var profile = GamepadNavigationRouter.ActiveProfile;
         foreach (KeyValuePair<TMP_Text, BattleShortcutAction> pair in shortcutKeyLabels)
         {
             if (pair.Key == null) continue;
             LocalizedTMPText.ProtectDynamicOwnership(pair.Key);
-            string label = GamepadNavigationRouter.UsingGamepad ? string.Empty : BattleKeyboardShortcutBindings.GetDisplayName(pair.Value);
+            bool timelineLeft = pair.Value == BattleShortcutAction.TimelineLeft;
+            bool timelineArrow = timelineLeft || pair.Value == BattleShortcutAction.TimelineRight;
+            bool showKey = !isBattleExecutionInProgress && (pair.Value != BattleShortcutAction.EndTurn || !usingGamepad);
+            GameObject keyGroup = pair.Key.transform.parent.gameObject;
+            if (keyGroup.activeSelf != showKey) keyGroup.SetActive(showKey);
+
+            string label = usingGamepad ? string.Empty : BattleKeyboardShortcutBindings.GetDisplayName(pair.Value);
+            if (usingGamepad && timelineArrow)
+            {
+                GamepadButton button = timelineLeft ? GamepadButton.LeftShoulder : GamepadButton.RightShoulder;
+                if (profile != null) profile.ApplyIcons(pair.Key, pad);
+                label = profile != null ? profile.Icon(button, pad) : timelineLeft ? "LB" : "RB";
+            }
             if (pair.Key.text == label) continue;
             pair.Key.text = label;
             pair.Key.ForceMeshUpdate();
@@ -897,12 +920,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void HandleBattleExecutionStarted()
     {
         isBattleExecutionInProgress = true;
+        RefreshShortcutKeyLabels();
         MovePanelToY(executionPositionY);
     }
 
     private void HandlePlayerTurnReturned()
     {
         isBattleExecutionInProgress = false;
+        RefreshShortcutKeyLabels();
 
         if (IsIntroBlockingPanel())
             return;
@@ -1340,6 +1365,26 @@ public class BattleCharacterPanelUI : MonoBehaviour
         RefreshPartySelectPortraits(battleTimelineController != null ? battleTimelineController.SelectedCharacter : null);
     }
 
+    internal void SelectNextPartyCharacter(CharacterRuntimeData selected)
+    {
+        int currentIndex = Array.FindIndex(partyRuntimes, runtime =>
+            runtime != null && runtime.CharacterId == selected?.CharacterId);
+
+        for (int offset = 1; offset <= partyRuntimes.Length; offset++)
+        {
+            int nextIndex = (currentIndex + offset) % partyRuntimes.Length;
+            if (nextIndex == currentIndex) return;
+
+            CharacterRuntimeData candidate = partyRuntimes[nextIndex];
+            if (candidate == null || candidate.IsDead ||
+                !SteamBattleStateSynchronizer.CanLocalPlayerControlCharacter(candidate.CharacterId))
+                continue;
+
+            SelectPartyIndex(nextIndex);
+            return;
+        }
+    }
+
     public bool SelectPartyIndex(int index)
     {
         if (UIPanelButton.IsMenuPanelOpen || TutorialGuideController.IsModalOpen ||
@@ -1485,6 +1530,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         view.NameText = FindPath(root, "Resources/Name/Nametext")?.GetComponent<TMP_Text>()
             ?? FindPath(root, "Resources/Name/NameText")?.GetComponent<TMP_Text>();
         view.StatusContent = FindPath(root, "Resources/StatusEffect/Content");
+        view.StatusBack = FindDirectChild(root, "Back") as RectTransform;
         Transform runeRoot = FindDirectChild(root, "Rune");
         view.RuneRoot = runeRoot as RectTransform;
         view.RuneCanvasGroup = runeRoot != null ? runeRoot.GetComponent<CanvasGroup>() : null;
@@ -2440,6 +2486,104 @@ public class BattleCharacterPanelUI : MonoBehaviour
         return battleRuntime?.IsTutorialBattle == true;
     }
 
+    internal void SetGamepadStatusPreview(bool visible)
+    {
+        if (showingPartyStatusPreview == visible) return;
+        showingPartyStatusPreview = visible;
+
+        foreach (PartySlotView slot in partySlots)
+        {
+            if (slot != null) RefreshPartyStatusTooltips(slot);
+        }
+        if (visible) LayoutPartyStatusTooltips();
+    }
+
+    private void RefreshPartyStatusTooltips(PartySlotView slot)
+    {
+        Transform cardParent = slot.Root.parent;
+        int count = showingPartyStatusPreview && slot.Root.gameObject.activeInHierarchy &&
+            slot.StatusBack != null && cardParent != null && slot.Runtime != null && !slot.Runtime.IsDead
+            ? slot.StatusTooltipEffects.Count
+            : 0;
+
+        if (count > 0 && slot.StatusTooltipCards.Count < count)
+        {
+            UnitStatusEffectTooltipUI source = UnitStatusEffectTooltipUI.GetOrCreate();
+            while (source != null && slot.StatusTooltipCards.Count < count)
+            {
+                UnitStatusEffectTooltipItemUI card = source.CreateStatusTooltipCard(cardParent);
+                if (card == null) break;
+                slot.StatusTooltipCards.Add(card);
+            }
+        }
+
+        count = Mathf.Min(count, slot.StatusTooltipCards.Count);
+        for (int i = count; i < slot.StatusTooltipCards.Count; i++)
+            slot.StatusTooltipCards[i].gameObject.SetActive(false);
+        for (int i = 0; i < count; i++)
+        {
+            UnitStatusEffectTooltipItemUI card = slot.StatusTooltipCards[i];
+            RectTransform rect = (RectTransform)card.transform;
+            rect.localScale = Vector3.one;
+            card.Set(slot.StatusTooltipEffects[i]);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+        }
+
+    }
+
+    private void LayoutPartyStatusTooltips()
+    {
+        float topLine = float.NegativeInfinity;
+        Transform hud = null;
+        foreach (PartySlotView slot in partySlots)
+        {
+            if (slot?.StatusBack == null || !slot.Root.gameObject.activeInHierarchy) continue;
+            if (hud == null) hud = slot.Root.parent;
+            if (hud == null) continue;
+
+            topLine = Mathf.Max(topLine, GetStatusBackTop(slot, hud).y);
+        }
+
+        if (hud == null) return;
+        foreach (PartySlotView slot in partySlots)
+            LayoutPartyStatusTooltips(slot, hud, topLine);
+    }
+
+    private static Vector3 GetStatusBackTop(PartySlotView slot, Transform hud)
+    {
+        Rect back = slot.StatusBack.rect;
+        return hud.InverseTransformPoint(slot.StatusBack.TransformPoint(new Vector3(back.center.x, back.yMax, 0f)));
+    }
+
+    private static void LayoutPartyStatusTooltips(PartySlotView slot, Transform hud, float topLine)
+    {
+        if (slot?.StatusBack == null || slot.StatusTooltipCards.Count == 0)
+            return;
+
+        if (!slot.Root.gameObject.activeInHierarchy)
+        {
+            foreach (UnitStatusEffectTooltipItemUI card in slot.StatusTooltipCards)
+                card.gameObject.SetActive(false);
+            return;
+        }
+
+        const float gap = 6f;
+        Vector3 worldGap = hud.TransformVector(Vector3.up * gap);
+        Vector3 anchor = GetStatusBackTop(slot, hud);
+        anchor.y = topLine + gap;
+        Vector3 nextBottom = hud.TransformPoint(anchor);
+        foreach (UnitStatusEffectTooltipItemUI card in slot.StatusTooltipCards)
+        {
+            if (!card.gameObject.activeSelf) break;
+
+            RectTransform background = card.BackgroundRect;
+            Rect bounds = background.rect;
+            Vector3 bottomCenter = background.TransformPoint(new Vector3(bounds.center.x, bounds.yMin, 0f));
+            card.transform.position += nextBottom - bottomCenter;
+            nextBottom = background.TransformPoint(new Vector3(bounds.center.x, bounds.yMax, 0f)) + worldGap;
+        }
+    }
+
     private void RebuildPartyStatusIcons(PartySlotView slot, List<StatusEffectRuntimeData> source)
     {
         if (slot.StatusContent == null || statusEffectIconPrefab == null)
@@ -2503,12 +2647,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         List<StatusEffectIcon> refreshedIcons = new();
+        slot.StatusTooltipEffects.Clear();
         int siblingIndex = 0;
 
         foreach (KeyValuePair<string, StatusEffectRuntimeData> pair in merged)
         {
             string effectId = pair.Key;
             StatusEffectRuntimeData effect = pair.Value;
+            if (effect.IsValid()) slot.StatusTooltipEffects.Add(effect);
 
             if (!existingIcons.TryGetValue(effectId, out StatusEffectIcon icon) || icon == null)
             {
@@ -2534,6 +2680,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         slot.SpawnedStatusIcons.Clear();
         slot.SpawnedStatusIcons.AddRange(refreshedIcons);
+        if (showingPartyStatusPreview) RefreshPartyStatusTooltips(slot);
     }
 
     private static int CalculatePartyRuntimeHash(CharacterRuntimeData runtime)
@@ -2590,6 +2737,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 Destroy(slot.SpawnedStatusIcons[i].gameObject);
         }
         slot.SpawnedStatusIcons.Clear();
+        slot.StatusTooltipEffects.Clear();
+        foreach (UnitStatusEffectTooltipItemUI card in slot.StatusTooltipCards)
+            if (card != null) card.gameObject.SetActive(false);
     }
 
 
@@ -3157,10 +3307,17 @@ public class BattleCharacterPanelUI : MonoBehaviour
     }
 
     private bool hintsUsingGamepad;
+    private UnityEngine.InputSystem.Gamepad hintGamepad;
     private void Update()
     {
-        if (hintsUsingGamepad != GamepadNavigationRouter.UsingGamepad)
-        { hintsUsingGamepad = GamepadNavigationRouter.UsingGamepad; RefreshShortcutKeyLabels(); }
+        bool usingGamepad = GamepadNavigationRouter.UsingGamepad;
+        var pad = usingGamepad ? UnityEngine.InputSystem.Gamepad.current : null;
+        if (hintsUsingGamepad != usingGamepad || hintGamepad != pad)
+        {
+            hintsUsingGamepad = usingGamepad;
+            hintGamepad = pad;
+            RefreshShortcutKeyLabels();
+        }
         HandleBattleKeyboardShortcuts();
     }
 
@@ -3342,6 +3499,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         RefreshChangedPartySlots();
         AnimatePartyResourceFills();
         AnimatePartySlotScales();
+        if (showingPartyStatusPreview) LayoutPartyStatusTooltips();
 
         // 다른 UI 갱신이나 레이아웃 처리로 BattleSlot의 위치만 되돌아가는 경우를 막습니다.
         // 전투 진행 중에는 이동 애니메이션이 끝난 뒤 Y 위치만 고정하고 BattleSlot 크기는 기본 크기를 유지합니다.
@@ -5624,7 +5782,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return false;
         Canvas canvas = back.GetComponentInParent<Canvas>();
         Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        return RectTransformUtility.RectangleContainsScreenPoint(back, Input.mousePosition, camera);
+        return RectTransformUtility.RectangleContainsScreenPoint(back, GamepadNavigationRouter.HoverScreenPosition, camera);
     }
 
     // 두 UI 사이의 빈 공간 중 직접 연결되는 부분만 통과 영역으로 허용합니다.
@@ -5694,9 +5852,17 @@ public class BattleCharacterPanelUI : MonoBehaviour
         RectTransform source = GetSkillTooltipSourceRect();
         if (source == null || !source.gameObject.activeInHierarchy)
             return false;
+
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer)
+        {
+            if (source.TryGetComponent(out BattleCharacterSkillHoverUI hover))
+                return hover.KeepsGamepadTooltip;
+            return GamepadNavigationRouter.IsGamepadFocused(source);
+        }
+
         Canvas canvas = source.GetComponentInParent<Canvas>();
         Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        return RectTransformUtility.RectangleContainsScreenPoint(source, Input.mousePosition, camera);
+        return RectTransformUtility.RectangleContainsScreenPoint(source, GamepadNavigationRouter.HoverScreenPosition, camera);
     }
 
     // Each effect link is anchored to its own rendered text and icon, not the whole panel.
@@ -5704,13 +5870,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         TMP_Text text = skillTooltipDetailText;
         if (text == null)
-            return Input.mousePosition;
+            return GamepadNavigationRouter.HoverScreenPosition;
 
         LocaleTMPFontGuard.Prepare(text);
         text.ForceMeshUpdate();
         TMP_TextInfo info = text.textInfo;
         if (linkIndex < 0 || linkIndex >= info.linkCount)
-            return Input.mousePosition;
+            return GamepadNavigationRouter.HoverScreenPosition;
 
         TMP_LinkInfo link = info.linkInfo[linkIndex];
         float right = float.NegativeInfinity;
@@ -5742,7 +5908,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         if (float.IsNegativeInfinity(right))
-            return Input.mousePosition;
+            return GamepadNavigationRouter.HoverScreenPosition;
 
         Canvas canvas = text.canvas;
         Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
@@ -7039,7 +7205,7 @@ public sealed class BattlePassiveIconHoverTarget : MonoBehaviour, IPointerEnterH
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        onPointerEnter?.Invoke();
+        if (!GamepadNavigationRouter.SuppressBattleFocusTooltip) onPointerEnter?.Invoke();
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -7088,7 +7254,7 @@ public sealed class BattleEquipmentIconHoverTarget : MonoBehaviour, IPointerEnte
         if (scaleTarget != null)
             scaleTarget.localScale = Vector3.one * EquipmentHoverScale;
 
-        onPointerEnter?.Invoke();
+        if (!GamepadNavigationRouter.SuppressBattleFocusTooltip) onPointerEnter?.Invoke();
     }
 
     public void OnPointerExit(PointerEventData eventData)

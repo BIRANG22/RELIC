@@ -80,7 +80,8 @@ public class GridEffectHoverTarget : MonoBehaviour
 
     private void Update()
     {
-        if (GridEffectTooltipUI.IsDisplayBlocked)
+        if (GridEffectTooltipUI.IsDisplayBlocked ||
+            (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer))
         {
             SetHovered(false);
             return;
@@ -268,7 +269,7 @@ public class GridEffectHoverTarget : MonoBehaviour
         if (mainCamera == null)
             return false;
 
-        Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = mainCamera.ScreenPointToRay(GamepadNavigationRouter.HoverScreenPosition);
         Plane plane = new(Vector3.forward, transform.position);
 
         if (!plane.Raycast(ray, out float enter))

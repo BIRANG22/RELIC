@@ -24,10 +24,12 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
     [SerializeField] private bool hideWhenNoSkill = true;
 
     private TimelineSkillHoverPopupView spawnedItem;
-    private RectTransform canvasRect;
+    private readonly Vector3[] popupCorners = new Vector3[4];
+    private RectTransform fittedPopup;
+    private Vector3 authoredPopupScale;
+    private float popupFit = 1f;
     private Canvas rootCanvas;
     private Canvas popupCanvas;
-    private Vector2 lastScreenPosition;
     private RectTransform currentHoveredIconRect;
     private Object currentOwner;
     private bool initialized;
@@ -73,8 +75,7 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
             return;
         }
 
-        if (moveToHoveredIcon)
-            UpdatePosition(GetScreenPosition(currentHoveredIconRect));
+        UpdatePosition();
     }
 
     private void OnDisable()
@@ -105,17 +106,23 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
             return;
         }
 
-        Show(entry.SkillName, entry.SkillEffectDescription.Trim(), hoveredIconRect, owner);
+        string rangeId = entry.IsMonster ? entry.MonsterSkillData?.RangeId : entry.PlayerSkillData?.RangeId;
+        Sprite rangeIcon = null;
+        if (!string.IsNullOrWhiteSpace(rangeId))
+            DataManager.Instance?.SkillRangeIconDatabase?.TryGetIcon(rangeId.Trim(), out rangeIcon);
+
+        Show(entry.SkillName, entry.SkillEffectDescription.Trim(), rangeIcon, hoveredIconRect, owner);
     }
 
     public void Show(string skillName, string effectDescription, RectTransform hoveredIconRect)
     {
-        Show(skillName, effectDescription, hoveredIconRect, null);
+        Show(skillName, effectDescription, null, hoveredIconRect, null);
     }
 
     private void Show(
         string skillName,
         string effectDescription,
+        Sprite rangeIcon,
         RectTransform hoveredIconRect,
         Object owner)
     {
@@ -142,11 +149,10 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
         currentOwner = owner;
         currentHoveredIconRect = hoveredIconRect;
 
-        item.Set(skillName, effectDescription);
+        item.Set(skillName, effectDescription, rangeIcon);
         SetVisible(true);
 
-        if (moveToHoveredIcon)
-            UpdatePosition(GetScreenPosition(hoveredIconRect));
+        UpdatePosition();
     }
 
     public void Hide()
@@ -227,9 +233,7 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
         if (itemRoot == null)
             itemRoot = panelRect;
 
-        rootCanvas = GetComponentInParent<Canvas>();
-        if (rootCanvas != null)
-            canvasRect = rootCanvas.transform as RectTransform;
+        rootCanvas = GetComponentInParent<Canvas>()?.rootCanvas;
 
         popupCanvas = GetComponent<Canvas>();
 
@@ -281,7 +285,7 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
     private Vector2 GetScreenPosition(RectTransform hoveredIconRect)
     {
         if (hoveredIconRect == null)
-            return Input.mousePosition;
+            return GamepadNavigationRouter.HoverScreenPosition;
 
         Canvas canvas = hoveredIconRect.GetComponentInParent<Canvas>();
         Camera uiCamera = GetCanvasCamera(canvas);
@@ -292,58 +296,72 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
         return RectTransformUtility.WorldToScreenPoint(uiCamera, center);
     }
 
-    private void UpdatePosition(Vector2 screenPosition)
+    private void UpdatePosition()
     {
-        InitializeIfNeeded();
-
-        if (panelRect == null || canvasRect == null)
+        if (panelRect == null || panelRect.parent is not RectTransform parent ||
+            spawnedItem == null || spawnedItem.transform is not RectTransform popup)
             return;
 
-        lastScreenPosition = screenPosition;
+        Camera camera = GetCanvasCamera(rootCanvas);
+        if (moveToHoveredIcon && RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                parent, GetScreenPosition(currentHoveredIconRect), camera, out Vector2 anchor))
+        {
+            Vector2 position = anchor + screenOffset;
+            panelRect.localPosition = new Vector3(position.x, position.y, panelRect.localPosition.z);
+        }
 
-        Camera uiCamera = GetCanvasCamera(rootCanvas);
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPosition, uiCamera, out Vector2 localPoint))
+        Rect viewport = rootCanvas != null ? rootCanvas.pixelRect : new Rect(0f, 0f, Screen.width, Screen.height);
+        float padding = Mathf.Max(0f, screenPadding);
+        viewport = Rect.MinMaxRect(viewport.xMin + padding, viewport.yMin + padding,
+            viewport.xMax - padding, viewport.yMax - padding);
+        if (viewport.width <= 0f || viewport.height <= 0f)
             return;
 
-        Vector2 targetPosition = localPoint + screenOffset;
-        Vector2 panelSize = GetRectSize(panelRect);
-        Vector2 pivot = panelRect.pivot;
-        Rect canvasBounds = canvasRect.rect;
+        if (fittedPopup != popup)
+        {
+            fittedPopup = popup;
+            authoredPopupScale = popup.localScale;
+            popupFit = 1f;
+        }
 
-        float minX = canvasBounds.xMin + screenPadding + panelSize.x * pivot.x;
-        float maxX = canvasBounds.xMax - screenPadding - panelSize.x * (1f - pivot.x);
-        float minY = canvasBounds.yMin + screenPadding + panelSize.y * pivot.y;
-        float maxY = canvasBounds.yMax - screenPadding - panelSize.y * (1f - pivot.y);
+        Rect bounds = GetPopupScreenBounds(popup, camera);
+        if (bounds.width <= 0f || bounds.height <= 0f)
+            return;
 
-        if (minX <= maxX)
-            targetPosition.x = Mathf.Clamp(targetPosition.x, minX, maxX);
+        float fit = Mathf.Min(1f, popupFit * Mathf.Min(viewport.width / bounds.width, viewport.height / bounds.height));
+        if (!Mathf.Approximately(fit, popupFit))
+        {
+            popupFit = fit;
+            popup.localScale = authoredPopupScale * popupFit;
+            bounds = GetPopupScreenBounds(popup, camera);
+        }
 
-        if (minY <= maxY)
-            targetPosition.y = Mathf.Clamp(targetPosition.y, minY, maxY);
-
-        panelRect.anchoredPosition = targetPosition;
+        float x = Mathf.Clamp(bounds.center.x, viewport.xMin + bounds.width * 0.5f,
+            viewport.xMax - bounds.width * 0.5f);
+        float y = Mathf.Clamp(bounds.center.y, viewport.yMin + bounds.height * 0.5f,
+            viewport.yMax - bounds.height * 0.5f);
+        Vector2 correctedCenter = new Vector2(x, y);
+        if (correctedCenter != bounds.center &&
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, bounds.center, camera, out Vector2 current) &&
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, correctedCenter, camera, out Vector2 corrected))
+        {
+            panelRect.localPosition += (Vector3)(corrected - current);
+        }
     }
 
-    private Vector2 GetRectSize(RectTransform rectTransform)
+    private Rect GetPopupScreenBounds(RectTransform popup, Camera camera)
     {
-        if (rectTransform == null)
-            return new Vector2(300f, 120f);
+        popup.GetWorldCorners(popupCorners);
+        Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, popupCorners[0]);
+        Vector2 max = min;
+        for (int i = 1; i < popupCorners.Length; i++)
+        {
+            Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, popupCorners[i]);
+            min = Vector2.Min(min, point);
+            max = Vector2.Max(max, point);
+        }
 
-        Vector2 size = rectTransform.rect.size;
-
-        if (size.x <= 0f)
-            size.x = rectTransform.sizeDelta.x;
-
-        if (size.y <= 0f)
-            size.y = rectTransform.sizeDelta.y;
-
-        if (size.x <= 0f)
-            size.x = 300f;
-
-        if (size.y <= 0f)
-            size.y = 120f;
-
-        return size;
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
     private Camera GetCanvasCamera(Canvas canvas)

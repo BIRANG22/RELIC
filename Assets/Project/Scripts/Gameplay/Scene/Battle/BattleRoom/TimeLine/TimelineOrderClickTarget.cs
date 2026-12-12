@@ -11,18 +11,27 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
     private BattleTimelineGroupUI owner;
     private int orderIndex;
     public bool HasAction => owner != null && owner.HasOrderEntry(orderIndex);
+    internal int OrderIndex => orderIndex;
     private Vector3 baseScale;
     private bool baseScaleCached;
     private Coroutine scaleRoutine;
     private TimelineSkillIconHoverUI gamepadHoveredSkill;
+    private bool hasGamepadFocus;
+    private GameObject focusedSkillSelect;
 
     private void Awake()
     {
         CacheBaseScale();
     }
 
+    private void LateUpdate()
+    {
+        if (hasGamepadFocus) RefreshGamepadSelect();
+    }
+
     private void OnDisable()
     {
+        SetGamepadFocus(false);
         ClearGamepadSkillHover(null);
         ResetScaleImmediate();
     }
@@ -60,6 +69,7 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
             // Pad focus lands on the order root, while mouse hover hits its skill child.
             if (GamepadNavigationRouter.Dispatching)
             {
+                SetGamepadFocus(true);
                 gamepadHoveredSkill = GetComponentInChildren<TimelineSkillIconHoverUI>();
                 if (gamepadHoveredSkill != null && gamepadHoveredSkill.gameObject != gameObject)
                     gamepadHoveredSkill.OnPointerEnter(eventData);
@@ -71,8 +81,32 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (GamepadNavigationRouter.Dispatching) SetGamepadFocus(false);
         ClearGamepadSkillHover(eventData);
         AnimateScale(false);
+    }
+
+    private void SetGamepadFocus(bool focused)
+    {
+        hasGamepadFocus = focused;
+        RefreshGamepadSelect();
+    }
+
+    private void RefreshGamepadSelect()
+    {
+        GameObject next = hasGamepadFocus && GamepadNavigationRouter.UsingGamepad &&
+            !GamepadNavigationRouter.UsingGamepadPointer && owner != null
+            ? owner.GetOrderGamepadSelect(orderIndex)
+            : null;
+
+        if (focusedSkillSelect != next)
+        {
+            if (focusedSkillSelect != null) focusedSkillSelect.SetActive(false);
+            focusedSkillSelect = next;
+        }
+
+        if (focusedSkillSelect != null && !focusedSkillSelect.activeSelf)
+            focusedSkillSelect.SetActive(true);
     }
 
     private void ClearGamepadSkillHover(PointerEventData eventData)

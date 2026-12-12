@@ -37,7 +37,7 @@ public class CharacterStatTooltipUI : MonoBehaviour
         if (!isShowing || !followMouse)
             return;
 
-        SetPosition(Input.mousePosition);
+        SetPosition(GamepadNavigationRouter.HoverScreenPosition);
     }
 
     public void Show(string statName, string description, string valueLine, Vector2 screenPosition)

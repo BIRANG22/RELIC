@@ -4,6 +4,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 [DefaultExecutionOrder(-100)]
 public sealed class BattleConsumablePanelUI : MonoBehaviour
@@ -16,8 +18,9 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         public GameObject UsedOverlay;
         public Image Back;
         public Image Line;
+        public GameObject Select;
         [NonSerialized] public Color NormalBack, NormalLine;
-        [NonSerialized] public bool FeedbackBound, Hovered, HasConsumable;
+        [NonSerialized] public bool FeedbackBound, Hovered, GamepadFocused, HasConsumable;
         [NonSerialized] public float FlashUntil = -1f;
         [NonSerialized] public EventTrigger Trigger;
         [NonSerialized] public GameObject KeyHint;
@@ -29,6 +32,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     [SerializeField] private SlotView[] slots = new SlotView[PartyConsumableRuntime.SlotCount];
     [SerializeField] private Transform slotRoot;
     [SerializeField] private BattleTurnExecutor turnExecutor;
+    [SerializeField] private TMP_Text gamepadHint;
 
     [Header("Slot Feedback")]
     [SerializeField] private Color hoverBackColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
@@ -38,6 +42,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     private ActiveRelicService effectService;
     private BattleCharacterPanelUI tooltipOwner;
     private SlotView hoveredSlot;
+    private bool suppressHoveredTooltip;
     private RectTransform tooltipAnchor;
     private string shownTooltipItemId;
     private readonly Button[] boundButtons = new Button[PartyConsumableRuntime.SlotCount];
@@ -73,8 +78,18 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         targets.Clear();
         if (!isActiveAndEnabled || slots == null) return;
         foreach (var slot in slots)
-            if (slot?.Button != null && GamepadNavigationScope.IsUsable(slot.Button.gameObject))
+            if (slot?.Button != null && slot.Button.gameObject.activeInHierarchy)
                 targets.Add(slot.Button.gameObject);
+    }
+
+    internal void RequestGamepadUse(GameObject target)
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i]?.Button == null || slots[i].Button.gameObject != target) continue;
+            RequestUseSlot(i);
+            return;
+        }
     }
 
     private static KeyCode GetSlotShortcut(int index) => KeyCode.F1 + index;
@@ -110,10 +125,12 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     {
         hoveredSlot = null;
         HideSlotTooltip();
+        if (gamepadHint != null) gamepadHint.gameObject.SetActive(false);
         foreach (var view in slots)
         {
             if (view == null) continue;
             view.Hovered = false;
+            view.GamepadFocused = false;
             view.FlashUntil = -1f;
             ApplyFeedback(view);
         }
@@ -122,15 +139,26 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     private void ApplyFeedback(SlotView view)
     {
         if (!view.FeedbackBound) return;
-        if (view.Back != null) view.Back.color = view.Hovered && view.Button != null && view.Button.IsInteractable() ? hoverBackColor : view.NormalBack;
+        bool focused = isActiveAndEnabled && view.GamepadFocused &&
+            GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
+        bool hovered = view.Hovered && view.Button != null && view.Button.IsInteractable();
+        if (view.Back != null) view.Back.color = focused || hovered ? hoverBackColor : view.NormalBack;
+        if (view.Select != null && view.Select.activeSelf != focused) view.Select.SetActive(focused);
         if (view.Line != null) view.Line.color = Time.unscaledTime < view.FlashUntil ? clickLineColor : (view.HasConsumable ? availableLineColor : view.NormalLine);
     }
 
     private void SetSlotHovered(SlotView view, bool hovered)
     {
-        view.Hovered = hovered;
+        if (GamepadNavigationRouter.Dispatching)
+            view.GamepadFocused = hovered;
+        else
+            view.Hovered = hovered;
+
         if (hovered)
+        {
             hoveredSlot = view;
+            suppressHoveredTooltip = GamepadNavigationRouter.SuppressBattleFocusTooltip;
+        }
         else if (hoveredSlot == view)
             hoveredSlot = null;
 
@@ -142,7 +170,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     {
         string itemId = hoveredSlot?.TooltipItemId;
         UIManager ui = UIManager.Instance;
-        if (tooltipOwner == null || string.IsNullOrWhiteSpace(itemId) ||
+        if (suppressHoveredTooltip || tooltipOwner == null || string.IsNullOrWhiteSpace(itemId) ||
             UIPanelButton.IsMenuPanelOpen || TutorialGuideController.IsModalOpen ||
             (ui != null && (ui.IsConfirmDialogOpen || ui.IsOptionPanelOpen || ui.IsRecordPanelOpen)))
         {
@@ -206,7 +234,9 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
         if (battle != null) PartyConsumableRuntime.NormalizeBattle(battle);
         bool reservationPhase = turnExecutor == null || turnExecutor.CanAcceptPlayerInput;
-        bool showKeyboardHints = !GamepadNavigationRouter.UsingGamepad;
+        bool usingGamepad = GamepadNavigationRouter.UsingGamepad;
+        bool showKeyboardHints = !usingGamepad && reservationPhase;
+        RefreshGamepadHint(usingGamepad && reservationPhase);
         bool hasPartyMember = BattleConsumableService.GetPartyMembers(DataManager.Instance?.PartyRuntimeStore, DataManager.Instance?.CharacterRuntimeStore).Count > 0;
         for (int i = 0; i < PartyConsumableRuntime.SlotCount; i++)
         {
@@ -252,6 +282,19 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         RefreshSlotTooltip();
     }
 
+    private void RefreshGamepadHint(bool visible)
+    {
+        if (gamepadHint == null) return;
+        if (gamepadHint.gameObject.activeSelf != visible) gamepadHint.gameObject.SetActive(visible);
+        if (!visible || GamepadNavigationRouter.ActiveProfile == null) return;
+
+        GamepadControlProfile profile = GamepadNavigationRouter.ActiveProfile;
+        Gamepad pad = Gamepad.current;
+        if (gamepadHint.spriteAsset != profile.Icons(pad)) profile.ApplyIcons(gamepadHint, pad);
+        string icon = profile.Icon(GamepadButton.LeftTrigger, pad);
+        if (gamepadHint.text != icon) gamepadHint.text = icon;
+    }
+
     [ContextMenu("Find Slot References")]
     private void FindSlotReferences()
     {
@@ -268,6 +311,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             if (view.Icon == null) view.Icon = root.Find("Icon")?.GetComponent<Image>();
             if (view.Back == null) view.Back = root.Find("Back")?.GetComponent<Image>();
             if (view.Line == null) view.Line = root.Find("Line")?.GetComponent<Image>();
+            if (view.Select == null) view.Select = root.Find("Select")?.gameObject;
             if (view.UsedOverlay == null) view.UsedOverlay = root.Find("UsedOverlay")?.gameObject;
         }
     }

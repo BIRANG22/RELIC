@@ -95,7 +95,8 @@ public class PlayerSkillReservationController : MonoBehaviour
     private readonly List<SpriteRenderer> moveHoverCostDigitRenderers = new();
     private int moveHoverPingGridIndex = -1;
     private MoveDragPathState moveDragPathState;
-    private bool moveDragActive;
+    private enum MovePathInput { None, Mouse, Gamepad }
+    private MovePathInput movePathInput;
 
 
     private sealed class NocturnPortalIndicatorEntry
@@ -143,7 +144,7 @@ public class PlayerSkillReservationController : MonoBehaviour
     private void OnDisable()
     {
         moveDragPathState = null;
-        moveDragActive = false;
+        movePathInput = MovePathInput.None;
         RestoreBattleSlotRaycasts();
         ClearNocturnPortalDestinationIndicators();
         HideMoveHoverPing();
@@ -165,7 +166,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         UpdateBattleSlotRaycasts();
 
         // OnMouseUp은 포인터가 다른 오브젝트 위에서 놓이면 호출되지 않을 수 있습니다.
-        if (moveDragActive && Input.GetMouseButtonUp(0))
+        if (movePathInput == MovePathInput.Mouse && Input.GetMouseButtonUp(0))
         {
             if (IsGridPointerInteractionBlocked())
                 CancelMoveDragReservation();
@@ -248,6 +249,37 @@ public class PlayerSkillReservationController : MonoBehaviour
         dispatchingGamepad = true;
         try { HandleCellClicked(gridManager.GetCellByIndex(index)); }
         finally { dispatchingGamepad = false; }
+    }
+
+    internal void HandleGamepadMovePath(Vector2Int step, bool confirm)
+    {
+        if (gridManager == null || !IsMoveSkillSelectionActive() || currentCasterGridIndex < 0 ||
+            IsGridPointerInteractionBlocked())
+            return;
+
+        Vector2Int start = gridManager.IndexToCoord(currentCasterGridIndex);
+        if (!gridManager.IsValidCoord(start))
+            return;
+
+        if (movePathInput != MovePathInput.Gamepad || moveDragPathState == null || moveDragPathState.Coordinates[0] != start)
+            StartMoveDragPath(new[] { start }, MovePathInput.Gamepad);
+
+        if (step != Vector2Int.zero)
+        {
+            IReadOnlyList<Vector2Int> coordinates = moveDragPathState.Coordinates;
+            Vector2Int next = coordinates[coordinates.Count - 1] + step;
+            if (gridManager.IsValidCoord(next))
+                ExtendMoveDragPath(gridManager.GetCellByIndex(gridManager.CoordToIndex(next)));
+        }
+
+        if (confirm)
+            FinalizeMoveDragReservation();
+    }
+
+    internal void CancelGamepadMovePath()
+    {
+        if (movePathInput == MovePathInput.Gamepad)
+            CancelMoveDragReservation();
     }
 
     private bool IsGridPointerInteractionBlocked()
@@ -941,7 +973,10 @@ public class PlayerSkillReservationController : MonoBehaviour
 
         if (IsMoveSkillSelectionActive())
         {
-            if (moveDragActive)
+            if (movePathInput == MovePathInput.Gamepad)
+                return;
+
+            if (movePathInput == MovePathInput.Mouse)
             {
                 ExtendMoveDragPath(cell);
                 return;
@@ -975,7 +1010,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         if (GamepadNavigationRouter.UsingGamepad && !dispatchingGamepad) return;
         if (IsMoveSkillSelectionActive())
         {
-            if (moveDragActive)
+            if (movePathInput != MovePathInput.None)
                 return;
 
             if (cell == null || cell.Index == moveHoverPingGridIndex)
@@ -996,7 +1031,7 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private void ShowMoveHoverPing(int gridIndex, int explicitMoveCost = -1)
     {
-        if (gridManager == null || !currentMoveSelectableIndices.Contains(gridIndex))
+        if (gridManager == null || (explicitMoveCost < 0 && !currentMoveSelectableIndices.Contains(gridIndex)))
         {
             HideMoveHoverPing();
             return;
@@ -1488,7 +1523,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
         }
 
-        if (moveDragActive)
+        if (movePathInput != MovePathInput.None)
             return;
 
         if (!currentMoveSelectableIndices.Contains(cell.Index))
@@ -1532,20 +1567,25 @@ public class PlayerSkillReservationController : MonoBehaviour
 
         Vector2Int casterCoord = gridManager.IndexToCoord(currentCasterGridIndex);
         List<Vector2Int> coordinates = BuildMoveDragCoordinates(casterCoord, moveOffsets);
-        moveDragPathState = new MoveDragPathState(coordinates);
-        moveDragActive = true;
-        RefreshMoveDragPreview();
+        StartMoveDragPath(coordinates, MovePathInput.Mouse);
     }
 
     private void HandleCellPointerUp(GridCell cell)
     {
-        if (!moveDragActive)
+        if (movePathInput != MovePathInput.Mouse)
             return;
 
         if (IsGridPointerInteractionBlocked())
             CancelMoveDragReservation();
         else
             FinalizeMoveDragReservation();
+    }
+
+    private void StartMoveDragPath(IEnumerable<Vector2Int> coordinates, MovePathInput input)
+    {
+        moveDragPathState = new MoveDragPathState(coordinates);
+        movePathInput = input;
+        RefreshMoveDragPreview();
     }
 
     private void ExtendMoveDragPath(GridCell cell)
@@ -1608,7 +1648,7 @@ public class PlayerSkillReservationController : MonoBehaviour
     {
         MoveDragPathState finalizedState = moveDragPathState;
         moveDragPathState = null;
-        moveDragActive = false;
+        movePathInput = MovePathInput.None;
 
         if (finalizedState == null || finalizedState.Coordinates.Count <= 0 || gridManager == null)
             return;
@@ -1633,7 +1673,7 @@ public class PlayerSkillReservationController : MonoBehaviour
     private void CancelMoveDragReservation()
     {
         moveDragPathState = null;
-        moveDragActive = false;
+        movePathInput = MovePathInput.None;
         HideMoveHoverPing();
         HideMovePathPreview();
     }
@@ -1964,19 +2004,6 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
         }
 
-        List<List<Vector2Int>> pathCandidates = null;
-
-        if (isCurrentCasterGridIndex)
-        {
-            pathCandidates = BuildSelfFlipMovePathCandidates();
-        }
-        else if (!currentMovePathCandidatesByTargetIndex.TryGetValue(
-            selectedGridIndex,
-            out pathCandidates))
-        {
-            pathCandidates = BuildPreferredMovePathCandidates(selectedGridIndex);
-        }
-
         if (isCurrentCasterGridIndex)
         {
             List<PlayerReservedCommand> selfFlipCommands = BuildMoveReservationCommands(
@@ -1995,9 +2022,13 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
         }
 
-        List<Vector2Int> moveOffsets = explicitMoveOffsets != null
-            ? new List<Vector2Int>(explicitMoveOffsets)
-            : GetFirstReservableMovePath(pathCandidates);
+        IReadOnlyList<Vector2Int> moveOffsets = explicitMoveOffsets;
+        if (moveOffsets == null)
+        {
+            if (!currentMovePathCandidatesByTargetIndex.TryGetValue(selectedGridIndex, out List<List<Vector2Int>> pathCandidates))
+                pathCandidates = BuildPreferredMovePathCandidates(selectedGridIndex);
+            moveOffsets = GetFirstReservableMovePath(pathCandidates);
+        }
 
         if (moveOffsets == null || moveOffsets.Count <= 0)
         {
@@ -3833,7 +3864,7 @@ public class PlayerSkillReservationController : MonoBehaviour
     public void ClearPreview()
     {
         moveDragPathState = null;
-        moveDragActive = false;
+        movePathInput = MovePathInput.None;
         HideMoveHoverPing();
         HideMovePathPreview();
         SetGridTargetMonsterVisualActive(false);

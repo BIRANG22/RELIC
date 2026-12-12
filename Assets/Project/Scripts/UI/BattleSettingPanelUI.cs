@@ -706,7 +706,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
     private void UpdateTooltipHover()
     {
-        if (GamepadNavigationRouter.UsingGamepad) RefreshGamepadResourceHover();
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer) RefreshGamepadResourceHover();
         RectTransform resourceTarget = resourceHoverState.Target;
         if (resourceTarget != displayedResourceTarget)
         {
@@ -752,16 +752,16 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
     private bool IsPointerInsideActiveTooltip(TooltipBinding binding)
     {
-        if (GamepadNavigationRouter.UsingGamepad) return false;
+        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer) return false;
         if (binding == null) return false;
         RectTransform popup = binding.Kind == TooltipKind.Skill ? skillTooltipRect : equipmentTooltipRect;
         if (popup == null || !popup.gameObject.activeInHierarchy) return false;
         Canvas canvas = popup.GetComponentInParent<Canvas>();
-        if (RectTransformUtility.RectangleContainsScreenPoint(popup, Input.mousePosition, ResolveEventCamera(canvas)))
+        if (RectTransformUtility.RectangleContainsScreenPoint(popup, GamepadNavigationRouter.HoverScreenPosition, ResolveEventCamera(canvas)))
             return true;
         // Some prefab backgrounds extend outside the root rect.
         Rect bounds = GetRenderedTooltipScreenBounds(popup, ResolveEventCamera(canvas));
-        return bounds.Contains(Input.mousePosition);
+        return bounds.Contains(GamepadNavigationRouter.HoverScreenPosition);
     }
 
     internal void ResourcePointerEnter(RectTransform target, TooltipKind kind)
@@ -782,14 +782,14 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             TooltipBinding candidate = bindings[i];
             if (candidate.Target == null || !candidate.Target.gameObject.activeInHierarchy)
                 continue;
-            if (GamepadNavigationRouter.UsingGamepad)
+            if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer)
             {
                 if (GamepadNavigationRouter.IsGamepadFocused(candidate.Target)) return candidate;
                 continue;
             }
             Canvas canvas = candidate.Target.GetComponentInParent<Canvas>();
             Camera camera = ResolveEventCamera(canvas);
-            if (RectTransformUtility.RectangleContainsScreenPoint(candidate.Target, Input.mousePosition, camera))
+            if (RectTransformUtility.RectangleContainsScreenPoint(candidate.Target, GamepadNavigationRouter.HoverScreenPosition, camera))
                 return candidate;
         }
         return null;

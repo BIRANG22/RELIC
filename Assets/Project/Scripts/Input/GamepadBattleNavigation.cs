@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
 public sealed class GamepadBattleNavigation : MonoBehaviour
@@ -10,40 +13,217 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     public GamepadNavigationScope scope;
     public BattleConsumablePanelUI consumables;
     public bool IsConsumableTarget(GameObject target) => consumables != null && consumables.IsGamepadSlot(target);
-    public void CollectConsumableTargets(System.Collections.Generic.List<GameObject> targets)
+    public void CollectConsumableTargets(List<GameObject> targets)
     {
         targets.Clear();
         if (consumables != null) consumables.CollectGamepadTargets(targets);
     }
-    int partyIndex;
+    private const int TimelineOrderRegion = 1;
+    internal const int ConsumableRegion = 2;
+    private GameObject timelineReturnTarget;
+    private GameObject lastTimelineTarget;
+    internal bool IsInspectingTimelineOrders => scope != null && scope.regionIndex == TimelineOrderRegion;
+    private int returnRegion;
+    private GameObject returnTarget;
+    internal bool IsSelectingConsumable => scope.regionIndex == ConsumableRegion;
+    internal bool ShowingGamepadEffects { get; private set; }
+    private bool reservationFocusPending = true;
+
+    [SerializeField] private TMP_Text endTurnHoldHint;
+    [SerializeField] private Image endTurnHoldFill;
+    [SerializeField, Min(0.1f)] private float endTurnHoldDuration = 0.5f;
+    private float endTurnHoldStartedAt = -1f;
+    private bool endTurnHoldCanComplete;
+
+    [SerializeField, Min(0.1f)] private float statusEffectHoldDuration = 0.5f;
+    private float effectHoldStartedAt = -1f;
+
+    private bool CanUseBattleShortcuts => IsReservationInputActive && !UIPanelButton.IsMenuPanelOpen &&
+        !TutorialGuideController.IsModalOpen && UIManager.Instance?.IsConfirmDialogOpen != true;
+
+    internal TMP_Text EndTurnHoldHint => endTurnHoldHint;
+    internal bool IsReservationInputActive => timeline != null && timeline.IsPlayerReservationInputActive;
+    internal bool CanHoldEndTurn => CanUseBattleShortcuts && !Targeting && !IsSelectingConsumable &&
+        TutorialBattleSequence.CanClickTutorialEndTurn() && BattleFirstTutorialController.CanExecuteEndTurn &&
+        scope.primaryButton != null && scope.primaryButton.isActiveAndEnabled && scope.primaryButton.IsInteractable();
     int gridIndex = -1;
     bool wasTargeting;
-    readonly System.Collections.Generic.List<GameObject> regionTargets = new System.Collections.Generic.List<GameObject>();
+    readonly List<GameObject> regionTargets = new List<GameObject>();
+    private readonly List<TimelineOrderClickTarget> timelineOrders = new List<TimelineOrderClickTarget>();
     public bool Targeting => reservation != null && reservation.IsGridSelectionActive();
-    public void CollectTimelineTargets(System.Collections.Generic.List<GameObject> targets)
+    private void OnEnable()
+    {
+        RequestReservationFocus();
+        BattleTurnExecutor.PlayerTurnReturned += RequestReservationFocus;
+    }
+
+    private void OnDisable()
+    {
+        BattleTurnExecutor.PlayerTurnReturned -= RequestReservationFocus;
+        CancelGamepadMovePath();
+        ResetEffectHold();
+    }
+
+    private void RequestReservationFocus()
+    {
+        reservationFocusPending = true;
+        if (scope == null) return;
+        ExitConsumableSelection();
+        ExitTimelineOrderFocus();
+        lastTimelineTarget = null;
+    }
+
+    internal void CancelGamepadMovePath()
+    {
+        if (reservation != null) reservation.CancelGamepadMovePath();
+        wasTargeting = false;
+    }
+
+    internal bool TryRestoreReservationFocus(List<GameObject> targets)
+    {
+        if (!reservationFocusPending || !IsReservationInputActive ||
+            Targeting || IsSelectingConsumable || !targets.Contains(scope.firstSelection))
+            return false;
+
+        reservationFocusPending = false;
+        scope.selected = scope.firstSelection;
+        return true;
+    }
+
+    public void CollectTimelineTargets(List<GameObject> targets)
     {
         targets.Clear();
-        if (timeline == null || scope.regions.Length < 2 || scope.regions[1] == null) return;
-        foreach (var group in scope.regions[1].GetComponentsInChildren<BattleTimelineGroupUI>())
+        if (timeline == null || scope.regions.Length <= TimelineOrderRegion || scope.regions[TimelineOrderRegion] == null)
+            return;
+
+        Transform timelineRoot = scope.regions[TimelineOrderRegion];
+        foreach (var group in timelineRoot.GetComponentsInChildren<BattleTimelineGroupUI>())
         {
             if (group.SlotIndex != timeline.ActiveSlotIndex) continue;
-            foreach (var order in group.GetComponentsInChildren<TimelineOrderClickTarget>())
-                if (order.HasAction && GamepadNavigationScope.IsUsable(order.gameObject)) targets.Add(order.gameObject);
-            if (targets.Count == 0 && GamepadNavigationScope.IsUsable(group.gameObject)) targets.Add(group.gameObject);
+
+            group.GetComponentsInChildren(false, timelineOrders);
+            timelineOrders.Sort((a, b) => a.OrderIndex.CompareTo(b.OrderIndex));
+            foreach (var order in timelineOrders)
+                if (order.HasAction && GamepadNavigationScope.IsUsable(order.gameObject))
+                    targets.Add(order.gameObject);
+            break;
+        }
+
+        if (targets.Count > 0) return;
+        foreach (var slot in timelineRoot.GetComponentsInChildren<ReserveTurnSlotUI>())
+        {
+            if (slot.SlotIndex != timeline.ActiveSlotIndex || !GamepadNavigationScope.IsUsable(slot.gameObject))
+                continue;
+
+            targets.Add(slot.gameObject);
             return;
         }
     }
-    void FocusTimelineSlot()
+
+    internal bool HandleTimelineDirection(Gamepad pad)
     {
-        if (scope.regions.Length < 2 || scope.regions[1] == null) return;
-        foreach (var slot in scope.regions[1].GetComponentsInChildren<ReserveTurnSlotUI>())
-            if (slot.SlotIndex == timeline.ActiveSlotIndex) { scope.selected = slot.gameObject; return; }
+        if (!IsReservationInputActive || Targeting || IsSelectingConsumable || pad.leftTrigger.isPressed)
+            return false;
+
+        bool switchRegion = pad.leftStickButton.wasPressedThisFrame;
+        if (IsInspectingTimelineOrders && switchRegion)
+        {
+            ExitTimelineOrderFocus();
+            return true;
+        }
+
+        int delta = pad.dpad.left.wasPressedThisFrame ? -1 : pad.dpad.right.wasPressedThisFrame ? 1 : 0;
+        if (!switchRegion && (!IsInspectingTimelineOrders || delta == 0)) return false;
+
+        if (!IsInspectingTimelineOrders)
+        {
+            CollectTimelineTargets(regionTargets);
+            if (regionTargets.Count == 0) return true;
+
+            timelineReturnTarget = scope.selected;
+            scope.regionIndex = TimelineOrderRegion;
+            scope.selected = regionTargets.Contains(lastTimelineTarget)
+                ? lastTimelineTarget
+                : regionTargets[0];
+            return true;
+        }
+
+        MoveTimelineOrderFocus(delta);
+        return true;
     }
+
+    private void MoveTimelineOrderFocus(int delta)
+    {
+        CollectTimelineTargets(regionTargets);
+        int current = regionTargets.IndexOf(scope.selected);
+        if (current < 0 && regionTargets.Count > 0)
+        {
+            scope.selected = regionTargets[0];
+            return;
+        }
+
+        int adjacent = current + delta;
+        if (adjacent >= 0 && adjacent < regionTargets.Count)
+            scope.selected = regionTargets[adjacent];
+        else
+            MoveTimelineSlot(delta, focusLastOrder: delta < 0);
+    }
+
+    private void MoveTimelineSlot(int delta, bool focusLastOrder)
+    {
+        int previousIndex = timeline.ActiveSlotIndex;
+        timeline.MoveTimelineSlotWithGamepad(delta);
+        if (!IsInspectingTimelineOrders || timeline.ActiveSlotIndex == previousIndex) return;
+
+        CollectTimelineTargets(regionTargets);
+        scope.selected = regionTargets.Count == 0 ? null :
+            regionTargets[focusLastOrder ? regionTargets.Count - 1 : 0];
+    }
+
+    internal void ExitTimelineOrderFocus()
+    {
+        if (!IsInspectingTimelineOrders) return;
+        lastTimelineTarget = scope.selected;
+        scope.regionIndex = 0;
+        scope.selected = timelineReturnTarget;
+        timelineReturnTarget = null;
+    }
+
     public bool Handle(Gamepad pad, GamepadControlProfile profile, Vector2Int direction)
     {
-        if (timeline == null || !timeline.IsPlayerReservationInputActive) return true;
+        if (!CanUseBattleShortcuts || Targeting || IsSelectingConsumable || pad.leftTrigger.isPressed)
+            ResetEndTurnHold();
+        if (!IsReservationInputActive)
+        {
+            ExitConsumableSelection();
+            ExitTimelineOrderFocus();
+            CancelGamepadMovePath();
+            return true;
+        }
         if (Targeting)
         {
+            if (profile.Pressed(pad, profile.Cancel))
+            {
+                GameObject returnFocus = reservation.IsMoveSkillSelectionActive() && characters != null
+                    ? characters.MoveFocusTarget
+                    : scope.selected;
+                timeline.CancelPendingActionSelection();
+                CancelGamepadMovePath();
+                scope.regionIndex = 0;
+                scope.selected = returnFocus;
+                return true;
+            }
+
+            // The grid uses down-positive rows for both kinds of targeting.
+            Vector2Int gridDirection = new Vector2Int(direction.x, -direction.y);
+            bool confirm = profile.Pressed(pad, profile.Confirm);
+            if (reservation.IsMoveSkillSelectionActive())
+            {
+                wasTargeting = false;
+                reservation.HandleGamepadMovePath(gridDirection, confirm);
+                return true;
+            }
+
             if (!wasTargeting)
             {
                 gridIndex = reservation.GamepadInitialGrid;
@@ -52,17 +232,9 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
                         if (reservation.GamepadCanSelectGrid(i)) { gridIndex = i; break; }
             }
             wasTargeting = true;
-            if (profile.Pressed(pad, profile.Cancel))
-            {
-                timeline.CancelPendingActionSelection();
-                wasTargeting = false; scope.regionIndex = 0; scope.selected = null;
-                return true;
-            }
             if (grid == null) return true;
-            if (direction != Vector2Int.zero)
+            if (gridDirection != Vector2Int.zero)
             {
-                // Grid rows increase downward; stick up must move to the previous row.
-                direction = new Vector2Int(direction.x, -direction.y);
                 var origin = grid.IndexToCoord(Mathf.Max(0, gridIndex));
                 float best = float.PositiveInfinity;
                 int next = gridIndex;
@@ -70,52 +242,157 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
                 {
                     if (!reservation.GamepadCanSelectGrid(i)) continue;
                     Vector2 offset = grid.IndexToCoord(i) - origin;
-                    float forward = Vector2.Dot(offset, direction);
+                    float forward = Vector2.Dot(offset, gridDirection);
                     if (forward <= 0) continue;
-                    float score = forward + Mathf.Abs(offset.x * direction.y - offset.y * direction.x) * 3f;
+                    float score = forward + Mathf.Abs(offset.x * gridDirection.y - offset.y * gridDirection.x) * 3f;
                     if (score < best) { best = score; next = i; }
                 }
                 gridIndex = next;
             }
             reservation.GamepadHover(gridIndex);
-            if (profile.Pressed(pad, profile.Confirm)) reservation.GamepadConfirm(gridIndex);
+            if (confirm) reservation.GamepadConfirm(gridIndex);
             return true;
         }
         wasTargeting = false;
-        if (scope.regionIndex == 2)
+        if (IsSelectingConsumable || pad.leftTrigger.isPressed)
+            return HandleConsumableSelection(pad, profile, direction.x);
+        if (IsInspectingTimelineOrders && (profile.Pressed(pad, profile.Confirm) || profile.Pressed(pad, profile.Cancel)))
         {
-            scope.Collect(regionTargets);
-            if (regionTargets.Count == 0) { scope.regionIndex = 0; scope.selected = null; }
-        }
-        if (scope.regionIndex == 1 && profile.Pressed(pad, profile.Confirm))
-        { scope.regionIndex = 0; scope.selected = null; return true; }
-        if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) || profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Next)))
-        {
-            int delta = profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Previous)) ? -1 : 1;
-            if (scope.regionIndex == 1)
-            { timeline.MoveSelectedTimelineSlot(delta); FocusTimelineSlot(); return true; }
-            if (characters != null)
-            {
-                for (int i = 0; i < 3; i++) if (characters.GetPartyRuntime(i) == timeline.SelectedCharacter) partyIndex = i;
-                for (int i = 0; i < 3; i++) { partyIndex = (partyIndex + delta + 3) % 3; if (characters.SelectPartyIndex(partyIndex)) break; }
-            }
+            ExitTimelineOrderFocus();
             return true;
         }
-        if (profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.ChangeRegion)))
+        if (HandleXButton(pad))
+            return true;
+        if (pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame)
         {
-            for (int i = 0; i < scope.regions.Length; i++)
-            {
-                scope.regionIndex = (scope.regionIndex + 1) % scope.regions.Length;
-                scope.Collect(regionTargets);
-                if (regionTargets.Count > 0) break;
-            }
-            scope.selected = null;
-            if (scope.regionIndex == 1) FocusTimelineSlot();
+            int delta = pad.leftShoulder.wasPressedThisFrame ? -1 : 1;
+            MoveTimelineSlot(delta, focusLastOrder: false);
             return true;
         }
         if (profile.Pressed(pad, profile.Cancel)) { timeline.CancelLatestPlayerReservation(); return true; }
-        // Directional navigation within the timeline is handled by the router;
-        // shoulder buttons alone change the active timeline slot.
-        return false;
+        if (!IsInspectingTimelineOrders) return false;
+        if (direction.x != 0) MoveTimelineOrderFocus(direction.x);
+        return true;
+    }
+
+    private bool HandleXButton(Gamepad pad)
+    {
+        if (!CanUseBattleShortcuts) return false;
+
+        if (pad.buttonWest.wasPressedThisFrame)
+        {
+            endTurnHoldStartedAt = Time.unscaledTime;
+            endTurnHoldCanComplete = CanHoldEndTurn;
+        }
+
+        if (endTurnHoldStartedAt < 0f) return pad.buttonWest.isPressed;
+
+        endTurnHoldCanComplete &= CanHoldEndTurn;
+        float elapsed = Time.unscaledTime - endTurnHoldStartedAt;
+        float duration = Mathf.Max(0.1f, endTurnHoldDuration);
+        bool released = pad.buttonWest.wasReleasedThisFrame;
+        if (!pad.buttonWest.isPressed)
+        {
+            bool endTurn = released && elapsed >= duration && endTurnHoldCanComplete;
+            ResetEndTurnHold();
+            if (endTurn)
+                scope.primaryButton.onClick.Invoke();
+            else if (released && elapsed < duration && characters != null)
+                characters.SelectNextPartyCharacter(timeline.SelectedCharacter);
+            return true;
+        }
+
+        if (endTurnHoldFill != null)
+            endTurnHoldFill.fillAmount = endTurnHoldCanComplete ? Mathf.Clamp01(elapsed / duration) : 0f;
+
+        if (elapsed >= duration && endTurnHoldCanComplete)
+        {
+            endTurnHoldStartedAt = -1f;
+            scope.primaryButton.onClick.Invoke();
+        }
+        return true;
+    }
+
+    internal void ResetEndTurnHold()
+    {
+        endTurnHoldStartedAt = -1f;
+        endTurnHoldCanComplete = false;
+        if (endTurnHoldFill != null) endTurnHoldFill.fillAmount = 0f;
+    }
+
+    internal bool HandleYButton(Gamepad pad)
+    {
+        if (!CanUseBattleShortcuts)
+        {
+            ResetEffectHold();
+            return false;
+        }
+
+        if (pad.buttonNorth.wasPressedThisFrame)
+            effectHoldStartedAt = Time.unscaledTime;
+        if (effectHoldStartedAt < 0f) return false;
+
+        bool isHold = Time.unscaledTime - effectHoldStartedAt >= Mathf.Max(0.1f, statusEffectHoldDuration);
+        if (pad.buttonNorth.isPressed)
+        {
+            if (isHold && characters != null) characters.SetGamepadStatusPreview(true);
+            return false;
+        }
+
+        ResetEffectHold();
+        if (isHold || !pad.buttonNorth.wasReleasedThisFrame) return false;
+
+        ShowingGamepadEffects = !ShowingGamepadEffects;
+        return true;
+    }
+
+    internal void ResetEffectHold()
+    {
+        effectHoldStartedAt = -1f;
+        if (characters != null) characters.SetGamepadStatusPreview(false);
+    }
+
+    private bool HandleConsumableSelection(Gamepad pad, GamepadControlProfile profile, int horizontal)
+    {
+        if (IsSelectingConsumable)
+        {
+            if (!pad.leftTrigger.isPressed)
+            {
+                ExitConsumableSelection();
+                return true;
+            }
+
+            CollectConsumableTargets(regionTargets);
+            if (regionTargets.Count == 0)
+            {
+                ExitConsumableSelection();
+                return true;
+            }
+
+            int index = regionTargets.IndexOf(scope.selected);
+            scope.selected = regionTargets[index < 0 ? 0 : Mathf.Clamp(index + horizontal, 0, regionTargets.Count - 1)];
+            if (profile.Pressed(pad, profile.Confirm))
+                consumables.RequestGamepadUse(scope.selected);
+            return true;
+        }
+
+        CollectConsumableTargets(regionTargets);
+        if (regionTargets.Count == 0)
+            return false;
+
+        ResetEndTurnHold();
+        returnRegion = scope.regionIndex;
+        returnTarget = scope.selected;
+        scope.regionIndex = ConsumableRegion;
+        scope.selected = regionTargets[0];
+        return true;
+    }
+
+    internal void ExitConsumableSelection()
+    {
+        if (!IsSelectingConsumable) return;
+        scope.regionIndex = returnRegion;
+        scope.selected = returnTarget;
+        returnTarget = null;
     }
 }

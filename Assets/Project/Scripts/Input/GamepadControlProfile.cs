@@ -45,6 +45,7 @@ public sealed class GamepadControlProfile : ScriptableObject
         return Icons(pad) != null && index >= 0 ? "<sprite index=" + index + ">" : Label(button, pad);
     }
     public string MovementIcon(Gamepad pad) => Icons(pad) != null ? "<sprite index=12>" : "↔";
+    public string LeftStickMovementIcon(Gamepad pad) => Icons(pad) != null ? "<sprite name=\"L_2D\">" : "LS";
     public string DpadHorizontalIcon(Gamepad pad) => Icons(pad) != null
         ? "<sprite name=\"Dpad_X\">"
         : "← / →";

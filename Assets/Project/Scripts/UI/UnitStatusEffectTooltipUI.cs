@@ -119,6 +119,26 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         return null;
     }
 
+    internal UnitStatusEffectTooltipItemUI CreateStatusTooltipCard(Transform parent)
+    {
+        InitializeIfNeeded();
+        if (itemView == null || parent == null)
+            return null;
+
+        Vector2 size = itemView.GetComponent<RectTransform>().rect.size;
+        UnitStatusEffectTooltipItemUI card = Instantiate(itemView, parent, false);
+        if (!card.TryGetComponent(out LayoutElement layout))
+            layout = card.gameObject.AddComponent<LayoutElement>();
+        layout.ignoreLayout = true;
+
+        RectTransform rect = (RectTransform)card.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = size;
+        rect.localRotation = Quaternion.identity;
+        card.gameObject.SetActive(false);
+        return card;
+    }
+
     private void Awake()
     {
         instance = this;
@@ -145,14 +165,14 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
 
         if (isVisible && cursorRightPinned && currentOwner != null)
         {
-            UpdateCursorRightPosition(currentOwner, Input.mousePosition);
+            UpdateCursorRightPosition(currentOwner, GamepadNavigationRouter.HoverScreenPosition);
             return;
         }
 
         if (!isVisible || !followMousePosition || pinnedToOwner)
             return;
 
-        Vector2 mousePosition = Input.mousePosition;
+        Vector2 mousePosition = GamepadNavigationRouter.HoverScreenPosition;
         UnitStatusEffectTooltipSide side = GetSideForScreenPosition(mousePosition);
         UpdatePosition(mousePosition, side);
     }
@@ -333,7 +353,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         BringToFront();
 
         Vector2 position = followMousePosition
-            ? (Vector2)Input.mousePosition
+            ? GamepadNavigationRouter.HoverScreenPosition
             : screenPosition;
         UnitStatusEffectTooltipSide positionSide = followMousePosition
             ? GetSideForScreenPosition(position)
