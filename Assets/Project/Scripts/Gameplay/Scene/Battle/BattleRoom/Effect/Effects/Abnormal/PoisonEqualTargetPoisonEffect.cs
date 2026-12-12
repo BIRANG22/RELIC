@@ -19,7 +19,7 @@ public sealed class PoisonEqualTargetPoisonEffect : BattleEffectBase
         if (context.PlayerTarget != null)
             BattleEffectUtility.AddStatusToPlayer(context.PlayerTarget, "E_Poison", amount);
         else if (context.MonsterTarget != null)
-            BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, "E_Poison", amount);
+            BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, "E_Poison", amount, 1, context.PlayerCaster?.RuntimeData);
     }
 
     private static int GetPoisonStack(List<StatusEffectRuntimeData> statuses)

@@ -65,9 +65,9 @@ public static partial class BattleEquipmentEffectService
     public const string OddBuffCost = "E_Odd_Slot_Buff_Mana_Delta";
     public const string EvenDamageCost = "E_Even_Slot_Damage_Mana_Delta";
     public const string AllSlotsCharge = "E_All_Slots_Memory_Party_Charge";
-    public const string PreviousSlotValue = "E_Previous_Turn_Memory_Slot_Value_Delta";
+    public const string PreviousSlotValue = "E_Previous_Turn_Memory_Slot_Damage_Delta";
     public const string AllySlotArmor = "E_Ally_Same_Slot_Memory_Armor";
-    public const string StartHalfKarma = "E_Battle_Start_Karma_Half";
+    public const string StartHalfKarma = "E_Battle_Start_Karma_Recovery";
     public const string NoDamageDealtArmor = "E_No_Damage_Dealt_Next_Armor";
     public const string HpLostArmor = "E_HP_Lost_Next_Armor";
     public const string HpCostDamage = "E_Memory_HP_Cost_All_Enemy_Damage";
@@ -195,7 +195,7 @@ public static partial class BattleEquipmentEffectService
     {
         if (!IsRelicMemory(c)) return 0;
         int delta = 0;
-        if (RelicEffectRules.WasSlotUsed(runtime.RelicPreviousMemorySlotMask, c.TimelineSlotIndex))
+        if (IsPlayerDamageEffect(e.EffectId) && RelicEffectRules.WasSlotUsed(runtime.RelicPreviousMemorySlotMask, c.TimelineSlotIndex))
             delta += SumConfiguredEffectValues(runtime, PreviousSlotValue, results);
         if (c.TimelineSlotIndex == 2 &&
             DataManager.Instance?.EffectDatabase?.Get(e.EffectId)?.EffectType == EffectType.Harmful)
@@ -222,6 +222,14 @@ public static partial class BattleEquipmentEffectService
 
     private static void BeginRelicTurn(CharacterRuntimeData runtime)
     {
+        if (!runtime.IsDead && runtime.RelicPendingSwift > 0)
+            AddTemporaryStatus(runtime, "E_Swift", runtime.RelicPendingSwift, NoMoveSwift);
+        runtime.RelicPendingSwift = 0;
+        runtime.RelicMovedThisTurn = false;
+        runtime.RelicMemoryUsedThisTurn = false;
+        runtime.RelicFirstAllyBoostApplied = false;
+        runtime.RelicFirstQualifyingAllyBoostApplied = false;
+        runtime.RelicPartyArmorSlotMask = 0;
         if (!runtime.IsDead && runtime.RelicPendingArmor > 0)
         {
             ApplyTurnStartArmor(runtime, runtime.RelicPendingArmor);
@@ -243,12 +251,18 @@ public static partial class BattleEquipmentEffectService
     public static void CaptureRelicTurnEndMana()
     {
         foreach (var runtime in GetCurrentPartyRuntimeData())
+        {
             runtime.RelicTurnEndMana = Mathf.Max(0, runtime.CurrentCost);
+            runtime.RelicHadBoostAtTurnEnd = GetStatusStack(runtime, "E_Boost") > 0;
+        }
     }
 
     private static void EndRelicTurn(CharacterRuntimeData runtime)
     {
         if (runtime.IsDead) { runtime.RelicPendingArmor = 0; return; }
+        runtime.RelicPendingSwift = runtime.RelicMovedThisTurn ? 0 : SumConfiguredEffectValues(runtime, NoMoveSwift);
+        if (runtime.RelicHadBoostAtTurnEnd) RecoverRelicMana(runtime, EndBoostMana);
+        runtime.RelicHadBoostAtTurnEnd = false;
         runtime.RelicPendingArmor = (!runtime.RelicDealtDamage ? SumConfiguredEffectValues(runtime, NoDamageDealtArmor) : 0)
             + (runtime.RelicLostHP ? SumConfiguredEffectValues(runtime, HpLostArmor) : 0);
         ApplyTurnStartArmor(runtime, Mathf.Max(0, runtime.CurrentCost - runtime.ReservedCost)
@@ -270,6 +284,7 @@ public static partial class BattleEquipmentEffectService
         int repeats = RelicEffectRepeatCount(command) - 1;
         PublishRelicResult(command.UserRuntime, Slot3Repeat, Slot3Repeat, repeats);
         var owner = command.UserRuntime;
+        owner.RelicMemoryUsedThisTurn = true;
         int slot = command.TimelineSlotIndex;
         if (slot < 0 || slot >= 5) return;
         owner.RelicUsedMemorySlotMask |= 1 << slot;
@@ -286,6 +301,7 @@ public static partial class BattleEquipmentEffectService
             ally.RelicAllyArmorAwardCounts[slot] = ally.RelicMemoryUseCounts[slot];
             ApplyTurnStartArmor(ally, count * SumConfiguredEffectValues(ally, AllySlotArmor), AllySlotArmor);
         }
+        AwardAllPartySlotArmor(party, slot);
     }
 
     public static void HandleRelicMemoryCost(PlayerReservedCommand command, int hpPaid, int manaPaid,
@@ -316,7 +332,11 @@ public static partial class BattleEquipmentEffectService
             PublishRelicResult(runtime, HpCostDamage, "E_Strike",
                 before - enemy.RuntimeData.CurrentHP - enemy.RuntimeData.CurrentShield, enemy.RuntimeData.RuntimeId, true);
             if (enemy.RuntimeData.CurrentHP + enemy.RuntimeData.CurrentShield < before) runtime.RelicDealtDamage = true;
-            if (enemy.RuntimeData.IsDead) onKilled?.Invoke(enemy);
+            if (enemy.RuntimeData.IsDead)
+            {
+                BattleEffectUtility.HandleRelicKill(runtime, enemy);
+                onKilled?.Invoke(enemy);
+            }
         }
     }
 
@@ -342,4 +362,239 @@ public static partial class BattleEquipmentEffectService
 
     public static int GetRelicRestFlatHeal(CharacterRuntimeData runtime) =>
         Mathf.Max(0, SumConfiguredEffectValues(runtime, RestFlatHeal));
+
+    public const string SoloFirstSlotDamage = "E_Slot1_Only_Self_Memory_Damage_Delta";
+    public const string PartySlotArmor = "E_All_Allies_Same_Slot_Memory_Party_Armor";
+    public const string FirstMoveFree = "E_First_Move_Cost_Zero";
+    public const string NoMoveSwift = "E_No_Move_Previous_Turn_Swift";
+    public const string KnockbackVulnerable = "E_Knockback_Enemy_Vulnerable";
+    public const string GrabArmor = "E_Grab_Enemy_Armor";
+    public const string LowAllyHeal = "E_Low_HP_Ally_Memory_Heal_Delta";
+    public const string LowAllyHealThreshold = "E_Ally_Heal_HP_Threshold_Percent";
+    public const string InjuredAllyHeal = "E_HP_Lost_This_Turn_Ally_Heal_Delta";
+    public const string PoisonedKillPoison = "E_Kill_Poisoned_All_Enemy_Poison";
+    public const string BleedingKillHeal = "E_Kill_Bleeding_Heal";
+    public const string FirstVulnerableMultiplier = "E_First_Memory_Vulnerable_Multiplier";
+    public const string WeakenedDamageReduction = "E_Weakened_Enemy_Damage_Reduction";
+    public const string SmiteArmor = "E_Smite_Consumed_Armor";
+    public const string EndBoostMana = "E_End_Turn_Has_Boost_Mana_Recovery";
+    public const string FirstAllyBoostDelta = "E_First_Ally_Boost_Per_Turn_Value_Delta";
+    public const string FirstAllyBoostCharge = "E_First_Ally_Boost_Threshold_Per_Turn_Charge";
+    public const string KillMana = "E_Kill_Enemy_Mana_Recovery";
+    public const string PoisonApplyDelta = "E_Poison_Apply_Value_Delta";
+    public const string KnockbackBleed = "E_Knockback_Bleeding_Enemy_Bleed";
+    public const string HealAllyMana = "E_Heal_Other_Ally_Mana_Recovery";
+    public const string HighHpFirstMemoryCost = "E_High_HP_First_Memory_Per_Turn_Cost_Delta";
+
+    public static CharacterRuntimeData FindRelicOwner(string characterId)
+    {
+        if (string.IsNullOrEmpty(characterId)) return null;
+        var store = DataManager.Instance?.CharacterRuntimeStore;
+        return store != null && store.TryGet(characterId, out var runtime) ? runtime : null;
+    }
+
+    public static bool MeetsRelicHealthThreshold(int hp, int maxHp, int threshold) =>
+        hp > 0 && maxHp > 0 && threshold > 0 && (long)hp * 100 <= (long)maxHp * threshold;
+
+    public static bool CanApplySoloSlotDamage(PlayerReservedCommand command) =>
+        IsRelicMemory(command) && command.TimelineSlotIndex == 0 && !command.RelicHasOtherAllyReservation;
+
+    public static int ResolveRelicAllyBoostCharge(int appliedBoost, int threshold, int charge, bool alreadyApplied) =>
+        !alreadyApplied && appliedBoost >= System.Math.Max(1, threshold) ? System.Math.Max(0, charge) : 0;
+
+    public static bool TryRecordRelicKill(CharacterRuntimeData owner, MonsterRuntimeData victim)
+    {
+        if (owner == null || owner.IsDead || victim == null || !victim.IsDead ||
+            string.IsNullOrEmpty(owner.CharacterId) || string.IsNullOrEmpty(victim.RuntimeId) ||
+            !string.IsNullOrEmpty(victim.RelicDefeatedByCharacterId)) return false;
+        victim.RelicDefeatedByCharacterId = owner.CharacterId;
+        return true;
+    }
+
+    public static bool AllLivingAlliesUsedSlot(IReadOnlyList<CharacterRuntimeData> party, int slot)
+    {
+        if (party == null || slot < 0 || slot >= 5) return false;
+        bool any = false;
+        foreach (var ally in party)
+        {
+            if (ally == null || ally.IsDead) continue;
+            any = true;
+            if (!RelicEffectRules.WasSlotUsed(ally.RelicUsedMemorySlotMask, slot)) return false;
+        }
+        return any;
+    }
+
+    private static void AwardAllPartySlotArmor(IReadOnlyList<CharacterRuntimeData> party, int slot)
+    {
+        if (!AllLivingAlliesUsedSlot(party, slot)) return;
+        foreach (var owner in party)
+        {
+            if (owner == null || owner.IsDead || (owner.RelicPartyArmorSlotMask & (1 << slot)) != 0) continue;
+            int armor = SumConfiguredEffectValues(owner, PartySlotArmor);
+            if (armor <= 0) continue;
+            owner.RelicPartyArmorSlotMask |= 1 << slot;
+            foreach (var ally in party)
+            {
+                if (ally == null || ally.IsDead) continue;
+                int gained = ModifyArmorGainForPlayer(ally, armor);
+                ally.CurrentShield += gained;
+                PublishRelicResult(owner, PartySlotArmor, "E_Armor", gained, ally.CharacterId);
+            }
+        }
+    }
+
+    public static int ModifyRelicPoisonApplication(CharacterRuntimeData owner, int total)
+    {
+        if (owner == null || owner.IsDead || total <= 0) return total;
+        return total + Mathf.Max(0, SumConfiguredEffectValues(owner, PoisonApplyDelta));
+    }
+
+    public static int ModifyRelicVulnerableApplication(BattleEffectContext context, int value)
+    {
+        var owner = context?.PlayerCaster?.RuntimeData;
+        if (owner == null || value <= 0 || context.Count <= 0 || context.MonsterTarget?.RuntimeData == null ||
+            context.MonsterTarget.RuntimeData.IsDead || context.EffectId != "E_Vulnerable" ||
+            !IsRelicMemory(context.PlayerCommand) || owner.RelicFirstVulnerableApplied) return value;
+        int multiplier = SumConfiguredEffectValues(owner, FirstVulnerableMultiplier);
+        return multiplier > 1 ? value * multiplier : value;
+    }
+
+    // Called only after an application succeeds. Preview never consumes the flags.
+    public static void RecordRelicVulnerableApplication(BattleEffectContext context, int before)
+    {
+        var owner = context?.PlayerCaster?.RuntimeData;
+        if (owner == null || context.EffectId != "E_Vulnerable" || !IsRelicMemory(context.PlayerCommand) ||
+            owner.RelicFirstVulnerableApplied || context.MonsterTarget?.RuntimeData == null) return;
+        int after = RelicStatusStack(context.MonsterTarget.RuntimeData.StatusEffects, "E_Vulnerable");
+        if (after <= before) return;
+        owner.RelicFirstVulnerableApplied = true;
+        PublishRelicResult(owner, FirstVulnerableMultiplier, "E_Vulnerable", after - before,
+            context.MonsterTarget.RuntimeData.RuntimeId, true);
+    }
+
+    public static int RelicStatusStack(List<StatusEffectRuntimeData> statuses, string id)
+    {
+        int total = 0;
+        if (statuses != null) foreach (var status in statuses)
+            if (status != null && status.EffectId == id) total += Mathf.Max(0, status.Stack);
+        return total;
+    }
+
+    public static int ModifyRelicAllyBoost(CharacterRuntimeData owner, CharacterRuntimeData target, int total)
+    {
+        if (owner == null || target == null || owner.IsDead || target.IsDead || total <= 0 ||
+            owner.CharacterId == target.CharacterId || owner.RelicFirstAllyBoostApplied) return total;
+        return total + Mathf.Max(0, SumConfiguredEffectValues(owner, FirstAllyBoostDelta));
+    }
+
+    public static void RecordRelicAllyBoost(CharacterRuntimeData owner, CharacterRuntimeData target, int original, int actual)
+    {
+        if (owner == null || target == null || owner.IsDead || owner.CharacterId == target.CharacterId || actual <= 0) return;
+        if (!owner.RelicFirstAllyBoostApplied)
+        {
+            owner.RelicFirstAllyBoostApplied = true;
+            PublishRelicResult(owner, FirstAllyBoostDelta, "E_Boost", actual - original, target.CharacterId);
+        }
+        if (owner.RelicFirstQualifyingAllyBoostApplied) return;
+        foreach (var effect in CollectConfiguredEquipmentEffects(owner))
+        {
+            if (effect.Entry.EffectId != FirstAllyBoostCharge) continue;
+            int charge = ResolveRelicAllyBoostCharge(actual, effect.Entry.CountAmount, effect.Entry.ValueAmount, false);
+            if (charge <= 0) continue;
+            owner.RelicFirstQualifyingAllyBoostApplied = true;
+            AddTemporaryStatus(target, "E_Charge", charge, effect.SourceId, owner);
+        }
+    }
+
+    public static int ModifyRelicHealing(CharacterRuntimeData owner, CharacterRuntimeData target, int value, bool memory)
+    {
+        if (owner == null || target == null || owner.IsDead || target.IsDead || value <= 0) return value;
+        int result = value;
+        if (memory && MeetsRelicHealthThreshold(target.CurrentHP, target.MaxHP, SumConfiguredEffectValues(owner, LowAllyHealThreshold)))
+            result += Mathf.Max(0, SumConfiguredEffectValues(owner, LowAllyHeal));
+        if (target.RelicLostHP) result += Mathf.Max(0, SumConfiguredEffectValues(owner, InjuredAllyHeal));
+        return result;
+    }
+
+    public static void HandleRelicHealing(CharacterRuntimeData owner, CharacterRuntimeData target, int hpBefore,
+        int baseHeal = 0, bool memory = false)
+    {
+        if (owner == null || target == null || owner.IsDead || target.CurrentHP <= hpBefore) return;
+        int bonus = Mathf.Max(0, target.CurrentHP - hpBefore - baseHeal);
+        if (memory && MeetsRelicHealthThreshold(hpBefore, target.MaxHP, SumConfiguredEffectValues(owner, LowAllyHealThreshold)))
+        {
+            int amount = Mathf.Min(bonus, Mathf.Max(0, SumConfiguredEffectValues(owner, LowAllyHeal)));
+            PublishRelicResult(owner, LowAllyHeal, "E_Cure", amount, target.CharacterId);
+            bonus -= amount;
+        }
+        if (target.RelicLostHP)
+            PublishRelicResult(owner, InjuredAllyHeal, "E_Cure",
+                Mathf.Min(bonus, Mathf.Max(0, SumConfiguredEffectValues(owner, InjuredAllyHeal))), target.CharacterId);
+        if (owner.CharacterId != target.CharacterId) RecoverRelicMana(owner, HealAllyMana);
+    }
+
+    public static int ReduceWeakenedEnemyDamage(BattleEffectContext context, int damage)
+    {
+        var target = context?.PlayerTarget?.RuntimeData;
+        if (target == null || !HasStatus(context.MonsterCaster?.RuntimeData?.StatusEffects, "E_Weaken")) return damage;
+        int reduced = Mathf.Max(0, damage - SumConfiguredEffectValues(target, WeakenedDamageReduction));
+        if (context.IsApplyingEffect) PublishRelicResult(target, WeakenedDamageReduction, WeakenedDamageReduction, damage - reduced);
+        return reduced;
+    }
+
+    public static void HandleRelicForcedMove(BattleEffectContext context)
+    {
+        var owner = context?.PlayerCaster?.RuntimeData;
+        var enemy = context?.MonsterTarget;
+        if (owner == null || owner.IsDead || enemy?.RuntimeData == null || enemy.RuntimeData.IsDead) return;
+        if (context.EffectId == "E_Grab") ApplyTurnStartArmor(owner, SumConfiguredEffectValues(owner, GrabArmor), GrabArmor);
+        if (context.EffectId != "E_Knockback") return;
+        ApplyRelicEnemyStatus(owner, enemy, "E_Vulnerable", SumConfiguredEffectValues(owner, KnockbackVulnerable), KnockbackVulnerable);
+        if (HasStatus(enemy.RuntimeData.StatusEffects, "E_Bleed"))
+            ApplyRelicEnemyStatus(owner, enemy, "E_Bleed", SumConfiguredEffectValues(owner, KnockbackBleed), KnockbackBleed);
+    }
+
+    private static void ApplyRelicEnemyStatus(CharacterRuntimeData owner, Relic.Gameplay.Monster.MonsterUnit target,
+        string status, int amount, string source)
+    {
+        if (target?.RuntimeData == null || amount <= 0) return;
+        int before = RelicStatusStack(target.RuntimeData.StatusEffects, status);
+        if (BattleEffectUtility.AddStatusToMonster(target, status, amount, 1, owner))
+            PublishRelicResult(owner, source, status, RelicStatusStack(target.RuntimeData.StatusEffects, status) - before, target.RuntimeData.RuntimeId, true);
+    }
+
+    public static bool HandleRelicKill(CharacterRuntimeData owner, MonsterRuntimeData victim,
+        IReadOnlyList<MonsterRuntimeData> enemies, bool wasBleeding = false)
+    {
+        if (!TryRecordRelicKill(owner, victim)) return false;
+        owner.RelicDealtDamage = true;
+        RecoverRelicMana(owner, KillMana);
+        if (wasBleeding || HasStatus(victim.StatusEffects, "E_Bleed"))
+        {
+            int heal = Mathf.Max(0, SumConfiguredEffectValues(owner, BleedingKillHeal));
+            heal = ModifyRelicHealing(owner, owner, heal, false);
+            if (heal > 0 && !ShouldBlockPlayerHealing(owner))
+            {
+                int armor = GetOverhealArmorAmount(owner, heal);
+                if (armor > 0) ApplyTurnStartArmor(owner, armor, BleedingKillHeal);
+                else
+                {
+                    int before = owner.CurrentHP;
+                    owner.CurrentHP = Mathf.Min(owner.MaxHP, owner.CurrentHP + heal);
+                    PublishRelicResult(owner, BleedingKillHeal, "E_Cure", owner.CurrentHP - before);
+                }
+            }
+        }
+        int poison = HasStatus(victim.StatusEffects, "E_Poison") ? SumConfiguredEffectValues(owner, PoisonedKillPoison) : 0;
+        if (poison <= 0 || enemies == null) return true;
+        int total = ModifyRelicPoisonApplication(owner, poison);
+        foreach (var enemy in enemies)
+        {
+            if (enemy == null || enemy.IsDead || string.IsNullOrEmpty(enemy.RuntimeId)) continue;
+            if (!BattleEffectUtility.AddOrStackStatus(enemy.StatusEffects, "E_Poison", total, 1, owner.CharacterId)) continue;
+            PublishRelicResult(owner, PoisonedKillPoison, "E_Poison", total, enemy.RuntimeId, true);
+            PublishRelicResult(owner, PoisonApplyDelta, "E_Poison", total - poison, enemy.RuntimeId, true);
+        }
+        return true;
+    }
 }

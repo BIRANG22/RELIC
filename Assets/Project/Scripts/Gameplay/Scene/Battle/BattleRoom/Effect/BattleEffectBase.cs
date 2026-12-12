@@ -18,11 +18,14 @@ public abstract class BattleEffectBase
             return;
 
         int originalValue = context.Value;
+        int vulnerableBefore = BattleEquipmentEffectService.RelicStatusStack(context.MonsterTarget?.RuntimeData?.StatusEffects, "E_Vulnerable");
+        int monsterHpBeforeRelics = context.MonsterTarget?.RuntimeData?.CurrentHP ?? 0;
         bool wasApplying = context.IsApplyingEffect;
         context.IsApplyingEffect = true;
         try
         {
             context.Value = BattleEquipmentEffectService.ModifyContextualPlayerEffectValue(context);
+            context.Value = BattleEquipmentEffectService.ModifyRelicVulnerableApplication(context, context.Value);
 
             var affectedMonster = context.PlayerCaster != null ? context.MonsterTarget?.RuntimeData : null;
             int hpBefore = affectedMonster != null ? affectedMonster.CurrentHP : 0;
@@ -31,6 +34,9 @@ public abstract class BattleEffectBase
             int casterHpBeforeEffect = context.PlayerCaster?.RuntimeData?.CurrentHP ?? 0;
 
             Apply(context);
+            BattleEquipmentEffectService.RecordRelicVulnerableApplication(context, vulnerableBefore);
+            if (monsterHpBeforeRelics > 0 && context.MonsterTarget?.RuntimeData?.IsDead == true)
+                BattleEffectUtility.HandleRelicKill(context.PlayerCaster?.RuntimeData, context.MonsterTarget);
 
             if (context.PlayerCaster?.RuntimeData != null && affectedMonster != null &&
                 (affectedMonster.CurrentHP < hpBefore || affectedMonster.CurrentShield < shieldBefore))

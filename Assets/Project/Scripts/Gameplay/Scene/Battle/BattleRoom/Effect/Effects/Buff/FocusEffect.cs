@@ -9,13 +9,13 @@ public class FocusEffect : BattleEffectBase
 
         if (context.PlayerTarget != null)
         {
-            BattleEffectUtility.AddStatusToPlayer(context.PlayerCaster, EffectId, context.Value, context.Count);
+            BattleEffectUtility.AddStatusToPlayer(context.PlayerCaster, EffectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
             return;
         }
 
         if (context.PlayerCaster != null)
         {
-            BattleEffectUtility.AddStatusToPlayer(context.PlayerTarget, EffectId, context.Value, context.Count);
+            BattleEffectUtility.AddStatusToPlayer(context.PlayerTarget, EffectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
             return;
         }
 
@@ -27,7 +27,7 @@ public class FocusEffect : BattleEffectBase
 
         if (context.MonsterCaster != null)
         {
-            BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, EffectId, context.Value, context.Count);
+            BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, EffectId, context.Value, context.Count, context.PlayerCaster?.RuntimeData);
         }
     }
 }

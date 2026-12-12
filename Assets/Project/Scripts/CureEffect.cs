@@ -6,8 +6,13 @@ public class CureEffect : BattleEffectBase
     {
         int value = BattleEffectUtility.GetRepeatedValue(context);
 
-        if (context?.PlayerTarget != null) BattleEffectUtility.HealPlayer(context.PlayerTarget, value);
-        else if (context?.PlayerCaster != null) BattleEffectUtility.HealPlayer(context.PlayerCaster, value);
+        if (context?.PlayerTarget != null || context?.PlayerCaster != null)
+        {
+            var target = context.PlayerTarget != null ? context.PlayerTarget : context.PlayerCaster;
+            var owner = context.PlayerCaster?.RuntimeData;
+            BattleEffectUtility.HealPlayer(target, value, owner,
+                BattleEquipmentEffectService.IsRelicMemory(context.PlayerCommand));
+        }
         else if (context?.MonsterTarget != null) BattleEffectUtility.HealMonster(context.MonsterTarget, value);
         else if (context?.MonsterCaster != null) BattleEffectUtility.HealMonster(context.MonsterCaster, value);
     }

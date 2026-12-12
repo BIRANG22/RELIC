@@ -162,13 +162,11 @@ public sealed class BattleRelicBugRegressionTests
     }
 
     [Test]
-    public void BloodSwordRuntimeDataUsesSupportedCostEffect()
+    public void LonelySwordRuntimeDataReplacesRetiredBloodSwordCostEffect()
     {
         string row = Array.Find(File.ReadAllLines("Assets/Resources/Data/GameDataRuntime.csv"),
             line => line.StartsWith("Relic_P_004,", StringComparison.Ordinal));
         string effectIds = row.Split(',')[2];
-        Assert.That(effectIds.Split(';'), Does.Contain("E_Attack_Cost_Delta"));
-        string source = File.ReadAllText("Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/Equipment/BattleEquipmentEffectService.cs");
-        Assert.That(source, Does.Contain("SumConfiguredRelicEffectValues(command.UserRuntime, \"E_Attack_Cost_Delta\""));
+        Assert.That(effectIds, Is.EqualTo(BattleEquipmentEffectService.SoloFirstSlotDamage));
     }
 }
