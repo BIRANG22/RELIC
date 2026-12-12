@@ -84,6 +84,8 @@ public class KnockbackEffect : BattleEffectBase
 
         if (startGridIndex >= 0 && finalGridIndex >= 0 && startGridIndex != finalGridIndex)
         {
+            if (playerTarget?.RuntimeData != null) playerTarget.RuntimeData.RelicMovedThisTurn = true;
+            BattleEquipmentEffectService.HandleRelicForcedMove(context);
             Transform visualTarget = playerTarget != null ? playerTarget.transform : monsterTarget.transform;
             Vector3 startCellWorldPosition = context.GridManager.GetWorldPositionByIndex(startGridIndex);
             Vector3 finalCellWorldPosition = context.GridManager.GetWorldPositionByIndex(finalGridIndex);

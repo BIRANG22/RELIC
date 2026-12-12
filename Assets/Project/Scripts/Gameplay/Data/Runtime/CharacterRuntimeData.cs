@@ -79,6 +79,14 @@ namespace Relic.Gameplay.Data
         public bool RelicDealtDamage;
         public bool RelicLostHP;
         public bool RelicMemoryArmorGained;
+        public bool RelicMovedThisTurn;
+        public bool RelicMemoryUsedThisTurn;
+        public int RelicPendingSwift;
+        public bool RelicFirstVulnerableApplied;
+        public bool RelicFirstAllyBoostApplied;
+        public bool RelicFirstQualifyingAllyBoostApplied;
+        public int RelicPartyArmorSlotMask;
+        public bool RelicHadBoostAtTurnEnd;
 
         public bool IsUnlocked;
 

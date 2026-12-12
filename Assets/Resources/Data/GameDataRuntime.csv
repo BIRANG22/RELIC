@@ -322,7 +322,7 @@ E_Slot1_First_Skill_Cost_Delta,1번 슬롯 첫 스킬 코스트 변화,Neutral,0
 E_Slot5_Skill_Cost_Delta,5번 슬롯 스킬 코스트 변화,Neutral,0,0,5번 슬롯에 등록하는 모든 기억의 마나 사용량을 수치만큼 변화시킨다.,0
 E_Low_HP_Skill_Cost_Delta,낮은 체력 스킬 코스트 변화,Neutral,0,0,현재 체력이 30% 이하라면 기억의 마나 사용량을 수치만큼 변화시킨다.,0
 E_High_HP_Cost_Recovery_Delta,높은 체력 코스트 회복 변화,Neutral,0,0,현재 체력이 90% 이상이라면 마나 재생량을 수치만큼 변화시킨다.,0
-E_High_HP_Buff_Cost_Delta,높은 체력 버프 코스트 변화,Neutral,0,0,현재 체력이 90% 이상이라면 버프타입 기억의 마나 사용량을 수치만큼 변화시킨다.,0
+E_High_HP_First_Memory_Per_Turn_Cost_Delta,활력의 지팡이,Neutral,0,0,"생명력이 90% 이상일 때, 매 턴 처음 사용하는 기억의 마나 소모량이 {ValueRate1} 감소한다.",0
 E_Attack_Value_Delta,공격 스킬 피해량 변화,Neutral,0,0,공격타입 기억의 피해량을 수치만큼 변화시킨다.,0
 E_Attack_Count_Delta,공격 스킬 횟수 변화,Neutral,0,0,공격타입 기억의 피해 횟수를 수치만큼 변화시킨다.,0
 E_Debuff_Value_Delta,디버프 스킬 수치 변화,Neutral,0,0,디버프타입 기억의 효과 수치를 수치만큼 변화시킨다.,0
@@ -345,12 +345,12 @@ E_Slot5_Attack_Pierce,5번 슬롯 공격 관통 변경,Neutral,0,0,5번 슬롯 �
 E_Slot1_Attack_Kill_Focus,1번 슬롯 공격 처치 집중,Neutral,0,0,1번 슬롯 공격타입 기억으로 적 처치 시 집중을 수치만큼 얻는다.,0
 E_Slot5_Attack_Kill_Cost_Refund,5번 슬롯 공격 처치 코스트 반환,Neutral,0,0,5번 슬롯 공격타입 기억으로 적 처치 시 해당 스킬 사용 마나를 돌려받는다.,0
 E_Unique_Skill_Kill_Focus,발현 기억 처치 집중,Neutral,0,0,발현 기억으로 적 처치 시 집중을 수치만큼 얻는다.,0
-E_Damage_Poisoned_Fixed,중독 대상 추가 고정피해,Neutral,0,0,중독이 부여된 적에게 피해를 주면 고정피해를 수치만큼 준다.,0
-E_Damage_Bleeding_Fixed,출혈 대상 추가 고정피해,Neutral,0,0,출혈이 부여된 적에게 피해를 주면 고정피해를 수치만큼 준다.,0
+E_Poison_Apply_Value_Delta,독주사기,Neutral,0,0,"{E_Poison}을 부여할 때, {E_Poison}을 {ValueRate1} 추가로 부여한다.",0
+E_Knockback_Bleeding_Enemy_Bleed,톱니 단검,Neutral,0,0,{E_Bleed} 상태인 적을 {E_Knockback}시키면 {E_Bleed}을 {ValueRate1} 부여한다.,0
 E_Damage_Vulnerable_Armor,취약 대상 피해 방어도 획득,Neutral,0,0,취약이 부여된 적에게 피해를 주면 방어도를 수치만큼 얻는다.,0
 E_Damage_Weakened_Armor,약화 대상 피해 방어도 획득,Neutral,0,0,약화가 부여된 적에게 피해를 주면 방어도를 수치만큼 얻는다.,0
 E_Damage_Non_Poisoned_Apply_Poison,비중독 대상 피해 중독 부여,Neutral,0,0,중독이 부여되지 않은 적에게 피해를 주면 중독을 수치만큼 부여한다.,0
-E_Ally_Buff_Charge,아군 버프 충전 획득,Neutral,0,0,자신을 제외한 아군에게 버프를 부여하면 충전을 수치만큼 얻는다.,0
+E_Heal_Other_Ally_Mana_Recovery,까마귀의 깃,Neutral,0,0,다른 아군의 생명력을 회복시키면 마나를 {ValueRate1} 회복한다.,0
 E_Low_HP_Damage_Reduction_Percent,낮은 체력 피해 감소,Neutral,0,0,현재 체력이 30% 이하라면 받는 피해를 퍼센트로 감소시킨다.,0
 E_Forced_Move_Immune,강제이동 면역,Neutral,0,0,넉백과 그랩으로 이동하지 않는다.,0
 E_Crash_Damage_Immune,충돌 피해 면역,Neutral,0,0,충돌로 인한 피해를 받지 않는다.,0
@@ -440,32 +440,42 @@ E_Passive_Lose_HP,생명력 감소,Neutral,0,0,자신의 생명력을 감소시�
 E_RemoveFirstDebuff,첫 디버프 제거,Neutral,0,0,가장 먼저 부여된 디버프를 수치만큼 제거한다.,0,,
 E_ReduceErosion,침식도 감소,Neutral,0,0,침식도를 수치만큼 즉시 감소시킨다.,0,,
 E_Slot3_First_Memory_Repeat,사슬낫,Neutral,0,0,3번 슬롯에 예약한 첫 번째 기억의 효과를 {ValueRate1}회 더 적용한다.,0,,
-E_Slot3_Debuff_Value_Delta,저주의 송곳니,Neutral,0,0,3번 슬롯에 예약한 기억의 디버프 수치가 {ValueRate1} 증가한다.,0,,
+E_Slot1_Only_Self_Memory_Damage_Delta,고독한 검,Neutral,0,0,1번 슬롯에 자신의 기억만 예약되어 있다면 그 기억의 피해량이 {ValueRate1} 증가한다.,0,,
 E_Free_Move_Exclusive_Memory_Slot,부서진 나침반,Neutral,0,0,"이동에 마나를 소모하지 않는 대신, 같은 슬롯에 이동과 기억을 함께 예약할 수 없다.",0,,
 E_Alone_Slot_Damage_Delta,갈라진 사발,Neutral,0,0,다른 아군의 예약이 없는 슬롯에서는 기억의 피해량이 {ValueRate1} 증가한다.,0,,
-E_Odd_Memory_Slots_Empty_Next_Smite,단안경,Neutral,0,0,턴 실행 시 홀수 슬롯에 자신의 기억이 없으면 다음 턴에 {E_Smite}를 {ValueRate1} 얻는다.,0,,
-E_Even_Memory_Slots_Empty_Next_Boost,망원경,Neutral,0,0,턴 실행 시 짝수 슬롯에 자신의 기억이 없으면 다음 턴에 {E_Boost}을 {ValueRate1} 얻는다.,0,,
-E_Odd_Slot_Buff_Mana_Delta,초승달 브로치,Neutral,0,0,홀수 슬롯에서는 버프를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.,0,,
-E_Even_Slot_Damage_Mana_Delta,보름달 펜던트,Neutral,0,0,짝수 슬롯에서는 피해를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.,0,,
+E_All_Allies_Same_Slot_Memory_Party_Armor,결속의 문장,Neutral,0,0,모든 아군이 같은 슬롯에서 기억을 사용하면 모든 아군이 {E_Armor}를 {ValueRate1} 얻는다.,0,,
+E_First_Move_Cost_Zero,바람의 깃털,Neutral,0,0,매 턴 첫 이동에 마나를 소모하지 않는다.,0,,
+E_No_Move_Previous_Turn_Swift,웅크린 날개,Neutral,0,0,한 턴 동안 이동하지 않으면 다음 턴에 {E_Swift}을 {ValueRate1} 얻는다.,0,,
+E_Knockback_Enemy_Vulnerable,무거운 추,Neutral,0,0,적을 {E_Knockback}시키면 해당 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,0,,
 E_All_Slots_Memory_Party_Charge,편자,Neutral,0,0,"모든 슬롯에서 아군이 기억을 사용하면, 턴 종료 시 모든 아군이 {E_Charge}을 {ValueRate1} 얻는다.",0,,
-E_Previous_Turn_Memory_Slot_Value_Delta,책갈피,Neutral,0,0,지난 턴에 자신이 사용한 슬롯에 다시 예약한 기억의 효과 수치가 {ValueRate1} 증가한다.,0,,
+E_Previous_Turn_Memory_Slot_Damage_Delta,책갈피,Neutral,0,0,지난 턴에 자신이 사용한 슬롯에 다시 예약한 기억의 피해량이 {ValueRate1} 증가한다.,0,,
 E_Ally_Same_Slot_Memory_Armor,맞물린 고리,Neutral,0,0,아군과 같은 슬롯에서 기억을 사용하면 {E_Armor}를 {ValueRate1} 얻는다.,0,,
-E_Battle_Start_Karma_Half,서약의 팔찌,Neutral,0,0,전투 시작 시 카르마를 반 칸 회복한다.,0,,
+E_Battle_Start_Karma_Recovery,서약의 팔찌,Neutral,0,0,전투 시작 시 카르마를 {ValueRate1} 회복한다.,0,,
 E_No_Damage_Dealt_Next_Armor,신수의 뿔,Neutral,0,0,피해를 주지 않고 턴을 마치면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,0
 E_HP_Lost_Next_Armor,흉터 난 뿔,Neutral,0,0,이번 턴에 생명력을 잃었다면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,0
 E_Memory_HP_Cost_All_Enemy_Damage,핏빛 양초,Neutral,0,0,기억을 사용해 생명력을 소모하면 모든 적에게 {ValueRate1}의 피해를 준다.,0
 E_End_Turn_Remaining_Mana_Armor,수호의 족쇄,Neutral,0,0,턴 종료 시 보유 마나와 같은 양의 {E_Armor}를 얻는다.,0
 E_Rest_Heal_Flat,블럭집,Neutral,0,0,휴식 시 생명력을 {ValueRate1} 추가로 회복한다.,0
 E_All_Damage_Flat_Reduction,쇠사슬 조끼,Neutral,0,0,받는 모든 피해가 {ValueRate1} 감소한다.,0
-E_Memory_Resource_Armor_Threshold,철갑 유충 조건,Neutral,0,0,기억 사용 시 실제 소모한 자원 합계가 이 수치 이상이면 방어도를 얻는다.,0
-E_Memory_Resource_Armor_Amount,철갑 유충,Neutral,0,0,자원 소모 조건을 충족한 기억 사용 시 얻는 방어도 수치.,0
+E_Grab_Enemy_Armor,자석 팔찌,Neutral,0,0,적을 {E_Grab}하면 {E_Armor}를 {ValueRate1} 얻는다.,0
+E_Low_HP_Ally_Memory_Heal_Delta,순백의 깃털,Neutral,0,0,생명력이 {ValueRate2}% 이하인 아군에게 사용하는 기억의 생명력 회복량이 {ValueRate1} 증가한다.,0
 E_First_Memory_Armor_Multiplier,수비대 깃발,Neutral,0,0,매 턴 기억을 사용해 처음 얻는 {E_Armor}가 {ValueRate1}배가 된다.,0
 E_Memory_Minimum_Damage,뾰족한 갈고리,Neutral,0,0,"피해를 주는 기억의 피해량이 {ValueRate1} 미만이면, {ValueRate1}로 변경한다.",0
 E_Equip_Fill_Empty_Relic_Slots,보석함,Neutral,0,0,장착 후 비어 있는 유물 칸을 무작위 유물로 채운다.,0
 E_Karma_Cost_Armor_Multiplier,흑철 염주,Neutral,0,0,카르마 소모량의 {ValueRate1}배를 {E_Armor}로 얻는다.,0
 E_Spawn_Spider_Egg,거미알 생성,Neutral,0,0,지정한 주변 빈 그리드에 거미알을 생성한다.,0
 E_Spider_Web,거미줄,Harmful,0,0,다음 턴 이동 마나 소모량이 2배가 된다.,1
-,,,,,
+E_Ally_Heal_HP_Threshold_Percent,순백의 깃털 체력 조건,Neutral,0,0,회복 대상의 현재 생명력 비율이 이 수치(%) 이하일 때 순백의 깃털의 추가 회복을 적용한다.,0
+E_HP_Lost_This_Turn_Ally_Heal_Delta,치유의 종,Neutral,0,0,이번 턴에 생명력이 감소한 아군을 회복시키면 생명력 회복량이 {ValueRate1} 증가한다.,0
+E_Kill_Poisoned_All_Enemy_Poison,썩은 심장,Neutral,0,0,{E_Poison} 상태인 적을 처치하면 모든 적에게 {E_Poison}을 {ValueRate1} 부여한다.,0
+E_Kill_Bleeding_Heal,피에 굶주린 송곳니,Neutral,0,0,{E_Bleed} 상태인 적을 처치하면 생명력을 {ValueRate1} 회복한다.,0
+E_First_Memory_Vulnerable_Multiplier,균열의 송곳,Neutral,0,0,기억을 통해 처음으로 부여하는 {E_Vulnerable}을 {ValueRate1}배로 부여한다.,0
+E_Weakened_Enemy_Damage_Reduction,저주받은 방패,Neutral,0,0,{E_Weaken} 상태인 적에게 받는 피해량이 {ValueRate1} 감소한다.,0
+E_Smite_Consumed_Armor,광전사의 가면,Neutral,0,0,{E_Smite}를 소모하면 {E_Armor}를 {ValueRate1} 얻는다.,0
+E_End_Turn_Has_Boost_Mana_Recovery,푸른 수정,Neutral,0,0,"턴 종료 시, {E_Boost}을 보유하고 있다면 마나를 {ValueRate1} 회복한다.",0
+E_First_Ally_Boost_Per_Turn_Value_Delta,공명석,Neutral,0,0,"매 턴 처음으로 다른 아군에게 {E_Boost}을 부여할 때, {E_Boost}을 {ValueRate1} 추가로 부여한다.",0
+E_First_Ally_Boost_Threshold_Per_Turn_Charge,공명의 팔찌,Neutral,0,0,"매 턴 처음으로 다른 아군에게 {E_Boost}을 {CountRate1} 이상 부여하면, {E_Charge}을 {ValueRate1} 추가로 부여한다.",0
+E_Kill_Enemy_Mana_Recovery,영혼 수집기,Neutral,0,0,적을 처치하면 마나를 {ValueRate1} 회복한다.,0
 ,,,,,,
 ,,,,,,
 ,,,,,,
@@ -881,14 +891,14 @@ FragmentId,Name,EffectIds,ValueRate,CountRate,EffectDesc,Rarity,BlueDustiumCost,
 Relic_P_001,생명의 뿌리,E_Max_HP,5,1,최대 생명력이 {ValueRate1} 증가한다.,Common,40,20,세계관 기록,,,,,,,
 Relic_P_002,에테르 조각,E_Max_Cost,2,1,최대 마나가 {ValueRate1} 증가한다.,Common,48,24,세계관 기록,,,,,,,
 Relic_P_003,은빛 태엽,E_Cost_Recovery_Delta,1,1,마나 재생량이 {ValueRate1} 증가한다.,Common,66,33,세계관 기록,,,,,
-Relic_P_004,피에 물든 검,E_Attack_Cost_Delta;E_Attack_Value_Delta,1;2,1;1,"피해를 주는 기억의 자원 소모량이 {ValueRate1} 증가하는 대신, 피해량이 {ValueRate2} 증가한다.",Epic,148,74,세계관 기록,,,,,
-Relic_P_005,날카로운 파편,E_Attack_Value_Delta;E_Attack_Count_Delta,-2;1,1;1,"기억의 피해량이 {ValueRate1} 감소하는 대신, 피해 횟수가 {ValueRate2}회 증가한다.",Unique,228,114,세계관 기록
-Relic_P_006,유령 인형,E_Debuff_Cost_Delta;E_Debuff_Value_Delta,2;2,1;1,"디버프를 주는 기억의 마나 소모량이 {ValueRate1} 증가하는 대신, 효과가 {ValueRate2} 증가한다.",Epic,152,76,세계관 기록
+Relic_P_004,고독한 검,E_Slot1_Only_Self_Memory_Damage_Delta,2,1,1번 슬롯에 자신의 기억만 예약되어 있다면 그 기억의 피해량이 {ValueRate1} 증가한다.,Common,60,30,세계관 기록,,,,,
+Relic_P_005,날카로운 파편,E_Attack_Value_Delta;E_Attack_Count_Delta,-2;1,1;1,"기억의 피해량이 {ValueRate1} 감소하는 대신, 피해를 {CountRate2}회 더 준다.",Unique,228,114,세계관 기록
+Relic_P_006,결속의 문장,E_All_Allies_Same_Slot_Memory_Party_Armor,4,1,모든 아군이 같은 슬롯에서 기억을 사용하면 모든 아군이 {E_Armor}를 {ValueRate1} 얻는다.,Epic,172,86,세계관 기록
 Relic_P_007,날개 브로치,E_Slot1_First_Skill_Cost_Delta,-1,1,1번 슬롯에 예약한 첫 번째 기억의 마나 소모량이 {ValueRate1} 감소한다.,Epic,146,73,세계관 기록
-Relic_P_008,돌격대의 완장,E_Slot1_Attack_Value_Delta,1,1,1번 슬롯에 예약한 기억의 피해량이 {ValueRate1} 증가한다.,Rare,88,44,세계관 기록,,,,,,
-Relic_P_009,황금 성배,E_Slot1_Buff_Value_Delta,1,1,1번 슬롯에 예약한 기억의 버프 수치가 {ValueRate1} 증가한다.,Epic,172,86,세계관 기록,,,,,,
-Relic_P_010,사슬낫,E_Slot3_First_Memory_Repeat,1,1,3번 슬롯에 예약한 첫 번째 기억의 효과를 {ValueRate1}회 더 적용한다.,Epic,180,90,세계관 기록,,,,,,
-Relic_P_011,저주의 송곳니,E_Slot3_Debuff_Value_Delta,1,1,3번 슬롯에 예약한 기억의 디버프 수치가 {ValueRate1} 증가한다.,Rare,94,47,세계관 기록,,,,,,
+Relic_P_008,바람의 깃털,E_First_Move_Cost_Zero,1,1,매 턴 첫 이동에 마나를 소모하지 않는다.,Epic,168,84,세계관 기록,,,,,,
+Relic_P_009,웅크린 날개,E_No_Move_Previous_Turn_Swift,1,1,한 턴 동안 이동하지 않으면 다음 턴에 {E_Swift}을 {ValueRate1} 얻는다.,Common,64,32,세계관 기록,,,,,,
+Relic_P_010,사슬낫,E_Slot3_First_Memory_Repeat,1,1,3번 슬롯에 예약한 첫 번째 기억을 {CountRate1}회 더 사용한다.,Epic,180,90,세계관 기록,,,,,,
+Relic_P_011,무거운 추,E_Knockback_Enemy_Vulnerable,1,1,적을 {E_Knockback}시키면 해당 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,Rare,110,55,세계관 기록,,,,,,
 Relic_P_012,굳은 모래시계,E_Slot5_Skill_Cost_Delta,-1,1,5번 슬롯에 예약한 기억의 마나 소모량이 {ValueRate1} 감소한다.,Epic,162,81,세계관 기록
 Relic_P_013,도살자의 칼,E_Slot5_Attack_Value_Delta,2,1,5번 슬롯에 예약한 기억의 피해량이 {ValueRate1} 증가한다.,Common,50,25,세계관 기록
 Relic_P_014,흑요석 반지,E_Slot5_Attack_Pierce,1,1,5번 슬롯에서 사용한 기억의 피해는 {E_Pierce}로 적용된다.,Rare,102,51,세계관 기록
@@ -896,16 +906,16 @@ Relic_P_015,부서진 나침반,E_Free_Move_Exclusive_Memory_Slot,1,1,"이동에
 Relic_P_016,갈라진 사발,E_Alone_Slot_Damage_Delta,1,1,다른 아군의 예약이 없는 슬롯에서는 기억의 피해량이 {ValueRate1} 증가한다.,Common,44,22,세계관 기록
 Relic_P_017,어깨 보호대,E_Turn_Start_Armor_Per_Used_Slot,2,1,턴 실행 시 자신이 기억을 예약한 슬롯마다 {E_Armor}를 {ValueRate1} 얻는다.,Common,58,29,세계관 기록
 Relic_P_018,단단한 투구,E_Turn_Start_Armor_Per_Empty_Slot,2,1,턴 실행 시 자신이 기억을 예약하지 않은 슬롯마다 {E_Armor}를 {ValueRate1} 얻는다.,Common,54,27,세계관 기록
-Relic_P_019,단안경,E_Odd_Memory_Slots_Empty_Next_Smite,1,1,턴 실행 시 홀수 슬롯에 자신의 기억이 없으면 다음 턴에 {E_Smite}를 {ValueRate1} 얻는다.,Rare,82,41,세계관 기록
-Relic_P_020,망원경,E_Even_Memory_Slots_Empty_Next_Boost,1,1,턴 실행 시 짝수 슬롯에 자신의 기억이 없으면 다음 턴에 {E_Boost}을 {ValueRate1} 얻는다.,Rare,90,45,세계관 기록,,,,
-Relic_P_021,초승달 브로치,E_Odd_Slot_Buff_Mana_Delta,-1,1,홀수 슬롯에서는 버프를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.,Epic,168,84,세계관 기록
-Relic_P_022,보름달 펜던트,E_Even_Slot_Damage_Mana_Delta,-1,1,짝수 슬롯에서는 피해를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.,Epic,174,87,세계관 기록
+Relic_P_019,자석 팔찌,E_Grab_Enemy_Armor,3,1,적을 {E_Grab}하면 {E_Armor}를 {ValueRate1} 얻는다.,Rare,104,52,세계관 기록
+Relic_P_020,순백의 깃털,E_Low_HP_Ally_Memory_Heal_Delta;E_Ally_Heal_HP_Threshold_Percent,3;50,1;1,생명력이 {ValueRate2}% 이하인 아군에게 사용하는 기억의 생명력 회복량이 {ValueRate1} 증가한다.,Rare,118,59,세계관 기록,,,,
+Relic_P_021,치유의 종,E_HP_Lost_This_Turn_Ally_Heal_Delta,2,1,이번 턴에 생명력이 감소한 아군을 회복시키면 생명력 회복량이 {ValueRate1} 증가한다.,Rare,100,50,세계관 기록
+Relic_P_022,썩은 심장,E_Kill_Poisoned_All_Enemy_Poison,2,1,{E_Poison} 상태인 적을 처치하면 모든 적에게 {E_Poison}을 {ValueRate1} 부여한다.,Epic,178,89,세계관 기록
 Relic_P_023,편자,E_All_Slots_Memory_Party_Charge,1,1,"모든 슬롯에서 아군이 기억을 사용하면, 턴 종료 시 모든 아군이 {E_Charge}을 {ValueRate1} 얻는다.",Common,56,28,세계관 기록
-Relic_P_024,책갈피,E_Previous_Turn_Memory_Slot_Value_Delta,1,1,지난 턴에 자신이 사용한 슬롯에 다시 예약한 기억의 효과 수치가 {ValueRate1} 증가한다.,Epic,158,79,세계관 기록
+Relic_P_024,책갈피,E_Previous_Turn_Memory_Slot_Damage_Delta,1,1,지난 턴에 자신이 사용한 슬롯에 다시 예약한 기억의 피해량이 {ValueRate1} 증가한다.,Epic,158,79,세계관 기록
 Relic_P_025,맞물린 고리,E_Ally_Same_Slot_Memory_Armor,2,1,아군과 같은 슬롯에서 기억을 사용하면 {E_Armor}를 {ValueRate1} 얻는다.,Common,60,30,세계관 기록
 Relic_P_026,부서진 칼날,E_Turn_Start_Boost_If_One_Attack_Command,3,1,턴 실행 시 자신이 예약한 기억이 하나뿐이면 그 기억의 피해량이 {ValueRate1} 증가한다.,Epic,148,74,세계관 기록
 Relic_P_027,삼지창,E_Turn_Start_Boost_If_Attack_Command_Count_At_Least,1,3,턴 실행 시 자신이 예약한 기억이 {CountRate1}개 이상이면 모든 기억의 피해량이 {ValueRate1} 증가한다.,Epic,166,83,세계관 기록
-Relic_P_028,서약의 팔찌,E_Battle_Start_Karma_Half,1,1,전투 시작 시 카르마를 반 칸 회복한다.,Unique,196,98,세계관 기록
+Relic_P_028,서약의 팔찌,E_Battle_Start_Karma_Recovery,1,1,전투 시작 시 카르마를 {ValueRate1} 회복한다.,Unique,196,98,세계관 기록
 Relic_P_029,선각자의 부적,E_Turn_Start_All_Enemy_Vulnerable;E_Turn_Start_All_Enemy_Weaken,1,1,전투 시작 시 모든 적에게 {E_Vulnerable}과 {E_Weaken}을 {ValueRate1}씩 부여한다.,Common,68,34,세계관 기록
 Relic_P_030,역병의 향로,E_Turn_Start_All_Enemy_Poison;E_Turn_Start_All_Enemy_Bleed,1,1,전투 시작 시 모든 적에게 {E_Poison}과 {E_Bleed}을 {ValueRate1}씩 부여한다.,Common,62,31,세계관 기록
 Relic_P_031,회중시계,E_Turn_Start_Armor,10,2,{CountRate1}턴 시작 시 {E_Armor}를 {ValueRate1} 얻는다.,Common,52,26,세계관 기록
@@ -925,39 +935,39 @@ Relic_P_044,낡은 허리띠,E_Low_HP_Skill_Cost_Delta,-1,1,"생명력이 30% �
 Relic_P_045,피 묻은 발톱,E_Low_HP_Attack_Value_Delta,1,1,"생명력이 30% 이하일 때, 주는 피해량이 {ValueRate1} 증가한다.",Rare,84,42,세계관 기록
 Relic_P_046,두꺼운 가죽,E_Low_HP_Damage_Reduction_Percent,50,1,"생명력이 30% 이하일 때, 받는 피해량이 {ValueRate1}% 감소한다.",Epic,170,85,세계관 기록
 Relic_P_047,잘 익은 배,E_High_HP_Cost_Recovery_Delta,1,1,"생명력이 90% 이상일 때, 마나 재생량이 {ValueRate1} 증가한다.",Rare,118,59,세계관 기록
-Relic_P_048,활력의 지팡이,E_High_HP_Buff_Cost_Delta,-1,1,"생명력이 90% 이상일 때, 버프를 주는 기억의 마나 소모량이 {ValueRate1} 감소한다.",Epic,158,79,세계관 기록
+Relic_P_048,활력의 지팡이,E_High_HP_First_Memory_Per_Turn_Cost_Delta,-1,1,"생명력이 90% 이상일 때, 매 턴 처음 사용하는 기억의 마나 소모량이 {ValueRate1} 감소한다.",Epic,158,79,세계관 기록
 Relic_P_049,흉터 난 뿔,E_HP_Lost_Next_Armor,5,1,이번 턴에 생명력을 잃었다면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,Rare,110,55,세계관 기록
 Relic_P_050,핏빛 양초,E_Memory_HP_Cost_All_Enemy_Damage,3,1,기억을 사용해 생명력을 소모하면 모든 적에게 {ValueRate1}의 피해를 준다.,Epic,154,77,세계관 기록
-Relic_P_051,독주사기,E_Damage_Poisoned_Fixed,1,1,{E_Poison} 상태인 적에게 피해를 주면 {ValueRate1}의 추가 피해를 준다.,Rare,96,48,세계관 기록
-Relic_P_052,톱니 단검,E_Damage_Bleeding_Fixed,1,1,{E_Bleed} 상태인 적에게 피해를 주면 {ValueRate1}의 추가 피해를 준다.,Rare,98,49,세계관 기록
+Relic_P_051,독주사기,E_Poison_Apply_Value_Delta,1,1,"{E_Poison}을 부여할 때, {E_Poison}을 {ValueRate1} 추가로 부여한다.",Rare,96,48,세계관 기록
+Relic_P_052,톱니 단검,E_Knockback_Bleeding_Enemy_Bleed,1,1,{E_Bleed} 상태인 적을 {E_Knockback}시키면 {E_Bleed}을 {ValueRate1} 부여한다.,Rare,98,49,세계관 기록
 Relic_P_053,금이 간 완갑,E_Damage_Vulnerable_Armor,2,1,{E_Vulnerable} 상태인 적에게 피해를 주면 {E_Armor}를 {ValueRate1} 얻는다.,Rare,106,53,세계관 기록
 Relic_P_054,무거운 방패,E_Damage_Weakened_Armor,2,1,{E_Weaken} 상태인 적에게 피해를 주면 {E_Armor}를 {ValueRate1} 얻는다.,Rare,108,54,세계관 기록
 Relic_P_055,감염된 바늘,E_Damage_Non_Poisoned_Apply_Poison,3,1,중독되지 않은 적에게 피해를 주면 {E_Poison}을 {ValueRate1} 부여한다.,Rare,120,60,세계관 기록
-Relic_P_056,희생자의 관,E_Self_Buff_Blocked_Buff_Value_Delta,2,1,"자신에게 버프를 부여할 수 없는 대신, 기억의 버프 수치가 {ValueRate1} 증가한다.",Unique,216,108,세계관 기록
-Relic_P_057,순백의 왕관,E_Full_HP_Buff_Value_Delta,1,1,"생명력이 최대일 때, 기억의 버프 수치가 {ValueRate1} 증가한다.",Unique,226,113,세계관 기록
-Relic_P_058,까마귀의 깃,E_Ally_Buff_Charge,1,1,아군에게 버프를 부여하면 마나를 {ValueRate1} 회복한다.,Epic,176,88,세계관 기록
+Relic_P_056,피에 굶주린 송곳니,E_Kill_Bleeding_Heal,3,1,{E_Bleed} 상태인 적을 처치하면 생명력을 {ValueRate1} 회복한다.,Rare,120,60,세계관 기록
+Relic_P_057,균열의 송곳,E_First_Memory_Vulnerable_Multiplier,2,1,기억을 통해 처음으로 부여하는 {E_Vulnerable}을 {ValueRate1}배로 부여한다.,Epic,160,80,세계관 기록
+Relic_P_058,까마귀의 깃,E_Heal_Other_Ally_Mana_Recovery,1,1,다른 아군의 생명력을 회복시키면 마나를 {ValueRate1} 회복한다.,Epic,176,88,세계관 기록
 Relic_P_059,빛나는 수정구,E_UniqueResource_Overflow_To_Cost,1,1,"카르마가 최대일 때, 카르마를 회복할 때마다 마나를 {ValueRate1} 회복한다.",Rare,122,61,세계관 기록
 Relic_P_060,비단 초커,E_UniqueResource_Max_Skill_Cost_Delta,-1,1,"카르마가 최대일 때, 기억의 마나 소모량이 {ValueRate1} 감소한다.",Unique,246,123,세계관 기록
-Relic_P_061,마력 렌즈,E_Unique_Skill_Value_Percent,50,1,카르마를 소모하는 기억의 효과 수치가 {ValueRate1}% 증가한다.,Epic,178,89,세계관 기록
-Relic_P_062,마력 수정,E_Unique_Skill_Count_Delta,1,1,카르마를 소모하는 기억의 효과를 {ValueRate1}회 더 적용한다.,Unique,250,125,세계관 기록
+Relic_P_061,저주받은 방패,E_Weakened_Enemy_Damage_Reduction,1,1,{E_Weaken} 상태인 적에게 받는 피해량이 {ValueRate1} 감소한다.,Rare,112,56,세계관 기록
+Relic_P_062,마력 수정,E_Unique_Skill_Count_Delta,1,1,카르마를 소모하는 기억을 {CountRate1}회 더 사용한다.,Unique,250,125,세계관 기록
 Relic_P_063,부싯돌,E_Once_Battle_End_Turn_Zero_Cost_Charge,3,1,"마나가 0인 채로 턴을 마치면, 마나를 {ValueRate1} 추가로 회복한다.",Unique,204,102,세계관 기록
 Relic_P_064,수호의 족쇄,E_End_Turn_Remaining_Mana_Armor,1,1,턴 종료 시 보유 마나와 같은 양의 {E_Armor}를 얻는다.,Epic,164,82,세계관 기록
-Relic_P_065,불발탄,E_Once_Battle_Attack_Miss_Charge,2,1,피해를 주는 기억이 적중하지 않으면 마나를 {ValueRate1} 회복한다.,Epic,142,71,세계관 기록
+Relic_P_065,불발탄,E_Once_Battle_Attack_Miss_Charge,1,1,기억이 적중하지 않으면 마나를 {ValueRate1} 회복한다.,Epic,142,71,세계관 기록
 Relic_P_066,처형인의 안경,E_Once_Battle_Full_HP_Target_Damage_Percent,2,1,생명력이 최대인 적에게 주는 피해량이 {ValueRate1}배가 된다.,Unique,238,119,세계관 기록
 Relic_P_067,블럭집,E_Rest_Heal_Flat,15,1,휴식 시 생명력을 {ValueRate1} 추가로 회복한다.,Common,42,21,세계관 기록
 Relic_P_068,상인의 금인장,E_Shop_Price_Discount_Percent,30,1,상점 물품 가격이 {ValueRate1}% 감소한다.,Common,68,34,세계관 기록
 Relic_P_069,구슬 주머니,E_Battle_Reward_Currency_Percent,25,1,전투 보상으로 얻는 더스티움이 {ValueRate1}% 증가한다.,Common,70,35,세계관 기록
 Relic_P_070,야전 붕대,E_Battle_End_Heal,2,1,전투 종료 시 생명력을 {ValueRate1} 회복한다.,Common,46,23,세계관 기록
 Relic_P_071,쇠사슬 조끼,E_All_Damage_Flat_Reduction,1,1,받는 모든 피해가 {ValueRate1} 감소한다.,Common,70,35,세계관 기록
-Relic_P_072,철갑 유충,E_Memory_Resource_Armor_Threshold;E_Memory_Resource_Armor_Amount,4;3,1,기억을 사용해 자원을 {ValueRate1} 이상 소모하면 {E_Armor}를 {ValueRate2} 얻는다.,Rare,112,56,세계관 기록
+Relic_P_072,광전사의 가면,E_Smite_Consumed_Armor,3,1,{E_Smite}를 소모하면 {E_Armor}를 {ValueRate1} 얻는다.,Rare,116,58,세계관 기록
 Relic_P_073,수비대 깃발,E_First_Memory_Armor_Multiplier,2,1,매 턴 기억을 사용해 처음 얻는 {E_Armor}가 {ValueRate1}배가 된다.,Unique,232,116,세계관 기록
-Relic_P_074,뾰족한 갈고리,E_Memory_Minimum_Damage,4,1,"피해를 주는 기억의 피해량이 {ValueRate1} 미만이면, {ValueRate1}로 변경한다.",Unique,234,117,세계관 기록
+Relic_P_074,뾰족한 갈고리,E_Memory_Minimum_Damage,4,1,"기억의 피해량이 {ValueRate1} 미만이면, 피해량을 {ValueRate1}로 변경한다.",Unique,234,117,세계관 기록
 Relic_P_075,보석함,E_Equip_Fill_Empty_Relic_Slots,1,1,장착 후 비어 있는 유물 칸을 무작위 유물로 채운다.,Epic,180,90,세계관 기록
-Relic_P_076,흑철 염주,E_Karma_Cost_Armor_Multiplier,2,1,카르마 소모량의 {ValueRate1}배를 {E_Armor}로 얻는다.,Rare,126,63,세계관 기록
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
+Relic_P_076,흑철 염주,E_Karma_Cost_Armor_Multiplier,2,1,"카르마를 소모할 때, 소모량의 {ValueRate1}배만큼 {E_Armor}를 얻는다.",Rare,126,63,세계관 기록
+Relic_P_077,푸른 수정,E_End_Turn_Has_Boost_Mana_Recovery,1,1,"턴 종료 시, {E_Boost}을 보유하고 있다면 마나를 {ValueRate1} 회복한다.",Rare,124,62,세계관 기록
+Relic_P_078,공명석,E_First_Ally_Boost_Per_Turn_Value_Delta,2,1,"매 턴 처음으로 다른 아군에게 {E_Boost}을 부여할 때, {E_Boost}을 {ValueRate1} 추가로 부여한다.",Epic,174,87,세계관 기록
+Relic_P_079,공명의 팔찌,E_First_Ally_Boost_Threshold_Per_Turn_Charge,1,2,"매 턴 처음으로 다른 아군에게 {E_Boost}을 {CountRate1} 이상 부여하면, {E_Charge}을 {ValueRate1} 추가로 부여한다.",Epic,180,90,세계관 기록
+Relic_P_080,영혼 수집기,E_Kill_Enemy_Mana_Recovery,3,1,적을 처치하면 마나를 {ValueRate1} 회복한다.,Unique,220,110,세계관 기록
 
 # Compound
 연성제 ID,이름,레어도,효과ID,수치계수,효과설명,조합1,조합2,조합3

@@ -161,6 +161,8 @@ public class BattleCharacter : MonoBehaviour
 
     public void SetGridIndex(int gridIndex)
     {
+        if (RuntimeData != null && CurrentGridIndex >= 0 && gridIndex >= 0 && CurrentGridIndex != gridIndex)
+            RuntimeData.RelicMovedThisTurn = true;
         CurrentGridIndex = gridIndex;
     }
 

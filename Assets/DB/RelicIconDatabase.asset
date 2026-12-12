@@ -60,17 +60,17 @@ MonoBehaviour:
   - RelicId: Relic_P_005
     Icon: {fileID: 21300000, guid: fa4f7f3319b54a848a545aa45645f133, type: 3}
   - RelicId: Relic_P_006
-    Icon: {fileID: 21300000, guid: 5d92161717f7b5342b9c910af04b24c2, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_007
     Icon: {fileID: 21300000, guid: 0d649fa161d93e041ae5188dfb9d5b84, type: 3}
   - RelicId: Relic_P_008
-    Icon: {fileID: 21300000, guid: a47819003a4f5f241a583f9a6ea436a0, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_009
-    Icon: {fileID: 21300000, guid: 898652b765375da429a75fc1bd17a652, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_010
     Icon: {fileID: 21300000, guid: 4d9e0a4616ee1e748a44c59bd1fc9bcc, type: 3}
   - RelicId: Relic_P_011
-    Icon: {fileID: 21300000, guid: e27aad18f3b8dc7498436b6fb70fc70d, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_012
     Icon: {fileID: 21300000, guid: 37cefbabf06ecca4e836c3ca3a2304d4, type: 3}
   - RelicId: Relic_P_013
@@ -86,13 +86,13 @@ MonoBehaviour:
   - RelicId: Relic_P_018
     Icon: {fileID: 21300000, guid: 87fd4fa150513a54ebc4d039b907c607, type: 3}
   - RelicId: Relic_P_019
-    Icon: {fileID: 21300000, guid: f682726945632dc4398ca5dd80fc94bc, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_020
-    Icon: {fileID: 21300000, guid: b509c2604c75f2945b07ff9423651e21, type: 3}
+    Icon: {fileID: 21300000, guid: 565888d9093c6c942891e70150a3ea53, type: 3}
   - RelicId: Relic_P_021
-    Icon: {fileID: 21300000, guid: 56961078cccc387439ac58578629bc8d, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_022
-    Icon: {fileID: 21300000, guid: 4e3175470e6520249a05e435e94ad484, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_023
     Icon: {fileID: 21300000, guid: ae2ac15d67c3f0c4d86daa027b539491, type: 3}
   - RelicId: Relic_P_024
@@ -160,9 +160,9 @@ MonoBehaviour:
   - RelicId: Relic_P_055
     Icon: {fileID: 21300000, guid: 7642bad6b857cd943980f881a55a3e4c, type: 3}
   - RelicId: Relic_P_056
-    Icon: {fileID: 21300000, guid: bc2aa434be2d05c4fbfd9e8ca30cc9ab, type: 3}
+    Icon: {fileID: 21300000, guid: e27aad18f3b8dc7498436b6fb70fc70d, type: 3}
   - RelicId: Relic_P_057
-    Icon: {fileID: 21300000, guid: 565888d9093c6c942891e70150a3ea53, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_058
     Icon: {fileID: 21300000, guid: 98200051ccbccd540abefb0964604b4f, type: 3}
   - RelicId: Relic_P_059
@@ -170,7 +170,7 @@ MonoBehaviour:
   - RelicId: Relic_P_060
     Icon: {fileID: 21300000, guid: d03e6fb45a3a48047a94a3ea9aac9436, type: 3}
   - RelicId: Relic_P_061
-    Icon: {fileID: 21300000, guid: 56fa46143c0fadb49af0ad41694c4b7e, type: 3}
+    Icon: {fileID: 0}
   - RelicId: Relic_P_062
     Icon: {fileID: 21300000, guid: 555cbee162c044b4e828ac68fe08468a, type: 3}
   - RelicId: Relic_P_063
@@ -192,7 +192,7 @@ MonoBehaviour:
   - RelicId: Relic_P_071
     Icon: {fileID: 21300000, guid: cadbe749f7fabf34d904460774983cac, type: 3}
   - RelicId: Relic_P_072
-    Icon: {fileID: 21300000, guid: db6d0522c544d9e4191f3b13157ba822, type: 3}
+    Icon: {fileID: 21300000, guid: a47819003a4f5f241a583f9a6ea436a0, type: 3}
   - RelicId: Relic_P_073
     Icon: {fileID: 21300000, guid: 43742b4e8f685994b80aeee92b16e623, type: 3}
   - RelicId: Relic_P_074
@@ -201,3 +201,11 @@ MonoBehaviour:
     Icon: {fileID: 21300000, guid: 0bfa5abaa1414d3439db5793dea692b4, type: 3}
   - RelicId: Relic_P_076
     Icon: {fileID: 21300000, guid: 88d0f03065c9c5e4e9e31d58416b9d0c, type: 3}
+  - RelicId: Relic_P_077
+    Icon: {fileID: 0}
+  - RelicId: Relic_P_078
+    Icon: {fileID: 21300000, guid: 56961078cccc387439ac58578629bc8d, type: 3}
+  - RelicId: Relic_P_079
+    Icon: {fileID: 21300000, guid: 4e3175470e6520249a05e435e94ad484, type: 3}
+  - RelicId: Relic_P_080
+    Icon: {fileID: 21300000, guid: 56fa46143c0fadb49af0ad41694c4b7e, type: 3}
