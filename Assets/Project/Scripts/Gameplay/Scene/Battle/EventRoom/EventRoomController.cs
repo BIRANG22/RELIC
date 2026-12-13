@@ -561,7 +561,7 @@ public class EventRoomController : MonoBehaviour
             return true;
         }
 
-        // Haze joins only after the second tutorial event (Event_T_02 / Map_29).
+        // Haze joins only after the second tutorial event (Event_T_02 / Map_30).
         if (string.Equals(currentMapId, TutorialBattleEntrySetup.SecondTutorialEventMapId,
             System.StringComparison.OrdinalIgnoreCase) &&
             !TutorialBattleEntrySetup.TryPrepareSecondBattleParty(data))

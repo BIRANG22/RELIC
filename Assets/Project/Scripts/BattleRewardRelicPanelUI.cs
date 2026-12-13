@@ -679,11 +679,11 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
         bool isFirstTutorialRelic =
             !firstTutorialRelicDialoguePlayed &&
-            string.Equals(map?.CurrentMapId, "Map_26", StringComparison.OrdinalIgnoreCase) &&
-            TutorialBattleSequence.HasTutorialRewardSteps("Map_26", "Tutorial_01", 16, 17);
-        bool isSecondTutorialRelic =
             string.Equals(map?.CurrentMapId, "Map_27", StringComparison.OrdinalIgnoreCase) &&
-            TutorialBattleSequence.HasTutorialRewardSteps("Map_27", "Tutorial_02", 3, 4);
+            TutorialBattleSequence.HasTutorialRewardSteps("Map_27", "Tutorial_01", 16, 17);
+        bool isSecondTutorialRelic =
+            string.Equals(map?.CurrentMapId, "Map_28", StringComparison.OrdinalIgnoreCase) &&
+            TutorialBattleSequence.HasTutorialRewardSteps("Map_28", "Tutorial_02", 3, 4);
         if (isFirstTutorialRelic || isSecondTutorialRelic)
         {
             if (isFirstTutorialRelic) firstTutorialRelicDialoguePlayed = true;

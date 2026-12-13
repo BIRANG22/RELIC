@@ -339,15 +339,15 @@ public sealed class TutorialBattleSequence : MonoBehaviour
             yield return RevealAndAdvance();
             if (dialogRoot != null) dialogRoot.SetActive(false);
         }
-        // Preserve Map_30 before Cleanup resets ActiveTutorialMapId.
+        // Preserve Map_31 before Cleanup resets ActiveTutorialMapId.
         string currentMap = ActiveTutorialMapId;
-        string guideIndex = string.Equals(currentMap, "Map_28", StringComparison.OrdinalIgnoreCase)
+        string guideIndex = string.Equals(currentMap, "Map_29", StringComparison.OrdinalIgnoreCase)
             ? "Index04" : "Index01";
         Cleanup();
         // Release the dialogue raycast shield before displaying the guide.
         // Spawn next frame so Destroy(shield) completes first.
         yield return null;
-        if (string.Equals(currentMap, "Map_30", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(currentMap, "Map_31", StringComparison.OrdinalIgnoreCase))
         {
             TutorialFocusGuideRunner focus = GetComponent<TutorialFocusGuideRunner>();
             if (focus == null) focus = gameObject.AddComponent<TutorialFocusGuideRunner>();
@@ -482,7 +482,7 @@ public sealed class TutorialBattleSequence : MonoBehaviour
     // Dialogue orders 16+ are intentionally data-driven; an empty range is a no-op.
     public IEnumerator PlayFirstRelicRewardDialogue()
     {
-        IReadOnlyList<TutorialData> steps = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_26");
+        IReadOnlyList<TutorialData> steps = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_27");
         if (steps == null) yield break;
 
         var lines = new List<TutorialData>();
@@ -504,7 +504,7 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         }
         dialoguePresentationRunning = true;
         dialogueInputActive = true;
-        ActiveTutorialMapId = "Map_26";
+        ActiveTutorialMapId = "Map_27";
         ResolveUi();
         HideUi();
         CreateDialogueShield();
@@ -529,7 +529,7 @@ public sealed class TutorialBattleSequence : MonoBehaviour
     // Tutorial_02 reward continuation; retained alongside Tutorial_03 guides.
     public IEnumerator PlaySecondTutorialRelicRewardDialogue()
     {
-        const string mapId = "Map_27";
+        const string mapId = "Map_28";
         var steps = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
         if (steps == null) yield break;
         var lines = new List<TutorialData>();
@@ -571,12 +571,12 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         }
     }
 
-    // Runs after Map_28 Skill_panel's entry animations, before memory selection.
+    // Runs after Map_29 Skill_panel's entry animations, before memory selection.
     // Only dialogue orders 26-27 are played here. The next selection guide is
     // deliberately not started until its Tutorial sheet row is authored.
     public IEnumerator PlayThirdTutorialSkillRewardDialogue()
     {
-        const string mapId = "Map_28";
+        const string mapId = "Map_29";
         var steps = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
         if (steps == null) yield break;
         var lines = new List<TutorialData>();

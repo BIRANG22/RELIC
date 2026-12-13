@@ -201,7 +201,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
         if (frame != null) frame.gameObject.SetActive(false);
     }
 
-    // Map_30: the four opening dialogue rows are followed directly by focus steps 5-11.
+    // Map_31: the four opening dialogue rows are followed directly by focus steps 5-11.
     public void BeginTutorial05(string mapId)
     {
         if (routine != null) StopCoroutine(routine);
@@ -739,7 +739,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
     public IEnumerator PlayFirstRelicRewardGuide(BattleRewardRelicPanelUI rewardPanel)
     {
         if (rewardPanel == null) yield break;
-        var all = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_26");
+        var all = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_27");
         if (all == null) yield break;
         var rewardSteps = new List<TutorialData>();
         foreach (var item in all)
@@ -801,7 +801,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
     public IEnumerator PlaySecondTutorialRelicRewardGuide(BattleRewardRelicPanelUI rewardPanel)
     {
         if (rewardPanel == null) yield break;
-        var all = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_27");
+        var all = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_28");
         TutorialData equipStep = null;
         if (all != null)
             foreach (TutorialData item in all)

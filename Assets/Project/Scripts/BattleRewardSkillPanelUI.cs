@@ -384,11 +384,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (!DataManager.Instance.SkillDatabase.TryGet(data.RewardId, out SkillMasterData skill) || skill == null)
             return false;
         reward = data;
-        // Only the fixed Tutorial_03 battle reward in Map_28 triggers these lines.
+        // Only the fixed Tutorial_03 battle reward in Map_29 triggers these lines.
         var tutorialMap = DataManager.Instance?.MapRuntimeStore?.Get();
         tutorial03RewardDialoguePending =
-            string.Equals(tutorialMap?.CurrentMapId, "Map_28", StringComparison.OrdinalIgnoreCase) &&
-            TutorialBattleSequence.HasTutorialRewardSteps("Map_28", "Tutorial_03", 26, 27) &&
+            string.Equals(tutorialMap?.CurrentMapId, "Map_29", StringComparison.OrdinalIgnoreCase) &&
+            TutorialBattleSequence.HasTutorialRewardSteps("Map_29", "Tutorial_03", 26, 27) &&
             (data.SourceKey == null || !data.SourceKey.Contains("|RestOffers="));
         if (tutorial03RewardDialogueRoutine != null)
         {
@@ -579,7 +579,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             {
                 TutorialFocusGuideRunner guide = scene.GetComponent<TutorialFocusGuideRunner>();
                 if (guide == null) guide = scene.gameObject.AddComponent<TutorialFocusGuideRunner>();
-                guide.BeginTutorial03RewardGuide("Map_28");
+                guide.BeginTutorial03RewardGuide("Map_29");
             }
             else Debug.LogWarning("[BattleRewardSkillPanelUI] Cannot start Tutorial_03 Order 27: BattleSceneController missing.", this);
         }

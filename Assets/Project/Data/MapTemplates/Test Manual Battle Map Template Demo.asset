@@ -24,7 +24,7 @@ MonoBehaviour:
     Slot1:
       Enabled: 1
       Type: Special
-      MapIdOverride: Map_20
+      MapIdOverride: Map_21
       UseCustomPosition: 1
       CustomPosition: {x: 100, y: 0}
       NextNodeIndices: 05000000
@@ -82,7 +82,7 @@ MonoBehaviour:
     Slot1:
       Enabled: 1
       Type: Shop
-      MapIdOverride: Map_16
+      MapIdOverride: Map_17
       UseCustomPosition: 1
       CustomPosition: {x: 300, y: 0}
       NextNodeIndices: 0d000000
@@ -205,14 +205,14 @@ MonoBehaviour:
     Slot2:
       Enabled: 1
       Type: Shop
-      MapIdOverride: Map_22
+      MapIdOverride: Map_23
       UseCustomPosition: 0
       CustomPosition: {x: 0, y: 0}
       NextNodeIndices: 1d0000001f000000
     Slot3:
       Enabled: 1
       Type: Shop
-      MapIdOverride: Map_22
+      MapIdOverride: Map_23
       UseCustomPosition: 0
       CustomPosition: {x: 0, y: 0}
       NextNodeIndices: 1f00000020000000
