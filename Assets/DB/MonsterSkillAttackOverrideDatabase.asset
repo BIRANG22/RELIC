@@ -180,54 +180,54 @@ MonoBehaviour:
     stateName: AttackAction3
   - MonsterId: Mon_12_1
     SkillId: S_Monster_34
-    prepareStateName: AttackAction2
-    prepareDuration: 0.15
-    stateName: AttackAction2
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move
   - MonsterId: Mon_12_1
     SkillId: S_Monster_35
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: AttackAction1
+    stateName: AttackAction2
   - MonsterId: Mon_12_1
     SkillId: S_Monster_36
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: AttackAction4
+    stateName: AttackAction1
   - MonsterId: Mon_12_1
     SkillId: S_Monster_37
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: AttackAction3
+    stateName: AttackAction4
   - MonsterId: Mon_12_1
     SkillId: S_Monster_38
     prepareStateName: 
     prepareDuration: 0
-    stateName: 
+    stateName: AttackAction3
   - MonsterId: Mon_12_2
     SkillId: S_Monster_39
-    prepareStateName: AttackAction5_b_1
-    prepareDuration: 0.5
-    stateName: AttackAction5_b_2
+    prepareStateName: 
+    prepareDuration: 0
+    stateName: Move_b
   - MonsterId: Mon_12_2
     SkillId: S_Monster_35
-    prepareStateName: 
+    prepareStateName: AttackAction2_b
     prepareDuration: 0.15
-    stateName: AttackAction1
+    stateName: AttackAction2_b
   - MonsterId: Mon_12_2
     SkillId: S_Monster_36
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: AttackAction4
+    stateName: AttackAction1_b
   - MonsterId: Mon_12_2
     SkillId: S_Monster_40
-    prepareStateName: AttackAction4_b
-    prepareDuration: 0.1
-    stateName: AttackAction4_b
+    prepareStateName: AttackAction5_b_1
+    prepareDuration: 0.5
+    stateName: AttackAction5_b_2
   - MonsterId: Mon_12_2
     SkillId: S_Monster_41
     prepareStateName: 
     prepareDuration: 0
-    stateName: 
+    stateName: AttackAction4_b
   - MonsterId: Mon_13_1
     SkillId: S_Monster_42
     prepareStateName: 
@@ -237,7 +237,7 @@ MonoBehaviour:
     SkillId: S_Monster_43
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: 
+    stateName: AttackAction1
   - MonsterId: Mon_13_1
     SkillId: S_Monster_44
     prepareStateName: 
