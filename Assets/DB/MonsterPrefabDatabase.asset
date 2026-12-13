@@ -176,24 +176,24 @@ MonoBehaviour:
   - monsterId: Mon_13_1
     prefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
     idlePreviewSprites:
-    - {fileID: 1507871695, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: -1782718868, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: 978252406, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: -1854330234, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: 307902891, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: -712740556, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    previewSize: {x: 650, y: 650}
+    - {fileID: 1940563675, guid: 1b96910f43bf402429573ba9c328e28e, type: 3}
+    - {fileID: 1101854072, guid: 1b96910f43bf402429573ba9c328e28e, type: 3}
+    - {fileID: 1057219558, guid: 1b96910f43bf402429573ba9c328e28e, type: 3}
+    - {fileID: -237880745, guid: 1b96910f43bf402429573ba9c328e28e, type: 3}
+    - {fileID: 44088928, guid: 1b96910f43bf402429573ba9c328e28e, type: 3}
+    - {fileID: -1187429810, guid: 1b96910f43bf402429573ba9c328e28e, type: 3}
+    previewSize: {x: 700, y: 700}
     previewOffset: {x: -10, y: 45}
     previewFramesPerSecond: 6
   - monsterId: Mon_13_2
     prefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
     idlePreviewSprites:
-    - {fileID: 1507871695, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: -1782718868, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: 978252406, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: -1854330234, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: 307902891, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    - {fileID: -712740556, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
-    previewSize: {x: 650, y: 650}
+    - {fileID: -1203838035, guid: 47dae8a03e3b28145a945403dc39ca5a, type: 3}
+    - {fileID: 899014347, guid: 47dae8a03e3b28145a945403dc39ca5a, type: 3}
+    - {fileID: -2058591284, guid: 47dae8a03e3b28145a945403dc39ca5a, type: 3}
+    - {fileID: 248626569, guid: 47dae8a03e3b28145a945403dc39ca5a, type: 3}
+    - {fileID: 66744737, guid: 47dae8a03e3b28145a945403dc39ca5a, type: 3}
+    - {fileID: 36835422, guid: 47dae8a03e3b28145a945403dc39ca5a, type: 3}
+    previewSize: {x: 700, y: 700}
     previewOffset: {x: -10, y: 45}
     previewFramesPerSecond: 6
