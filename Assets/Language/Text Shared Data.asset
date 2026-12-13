@@ -7443,22 +7443,6 @@ MonoBehaviour:
     m_Key: tutorial.battle_guide.05
     m_Metadata:
       m_Items: []
-  - m_Id: 31275482117021704
-    m_Key: battle.host_only_bag_change
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021705
-    m_Key: battle.select_item_to_discard
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021706
-    m_Key: battle.selected_item_not_found
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021707
-    m_Key: battle.confirm_discard_item
-    m_Metadata:
-      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

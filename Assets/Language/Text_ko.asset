@@ -7047,7 +7047,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671144
-    m_Localized: "\uC6C5\uD06C\uB9B0 \uB0A0\uAC1C"
+    m_Localized: "\uC885\uC774\uBE44\uD589\uAE30"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671145
@@ -7065,7 +7065,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671148
-    m_Localized: "\uBB34\uAC70\uC6B4 \uCD94"
+    m_Localized: "\uC800\uC6B8\uCD94"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671149
@@ -7149,7 +7149,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865420
-    m_Localized: "\uC21C\uBC31\uC758 \uAE43\uD138"
+    m_Localized: "\uC21C\uBC31\uC758 \uC655\uAD00"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865421
@@ -7159,7 +7159,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865422
-    m_Localized: "\uCE58\uC720\uC758 \uC885"
+    m_Localized: "\uC740\uBE5B \uC885"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865423
@@ -8058,7 +8058,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975833
-    m_Localized: "\uD478\uB978 \uC218\uC815"
+    m_Localized: "\uBB3C\uACB0\uBB34\uB2AC \uAE43\uD39C"
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975834
@@ -8068,7 +8068,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975835
-    m_Localized: "\uACF5\uBA85\uC11D"
+    m_Localized: "\uCD08\uC2B9\uB2EC \uBE0C\uB85C\uCE58"
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975836
@@ -8078,7 +8078,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975837
-    m_Localized: "\uACF5\uBA85\uC758 \uD314\uCC0C"
+    m_Localized: "\uBCF4\uB984\uB2EC \uD32C\uB358\uD2B8"
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975838
@@ -8087,7 +8087,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975839
-    m_Localized: "\uC601\uD63C \uC218\uC9D1\uAE30"
+    m_Localized: "\uB9DD\uC790\uC758 \uAD00"
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975840
@@ -8313,22 +8313,6 @@ MonoBehaviour:
   - m_Id: 9164888147097975887
     m_Localized: "\uC801\uC744 \uCC98\uCE58\uD558\uBA74 \uB9C8\uB098\uB97C {ValueRate1}
       \uD68C\uBCF5\uD55C\uB2E4."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021704
-    m_Localized: '멀티플레이에서는 호스트만 가방의 아이템을 버릴 수 있습니다.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021705
-    m_Localized: '버릴 아이템을 먼저 선택해 주세요.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021706
-    m_Localized: '선택한 아이템이 가방에 없습니다.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021707
-    m_Localized: '이 아이템을 버리시겠습니까?'
     m_Metadata:
       m_Items: []
   references:

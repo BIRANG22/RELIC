@@ -6531,7 +6531,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671144
-    m_Localized: "\u9589\u3058\u305F\u7FFC"
+    m_Localized: "\u7D19\u98DB\u884C\u6A5F"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671145
@@ -6547,7 +6547,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671148
-    m_Localized: "\u91CD\u3044\u5206\u9285"
+    m_Localized: "\u5206\u9285"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671149
@@ -6619,7 +6619,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865420
-    m_Localized: "\u7D14\u767D\u306E\u7FBD\u6839"
+    m_Localized: "\u7D14\u767D\u306E\u738B\u51A0"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865421
@@ -6627,7 +6627,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865422
-    m_Localized: "\u7652\u3084\u3057\u306E\u9234"
+    m_Localized: "\u9280\u306E\u9234"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865423
@@ -7288,7 +7288,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975833
-    m_Localized: "\u9752\u3044\u6C34\u6676"
+    m_Localized: "\u6CE2\u6A21\u69D8\u306E\u7FBD\u6839\u30DA\u30F3"
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975834
@@ -7296,7 +7296,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975835
-    m_Localized: "\u5171\u9CF4\u77F3"
+    m_Localized: "\u4E09\u65E5\u6708\u306E\u30D6\u30ED\u30FC\u30C1"
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975836
@@ -7304,7 +7304,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975837
-    m_Localized: "\u5171\u9CF4\u306E\u8155\u8F2A"
+    m_Localized: "\u6E80\u6708\u306E\u30DA\u30F3\u30C0\u30F3\u30C8"
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975838
@@ -7312,7 +7312,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975839
-    m_Localized: "\u9B42\u306E\u53CE\u96C6\u5668"
+    m_Localized: "\u6B7B\u8005\u306E\u68FA"
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975840
@@ -7505,22 +7505,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9164888147097975887
     m_Localized: "\u6575\u3092\u5012\u3059\u3068\u3001\u30DE\u30CA\u3092{ValueRate1}\u56DE\u5FA9\u3059\u308B\u3002"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021704
-    m_Localized: 'マルチプレイではホストのみバッグのアイテムを捨てられます。'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021705
-    m_Localized: '先に捨てるアイテムを選択してください。'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021706
-    m_Localized: '選択したアイテムがバッグにありません。'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021707
-    m_Localized: 'このアイテムを捨てますか？'
     m_Metadata:
       m_Items: []
   references:

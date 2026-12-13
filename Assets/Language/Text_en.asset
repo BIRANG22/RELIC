@@ -6774,7 +6774,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671144
-    m_Localized: Folded Wings
+    m_Localized: Paper Airplane
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671145
@@ -6791,7 +6791,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671148
-    m_Localized: Heavy Weight
+    m_Localized: Scale Weight
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671149
@@ -6868,7 +6868,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865420
-    m_Localized: Pure White Feather
+    m_Localized: Pure White Crown
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865421
@@ -6877,7 +6877,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865422
-    m_Localized: Healing Bell
+    m_Localized: Silver Bell
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865423
@@ -7566,7 +7566,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975833
-    m_Localized: Blue Crystal
+    m_Localized: Wave-Pattern Quill
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975834
@@ -7575,7 +7575,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975835
-    m_Localized: Resonance Stone
+    m_Localized: Crescent Moon Brooch
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975836
@@ -7584,7 +7584,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975837
-    m_Localized: Resonance Bracelet
+    m_Localized: Full Moon Pendant
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975838
@@ -7592,7 +7592,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975839
-    m_Localized: Soul Collector
+    m_Localized: Coffin of the Dead
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975840
@@ -7800,22 +7800,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9164888147097975887
     m_Localized: When you defeat an enemy, restore {ValueRate1} Mana.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021704
-    m_Localized: 'Only the host can discard items from the bag in multiplayer.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021705
-    m_Localized: 'Select an item to discard first.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021706
-    m_Localized: 'The selected item is no longer in the bag.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021707
-    m_Localized: 'Discard this item?'
     m_Metadata:
       m_Items: []
   references:
