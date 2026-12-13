@@ -228,7 +228,7 @@ public class BattleResultChecker : MonoBehaviour
         MapRuntimeData tutorialMap = DataManager.Instance?.MapRuntimeStore?.Get();
         bool isFirstTutorialReward =
             DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-            string.Equals(tutorialMap?.CurrentMapId, "Map_26", System.StringComparison.OrdinalIgnoreCase);
+            string.Equals(tutorialMap?.CurrentMapId, "Map_27", System.StringComparison.OrdinalIgnoreCase);
         if (isFirstTutorialReward && rewardPanel != null)
             rewardPanel.SetTutorialRewardIntroPending(true);
 
@@ -259,7 +259,7 @@ public class BattleResultChecker : MonoBehaviour
             yield return rewardPanel.WaitForAllRewardSlotsRevealed();
             TutorialBattleSequence tutorial = Object.FindFirstObjectByType<TutorialBattleSequence>(FindObjectsInactive.Include);
             if (tutorial != null)
-                yield return tutorial.PlayVictoryDialogueAndGuide("Map_26");
+                yield return tutorial.PlayVictoryDialogueAndGuide("Map_27");
             else
                 Debug.LogWarning("[BattleResultChecker] TutorialBattleSequence missing; victory dialogue skipped.", this);
             rewardPanel.SetTutorialRewardIntroPending(false);

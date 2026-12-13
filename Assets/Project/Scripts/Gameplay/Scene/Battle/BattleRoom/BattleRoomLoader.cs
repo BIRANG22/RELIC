@@ -627,8 +627,8 @@ public class BattleRoomLoader : MonoBehaviour
                 }
             }
         }
-        // Map_30 (Tutorial_05) must start even when a resumed run lost its tutorial flag.
-        bool isTutorial05 = string.Equals(loadedMapId, "Map_30", System.StringComparison.OrdinalIgnoreCase);
+        // Map_31 (Tutorial_05) must start even when a resumed run lost its tutorial flag.
+        bool isTutorial05 = string.Equals(loadedMapId, "Map_31", System.StringComparison.OrdinalIgnoreCase);
         if (isTutorial05)
         {
             isTutorial05 = false;

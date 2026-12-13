@@ -60,7 +60,7 @@ public class StartModeButton : MonoBehaviour
     }
 
     /// <summary>
-    /// 전체 튜토리얼을 시작하고 첫 전투(Map_27)로 진입합니다.
+    /// 전체 튜토리얼을 시작하고 첫 전투(Map_28)로 진입합니다.
     /// 실제 시작되는 순간 옵션의 튜토리얼 예약값을 자동으로 OFF 처리합니다.
     /// </summary>
     public async void StartTutorialBattle()

@@ -489,8 +489,8 @@ public class BattleRewardResolver : MonoBehaviour
 
         switch (mapId.Trim())
         {
-            case "Map_26": relicId = "Relic_P_14"; break;
-            case "Map_30": relicId = "Relic_P_68"; break;
+            case "Map_27": relicId = "Relic_P_14"; break;
+            case "Map_31": relicId = "Relic_P_68"; break;
         }
 
         return relicId != null;
@@ -500,7 +500,7 @@ public class BattleRewardResolver : MonoBehaviour
     {
         return IsTutorialBattle() &&
             string.Equals(DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId?.Trim(),
-                "Map_28", System.StringComparison.OrdinalIgnoreCase);
+                "Map_29", System.StringComparison.OrdinalIgnoreCase);
     }
 
     private static void AddRelicReward(List<BattleRewardData> rewards, RelicData relic, string battleMapId)
@@ -641,7 +641,7 @@ public class BattleRewardResolver : MonoBehaviour
         var skillDatabase = DataManager.Instance?.SkillDatabase;
         if (skillDatabase == null)
         {
-            Debug.LogError("[BattleRewardResolver] Map_28: skill database missing.");
+            Debug.LogError("[BattleRewardResolver] Map_29: skill database missing.");
             return;
         }
 
@@ -650,13 +650,13 @@ public class BattleRewardResolver : MonoBehaviour
         {
             if (!skillDatabase.TryGet(memoryId, out SkillMasterData skill) || skill == null)
             {
-                Debug.LogError($"[BattleRewardResolver] Map_28: fixed memory missing: {memoryId}");
+                Debug.LogError($"[BattleRewardResolver] Map_29: fixed memory missing: {memoryId}");
                 return;
             }
             if (!string.Equals(skill.CharacterId?.Trim(), SecondTutorialMemoryOwnerId,
                 System.StringComparison.OrdinalIgnoreCase))
             {
-                Debug.LogError($"[BattleRewardResolver] Map_28: {memoryId} is not owned by {SecondTutorialMemoryOwnerId}.");
+                Debug.LogError($"[BattleRewardResolver] Map_29: {memoryId} is not owned by {SecondTutorialMemoryOwnerId}.");
                 return;
             }
             if (first == null)
@@ -680,7 +680,7 @@ public class BattleRewardResolver : MonoBehaviour
             Description = BuildSkillRewardDescription(first),
             Value = 0
         });
-        Debug.Log($"[BattleRewardResolver] Map_28 fixed Hilt memory offers: {string.Join(", ", SecondTutorialMemoryIds)}");
+        Debug.Log($"[BattleRewardResolver] Map_29 fixed Hilt memory offers: {string.Join(", ", SecondTutorialMemoryIds)}");
     }
 
     private BattleMapData GetCurrentBattleMapDropSettings()

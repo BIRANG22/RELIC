@@ -450,8 +450,8 @@ public class BattleSceneController : MonoBehaviour
             {
                 TutorialFocusGuideRunner runner = GetComponent<TutorialFocusGuideRunner>();
                 if (runner == null) runner = gameObject.AddComponent<TutorialFocusGuideRunner>();
-                if (indexId == "Index04") runner.BeginMonsterInfoAfterPanel("Map_28");
-                else runner.BeginAfterPanel("Map_26");
+                if (indexId == "Index04") runner.BeginMonsterInfoAfterPanel("Map_29");
+                else runner.BeginAfterPanel("Map_27");
             }
             return;
         }
@@ -466,8 +466,8 @@ public class BattleSceneController : MonoBehaviour
         {
             TutorialFocusGuideRunner runner = GetComponent<TutorialFocusGuideRunner>();
             if (runner == null) runner = gameObject.AddComponent<TutorialFocusGuideRunner>();
-            if (indexId == "Index04") runner.BeginMonsterInfoAfterPanel("Map_28");
-            else runner.BeginAfterPanel("Map_26");
+            if (indexId == "Index04") runner.BeginMonsterInfoAfterPanel("Map_29");
+            else runner.BeginAfterPanel("Map_27");
         }
     }
 

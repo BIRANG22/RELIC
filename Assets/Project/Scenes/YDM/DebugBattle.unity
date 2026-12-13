@@ -51331,7 +51331,7 @@ MonoBehaviour:
     prefab: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
   - minRow: 1
     maxRow: 1
-    mapId: Map_17
+    mapId: Map_18
     prefab: {fileID: 5645404833994028523, guid: e74dfb5d9c1a2d54cb0af60bd9f05ea0, type: 3}
   st1BossPrefab: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
   timedObjectRevealSequence: {fileID: 1761047532}
@@ -129491,7 +129491,7 @@ MonoBehaviour:
   autoFindAllySpawnPoints: 1
   characterResourcesUI: {fileID: 0}
   skipAllyRootMapIds:
-  - Map_26
+  - Map_27
   refreshWhenMapOpens: 1
 --- !u!224 &930499998336360672
 RectTransform:

@@ -603,22 +603,23 @@ Map_11,Elite_Battle3,Elite,Battlemap_11,0,Stage1,1,2
 Map_12,Elite_Battle4,Elite,Battlemap_12,0,Stage1,1,3
 Map_13,Elite_Battle5,Elite,Battlemap_13,0,Stage1,1,3
 Map_14,Boss_Battle,Boss,Battlemap_14,0,Stage1,1,0
-Map_15,Start,Start,0,Event_01,Stage1,1,0
-Map_16,Shop,Shop,0,Event_02,Stage1,1,0
-Map_17,Rest,Rest,0,0,Stage1,1,0
-Map_18,Special1,Special,0,Event_03,Stage1,1,0
-Map_19,Special2,Special,0,Event_04,Stage1,1,0
-Map_20,Special3,Special,0,Event_05,Stage1,1,0
-Map_21,Special4,Special,0,Event_06,Stage1,1,0
-Map_22,Special5,Special,0,Event_07,Stage1,1,0
-Map_23,Special6,Special,0,Event_08,Stage1,1,0
-Map_24,Special7,Special,0,Event_09,Stage1,1,0
-Map_25,Special8,Special,0,Event_10,Stage1,1,0
-Map_26,Tutorial1,Tutorial,Battlemap_T_01,0,Stage1,1,0
-Map_27,Tutorial2,Tutorial,0,Event_T_01,Stage1,1,0
-Map_28,Tutorial3,Tutorial,Battlemap_T_02,0,Stage1,1,0
-Map_29,Tutorial4,Tutorial,0,Event_T_02,Stage1,1,0
-Map_30,Tutorial5,Tutorial,Battlemap_T_03,0,Stage1,1,0
+Map_15,Boss_Battle2,Boss,Battlemap_15,0,Stage1,1,0
+Map_16,Start,Start,0,Event_01,Stage1,1,0
+Map_17,Shop,Shop,0,Event_02,Stage1,1,0
+Map_18,Rest,Rest,0,0,Stage1,1,0
+Map_19,Special1,Special,0,Event_03,Stage1,1,0
+Map_20,Special2,Special,0,Event_04,Stage1,1,0
+Map_21,Special3,Special,0,Event_05,Stage1,1,0
+Map_22,Special4,Special,0,Event_06,Stage1,1,0
+Map_23,Special5,Special,0,Event_07,Stage1,1,0
+Map_24,Special6,Special,0,Event_08,Stage1,1,0
+Map_25,Special7,Special,0,Event_09,Stage1,1,0
+Map_26,Special8,Special,0,Event_10,Stage1,1,0
+Map_27,Tutorial1,Tutorial,Battlemap_T_01,0,Stage1,1,0
+Map_28,Tutorial2,Tutorial,0,Event_T_01,Stage1,1,0
+Map_29,Tutorial3,Tutorial,Battlemap_T_02,0,Stage1,1,0
+Map_30,Tutorial4,Tutorial,0,Event_T_02,Stage1,1,0
+Map_31,Tutorial5,Tutorial,Battlemap_T_03,0,Stage1,1,0
 
 # BattleMap
 전투맵ID,몬스터ID,점유칸1,점유칸2,점유칸3,점유칸4,설명,기억 획득,유물 노말,유물 레어,유물 에픽,유물 유니크,기억 노말,기억 레어,기억 에픽,기억 유니크
@@ -654,6 +655,7 @@ Battlemap_12,Mon_11,28,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
 Battlemap_13,Mon_08,26,-1,-1,-1,"정예 모르트, 바로우",60,20,25,30,25,25,35,25,15,,,,,,,,,,
 Battlemap_13,Mon_11,32,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
 Battlemap_14,Mon_12_1,27,-1,-1,-1,아라벨라,100,5,15,50,30,0,10,60,30,,,,,,,,,,
+Battlemap_15,Mon_13_1,27,-1,-1,-1,라이칸,100,5,15,50,30,0,10,60,30,,,,,,,,,,,
 Battlemap_T_01,Mon_02,22,-1,-1,-1,튜토리얼(블롭 1마리),0,0,0,0,0,0,0,0,0,,,,,,,,,,
 Battlemap_T_02,Mon_03,26,-1,-1,-1,"튜토리얼(드라우그, 랜서)",0,0,0,0,0,0,0,0,0,,,,,,,,,,
 Battlemap_T_02,Mon_07,23,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
@@ -1075,72 +1077,72 @@ Erosion_03_08,무거운 발걸음,Level03_8,3,3,Erosion_03_08,Independent,이동
 # Tutorial
 튜토리얼ID,진행순서,맵ID,시작 파티,시작 침식도,시작 생명력(%),단계,대화 캐릭터ID,출력,문구 키,한국어 대사/안내,넘김 방식,강조 UI,완료 안내 키,완료 안내,툴팁 위치
 TutorialId,Order,MapId,StartParty,InitialErosion,InitialHpPercent,Phase,SpeakerId,Text output,TextKey,TextKO,Advance,HighlightTarget,CompleteTextKey,CompleteTextKO,TooltipPosition
-Tutorial_01,1,Map_26,"Char_01,Char_02",42,"70,70",Dialogue,Char_01,Dialogbox,tutorial.t01.encounter.dialogue.01,저 앞에 뭔가 있는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_01,2,Map_26,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.encounter.dialogue.02,변이체군요. 그냥 지나가긴 어렵겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_01,3,Map_26,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.encounter.dialogue.03,겨우 한 마리잖아? 금방 처리하고 가자!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_01,4,Map_26,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.encounter.dialogue.04,방심은 금물입니다. 먼저 상황부터 확인하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_01,5,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.action.01,먼저 캐릭터를 이동시켜 보겠습니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Below
-Tutorial_01,6,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.action.02,이동할 위치를 선택해 행동을 예약하세요.,ReserveMove,Grid_16,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
-Tutorial_01,7,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.action.03,기억의 범위는 캐릭터가 바라보는 방향에 따라 결정됩니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_01,8,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.action.04,두 번째 캐릭터의 행동을 예약하기 전에 2번 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot02,tutorial.prompt.select_slot02,2 또는 슬롯을 클릭하여 계속,Below
-Tutorial_01,9,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.action.05,캐릭터를 변경하여 행동을 예약해 보겠습니다.,ClickTarget,BattleCharacterPanel/Char_Select/Char02,tutorial.prompt.select_char02,Tab 또는 버튼을 클릭하여 계속,Above
-Tutorial_01,10,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.action.06,기억은 사용에 필요한 자원이 충분하다면 여러 번 예약할 수 있습니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_01,11,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.action.07,기억을 한 번 더 예약하여 공격을 추가해 보세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_01,12,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.action.08,턴을 종료하면 예약한 행동이 타임라인 순서대로 실행됩니다.,ClickTarget,BattleCharacterPanel/EndButton,tutorial.prompt.end_turn,Space 또는 버튼을 클릭하여 계속,Left
-Tutorial_01,13,Map_26,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.victory.dialogue.01,이 정도 녀석이라면 몇 마리가 덤벼도 문제없지!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,14,Map_26,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.victory.dialogue.02,생각보다 수월하게 끝났군요. 전리품도 빠짐없이 챙겨 가시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,15,Map_26,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.victory.dialogue.03,좋았어! 뭐가 나왔는지 한번 볼까?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,16,Map_26,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.relic.dialogue.01,"오, 이 유물 괜찮아 보이는데? 내가 챙겨도 될까?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,17,Map_26,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.relic.dialogue.02,좋습니다. 그렇게 하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,18,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.relic.guide.01,유물의 다양한 효과를 조합하여 자신만의 전략적인 빌드를 구성할 수 있습니다.,ClickAny,item,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
-Tutorial_01,19,Map_26,,,,Guide,,TutorialTooltip,tutorial.t01.relic.guide.02,유물의 고유한 효과는 장착한 캐릭터에게만 적용됩니다.,EquipRelic,content/Char1,tutorial.prompt.equip_relic,유물을 장착하여 계속,Below
-Tutorial_02,1,Map_27,,,,Dialogue,Char_01,Dialogbox,tutorial.t02.encounter.dialogue.01,어? 저기 상자가 하나 있는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_02,2,Map_27,,,,Dialogue,Char_02,Dialogbox,tutorial.t02.encounter.dialogue.02,누군가 두고 간 것 같군요. 쓸 만한 물건이 있을지도 모르겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_02,3,Map_27,,,,Dialogue,Char_01,Dialogbox,tutorial.t02.encounter.dialogue.03,"난 아까 하나 챙겼으니까, 이번엔 네가 가져!",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_02,4,Map_27,,,,Dialogue,Char_02,Dialogbox,tutorial.t02.encounter.dialogue.04,그럼 사양하지 않겠습니다. 유용하게 쓸 수 있겠군요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_02,5,Map_27,,,,Guide,,TutorialTooltip,tutorial.t02.relic.guide.01,같은 유물이라도 어떤 캐릭터에게 장착하느냐에 따라 활용 방법이 달라집니다.,EquipRelic,content/Char2,tutorial.prompt.equip_relic,유물을 장착하여 계속,Below
-Tutorial_03,1,Map_28,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.encounter.dialogue.01	,이번 녀석은 아까보다 훨씬 강해 보이는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,2,Map_28,,,,Dialogue,Char_02,Dialogbox,tutorial.t03.encounter.dialogue.02	,이전과는 확실히 다르군요. 섣불리 움직여선 안 되겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,3,Map_28,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.encounter.dialogue.03	,그렇다고 가만히 있을 순 없지! 정면으로 밀어붙이자!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,4,Map_28,,,,Dialogue,Char_02,Dialogbox,tutorial.t03.encounter.dialogue.04	,무작정 덤비기보다는 빈틈을 노리는 편이 좋겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,5,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.01,변이체를 선택하여 상세 정보를 확인해 보겠습니다.,ClickTarget,드라우그 Collider2D,tutorial.prompt.click_monster,변이체를 클릭하여 계속,Below
-Tutorial_03,6,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.02,보유 능력의 효과를 확인하면 변이체의 행동을 예측하는 데 도움이 됩니다.,ClickAny,MonsterInfoPanel/SkillList,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
-Tutorial_03,7,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.03,변이체가 보유한 고유 효과와 현재 적용된 상태 효과를 확인할 수 있습니다.,ClickAny,MonsterInfoPanel/StatusEffectList,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
-Tutorial_03,8,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.04,정보를 확인했다면 패널을 닫고 전투를 준비하세요.,ClickTarget,MonsterInfoPanel/BackButton,tutorial.prompt.click_button,버튼을 클릭하여 계속,Right
-Tutorial_03,9,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.05,캐릭터를 직접 클릭하여 선택할 수도 있습니다.,ClickTarget,카야 Collider2D,tutorial.prompt.select_char,캐릭터를 클릭하여 계속,Below
-Tutorial_03,10,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.06,유물의 효과는 별도의 행동 없이 자동으로 적용됩니다. 마우스를 올려 효과를 확인할 수 있습니다.,ClickAny,BattleCharacterPanel/CharHUD/Char02/Back,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Above
-Tutorial_03,11,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.07,변이체의 공격을 피하기 위해 이동을 예약해 보겠습니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,12,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.08,변이체의 예상 공격 범위 밖으로 이동을 예약하세요.,ReserveMove,Grid_07,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
-Tutorial_03,13,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.09,변이체의 행동 이후에 공격을 예약하기 위해 2번 타임라인 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot02,tutorial.prompt.select_slot02,2 또는 슬롯을 클릭하여 계속,Below
-Tutorial_03,14,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.10,방향 전환을 사용하면 캐릭터가 바라보는 방향을 바꿀 수 있습니다.	,ReserveFlip,BattleCharacterPanel/Active/Flip,tutorial.prompt.click_flip,D 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,15,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.11,공격을 예약해 보세요. 방향 전환이 적용된 행동에는 별도의 표시가 추가됩니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,16,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.12,캐릭터 정보창을 클릭해도 캐릭터를 선택할 수도 있습니다.,ClickTarget,BattleCharacterPanel/CharHUD/Char01/Back,tutorial.prompt.select_char01,정보창을 클릭하여 계속,Above
-Tutorial_03,17,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.13,유물에 마우스를 올려 효과를 확인해 보세요. 해당 유물은 5번 타임라인 슬롯에서 사용하는 공격을 강화합니다.,ClickAny,BattleCharacterPanel/CharHUD/Char01/Artifact,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Above
-Tutorial_03,18,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.14,아직 행동이 예약되지 않은 빈 슬롯을 선택하여 행동을 추가할 수 있습니다.,ClickTarget,BattleSlot/TimelineSlot03,tutorial.prompt.select_slot03,3 또는 슬롯을 클릭하여 계속,Below
-Tutorial_03,19,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.15,이동은 거리에 따라 소모하는 마나가 달라집니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,20,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.16,"변이체의 예상 공격 범위를 피하면서, 자신의 공격 범위에 들어가도록 이동하세요.",ReserveMove,Grid_17,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
-Tutorial_03,21,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.17,유물의 효과를 활용하기 위해 5번 타임라인 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot05,tutorial.prompt.select_slot05,5 또는 슬롯을 클릭하여 계속,Below
-Tutorial_03,22,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.18,장착한 유물의 효과로 공격 피해량이 증가합니다. 공격을 예약하세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,23,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.19,공격 횟수를 늘려 더 많은 피해를 주세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,24,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.20,모든 행동을 예약했다면 턴을 종료하세요.,ClickTarget,BattleCharacterPanel/EndButton,tutorial.prompt.end_turn,Space 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,25,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.21,배운 내용을 활용해 변이체를 처치하세요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,0
-Tutorial_03,26,Map_28,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.reward.dialogue.01,이 느낌은... 잊고 있던 기억이 떠오른 것 같아.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,27,Map_28,,,,Guide,,TutorialTooltip,tutorial.t03.guide.22,"기억마다 범위와 효과가 다르며, 마나 외에 생명력이나 카르마를 소모하는 기억도 있습니다.",ClickTarget,Skill_panel/Skill_content/SkillPanel2,tutorial.prompt.click_skill,기억을 클릭하여 계속,Below
-Tutorial_04,1,Map_29,,,,Dialogue,Char_03,Dialogbox,tutorial.t04.encounter.dialogue.01,"저, 저기… 혹시 두 분도 거점으로 가시는 길인가요?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_04,2,Map_29,,,,Dialogue,Char_01,Dialogbox,tutorial.t04.encounter.dialogue.02,"응, 맞아! 너도 거점으로 가는 길이야?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_04,3,Map_29,,,,Dialogue,Char_02,Dialogbox,tutorial.t04.encounter.dialogue.03,그렇다면 함께 가는 것도 좋겠군요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_04,4,Map_29,,,,Dialogue,Char_03,Dialogbox,tutorial.t04.encounter.dialogue.04,"아, 감사합니다. 침식도가 높아져서 걱정이었거든요…",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,1,Map_30,,,,Dialogue,Char_02,Dialogbox,tutorial.t05.encounter.dialogue.01,변이체가 나타났군요. 전투를 준비하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,2,Map_30,,,,Dialogue,Char_03,Dialogbox,tutorial.t05.encounter.dialogue.02,"저, 저도 도움이 될 수 있을 것 같아요.",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,3,Map_30,,,,Dialogue,Char_01,Dialogbox,tutorial.t05.encounter.dialogue.03,좋아! 그럼 바로 공격하면 되는 거지?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,4,Map_30,,,,Dialogue,Char_03,Dialogbox,tutorial.t05.encounter.dialogue.04,"자, 잠깐만요! 제가 먼저 강화 효과를 줄 수 있어요.",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,5,Map_30,,,,Guide,,TutorialTooltip,tutorial.t05.guide.01,아군을 강화하기 위해 새로운 캐릭터를 선택해 보세요.,ClickTarget,BattleCharacterPanel/Char_Select/Char03,tutorial.prompt.click_button,버튼을 클릭하여 계속,Left
-Tutorial_05,6,Map_30,,,,Guide,,TutorialTooltip,tutorial.t05.guide.02,소모품은 행동을 예약하지 않고 즉시 효과를 적용할 수 있습니다.,ClickTarget,BattleCharacterPanel/Active/Compound,tutorial.prompt.click_compound,C 또는 버튼을 클릭하여 계속,Above
-Tutorial_05,7,Map_30,,,,Guide,,TutorialTooltip,tutorial.t05.guide.03,증폭은 공격 기억의 피해량을 수치만큼 증가시킵니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_05,8,Map_30,,,,Guide,,TutorialTooltip,tutorial.t05.guide.04,투지는 주는 피해를 30% 증가시키는 강화 효과입니다.,ReserveAction,BattleCharacterPanel/Active/Ultimate,tutorial.prompt.click_ultimate,R 또는 버튼을 클릭하여 계속,Left
-Tutorial_05,9,Map_30,,,,Guide,,TutorialTooltip,tutorial.t05.guide.05,예약한 행동은 취소하여 이전 상태로 되돌릴 수 있습니다.,ClickTarget,BattleCharacterPanel/UndoButton,tutorial.prompt.click_undo,Z 또는 버튼을 클릭하여 계속,Left
-Tutorial_05,10,Map_30,,,,Guide,,TutorialTooltip,tutorial.t05.guide.06,취소한 행동은 다시 적용하여 예약을 복구할 수 있습니다.,ClickTarget,BattleCharacterPanel/RedoButton,tutorial.prompt.click_redo,X 또는 버튼을 클릭하여 계속,Left
-Tutorial_05,11,Map_30,,,,Guide,,TutorialTooltip,tutorial.t05.guide.07,세 캐릭터의 능력을 활용하여 변이체를 처치해 보세요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,0
+Tutorial_01,1,Map_27,"Char_01,Char_02",42,"70,70",Dialogue,Char_01,Dialogbox,tutorial.t01.encounter.dialogue.01,저 앞에 뭔가 있는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_01,2,Map_27,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.encounter.dialogue.02,변이체군요. 그냥 지나가긴 어렵겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_01,3,Map_27,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.encounter.dialogue.03,겨우 한 마리잖아? 금방 처리하고 가자!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_01,4,Map_27,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.encounter.dialogue.04,방심은 금물입니다. 먼저 상황부터 확인하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_01,5,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.action.01,먼저 캐릭터를 이동시켜 보겠습니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Below
+Tutorial_01,6,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.action.02,이동할 위치를 선택해 행동을 예약하세요.,ReserveMove,Grid_16,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
+Tutorial_01,7,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.action.03,기억의 범위는 캐릭터가 바라보는 방향에 따라 결정됩니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
+Tutorial_01,8,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.action.04,두 번째 캐릭터의 행동을 예약하기 전에 2번 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot02,tutorial.prompt.select_slot02,2 또는 슬롯을 클릭하여 계속,Below
+Tutorial_01,9,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.action.05,캐릭터를 변경하여 행동을 예약해 보겠습니다.,ClickTarget,BattleCharacterPanel/Char_Select/Char02,tutorial.prompt.select_char02,Tab 또는 버튼을 클릭하여 계속,Above
+Tutorial_01,10,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.action.06,기억은 사용에 필요한 자원이 충분하다면 여러 번 예약할 수 있습니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
+Tutorial_01,11,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.action.07,기억을 한 번 더 예약하여 공격을 추가해 보세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
+Tutorial_01,12,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.action.08,턴을 종료하면 예약한 행동이 타임라인 순서대로 실행됩니다.,ClickTarget,BattleCharacterPanel/EndButton,tutorial.prompt.end_turn,Space 또는 버튼을 클릭하여 계속,Left
+Tutorial_01,13,Map_27,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.victory.dialogue.01,이 정도 녀석이라면 몇 마리가 덤벼도 문제없지!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_01,14,Map_27,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.victory.dialogue.02,생각보다 수월하게 끝났군요. 전리품도 빠짐없이 챙겨 가시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_01,15,Map_27,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.victory.dialogue.03,좋았어! 뭐가 나왔는지 한번 볼까?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_01,16,Map_27,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.relic.dialogue.01,"오, 이 유물 괜찮아 보이는데? 내가 챙겨도 될까?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_01,17,Map_27,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.relic.dialogue.02,좋습니다. 그렇게 하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_01,18,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.relic.guide.01,유물의 다양한 효과를 조합하여 자신만의 전략적인 빌드를 구성할 수 있습니다.,ClickAny,item,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
+Tutorial_01,19,Map_27,,,,Guide,,TutorialTooltip,tutorial.t01.relic.guide.02,유물의 고유한 효과는 장착한 캐릭터에게만 적용됩니다.,EquipRelic,content/Char1,tutorial.prompt.equip_relic,유물을 장착하여 계속,Below
+Tutorial_02,1,Map_28,,,,Dialogue,Char_01,Dialogbox,tutorial.t02.encounter.dialogue.01,어? 저기 상자가 하나 있는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_02,2,Map_28,,,,Dialogue,Char_02,Dialogbox,tutorial.t02.encounter.dialogue.02,누군가 두고 간 것 같군요. 쓸 만한 물건이 있을지도 모르겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_02,3,Map_28,,,,Dialogue,Char_01,Dialogbox,tutorial.t02.encounter.dialogue.03,"난 아까 하나 챙겼으니까, 이번엔 네가 가져!",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_02,4,Map_28,,,,Dialogue,Char_02,Dialogbox,tutorial.t02.encounter.dialogue.04,그럼 사양하지 않겠습니다. 유용하게 쓸 수 있겠군요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_02,5,Map_28,,,,Guide,,TutorialTooltip,tutorial.t02.relic.guide.01,같은 유물이라도 어떤 캐릭터에게 장착하느냐에 따라 활용 방법이 달라집니다.,EquipRelic,content/Char2,tutorial.prompt.equip_relic,유물을 장착하여 계속,Below
+Tutorial_03,1,Map_29,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.encounter.dialogue.01	,이번 녀석은 아까보다 훨씬 강해 보이는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_03,2,Map_29,,,,Dialogue,Char_02,Dialogbox,tutorial.t03.encounter.dialogue.02	,이전과는 확실히 다르군요. 섣불리 움직여선 안 되겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_03,3,Map_29,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.encounter.dialogue.03	,그렇다고 가만히 있을 순 없지! 정면으로 밀어붙이자!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_03,4,Map_29,,,,Dialogue,Char_02,Dialogbox,tutorial.t03.encounter.dialogue.04	,무작정 덤비기보다는 빈틈을 노리는 편이 좋겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_03,5,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.01,변이체를 선택하여 상세 정보를 확인해 보겠습니다.,ClickTarget,드라우그 Collider2D,tutorial.prompt.click_monster,변이체를 클릭하여 계속,Below
+Tutorial_03,6,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.02,보유 능력의 효과를 확인하면 변이체의 행동을 예측하는 데 도움이 됩니다.,ClickAny,MonsterInfoPanel/SkillList,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
+Tutorial_03,7,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.03,변이체가 보유한 고유 효과와 현재 적용된 상태 효과를 확인할 수 있습니다.,ClickAny,MonsterInfoPanel/StatusEffectList,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
+Tutorial_03,8,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.04,정보를 확인했다면 패널을 닫고 전투를 준비하세요.,ClickTarget,MonsterInfoPanel/BackButton,tutorial.prompt.click_button,버튼을 클릭하여 계속,Right
+Tutorial_03,9,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.05,캐릭터를 직접 클릭하여 선택할 수도 있습니다.,ClickTarget,카야 Collider2D,tutorial.prompt.select_char,캐릭터를 클릭하여 계속,Below
+Tutorial_03,10,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.06,유물의 효과는 별도의 행동 없이 자동으로 적용됩니다. 마우스를 올려 효과를 확인할 수 있습니다.,ClickAny,BattleCharacterPanel/CharHUD/Char02/Back,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Above
+Tutorial_03,11,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.07,변이체의 공격을 피하기 위해 이동을 예약해 보겠습니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Left
+Tutorial_03,12,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.08,변이체의 예상 공격 범위 밖으로 이동을 예약하세요.,ReserveMove,Grid_07,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
+Tutorial_03,13,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.09,변이체의 행동 이후에 공격을 예약하기 위해 2번 타임라인 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot02,tutorial.prompt.select_slot02,2 또는 슬롯을 클릭하여 계속,Below
+Tutorial_03,14,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.10,방향 전환을 사용하면 캐릭터가 바라보는 방향을 바꿀 수 있습니다.	,ReserveFlip,BattleCharacterPanel/Active/Flip,tutorial.prompt.click_flip,D 또는 버튼을 클릭하여 계속,Left
+Tutorial_03,15,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.11,공격을 예약해 보세요. 방향 전환이 적용된 행동에는 별도의 표시가 추가됩니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
+Tutorial_03,16,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.12,캐릭터 정보창을 클릭해도 캐릭터를 선택할 수도 있습니다.,ClickTarget,BattleCharacterPanel/CharHUD/Char01/Back,tutorial.prompt.select_char01,정보창을 클릭하여 계속,Above
+Tutorial_03,17,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.13,유물에 마우스를 올려 효과를 확인해 보세요. 해당 유물은 5번 타임라인 슬롯에서 사용하는 공격을 강화합니다.,ClickAny,BattleCharacterPanel/CharHUD/Char01/Artifact,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Above
+Tutorial_03,18,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.14,아직 행동이 예약되지 않은 빈 슬롯을 선택하여 행동을 추가할 수 있습니다.,ClickTarget,BattleSlot/TimelineSlot03,tutorial.prompt.select_slot03,3 또는 슬롯을 클릭하여 계속,Below
+Tutorial_03,19,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.15,이동은 거리에 따라 소모하는 마나가 달라집니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Left
+Tutorial_03,20,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.16,"변이체의 예상 공격 범위를 피하면서, 자신의 공격 범위에 들어가도록 이동하세요.",ReserveMove,Grid_17,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
+Tutorial_03,21,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.17,유물의 효과를 활용하기 위해 5번 타임라인 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot05,tutorial.prompt.select_slot05,5 또는 슬롯을 클릭하여 계속,Below
+Tutorial_03,22,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.18,장착한 유물의 효과로 공격 피해량이 증가합니다. 공격을 예약하세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
+Tutorial_03,23,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.19,공격 횟수를 늘려 더 많은 피해를 주세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
+Tutorial_03,24,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.20,모든 행동을 예약했다면 턴을 종료하세요.,ClickTarget,BattleCharacterPanel/EndButton,tutorial.prompt.end_turn,Space 또는 버튼을 클릭하여 계속,Left
+Tutorial_03,25,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.21,배운 내용을 활용해 변이체를 처치하세요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,0
+Tutorial_03,26,Map_29,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.reward.dialogue.01,이 느낌은... 잊고 있던 기억이 떠오른 것 같아.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
+Tutorial_03,27,Map_29,,,,Guide,,TutorialTooltip,tutorial.t03.guide.22,"기억마다 범위와 효과가 다르며, 마나 외에 생명력이나 카르마를 소모하는 기억도 있습니다.",ClickTarget,Skill_panel/Skill_content/SkillPanel2,tutorial.prompt.click_skill,기억을 클릭하여 계속,Below
+Tutorial_04,1,Map_30,,,,Dialogue,Char_03,Dialogbox,tutorial.t04.encounter.dialogue.01,"저, 저기… 혹시 두 분도 거점으로 가시는 길인가요?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_04,2,Map_30,,,,Dialogue,Char_01,Dialogbox,tutorial.t04.encounter.dialogue.02,"응, 맞아! 너도 거점으로 가는 길이야?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_04,3,Map_30,,,,Dialogue,Char_02,Dialogbox,tutorial.t04.encounter.dialogue.03,그렇다면 함께 가는 것도 좋겠군요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_04,4,Map_30,,,,Dialogue,Char_03,Dialogbox,tutorial.t04.encounter.dialogue.04,"아, 감사합니다. 침식도가 높아져서 걱정이었거든요…",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_05,1,Map_31,,,,Dialogue,Char_02,Dialogbox,tutorial.t05.encounter.dialogue.01,변이체가 나타났군요. 전투를 준비하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_05,2,Map_31,,,,Dialogue,Char_03,Dialogbox,tutorial.t05.encounter.dialogue.02,"저, 저도 도움이 될 수 있을 것 같아요.",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_05,3,Map_31,,,,Dialogue,Char_01,Dialogbox,tutorial.t05.encounter.dialogue.03,좋아! 그럼 바로 공격하면 되는 거지?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_05,4,Map_31,,,,Dialogue,Char_03,Dialogbox,tutorial.t05.encounter.dialogue.04,"자, 잠깐만요! 제가 먼저 강화 효과를 줄 수 있어요.",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
+Tutorial_05,5,Map_31,,,,Guide,,TutorialTooltip,tutorial.t05.guide.01,아군을 강화하기 위해 새로운 캐릭터를 선택해 보세요.,ClickTarget,BattleCharacterPanel/Char_Select/Char03,tutorial.prompt.click_button,버튼을 클릭하여 계속,Left
+Tutorial_05,6,Map_31,,,,Guide,,TutorialTooltip,tutorial.t05.guide.02,소모품은 행동을 예약하지 않고 즉시 효과를 적용할 수 있습니다.,ClickTarget,BattleCharacterPanel/Active/Compound,tutorial.prompt.click_compound,C 또는 버튼을 클릭하여 계속,Above
+Tutorial_05,7,Map_31,,,,Guide,,TutorialTooltip,tutorial.t05.guide.03,증폭은 공격 기억의 피해량을 수치만큼 증가시킵니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
+Tutorial_05,8,Map_31,,,,Guide,,TutorialTooltip,tutorial.t05.guide.04,투지는 주는 피해를 30% 증가시키는 강화 효과입니다.,ReserveAction,BattleCharacterPanel/Active/Ultimate,tutorial.prompt.click_ultimate,R 또는 버튼을 클릭하여 계속,Left
+Tutorial_05,9,Map_31,,,,Guide,,TutorialTooltip,tutorial.t05.guide.05,예약한 행동은 취소하여 이전 상태로 되돌릴 수 있습니다.,ClickTarget,BattleCharacterPanel/UndoButton,tutorial.prompt.click_undo,Z 또는 버튼을 클릭하여 계속,Left
+Tutorial_05,10,Map_31,,,,Guide,,TutorialTooltip,tutorial.t05.guide.06,취소한 행동은 다시 적용하여 예약을 복구할 수 있습니다.,ClickTarget,BattleCharacterPanel/RedoButton,tutorial.prompt.click_redo,X 또는 버튼을 클릭하여 계속,Left
+Tutorial_05,11,Map_31,,,,Guide,,TutorialTooltip,tutorial.t05.guide.07,세 캐릭터의 능력을 활용하여 변이체를 처치해 보세요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,0
 
 
 
