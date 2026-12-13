@@ -63,7 +63,7 @@ public class CanvasMaterialSceneTransition : Singleton<CanvasMaterialSceneTransi
 
     public bool IsPlaying => isPlaying;
     // SceneTransitionManager/Resolution Viewport/SceneTransition의 실제 활성 상태입니다.
-    public bool IsTransitionRootActive => transitionRoot != null && transitionRoot.activeSelf;
+    public bool IsTransitionRootActive => transitionRoot != null && transitionRoot.activeInHierarchy;
     public bool IsOpening => isOpening;
     public float OpenRemainingTime => openRemainingTime;
 
@@ -91,10 +91,18 @@ public class CanvasMaterialSceneTransition : Singleton<CanvasMaterialSceneTransi
         }
 
         isPlaying = true;
-        ShowRoot();
-        PlayTransitionSfx();
-        await AnimateTransitionAsync(true, closeDuration, closeCurve);
-        SetClosedImmediate();
+        try
+        {
+            ShowRoot();
+            PlayTransitionSfx();
+            await AnimateTransitionAsync(true, closeDuration, closeCurve);
+            SetClosedImmediate();
+        }
+        catch
+        {
+            ClearTransition();
+            throw;
+        }
     }
 
     public async Task PlayOpenAsync()
@@ -103,20 +111,24 @@ public class CanvasMaterialSceneTransition : Singleton<CanvasMaterialSceneTransi
 
         isOpening = true;
         openRemainingTime = Mathf.Max(0f, openDuration);
-        ShowRoot();
-
         try
         {
+            ShowRoot();
             await AnimateTransitionAsync(false, openDuration, openCurve);
             SetOpenedImmediate();
-            HideRoot();
         }
         finally
         {
-            openRemainingTime = 0f;
-            isOpening = false;
-            isPlaying = false;
+            ClearTransition();
         }
+    }
+
+    internal void ClearTransition()
+    {
+        openRemainingTime = 0f;
+        isOpening = false;
+        isPlaying = false;
+        HideRoot();
     }
 
     public async Task HoldClosedAsync()

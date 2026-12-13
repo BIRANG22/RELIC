@@ -134,7 +134,8 @@ public class BattleRewardPanelUI : MonoBehaviour
     }
 
     public Button SharedNextButton => gainButton;
-    internal Button GamepadNextButton => rewardFlowActive && isActiveAndEnabled &&
+    internal bool IsGamepadRewardFlowActive => rewardFlowActive && isActiveAndEnabled;
+    internal Button GamepadNextButton => IsGamepadRewardFlowActive &&
         gainButton != null && GamepadNavigationScope.IsUsable(gainButton.gameObject) ? gainButton : null;
 
     public void HideNextButtonAfterCover()

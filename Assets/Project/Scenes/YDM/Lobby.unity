@@ -6454,6 +6454,7 @@ RectTransform:
   - {fileID: 7849999999734284432}
   - {fileID: 1684958231}
   - {fileID: 1225100694}
+  - {fileID: 381260000000000002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -48841,7 +48842,7 @@ MonoBehaviour:
   compoundTransferStartSoundVolume: 0.5
   compoundTransferStartDelay: 0.5
   screenSpaceTransferEffectPrefab: {fileID: 0}
-  compoundTransferUiTarget: {fileID: 0}
+  compoundTransferUiTarget: {fileID: 381260000000000002}
 --- !u!114 &821549310
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123902,7 +123903,7 @@ MonoBehaviour:
   purchaseTransferEffectSize: {x: 60, y: 60}
   equipEffectTarget: {fileID: 999125862}
   screenSpaceTransferEffectPrefab: {fileID: 100003, guid: 13aa06f0ee8b40e2898db21ebcf3990e, type: 3}
-  purchaseTransferUiTarget: {fileID: 999125862}
+  purchaseTransferUiTarget: {fileID: 381260000000000002}
   trailSpawnInterval: 0.025
   trailLifetime: 0.18
   trailStartScale: 0.78
@@ -133187,3 +133188,38 @@ SceneRoots:
   - {fileID: 1438059791}
   - {fileID: 29908008}
   - {fileID: 276403260}
+--- !u!1 &381260000000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 381260000000000002}
+  m_Layer: 5
+  m_Name: AcquisitionTransferTarget
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &381260000000000002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381260000000000001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 29908008}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}

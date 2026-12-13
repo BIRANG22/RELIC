@@ -4290,6 +4290,8 @@ public class EventRoomController : MonoBehaviour
 
         if (waitingForEvent06ShopClose && shopPanel != null)
         {
+            // The previous dice presenter must release its input scope before the shop takes focus.
+            HideDiceRollPresenterImmediate();
             // 상점 패널의 페이드 인과 동시에 기존 EventRoom TITLE/선택지 UI를 부드럽게 숨깁니다.
             shopPanel.Open();
             SaveEventResume(ResumePhase.EventChoice, null, default, null, ResumePresentation.Shop);

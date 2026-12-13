@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Monster;
+using Relic.Gameplay.Monster;
 using Relic.Gameplay.Battle;
 using System.Collections;
 using System.Collections.Generic;
@@ -71,6 +71,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     [SerializeField, Min(0.01f)] private float cancelledOrderFadeDuration = 0.2f;
 
     private readonly List<BattleTimelinePreviewEntry> currentEntries = new();
+    internal int OrderContentRevision { get; private set; }
     [Header("Order Value Change (Execution Only)")]
     [SerializeField, Min(1f)] private float orderValuePulseScale = 1.1f;
     [SerializeField, Min(0.01f)] private float orderValuePulseDuration = 0.24f;
@@ -589,6 +590,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
     private void ClearImmediate()
     {
+        unchecked { OrderContentRevision++; }
         ResetOrderValueAnimations();
         currentEntries.Clear();
         currentEntryOwnerDeadStates.Clear();
@@ -1688,14 +1690,33 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
                currentEntries[orderIndex] != null;
     }
 
-    internal GameObject GetOrderGamepadSelect(int orderIndex)
+    internal GameObject GetOrderGamepadSelect(int orderIndex) =>
+        GetActiveOrderSkillRoot(orderIndex)?.Find("Select")?.gameObject;
+
+    internal TimelineSkillIconHoverUI GetOrderGamepadSkillHover(int orderIndex)
+    {
+        if (!HasOrderEntry(orderIndex))
+            return null;
+
+        Transform root = GetActiveOrderSkillRoot(orderIndex);
+        Image image = root != null ? FindUseSkillImage(root) : null;
+        if (image == null && useSkillIconImages != null && orderIndex < useSkillIconImages.Length)
+            image = useSkillIconImages[orderIndex];
+
+        GameObject hoverObject = GetSkillHoverObject(image);
+        return hoverObject != null && hoverObject.activeInHierarchy
+            ? hoverObject.GetComponent<TimelineSkillIconHoverUI>()
+            : null;
+    }
+
+    private Transform GetActiveOrderSkillRoot(int orderIndex)
     {
         if (!HasOrderEntry(orderIndex))
             return null;
 
         int size = Mathf.Clamp(currentEntries[orderIndex].OccupiedOrders, 1, 3);
         Transform root = FindSizeRoot(orderIndex, size);
-        return root != null && root.gameObject.activeInHierarchy ? root.Find("Select")?.gameObject : null;
+        return root != null && root.gameObject.activeInHierarchy ? root : null;
     }
 
     public void OnOrderClicked(int orderIndex)

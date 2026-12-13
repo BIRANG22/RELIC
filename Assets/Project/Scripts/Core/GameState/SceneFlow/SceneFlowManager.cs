@@ -87,69 +87,77 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
         if (CurrentScene == sceneName)
         {
             Debug.Log($"[SceneFlowManager] Scene already loaded: {sceneName}");
-            transitionAlreadyClosedForNextLoad = false;
+            if (transitionAlreadyClosedForNextLoad)
+            {
+                transitionAlreadyClosedForNextLoad = false;
+                GetSceneTransition()?.ClearTransition();
+            }
             hasLoadedSceneOnce = true;
             return;
         }
 
         isLoading = true;
+        CanvasMaterialSceneTransition transition = null;
 
         try
         {
-        CanvasMaterialSceneTransition transition = GetSceneTransition();
-        bool continueFromClosedTransition = transitionAlreadyClosedForNextLoad &&
-                                            useSceneTransition &&
-                                            transition != null;
+            transition = GetSceneTransition();
+            bool continueFromClosedTransition = transitionAlreadyClosedForNextLoad &&
+                                                useSceneTransition &&
+                                                transition != null &&
+                                                transition.IsTransitionRootActive;
 
-        transitionAlreadyClosedForNextLoad = false;
+            transitionAlreadyClosedForNextLoad = false;
 
-        bool shouldPlayTransition = continueFromClosedTransition || ShouldPlayTransition(transition);
+            bool shouldPlayTransition = continueFromClosedTransition || ShouldPlayTransition(transition);
 
-        if (shouldPlayTransition && !continueFromClosedTransition)
-        {
-            StartupDiagnostics.Begin($"Scene.Transition.Close target={sceneName}");
-            await transition.PlayCloseAsync();
-            StartupDiagnostics.Success($"Scene.Transition.Close target={sceneName}");
-            await Task.Yield();
-        }
+            if (shouldPlayTransition && !continueFromClosedTransition)
+            {
+                StartupDiagnostics.Begin($"Scene.Transition.Close target={sceneName}");
+                await transition.PlayCloseAsync();
+                StartupDiagnostics.Success($"Scene.Transition.Close target={sceneName}");
+                await Task.Yield();
+            }
 
-        StartupDiagnostics.Begin($"Scene.Load target={sceneName} current={CurrentScene}");
-        AsyncOperation loadOperation = SceneManager.LoadSceneAsync(sceneName);
+            StartupDiagnostics.Begin($"Scene.Load target={sceneName} current={CurrentScene}");
+            AsyncOperation loadOperation = SceneManager.LoadSceneAsync(sceneName);
 
-        if (loadOperation == null)
-        {
-            Debug.LogError($"[SceneFlowManager] Failed to load scene: {sceneName}");
-            StartupDiagnostics.Fail($"Scene.Load target={sceneName}", new System.InvalidOperationException($"SceneManager.LoadSceneAsync returned null for '{sceneName}'."));
+            if (loadOperation == null)
+            {
+                Debug.LogError($"[SceneFlowManager] Failed to load scene: {sceneName}");
+                StartupDiagnostics.Fail($"Scene.Load target={sceneName}", new System.InvalidOperationException($"SceneManager.LoadSceneAsync returned null for '{sceneName}'."));
 
-            if (continueFromClosedTransition && transition != null)
+                if (shouldPlayTransition && transition != null)
+                    transition.ClearTransition();
+
+                return;
+            }
+
+            loadOperation.allowSceneActivation = true;
+            Debug.Log($"[SceneFlowManager] Async operation started: {sceneName}");
+
+            while (!loadOperation.isDone)
+            {
+                await Task.Yield();
+            }
+
+            hasLoadedSceneOnce = true;
+            StartupDiagnostics.Success($"Scene.Load target={sceneName} active={CurrentScene}");
+
+            if (shouldPlayTransition)
+            {
+                StartupDiagnostics.Begin($"Scene.Transition.Open target={sceneName}");
+                await transition.HoldClosedAsync();
                 await transition.PlayOpenAsync();
+                StartupDiagnostics.Success($"Scene.Transition.Open target={sceneName}");
+            }
 
-            return;
-        }
-
-        loadOperation.allowSceneActivation = true;
-        Debug.Log($"[SceneFlowManager] Async operation started: {sceneName}");
-
-        while (!loadOperation.isDone)
-        {
-            await Task.Yield();
-        }
-
-        hasLoadedSceneOnce = true;
-        StartupDiagnostics.Success($"Scene.Load target={sceneName} active={CurrentScene}");
-
-        if (shouldPlayTransition)
-        {
-            StartupDiagnostics.Begin($"Scene.Transition.Open target={sceneName}");
-            await transition.HoldClosedAsync();
-            await transition.PlayOpenAsync();
-            StartupDiagnostics.Success($"Scene.Transition.Open target={sceneName}");
-        }
-
-        Debug.Log($"[SceneFlowManager] Loaded scene: {sceneName}");
+            Debug.Log($"[SceneFlowManager] Loaded scene: {sceneName}");
         }
         catch (System.Exception exception)
         {
+            if (transition != null)
+                transition.ClearTransition();
             StartupDiagnostics.Fail($"Scene.Load target={sceneName}", exception);
             throw;
         }
