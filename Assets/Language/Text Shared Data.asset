@@ -7443,6 +7443,10 @@ MonoBehaviour:
     m_Key: tutorial.battle_guide.05
     m_Metadata:
       m_Items: []
+  - m_Id: 45031574319898624
+    m_Key: data.battle_map.battlemap_15.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
