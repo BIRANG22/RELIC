@@ -8,7 +8,10 @@ public static partial class BattleEquipmentEffectService
     public static void PublishRelicResult(CharacterRuntimeData owner, string sourceId, string effectId,
         int amount, string targetId = null, bool enemy = false)
     {
-        if (owner == null || amount == 0 || string.IsNullOrEmpty(sourceId)) return;
+        if (owner == null || amount == 0 || string.IsNullOrEmpty(sourceId) ||
+            IsAlwaysAppliedRelicModifier(sourceId) || IsAlwaysAppliedRelicModifier(effectId))
+            return;
+
         var effects = new List<EquipmentEffectEntry>();
         AddConfiguredRelicEffects(effects, owner);
         var published = new HashSet<string>();
@@ -19,7 +22,7 @@ public static partial class BattleEquipmentEffectService
             if (effect.SourceId != sourceId && effect.Entry.EffectId != sourceId && !queuedAlias) continue;
             if (!published.Add(effect.SourceId)) continue;
             BattleRelicEffectEvents.Publish(new BattleRelicEffectResult(effect.SourceId,
-                targetId ?? owner.CharacterId, effectId, amount, enemy));
+                targetId ?? owner.CharacterId, effectId, amount, enemy, owner.CharacterId));
         }
     }
 
@@ -35,10 +38,22 @@ public static partial class BattleEquipmentEffectService
         if (command == null) return;
         var results = costs ? command.CostRelicResults : command.PendingRelicResults;
         foreach (var result in results)
-            if (command.PresentedRelicResults.Add(result.RelicId + "|" + result.EffectId))
+            if (!IsAlwaysAppliedRelicModifier(result.EffectId) &&
+                command.PresentedRelicResults.Add(result.RelicId + "|" + result.EffectId))
                 BattleRelicEffectEvents.Publish(result);
         results.Clear();
     }
+
+    // These rules modify a stat, cost, or outcome continuously while equipped.
+    // Keep the calculation, but omit the activation notification.
+    private static bool IsAlwaysAppliedRelicModifier(string effectId) =>
+        effectId is MaxHpEffectId or MaxCostEffectId or MoveValueEffectId or CostRecoveryDeltaEffectId or
+            RangeDeltaEffectId or AttackValueDeltaEffectId or AttackCountDeltaEffectId or
+            AttackResourceCostDeltaEffectId or "E_Attack_Cost_Delta" or
+            BuffValueDeltaEffectId or DebuffValueDeltaEffectId or BuffCostDeltaEffectId or DebuffCostDeltaEffectId or
+            MoveCostDeltaEffectId or MoveCostZeroEffectId or ExclusiveFreeMove or
+            ArmorGainDeltaEffectId or ArmorGainPercentEffectId or FlatDamageReduction or
+            ForcedMoveImmuneEffectId or CrashDamageImmuneEffectId or GridEffectImmuneEffectId or HealingBlockedEffectId;
 
     public static int RecoverRelicMana(CharacterRuntimeData runtime, string sourceEffectId)
     {
@@ -51,6 +66,7 @@ public static partial class BattleEquipmentEffectService
             runtime.CurrentCost = RelicEffectRules.RecoverMana(before, runtime.MaxCost, GetRepeatedEntryValue(effect.Entry));
             int gained = System.Math.Max(0, runtime.CurrentCost - before);
             total += gained;
+            BattleDamageTextPopupUI.ShowCostRecovery(runtime.CharacterId, gained);
             PublishRelicResult(runtime, effect.SourceId, "ManaRecovery", gained);
         }
         return total;
@@ -328,7 +344,7 @@ public static partial class BattleEquipmentEffectService
         {
             if (enemy.RuntimeData == null || enemy.RuntimeData.IsDead) continue;
             int before = enemy.RuntimeData.CurrentHP + enemy.RuntimeData.CurrentShield;
-            BattleEffectUtility.DamageMonster(enemy, damage);
+            BattleEffectUtility.DamageMonster(enemy, damage, showDamagePopup: false);
             PublishRelicResult(runtime, HpCostDamage, "E_Strike",
                 before - enemy.RuntimeData.CurrentHP - enemy.RuntimeData.CurrentShield, enemy.RuntimeData.RuntimeId, true);
             if (enemy.RuntimeData.CurrentHP + enemy.RuntimeData.CurrentShield < before) runtime.RelicDealtDamage = true;
@@ -592,6 +608,7 @@ public static partial class BattleEquipmentEffectService
         {
             if (enemy == null || enemy.IsDead || string.IsNullOrEmpty(enemy.RuntimeId)) continue;
             if (!BattleEffectUtility.AddOrStackStatus(enemy.StatusEffects, "E_Poison", total, 1, owner.CharacterId)) continue;
+            BattleDamageTextPopupUI.ShowMonsterStatusChange(enemy.RuntimeId, "E_Poison", total);
             PublishRelicResult(owner, PoisonedKillPoison, "E_Poison", total, enemy.RuntimeId, true);
             PublishRelicResult(owner, PoisonApplyDelta, "E_Poison", total - poison, enemy.RuntimeId, true);
         }

@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Battle;
+using Relic.Gameplay.Battle;
 using System;
 using Relic.Gameplay.Data;
 using System.Collections;
@@ -1044,6 +1044,8 @@ namespace Relic.Gameplay.Monster
             return clickCollider2D;
         }
 
+        public HUDSlot WorldHUD => hud;
+
         public void BindHUD(HUDSlot hud)
         {
             this.hud = hud;
@@ -1280,41 +1282,6 @@ namespace Relic.Gameplay.Monster
                 hud.Hide();
         }
 
-        public static void ShowTemporaryHUDsInRange(
-            IReadOnlyCollection<int> rangeGridIndices,
-            float duration)
-        {
-            HideAllTemporaryHUDs();
-
-            if (rangeGridIndices == null || rangeGridIndices.Count <= 0)
-                return;
-
-            HashSet<int> rangeSet = rangeGridIndices as HashSet<int> ??
-                                    new HashSet<int>(rangeGridIndices);
-
-            MonsterUnit[] monsters =
-                UnityEngine.Object.FindObjectsByType<MonsterUnit>(
-                    FindObjectsInactive.Exclude,
-                    FindObjectsSortMode.None
-                );
-
-            for (int i = 0; i < monsters.Length; i++)
-            {
-                MonsterUnit monster = monsters[i];
-
-                if (monster == null || monster.RuntimeData == null)
-                    continue;
-
-                if (monster.RuntimeData.IsDead)
-                    continue;
-
-                if (!monster.OccupiesAnyGrid(rangeSet))
-                    continue;
-
-                monster.ShowTemporaryHUD(duration);
-            }
-        }
-
         public static void HideAllTemporaryHUDs()
         {
             MonsterUnit[] monsters =
@@ -1336,20 +1303,6 @@ namespace Relic.Gameplay.Monster
 
             temporaryHUDRoutine = null;
             HideTemporaryHUD();
-        }
-
-        private bool OccupiesAnyGrid(ISet<int> rangeGridIndices)
-        {
-            if (rangeGridIndices == null || rangeGridIndices.Count <= 0)
-                return false;
-
-            for (int i = 0; i < occupiedGridIndices.Count; i++)
-            {
-                if (rangeGridIndices.Contains(occupiedGridIndices[i]))
-                    return true;
-            }
-
-            return false;
         }
     }
 }

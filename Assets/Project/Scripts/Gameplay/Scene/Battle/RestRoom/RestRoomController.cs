@@ -282,6 +282,9 @@ public class RestRoomController : MonoBehaviour
         OnUpgradeButtonClicked();
     }
 
+    internal Button GamepadContinueButton => isActiveAndEnabled && isRestUsed && !nextTransitionStarted &&
+        nextButton != null && GamepadNavigationScope.IsUsable(nextButton.gameObject) ? nextButton : null;
+
     public void OnNextButtonClicked()
     {
         if (UIPanelButton.IsMenuPanelOpen)
@@ -1403,7 +1406,7 @@ public class RestRoomController : MonoBehaviour
         RestHealTextHoverToggle hover = healButtonRoot.GetComponent<RestHealTextHoverToggle>();
         if (hover == null)
             hover = healButtonRoot.AddComponent<RestHealTextHoverToggle>();
-        hover.Configure(healTextRoot, hoverFadeDuration);
+        hover.Configure(healTextRoot, hoverFadeDuration, meditationButtonRoot);
     }
 
     private void SetHealTextVisibleImmediate(bool visible)
@@ -1435,7 +1438,7 @@ public class RestRoomController : MonoBehaviour
         {
             RestHealTextHoverToggle hover = meditationButtonRoot.GetComponent<RestHealTextHoverToggle>();
             if (hover == null) hover = meditationButtonRoot.AddComponent<RestHealTextHoverToggle>();
-            hover.Configure(meditationTextRoot, hoverFadeDuration);
+            hover.Configure(meditationTextRoot, hoverFadeDuration, healButtonRoot);
         }
         if (meditationSkillPanel == null) meditationSkillPanel = BattleRewardSkillPanelUI.FindPanel();
     }
@@ -2045,22 +2048,34 @@ public sealed class RestHealTextHoverToggle : MonoBehaviour, IPointerEnterHandle
 {
     private CanvasGroup group;
     private Coroutine fadeRoutine;
+    private GameObject otherRestButton;
     private float duration = 0.2f;
 
-    public void Configure(GameObject target, float fadeSeconds = 0.2f)
+    public void Configure(GameObject target, float fadeSeconds, GameObject otherButton)
     {
         if (target == null) return;
         if (!target.activeSelf) target.SetActive(true);
         group = target.GetComponent<CanvasGroup>();
         if (group == null) group = target.AddComponent<CanvasGroup>();
         group.blocksRaycasts = false;
+        otherRestButton = otherButton;
         duration = Mathf.Max(0f, fadeSeconds);
         group.alpha = 0f;
     }
 
-    public void OnPointerEnter(PointerEventData eventData) => FadeTo(1f);
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (otherRestButton != null && otherRestButton.TryGetComponent(out RestHealTextHoverToggle otherHover))
+            otherHover.HideImmediately();
+
+        FadeTo(1f);
+    }
+
     public void OnPointerExit(PointerEventData eventData) => FadeTo(0f);
-    private void OnDisable()
+
+    private void OnDisable() => HideImmediately();
+
+    private void HideImmediately()
     {
         if (fadeRoutine != null) StopCoroutine(fadeRoutine);
         fadeRoutine = null;

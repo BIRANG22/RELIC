@@ -12,8 +12,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 {
     private const int PartySlotCount = 3;
     private const int MenuMaximumSortingOrder = 32701;
-    private static readonly Color32 KarmaOnColor = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
-    private static readonly Color32 KarmaOffColor = new Color32(0x77, 0x77, 0x77, 0xFF);
+
     private static int lastClosedByEscapeFrame = -1;
 
     public enum TooltipKind
@@ -106,7 +105,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         public TMP_Text HpValue;
         public TMP_Text ManaValue;
         public TMP_Text RegenValue;
-        public readonly Image[] Karma = new Image[5];
+        public readonly (Image Background, GameObject FirstHalf, GameObject SecondHalf)[] Karma =
+            new (Image, GameObject, GameObject)[5];
         public RectTransform HpHoverArea;
         public RectTransform KarmaHoverArea;
         public RectTransform ManaHoverArea;
@@ -625,7 +625,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             view.ManaHoverArea = FindPath(root, "Resources/Mana/Icon") as RectTransform;
             view.RegenHoverArea = FindPath(root, "Resources/Regen/Icon") as RectTransform;
             for (int karma = 0; karma < view.Karma.Length; karma++)
-                view.Karma[karma] = GetImage(FindPath(root, $"Resources/Karma/Icon{karma + 1:00}"));
+                view.Karma[karma] = BattleCharacterPanelUI.BindKarmaSlot(FindPath(root, $"Resources/Karma/Icon{karma + 1:00}"));
             BindResourceHover(view.HpHoverArea, TooltipKind.HP);
             BindResourceHover(view.ManaHoverArea, TooltipKind.Mana);
             BindResourceHover(view.RegenHoverArea, TooltipKind.Recovery);
@@ -634,8 +634,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             if (view.KarmaHoverArea != null)
             {
                 for (int karma = 0; karma < view.Karma.Length; karma++)
-                    if (view.Karma[karma] != null)
-                        view.Karma[karma].raycastTarget = false;
+                    if (view.Karma[karma].Background != null)
+                        view.Karma[karma].Background.raycastTarget = false;
                 Image karmaHitArea = view.KarmaHoverArea.GetComponent<Image>();
                 if (karmaHitArea == null)
                 {
@@ -1522,10 +1522,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             view.ManaValue.text = FormatMana(snapshot.CurrentCost, snapshot.MaxCost);
         if (view.RegenValue != null)
             view.RegenValue.text = snapshot.CostRecovery.ToString();
-        for (int i = 0; i < view.Karma.Length; i++)
-            if (view.Karma[i] != null)
-                view.Karma[i].color = i < snapshot.CurrentResource ? KarmaOnColor :
-                    i == snapshot.CurrentResource && snapshot.HasHalfResource ? Color.Lerp(KarmaOffColor, KarmaOnColor, 0.5f) : KarmaOffColor;
+        BattleCharacterPanelUI.UpdateKarmaSlots(view.Karma, snapshot.CurrentResource, snapshot.HasHalfResource);
 
         ApplySkill(view.Passive, snapshot.PassiveSkillId, manager);
         ApplySkill(view.Ultimate, snapshot.UniqueSkillId, manager);

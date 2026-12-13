@@ -18,7 +18,7 @@ public class RemoveArmorEffect : BattleEffectBase
 
             BattleDamageTextPopupUI.PrepareTargetHud(target.transform);
             target.RuntimeData.CurrentShield = 0;
-            BattleDamageTextPopupUI.Show(target.transform, armorDamage);
+            BattleDamageTextPopupUI.ShowArmorLoss(target.transform, armorDamage, playDamageFeedback: true);
             target.GetComponent<BattleUnitAnimator>()?.PlayGuard();
             BattleEffectUtility.OnPlayerHudRefreshRequested?.Invoke(target);
             return;
@@ -36,7 +36,7 @@ public class RemoveArmorEffect : BattleEffectBase
 
             BattleDamageTextPopupUI.PrepareTargetHud(target.transform);
             target.RuntimeData.ClearAllShield();
-            BattleDamageTextPopupUI.Show(target.transform, armorDamage);
+            BattleDamageTextPopupUI.ShowArmorLoss(target.transform, armorDamage, playDamageFeedback: true);
             target.GetComponent<BattleUnitAnimator>()?.PlayGuard();
             target.ShowTemporaryHUDForEffect();
         }

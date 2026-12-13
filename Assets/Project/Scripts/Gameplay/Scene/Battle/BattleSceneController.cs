@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using Object = UnityEngine.Object;
 using System.Collections.Generic;
@@ -729,9 +729,11 @@ public class BattleSceneController : MonoBehaviour
         PrepareBattleRewardResumePresentation(rewardPanel);
         BattleResultChecker checker = Object.FindFirstObjectByType<BattleResultChecker>(FindObjectsInactive.Include);
         rewardPanel.SetContinueWithGainButton(checker == null || !checker.IsBossRewardNodeForPresentation());
-        rewardPanel.OpenSavedRewards(resume, RestoreBattleRewardCompletionPresentation);
+        bool memoryOffersUpdated = rewardPanel.OpenSavedRewards(resume, RestoreBattleRewardCompletionPresentation);
         SaveSystem.Instance.ClearPendingResumeData();
         SaveSystem.Instance.CompleteCheckpointAutosaveRestore();
+        if (memoryOffersUpdated)
+            SaveSystem.Instance.SaveCheckpoint(resume);
         return true;
     }
 

@@ -46,7 +46,8 @@ public class StrikeEffect : BattleEffectBase
             BattleDamageModifierUtility.TryConsumeVulnerableOnDamageTrigger(
                 context.PlayerTarget.RuntimeData.StatusEffects,
                 damage,
-                wasAlive);
+                wasAlive,
+                context.PlayerTarget.transform);
         }
 
         if (context.MonsterTarget != null)
@@ -104,7 +105,8 @@ public class StrikeEffect : BattleEffectBase
             BattleDamageModifierUtility.TryConsumeVulnerableOnDamageTrigger(
                 context.MonsterTarget.RuntimeData.StatusEffects,
                 damage,
-                wasAlive);
+                wasAlive,
+                context.MonsterTarget.transform);
         }
     }
 

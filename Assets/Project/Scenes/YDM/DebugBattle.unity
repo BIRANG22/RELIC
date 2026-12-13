@@ -111009,7 +111009,7 @@ MonoBehaviour:
   useTextFallbackWhenDigitMissing: 1
   startFontSize: 70
   endFontSize: 35
-  damageColor: {r: 0.73333335, g: 0.73333335, b: 0.73333335, a: 1}
+  damageColor: {r: 0.70980394, g: 0.23921569, b: 0.27058825, a: 1}
   costRecoveryColor: {r: 0.19607845, g: 0.43529415, b: 0.7725491, a: 1}
   armorGainColor: {r: 1, g: 1, b: 1, a: 1}
   poisonDamageColor: {r: 0.119927004, g: 0.7264151, b: 0.28696027, a: 1}

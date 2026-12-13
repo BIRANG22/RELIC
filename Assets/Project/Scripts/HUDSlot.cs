@@ -161,6 +161,17 @@ public class HUDSlot : MonoBehaviour
         }
     }
 
+    public bool TryGetBattlePopupScreenAnchor(out Vector2 screenAnchor)
+    {
+        screenAnchor = default;
+        if (!isActiveAndEnabled || !TryUpdateFollowPosition())
+            return false;
+
+        screenAnchor = rectTransform.TransformPoint(new Vector3(rectTransform.rect.center.x,
+            rectTransform.rect.yMax, 0f));
+        return true;
+    }
+
     private bool TryUpdateFollowPosition()
     {
         if (!useFollowPosition || followTarget == null || rectTransform == null ||
@@ -249,7 +260,7 @@ public class HUDSlot : MonoBehaviour
         Refresh();
     }
 
-    // ÆäÀÌÁî ÀüÈ¯ ¾Ö´Ï¸ÞÀÌ¼ÇÀÌ ³¡³¯ ¶§±îÁö HUD ¼û±èÀ» ¹æÁöÇÕ´Ï´Ù.
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¯ ï¿½Ö´Ï¸ï¿½ï¿½Ì¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ HUD ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     public void BeginPhaseTransitionPresentation()
     {
         phaseTransitionPresentationActive = true;
@@ -259,11 +270,11 @@ public class HUDSlot : MonoBehaviour
     public void EndPhaseTransitionPresentation()
     {
         phaseTransitionPresentationActive = false;
-        // ±âÁ¸¿¡ ¿äÃ»µÈ ¼û±èÀº ¼öÄ¡ ¾Ö´Ï¸ÞÀÌ¼ÇÀÌ ³¡³­ ´ÙÀ½¿¡¸¸ Àû¿ëÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ã»ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ ï¿½Ö´Ï¸ï¿½ï¿½Ì¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         HideWhenValueAnimationsComplete();
     }
 
-    // 2ÆäÀÌÁî ÀüÈ¯ ¿¬Ãâ¿¡¼­¸¸ »ç¿ëÇÕ´Ï´Ù. ½ÇÁ¦ HP´Â °Çµå¸®Áö ¾Ê°í Ç¥½Ã¸¸ 0ºÎÅÍ Ã¤¿ó´Ï´Ù.
+    // 2ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¯ ï¿½ï¿½ï¿½â¿¡ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½. ï¿½ï¿½ï¿½ï¿½ HPï¿½ï¿½ ï¿½Çµå¸®ï¿½ï¿½ ï¿½Ê°ï¿½ Ç¥ï¿½Ã¸ï¿½ 0ï¿½ï¿½ï¿½ï¿½ Ã¤ï¿½ï¿½Ï´ï¿½.
     public void BeginPhaseTransitionHPFill(float duration)
     {
         if (boundMonsterRuntime == null)
@@ -332,7 +343,7 @@ public class HUDSlot : MonoBehaviour
 
     public void Hide()
     {
-        // ¼öÄ¡ º¯È­ Áß¿¡´Â Ç¥½Ã¸¦ À¯ÁöÇÏ°í, ¸ðµç ¼öÄ¡ ¾Ö´Ï¸ÞÀÌ¼ÇÀÌ ³¡³­ µÚ ¼û±é´Ï´Ù.
+        // ï¿½ï¿½Ä¡ ï¿½ï¿½È­ ï¿½ß¿ï¿½ï¿½ï¿½ Ç¥ï¿½Ã¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½, ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ ï¿½Ö´Ï¸ï¿½ï¿½Ì¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
         if (phaseTransitionPresentationActive || phaseTransitionHPFillActive || hpValueRoutine != null || shieldValueRoutine != null)
         {
             hideAfterValueAnimations = true;
@@ -372,7 +383,7 @@ public class HUDSlot : MonoBehaviour
             hpValueRoutine != null || shieldValueRoutine != null)
             return;
 
-        // Ä³¸¯ÅÍÀÇ È£¹ö/¼±ÅÃ ¶Ç´Â ÀÓ½Ã Ç¥½Ã°¡ À¯Áö ÁßÀÌ¸é ´ÝÁö ¾Ê½À´Ï´Ù.
+        // Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ ï¿½Ç´ï¿½ ï¿½Ó½ï¿½ Ç¥ï¿½Ã°ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì¸ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         if (boundCharacterRuntime != null &&
             (characterHovering || characterTimelineHovering || characterSelected ||
              (characterTemporaryVisibleUntil > 0f && Time.unscaledTime < characterTemporaryVisibleUntil)))
@@ -394,7 +405,7 @@ public class HUDSlot : MonoBehaviour
 
     public void Refresh()
     {
-        // ¸ó½ºÅÍ¿Í Ä³¸¯ÅÍ°¡ °ø¿ë HUDSlotÀ» »ç¿ëÇÏ¹Ç·Î, µÑ ´Ù ¹ÙÀÎµùµÇÁö ¾ÊÀº °æ¿ì¿¡¸¸ ºñ¿ó´Ï´Ù.
+        // ï¿½ï¿½ï¿½Í¿ï¿½ Ä³ï¿½ï¿½ï¿½Í°ï¿½ ï¿½ï¿½ï¿½ï¿½ HUDSlotï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ï¹Ç·ï¿½, ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½Îµï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ì¿¡ï¿½ï¿½ ï¿½ï¿½ï¿½Ï´ï¿½.
         if (boundMonsterRuntime == null && boundCharacterRuntime == null)
         {
             Clear();
@@ -731,7 +742,7 @@ public class HUDSlot : MonoBehaviour
 
     private void StartHPAnimation()
     {
-        // ºñÈ°¼º HUD¿¡¼­´Â ÄÚ·çÆ¾À» ½ÃÀÛÇÒ ¼ö ¾øÀ¸¹Ç·Î ÃÖ½Å °ªÀ» Áï½Ã ¹Ý¿µÇÕ´Ï´Ù.
+        // ï¿½ï¿½È°ï¿½ï¿½ HUDï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ú·ï¿½Æ¾ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ ï¿½Ö½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½Ý¿ï¿½ï¿½Õ´Ï´ï¿½.
         if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
         {
             displayedHP = targetHP;
@@ -776,7 +787,7 @@ public class HUDSlot : MonoBehaviour
 
     private void StartShieldAnimation()
     {
-        // ºñÈ°¼º HUD¿¡¼­´Â ÄÚ·çÆ¾À» ½ÃÀÛÇÒ ¼ö ¾øÀ¸¹Ç·Î ÃÖ½Å °ªÀ» Áï½Ã ¹Ý¿µÇÕ´Ï´Ù.
+        // ï¿½ï¿½È°ï¿½ï¿½ HUDï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ú·ï¿½Æ¾ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ ï¿½Ö½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½Ý¿ï¿½ï¿½Õ´Ï´ï¿½.
         if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
         {
             displayedShield = targetShield;

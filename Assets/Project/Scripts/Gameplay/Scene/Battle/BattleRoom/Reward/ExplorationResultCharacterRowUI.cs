@@ -49,6 +49,7 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
     private readonly string[] equippedRelicNames = new string[6];
     private string statisticsTooltipContent = string.Empty;
     public BattleRunCharacterStatisticsData CurrentStatistics { get; private set; }
+    internal RectTransform StatisticsOverlayAnchor => statisticsOverlayAnchor ?? informationHoverTarget;
 
     private void Awake()
     {
@@ -261,7 +262,7 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
         if (informationHoverTarget == null || eventData == null)
             return;
 
-        RectTransform overlaySource = statisticsOverlayAnchor ?? informationHoverTarget;
+        RectTransform overlaySource = StatisticsOverlayAnchor;
         statisticsOverlayController?.ShowStatisticsOverlay(
             this,
             statisticsTooltipContent,
@@ -278,7 +279,7 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
         if (informationHoverTarget == null || eventData == null)
             return;
 
-        RectTransform overlaySource = statisticsOverlayAnchor ?? informationHoverTarget;
+        RectTransform overlaySource = StatisticsOverlayAnchor;
         statisticsOverlayController?.ToggleStatisticsOverlay(
             this,
             statisticsTooltipContent,

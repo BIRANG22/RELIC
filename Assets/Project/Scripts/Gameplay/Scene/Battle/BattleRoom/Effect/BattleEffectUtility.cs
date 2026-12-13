@@ -170,6 +170,7 @@ public static class BattleEffectUtility
         int total = effectId == "E_Boost" ? BattleEquipmentEffectService.ModifyRelicAllyBoost(sourceOwner, target.RuntimeData, original) : original;
         if (AddOrStackStatus(target.RuntimeData.StatusEffects, effectId, total, 1, sourceOwner?.CharacterId))
         {
+            BattleDamageTextPopupUI.ShowStatusChange(target.transform, effectId, total);
             if (effectId == "E_Boost") BattleEquipmentEffectService.RecordRelicAllyBoost(sourceOwner, target.RuntimeData, original, total);
             PlayStatusVfx(ResolveUnitAnimator(target), effectId);
             OnPlayerHudRefreshRequested?.Invoke(target);
@@ -199,6 +200,7 @@ public static class BattleEffectUtility
 
         if (applied)
         {
+            BattleDamageTextPopupUI.ShowStatusChange(target.transform, effectId, total);
             PlayStatusVfx(ResolveUnitAnimator(target), effectId);
         }
 
@@ -281,6 +283,7 @@ public static class BattleEffectUtility
 
         int shieldDamage = Mathf.Min(target.RuntimeData.CurrentShield, damage);
         target.RuntimeData.CurrentShield -= shieldDamage;
+        BattleDamageTextPopupUI.ShowArmorLoss(target.transform, shieldDamage);
         damage -= shieldDamage;
 
         if (damage > 0)
@@ -327,7 +330,7 @@ public static class BattleEffectUtility
         OnPlayerHudRefreshRequested?.Invoke(target);
     }
 
-    public static int DamageMonster(MonsterUnit target, int damage)
+    public static int DamageMonster(MonsterUnit target, int damage, bool showDamagePopup = true)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return 0;
@@ -343,6 +346,7 @@ public static class BattleEffectUtility
         int hpBefore = target.RuntimeData.CurrentHP;
 
         int shieldDamage = target.RuntimeData.AbsorbShieldDamage(damage);
+        BattleDamageTextPopupUI.ShowArmorLoss(target.transform, shieldDamage);
         damage -= shieldDamage;
 
         if (damage > 0)
@@ -352,7 +356,7 @@ public static class BattleEffectUtility
 
         int hpDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
         int shownDamage = shieldDamage + hpDamage;
-        BattleDamageTextPopupUI.Show(target.transform, shownDamage);
+        BattleDamageTextPopupUI.Show(target.transform, shownDamage, showDamagePopup);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
 
@@ -498,6 +502,8 @@ public static class BattleEffectUtility
         if (!TryConsumeStatusStack(target.RuntimeData.StatusEffects, BarrierEffectId))
             return false;
 
+        BattleDamageTextPopupUI.ShowStatusChange(target.transform, BarrierEffectId, -1);
+
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
 
         if (animator != null)
@@ -515,6 +521,8 @@ public static class BattleEffectUtility
 
         if (!TryConsumeStatusStack(target.RuntimeData.StatusEffects, BarrierEffectId))
             return false;
+
+        BattleDamageTextPopupUI.ShowStatusChange(target.transform, BarrierEffectId, -1);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
 
@@ -632,12 +640,13 @@ public static class BattleEffectUtility
         StatusDamageMonsterInternal(target, damage, true);
     }
 
-    public static void StatusDamageMonster(MonsterUnit target, int damage)
+    public static void StatusDamageMonster(MonsterUnit target, int damage, bool showDamagePopup = true)
     {
-        StatusDamageMonsterInternal(target, damage, false);
+        StatusDamageMonsterInternal(target, damage, false, showDamagePopup);
     }
 
-    private static void StatusDamageMonsterInternal(MonsterUnit target, int damage, bool isPoison)
+    private static void StatusDamageMonsterInternal(MonsterUnit target, int damage, bool isPoison,
+        bool showDamagePopup = true)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return;
@@ -656,7 +665,7 @@ public static class BattleEffectUtility
         if (isPoison)
             BattleDamageTextPopupUI.ShowPoisonDamage(target.transform, shownDamage);
         else
-            BattleDamageTextPopupUI.Show(target.transform, shownDamage);
+            BattleDamageTextPopupUI.Show(target.transform, shownDamage, showDamagePopup);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
 

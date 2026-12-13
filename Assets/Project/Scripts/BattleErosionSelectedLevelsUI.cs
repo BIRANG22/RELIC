@@ -579,7 +579,8 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void UpdateTooltipHover()
     {
-        if (!isOpen || erosionTooltip == null)
+        bool hasPointer = !GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.UsingGamepadPointer;
+        if (!isOpen || erosionTooltip == null || !hasPointer)
         {
             if (hoveredEntry != null) HideTooltip(false);
             return;
@@ -587,12 +588,13 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
         Canvas canvas = content != null ? content.GetComponentInParent<Canvas>() : null;
         Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        Vector2 pointerPosition = GamepadNavigationRouter.HoverScreenPosition;
         Entry target = null;
         for (int i = 0; i < entries.Count; i++)
         {
             Entry e = entries[i];
             if (e.data == null || e.rect == null || e.group == null || !e.group.blocksRaycasts || e.group.alpha < 0.99f) continue;
-            if (RectTransformUtility.RectangleContainsScreenPoint(e.rect, Input.mousePosition, cam))
+            if (RectTransformUtility.RectangleContainsScreenPoint(e.rect, pointerPosition, cam))
             {
                 target = e;
                 break;

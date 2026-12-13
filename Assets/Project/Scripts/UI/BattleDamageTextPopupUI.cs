@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using Relic.Gameplay.Monster;
 using TMPro;
 using UnityEngine;
@@ -15,9 +16,12 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         PoisonDamage,
         UniqueResource,
         HealthRecovery,
-        HealthLoss
+        HealthLoss,
+        StatusChange,
+        RelicActivation
     }
     private const string AutoInstanceName = "BattleDamageTextPopupUI_Auto";
+    private const float QueuedChangeFadeDuration = 0.12f;
 
     [Header("Canvas")]
     [SerializeField] private Canvas targetCanvas;
@@ -34,12 +38,15 @@ public class BattleDamageTextPopupUI : MonoBehaviour
     [SerializeField] private float duration = 0.55f;
     [SerializeField] private float upwardCanvasMove = 18f;
     [SerializeField, Min(0f)] private float screenEdgePadding = 12f;
+    [SerializeField, Min(0f)] private float hudPopupGap = 8f;
 
     [Header("Popup Timing")]
     [Tooltip("HUD가 먼저 보인 뒤 팝업이 시작되기까지의 지연 시간입니다.")]
     [SerializeField, Min(0f)] private float popupStartDelay = 0.12f;
-    [Tooltip("카르마/마나/체력 회복 팝업을 순차 표시할 때 다음 팝업이 시작되는 간격입니다.")]
+    [Tooltip("자원 및 상태효과 팝업의 최소 표시 시작 간격입니다.")]
     [SerializeField, Min(0f)] private float recoveryPopupInterval = 0.3f;
+    [Tooltip("전투 중 자원 및 상태효과 획득·소모 팝업 전체에 적용할 크기 배율입니다.")]
+    [SerializeField, Min(0.01f)] private float effectChangePopupScale = 0.8f;
 
     [Header("Popup Movement")]
     [SerializeField] private Vector2 horizontalCanvasMoveRange = new Vector2(-34f, 34f);
@@ -74,7 +81,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
     [SerializeField] private bool useTextFallbackWhenDigitMissing = true;
     [SerializeField] private float startFontSize = 72f;
     [SerializeField] private float endFontSize = 38f;
-    [SerializeField] private Color damageColor = new Color32(187, 187, 187, 255);
+    [SerializeField] private Color damageColor = new Color32(0xB5, 0x3D, 0x45, 0xFF);
     [SerializeField] private Color costRecoveryColor = new Color32(50, 111, 197, 255);
     [SerializeField] private Color armorGainColor = new Color32(255, 255, 255, 255);
     [SerializeField] private Color poisonDamageColor = new Color32(25, 197, 36, 255);
@@ -87,21 +94,24 @@ public class BattleDamageTextPopupUI : MonoBehaviour
 
     private sealed class RecoveryPopupRequest
     {
-        public Transform Target;
-        public int Value;
+        public string Value;
         public PopupType PopupType;
-        public int Sequence;
+        public Sprite Icon;
+        public Color? IconTint;
+        public SharedRecoveryGroup SharedGroup;
     }
 
-    private sealed class PendingArmorPopup
+    private sealed class TargetPopupQueue
     {
-        public Transform Target;
-        public int Value;
+        public readonly Queue<RecoveryPopupRequest> Requests = new();
+        public Coroutine Playback;
     }
 
-    // Merge armor gains applied to the same unit during one turn-start effect batch.
-    private const float ArmorPopupMergeWindow = 0.08f;
-    private readonly List<PendingArmorPopup> pendingArmorPopups = new();
+    private sealed class SharedRecoveryGroup
+    {
+        public int RemainingTargets;
+        public int PlaybackFrame;
+    }
 
     public static event System.Action<Transform, int> DamageFeedbackRequested;
     public static event System.Action PresentationCleared;
@@ -114,11 +124,9 @@ public class BattleDamageTextPopupUI : MonoBehaviour
     }
 
     private static BattleDamageTextPopupUI instance;
-    private readonly List<RecoveryPopupRequest> recoveryPopupQueue = new();
+    private readonly Dictionary<Transform, TargetPopupQueue> recoveryPopupQueues = new();
     private readonly HashSet<GameObject> activePopupObjects = new();
-    private Coroutine recoveryPopupRoutine;
     private bool recoverySequenceHeld;
-    private int recoverySequenceCounter;
 
     private void Awake()
     {
@@ -135,16 +143,20 @@ public class BattleDamageTextPopupUI : MonoBehaviour
             instance = null;
     }
 
-    public static void ClearBattlePresentation()
+    public static void ClearBattlePresentation(bool preserveQueuedChanges = false)
     {
         PresentationCleared?.Invoke();
         if (instance == null)
             return;
 
+        if (preserveQueuedChanges)
+        {
+            EndRecoveryPopupSequence();
+            return;
+        }
+
         instance.StopAllCoroutines();
-        instance.recoveryPopupQueue.Clear();
-        instance.pendingArmorPopups.Clear();
-        instance.recoveryPopupRoutine = null;
+        instance.recoveryPopupQueues.Clear();
         instance.recoverySequenceHeld = false;
 
         foreach (GameObject popupObject in instance.activePopupObjects)
@@ -157,12 +169,21 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         instance.UseBattleCanvas();
     }
 
-    public static void Show(Transform target, int damage)
+    public static IEnumerator WaitForQueuedChanges()
+    {
+        while (instance != null && instance.recoveryPopupQueues.Count > 0)
+            yield return null;
+    }
+
+    public static void Show(Transform target, int damage, bool showPopup = true)
     {
         if (target == null || damage < 0)
             return;
 
         if (damage > 0) DamageFeedbackRequested?.Invoke(target, damage);
+        if (!showPopup)
+            return;
+
         BattleDamageTextPopupUI popup = GetOrCreateInstance();
 
         if (popup == null)
@@ -177,6 +198,29 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         ShowTyped(target, value, PopupType.CostRecovery);
     }
 
+    public static void ShowPartyCostRecovery(IReadOnlyDictionary<string, int> increases)
+    {
+        if (increases.Count == 0)
+            return;
+
+        BattleDamageTextPopupUI popup = GetOrCreateInstance();
+        if (popup == null)
+            return;
+
+        popup.UseBattleCanvas();
+        var group = new SharedRecoveryGroup();
+        foreach (BattleCharacter character in FindObjectsByType<BattleCharacter>(FindObjectsSortMode.None))
+        {
+            if (character == null || string.IsNullOrEmpty(character.CharacterId) ||
+                !increases.TryGetValue(character.CharacterId, out int amount) || amount <= 0)
+                continue;
+
+            group.RemainingTargets++;
+            popup.QueueRecoveryPopup(character.transform, amount.ToString(CultureInfo.InvariantCulture),
+                PopupType.CostRecovery, null, group);
+        }
+    }
+
     public static void ShowArmorGain(Transform target, int value)
     {
         ShowTyped(target, value, PopupType.ArmorGain);
@@ -184,23 +228,8 @@ public class BattleDamageTextPopupUI : MonoBehaviour
 
     public static void ShowArmorGain(string characterId, int value)
     {
-        if (string.IsNullOrWhiteSpace(characterId) || value <= 0)
-            return;
-
-        BattleCharacter[] characters = FindObjectsByType<BattleCharacter>(
-            FindObjectsInactive.Exclude,
-            FindObjectsSortMode.None
-        );
-
-        for (int i = 0; i < characters.Length; i++)
-        {
-            BattleCharacter character = characters[i];
-            if (character != null && character.CharacterId == characterId)
-            {
-                ShowArmorGain(character.transform, value);
-                return;
-            }
-        }
+        if (value > 0)
+            ShowArmorGain(FindCharacterTarget(characterId), value);
     }
 
     public static void ShowPoisonDamage(Transform target, int value)
@@ -335,16 +364,102 @@ public class BattleDamageTextPopupUI : MonoBehaviour
 
     public static void ShowUniqueResource(Transform target, string resourceName, float value)
     {
-        if (target == null || value <= 0f) return;
-        BattleDamageTextPopupUI popup = GetOrCreateInstance();
-        if (popup == null) return;
-        popup.UseBattleCanvas();
-        popup.ShowCustomTextInternal(target, "+" + value.ToString("0.#"), PopupType.UniqueResource, -1f);
+        if (value > 0f)
+            QueueBattleChange(target, value.ToString("0.#", CultureInfo.InvariantCulture), PopupType.UniqueResource);
     }
 
-    private static void ShowTyped(Transform target, int value, PopupType popupType)
+    public static void ShowCostRecovery(string characterId, int value)
     {
-        if (target == null || value <= 0)
+        if (value > 0)
+            ShowCostRecovery(FindCharacterTarget(characterId), value);
+    }
+
+    public static void ShowArmorLoss(Transform target, int amount, bool playDamageFeedback = false)
+    {
+        if (target == null || amount <= 0)
+            return;
+
+        if (playDamageFeedback)
+            DamageFeedbackRequested?.Invoke(target, amount);
+
+        ShowSignedChange(target, -amount, PopupType.ArmorGain);
+    }
+
+    public static void ShowKarmaRecovery(string characterId, float amount)
+    {
+        if (amount > 0f)
+            ShowUniqueResource(FindCharacterTarget(characterId), null, amount);
+    }
+
+    public static void ShowStatusChange(Transform target, string effectId, int delta)
+    {
+        if (target == null || delta == 0 ||
+            string.IsNullOrWhiteSpace(effectId))
+            return;
+
+        DataManager manager = DataManager.Instance;
+        var iconDatabase = manager?.StatusEffectIconDatabase;
+        if (iconDatabase == null ||
+            (!iconDatabase.TryGetIcon(effectId, out Sprite icon) &&
+             !iconDatabase.TryGetTypeIcon(effectId, manager.EffectDatabase, out icon)))
+            return;
+
+        Color iconTint = iconDatabase.GetIconColor(effectId, manager.EffectDatabase, isMonsterInnateTrait: false);
+        ShowSignedChange(target, delta, PopupType.StatusChange, icon, iconTint);
+    }
+
+    public static void ShowRelicActivation(string characterId, Sprite icon)
+    {
+        if (icon != null)
+            QueueBattleChange(FindCharacterTarget(characterId), string.Empty, PopupType.RelicActivation, icon);
+    }
+
+    public static void ShowCharacterStatusChange(string characterId, string effectId, int delta)
+    {
+        if (delta != 0)
+            ShowStatusChange(FindCharacterTarget(characterId), effectId, delta);
+    }
+
+    public static void ShowMonsterStatusChange(string runtimeId, string effectId, int delta)
+    {
+        if (delta == 0 || string.IsNullOrWhiteSpace(runtimeId))
+            return;
+
+        foreach (MonsterUnit monster in FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None))
+        {
+            if (monster != null && monster.RuntimeData?.RuntimeId == runtimeId)
+            {
+                ShowStatusChange(monster.transform, effectId, delta);
+                return;
+            }
+        }
+    }
+
+    private static Transform FindCharacterTarget(string characterId)
+    {
+        if (string.IsNullOrWhiteSpace(characterId))
+            return null;
+
+        foreach (BattleCharacter character in FindObjectsByType<BattleCharacter>(FindObjectsSortMode.None))
+        {
+            if (character != null && character.CharacterId == characterId)
+                return character.transform;
+        }
+
+        return null;
+    }
+
+    private static void ShowSignedChange(Transform target, int delta, PopupType popupType,
+        Sprite icon = null, Color? iconTint = null)
+    {
+        if (delta != 0)
+            QueueBattleChange(target, delta.ToString(CultureInfo.InvariantCulture), popupType, icon, iconTint);
+    }
+
+    private static void QueueBattleChange(Transform target, string value, PopupType popupType,
+        Sprite icon = null, Color? iconTint = null)
+    {
+        if (target == null)
             return;
 
         BattleDamageTextPopupUI popup = GetOrCreateInstance();
@@ -352,47 +467,26 @@ public class BattleDamageTextPopupUI : MonoBehaviour
             return;
 
         popup.UseBattleCanvas();
-
-        if (popupType == PopupType.ArmorGain)
-            popup.QueueArmorGainPopup(target, value);
-        else if (IsRecoveryPopup(popupType))
-            popup.QueueRecoveryPopup(target, value, popupType);
-        else
-            popup.ShowAfterDelay(target, value, popupType);
+        popup.QueueRecoveryPopup(target, value, popupType, icon, iconTint: iconTint);
     }
 
-    private void QueueArmorGainPopup(Transform target, int value)
+    private static void ShowTyped(Transform target, int value, PopupType popupType)
     {
-        ShowTargetHudImmediately(target);
+        if (target == null || value <= 0)
+            return;
 
-        for (int i = 0; i < pendingArmorPopups.Count; i++)
+        if (popupType != PopupType.PoisonDamage)
         {
-            PendingArmorPopup pending = pendingArmorPopups[i];
-            if (pending.Target != target)
-                continue;
-
-            pending.Value += value;
+            ShowSignedChange(target, value, popupType);
             return;
         }
 
-        PendingArmorPopup request = new PendingArmorPopup { Target = target, Value = value };
-        pendingArmorPopups.Add(request);
-        StartCoroutine(ShowMergedArmorPopupRoutine(request));
-    }
+        BattleDamageTextPopupUI popup = GetOrCreateInstance();
+        if (popup == null)
+            return;
 
-    private IEnumerator ShowMergedArmorPopupRoutine(PendingArmorPopup request)
-    {
-        yield return new WaitForSecondsRealtime(ArmorPopupMergeWindow);
-        pendingArmorPopups.Remove(request);
-
-        if (request.Target == null || request.Value <= 0)
-            yield break;
-
-        if (popupStartDelay > 0f)
-            yield return new WaitForSecondsRealtime(popupStartDelay);
-
-        if (request.Target != null)
-            ShowInternal(request.Target, request.Value, PopupType.ArmorGain);
+        popup.UseBattleCanvas();
+        popup.ShowAfterDelay(target, value, popupType);
     }
 
     public static void BeginRecoveryPopupSequence()
@@ -410,16 +504,8 @@ public class BattleDamageTextPopupUI : MonoBehaviour
             return;
 
         instance.recoverySequenceHeld = false;
-        instance.SortRecoveryQueueByType();
-        instance.StartRecoveryQueueIfNeeded();
-    }
-
-    private static bool IsRecoveryPopup(PopupType popupType)
-    {
-        return popupType == PopupType.UniqueResource ||
-               popupType == PopupType.CostRecovery ||
-               popupType == PopupType.HealthRecovery ||
-               popupType == PopupType.HealthLoss;
+        foreach (var entry in instance.recoveryPopupQueues)
+            instance.StartRecoveryQueueIfNeeded(entry.Key, entry.Value);
     }
 
     private void ShowAfterDelay(Transform target, int value, PopupType popupType)
@@ -462,96 +548,81 @@ public class BattleDamageTextPopupUI : MonoBehaviour
             monster.ShowTemporaryHUDForEffect();
     }
 
-    private void QueueRecoveryPopup(Transform target, int value, PopupType popupType)
+    private void QueueRecoveryPopup(Transform target, string value, PopupType popupType, Sprite icon,
+        SharedRecoveryGroup sharedGroup = null, Color? iconTint = null)
     {
-        recoveryPopupQueue.Add(new RecoveryPopupRequest
+        if (!recoveryPopupQueues.TryGetValue(target, out TargetPopupQueue queue))
         {
-            Target = target,
-            Value = value,
-            PopupType = popupType,
-            Sequence = recoverySequenceCounter++
-        });
-
-        if (!recoverySequenceHeld)
-            StartRecoveryQueueIfNeeded();
-    }
-
-    private void StartRecoveryQueueIfNeeded()
-    {
-        if (recoverySequenceHeld || recoveryPopupRoutine != null || recoveryPopupQueue.Count == 0)
-            return;
-
-        recoveryPopupRoutine = StartCoroutine(PlayRecoveryPopupQueueRoutine());
-    }
-
-    private IEnumerator PlayRecoveryPopupQueueRoutine()
-    {
-        while (!recoverySequenceHeld && recoveryPopupQueue.Count > 0)
-        {
-            RecoveryPopupRequest first = recoveryPopupQueue[0];
-            recoveryPopupQueue.RemoveAt(0);
-
-            // 턴 종료 시 카르마와 마나는 자원 종류별로 모든 캐릭터에게 동시에 표시합니다.
-            // 체력 회복은 기존처럼 개별 팝업으로 처리합니다.
-            List<RecoveryPopupRequest> batch = new() { first };
-            if (first != null &&
-                (first.PopupType == PopupType.UniqueResource || first.PopupType == PopupType.CostRecovery))
-            {
-                while (recoveryPopupQueue.Count > 0 &&
-                       recoveryPopupQueue[0] != null &&
-                       recoveryPopupQueue[0].PopupType == first.PopupType)
-                {
-                    batch.Add(recoveryPopupQueue[0]);
-                    recoveryPopupQueue.RemoveAt(0);
-                }
-            }
-
-            for (int i = 0; i < batch.Count; i++)
-            {
-                RecoveryPopupRequest request = batch[i];
-                if (request != null && request.Target != null && request.Value > 0)
-                    ShowTargetHudImmediately(request.Target);
-            }
-
-            if (popupStartDelay > 0f)
-                yield return new WaitForSecondsRealtime(popupStartDelay);
-
-            // 같은 배치의 팝업은 같은 프레임에 생성되어 동시에 등장합니다.
-            for (int i = 0; i < batch.Count; i++)
-            {
-                RecoveryPopupRequest request = batch[i];
-                if (request != null && request.Target != null && request.Value > 0)
-                    ShowInternal(request.Target, request.Value, request.PopupType);
-            }
-
-            if (recoveryPopupQueue.Count > 0 && recoveryPopupInterval > 0f)
-                yield return new WaitForSecondsRealtime(recoveryPopupInterval);
+            queue = new TargetPopupQueue();
+            recoveryPopupQueues.Add(target, queue);
         }
 
-        recoveryPopupRoutine = null;
-
-        if (!recoverySequenceHeld && recoveryPopupQueue.Count > 0)
-            StartRecoveryQueueIfNeeded();
-    }
-
-    private void SortRecoveryQueueByType()
-    {
-        recoveryPopupQueue.Sort((a, b) =>
+        queue.Requests.Enqueue(new RecoveryPopupRequest
         {
-            int priorityCompare = GetRecoveryPopupPriority(a.PopupType).CompareTo(GetRecoveryPopupPriority(b.PopupType));
-            return priorityCompare != 0 ? priorityCompare : a.Sequence.CompareTo(b.Sequence);
+            Value = value,
+            PopupType = popupType,
+            Icon = icon,
+            IconTint = iconTint,
+            SharedGroup = sharedGroup
         });
+        StartRecoveryQueueIfNeeded(target, queue);
     }
 
-    private static int GetRecoveryPopupPriority(PopupType popupType)
+    private void StartRecoveryQueueIfNeeded(Transform target, TargetPopupQueue queue)
     {
-        return popupType switch
+        if (recoverySequenceHeld || queue.Playback != null || queue.Requests.Count == 0)
+            return;
+
+        queue.Playback = StartCoroutine(PlayRecoveryPopupQueueRoutine(target, queue));
+    }
+
+    private IEnumerator PlayRecoveryPopupQueueRoutine(Transform target, TargetPopupQueue queue)
+    {
+        // Let all results from the current combat frame join their queues before playback.
+        yield return null;
+
+        while (!recoverySequenceHeld && queue.Requests.Count > 0)
         {
-            PopupType.UniqueResource => 0,
-            PopupType.CostRecovery => 1,
-            PopupType.HealthRecovery => 2,
-            _ => 3
-        };
+            RecoveryPopupRequest request = queue.Requests.Dequeue();
+            if (target != null)
+            {
+                ShowTargetHudImmediately(target);
+                if (popupStartDelay > 0f)
+                    yield return new WaitForSecondsRealtime(popupStartDelay);
+            }
+
+            if (request.SharedGroup != null)
+            {
+                yield return WaitForSharedRecoveryGroup(request.SharedGroup);
+                ShowTargetHudImmediately(target);
+            }
+
+            if (target == null)
+                continue;
+
+            ShowInternal(target, request.Value, request.PopupType, request.Icon, request.IconTint);
+
+            float interval = Mathf.Max(recoveryPopupInterval, holdDuration + Mathf.Min(duration, QueuedChangeFadeDuration));
+            if (interval > 0f)
+                yield return new WaitForSecondsRealtime(interval);
+            else
+                yield return null;
+        }
+
+        queue.Playback = null;
+        if (queue.Requests.Count == 0)
+            recoveryPopupQueues.Remove(target);
+    }
+
+    private static IEnumerator WaitForSharedRecoveryGroup(SharedRecoveryGroup group)
+    {
+        // Each participant reaches the shared recovery after its own older results.
+        group.RemainingTargets--;
+        if (group.RemainingTargets == 0)
+            group.PlaybackFrame = Time.frameCount + 1;
+
+        while (group.RemainingTargets > 0 || Time.frameCount < group.PlaybackFrame)
+            yield return null;
     }
 
     private void ShowCustomTextInternal(Transform target, string message, PopupType popupType, float fontSize = -1f)
@@ -728,46 +799,55 @@ public class BattleDamageTextPopupUI : MonoBehaviour
 
     private void ShowInternal(Transform target, int damage, PopupType popupType)
     {
+        ShowInternal(target, damage.ToString(CultureInfo.InvariantCulture), popupType);
+    }
+
+    private void ShowInternal(Transform target, string value, PopupType popupType,
+        Sprite icon = null, Color? iconTint = null)
+    {
         EnsureReferences();
 
         if (targetCanvas == null || canvasRect == null)
             return;
 
-        Vector2 screenOffset = GetRandomScreenOffset();
+        Vector2 screenOffset = IsHudPopup(popupType) ? Vector2.zero : GetRandomScreenOffset();
 
         if (!TryGetCanvasPosition(target, screenOffset, out Vector2 anchoredPosition))
             return;
 
-        if (CanUseDigitSprites(damage))
-            ShowDigitPopup(target, screenOffset, anchoredPosition, damage, popupType);
+        if (IsHudPopup(popupType) || CanUseDigitSprites(value))
+            ShowDigitPopup(target, screenOffset, anchoredPosition, value, popupType, icon, iconTint);
         else if (useTextFallbackWhenDigitMissing)
-            ShowTextFallbackPopup(target, screenOffset, anchoredPosition, damage, popupType);
+            ShowTextFallbackPopup(target, screenOffset, anchoredPosition, value, popupType);
     }
 
-    private bool CanUseDigitSprites(int damage)
+    private bool CanUseDigitSprites(string value)
     {
-        string value = damage.ToString();
-
-        if (digitSprites == null || digitSprites.Length < 10)
-            return false;
-
-        for (int i = 0; i < value.Length; i++)
+        foreach (char character in value)
         {
-            int index = value[i] - '0';
-
-            if (index < 0 || index > 9)
-                return false;
-
-            if (digitSprites[index] == null)
+            if (!HasDigitSprite(character))
                 return false;
         }
 
         return true;
     }
 
-    private void ShowDigitPopup(Transform target, Vector2 screenOffset, Vector2 anchoredPosition, int damage, PopupType popupType)
+    private bool HasDigitSprite(char character)
     {
-        string value = damage.ToString();
+        int digit = character - '0';
+        return digit >= 0 && digit <= 9 && digitSprites != null &&
+               digit < digitSprites.Length && digitSprites[digit] != null;
+    }
+
+    private void ShowDigitPopup(Transform target, Vector2 screenOffset, Vector2 anchoredPosition,
+        string value, PopupType popupType, Sprite icon, Color? iconTint)
+    {
+        bool negative = value.Length > 0 && value[0] == '-';
+        if (negative)
+            value = value.Substring(1);
+
+        bool showPrefix = ShouldShowRecoveryPrefix(popupType);
+        icon ??= GetRecoveryIcon(popupType);
 
         GameObject rootObject = new GameObject("DamageDigit_" + value);
         activePopupObjects.Add(rootObject);
@@ -777,9 +857,13 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = GetDigitPopupSize(value.Length, popupType);
+        rect.sizeDelta = GetDigitPopupSize(value, showPrefix, icon);
+        HUDSlot hud = IsHudPopup(popupType) ? GetTargetHud(target) : null;
+        float popupScale = GetEffectChangePopupScale(popupType);
+        rect.localScale = Vector3.one * (startScale * popupScale);
+        anchoredPosition = RefreshTargetCanvasPosition(target, screenOffset, anchoredPosition, hud,
+            rect.rect.height * rect.localScale.y);
         rect.anchoredPosition = ClampPopupPosition(rect, anchoredPosition);
-        rect.localScale = Vector3.one * startScale;
 
         HorizontalLayoutGroup layoutGroup = rootObject.AddComponent<HorizontalLayoutGroup>();
         layoutGroup.childAlignment = TextAnchor.MiddleCenter;
@@ -793,19 +877,19 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         Color popupColor = GetPopupColor(popupType);
         int siblingIndex = 0;
 
-        if (ShouldShowRecoveryPrefix(popupType))
-        {
-            if (CreateRecoveryIcon(rect, popupType, siblingIndex, popupColor))
-                siblingIndex++;
+        if (icon != null && (showPrefix || popupType == PopupType.RelicActivation))
+            CreateRecoveryIcon(rect, icon, siblingIndex++, iconTint ?? popupColor);
 
-            CreateSignText(rect, siblingIndex, popupColor, popupType == PopupType.HealthLoss ? "-" : "+");
+        if (showPrefix)
+            CreatePopupGlyph(rect, siblingIndex++, popupColor, negative ? "-" : "+", 0.55f);
+
+        foreach (char character in value)
+        {
+            if (HasDigitSprite(character))
+                CreateDigitImage(rect, character - '0', siblingIndex, popupColor);
+            else
+                CreatePopupGlyph(rect, siblingIndex, popupColor, character.ToString(), GetGlyphWidth(character));
             siblingIndex++;
-        }
-
-        for (int i = 0; i < value.Length; i++)
-        {
-            int digit = value[i] - '0';
-            CreateDigitImage(rect, digit, siblingIndex + i, popupColor);
         }
 
         CanvasGroup canvasGroup = rootObject.AddComponent<CanvasGroup>();
@@ -813,7 +897,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
 
-        StartCoroutine(AnimateAndDestroy(rect, canvasGroup, target, screenOffset, popupType));
+        StartCoroutine(AnimateAndDestroy(rect, canvasGroup, target, screenOffset, popupType, hud, popupScale));
     }
 
     private Vector2 GetEffectiveDigitSize()
@@ -822,28 +906,32 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         return digitSize * scale;
     }
 
-    private Vector2 GetDigitPopupSize(int digitCount, PopupType popupType)
+    private Vector2 GetDigitPopupSize(string value, bool showPrefix, Sprite icon)
     {
-        digitCount = Mathf.Max(1, digitCount);
+        Vector2 digitSize = GetEffectiveDigitSize();
+        float width = digitSpacing * Mathf.Max(0, value.Length - 1);
+        foreach (char character in value)
+            width += digitSize.x * GetGlyphWidth(character);
 
-        Vector2 effectiveDigitSize = GetEffectiveDigitSize();
-        float width = effectiveDigitSize.x * digitCount + digitSpacing * Mathf.Max(0, digitCount - 1);
-        float height = effectiveDigitSize.y;
+        if (showPrefix)
+            width += digitSize.x * 0.55f + recoveryPrefixSpacing;
+        if (icon != null)
+            width += recoveryIconSize.x + recoveryPrefixSpacing;
 
-        if (ShouldShowRecoveryPrefix(popupType))
-        {
-            Sprite icon = GetRecoveryIcon(popupType);
-            if (icon != null)
-            {
-                width += recoveryIconSize.x + recoveryPrefixSpacing;
-                height = Mathf.Max(height, recoveryIconSize.y);
-            }
+        return new Vector2(Mathf.Max(digitSize.x, width),
+            icon != null ? Mathf.Max(digitSize.y, recoveryIconSize.y) : digitSize.y);
+    }
 
-            width += effectiveDigitSize.x * 0.55f + recoveryPrefixSpacing;
-        }
+    private static float GetGlyphWidth(char character) => character == '.' ? 0.28f : 1f;
 
-        width = Mathf.Max(effectiveDigitSize.x, width);
-        return new Vector2(width, height);
+    private bool IsHudPopup(PopupType popupType)
+    {
+        return ShouldShowRecoveryPrefix(popupType) || popupType == PopupType.RelicActivation;
+    }
+
+    private float GetEffectChangePopupScale(PopupType popupType)
+    {
+        return IsHudPopup(popupType) || popupType == PopupType.HealthLoss ? effectChangePopupScale : 1f;
     }
 
     private bool ShouldShowRecoveryPrefix(PopupType popupType)
@@ -851,7 +939,8 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         return popupType == PopupType.ArmorGain ||
                popupType == PopupType.CostRecovery ||
                popupType == PopupType.UniqueResource ||
-               popupType == PopupType.HealthRecovery;
+               popupType == PopupType.HealthRecovery ||
+               popupType == PopupType.StatusChange;
     }
 
     private Sprite GetRecoveryIcon(PopupType popupType)
@@ -867,12 +956,8 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         };
     }
 
-    private bool CreateRecoveryIcon(RectTransform parent, PopupType popupType, int order, Color popupColor)
+    private void CreateRecoveryIcon(RectTransform parent, Sprite iconSprite, int order, Color popupColor)
     {
-        Sprite iconSprite = GetRecoveryIcon(popupType);
-        if (iconSprite == null)
-            return false;
-
         GameObject imageObject = new GameObject("RecoveryIcon");
         imageObject.transform.SetParent(parent, false);
 
@@ -891,16 +976,14 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         layoutElement.preferredHeight = recoveryIconSize.y;
         layoutElement.minWidth = recoveryIconSize.x;
         layoutElement.minHeight = recoveryIconSize.y;
-
-        return true;
     }
 
-    private void CreateSignText(RectTransform parent, int order, Color popupColor, string sign)
+    private void CreatePopupGlyph(RectTransform parent, int order, Color popupColor, string glyph, float widthScale)
     {
         Vector2 effectiveDigitSize = GetEffectiveDigitSize();
-        float plusWidth = effectiveDigitSize.x * 0.55f;
+        float glyphWidth = effectiveDigitSize.x * widthScale;
 
-        GameObject plusObject = new GameObject("RecoveryPlus");
+        GameObject plusObject = new GameObject("PopupGlyph");
         plusObject.transform.SetParent(parent, false);
 
         TextMeshProUGUI plusText = plusObject.AddComponent<TextMeshProUGUI>();
@@ -909,19 +992,19 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         plusText.textWrappingMode = TextWrappingModes.NoWrap;
         plusText.color = popupColor;
         plusText.fontSize = GetEffectiveStartFontSize();
-        LocaleTMPFontGuard.SetText(plusText, sign);
+        LocaleTMPFontGuard.SetText(plusText, glyph);
 
         if (useBoldText)
             plusText.fontStyle = FontStyles.Bold;
 
         RectTransform plusRect = plusText.GetComponent<RectTransform>();
-        plusRect.sizeDelta = new Vector2(plusWidth, effectiveDigitSize.y);
+        plusRect.sizeDelta = new Vector2(glyphWidth, effectiveDigitSize.y);
         plusRect.SetSiblingIndex(order);
 
         LayoutElement layoutElement = plusObject.AddComponent<LayoutElement>();
-        layoutElement.preferredWidth = plusWidth + recoveryPrefixSpacing;
+        layoutElement.preferredWidth = glyphWidth + recoveryPrefixSpacing;
         layoutElement.preferredHeight = effectiveDigitSize.y;
-        layoutElement.minWidth = plusWidth + recoveryPrefixSpacing;
+        layoutElement.minWidth = glyphWidth + recoveryPrefixSpacing;
         layoutElement.minHeight = effectiveDigitSize.y;
     }
 
@@ -983,7 +1066,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         return endFontSize * Mathf.Max(0.01f, digitVisualScaleMultiplier);
     }
 
-    private void ShowTextFallbackPopup(Transform target, Vector2 screenOffset, Vector2 anchoredPosition, int damage, PopupType popupType)
+    private void ShowTextFallbackPopup(Transform target, Vector2 screenOffset, Vector2 anchoredPosition, string damage, PopupType popupType)
     {
         GameObject textObject = new GameObject("DamageText_" + damage);
         activePopupObjects.Add(textObject);
@@ -994,15 +1077,15 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(330f, 165f);
+        rect.localScale = Vector3.one * GetEffectChangePopupScale(popupType);
         rect.anchoredPosition = ClampPopupPosition(rect, anchoredPosition);
-        rect.localScale = Vector3.one;
 
         TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
         text.raycastTarget = false;
         text.alignment = TextAlignmentOptions.Center;
         text.color = GetPopupColor(popupType);
         text.fontSize = GetEffectiveStartFontSize();
-        LocaleTMPFontGuard.SetText(text, ShouldShowRecoveryPrefix(popupType) ? $"{(popupType == PopupType.HealthLoss ? "-" : "+")}{damage}" : damage.ToString());
+        LocaleTMPFontGuard.SetText(text, damage);
 
         if (useBoldText)
             text.fontStyle = FontStyles.Bold;
@@ -1035,7 +1118,7 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Overflow;
-        text.color = GetPopupColor(popupType);
+        text.color = popupType == PopupType.Damage ? digitColor : GetPopupColor(popupType);
         float popupStartFontSize = fontSize > 0f ? fontSize : GetEffectiveStartFontSize();
         float defaultStartFontSize = Mathf.Max(1f, GetEffectiveStartFontSize());
         float popupEndFontSize = fontSize > 0f
@@ -1213,7 +1296,9 @@ public class BattleDamageTextPopupUI : MonoBehaviour
             PopupType.UniqueResource => uniqueResourceColor,
             PopupType.HealthRecovery => healthRecoveryColor,
             PopupType.HealthLoss => healthRecoveryColor,
-            _ => damageColor
+            PopupType.RelicActivation => Color.white,
+            PopupType.Damage => damageColor,
+            _ => digitColor
         };
     }
 
@@ -1227,6 +1312,8 @@ public class BattleDamageTextPopupUI : MonoBehaviour
             PopupType.UniqueResource => Vector2.up * armorUpCanvasMove,
             PopupType.HealthRecovery => Vector2.up * armorUpCanvasMove,
             PopupType.HealthLoss => Vector2.up * armorUpCanvasMove,
+            PopupType.StatusChange => Vector2.up * armorUpCanvasMove,
+            PopupType.RelicActivation => Vector2.up * armorUpCanvasMove,
             _ => GetDisappearEndOffset()
         };
 
@@ -1247,8 +1334,23 @@ public class BattleDamageTextPopupUI : MonoBehaviour
             : Vector2.Lerp(Vector2.zero, endOffset, t);
     }
 
-    private Vector2 RefreshTargetCanvasPosition(Transform target, Vector2 screenOffset, Vector2 fallbackPosition)
+    private static HUDSlot GetTargetHud(Transform target)
     {
+        if (target.TryGetComponent(out BattleCharacter character))
+            return character.WorldHUD;
+        return target.TryGetComponent(out MonsterUnit monster) ? monster.WorldHUD : null;
+    }
+
+    private Vector2 RefreshTargetCanvasPosition(Transform target, Vector2 screenOffset, Vector2 fallbackPosition,
+        HUDSlot hud = null, float popupHeight = 0f)
+    {
+        if (hud != null && hud.TryGetBattlePopupScreenAnchor(out Vector2 screenAnchor) &&
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenAnchor,
+                uiCamera, out Vector2 hudPosition))
+        {
+            return hudPosition + Vector2.up * (hudPopupGap + popupHeight * 0.5f);
+        }
+
         return TryGetCanvasPosition(target, screenOffset, out Vector2 currentPosition)
             ? currentPosition
             : fallbackPosition;
@@ -1259,7 +1361,9 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         CanvasGroup canvasGroup,
         Transform target,
         Vector2 screenOffset,
-        PopupType popupType)
+        PopupType popupType,
+        HUDSlot hud,
+        float popupScale)
     {
         if (rect == null || canvasGroup == null)
             yield break;
@@ -1267,8 +1371,8 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         float holdElapsed = 0f;
         Vector2 targetCanvasPosition = rect.anchoredPosition;
         Vector2 endOffset = GetEndOffset(popupType);
-        Vector3 startScaleVector = Vector3.one * startScale;
-        Vector3 endScaleVector = Vector3.one * endScale;
+        Vector3 startScaleVector = Vector3.one * (startScale * popupScale);
+        Vector3 endScaleVector = Vector3.one * (endScale * popupScale);
 
         rect.localScale = startScaleVector;
         canvasGroup.alpha = 1f;
@@ -1276,21 +1380,26 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         while (holdElapsed < holdDuration)
         {
             holdElapsed += Time.unscaledDeltaTime;
-            targetCanvasPosition = RefreshTargetCanvasPosition(target, screenOffset, targetCanvasPosition);
+            targetCanvasPosition = RefreshTargetCanvasPosition(target, screenOffset, targetCanvasPosition, hud,
+                rect.rect.height * rect.localScale.y);
             rect.anchoredPosition = ClampPopupPosition(rect, targetCanvasPosition);
             yield return null;
         }
 
+        float fadeDuration = IsHudPopup(popupType)
+            ? Mathf.Min(duration, QueuedChangeFadeDuration)
+            : duration;
         float elapsed = 0f;
 
-        while (elapsed < duration)
+        while (elapsed < fadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            float t = duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f;
+            float t = Mathf.Clamp01(elapsed / fadeDuration);
             float eased = 1f - Mathf.Pow(1f - t, 3f);
 
-            targetCanvasPosition = RefreshTargetCanvasPosition(target, screenOffset, targetCanvasPosition);
             rect.localScale = Vector3.Lerp(startScaleVector, endScaleVector, eased);
+            targetCanvasPosition = RefreshTargetCanvasPosition(target, screenOffset, targetCanvasPosition, hud,
+                rect.rect.height * rect.localScale.y);
             rect.anchoredPosition = ClampPopupPosition(rect, targetCanvasPosition + GetAnimatedOffset(endOffset, eased, popupType));
             canvasGroup.alpha = Mathf.Lerp(1f, 0f, t);
 

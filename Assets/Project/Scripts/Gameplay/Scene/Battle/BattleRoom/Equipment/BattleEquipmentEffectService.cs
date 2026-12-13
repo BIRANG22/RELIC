@@ -218,8 +218,6 @@ public static partial class BattleEquipmentEffectService
         int addedHalfKarma = KarmaFixedPoint.AddHalfUnits(runtime, SumConfiguredEffectValues(runtime, StartHalfKarma) * KarmaFixedPoint.UnitsPerDisplayValue,
             maxResource, UniqueResourceRuntimeUtility.IsKarma(runtime));
         PublishRelicResult(runtime, StartHalfKarma, StartHalfKarma, addedHalfKarma);
-        PublishRelicResult(runtime, MaxHpEffectId, MaxHpEffectId, SumConfiguredEffectValues(runtime, MaxHpEffectId));
-        PublishRelicResult(runtime, MaxCostEffectId, MaxCostEffectId, SumConfiguredEffectValues(runtime, MaxCostEffectId));
         runtime.CurrentMoveLevel = Mathf.Max(0, GetEffectiveMoveValue(runtime, masterData));
         SyncMoveSkillForMoveValue(runtime);
         runtime.ClearReservedCosts();
@@ -383,6 +381,7 @@ public static partial class BattleEquipmentEffectService
             if (status.Stack <= 0)
                 runtime.StatusEffects.RemoveAt(i);
 
+            BattleDamageTextPopupUI.ShowCharacterStatusChange(runtime.CharacterId, "E_Smite", -1);
             TryMarkBattleEffectApplied(runtime, SmiteConsumedThisTurnStateId);
             ApplyTurnStartArmor(runtime, SumConfiguredEffectValues(runtime, SmiteArmor), SmiteArmor);
             return true;
@@ -429,9 +428,8 @@ public static partial class BattleEquipmentEffectService
         if (runtime == null || runtime.StatusEffects == null)
             return;
 
-        BattleStatusEffectService.TryConsumeOnTrigger(
-            runtime.StatusEffects,
-            LifestealEffectId);
+        if (BattleStatusEffectService.TryConsumeOnTrigger(runtime.StatusEffects, LifestealEffectId))
+            BattleDamageTextPopupUI.ShowCharacterStatusChange(runtime.CharacterId, LifestealEffectId, -1);
     }
 
     public static int GetKillHealAmount(CharacterRuntimeData runtime)
@@ -531,6 +529,7 @@ public static partial class BattleEquipmentEffectService
         int restoredCost = requestedAmount * costRestorePerResource;
         int before = runtime.CurrentCost;
         runtime.CurrentCost = Mathf.Min(Mathf.Max(0, runtime.MaxCost), Mathf.Max(0, before) + restoredCost);
+        BattleDamageTextPopupUI.ShowCostRecovery(runtime.CharacterId, runtime.CurrentCost - before);
         PublishRelicResult(runtime, UniqueResourceOverflowToCostEffectId, "ManaRecovery", runtime.CurrentCost - before);
     }
 
@@ -627,7 +626,9 @@ public static partial class BattleEquipmentEffectService
         if (costRecovery > 0)
         {
             int maxCost = Mathf.Max(0, runtime.MaxCost);
-            runtime.CurrentCost = Mathf.Min(maxCost, Mathf.Max(0, runtime.CurrentCost) + costRecovery);
+            int previousMana = runtime.CurrentCost;
+            runtime.CurrentCost = Mathf.Min(maxCost, Mathf.Max(0, previousMana) + costRecovery);
+            BattleDamageTextPopupUI.ShowCostRecovery(runtime.CharacterId, runtime.CurrentCost - previousMana);
         }
 
         if (armor > 0)
@@ -2043,6 +2044,7 @@ public static partial class BattleEquipmentEffectService
         runtime.CurrentCost = Mathf.Min(
             Mathf.Max(0, runtime.MaxCost),
             Mathf.Max(0, runtime.CurrentCost) + amount);
+        BattleDamageTextPopupUI.ShowCostRecovery(runtime.CharacterId, runtime.CurrentCost - before);
         PublishRelicResult(runtime, sourceId, "ManaRecovery", runtime.CurrentCost - before);
     }
 
@@ -2085,7 +2087,10 @@ public static partial class BattleEquipmentEffectService
             previousResource,
             maxResource);
 
-        UniqueResourceRuntimeUtility.AddDisplay(runtime, modifiedAmount, maxResource);
+        int gainedResource = UniqueResourceRuntimeUtility.AddDisplay(runtime, modifiedAmount, maxResource);
+        if (UniqueResourceRuntimeUtility.IsKarma(runtime))
+            BattleDamageTextPopupUI.ShowKarmaRecovery(runtime.CharacterId,
+                gainedResource / (float)KarmaFixedPoint.UnitsPerDisplayValue);
         PublishRelicResult(runtime, sourceId, "E_Focus", UniqueResourceRuntimeUtility.GetDisplayCurrent(runtime) - previousResource);
 
         if (UniqueResourceRuntimeUtility.GetDisplayCurrent(runtime) == previousResource)
@@ -2332,7 +2337,7 @@ public static partial class BattleEquipmentEffectService
         if (extraFixedDamage > 0)
         {
             int before = target.RuntimeData.CurrentHP + target.RuntimeData.CurrentShield;
-            BattleEffectUtility.StatusDamageMonster(target, extraFixedDamage);
+            BattleEffectUtility.StatusDamageMonster(target, extraFixedDamage, showDamagePopup: false);
             int applied = before - target.RuntimeData.CurrentHP - target.RuntimeData.CurrentShield;
             if (applied > 0)
             {
@@ -2435,6 +2440,7 @@ public static partial class BattleEquipmentEffectService
 
         int before = runtime.CurrentCost;
         runtime.CurrentCost = Mathf.Min(maxCost, runtime.CurrentCost + refund);
+        BattleDamageTextPopupUI.ShowCostRecovery(runtime.CharacterId, runtime.CurrentCost - before);
         PublishRelicResult(runtime, Slot5AttackKillCostRefundEffectId, "ManaRecovery", runtime.CurrentCost - before);
     }
 
@@ -2997,6 +3003,7 @@ public static partial class BattleEquipmentEffectService
             existing.TurnCount = Mathf.Max(existing.TurnCount, 1);
             existing.IsPassive = false;
             existing.SourceSkillId = sourceId;
+            BattleDamageTextPopupUI.ShowCharacterStatusChange(runtime.CharacterId, effectId, stack);
             PublishRelicResult(sourceOwner ?? runtime, sourceId, effectId, stack, runtime.CharacterId);
             return;
         }
@@ -3009,6 +3016,7 @@ public static partial class BattleEquipmentEffectService
             IsPassive = false,
             SourceSkillId = sourceId
         });
+        BattleDamageTextPopupUI.ShowCharacterStatusChange(runtime.CharacterId, effectId, stack);
         PublishRelicResult(sourceOwner ?? runtime, sourceId, effectId, stack, runtime.CharacterId);
     }
 

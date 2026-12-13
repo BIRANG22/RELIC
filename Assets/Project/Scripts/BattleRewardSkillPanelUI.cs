@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Relic.Gameplay.Battle;
@@ -6,6 +6,7 @@ using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
@@ -140,6 +141,10 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     [Header("Offered Skill Effect Tooltip (Below Card)")]
     [SerializeField, Min(0f)] private float offeredSkillEffectTooltipVerticalSpacing = 8f;
     private UnitStatusEffectTooltipUI offeredSkillEffectTooltip;
+    private UnitStatusEffectTooltipUI equippedSkillEffectTooltip;
+    private bool showingEquippedSkillEffects;
+    private Matrix4x4 equippedEffectAnchorMatrix;
+    private Rect equippedEffectAnchorRect;
     private readonly List<StatusEffectRuntimeData> offeredSkillEffectPreview = new();
     private int offeredSkillEffectCardIndex = -1;
     private Matrix4x4 offeredEffectAnchorMatrix;
@@ -151,6 +156,12 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         ShowingGamepadEffects = !ShowingGamepadEffects;
         if (!ShowingGamepadEffects)
             HideOfferedSkillEffectTooltip();
+
+        foreach (RewardSkillEquippedSlotClick slot in replacementSlotHandlers)
+        {
+            if (slot != null && slot.TryRefreshGamepadTooltip())
+                break;
+        }
     }
 
     [Header("Skip Reward Button")]
@@ -213,7 +224,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private bool IsSkipInteractionLocked()
     {
-        return processing || clickedCardIndex >= 0 || pendingReplacementCard >= 0;
+        return processing || (clickedCardIndex >= 0 && !IsSelectingReplacementSlot);
     }
 
     private void LockSkipButtonForSelection()
@@ -277,7 +288,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private int clickedCardIndex = -1;
     private readonly Button[] buttons = new Button[3];
     private readonly string[] characterIds = new string[3];
-    private string battleOfferCharacterId;
     private readonly SkillMasterData[] offeredSkills = new SkillMasterData[3];
     private readonly GameObject[] activeRarityVfx = new GameObject[3];
     private readonly Coroutine[] pendingRarityVfx = new Coroutine[3];
@@ -410,7 +420,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         ResetAllCardScales();
         ClearEquippedSkillVfx();
         clickedCardIndex = -1;
-        List<SkillMasterData> offers = BuildOffers(skill, data);
+        List<SkillMasterData> offers = BuildOffers(skill, data, out string battleOfferCharacterId);
         Debug.Log($"[BattleRewardSkillPanelUI] Reward rarity: {skill.Rarity}, offers: {offers.Count} / {string.Join(", ", offers.ConvertAll(x => x.SkillId))}");
         for (int i = 0; i < 3; i++)
         {
@@ -746,7 +756,10 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     {
         if (equippedSkillTooltipAnchor != null && equippedSkillTooltipPanel != null &&
             equippedSkillTooltipPanel.gameObject.activeInHierarchy)
+        {
             PositionEquippedSkillTooltip();
+            RefreshEquippedSkillEffectPosition();
+        }
         if (reward == null) return;
         RefreshOfferedSkillEffectTooltip();
         // Treat exits and enters in the same frame as a single focus change.
@@ -862,7 +875,8 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         }
     }
 
-    internal void OnEquippedSkillHover(RectTransform anchor, string skillId, bool hovered)
+    internal void OnEquippedSkillHover(RectTransform anchor, string skillId, bool hovered,
+        bool showGamepadEffects = false)
     {
         if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
         {
@@ -946,6 +960,49 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (wasHidden) equippedSkillTooltipGroup.alpha = 0f;
         PositionEquippedSkillTooltip();
         FadeEquippedSkillTooltip(1f, equippedSkillTooltipFadeIn);
+
+        ClearEquippedSkillEffects();
+        if (!showGamepadEffects)
+            return;
+
+        List<StatusEffectRuntimeData> effects = BuildEffectPreview(skill);
+        if (effects.Count == 0)
+            return;
+
+        equippedSkillEffectTooltip ??= UnitStatusEffectTooltipUI.GetOrCreate();
+        if (equippedSkillEffectTooltip == null)
+            return;
+
+        equippedSkillEffectTooltip.ShowSkillEffectList(equippedSkillTooltipPanel, effects,
+            equippedSkillTooltipPanel, null, Vector2.zero, offeredSkillEffectTooltipVerticalSpacing,
+            placement: SkillEffectTooltipPlacement.AboveRight);
+        showingEquippedSkillEffects = true;
+        equippedEffectAnchorMatrix = equippedSkillTooltipPanel.localToWorldMatrix;
+        equippedEffectAnchorRect = equippedSkillTooltipPanel.rect;
+    }
+
+    private void RefreshEquippedSkillEffectPosition()
+    {
+        if (!showingEquippedSkillEffects || equippedSkillEffectTooltip == null)
+            return;
+
+        Matrix4x4 matrix = equippedSkillTooltipPanel.localToWorldMatrix;
+        Rect rect = equippedSkillTooltipPanel.rect;
+        if (matrix == equippedEffectAnchorMatrix && rect == equippedEffectAnchorRect)
+            return;
+
+        equippedEffectAnchorMatrix = matrix;
+        equippedEffectAnchorRect = rect;
+        equippedSkillEffectTooltip.UpdateSkillEffectListPosition(equippedSkillTooltipPanel,
+            equippedSkillTooltipPanel, null, Vector2.zero, offeredSkillEffectTooltipVerticalSpacing,
+            SkillEffectTooltipPlacement.AboveRight);
+    }
+
+    private void ClearEquippedSkillEffects()
+    {
+        showingEquippedSkillEffects = false;
+        if (equippedSkillTooltipPanel != null)
+            equippedSkillEffectTooltip?.HideSkillEffectList(equippedSkillTooltipPanel);
     }
 
     private void PositionEquippedSkillTooltip()
@@ -968,12 +1025,14 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void HideEquippedSkillTooltip()
     {
+        ClearEquippedSkillEffects();
         equippedSkillTooltipAnchor = null;
         FadeEquippedSkillTooltip(0f, equippedSkillTooltipFadeOut);
     }
 
     private void HideEquippedSkillTooltipImmediately()
     {
+        ClearEquippedSkillEffects();
         equippedSkillTooltipAnchor = null;
         if (equippedSkillTooltipFadeRoutine != null)
         {
@@ -1132,23 +1191,56 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         {
             // All active slots are occupied. Wait for the player to click an
             // equipped slot belonging to the selected skill's character.
-            LockSkipButtonForSelection();
             pendingReplacementCard = index;
             pendingReplacementCharacterId = id;
             clickedCardIndex = index;
             // While waiting for the equipped slot choice, dissolve only the other cards.
             // The selected card remains visible until replacement is actually confirmed.
             PlaySelectionCardEffects(index, false);
+            SetSkipRevealState(true);
             RefreshReplacementSlotHovers();
             return;
         }
         ConfirmSkillSelection(index, id, skill.SkillId.Trim(), character, target);
     }
 
+    internal bool IsSelectingReplacementSlot => reward != null && !processing && pendingReplacementCard >= 0;
+
+    internal static string GetReplacementActionLabel()
+    {
+        string translated = GameLocalization.Get("common.replace", string.Empty);
+        if (!string.IsNullOrWhiteSpace(translated))
+            return translated;
+
+        string locale = LocalizationSettings.SelectedLocale?.Identifier.Code;
+        if (locale == null)
+            return "교체";
+        if (locale.StartsWith("ko", StringComparison.OrdinalIgnoreCase))
+            return "교체";
+        if (locale.StartsWith("ja", StringComparison.OrdinalIgnoreCase))
+            return "入れ替え";
+        if (locale.StartsWith("zh-Hant", StringComparison.OrdinalIgnoreCase) ||
+            locale.StartsWith("zh-TW", StringComparison.OrdinalIgnoreCase))
+            return "替換";
+        if (locale.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+            return "替换";
+        if (locale.StartsWith("es", StringComparison.OrdinalIgnoreCase))
+            return "Reemplazar";
+        return "Replace";
+    }
+
+    internal void CollectGamepadReplacementTargets(List<GameObject> targets)
+    {
+        foreach (RewardSkillEquippedSlotClick slot in replacementSlotHandlers)
+        {
+            if (slot != null && slot.CanReplace && GamepadNavigationScope.IsUsable(slot.gameObject))
+                targets.Add(slot.gameObject);
+        }
+    }
+
     internal bool CanShowReplacementHover(string characterId, int equippedIndex)
     {
-        return reward != null && !processing && pendingReplacementCard >= 0 &&
-            equippedIndex >= 1 && equippedIndex <= 3 &&
+        return IsSelectingReplacementSlot && equippedIndex >= 1 && equippedIndex <= 3 &&
             string.Equals(characterId, pendingReplacementCharacterId, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -1179,6 +1271,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private void ConfirmSkillSelection(int index, string id, string skillId, CharacterRuntimeData character, int target)
     {
         ClearSkillSlotPreviewVfx();
+        HideEquippedSkillTooltipImmediately();
         LockSkipButtonForSelection();
         // Replacement mode already started the unselected-card dissolve.
         // Fade the selected card only after the player confirms the replacement slot.
@@ -1736,6 +1829,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (tutorial03RewardDialoguePending || reward == null || processing || !skipRevealComplete || !gameObject.activeInHierarchy) return;
         PlaySkipClickSfx();
         HideOfferedSkillEffectTooltip();
+        HideEquippedSkillTooltipImmediately();
         processing = true;
         ClearSkillSlotPreviewVfx();
         SetSkipRevealState(false);
@@ -2183,66 +2277,69 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     // For battle rewards, choose one party character and offer up to three unique memories for that character.
     // The event reward source carries the selection filter; a random memory is not
     // restricted to the rarity of the placeholder skill selected by the event system.
-    // Decide the battle reward owner once, before its reward slot is drawn.
-    // Store the same three offers so clicking the slot cannot reroll a different owner.
-    public static void PrepareBattleRewardForMark(BattleRewardData rewardData)
+    internal static bool PrepareBattleSkillReward(BattleRewardData rewardData)
     {
         if (rewardData == null || rewardData.Type != BattleRewardType.Skill ||
             string.IsNullOrWhiteSpace(rewardData.RewardId) ||
             string.IsNullOrWhiteSpace(rewardData.SourceKey) ||
             !rewardData.SourceKey.StartsWith("Skill|", StringComparison.OrdinalIgnoreCase) ||
-            rewardData.SourceKey.Contains("|BattleOffers="))
-            return;
+            ReadSourceField(rewardData.SourceKey, "|BattleOffers=") != null)
+            return false;
 
-        BattleRewardSkillPanelUI panel = FindPanel();
         DataManager dm = DataManager.Instance;
-        if (panel == null || dm?.SkillDatabase == null ||
+        if (dm?.SkillDatabase == null ||
             !dm.SkillDatabase.TryGet(rewardData.RewardId, out SkillMasterData skill) || skill == null)
-            return;
+            return false;
 
-        List<SkillMasterData> offers = panel.BuildOffers(skill, rewardData);
-        string owner = panel.battleOfferCharacterId;
+        List<SkillMasterData> offers = BuildOffers(skill, rewardData, out string owner);
         if (offers.Count == 0 || string.IsNullOrWhiteSpace(owner))
-            return;
+            return false;
 
         rewardData.SourceKey += "|BattleOwner=" + owner + "|BattleOffers=" +
-            string.Join(",", offers.ConvertAll(x => x.SkillId));
+            string.Join(",", offers.ConvertAll(offer => offer.SkillId));
+        return true;
     }
 
-    private List<SkillMasterData> BuildOffers(SkillMasterData rewardSkill, BattleRewardData rewardData)
+    internal static string GetPreparedBattleOfferOwner(BattleRewardData rewardData) =>
+        ReadSourceField(rewardData?.SourceKey, "|BattleOwner=");
+
+    private static string ReadSourceField(string source, string field)
     {
-        List<SkillMasterData> offers = new List<SkillMasterData>();
+        if (string.IsNullOrEmpty(source))
+            return null;
+
+        int index = source.IndexOf(field, StringComparison.OrdinalIgnoreCase);
+        if (index < 0)
+            return null;
+
+        int start = index + field.Length;
+        int end = source.IndexOf('|', start);
+        return (end < 0 ? source.Substring(start) : source.Substring(start, end - start)).Trim();
+    }
+
+    private static List<SkillMasterData> BuildOffers(SkillMasterData rewardSkill, BattleRewardData rewardData,
+        out string battleOfferCharacterId)
+    {
+        var offers = new List<SkillMasterData>();
         battleOfferCharacterId = null;
         DataManager dm = DataManager.Instance;
-        if (dm?.SkillDatabase == null || dm.PartyRuntimeStore == null) return offers;
+        if (dm?.SkillDatabase == null || dm.PartyRuntimeStore == null)
+            return offers;
 
-        // Previously chosen battle owner and offers must be reused after opening the panel.
-        string preparedSource = rewardData?.SourceKey ?? string.Empty;
-        int preparedIndex = preparedSource.IndexOf("|BattleOffers=", StringComparison.OrdinalIgnoreCase);
-        if (preparedIndex >= 0)
+        string preparedOffers = ReadSourceField(rewardData?.SourceKey, "|BattleOffers=");
+        if (preparedOffers != null)
         {
-            int ownerIndex = preparedSource.IndexOf("|BattleOwner=", StringComparison.OrdinalIgnoreCase);
-            if (ownerIndex >= 0)
+            battleOfferCharacterId = GetPreparedBattleOfferOwner(rewardData);
+            foreach (string skillId in preparedOffers.Split(','))
             {
-                int start = ownerIndex + "|BattleOwner=".Length;
-                int end = preparedSource.IndexOf('|', start);
-                battleOfferCharacterId = (end < 0 ? preparedSource.Substring(start) :
-                    preparedSource.Substring(start, end - start)).Trim();
-            }
-            int startOffers = preparedIndex + "|BattleOffers=".Length;
-            int endOffers = preparedSource.IndexOf('|', startOffers);
-            string value = endOffers < 0 ? preparedSource.Substring(startOffers) :
-                preparedSource.Substring(startOffers, endOffers - startOffers);
-            foreach (string skillId in value.Split(','))
-                if (offers.Count < 3 && dm.SkillDatabase.TryGet(skillId.Trim(), out SkillMasterData offered) &&
-                    offered != null && !offers.Exists(x => x.SkillId == offered.SkillId))
+                if (offers.Count == 3)
+                    break;
+
+                if (dm.SkillDatabase.TryGet(skillId.Trim(), out SkillMasterData offered) &&
+                    offered != null && !offers.Exists(item => item.SkillId == offered.SkillId))
                     offers.Add(offered);
-            // Saved offers are stable if complete. Older saves may contain
-            // only one or two offers; rebuild those instead of showing fewer
-            // than three cards when the character still has enough memories.
-            if (offers.Count >= 3) return offers;
-            offers.Clear();
-            battleOfferCharacterId = null;
+            }
+            return offers;
         }
 
         // Event selections explicitly supply the three weighted, character-filtered offers.
@@ -2399,7 +2496,9 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         {
             while (offers.Count < 3 && candidates.Count > 0)
             {
-                int index = UnityEngine.Random.Range(0, candidates.Count);
+                int index = isBattleDrop
+                    ? BattleRandom.Range(0, candidates.Count)
+                    : UnityEngine.Random.Range(0, candidates.Count);
                 offers.Add(candidates[index]);
                 candidates.RemoveAt(index);
             }
@@ -2791,7 +2890,14 @@ public sealed class RewardSkillEquippedSlotClick : MonoBehaviour, IPointerClickH
     private int equippedIndex = -1;
     private bool occupied;
     private bool pointerInside;
+    private bool gamepadFocused;
+    private Image backImage;
+    private GameObject selectIndicator;
+    private Color normalBackColor;
+    private bool backHighlighted;
     private string tooltipSkillId;
+
+    internal bool CanReplace => occupied && panel != null && panel.CanShowReplacementHover(characterId, equippedIndex);
 
     public void Configure(BattleRewardSkillPanelUI owner, string id, int index, bool hasSkill)
     {
@@ -2799,6 +2905,10 @@ public sealed class RewardSkillEquippedSlotClick : MonoBehaviour, IPointerClickH
         characterId = id;
         equippedIndex = index;
         occupied = hasSkill;
+        if (backImage == null)
+            backImage = transform.Find("Back")?.GetComponent<Image>();
+        if (selectIndicator == null)
+            selectIndicator = transform.Find("Select")?.gameObject;
         // The old Hover/Text label is no longer used. Keep it hidden.
         Transform oldHover = transform.Find("Hover");
         if (oldHover != null) oldHover.gameObject.SetActive(false);
@@ -2809,20 +2919,60 @@ public sealed class RewardSkillEquippedSlotClick : MonoBehaviour, IPointerClickH
 
     public void RefreshHover()
     {
-        if (panel != null)
-            panel.SetReplacementSlotPreview(characterId, equippedIndex, pointerInside && occupied);
+        bool highlighted = pointerInside && CanReplace;
+        if (selectIndicator != null && selectIndicator.activeSelf != (highlighted && gamepadFocused))
+            selectIndicator.SetActive(highlighted && gamepadFocused);
+
+        if (backImage != null && backHighlighted != highlighted)
+        {
+            backHighlighted = highlighted;
+            if (highlighted)
+            {
+                normalBackColor = backImage.color;
+                Color color = UIHoverColor.LobbyBackHighlight;
+                color.a = normalBackColor.a;
+                backImage.color = color;
+            }
+            else
+            {
+                backImage.color = normalBackColor;
+            }
+        }
+
+        panel?.SetReplacementSlotPreview(characterId, equippedIndex, highlighted);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
         pointerInside = true;
-        panel?.OnEquippedSkillHover(transform as RectTransform, tooltipSkillId, true);
+        gamepadFocused = GamepadNavigationRouter.Dispatching && GamepadNavigationRouter.IsGamepadFocused(transform);
+        RefreshTooltip();
         RefreshHover();
+    }
+
+    internal bool TryRefreshGamepadTooltip()
+    {
+        if (!gamepadFocused || !pointerInside)
+            return false;
+
+        RefreshTooltip();
+        return true;
+    }
+
+    private void RefreshTooltip()
+    {
+        if (panel == null)
+            return;
+
+        bool showEffects = gamepadFocused && panel.ShowingGamepadEffects;
+        bool showTooltip = pointerInside && (!gamepadFocused || showEffects);
+        panel.OnEquippedSkillHover(transform as RectTransform, tooltipSkillId, showTooltip, showEffects);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         pointerInside = false;
+        gamepadFocused = false;
         panel?.OnEquippedSkillHover(null, null, false);
         RefreshHover();
     }
@@ -2836,6 +2986,7 @@ public sealed class RewardSkillEquippedSlotClick : MonoBehaviour, IPointerClickH
     private void OnDisable()
     {
         pointerInside = false;
+        gamepadFocused = false;
         panel?.OnEquippedSkillHover(null, null, false);
         RefreshHover();
     }

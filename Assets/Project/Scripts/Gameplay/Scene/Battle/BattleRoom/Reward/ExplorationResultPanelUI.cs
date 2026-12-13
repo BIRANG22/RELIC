@@ -87,6 +87,11 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     private static readonly Color EmptyAcquiredSlotLineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
     private ExplorationResultCharacterRowUI statisticsOverlayOwner;
     private bool statisticsOverlayPinned;
+    private readonly List<RectTransform> gamepadStatisticsOverlays = new();
+    internal bool ShowingGamepadStatistics { get; private set; }
+
+    internal bool CanToggleGamepadStatistics => result != null && !isTransitioning && !terminalEndingShown &&
+        statisticsOverlayRoot != null && characterRows != null;
     private Coroutine resultCountUpCoroutine;
     private float targetElapsedSeconds;
     private int targetNormalBattleCount;
@@ -226,6 +231,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         tutorialFirstClearBonus = runtime?.IsTutorialBattle == true &&
             !TutorialSettings.HasClaimedFirstCompletionExperience ? 300 : 0;
         tutorialFirstClearBonusApplied = false;
+        HideGamepadStatistics();
         statisticsOverlayOwner = null;
         statisticsOverlayPinned = false;
         if (statisticsOverlayRoot != null)
@@ -479,6 +485,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        HideGamepadStatistics();
         HideSlotName();
         Canvas.willRenderCanvases -= SyncHardModeBackdropBlurs;
         StopResultCountUp(true);
@@ -1039,10 +1046,13 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         List<string> displayIds = new List<string>();
         if (value?.QuestRewardItemIds != null)
         {
-            foreach (string id in value.QuestRewardItemIds)
+            foreach (string savedItemId in value.QuestRewardItemIds)
+            {
+                string id = TrialUnlockProgress.ResolveQuestRewardItemId(savedItemId);
                 if (!string.IsNullOrWhiteSpace(id) && !displayIds.Exists(existing =>
                         string.Equals(existing, id, StringComparison.OrdinalIgnoreCase)))
                     displayIds.Add(id);
+            }
         }
         if (value?.BagItemIds != null)
         {
@@ -1066,11 +1076,11 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         for (int i = 0; i < stacks.Count; i++)
         {
             BagItemStack stack = stacks[i];
-            if (!string.Equals(stack.ItemId, "Item_013", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(stack.ItemId, TrialUnlockProgress.AwakeningCoreItemId, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            displayIds.RemoveAll(id => string.Equals(id, "Item_013", StringComparison.OrdinalIgnoreCase));
-            displayIds.Insert(0, "Item_013");
+            displayIds.RemoveAll(id => string.Equals(id, TrialUnlockProgress.AwakeningCoreItemId, StringComparison.OrdinalIgnoreCase));
+            displayIds.Insert(0, TrialUnlockProgress.AwakeningCoreItemId);
             stacks = BagItemStackUtility.BuildStacks(displayIds);
             break;
         }
@@ -1287,7 +1297,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         string text,
         RectTransform source)
     {
-        if (statisticsOverlayPinned && statisticsOverlayOwner != owner)
+        if (ShowingGamepadStatistics || (statisticsOverlayPinned && statisticsOverlayOwner != owner))
             return;
 
         ShowStatisticsOverlayInternal(owner, text, source);
@@ -1308,6 +1318,9 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         string text,
         RectTransform source)
     {
+        if (ShowingGamepadStatistics)
+            return;
+
         if (statisticsOverlayPinned && statisticsOverlayOwner == owner)
         {
             statisticsOverlayPinned = false;
@@ -1321,6 +1334,62 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         ShowStatisticsOverlayInternal(owner, text, source);
     }
 
+    internal void ToggleGamepadStatistics()
+    {
+        if (ShowingGamepadStatistics)
+        {
+            HideGamepadStatistics();
+            return;
+        }
+        if (!CanToggleGamepadStatistics)
+            return;
+
+        statisticsOverlayOwner = null;
+        statisticsOverlayPinned = false;
+        statisticsOverlayRoot.SetActive(false);
+        Canvas.ForceUpdateCanvases();
+
+        int overlayIndex = 0;
+        foreach (ExplorationResultCharacterRowUI row in characterRows)
+        {
+            if (row == null || !row.isActiveAndEnabled || row.CurrentStatistics == null ||
+                row.StatisticsOverlayAnchor == null)
+                continue;
+
+            if (overlayIndex == gamepadStatisticsOverlays.Count)
+            {
+                GameObject copy = Instantiate(statisticsOverlayRoot, statisticsOverlayRoot.transform.parent, false);
+                copy.name = statisticsOverlayRoot.name + "_Gamepad" + (overlayIndex + 1);
+                CanvasGroup group = copy.GetComponent<CanvasGroup>();
+                if (group == null)
+                    group = copy.AddComponent<CanvasGroup>();
+                group.blocksRaycasts = false;
+                group.interactable = false;
+                gamepadStatisticsOverlays.Add((RectTransform)copy.transform);
+            }
+
+            RectTransform overlay = gamepadStatisticsOverlays[overlayIndex++];
+            if (!BindStatisticsOverlayValues(overlay, row.CurrentStatistics))
+                SetText(overlay.GetComponentInChildren<TMP_Text>(true),
+                    ExplorationResultCharacterRowUI.BuildStatisticsTooltip(row.CurrentStatistics));
+            PositionStatisticsOverlay(overlay, row.StatisticsOverlayAnchor);
+            overlay.SetAsLastSibling();
+            overlay.gameObject.SetActive(true);
+        }
+
+        ShowingGamepadStatistics = overlayIndex > 0;
+    }
+
+    internal void HideGamepadStatistics()
+    {
+        ShowingGamepadStatistics = false;
+        foreach (RectTransform overlay in gamepadStatisticsOverlays)
+        {
+            if (overlay != null)
+                overlay.gameObject.SetActive(false);
+        }
+    }
+
     private void ShowStatisticsOverlayInternal(
         ExplorationResultCharacterRowUI owner,
         string text,
@@ -1330,21 +1399,20 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             return;
 
         statisticsOverlayOwner = owner;
-        bool structured = BindStatisticsOverlayValues(owner != null ? owner.CurrentStatistics : null);
+        bool structured = BindStatisticsOverlayValues(statisticsOverlayRoot.transform,
+            owner != null ? owner.CurrentStatistics : null);
         if (!structured)
             SetText(statisticsOverlayText, text);
-        PositionStatisticsOverlay(source);
+        PositionStatisticsOverlay(statisticsOverlayRect, source);
         statisticsOverlayRoot.SetActive(true);
         statisticsOverlayRoot.transform.SetAsLastSibling();
     }
 
     // 새 통계 오버레이의 항목별 Value 및 타이틀을 캐릭터 데이터와 연결합니다.
-    private bool BindStatisticsOverlayValues(BattleRunCharacterStatisticsData data)
+    private static bool BindStatisticsOverlayValues(Transform root, BattleRunCharacterStatisticsData data)
     {
-        if (statisticsOverlayRoot == null || data == null)
+        if (root == null || data == null)
             return false;
-
-        Transform root = statisticsOverlayRoot.transform;
         // 기존 단일 텍스트 툴팁 프리팹과 호환됩니다.
         if (FindChildRecursive(root, "Kill_count") == null ||
             FindChildRecursive(root, "Damage_dealt") == null ||
@@ -1389,11 +1457,11 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         SetText(label, GameLocalization.Get(key, fallback));
     }
 
-    private void PositionStatisticsOverlay(RectTransform source)
+    private void PositionStatisticsOverlay(RectTransform overlay, RectTransform source)
     {
         RectTransform boundary = statisticsOverlayBoundary != null
             ? statisticsOverlayBoundary
-            : statisticsOverlayRect.parent as RectTransform;
+            : overlay.parent as RectTransform;
         if (boundary == null)
             return;
 
@@ -1403,11 +1471,11 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         Vector2 boundaryLocalPosition = CalculateStatisticsOverlayPosition(
             localBottomRight,
             boundary.rect,
-            statisticsOverlayRect.rect.size,
-            statisticsOverlayRect.pivot,
+            overlay.rect.size,
+            overlay.pivot,
             new Vector2(12f, 12f));
-        Vector2 overlayAnchor = (statisticsOverlayRect.anchorMin + statisticsOverlayRect.anchorMax) * 0.5f;
-        statisticsOverlayRect.anchoredPosition = ConvertBoundaryLocalToAnchoredPosition(
+        Vector2 overlayAnchor = (overlay.anchorMin + overlay.anchorMax) * 0.5f;
+        overlay.anchoredPosition = ConvertBoundaryLocalToAnchoredPosition(
             boundaryLocalPosition,
             boundary.rect,
             overlayAnchor);
@@ -1644,6 +1712,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         }
 
         terminalEndingShown = true;
+        HideGamepadStatistics();
         terminalEndingPanel.SetActive(true);
         terminalEndingPanel.transform.SetAsLastSibling();
 

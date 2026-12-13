@@ -1,11 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// ¿ùµå Ä³¸¯ÅÍÀÇ ¸¶¿ì½º ¿À¹ö¸¦ Character Resources UI·Î Àü´ÞÇÕ´Ï´Ù.
+/// ï¿½ï¿½ï¿½ï¿½ Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ì½º ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Character Resources UIï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 public sealed class BattleMapCharacterResourceHover : MonoBehaviour
 {
+    private static BattleMapCharacterResourceHover hoveredCharacter;
     private BattleCharacterResourcesUI resourcesUI;
+
+    internal bool CanShowPointerHover => isActiveAndEnabled && resourcesUI != null && resourcesUI.isActiveAndEnabled &&
+        !TutorialGuideController.IsModalOpen && !UIPanelButton.IsMenuPanelOpen &&
+        UIManager.Instance?.IsConfirmDialogOpen != true;
     private int partySlotIndex = -1;
     private Transform worldAnchor;
     private BattleCharacterResourcesUI.AnchorMode anchorMode;
@@ -24,17 +29,39 @@ public sealed class BattleMapCharacterResourceHover : MonoBehaviour
 
     private void OnMouseEnter()
     {
-        if (TutorialGuideController.IsModalOpen) return;
-        resourcesUI?.ShowForPartySlot(partySlotIndex, worldAnchor, anchorMode);
+        if (!GamepadNavigationRouter.UsingGamepad && CanShowPointerHover)
+            SetPointerHover(this);
     }
+
+    private void OnMouseOver() => OnMouseEnter();
 
     private void OnMouseExit()
     {
-        resourcesUI?.HideForPartySlot(partySlotIndex);
+        if (!GamepadNavigationRouter.UsingGamepad && hoveredCharacter == this)
+            SetPointerHover(null);
     }
 
     private void OnDisable()
     {
-        resourcesUI?.HideForPartySlot(partySlotIndex);
+        if (hoveredCharacter == this)
+            SetPointerHover(null);
+    }
+
+    internal static void SetPointerHover(BattleMapCharacterResourceHover target)
+    {
+        if (hoveredCharacter == target)
+        {
+            if (target != null && !target.resourcesUI.IsShowingForPartySlot(target.partySlotIndex))
+                target.resourcesUI.ShowForPartySlot(target.partySlotIndex, target.worldAnchor, target.anchorMode);
+            return;
+        }
+
+        BattleMapCharacterResourceHover previous = hoveredCharacter;
+        hoveredCharacter = target;
+        if (previous != null && previous.resourcesUI != null)
+            previous.resourcesUI.HideForPartySlot(previous.partySlotIndex);
+
+        if (target != null)
+            target.resourcesUI.ShowForPartySlot(target.partySlotIndex, target.worldAnchor, target.anchorMode);
     }
 }

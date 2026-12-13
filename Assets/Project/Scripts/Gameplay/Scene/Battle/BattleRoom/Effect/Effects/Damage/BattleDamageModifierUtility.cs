@@ -18,7 +18,8 @@ public static class BattleDamageModifierUtility
     public static bool TryConsumeVulnerableOnDamageTrigger(
         List<StatusEffectRuntimeData> statuses,
         int baseDamage,
-        bool targetWasAlive)
+        bool targetWasAlive,
+        Transform target = null)
     {
         if (!targetWasAlive || baseDamage <= 0 || statuses == null)
             return false;
@@ -36,6 +37,7 @@ public static class BattleDamageModifierUtility
             status.Stack--;
             if (status.Stack <= 0)
                 statuses.RemoveAt(i);
+            BattleDamageTextPopupUI.ShowStatusChange(target, VulnerableEffectId, -1);
             return true;
         }
 

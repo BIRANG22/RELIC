@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
@@ -42,10 +43,10 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private GameObject activeItemIconRarityVfx;
 
     [Header("Reward Relic Effect Tooltip Position")]
-    [Tooltip("Effect tooltips appear to the right of item/Background, aligned to its top-right corner, and stack downward.")]
+    [Tooltip("Gamepad effect cards stack below the bottom center of item/Background.")]
     [SerializeField] private RectTransform rewardEffectTooltipAnchor;
-    [Tooltip("Position relative to the top-right corner of item/Background. X: right (+), Y: up (+).")]
-    [SerializeField] private Vector2 rewardEffectTooltipOffset = new Vector2(10f, 0f);
+    [Tooltip("Offset from the bottom center of item/Background. X: right (+), Y: up (+).")]
+    [SerializeField] private Vector2 rewardEffectTooltipOffset;
     [Tooltip("Vertical spacing between effect tooltip items.")]
     [SerializeField, Min(0f)] private float rewardEffectTooltipSpacing = 8f;
 
@@ -122,6 +123,10 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
     private readonly CharacterEntry[] entries = new CharacterEntry[3];
     internal bool ShowingGamepadEffects { get; private set; }
+    private UnitStatusEffectTooltipUI rewardItemEffectTooltip;
+    private string displayedRewardEffectDescription;
+    private Matrix4x4 rewardEffectAnchorMatrix;
+    private Rect rewardEffectAnchorRect;
 
     internal void ToggleGamepadEffects(GameObject selected)
     {
@@ -487,6 +492,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private void OnDisable()
     {
         ShowingGamepadEffects = false;
+        HideRewardItemEffectTooltips();
         ResetItemIntro();
         RestoreRarityColorImage();
         ClearRarityIndicatorVfx();
@@ -1452,6 +1458,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     {
         // Keep reward buttons locked during intro, guide, and equip sequences.
         UpdateRewardActionButtons();
+        RefreshRewardItemEffectTooltips();
 
         // Recalculate only on resolution changes. Following the animated slot
         // scale every frame makes the tooltip visibly slide on hover.
@@ -1462,6 +1469,67 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
             UpdateTooltipPosition();
             lastTooltipScreenSize = new Vector2Int(Screen.width, Screen.height);
         }
+    }
+
+    private void RefreshRewardItemEffectTooltips()
+    {
+        if (!ShowingGamepadEffects || !GamepadNavigationRouter.UsingGamepad ||
+            GamepadNavigationRouter.UsingGamepadPointer || current == null || resolving ||
+            itemIntroCoroutine != null || rewardEffect == null || !rewardEffect.isActiveAndEnabled ||
+            UIPanelButton.IsMenuPanelOpen || UIManager.Instance?.IsConfirmDialogOpen == true ||
+            UIManager.Instance?.IsOptionPanelOpen == true || UIManager.Instance?.IsRecordPanelOpen == true)
+        {
+            HideRewardItemEffectTooltips();
+            return;
+        }
+
+        RectTransform anchor = RewardEffectTooltipAnchor;
+        if (anchor == null || !anchor.gameObject.activeInHierarchy)
+        {
+            HideRewardItemEffectTooltips();
+            return;
+        }
+
+        string description = rewardEffect.text ?? string.Empty;
+        if (!string.Equals(displayedRewardEffectDescription, description, StringComparison.Ordinal))
+        {
+            HideRewardItemEffectTooltips();
+            displayedRewardEffectDescription = description;
+            List<string> effectIds = RelicDescriptionFormatter.ExtractEffectIds(description);
+            if (effectIds.Count == 0)
+                return;
+
+            rewardItemEffectTooltip = UnitStatusEffectTooltipUI.GetOrCreate();
+            if (rewardItemEffectTooltip == null)
+                return;
+
+            var effects = new List<StatusEffectRuntimeData>(effectIds.Count);
+            foreach (string id in effectIds)
+                effects.Add(new StatusEffectRuntimeData(id, 1));
+
+            rewardEffectAnchorMatrix = anchor.localToWorldMatrix;
+            rewardEffectAnchorRect = anchor.rect;
+            rewardItemEffectTooltip.ShowSkillEffectList(this, effects, anchor, null, RewardEffectTooltipOffset,
+                RewardEffectTooltipSpacing, placement: SkillEffectTooltipPlacement.BelowCenter);
+            return;
+        }
+
+        if (rewardItemEffectTooltip == null ||
+            (rewardEffectAnchorMatrix == anchor.localToWorldMatrix && rewardEffectAnchorRect == anchor.rect))
+            return;
+
+        rewardEffectAnchorMatrix = anchor.localToWorldMatrix;
+        rewardEffectAnchorRect = anchor.rect;
+        rewardItemEffectTooltip.UpdateSkillEffectListPosition(this, anchor, null, RewardEffectTooltipOffset,
+            RewardEffectTooltipSpacing, SkillEffectTooltipPlacement.BelowCenter);
+    }
+
+    private void HideRewardItemEffectTooltips()
+    {
+        displayedRewardEffectDescription = null;
+        if (rewardItemEffectTooltip != null)
+            rewardItemEffectTooltip.HideSkillEffectList(this);
+        rewardItemEffectTooltip = null;
     }
 
     private void UpdateTooltipPosition()

@@ -52,6 +52,8 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     [SerializeField, Min(0f)] private float equipmentBatchWindow = 0.2f;
 
     private readonly System.Collections.Generic.Dictionary<string, int> explicitStatusAmounts = new();
+    private readonly System.Collections.Generic.HashSet<(string Owner, string Relic)> damageRelicIcons = new();
+    private int damageRelicIconFrame = -1;
     private static BattleEffectInfoFeed instance;
     private static bool deferInitialEffects;
     private static bool capturePassiveEffects;
@@ -195,9 +197,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         string effectName = string.Empty;
         if (result.EffectId == "ManaRecovery")
             effectName = GameLocalization.Get("battle.effect_info.mana_recovery", "마나 회복");
-        else if (result.EffectId == "DamageBonus" ||
-            result.EffectId == "E_Turn_Start_Boost_If_One_Attack_Command" ||
-            result.EffectId == "E_Turn_Start_Boost_If_Attack_Command_Count_At_Least")
+        else if (IsDamageRelic(result.EffectId))
             effectName = GameLocalization.Get("common.damage", "피해량");
         else if (manager.EffectDatabase != null && manager.EffectDatabase.TryGet(result.EffectId, out EffectMasterData effect))
             effectName = GameDataLocalization.EffectName(effect);
@@ -206,8 +206,26 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             : result.Amount.ToString();
         string label = GameDataLocalization.RelicName(relic) +
             (string.IsNullOrWhiteSpace(effectName) ? string.Empty : " · " + effectName) + " " + amountText;
+        bool damageRelic = IsDamageRelic(result.EffectId);
         System.Action showWorld = () =>
         {
+            if (damageRelic)
+            {
+                ShowDamageRelicIcon(result, icon);
+                return;
+            }
+
+            // Mana changes already enter the unit popup queue at the point of recovery.
+            if (result.EffectId == "ManaRecovery")
+                return;
+
+            if (result.EffectId == BattleEquipmentEffectService.StartHalfKarma)
+            {
+                BattleDamageTextPopupUI.ShowKarmaRecovery(result.TargetId,
+                    result.Amount / (float)KarmaFixedPoint.UnitsPerDisplayValue);
+                return;
+            }
+
             Transform target = null;
             if (result.Enemy)
             {
@@ -227,7 +245,32 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             pendingInitialPriorities.Add(1);
             pendingInitialActions.Add(showWorld);
         }
+        else if (damageRelic)
+        {
+            showWorld();
+            Spawn(label, icon, result.Enemy, false, 1);
+        }
         else SpawnWithCallback(label, icon, result.Enemy, 1, showWorld);
+    }
+
+    private static bool IsDamageRelic(string effectId) =>
+        effectId is "DamageBonus" or "E_Strike" or "E_Pierce" or
+            "E_Turn_Start_Boost_If_One_Attack_Command" or
+            "E_Turn_Start_Boost_If_Attack_Command_Count_At_Least";
+
+    private void ShowDamageRelicIcon(BattleRelicEffectResult result, Sprite icon)
+    {
+        if (icon == null || string.IsNullOrEmpty(result.OwnerCharacterId))
+            return;
+
+        if (damageRelicIconFrame != Time.frameCount)
+        {
+            damageRelicIcons.Clear();
+            damageRelicIconFrame = Time.frameCount;
+        }
+
+        if (damageRelicIcons.Add((result.OwnerCharacterId, result.RelicId)))
+            BattleDamageTextPopupUI.ShowRelicActivation(result.OwnerCharacterId, icon);
     }
 
     private void OnDisable()
