@@ -227,23 +227,10 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
             return;
 
         string sourceKey = reward.SourceKey ?? string.Empty;
-        int ownerMarker = sourceKey.IndexOf("|BattleOwner=", StringComparison.OrdinalIgnoreCase);
-        if (ownerMarker >= 0)
+        string assignedOwner = BattleRewardSkillPanelUI.GetPreparedBattleOfferOwner(reward);
+        if (!string.IsNullOrEmpty(assignedOwner))
         {
-            int start = ownerMarker + "|BattleOwner=".Length;
-            int end = sourceKey.IndexOf('|', start);
-            string assignedOwner = (end < 0 ? sourceKey.Substring(start) :
-                sourceKey.Substring(start, end - start)).Trim();
-            DataManager manager = DataManager.Instance;
-            if (markIconImage != null && manager?.CharacterIconDatabase != null &&
-                !string.IsNullOrEmpty(assignedOwner) &&
-                !string.Equals(assignedOwner, "ALL", StringComparison.OrdinalIgnoreCase) &&
-                manager.CharacterIconDatabase.TryGetMark(assignedOwner, out Sprite assignedSprite) && assignedSprite != null)
-            {
-                markIconImage.sprite = assignedSprite;
-                markIconImage.enabled = true;
-                markRoot.SetActive(true);
-            }
+            ApplyMemoryMark(assignedOwner);
             return;
         }
 
@@ -283,10 +270,16 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
             characterId = skill?.CharacterId?.Trim();
         }
 
-        if (string.IsNullOrWhiteSpace(characterId) ||
+        ApplyMemoryMark(characterId);
+    }
+
+    private void ApplyMemoryMark(string characterId)
+    {
+        var database = DataManager.Instance?.CharacterIconDatabase;
+        if (markIconImage == null || database == null ||
+            string.IsNullOrWhiteSpace(characterId) ||
             string.Equals(characterId, "ALL", StringComparison.OrdinalIgnoreCase) ||
-            !data.CharacterIconDatabase.TryGetMark(characterId, out Sprite markSprite) ||
-            markSprite == null)
+            !database.TryGetMark(characterId, out Sprite markSprite) || markSprite == null)
             return;
 
         markIconImage.sprite = markSprite;

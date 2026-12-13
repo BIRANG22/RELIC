@@ -5,14 +5,17 @@ public readonly struct BattleRelicEffectResult
 {
     public readonly string RelicId;
     public readonly string TargetId;
+    public readonly string OwnerCharacterId;
     public readonly string EffectId;
     public readonly int Amount;
     public readonly bool Enemy;
 
-    public BattleRelicEffectResult(string relicId, string targetId, string effectId, int amount, bool enemy = false)
+    public BattleRelicEffectResult(string relicId, string targetId, string effectId, int amount,
+        bool enemy = false, string ownerCharacterId = null)
     {
         RelicId = relicId;
         TargetId = targetId;
+        OwnerCharacterId = ownerCharacterId ?? (enemy ? null : targetId);
         EffectId = effectId;
         Amount = amount;
         Enemy = enemy;

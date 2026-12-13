@@ -189,7 +189,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
         public Image CostFillBefore;
         public TMP_Text CostValue;
         public TMP_Text NameText;
-        public readonly Image[] Karma = new Image[5];
+        public readonly (Image Background, GameObject FirstHalf, GameObject SecondHalf)[] Karma =
+            new (Image, GameObject, GameObject)[5];
         public Transform StatusContent;
         public RectTransform StatusBack;
         public readonly List<StatusEffectRuntimeData> StatusTooltipEffects = new();
@@ -1543,7 +1544,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         for (int i = 0; i < view.Karma.Length; i++)
-            view.Karma[i] = GetImage(FindPath(root, $"Resources/Karma/Karma0{i + 1}"));
+        {
+            view.Karma[i] = BindKarmaSlot(FindPath(root, $"Resources/Karma/Karma0{i + 1}"));
+        }
         for (int i = 0; i < view.Runes.Length; i++)
             view.Runes[i] = GetImage(FindPath(root, $"Rune/Rune0{i + 1}/Icon"));
         for (int i = 0; i < view.Artifacts.Length; i++)
@@ -1742,14 +1745,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
             slot.CostValue.text = $"{currentCost}/{maxCost}";
 
         bool isKarma = UniqueResourceRuntimeUtility.IsKarma(runtime);
-        int karma = Mathf.Clamp(runtime.PreviewResource, 0, 5);
-        bool hasHalf = KarmaFixedPoint.PreviewHasHalf(runtime, isKarma);
-        for (int i = 0; i < slot.Karma.Length; i++)
-        {
-            if (slot.Karma[i] != null)
-                slot.Karma[i].color = i < karma ? PartyKarmaOnColor :
-                    i == karma && hasHalf ? Color.Lerp(PartyKarmaOffColor, PartyKarmaOnColor, 0.5f) : PartyKarmaOffColor;
-        }
+        int karma = Mathf.Clamp(KarmaFixedPoint.GetPreviewDisplayFloor(runtime, isKarma), 0, slot.Karma.Length);
+        bool hasHalf = KarmaFixedPoint.PreviewHasHalf(runtime, isKarma) &&
+            runtime.CurrentResource > KarmaFixedPoint.ToInternal(runtime.ReservedResourceCost, isKarma);
+        UpdateKarmaSlots(slot.Karma, karma, hasHalf);
 
         for (int i = 0; i < slot.Runes.Length; i++)
         {
@@ -2791,6 +2790,30 @@ public class BattleCharacterPanelUI : MonoBehaviour
         image.sprite = sprite;
         image.enabled = sprite != null;
         image.preserveAspect = true;
+    }
+
+    internal static (Image Background, GameObject FirstHalf, GameObject SecondHalf) BindKarmaSlot(Transform root) =>
+        (GetImage(root), root?.Find("Icon1")?.gameObject, root?.Find("Icon2")?.gameObject);
+
+    internal static void UpdateKarmaSlots(
+        (Image Background, GameObject FirstHalf, GameObject SecondHalf)[] slots, int karma, bool hasHalf)
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            var (background, firstHalf, secondHalf) = slots[i];
+            bool full = i < karma;
+            bool half = i == karma && hasHalf;
+            if (firstHalf != null && secondHalf != null)
+            {
+                if (firstHalf.activeSelf != (full || half)) firstHalf.SetActive(full || half);
+                if (secondHalf.activeSelf != full) secondHalf.SetActive(full);
+            }
+            else if (background != null)
+            {
+                background.color = full ? PartyKarmaOnColor :
+                    half ? Color.Lerp(PartyKarmaOffColor, PartyKarmaOnColor, 0.5f) : PartyKarmaOffColor;
+            }
+        }
     }
 
     private static Image GetImage(Transform target)

@@ -402,13 +402,14 @@ public class BattleRewardPanelUI : MonoBehaviour
 
     }
 
-    public void OpenSavedRewards(ResumeData resumeData, Action completedCallback = null)
+    public bool OpenSavedRewards(ResumeData resumeData, Action completedCallback = null)
     {
         if (resumeData == null)
-            return;
+            return false;
 
         // BattleReward checkpoint는 항상 수령 전 snapshot이다.
-        Open(ToRuntimeRewards(resumeData.PendingRewards), completedCallback, null);
+        Open(ToRuntimeRewards(resumeData, out bool memoryOffersUpdated), completedCallback, null);
+        return memoryOffersUpdated;
     }
 
     public void PrepareForResumePresentation()
@@ -452,9 +453,6 @@ public class BattleRewardPanelUI : MonoBehaviour
 
             if (claimedRewards.Contains(reward))
                 continue;
-
-            if (reward.Type == BattleRewardType.Skill)
-                BattleRewardSkillPanelUI.PrepareBattleRewardForMark(reward);
 
             BattleRewardSlotUI slot = Instantiate(rewardSlotPrefab, rewardRoot);
             slot.Setup(reward, remnantIcon, remnantIconColor, relicRewardIcon, memoryRewardIcon, OnClickRewardSlot, null, null);
@@ -1009,23 +1007,55 @@ public class BattleRewardPanelUI : MonoBehaviour
         }
     }
 
-    private List<BattleRewardData> ToRuntimeRewards(IReadOnlyList<BattleRewardSaveData> saved)
+    private List<BattleRewardData> ToRuntimeRewards(ResumeData resume, out bool memoryOffersUpdated)
     {
+        memoryOffersUpdated = false;
         var rewards = new List<BattleRewardData>();
+        List<BattleRewardSaveData> saved = resume.PendingRewards;
         if (saved == null)
             return rewards;
+
+        // Older battle checkpoints omitted SourceKey. Use the quest record to
+        // distinguish the old core from a regular Item_013 drop.
+        BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
+        MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
+        bool hasLegacyQuestCore = resume.Phase == ResumePhase.BattleReward &&
+            string.Equals(map?.CurrentStage, "Stage1", StringComparison.OrdinalIgnoreCase) &&
+            battle?.QuestRewardItemIds?.Exists(id => TrialUnlockProgress.ResolveQuestRewardItemId(id) != id) == true &&
+            !saved.Exists(reward => reward != null && reward.Type == BattleRewardType.Item &&
+                string.Equals(reward.RewardId, TrialUnlockProgress.AwakeningCoreItemId, StringComparison.OrdinalIgnoreCase));
 
         for (int i = 0; i < saved.Count; i++)
         {
             BattleRewardSaveData reward = saved[i];
             if (reward != null)
             {
+                bool isQuestReward = reward.Type == BattleRewardType.Item &&
+                    (reward.SourceKey?.StartsWith("QuestFirstClear|", StringComparison.Ordinal) == true ||
+                     (hasLegacyQuestCore && string.IsNullOrEmpty(reward.SourceKey)));
                 var runtimeReward = new BattleRewardData
                 {
                     Type = reward.Type,
-                    RewardId = reward.RewardId,
+                    RewardId = isQuestReward
+                        ? TrialUnlockProgress.ResolveQuestRewardItemId(reward.RewardId)
+                        : reward.RewardId,
+                    SourceKey = reward.SourceKey,
                     Amount = reward.Amount
                 };
+                if (resume.Phase == ResumePhase.BattleReward && runtimeReward.Type == BattleRewardType.Skill)
+                {
+                    if (string.IsNullOrWhiteSpace(runtimeReward.SourceKey))
+                        runtimeReward.SourceKey = BattleRewardResolver.GetLegacyBattleMemorySourceKey(
+                            resume.MapId, runtimeReward.RewardId);
+
+                    BattleRewardSkillPanelUI.PrepareBattleSkillReward(runtimeReward);
+                    if (!string.Equals(reward.SourceKey, runtimeReward.SourceKey, StringComparison.Ordinal))
+                    {
+                        reward.SourceKey = runtimeReward.SourceKey;
+                        memoryOffersUpdated = true;
+                    }
+                }
+
                 PopulateRewardPresentation(runtimeReward);
                 rewards.Add(runtimeReward);
             }

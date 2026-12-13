@@ -131,6 +131,8 @@ public class BattleCharacter : MonoBehaviour
     }
 
 
+    public HUDSlot WorldHUD => worldHud;
+
     public void BindWorldHUD(HUDSlot hud)
     {
         worldHud = hud;
@@ -275,6 +277,8 @@ public class BattleCharacter : MonoBehaviour
 
     private void OnDisable()
     {
+        if (worldPointerHoveredCharacter == this)
+            SetWorldPointerHover(null);
         SetTimelineHoverHighlight(false);
         worldHud?.SetCharacterTimelineHover(false);
         worldHud?.SetCharacterHover(false);
@@ -285,37 +289,48 @@ public class BattleCharacter : MonoBehaviour
         SetTimelineHoverHighlight(false);
     }
 
+    private static BattleCharacter worldPointerHoveredCharacter;
+
+    internal bool CanShowWorldPointerHover() =>
+        isActiveAndEnabled && RuntimeData != null && !RuntimeData.IsDead &&
+        !TutorialGuideController.IsModalOpen && !BattleBossCinematicInputGate.IsBlocked &&
+        !IsTutorialHighlightBlocked() && !IsMoveGridSelectionActive() && !IsMoveGridClickFrame &&
+        !IsBattleEnded() && !UIPanelButton.IsMenuPanelOpen;
+
     private void OnMouseEnter()
     {
-        if (TutorialGuideController.IsModalOpen || BattleBossCinematicInputGate.IsBlocked) return;
-        if (IsTutorialHighlightBlocked())
-            return;
+        if (!GamepadNavigationRouter.UsingGamepad && CanShowWorldPointerHover() && !IsPointerOverUI())
+            SetWorldPointerHover(this);
+    }
 
-        if (IsMoveGridSelectionActive() || IsMoveGridClickFrame)
-            return;
-
-        if (IsBattleEnded())
-            return;
-
-        if (UIPanelButton.IsMenuPanelOpen)
-            return;
-
-        if (RuntimeData == null || RuntimeData.IsDead)
-            return;
-
-        if (IsPointerOverUI())
-            return;
-
-        SetTimelineHoverHighlight(true);
-        SetLinkedHudHover(true);
-        worldHud?.SetCharacterHover(true);
+    private void OnMouseOver()
+    {
+        if (!GamepadNavigationRouter.UsingGamepad && worldPointerHoveredCharacter != this)
+            OnMouseEnter();
     }
 
     private void OnMouseExit()
     {
-        SetTimelineHoverHighlight(false);
-        SetLinkedHudHover(false);
-        worldHud?.SetCharacterHover(false);
+        if (!GamepadNavigationRouter.UsingGamepad && worldPointerHoveredCharacter == this)
+            SetWorldPointerHover(null);
+    }
+
+    internal static void SetWorldPointerHover(BattleCharacter target)
+    {
+        if (worldPointerHoveredCharacter == target)
+            return;
+
+        BattleCharacter previous = worldPointerHoveredCharacter;
+        worldPointerHoveredCharacter = target;
+        if (previous != null) previous.ApplyWorldPointerHover(false);
+        if (target != null) target.ApplyWorldPointerHover(true);
+    }
+
+    private void ApplyWorldPointerHover(bool active)
+    {
+        SetTimelineHoverHighlight(active);
+        SetLinkedHudHover(active);
+        worldHud?.SetCharacterHover(active);
     }
 
     /// <summary>

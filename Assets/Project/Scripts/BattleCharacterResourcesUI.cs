@@ -7,8 +7,8 @@ using UnityEngine.UI;
 using Relic.Gameplay.Data;
 
 /// <summary>
-/// Áöµµ/ÀÌº¥Æ®/ÈÞ½Ä¹æÀÇ ¿ùµå Ä³¸¯ÅÍ¿¡ ¸¶¿ì½º¸¦ ¿Ã·ÈÀ» ¶§ ÇØ´ç Ä³¸¯ÅÍÀÇ HP¸¦ Ç¥½ÃÇÕ´Ï´Ù.
-/// Character Resources ¾Æ·¡ Char1~3Àº ÆÄÆ¼ ½½·Ô 0~2¿¡ ´ëÀÀÇÕ´Ï´Ù.
+/// ï¿½ï¿½ï¿½ï¿½/ï¿½Ìºï¿½Æ®/ï¿½Þ½Ä¹ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ä³ï¿½ï¿½ï¿½Í¿ï¿½ ï¿½ï¿½ï¿½ì½ºï¿½ï¿½ ï¿½Ã·ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ø´ï¿½ Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ HPï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+/// Character Resources ï¿½Æ·ï¿½ Char1~3ï¿½ï¿½ ï¿½ï¿½Æ¼ ï¿½ï¿½ï¿½ï¿½ 0~2ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 public sealed class BattleCharacterResourcesUI : MonoBehaviour
 {
@@ -22,19 +22,19 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
     private const int PartySlotCount = 3;
 
     [Header("Character Panels")]
-    [Tooltip("Char1, Char2, Char3. ºñ¿öµÎ¸é ÀÚ½Ä ÀÌ¸§À¸·Î ÀÚµ¿ ¿¬°áÇÕ´Ï´Ù.")]
+    [Tooltip("Char1, Char2, Char3. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½Ú½ï¿½ ï¿½Ì¸ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
     [SerializeField] private GameObject[] characterPanels = new GameObject[PartySlotCount];
 
     [Header("World Anchor Offset")]
-    [Tooltip("Áöµµ/ÀÌº¥Æ®¿¡¼­ EventAllyPoint0~2 ±âÁØÀ¸·Î ´õÇÒ UI À§Ä¡ ¿ÀÇÁ¼ÂÀÔ´Ï´Ù.")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½/ï¿½Ìºï¿½Æ®ï¿½ï¿½ï¿½ï¿½ EventAllyPoint0~2 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ UI ï¿½ï¿½Ä¡ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.")]
     [SerializeField] private Vector2[] mapEventOffsets = new Vector2[PartySlotCount];
     [Tooltip("Canvas offset relative to the hovered map character, after horizontally centering the HP bar.")]
     [SerializeField] private Vector2 mapCharacterOffset = new Vector2(0f, -20f);
-    [Tooltip("ÈÞ½Ä¹æ¿¡¼­ AllySpawnPoint_01~03 ±âÁØÀ¸·Î ´õÇÒ UI À§Ä¡ ¿ÀÇÁ¼ÂÀÔ´Ï´Ù.")]
+    [Tooltip("ï¿½Þ½Ä¹æ¿¡ï¿½ï¿½ AllySpawnPoint_01~03 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ UI ï¿½ï¿½Ä¡ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.")]
     [SerializeField] private Vector2[] restOffsets = new Vector2[PartySlotCount];
 
     [Header("World Camera")]
-    [Tooltip("ºñ¿öµÎ¸é Main Camera¸¦ »ç¿ëÇÕ´Ï´Ù.")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ Main Cameraï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
     [SerializeField] private Camera worldCamera;
 
     private readonly SlotView[] slotViews = new SlotView[PartySlotCount];
@@ -46,9 +46,9 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
     private bool forcedRecoveryVisible;
 
     [Header("Panel Fade")]
-    [Tooltip("Character Resources°¡ ³ªÅ¸³ª´Â ÆäÀÌµå ½Ã°£(ÃÊ)ÀÔ´Ï´Ù.")]
+    [Tooltip("Character Resourcesï¿½ï¿½ ï¿½ï¿½Å¸ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½Ã°ï¿½(ï¿½ï¿½)ï¿½Ô´Ï´ï¿½.")]
     [SerializeField, Min(0f)] private float panelFadeInDuration = 0.2f;
-    [Tooltip("Character Resources°¡ »ç¶óÁö´Â ÆäÀÌµå ½Ã°£(ÃÊ)ÀÔ´Ï´Ù.")]
+    [Tooltip("Character Resourcesï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½Ã°ï¿½(ï¿½ï¿½)ï¿½Ô´Ï´ï¿½.")]
     [SerializeField, Min(0f)] private float panelFadeOutDuration = 0.2f;
 
 
@@ -92,6 +92,8 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
         RefreshSlot(visibleSlot);
         UpdateVisiblePanelPosition();
     }
+
+    internal bool IsShowingForPartySlot(int slotIndex) => visibleSlot == slotIndex;
 
     public void ShowForPartySlot(int slotIndex, Transform worldAnchor, AnchorMode anchorMode)
     {
@@ -194,7 +196,7 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
                 UpdateEventRecoveryPosition(i, anchors[i], useRestPositions ? AnchorMode.Rest : AnchorMode.MapEvent);
         }
 
-        // ¸ÕÀú HUD°¡ ¿ÏÀüÈ÷ ³ªÅ¸³ªµµ·Ï ±â´Ù¸° µÚ ½ÇÁ¦ HP FillÀ» ¿òÁ÷ÀÔ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ HUDï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ù¸ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ HP Fillï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.
         for (int i = 0; i < PartySlotCount; i++)
         {
             SlotView view = slotViews[i];
@@ -206,7 +208,7 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
                 view.HpValue.text = $"{starting[i]}/{maximums[i]}";
         }
 
-        // Fade´Â ±âÁ¸ LateUpdate/UpdatePanelFades°¡ Ã³¸®ÇÕ´Ï´Ù.
+        // Fadeï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ LateUpdate/UpdatePanelFadesï¿½ï¿½ Ã³ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (panelFadeInDuration > 0f)
             yield return new WaitForSecondsRealtime(panelFadeInDuration);
 
@@ -419,6 +421,10 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
 
     private bool IsCharacterResourceHoverBlocked()
     {
+        // The gamepad router checks UI occlusion using the virtual pointer's raycast.
+        if (GamepadNavigationRouter.UsingGamepad)
+            return !GamepadNavigationRouter.UsingGamepadPointer;
+
         EventSystem eventSystem = EventSystem.current;
         if (eventSystem == null)
             return false;
@@ -437,17 +443,17 @@ public sealed class BattleCharacterResourcesUI : MonoBehaviour
             if (result.gameObject == null)
                 continue;
 
-            // ¿ùµå PhysicsRaycaster °á°ú´Â Á¦¿ÜÇÏ°í ½ÇÁ¦ UI GraphicRaycaster °á°ú¸¸ È®ÀÎÇÕ´Ï´Ù.
+            // ï¿½ï¿½ï¿½ï¿½ PhysicsRaycaster ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ UI GraphicRaycaster ï¿½ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
             if (!(result.module is GraphicRaycaster))
                 continue;
 
             Transform hitTransform = result.gameObject.transform;
 
-            // Character Resources ÀÚ½ÅÀÇ Back/Fill/Value´Â ÀÚ±â ÀÚ½ÅÀ» Â÷´ÜÇÏÁö ¾Ê½À´Ï´Ù.
+            // Character Resources ï¿½Ú½ï¿½ï¿½ï¿½ Back/Fill/Valueï¿½ï¿½ ï¿½Ú±ï¿½ ï¿½Ú½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
             if (hitTransform == transform || hitTransform.IsChildOf(transform))
                 continue;
 
-            // ¸¶¿ì½º À§Ä¡¿¡ ´Ù¸¥ UI°¡ ÇÏ³ª¶óµµ ÀÖÀ¸¸é ¿ùµå Ä³¸¯ÅÍ È£¹ö UI¸¦ Ç¥½ÃÇÏÁö ¾Ê½À´Ï´Ù.
+            // ï¿½ï¿½ï¿½ì½º ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½Ù¸ï¿½ UIï¿½ï¿½ ï¿½Ï³ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ä³ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ UIï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
             return true;
         }
 

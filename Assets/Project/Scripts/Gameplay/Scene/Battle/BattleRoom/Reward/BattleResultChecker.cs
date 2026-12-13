@@ -168,7 +168,7 @@ public class BattleResultChecker : MonoBehaviour
         if (IsAllMonstersDead())
         {
             battleEnded = true;
-            PrepareBattleFinishedPresentation();
+            PrepareBattleFinishedPresentation(preserveQueuedChanges: true);
             RestoreIncapacitatedPartyIdleAfterVictory();
             ResetBattleEffectOnFinish();
             // Phase one queues a transition above; only the defeated phase-two boss
@@ -217,8 +217,12 @@ public class BattleResultChecker : MonoBehaviour
         // Wait for the battle-end text to finish before opening the rewards.
         yield return BattleMapIntroText.ShowMessageAndWait(
             GameLocalization.Get("battle.intro.battle_end", "전투 종료"));
+        yield return BattleDamageTextPopupUI.WaitForQueuedChanges();
         if (!battleEnded)
             yield break;
+        BattleDamageTextPopupUI.ClearBattlePresentation();
+        BattleCharacterHUDController.HideAllForBattleEnd();
+        MonsterUnit.HideAllTemporaryHUDs();
 
         // The tutorial dialogue runs only once the reward slots are visible.
         MapRuntimeData tutorialMap = DataManager.Instance?.MapRuntimeStore?.Get();
@@ -329,9 +333,9 @@ public class BattleResultChecker : MonoBehaviour
         }
     }
 
-    private static void PrepareBattleFinishedPresentation()
+    private static void PrepareBattleFinishedPresentation(bool preserveQueuedChanges = false)
     {
-        BattleDamageTextPopupUI.ClearBattlePresentation();
+        BattleDamageTextPopupUI.ClearBattlePresentation(preserveQueuedChanges);
         BattleCharacterHUDController.HideAllForBattleEnd();
         MonsterUnit.HideAllTemporaryHUDs();
 
@@ -418,6 +422,9 @@ public class BattleResultChecker : MonoBehaviour
 
         Debug.Log($"[BattleResultChecker] ResolvedRewardCount:{rewards.Count}");
 
+        foreach (BattleRewardData reward in rewards)
+            BattleRewardSkillPanelUI.PrepareBattleSkillReward(reward);
+
         ResumeData resume = CreateBattleRewardResume(rewards);
         SaveSystem.Instance?.SaveCheckpoint(resume);
         bool isFinalTutorialBattle =
@@ -456,6 +463,7 @@ public class BattleResultChecker : MonoBehaviour
             {
                 Type = reward.Type,
                 RewardId = reward.RewardId,
+                SourceKey = reward.SourceKey,
                 Amount = reward.Amount
             });
         }

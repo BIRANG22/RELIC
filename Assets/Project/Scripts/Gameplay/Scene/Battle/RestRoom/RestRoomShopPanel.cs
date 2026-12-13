@@ -21,6 +21,77 @@ public class RestRoomShopPanel : MonoBehaviour
 
     // Runtime instances are created under Content when stock is bound.
     private readonly List<GoodsIconItem> goodsSlots = new();
+    private readonly List<StatusEffectRuntimeData> gamepadEffects = new();
+    private GoodsIconItem focusedGoods;
+    private UnitStatusEffectTooltipUI gamepadEffectTooltip;
+    private RectTransform shownGamepadEffectAnchor;
+    private Matrix4x4 shownGamepadEffectAnchorMatrix;
+    private Rect shownGamepadEffectAnchorRect;
+    private const float GamepadEffectSpacing = 8f;
+
+    internal bool ShowingGamepadEffects { get; private set; }
+
+    internal void CollectGamepadTargets(List<GameObject> targets)
+    {
+        foreach (GoodsIconItem item in goodsSlots)
+        {
+            Button button = item != null ? item.GamepadButton : null;
+            if (button != null && GamepadNavigationScope.IsUsable(button.gameObject))
+                targets.Add(button.gameObject);
+        }
+    }
+
+    internal void SetGamepadFocus(GameObject selected)
+    {
+        GoodsIconItem next = selected != null ? selected.GetComponentInParent<GoodsIconItem>() : null;
+        if (next == focusedGoods)
+            return;
+
+        if (focusedGoods != null)
+            focusedGoods.SetGamepadFocus(false);
+
+        focusedGoods = next;
+        if (focusedGoods != null)
+            focusedGoods.SetGamepadFocus(true);
+
+        RefreshGamepadEffects();
+    }
+
+    internal void ToggleGamepadEffects()
+    {
+        ShowingGamepadEffects = !ShowingGamepadEffects;
+        RefreshGamepadEffects();
+    }
+
+    internal void ResetGamepadFocus()
+    {
+        ShowingGamepadEffects = false;
+        SetGamepadFocus(null);
+    }
+
+    private void RefreshGamepadEffects()
+    {
+        shownGamepadEffectAnchor = null;
+        gamepadEffectTooltip?.HideSkillEffectList(this);
+        RectTransform anchor = focusedGoods != null ? focusedGoods.GamepadEffectAnchor : null;
+        if (!ShowingGamepadEffects || anchor == null)
+            return;
+
+        gamepadEffects.Clear();
+        focusedGoods.CollectGamepadEffects(gamepadEffects);
+        if (gamepadEffects.Count == 0)
+            return;
+
+        gamepadEffectTooltip ??= UnitStatusEffectTooltipUI.GetOrCreate();
+        if (gamepadEffectTooltip == null)
+            return;
+
+        gamepadEffectTooltip.ShowSkillEffectList(this, gamepadEffects, anchor, null,
+            Vector2.zero, GamepadEffectSpacing, placement: SkillEffectTooltipPlacement.BelowCenter);
+        shownGamepadEffectAnchor = anchor;
+        shownGamepadEffectAnchorMatrix = anchor.localToWorldMatrix;
+        shownGamepadEffectAnchorRect = anchor.rect;
+    }
 
     [Header("Shop Effect Text Cursor Tooltip")]
     [Tooltip("Screen-pixel distance from the mouse cursor to the left edge of the linked effect tooltip.")]
@@ -71,6 +142,23 @@ public class RestRoomShopPanel : MonoBehaviour
             RefreshRemainingPrices();
     }
 
+    private void LateUpdate()
+    {
+        RectTransform anchor = shownGamepadEffectAnchor;
+        if (anchor == null || gamepadEffectTooltip == null)
+            return;
+
+        Matrix4x4 matrix = anchor.localToWorldMatrix;
+        Rect rect = anchor.rect;
+        if (matrix == shownGamepadEffectAnchorMatrix && rect == shownGamepadEffectAnchorRect)
+            return;
+
+        shownGamepadEffectAnchorMatrix = matrix;
+        shownGamepadEffectAnchorRect = rect;
+        gamepadEffectTooltip.UpdateSkillEffectListPosition(this, anchor, null, Vector2.zero,
+            GamepadEffectSpacing, SkillEffectTooltipPlacement.BelowCenter);
+    }
+
     private void RefreshRemainingPrices()
     {
         for (int i = 0; i < currentStock.Count; i++)
@@ -99,6 +187,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
     private void OnDisable()
     {
+        ResetGamepadFocus();
         StopPanelFade();
         ClearGoodsSlots();
     }
@@ -117,6 +206,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
     public void Close()
     {
+        ResetGamepadFocus();
         EnsureBindings();
         StopPanelFade();
         SetPanelCanvasInteraction(false);
@@ -565,6 +655,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
     private void ClearGoodsSlots()
     {
+        ResetGamepadFocus();
         for (int i = 0; i < goodsSlots.Count; i++)
         {
             GoodsIconItem slot = goodsSlots[i];

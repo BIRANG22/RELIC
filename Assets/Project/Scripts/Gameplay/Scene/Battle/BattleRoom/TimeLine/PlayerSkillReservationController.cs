@@ -688,7 +688,6 @@ public class PlayerSkillReservationController : MonoBehaviour
         BattleDirection casterDirection,
         Sprite casterSprite = null)
     {
-        MonsterUnit.HideAllTemporaryHUDs();
         ClearPreview();
 
         ResolveTimelinePreviewCasterState(
@@ -3629,10 +3628,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         bool confirmed = timelineController.ConfirmPlayerCommand(currentSlotIndex, command);
 
         if (confirmed)
-        {
-            ShowTemporaryMonsterHUDsForCommand(command);
             PlayReservationConfirmSfx();
-        }
 
         return confirmed;
     }
@@ -3650,10 +3646,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         bool confirmed = timelineController.ConfirmPlayerCommands(currentSlotIndex, commands);
 
         if (confirmed)
-        {
-            ShowTemporaryMonsterHUDsForCommands(commands);
             PlayReservationConfirmSfx();
-        }
 
         return confirmed;
     }
@@ -3667,29 +3660,6 @@ public class PlayerSkillReservationController : MonoBehaviour
             reservationConfirmSfxId,
             reservationConfirmSfxVolume
         );
-    }
-
-    private void ShowTemporaryMonsterHUDsForCommands(IReadOnlyList<PlayerReservedCommand> commands)
-    {
-        if (commands == null)
-            return;
-
-        for (int i = 0; i < commands.Count; i++)
-            ShowTemporaryMonsterHUDsForCommand(commands[i]);
-    }
-
-    private void ShowTemporaryMonsterHUDsForCommand(PlayerReservedCommand command)
-    {
-        if (command == null)
-            return;
-
-        if (command.ReservedMoveGridIndex >= 0)
-            return;
-
-        if (command.RangeGridIndices == null || command.RangeGridIndices.Count <= 0)
-            return;
-
-        MonsterUnit.ShowTemporaryHUDsInRange(command.RangeGridIndices, 1f);
     }
 
     private bool CanConfirmReservation()

@@ -1489,7 +1489,7 @@ public class BattleActionRunner
             yield break;
 
         if (BattleStatusEffectService.TryBlockGridMovement(
-                character.RuntimeData.StatusEffects))
+                character.RuntimeData.StatusEffects, target: character.transform))
         {
             command.SetExecutedMoveDistance(0);
             hudService.RefreshHUDs();
@@ -2237,7 +2237,7 @@ public class BattleActionRunner
             {
                 BattleStatusEffectService.TryConsumeOnTrigger(
                     (attacker != null ? attacker.RuntimeData : command.UserRuntime)?.StatusEffects,
-                    "E_Weaken");
+                    "E_Weaken", target: attacker != null ? attacker.transform : null);
             }
 
             EndAttackPlaneFeedbackIfNeeded(shouldControlAttackPlane);
@@ -2549,7 +2549,8 @@ public class BattleActionRunner
 
         if (elasticityTargets.Count > 0 && elasticityDamage > 0)
         {
-            ConsumeElasticityOnAttack(caster.RuntimeData);
+            int consumedElasticity = ConsumeElasticityOnAttack(caster.RuntimeData);
+            BattleDamageTextPopupUI.ShowStatusChange(caster.transform, ElasticityEffectId, -consumedElasticity);
             foreach (MonsterUnit monster in monsterTargets)
             {
                 if (!elasticityTargets.Contains(monster))
@@ -2623,19 +2624,21 @@ public class BattleActionRunner
         return amount;
     }
 
-    private static void ConsumeElasticityOnAttack(
+    private static int ConsumeElasticityOnAttack(
         Relic.Gameplay.Data.CharacterRuntimeData runtime)
     {
         var statuses = runtime?.StatusEffects;
         if (statuses == null ||
             DataManager.Instance?.EffectDatabase?.Get(ElasticityEffectId)?.DecreaseRule !=
                 EffectValueDecreaseRule.DecreaseOnTrigger)
-            return;
+            return 0;
 
+        int consumed = GetElasticityStack(statuses);
         // A qualifying multi-hit attack spends all accumulated stacks.
         for (int i = statuses.Count - 1; i >= 0; i--)
             if (statuses[i] != null && statuses[i].EffectId == ElasticityEffectId)
                 statuses.RemoveAt(i);
+        return consumed;
     }
 
     private static bool PlayTargetUnitVfxOnPlayerTarget(
@@ -3267,7 +3270,7 @@ public class BattleActionRunner
             yield break;
 
         if (BattleStatusEffectService.TryBlockGridMovement(
-                caster.RuntimeData.StatusEffects))
+                caster.RuntimeData.StatusEffects, target: caster.transform))
         {
             yield break;
         }
@@ -4161,7 +4164,7 @@ public class BattleActionRunner
             yield break;
 
         if (BattleStatusEffectService.TryBlockGridMovement(
-                monster.RuntimeData.StatusEffects))
+                monster.RuntimeData.StatusEffects, target: monster.transform))
         {
             yield break;
         }
@@ -4313,7 +4316,7 @@ public class BattleActionRunner
             yield break;
 
         if (BattleStatusEffectService.TryBlockGridMovement(
-                monster.RuntimeData?.StatusEffects))
+                monster.RuntimeData?.StatusEffects, target: monster.transform))
         {
             yield break;
         }
@@ -5075,7 +5078,7 @@ public class BattleActionRunner
         finally
         {
             if (command.SkillData.TimelineNotation == TimelineActionType.Attack)
-                BattleStatusEffectService.TryConsumeOnTrigger(monster.RuntimeData.StatusEffects, "E_Weaken");
+                BattleStatusEffectService.TryConsumeOnTrigger(monster.RuntimeData.StatusEffects, "E_Weaken", target: monster.transform);
         }
     }
 
@@ -5155,7 +5158,7 @@ public class BattleActionRunner
 
         if (command.SkillId == LycanAI.ClawSkill)
         {
-            if (BattleStatusEffectService.TryBlockGridMovement(monster.RuntimeData.StatusEffects))
+            if (BattleStatusEffectService.TryBlockGridMovement(monster.RuntimeData.StatusEffects, target: monster.transform))
                 yield break;
 
             int distance = 1;
@@ -6368,7 +6371,8 @@ public class BattleActionRunner
             return;
 
         CharacterRuntimeData runtime = caster.RuntimeData;
-        KarmaFixedPoint.EnsureMigrated(runtime, UniqueResourceRuntimeUtility.IsKarma(runtime));
+        bool isKarma = UniqueResourceRuntimeUtility.IsKarma(runtime);
+        KarmaFixedPoint.EnsureMigrated(runtime, isKarma);
         int hp = runtime.CurrentHP, mana = runtime.CurrentCost, resource = runtime.CurrentResource, shield = runtime.CurrentShield;
         // Pay only this memory. Other reservations remain reserved for their own execution.
         runtime.RemoveReservedHP(command.HPCost);
@@ -6377,8 +6381,9 @@ public class BattleActionRunner
         runtime.RemoveReservedShield(command.ShieldCost);
         runtime.CurrentHP = Mathf.Max(0, runtime.CurrentHP - Mathf.Max(0, command.HPCost));
         runtime.CurrentCost = Mathf.Max(0, runtime.CurrentCost - Mathf.Max(0, command.Cost));
-        KarmaFixedPoint.SpendDisplayUnits(runtime, command.ResourceCost, UniqueResourceRuntimeUtility.IsKarma(runtime));
+        KarmaFixedPoint.SpendDisplayUnits(runtime, command.ResourceCost, isKarma);
         runtime.CurrentShield = Mathf.Max(0, runtime.CurrentShield - Mathf.Max(0, command.ShieldCost));
+        BattleDamageTextPopupUI.ShowArmorLoss(caster.transform, shield - runtime.CurrentShield);
         BattleEquipmentEffectService.HandleRelicMemoryCost(command,
             Mathf.Max(0, hp - runtime.CurrentHP), Mathf.Max(0, mana - runtime.CurrentCost),
             Mathf.Max(0, resource - runtime.CurrentResource), Mathf.Max(0, shield - runtime.CurrentShield), deathService.HandleMonsterDead);
@@ -6410,7 +6415,7 @@ public class BattleActionRunner
             yield break;
 
         if (BattleStatusEffectService.TryBlockGridMovement(
-                monster.RuntimeData?.StatusEffects))
+                monster.RuntimeData?.StatusEffects, target: monster.transform))
         {
             yield break;
         }

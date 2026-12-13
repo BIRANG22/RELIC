@@ -801,12 +801,8 @@ public class BattleTurnExecutor : MonoBehaviour
                 yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
             }
 
-            // 턴 종료 회복 팝업은 모두 모은 뒤 카르마 -> 마나 -> 체력 순으로 차례대로 표시합니다.
+            // 턴 종료 팝업은 실제 변화 순서대로 모아 재생합니다.
             BattleDamageTextPopupUI.BeginRecoveryPopupSequence();
-
-            // 충전 등의 턴 종료 마나 회복을 다음 기본 재생 팝업에 함께 표시합니다.
-            if (roomLoader != null)
-                roomLoader.CaptureTurnEndCostBaseline();
 
             BattleEquipmentEffectService.CaptureRelicTurnEndMana();
             int phaseVersionBeforeEndEffects = ArabellaPhaseTransition.TurnInterruptVersion;
@@ -878,7 +874,7 @@ public class BattleTurnExecutor : MonoBehaviour
             {
                 roomLoader.RecoverPlayerCostsToMax();
 
-                // 카르마/마나/체력 회복값이 모두 확정된 뒤 순차 팝업 재생을 시작합니다.
+                // 턴 종료와 재생 결과가 모두 확정되면 팝업을 표시합니다.
                 BattleDamageTextPopupUI.EndRecoveryPopupSequence();
 
                 BattleEffectInfoFeed.BeginPassiveCapture();

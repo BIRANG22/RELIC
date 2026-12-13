@@ -17,9 +17,12 @@ public sealed class RestoreManaPerHitTargetEffect : BattleEffectBase
     {
         if (context?.PlayerCaster?.RuntimeData == null || context.ExecutionResult == null) return;
         int amount = NewSkillEffectRules.ResolveManaRestore(context.ExecutionResult.DistinctHitTargetCount, context.Value);
+        int previousMana = context.PlayerCaster.RuntimeData.CurrentCost;
         context.PlayerCaster.RuntimeData.CurrentCost = Mathf.Min(
             context.PlayerCaster.RuntimeData.MaxCost,
-            context.PlayerCaster.RuntimeData.CurrentCost + amount);
+            previousMana + amount);
+        BattleDamageTextPopupUI.ShowCostRecovery(context.PlayerCaster.transform,
+            context.PlayerCaster.RuntimeData.CurrentCost - previousMana);
     }
 }
 

@@ -129,7 +129,7 @@ public class BattleStatusEffectService
         }
 
         if (landing < 0 || landing == monster.MainGridIndex ||
-            TryBlockGridMovement(monster.RuntimeData.StatusEffects))
+            TryBlockGridMovement(monster.RuntimeData.StatusEffects, target: monster.transform))
             return;
         monster.MoveOccupiedCells(grid.IndexToCoord(landing) - origin, grid);
         monster.transform.position = grid.GetWorldPositionByIndex(landing);
@@ -365,7 +365,8 @@ public class BattleStatusEffectService
     public static bool TryConsumeOnTrigger(
         List<StatusEffectRuntimeData> statuses,
         string effectId,
-        System.Func<string, EffectMasterData> effectResolver = null)
+        System.Func<string, EffectMasterData> effectResolver = null,
+        Transform target = null)
     {
         if (statuses == null || string.IsNullOrWhiteSpace(effectId))
             return false;
@@ -381,6 +382,8 @@ public class BattleStatusEffectService
             if (status == null || !string.Equals(status.EffectId, effectId, System.StringComparison.Ordinal))
                 continue;
 
+            if (status.Stack > 0)
+                BattleDamageTextPopupUI.ShowStatusChange(target, effectId, -1);
             status.Stack = Mathf.Max(0, status.Stack - 1);
             if (status.Stack <= 0)
                 statuses.RemoveAt(i);
@@ -392,7 +395,8 @@ public class BattleStatusEffectService
 
     public static bool TryBlockGridMovement(
         List<StatusEffectRuntimeData> statuses,
-        System.Func<string, EffectMasterData> effectResolver = null)
+        System.Func<string, EffectMasterData> effectResolver = null,
+        Transform target = null)
     {
         if (statuses == null)
             return false;
@@ -411,7 +415,7 @@ public class BattleStatusEffectService
         if (!hasBondage)
             return false;
 
-        TryConsumeOnTrigger(statuses, "E_Bondage", effectResolver);
+        TryConsumeOnTrigger(statuses, "E_Bondage", effectResolver, target);
         return true;
     }
 
@@ -441,6 +445,8 @@ public class BattleStatusEffectService
             if (status == null || status.EffectId != SplitEffectId)
                 continue;
 
+            if (status.Stack > 0)
+                BattleDamageTextPopupUI.ShowStatusChange(monster.transform, SplitEffectId, -1);
             status.Stack = Mathf.Max(0, status.Stack - 1);
 
             if (status.Stack > 0)
@@ -506,6 +512,8 @@ public class BattleStatusEffectService
                     value,
                     count
                 );
+                BattleDamageTextPopupUI.ShowStatusChange(caster.transform, effectId,
+                    BattleEffectUtility.GetRepeatedValue(value, count));
 
                 applied = true;
             }
@@ -559,6 +567,7 @@ public class BattleStatusEffectService
         if (bleedStack <= 0)
             return;
 
+        BattleDamageTextPopupUI.ShowStatusChange(character.transform, "E_Bleed", -1);
         BattleEffectUtility.StatusDamagePlayer(character, bleedStack);
 
         BattleUnitAnimator animator = character.GetComponent<BattleUnitAnimator>();
@@ -581,6 +590,7 @@ public class BattleStatusEffectService
         if (bleedStack <= 0)
             return;
 
+        BattleDamageTextPopupUI.ShowStatusChange(monster.transform, "E_Bleed", -1);
         BattleEffectUtility.StatusDamageMonster(monster, bleedStack);
 
         if (monster.RuntimeData.IsDead)
@@ -716,15 +726,20 @@ public class BattleStatusEffectService
                     previousResource,
                     maxResource);
 
-                KarmaFixedPoint.AddDisplayUnits(character.RuntimeData, finalAmount, maxResource, isKarma);
+                int gainedResource = KarmaFixedPoint.AddDisplayUnits(character.RuntimeData, finalAmount, maxResource, isKarma);
+                if (isKarma)
+                    BattleDamageTextPopupUI.ShowUniqueResource(character.transform, null,
+                        gainedResource / (float)KarmaFixedPoint.UnitsPerDisplayValue);
             }
 
             if (status.EffectId == "E_Charge")
             {
+                int previousMana = character.RuntimeData.CurrentCost;
                 character.RuntimeData.CurrentCost = Mathf.Min(
                     character.RuntimeData.MaxCost,
-                    character.RuntimeData.CurrentCost + Mathf.Max(0, status.Stack)
+                    previousMana + Mathf.Max(0, status.Stack)
                 );
+                BattleDamageTextPopupUI.ShowCostRecovery(character.transform, character.RuntimeData.CurrentCost - previousMana);
             }
 
             ApplyEndTurnRule(statuses, i, status);

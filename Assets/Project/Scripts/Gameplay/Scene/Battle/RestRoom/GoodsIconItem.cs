@@ -23,6 +23,8 @@ public class GoodsIconItem : MonoBehaviour
     [SerializeField] private Image goodsIcon;
     [SerializeField] private TMP_Text goodsName;
     [SerializeField] private TMP_Text goodsDetail;
+    [SerializeField] private Image focusBack;
+    [SerializeField] private GameObject focusSelect;
     [SerializeField] private GameObject discountIcon;
     [SerializeField] private TMP_Text discountText;
     [SerializeField] private Color discountedOriginalPriceColor = new Color32(0x77, 0x77, 0x77, 0xFF);
@@ -50,7 +52,7 @@ public class GoodsIconItem : MonoBehaviour
     private string activeRarityVfxKey;
 
     [Header("Hover - Price Exclusion")]
-    [Tooltip("Goods°¡ È£¹ö·Î È®´ëµÇ¾îµµ Price ¿µ¿ªÀÇ Å©±â¿Í »ó´ë À§Ä¡¸¦ À¯ÁöÇÕ´Ï´Ù.")]
+    [Tooltip("Goodsï¿½ï¿½ È£ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½Ç¾îµµ Price ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Å©ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
     [SerializeField] private bool excludePriceFromHoverScale = true;
 
     private RectTransform priceRootTransform;
@@ -89,8 +91,44 @@ public class GoodsIconItem : MonoBehaviour
     private readonly Dictionary<Image, Color> originalImageColors = new();
     private readonly Dictionary<TMP_Text, Color> originalTextColors = new();
     private bool originalColorsCached;
+    private Color focusBackBaseColor;
+    private bool gamepadFocused;
 
     public RestRoomShopGoods Goods => goods;
+    internal Button GamepadButton => button;
+    internal RectTransform GamepadEffectAnchor => focusBack != null ? focusBack.rectTransform : rectTransform;
+
+    internal void SetGamepadFocus(bool focused)
+    {
+        if (gamepadFocused == focused)
+            return;
+
+        gamepadFocused = focused;
+        SetActive(focusSelect, focused);
+        if (focusBack == null)
+            return;
+
+        if (focused)
+        {
+            focusBackBaseColor = focusBack.color;
+            Color tint = UIHoverColor.LobbyBackHighlight;
+            tint.a = focusBackBaseColor.a;
+            focusBack.color = tint;
+        }
+        else
+        {
+            focusBack.color = focusBackBaseColor;
+        }
+    }
+
+    internal void CollectGamepadEffects(List<StatusEffectRuntimeData> effects)
+    {
+        if (goodsDetail == null)
+            return;
+
+        foreach (string effectId in RelicDescriptionFormatter.ExtractEffectIds(goodsDetail.text))
+            effects.Add(new StatusEffectRuntimeData(effectId, 1));
+    }
 
     private void Awake()
     {
@@ -109,6 +147,7 @@ public class GoodsIconItem : MonoBehaviour
     private void OnDisable()
     {
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleTableReady;
+        SetGamepadFocus(false);
         ClearRarityVfx();
     }
 
@@ -123,8 +162,8 @@ public class GoodsIconItem : MonoBehaviour
         if (!priceHoverOriginCached || priceRootTransform == null)
             return;
 
-        // Goods ÀüÃ¼ÀÇ È£¹ö È®´ë¸¦ Price¿¡ ´ëÇØ¼­¸¸ ¿ªº¸Á¤ÇÕ´Ï´Ù.
-        // È®´ë/Ãà¼Ò Áß ¸Å ÇÁ·¹ÀÓ Àû¿ëÇØ PriceÀÇ Å©±â¿Í ±âÁØ À§Ä¡¸¦ À¯ÁöÇÕ´Ï´Ù.
+        // Goods ï¿½ï¿½Ã¼ï¿½ï¿½ È£ï¿½ï¿½ È®ï¿½ë¸¦ Priceï¿½ï¿½ ï¿½ï¿½ï¿½Ø¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // È®ï¿½ï¿½/ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Priceï¿½ï¿½ Å©ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         Vector3 currentScale = transform.localScale;
         float ratioX = Mathf.Abs(baseGoodsScale.x) > 0.0001f ? currentScale.x / baseGoodsScale.x : 1f;
         float ratioY = Mathf.Abs(baseGoodsScale.y) > 0.0001f ? currentScale.y / baseGoodsScale.y : 1f;
@@ -148,7 +187,7 @@ public class GoodsIconItem : MonoBehaviour
 
         Transform price = FindTransform("Price");
         if (price == null || price.parent != transform)
-            return; // ±âÁ¸ ½ºÅ³/À¯¹° ÇÁ¸®ÆÕ¿¡´Â Àû¿ëÇÏÁö ¾Ê½À´Ï´Ù.
+            return; // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å³/ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
 
         priceRootTransform = price as RectTransform;
         if (priceRootTransform == null)
@@ -229,6 +268,7 @@ public class GoodsIconItem : MonoBehaviour
     public void Clear()
     {
         AutoBind();
+        SetGamepadFocus(false);
 
         goods = null;
         onClicked = null;
@@ -341,7 +381,7 @@ public class GoodsIconItem : MonoBehaviour
         string canonicalRarity = SkillRarityUtility.GetCanonicalName(rarity);
         string rarityText = GetSkillRarityText(rarity);
 
-        // Plate_Text´Â »óÇ° Á¾·ù¸¸ Ç¥½ÃÇÏ¸ç ·¹¾îµµ »ö»óÀ» Àû¿ëÇÏÁö ¾Ê½À´Ï´Ù.
+        // Plate_Textï¿½ï¿½ ï¿½ï¿½Ç° ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½ï¿½îµµ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         SetText(plateText, GameLocalization.Get("common.memory"));
         SetText(skillRarity, rarityText);
         ApplyRecordRarityColor(canonicalRarity, skillRarity);
@@ -359,7 +399,7 @@ public class GoodsIconItem : MonoBehaviour
             ? relicTypeText
             : $"{rarityText} {relicTypeText}";
 
-        // Plate_Text´Â »óÇ° Á¾·ù¸¸ Ç¥½ÃÇÏ¸ç ·¹¾îµµ »ö»óÀ» Àû¿ëÇÏÁö ¾Ê½À´Ï´Ù.
+        // Plate_Textï¿½ï¿½ ï¿½ï¿½Ç° ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½ï¿½îµµ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
         SetText(plateText, GameLocalization.Get("common.relic"));
         SetText(relicRarity, rarityTypeText);
         ApplyRecordRarityColor(canonicalRarity, relicRarity);
@@ -827,8 +867,8 @@ public class GoodsIconItem : MonoBehaviour
         if (target == null)
             return true;
 
-        // Back, Plate º»Ã¼¿Í Plate_Text´Â ¿ø·¡ »öÀ» À¯ÁöÇÕ´Ï´Ù.
-        // PlateÀÇ ´Ù¸¥ ÀÚ½Ä ÀÌ¹ÌÁö´Â È¸»ö Ã³¸® ´ë»óÀÔ´Ï´Ù.
+        // Back, Plate ï¿½ï¿½Ã¼ï¿½ï¿½ Plate_Textï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // Plateï¿½ï¿½ ï¿½Ù¸ï¿½ ï¿½Ú½ï¿½ ï¿½Ì¹ï¿½ï¿½ï¿½ï¿½ï¿½ È¸ï¿½ï¿½ Ã³ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.
         if (string.Equals(target.name, "Back", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(target.name, "Plate", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(target.name, "Plate_Text", StringComparison.OrdinalIgnoreCase))
@@ -836,7 +876,7 @@ public class GoodsIconItem : MonoBehaviour
             return true;
         }
 
-        // Soldout°ú ±× ÀÚ½ÄÀº ±¸¸Å ¿Ï·á Ç¥½ÃÀÌ¹Ç·Î ¿ø·¡ »öÀ» À¯ÁöÇÕ´Ï´Ù.
+        // Soldoutï¿½ï¿½ ï¿½ï¿½ ï¿½Ú½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ï·ï¿½ Ç¥ï¿½ï¿½ï¿½Ì¹Ç·ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         return IsUnderNamedRoot(target, "Soldout");
     }
 

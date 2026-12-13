@@ -4,7 +4,7 @@ using Relic.Gameplay.Data;
 using UnityEngine;
 
 /// <summary>
-/// ½Ã·Ã ÇØ±Ý ÁøÇàµµ¸¦ ÀúÀåÇÏ°í ÇØ±Ý ¿©ºÎ¸¦ ÆÇÁ¤ÇÕ´Ï´Ù.
+/// ï¿½Ã·ï¿½ ï¿½Ø±ï¿½ ï¿½ï¿½ï¿½àµµï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½Ø±ï¿½ ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
 /// </summary>
 public static class TrialUnlockProgress
 {
@@ -13,8 +13,16 @@ public static class TrialUnlockProgress
     private const string TwoTrialStage3ClearKey = "TrialUnlock.TwoTrialStage3ClearCount";
 
     private const string FirstAreaStageId = "Stage1";
-    private const string FirstClearAwakeningCoreItemId = "Item_013";
+    internal const string AwakeningCoreItemId = "Item_101";
+    private const string LegacyAwakeningCoreQuestRewardId = "Item_013";
     private const int RequiredNocturnKills = 3;
+
+    internal static string ResolveQuestRewardItemId(string itemId)
+    {
+        return string.Equals(itemId, LegacyAwakeningCoreQuestRewardId, StringComparison.OrdinalIgnoreCase)
+            ? AwakeningCoreItemId
+            : itemId;
+    }
 
     private static readonly string[] UnlockRequirementKeys =
     {
@@ -25,9 +33,9 @@ public static class TrialUnlockProgress
 
     private static readonly string[] UnlockRequirementFallbacks =
     {
-        "ÇØ±Ý : 3±¸¿ª 1È¸ Å¬¸®¾î",
-        "ÇØ±Ý : ³ìÅÏ 3È¸ Ã³Ä¡",
-        "ÇØ±Ý : 2°³ÀÇ ½Ã·ÃÀ» Àû¿ë ÈÄ Å¬¸®¾î",
+        "ï¿½Ø±ï¿½ : 3ï¿½ï¿½ï¿½ï¿½ 1È¸ Å¬ï¿½ï¿½ï¿½ï¿½",
+        "ï¿½Ø±ï¿½ : ï¿½ï¿½ï¿½ï¿½ 3È¸ Ã³Ä¡",
+        "ï¿½Ø±ï¿½ : 2ï¿½ï¿½ï¿½ï¿½ ï¿½Ã·ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ Å¬ï¿½ï¿½ï¿½ï¿½",
     };
 
     public static event Action ProgressChanged;
@@ -84,7 +92,7 @@ public static class TrialUnlockProgress
     }
 
     /// <summary>
-    /// ÀüÅõ ½Â¸® ½Ã Ã³Ä¡ÇÑ ³ìÅÏ ¼ö¸¦ ´©ÀûÇÕ´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ï¿½ ï¿½Â¸ï¿½ ï¿½ï¿½ Ã³Ä¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static void RecordDefeatedMonsters(IReadOnlyList<MonsterRuntimeData> monsters)
     {
@@ -108,22 +116,22 @@ public static class TrialUnlockProgress
     }
 
     /// <summary>
-    /// º¸½º ³ëµå¸¦ Å¬¸®¾îÇßÀ» ¶§ ±¸¿ª ¹× Àû¿ë ½Ã·Ã ¼ö¿¡ ¸ÂÃç ÁøÇàµµ¸¦ ±â·ÏÇÕ´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½å¸¦ Å¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ã·ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½àµµï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static void RecordBossClear(MapRuntimeData runtime, int selectedTrialMask)
     {
         if (!IsFirstArea(runtime))
             return;
 
-        // Ã¹ Å¬¸®¾î º¸»óÀº ÀüÅõ/·Îºñ °¡¹æÀÌ ¾Æ´Ñ Å½»ç Àü¿ë ±â·Ï¿¡ º¸°üÇÕ´Ï´Ù.
+        // Ã¹ Å¬ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½/ï¿½Îºï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Æ´ï¿½ Å½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ï¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         if (Stage3ClearCount == 0)
         {
             BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
             if (battle != null)
             {
                 battle.QuestRewardItemIds ??= new List<string>();
-                if (!battle.QuestRewardItemIds.Contains(FirstClearAwakeningCoreItemId))
-                    battle.QuestRewardItemIds.Add(FirstClearAwakeningCoreItemId);
+                if (!battle.QuestRewardItemIds.Contains(AwakeningCoreItemId))
+                    battle.QuestRewardItemIds.Add(AwakeningCoreItemId);
                 DataManager.Instance.BattleRuntimeStore.Set(battle);
             }
         }
@@ -180,11 +188,11 @@ public static class TrialUnlockProgress
             return false;
 
         return value.IndexOf("Nocturn", StringComparison.OrdinalIgnoreCase) >= 0 ||
-               value.IndexOf("³ìÅÏ", StringComparison.OrdinalIgnoreCase) >= 0;
+               value.IndexOf("ï¿½ï¿½ï¿½ï¿½", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     /// <summary>
-    /// ¸ðµç ½Ã·Ã ÇØ±Ý ÁøÇàµµ¸¦ ÃÊ±âÈ­ÇÕ´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ ï¿½Ã·ï¿½ ï¿½Ø±ï¿½ ï¿½ï¿½ï¿½àµµï¿½ï¿½ ï¿½Ê±ï¿½È­ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public static void ResetProgress()
     {
@@ -207,7 +215,7 @@ public static class TrialUnlockProgress
     private static void ResetProgressFromEditor()
     {
         ResetProgress();
-        Debug.Log("[TrialUnlockProgress] ½Ã·Ã ÇØ±Ý ÁøÇàµµ¸¦ ÃÊ±âÈ­Çß½À´Ï´Ù.");
+        Debug.Log("[TrialUnlockProgress] ï¿½Ã·ï¿½ ï¿½Ø±ï¿½ ï¿½ï¿½ï¿½àµµï¿½ï¿½ ï¿½Ê±ï¿½È­ï¿½ß½ï¿½ï¿½Ï´ï¿½.");
     }
 #endif
 }

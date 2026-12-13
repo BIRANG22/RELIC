@@ -11,10 +11,12 @@ public class ManaEffect : BattleEffectBase
             return;
 
         int amount = BattleEffectUtility.GetRepeatedValue(context);
+        int previousMana = target.RuntimeData.CurrentCost;
         target.RuntimeData.CurrentCost = Mathf.Min(
             target.RuntimeData.MaxCost,
             Mathf.Max(0, target.RuntimeData.CurrentCost) + amount);
 
+        BattleDamageTextPopupUI.ShowCostRecovery(target.transform, target.RuntimeData.CurrentCost - previousMana);
         BattleEffectUtility.OnPlayerHudRefreshRequested?.Invoke(target);
     }
 }

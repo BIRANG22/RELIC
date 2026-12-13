@@ -115,6 +115,7 @@ public static class BattleErosionEffectService
             StatusEffectRuntimeData existing = character.StatusEffects.Find(x => x != null && x.EffectId == effectId);
             if (existing != null) { existing.Stack++; existing.TurnCount = Mathf.Max(1, existing.TurnCount); }
             else character.StatusEffects.Add(new StatusEffectRuntimeData(effectId, 1));
+            BattleDamageTextPopupUI.ShowCharacterStatusChange(character.CharacterId, effectId, 1);
         }
     }
 }

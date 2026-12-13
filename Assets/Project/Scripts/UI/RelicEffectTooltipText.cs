@@ -12,14 +12,16 @@ namespace Relic.Gameplay.Data
         private UnitStatusEffectTooltipUI tooltip;
         private RelicEffectTooltipFallbackUI fallbackTooltip;
         private string hoveredEffectId;
-        private bool hasShopGamepadEffects;
+        private bool hasGamepadEffectList;
         private readonly List<StatusEffectRuntimeData> hoveredEffect = new(1);
 
         public void Bind(TMP_Text text)
         {
             targetText = text;
-            hasShopGamepadEffects = text != null &&
-                text.GetComponentInParent<GamepadNavigationScope>()?.relicShop != null;
+            hasGamepadEffectList = text != null &&
+                (text.GetComponentInParent<GamepadNavigationScope>()?.relicShop != null ||
+                 text.GetComponentInParent<BattleRewardRelicPanelUI>() != null ||
+                 text.GetComponentInParent<RestRoomShopPanel>() != null);
             enabled = targetText != null;
             if (targetText != null)
                 EffectLinkUnderline.Bind(targetText);
@@ -78,7 +80,7 @@ namespace Relic.Gameplay.Data
         private void RefreshRewardEffectHover()
         {
             if (targetText == null || !isActiveAndEnabled || !targetText.isActiveAndEnabled ||
-                (hasShopGamepadEffects && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer))
+                (hasGamepadEffectList && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer))
             {
                 ClearRewardEffectHover();
                 return;

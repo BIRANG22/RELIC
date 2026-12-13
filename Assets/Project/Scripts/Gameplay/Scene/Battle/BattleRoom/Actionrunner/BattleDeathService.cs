@@ -12,7 +12,6 @@ public class BattleDeathService
     private const float SplitArcHeight = 0.85f;
     private const string SplitEffectId = "E_Split";
     private const string FirstStageId = "Stage1";
-    private const string AwakeningCoreItemId = "Item_013";
     private const float AwakeningCoreRiseHeight = 0.85f;
     private const float AwakeningCoreRiseDuration = 0.3f;
     private const float AwakeningCoreDropDuration = 0.42f;
@@ -39,8 +38,8 @@ public class BattleDeathService
     }
 
     /// <summary>
-    /// ÀÏ¹Ý Ã³Ä¡ º¸»óÀ» Áö±ÞÇÏÁö ¾Ê°í ¸ó½ºÅÍÀÇ »ç¸Á Ã³¸®¸¦ ÁøÇàÇÕ´Ï´Ù.
-    /// ÇÃ·¹ÀÌ¾î°¡ Á÷Á¢ Ã³Ä¡ÇÑ °ÍÀ¸·Î Ã³¸®ÇÏÁö ¾Ê¾Æ¾ß ÇÏ´Â °æ¿ì¿¡ »ç¿ëÇÕ´Ï´Ù.
+    /// ï¿½Ï¹ï¿½ Ã³Ä¡ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+    /// ï¿½Ã·ï¿½ï¿½Ì¾î°¡ ï¿½ï¿½ï¿½ï¿½ Ã³Ä¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê¾Æ¾ï¿½ ï¿½Ï´ï¿½ ï¿½ï¿½ì¿¡ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public void HandleMonsterDeadWithoutReward(MonsterUnit monster)
     {
@@ -48,14 +47,14 @@ public class BattleDeathService
     }
 
     /// <summary>
-    /// ¸ÓÅ©ÀÇ ÀÏ¹Ý »ç¸Á Ã³¸®¸¦ »ý·«ÇÏ°í ºí·Ó 2¸¶¸®·Î ºÐ¿­½ÃÅµ´Ï´Ù.
+    /// ï¿½ï¿½Å©ï¿½ï¿½ ï¿½Ï¹ï¿½ ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½ï¿½ï¿½ï¿½ 2ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ð¿ï¿½ï¿½ï¿½Åµï¿½Ï´ï¿½.
     /// </summary>
     public void HandleMuckSplit(MonsterUnit muck)
     {
         if (muck == null || muck.RuntimeData == null || muck.RuntimeData.IsDeathHandled)
             return;
 
-        // ºÐ¿­Àº Ã³Ä¡°¡ ¾Æ´Ï¶ó ¸ó½ºÅÍÀÇ ÇüÅÂ°¡ ¹Ù²î´Â °úÁ¤ÀÔ´Ï´Ù.
+        // ï¿½Ð¿ï¿½ï¿½ï¿½ Ã³Ä¡ï¿½ï¿½ ï¿½Æ´Ï¶ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Â°ï¿½ ï¿½Ù²ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½.
         ShowSplitEffectName(muck);
 
         // Split is not a normal kill: no kill rewards or death tracking.
@@ -73,8 +72,8 @@ public class BattleDeathService
         if (roomLoader != null)
             roomLoader.UnregisterRuntimeMonster(muck);
 
-        // ºÐ¿­ Á÷ÈÄ »õ ¸ó½ºÅÍ°¡ ÀÌµ¿ ¿¬Ãâ ÁßÀÌ´õ¶óµµ »ì¾Æ ÀÖ´Â ¸ó½ºÅÍ·Î ÀÎ½ÄÇÏµµ·Ï
-        // ¸ÕÀú »ý¼º ¹× µî·Ï Ã³¸®¸¦ ¿Ï·áÇÑ µÚ ¿¬ÃâÀ» ÁøÇàÇÕ´Ï´Ù.
+        // ï¿½Ð¿ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½Í°ï¿½ ï¿½Ìµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì´ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½Ö´ï¿½ ï¿½ï¿½ï¿½Í·ï¿½ ï¿½Î½ï¿½ï¿½Ïµï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ï¿½ï¿½ ï¿½Ï·ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         bool animate = CoroutineHost.Instance != null && Application.isPlaying;
         List<MonsterUnit> spawned = SpawnBlobsFromMuck(muck);
         float deathDuration = GetMonsterDeathDestroyDelay(muck);
@@ -94,7 +93,7 @@ public class BattleDeathService
         if (muck == null)
             yield break;
 
-        // »õ·Î¿î ºí·ÓÀº ÀÌ¹Ì »ý¼ºµÇ¾úÀ¸¸ç, ÀÌ ÄÚ·çÆ¾¿¡¼­´Â µîÀå ¿¬Ãâ¸¸ Ã³¸®ÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½Î¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ì¹ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç¾ï¿½ï¿½ï¿½ï¿½ï¿½, ï¿½ï¿½ ï¿½Ú·ï¿½Æ¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½â¸¸ Ã³ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         float emergeDelay = Mathf.Min(0.18f, deathDuration * 0.25f);
         float travelDuration = Mathf.Max(0.18f, Mathf.Min(0.4f, deathDuration - emergeDelay));
         Vector3[] destinations = new Vector3[spawned.Count];
@@ -122,7 +121,7 @@ public class BattleDeathService
                 if (spawned[i] != null)
                 {
                     Vector3 position = Vector3.LerpUnclamped(origins[i], destinations[i], t);
-                    // ½ÃÀÛÁ¡°ú µµÂøÁ¡ÀÇ ³ôÀÌ Â÷ÀÌ¿¡ ´õÇØ ÀÌµ¿ Áß Æ÷¹°¼± È¿°ú¸¦ Àû¿ëÇÕ´Ï´Ù.
+                    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì¿ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ìµï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È¿ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
                     position.y += 4f * SplitArcHeight * t * (1f - t);
                     spawned[i].transform.position = position;
                 }
@@ -135,7 +134,7 @@ public class BattleDeathService
                 ClearSortingReferenceY(spawned[i]);
             }
 
-        // ºÐ¿­ÇÑ ºí·ÓÀÇ ÃÖÁ¾ À§Ä¡¸¦ È®Á¤ÇÑ µÚ ÇØ´ç Ä­ÀÇ ±×¸®µå È¿°ú¸¦ Àû¿ëÇÕ´Ï´Ù.
+        // ï¿½Ð¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ È®ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ø´ï¿½ Ä­ï¿½ï¿½ ï¿½×¸ï¿½ï¿½ï¿½ È¿ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         ApplySpawnGridEffects(spawned);
 
         float remaining = deathDuration - emergeDelay - elapsed;
@@ -249,7 +248,7 @@ public class BattleDeathService
         monster.RuntimeData.IsDeathHandled = true;
         ApplyEmber(monster);
 
-        // ¸ð¸£Æ®¿Í ÇÔ²² µîÀåÇÑ º´»çÀÇ »ç¸Á Á¤º¸¸¦ ³×Å©·Î¸Ç½Ã ÃßÀû±â¿¡ ±â·ÏÇÕ´Ï´Ù.
+        // ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½Ô²ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å©ï¿½Î¸Ç½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½â¿¡ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         MortNecromancyTracker.RecordSoldierDeath(monster, gridManager);
 
         if (monster.RuntimeData.MonsterId == "Mon_11")
@@ -297,8 +296,8 @@ public class BattleDeathService
     private const string SkullBoneGridEffectId = "GR_Skull_bone";
 
     /// <summary>
-    /// ¸ó½ºÅÍÀÇ »ç¸Á Ã³¸®¸¦ ¸¶¹«¸®ÇÏ°í ÇÊ¿äÇÑ °æ¿ì »À ¿ÀºêÁ§Æ®¸¦ ¹èÄ¡ÇÕ´Ï´Ù.
-    /// ¸ÓÅ©ÀÇ ºÐ¿­ µî Æ¯¼öÇÑ »ç¸Á Ã³¸®¿Í´Â ±¸ºÐÇÏ¿© ½ÇÇàÇÕ´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï°ï¿½ ï¿½Ê¿ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½Õ´Ï´ï¿½.
+    /// ï¿½ï¿½Å©ï¿½ï¿½ ï¿½Ð¿ï¿½ ï¿½ï¿½ Æ¯ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½ï¿½Í´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     private void FinishMonsterDeathAndPlaceBones(MonsterUnit monster)
     {
@@ -466,7 +465,7 @@ public class BattleDeathService
             return null;
 
         if (DataManager.Instance?.ItemIconDatabase == null ||
-            !DataManager.Instance.ItemIconDatabase.TryGetIcon(AwakeningCoreItemId, out Sprite iconSprite) ||
+            !DataManager.Instance.ItemIconDatabase.TryGetIcon(TrialUnlockProgress.AwakeningCoreItemId, out Sprite iconSprite) ||
             iconSprite == null)
         {
             return null;
@@ -531,7 +530,7 @@ public class BattleDeathService
             if (blob == null || blob.RuntimeData == null || blob.RuntimeData.IsDead)
                 continue;
 
-            // »õ·Î »ý¼ºµÈ ºí·ÓÀÌ Á¡À¯ÇÑ ¸ðµç ±×¸®µå¿¡ È¿°ú¸¦ Àû¿ëÇÕ´Ï´Ù.
+            // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½×¸ï¿½ï¿½å¿¡ È¿ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
             for (int j = 0; j < blob.OccupiedGridIndices.Count; j++)
             {
                 controller.ApplyToMonster(blob.OccupiedGridIndices[j], blob);
@@ -581,7 +580,7 @@ public class BattleDeathService
             }
         }
 
-        // ÁÖº¯ Ä­¿¡ ¹èÄ¡ÇÒ ¼ö ¾øÀ¸¸é ¸ÓÅ©ÀÇ À§Ä¡¸¦ ±âÁØÀ¸·Î ´Ù¸¥ ±×¸®µå¸¦ Å½»öÇÕ´Ï´Ù.
+        // ï¿½Öºï¿½ Ä­ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å©ï¿½ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ù¸ï¿½ ï¿½×¸ï¿½ï¿½å¸¦ Å½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         List<int> fallbackCandidates = new();
 
         for (int gridIndex = 0; gridIndex < gridManager.Width * gridManager.Height; gridIndex++)

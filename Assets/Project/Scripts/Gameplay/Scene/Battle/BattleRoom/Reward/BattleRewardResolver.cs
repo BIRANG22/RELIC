@@ -84,7 +84,7 @@ public class BattleRewardResolver : MonoBehaviour
 
             string id = reward.RewardId.Trim();
             ItemData item = DataManager.Instance.ItemDatabase?.Get(id);
-            if ((item == null || item.RewardStage <= 0) && !string.Equals(id, "Item_013", System.StringComparison.OrdinalIgnoreCase))
+            if ((item == null || item.RewardStage <= 0) && !string.Equals(id, TrialUnlockProgress.AwakeningCoreItemId, System.StringComparison.OrdinalIgnoreCase))
                 continue;
 
             if (!seen.Add(id))
@@ -111,8 +111,9 @@ public class BattleRewardResolver : MonoBehaviour
             !string.Equals(map.CurrentStage, "Stage1", System.StringComparison.OrdinalIgnoreCase))
             return;
 
-        foreach (string itemId in battle.QuestRewardItemIds)
+        foreach (string savedItemId in battle.QuestRewardItemIds)
         {
+            string itemId = TrialUnlockProgress.ResolveQuestRewardItemId(savedItemId);
             if (string.IsNullOrWhiteSpace(itemId) || rewards.Exists(r => r.Type == BattleRewardType.Item && r.RewardId == itemId))
                 continue;
             ItemData item = DataManager.Instance.ItemDatabase?.Get(itemId);
@@ -620,12 +621,23 @@ public class BattleRewardResolver : MonoBehaviour
         });
     }
 
+    private const string SecondTutorialMemoryOwnerId = "Char_01";
+    private static readonly string[] SecondTutorialMemoryIds = { "S_Core_01", "S_Core_04", "S_Core_03" };
+
+    internal static string GetLegacyBattleMemorySourceKey(string mapId, string skillId)
+    {
+        return IsSecondTutorialBattle()
+            ? GetSecondTutorialMemorySourceKey(mapId)
+            : $"Skill|{mapId}|{skillId}";
+    }
+
+    private static string GetSecondTutorialMemorySourceKey(string mapId) =>
+        $"Skill|{mapId}|BattleOwner={SecondTutorialMemoryOwnerId}|BattleOffers={string.Join(",", SecondTutorialMemoryIds)}";
+
     private void AddSecondTutorialFixedMemoryOffer(
         List<BattleRewardData> rewards,
         BattleMapData dropSettings)
     {
-        const string ownerId = "Char_01";
-        string[] memoryIds = { "S_Core_01", "S_Core_04", "S_Core_03" };
         var skillDatabase = DataManager.Instance?.SkillDatabase;
         if (skillDatabase == null)
         {
@@ -634,17 +646,17 @@ public class BattleRewardResolver : MonoBehaviour
         }
 
         SkillMasterData first = null;
-        foreach (string memoryId in memoryIds)
+        foreach (string memoryId in SecondTutorialMemoryIds)
         {
             if (!skillDatabase.TryGet(memoryId, out SkillMasterData skill) || skill == null)
             {
                 Debug.LogError($"[BattleRewardResolver] Map_28: fixed memory missing: {memoryId}");
                 return;
             }
-            if (!string.Equals(skill.CharacterId?.Trim(), ownerId,
+            if (!string.Equals(skill.CharacterId?.Trim(), SecondTutorialMemoryOwnerId,
                 System.StringComparison.OrdinalIgnoreCase))
             {
-                Debug.LogError($"[BattleRewardResolver] Map_28: {memoryId} is not owned by {ownerId}.");
+                Debug.LogError($"[BattleRewardResolver] Map_28: {memoryId} is not owned by {SecondTutorialMemoryOwnerId}.");
                 return;
             }
             if (first == null)
@@ -661,14 +673,14 @@ public class BattleRewardResolver : MonoBehaviour
         {
             Type = BattleRewardType.Skill,
             RewardId = first.SkillId,
-            SourceKey = $"Skill|{dropSettings.BattleMapId}|BattleOwner={ownerId}|BattleOffers={string.Join(",", memoryIds)}",
+            SourceKey = GetSecondTutorialMemorySourceKey(dropSettings.BattleMapId),
             Amount = 1,
             Icon = icon,
             Name = string.IsNullOrWhiteSpace(first.Name) ? first.SkillId : GameDataLocalization.SkillName(first),
             Description = BuildSkillRewardDescription(first),
             Value = 0
         });
-        Debug.Log($"[BattleRewardResolver] Map_28 fixed Hilt memory offers: {string.Join(", ", memoryIds)}");
+        Debug.Log($"[BattleRewardResolver] Map_28 fixed Hilt memory offers: {string.Join(", ", SecondTutorialMemoryIds)}");
     }
 
     private BattleMapData GetCurrentBattleMapDropSettings()

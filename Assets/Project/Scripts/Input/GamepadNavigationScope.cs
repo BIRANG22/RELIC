@@ -42,6 +42,10 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public bool showHorizontalDpadHint;
     public bool showVerticalDpadHint;
     public string confirmLabel;
+    [Tooltip("Use the configured main-action button to select the focused control.")]
+    public bool confirmUsesMainAction;
+    [Tooltip("Suppress the cancel shortcut and its prompt in this scope.")]
+    public bool disableCancel;
     public bool selectOnMove;
     public bool allowShortcuts;
     public bool hidePrompt;
@@ -60,8 +64,11 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public bool requireTargets;
     public Transform eventChoiceRoot;
     public EventRoomController eventRoom;
+    public RestRoomShopPanel eventShop;
+    public ExplorationResultPanelUI explorationResult;
     public int eventChoicePriority = 46;
     public BattleRewardPanelUI rewardPanel;
+    public RestRoomController restRoom;
     public BattleRewardRelicPanelUI relicRewardPanel;
     internal Button WestActionButton
     {
@@ -70,7 +77,9 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             if (useWestForPrimary)
                 return primaryButton != null && IsUsable(primaryButton.gameObject) ? primaryButton : null;
 
-            return rewardPanel != null ? eventRoom?.GamepadContinueButton ?? rewardPanel.GamepadNextButton : null;
+            return rewardPanel != null
+                ? eventRoom?.GamepadContinueButton ?? restRoom?.GamepadContinueButton ?? rewardPanel.GamepadNextButton
+                : null;
         }
     }
     internal bool HasActiveEventChoices => eventRoom != null && eventRoom.GamepadChoicesAvailable &&
@@ -142,6 +151,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         }
         if (directConfirmation)
             selected = cancelButton != null ? cancelButton.gameObject : null;
+        else if (confirmUsesMainAction)
+            selected = firstSelection;
     }
     void OnDisable()
     {
@@ -270,6 +281,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public void Collect(List<GameObject> targets)
     {
         targets.Clear();
+        if (explorationResult != null)
+            return;
         if (directConfirmation)
         {
             if (yesButton != null && IsUsable(yesButton.gameObject)) targets.Add(yesButton.gameObject);
@@ -295,6 +308,11 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             equipmentSelection.CollectGamepadEquipmentTargets(targets, transform);
             return;
         }
+        if (eventShop != null)
+        {
+            eventShop.CollectGamepadTargets(targets);
+            return;
+        }
         if (eventChoiceRoot != null && eventChoiceRoot.gameObject.activeInHierarchy)
         {
             foreach (var choice in eventChoiceRoot.GetComponentsInChildren<EventChoiceSlotUI>())
@@ -306,6 +324,12 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         GameObject optionsSave = options != null && options.SaveOptionsButton != null ? options.SaveOptionsButton.gameObject : null;
         if (explicitTargets != null && explicitTargets.Length > 0)
         {
+            if (TryGetComponent(out BattleRewardSkillPanelUI skillReward) && skillReward.IsSelectingReplacementSlot)
+            {
+                skillReward.CollectGamepadReplacementTargets(targets);
+                return;
+            }
+
             foreach (var target in explicitTargets)
                 if (target != optionsPrimary && target != optionsSave && IsUsable(target) && !targets.Contains(target)) targets.Add(target);
             return;

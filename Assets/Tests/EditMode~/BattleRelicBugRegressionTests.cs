@@ -148,6 +148,30 @@ public sealed class BattleRelicBugRegressionTests
     }
 
     [Test]
+    public void AlwaysAppliedModifiersDoNotPublishAlongsideConditionalRelicActivations()
+    {
+        var received = new List<BattleRelicEffectResult>();
+        Action<BattleRelicEffectResult> listener = received.Add;
+        BattleRelicEffectEvents.Applied += listener;
+        try
+        {
+            var command = new PlayerReservedCommand(null, null);
+            command.PendingRelicResults.Add(new BattleRelicEffectResult("Relic_P_001", "Char_01", "E_Max_HP", 5));
+            command.PendingRelicResults.Add(new BattleRelicEffectResult("Relic_P_005", "Char_01", "E_Attack_Value_Delta", -2));
+            command.PendingRelicResults.Add(new BattleRelicEffectResult("Relic_P_028", "Char_01", BattleEquipmentEffectService.StartHalfKarma, 2));
+            command.PendingRelicResults.Add(new BattleRelicEffectResult("Relic_P_031", "Char_01", "E_Armor", 10));
+            command.PendingRelicResults.Add(new BattleRelicEffectResult("Relic_P_010", "Char_01", BattleEquipmentEffectService.Slot3Repeat, 1));
+
+            BattleEquipmentEffectService.PublishCommandRelicResults(command);
+
+            Assert.That(received.ConvertAll(result => result.RelicId),
+                Is.EqualTo(new[] { "Relic_P_028", "Relic_P_031", "Relic_P_010" }));
+            Assert.That(command.PendingRelicResults, Is.Empty);
+        }
+        finally { BattleRelicEffectEvents.Applied -= listener; }
+    }
+
+    [Test]
     public void ZeroRecoveryDoesNotPublishAFalseActivation()
     {
         int count = 0;

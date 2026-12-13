@@ -761,7 +761,7 @@ MonoBehaviour:
   - id: orbeffect
     aliases: []
     clip: {fileID: 8300000, guid: 500188b708bd94797bb05491bf9778ef, type: 3}
-    volume: 0.2
+    volume: 0.4
     pitch: 1.2
     loop: 0
     useRandomPitch: 0
@@ -779,7 +779,7 @@ MonoBehaviour:
   - id: RewardSlot
     aliases: []
     clip: {fileID: 8300000, guid: 90156240125514546a31eaebe364e3db, type: 3}
-    volume: 0.2
+    volume: 0.25
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -5359,3 +5359,4 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
+  skillSfxList: []
