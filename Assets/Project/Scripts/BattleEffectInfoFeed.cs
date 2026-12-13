@@ -194,18 +194,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         string statusKey = result.TargetId + "|" + result.EffectId;
         explicitStatusAmounts.TryGetValue(statusKey, out int alreadyReported);
         explicitStatusAmounts[statusKey] = alreadyReported + Mathf.Max(0, result.Amount);
-        string effectName = string.Empty;
-        if (result.EffectId == "ManaRecovery")
-            effectName = GameLocalization.Get("battle.effect_info.mana_recovery", "마나 회복");
-        else if (IsDamageRelic(result.EffectId))
-            effectName = GameLocalization.Get("common.damage", "피해량");
-        else if (manager.EffectDatabase != null && manager.EffectDatabase.TryGet(result.EffectId, out EffectMasterData effect))
-            effectName = GameDataLocalization.EffectName(effect);
-        string amountText = result.EffectId == BattleEquipmentEffectService.StartHalfKarma
-            ? (result.Amount / 2f).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
-            : result.Amount.ToString();
-        string label = GameDataLocalization.RelicName(relic) +
-            (string.IsNullOrWhiteSpace(effectName) ? string.Empty : " · " + effectName) + " " + amountText;
+        string label = GameDataLocalization.RelicName(relic);
         bool damageRelic = IsDamageRelic(result.EffectId);
         System.Action showWorld = () =>
         {

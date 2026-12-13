@@ -91,7 +91,9 @@ public class GridEffectHpUI : MonoBehaviour
             return;
         }
 
-        if (targetCollider == null || !targetCollider.enabled)
+        if (GridEffectTooltipUI.IsDisplayBlocked ||
+            (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer) ||
+            targetCollider == null || !targetCollider.enabled)
         {
             SetVisible(false);
             return;
@@ -104,7 +106,7 @@ public class GridEffectHpUI : MonoBehaviour
             return;
         }
 
-        Ray ray = worldCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = worldCamera.ScreenPointToRay(GamepadNavigationRouter.HoverScreenPosition);
         Plane plane = new(Vector3.forward, targetCollider.transform.position);
 
         if (!plane.Raycast(ray, out float enter))

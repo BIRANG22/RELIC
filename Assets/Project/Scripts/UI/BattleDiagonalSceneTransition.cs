@@ -96,30 +96,34 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
             return;
 
         isPlaying = true;
+        try
+        {
+            Show();
+            PlayTransitionSound();
 
-        Show();
-        PlayTransitionSound();
+            SetDirection(coverDirection);
+            SetProgress(coveredProgress);
 
-        SetDirection(coverDirection);
-        SetProgress(coveredProgress);
+            onCovered?.Invoke();
 
-        onCovered?.Invoke();
+            SetDirection(uncoverDirection);
 
-        SetDirection(uncoverDirection);
+            if (coveredHoldDuration > 0f)
+                await WaitUnscaledAsync(coveredHoldDuration);
 
-        if (coveredHoldDuration > 0f)
-            await WaitUnscaledAsync(coveredHoldDuration);
+            await AnimateProgressAsync(
+                coveredProgress,
+                endProgress,
+                uncoverDuration,
+                uncoverCurve);
 
-        await AnimateProgressAsync(
-            coveredProgress,
-            endProgress,
-            uncoverDuration,
-            uncoverCurve);
-
-        SetProgress(endProgress);
-
-        HideImmediate();
-        isPlaying = false;
+            SetProgress(endProgress);
+        }
+        finally
+        {
+            isPlaying = false;
+            HideImmediate();
+        }
     }
 
     public async Task PlayAsync(TransitionDirection direction, Action onCovered)
@@ -138,45 +142,49 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
             return;
 
         isPlaying = true;
+        try
+        {
+            Show();
+            PlayTransitionSound();
 
-        Show();
-        PlayTransitionSound();
+            SetDirection(coverDirection);
+            SetProgress(startProgress);
 
-        SetDirection(coverDirection);
-        SetProgress(startProgress);
+            await AnimateProgressAsync(
+                startProgress,
+                coveredProgress,
+                coverDuration,
+                coverCurve);
 
-        await AnimateProgressAsync(
-            startProgress,
-            coveredProgress,
-            coverDuration,
-            coverCurve);
+            SetProgress(coveredProgress);
 
-        SetProgress(coveredProgress);
+            // coveredProgress가 적용된 화면을 최소 한 프레임 실제로 렌더링한 뒤
+            // 방/버튼/UI를 정리합니다. 같은 프레임에 onCovered를 호출하면
+            // 전환이 완전히 덮이기 전에 UI가 먼저 사라져 보일 수 있습니다.
+            await Task.Yield();
 
-        // coveredProgress가 적용된 화면을 최소 한 프레임 실제로 렌더링한 뒤
-        // 방/버튼/UI를 정리합니다. 같은 프레임에 onCovered를 호출하면
-        // 전환이 완전히 덮이기 전에 UI가 먼저 사라져 보일 수 있습니다.
-        await Task.Yield();
+            onCovered?.Invoke();
 
-        onCovered?.Invoke();
+            SetDirection(uncoverDirection);
 
-        SetDirection(uncoverDirection);
+            if (coveredHoldDuration > 0f)
+                await WaitUnscaledAsync(coveredHoldDuration);
 
-        if (coveredHoldDuration > 0f)
-            await WaitUnscaledAsync(coveredHoldDuration);
+            onUncoverStarted?.Invoke();
 
-        onUncoverStarted?.Invoke();
+            await AnimateProgressAsync(
+                coveredProgress,
+                endProgress,
+                uncoverDuration,
+                uncoverCurve);
 
-        await AnimateProgressAsync(
-            coveredProgress,
-            endProgress,
-            uncoverDuration,
-            uncoverCurve);
-
-        SetProgress(endProgress);
-
-        HideImmediate();
-        isPlaying = false;
+            SetProgress(endProgress);
+        }
+        finally
+        {
+            isPlaying = false;
+            HideImmediate();
+        }
     }
 
     public void HideImmediate()

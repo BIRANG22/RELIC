@@ -217,6 +217,8 @@ public class BattleTimelineController : MonoBehaviour
 
     public int SlotCount => reserveSlots != null ? reserveSlots.Length : 0;
     public int ActiveSlotIndex => activeSlotIndex;
+    internal BattleTimelineGroupUI GetActiveSlotGroupForGamepad() =>
+        GetActiveTimelineBarUI()?.GetCurrentSlotGroup(activeSlotIndex);
     public int ReservationVersion => reservationVersion;
     public CharacterRuntimeData SelectedCharacter => selectedCharacter;
     public int PlayerLockedSlotIndex => playerLockedSlotIndex;

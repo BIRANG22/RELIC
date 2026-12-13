@@ -25,6 +25,7 @@ public class BattleSceneController : MonoBehaviour
     [SerializeField] private GameObject erosionPanel;
     [SerializeField] private GameObject explorationResultPanel;
     [SerializeField] private GameObject demoEndingPanel;
+    [SerializeField] private Button demoEndingConfirmButton;
     [SerializeField] private Transform erosionSlotContent;
     [SerializeField] private GameObject erosionSlotPrefab;
 
@@ -97,7 +98,9 @@ public class BattleSceneController : MonoBehaviour
     private MapRuntimeStore mapRuntimeStore;
     private MapRuntimeData mapRuntime;
     private bool isChangingRoom;
-    internal bool IsRoomTransitionInProgress => isChangingRoom;
+    internal bool IsRoomTransitionCoverPlaying => battleTransition != null && battleTransition.IsPlaying;
+    internal bool IsDemoEndingConfirmationVisible =>
+        demoEndingConfirmButton != null && demoEndingConfirmButton.gameObject.activeInHierarchy;
     private bool isOpeningMapFromController;
     private bool isStarted;
     private bool wasAnyRoomActiveLastFrame;
@@ -2021,6 +2024,11 @@ public class BattleSceneController : MonoBehaviour
                 HideMapPanelImmediate();
                 if (demoEndingPanel != null)
                 {
+                    if (demoEndingConfirmButton != null)
+                    {
+                        demoEndingConfirmButton.interactable = true;
+                        demoEndingConfirmButton.gameObject.SetActive(true);
+                    }
                     demoEndingPanel.SetActive(true);
                     demoEndingPanel.transform.SetAsLastSibling();
                 }
@@ -2037,6 +2045,15 @@ public class BattleSceneController : MonoBehaviour
         });
 
         UpdateLastActiveRoomState();
+    }
+
+    public void ConfirmDemoEnding()
+    {
+        if (!IsDemoEndingConfirmationVisible || !demoEndingConfirmButton.interactable || UIManager.Instance == null)
+            return;
+
+        demoEndingConfirmButton.interactable = false;
+        UIManager.Instance.SaveAndReturnToTitle();
     }
 
     public void ReturnToMapPanel()
@@ -2181,48 +2198,54 @@ public class BattleSceneController : MonoBehaviour
         System.Action onUncoverStarted = null)
     {
         isChangingRoom = true;
-
-        Task mapPartyExitTask = PlaySharedPartyExitAsync();
-
-        if (battleTransition == null)
+        try
         {
-            await mapPartyExitTask;
-            onCovered?.Invoke();
-            onUncoverStarted?.Invoke();
+            Task mapPartyExitTask = PlaySharedPartyExitAsync();
+
+            if (battleTransition == null)
+            {
+                await mapPartyExitTask;
+                onCovered?.Invoke();
+                onUncoverStarted?.Invoke();
+                PlayPendingRoomIntroText();
+                return;
+            }
+
+            await Task.WhenAll(
+                battleTransition.PlayMapToRoomAsync(onCovered, onUncoverStarted),
+                mapPartyExitTask);
             PlayPendingRoomIntroText();
+        }
+        finally
+        {
             isChangingRoom = false;
             UpdateLastActiveRoomState();
-            return;
         }
-
-        await Task.WhenAll(
-            battleTransition.PlayMapToRoomAsync(onCovered, onUncoverStarted),
-            mapPartyExitTask);
-        PlayPendingRoomIntroText();
-        isChangingRoom = false;
-        UpdateLastActiveRoomState();
     }
 
     private async Task PlayRoomToMapTransitionAsync(System.Action onCovered)
     {
         isChangingRoom = true;
-
-        Task partyExitTask = PlayActiveRoomPartyExitAsync();
-
-        if (battleTransition == null)
+        try
         {
-            await partyExitTask;
-            onCovered?.Invoke();
+            Task partyExitTask = PlayActiveRoomPartyExitAsync();
+
+            if (battleTransition == null)
+            {
+                await partyExitTask;
+                onCovered?.Invoke();
+                return;
+            }
+
+            await Task.WhenAll(
+                battleTransition.PlayRoomToMapAsync(onCovered),
+                partyExitTask);
+        }
+        finally
+        {
             isChangingRoom = false;
             UpdateLastActiveRoomState();
-            return;
         }
-
-        await Task.WhenAll(
-            battleTransition.PlayRoomToMapAsync(onCovered),
-            partyExitTask);
-        isChangingRoom = false;
-        UpdateLastActiveRoomState();
     }
 
     private BattleRoomPartyTransitionPresenter ResolveActiveBattleRoomPartyTransitionPresenter()
@@ -2402,18 +2425,21 @@ public class BattleSceneController : MonoBehaviour
     private async Task PlayRoomToMapAlreadyCoveredTransitionAsync(System.Action onCovered)
     {
         isChangingRoom = true;
-
-        if (battleTransition == null)
+        try
         {
-            onCovered?.Invoke();
+            if (battleTransition == null)
+            {
+                onCovered?.Invoke();
+                return;
+            }
+
+            await battleTransition.PlayRoomToMapAlreadyCoveredAsync(onCovered);
+        }
+        finally
+        {
             isChangingRoom = false;
             UpdateLastActiveRoomState();
-            return;
         }
-
-        await battleTransition.PlayRoomToMapAlreadyCoveredAsync(onCovered);
-        isChangingRoom = false;
-        UpdateLastActiveRoomState();
     }
 
     public void ApplyNetworkMapRuntime(MapRuntimeData runtime)
@@ -3580,7 +3606,7 @@ public static class BattleBossCinematicInputGate
     public static void SetPhase(bool active) { phasePlaying = active; }
 }
 
-// Blocks raycasts for battle controls, without covering cinematic dialogue or the screen.
+// Blocks battle controls and hides selected HUD panels during boss cinematics.
 public sealed class BossCinematicUiRaycastBlocker : MonoBehaviour
 {
     private sealed class Entry
@@ -3589,6 +3615,8 @@ public sealed class BossCinematicUiRaycastBlocker : MonoBehaviour
         public bool OriginallyEnabled;
         public bool OriginalBlocksRaycasts;
         public bool OriginalInteractable;
+        public float OriginalAlpha;
+        public bool HideDuringCinematic;
         public bool WasAdded;
     }
     private readonly System.Collections.Generic.List<Entry> entries = new System.Collections.Generic.List<Entry>();
@@ -3604,32 +3632,36 @@ public sealed class BossCinematicUiRaycastBlocker : MonoBehaviour
             if (entries.Count == 0) CaptureControls();
             for (int i = 0; i < entries.Count; ++i)
             {
-                if (entries[i].Group == null) continue;
-                entries[i].Group.blocksRaycasts = false;
-                entries[i].Group.interactable = false;
+                Entry entry = entries[i];
+                if (entry.Group == null) continue;
+                entry.Group.blocksRaycasts = false;
+                entry.Group.interactable = false;
+                if (entry.HideDuringCinematic)
+                {
+                    entry.Group.enabled = true;
+                    entry.Group.alpha = 0f;
+                }
             }
         }
     }
 
     private void CaptureControls()
     {
-        // The panel root includes skill/move/flip/item controls.
         BattleCharacterPanelUI[] panels = Object.FindObjectsByType<BattleCharacterPanelUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        foreach (BattleCharacterPanelUI panel in panels) if (panel != null) Add(panel.gameObject);
+        foreach (BattleCharacterPanelUI panel in panels)
+            if (panel != null) Add(panel.gameObject, hideDuringCinematic: false);
 
-        // Timeline group UI lives under the BattleSlot root.
-        BattleTimelineGroupUI[] groups = Object.FindObjectsByType<BattleTimelineGroupUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        foreach (BattleTimelineGroupUI group in groups)
-        {
-            if (group == null) continue;
-            Transform p = group.transform;
-            while (p != null && p.name != "BattleSlot") p = p.parent;
-            if (p != null) Add(p.gameObject);
-            else Add(group.gameObject);
-        }
+        // The controller is on BattleSlot, which also contains the timeline arrows.
+        BattleTimelineController[] timelines = Object.FindObjectsByType<BattleTimelineController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (BattleTimelineController timeline in timelines)
+            if (timeline != null) Add(timeline.gameObject, hideDuringCinematic: true);
+
+        BattleConsumablePanelUI[] consumables = Object.FindObjectsByType<BattleConsumablePanelUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (BattleConsumablePanelUI consumable in consumables)
+            if (consumable != null) Add(consumable.gameObject, hideDuringCinematic: true);
     }
 
-    private void Add(GameObject target)
+    private void Add(GameObject target, bool hideDuringCinematic)
     {
         for (int i = 0; i < entries.Count; ++i) if (entries[i].Group != null && entries[i].Group.gameObject == target) return;
         CanvasGroup group = target.GetComponent<CanvasGroup>();
@@ -3641,10 +3673,10 @@ public sealed class BossCinematicUiRaycastBlocker : MonoBehaviour
             WasAdded = added,
             OriginallyEnabled = group.enabled,
             OriginalBlocksRaycasts = group.blocksRaycasts,
-            OriginalInteractable = group.interactable
+            OriginalInteractable = group.interactable,
+            OriginalAlpha = group.alpha,
+            HideDuringCinematic = hideDuringCinematic
         });
-        group.blocksRaycasts = false;
-        group.interactable = false;
     }
 
     private void RestoreControls()
@@ -3652,13 +3684,14 @@ public sealed class BossCinematicUiRaycastBlocker : MonoBehaviour
         foreach (Entry entry in entries)
         {
             if (entry.Group == null) continue;
-            if (entry.WasAdded) Destroy(entry.Group);
-            else
+            entry.Group.blocksRaycasts = entry.OriginalBlocksRaycasts;
+            entry.Group.interactable = entry.OriginalInteractable;
+            if (entry.HideDuringCinematic)
             {
-                entry.Group.blocksRaycasts = entry.OriginalBlocksRaycasts;
-                entry.Group.interactable = entry.OriginalInteractable;
+                entry.Group.alpha = entry.OriginalAlpha;
                 entry.Group.enabled = entry.OriginallyEnabled;
             }
+            if (entry.WasAdded) Destroy(entry.Group);
         }
         entries.Clear();
     }

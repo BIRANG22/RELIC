@@ -218,6 +218,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                     if (root != null && root.activeInHierarchy) { hasVisibleAlternative = true; break; }
                 if (!hasVisibleAlternative) return false;
             }
+            if (relicRewardPanel != null && !relicRewardPanel.IsShowingReward) return false;
+            if (rewardPanel != null && !rewardPanel.IsGamepadRewardFlowActive && WestActionButton == null) return false;
             if (readyPanel != null && !readyPanel.IsOpen) return false;
             if (slidingPanelButton != null && !slidingPanelButton.IsMovePanelOpen()) return false;
             foreach (var group in GetComponentsInParent<CanvasGroup>())

@@ -519,6 +519,8 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         }
     }
 
+    internal bool IsShowingReward => isActiveAndEnabled && current != null;
+
     public static bool TryOpenRelicReward(string relicId, Action callback = null)
     {
         if (string.IsNullOrWhiteSpace(relicId) || DataManager.Instance?.RelicDatabase == null) return false;

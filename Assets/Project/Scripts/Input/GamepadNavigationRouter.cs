@@ -57,7 +57,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     internal static bool AreControlHintsSuppressed =>
         SceneFlowManager.Instance?.IsLoading == true ||
         CanvasMaterialSceneTransition.Instance?.IsTransitionRootActive == true ||
-        (activeBattleScene != null && activeBattleScene.IsRoomTransitionInProgress);
+        (activeBattleScene != null && activeBattleScene.IsRoomTransitionCoverPlaying);
     public static bool IsGamepadFocused(Transform target)
     {
         var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
@@ -66,12 +66,15 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     readonly List<GameObject> targets = new List<GameObject>();
     GamepadNavigationScope scope;
     GameObject hovered;
+    int hoveredTimelineRevision;
+    bool hoveredTimelineShowsEffects;
     Button focusedLobbyIcon;
     Button openingLobbyPanelIcon;
     float lobbyPanelPromptHoldUntil;
     GamepadNavigationScope visibleLobbyArrowBar;
     GameObject deferredHover;
     bool deferHoverUntilLateUpdate;
+    bool suspendedForSceneTransition;
     Vector2Int lastDirection;
     float repeatAt;
     int transitionFrame;
@@ -249,6 +252,11 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             HideOverlay();
             return;
         }
+        bool resumeAfterTransition = suspendedForSceneTransition;
+        suspendedForSceneTransition = false;
+        if (resumeAfterTransition)
+            lastDirection = Vector2Int.zero;
+
         eventSystem.sendNavigationEvents = UsingGamepad ? false : originalNavigation;
         if (!UsingGamepad)
         {
@@ -282,6 +290,13 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             nextScope != null && nextScope.directConfirmation;
         if (scopeChanged)
             ChangeScope(nextScope, openingConfirmation);
+
+        if (scope?.relicRewardPanel?.IsShowingReward == true && !scope.Visible)
+        {
+            HideGamepadPointer();
+            HideOverlay();
+            return;
+        }
 
         bool battleDpadInput = scope?.battle != null && dpadInput != Vector2.zero;
         if (scope?.battle != null && !scope.battle.IsMoveTargeting)
@@ -362,7 +377,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             return;
         }
         bool toggledBattleEffects = scope.battle != null && pendingConfirmation == null && scope.battle.HandleEffectAction(pad[profile.EffectAction]);
-        if (scope.battle != null && pendingConfirmation == null && scope.battle.HandleTimelineDirection(pad))
+        if (scope.battle != null && pendingConfirmation == null && scope.battle.ToggleTimelineOrderFocus(pad))
         {
             scope.Collect(targets);
             if (!targets.Contains(scope.selected))
@@ -373,7 +388,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
         bool isTransitionFrame = Time.frameCount == transitionFrame;
         if (restoredReservationFocus) SetHover(null);
-        if (!wasUsingGamepad || isTransitionFrame || restoredReservationFocus)
+        if (resumeAfterTransition || !wasUsingGamepad || isTransitionFrame || restoredReservationFocus)
             SetHover(scope.battle != null && scope.battle.Targeting ? null : scope.selected);
         Button westAction = scope.WestActionButton;
         if (pendingConfirmation == null && westAction != null && profile.Pressed(pad, profile.MainAction))
@@ -506,7 +521,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             profile.Pressed(pad, profile.EffectAction);
         bool characterEffectOnDeviceSwitch = !wasUsingGamepad && scope.characterSetting != null &&
             profile.Pressed(pad, profile.EffectAction);
-        if (toggledBattleEffects)
+        if (toggledBattleEffects && !scope.battle.IsInspectingTimelineOrders)
         {
             if (!pad.leftTrigger.isPressed)
             {
@@ -604,7 +619,13 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             return;
         }
 
-        if (!scope.directConfirmation && profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu))) { Invoke(menuButton); RefreshOverlay(pad); return; }
+        if (!scope.directConfirmation && activeBattleScene?.IsDemoEndingConfirmationVisible != true &&
+            profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu)))
+        {
+            Invoke(menuButton);
+            RefreshOverlay(pad);
+            return;
+        }
         bool targeting = scope.battle != null && scope.battle.Targeting;
         var modifier = profile.GetBinding(GamepadControlProfile.Binding.Modifier);
         bool phaseTriggerIsModifier = monsterPhaseTriggers && modifier is GamepadButton.LeftTrigger or GamepadButton.RightTrigger;
@@ -625,7 +646,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 direction = Quantize(new Vector2(horizontalInput, 0f), profile.deadzone);
             else if (!targeting && !pad.leftTrigger.isPressed)
                 direction = scope.battle.IsInspectingTimelineOrders
-                    ? Quantize(new Vector2(stickInput.x, 0f), profile.deadzone)
+                    ? Quantize(new Vector2(horizontalInput, 0f), profile.deadzone)
                     : Quantize(new Vector2(horizontalInput, stickInput.y + dpadInput.y), profile.deadzone);
         }
         if (scope.mapScroll != null && scope.mapScroll.isActiveAndEnabled && direction.x != 0)
@@ -1239,7 +1260,9 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         GamepadNavigationScope best = null;
         foreach (var candidate in GamepadNavigationScope.Active)
         {
-            if (candidate == null || !candidate.Visible) continue;
+            if (candidate == null || !candidate.isActiveAndEnabled) continue;
+            // The reward panel owns input through its intro and exit, even while its buttons are disabled.
+            if (!candidate.Visible && candidate.relicRewardPanel?.IsShowingReward != true) continue;
             if (candidate.requireTargets) { candidate.Collect(scopeTargets); if (scopeTargets.Count == 0) continue; }
             if (best == null || candidate.InputPriority > best.InputPriority || (candidate.InputPriority == best.InputPriority && candidate.opened > best.opened)) best = candidate;
         }
@@ -1268,6 +1291,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     private bool CanOpenBattleMenu => pendingConfirmation == null && scope?.directConfirmation != true &&
         battleMenuTargets != null && battleMenuTargets.Length > 0 &&
+        activeBattleScene?.IsDemoEndingConfirmationVisible != true &&
         !BattleBossCinematicInputGate.IsBlocked && !TutorialGuideController.IsModalOpen &&
         !UIPanelButton.IsMenuPanelOpen && UIManager.Instance?.IsConfirmDialogOpen != true &&
         UIManager.Instance?.IsOptionPanelOpen != true && UIManager.Instance?.IsRecordPanelOpen != true;
@@ -2177,6 +2201,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     {
         if (!AreControlHintsSuppressed) return false;
 
+        suspendedForSceneTransition = true;
         HideGamepadPointer();
         deferHoverUntilLateUpdate = false;
         deferredHover = null;
@@ -2224,7 +2249,25 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             return;
         }
 
-        if (hovered == target) return;
+        int timelineRevision = 0;
+        bool showTimelineEffects = false;
+        if (scope?.battle?.IsInspectingTimelineOrders == true && target != null &&
+            target.TryGetComponent(out TimelineOrderClickTarget order))
+        {
+            timelineRevision = order.ContentRevision;
+            showTimelineEffects = scope.battle.ShowingGamepadEffects;
+        }
+
+        if (hovered == target)
+        {
+            if (target == null ||
+                (hoveredTimelineRevision == timelineRevision && hoveredTimelineShowsEffects == showTimelineEffects))
+                return;
+
+            // Orders keep their root object when their visible action is rebuilt.
+            SetHover(null);
+        }
+
         if (target == null && eventSystem != null && eventSystem.currentSelectedGameObject == hovered) eventSystem.SetSelectedGameObject(null);
         var pointer = new PointerEventData(eventSystem) { position = Position(target), button = PointerEventData.InputButton.Left };
         // Match pointer enter/exit propagation: row hover effects often live on
@@ -2241,6 +2284,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
         finally { Dispatching = false; }
         hovered = target;
+        hoveredTimelineRevision = timelineRevision;
+        hoveredTimelineShowsEffects = showTimelineEffects;
         if (scope != null && scope.readyPanel != null)
             scope.equipmentSelection?.UpdateGamepadEffects(target);
         if (hovered != null)

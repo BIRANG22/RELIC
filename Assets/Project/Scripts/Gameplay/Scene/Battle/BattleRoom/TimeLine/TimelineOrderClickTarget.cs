@@ -12,6 +12,7 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
     private int orderIndex;
     public bool HasAction => owner != null && owner.HasOrderEntry(orderIndex);
     internal int OrderIndex => orderIndex;
+    internal int ContentRevision => owner != null ? owner.OrderContentRevision : 0;
     private Vector3 baseScale;
     private bool baseScaleCached;
     private Coroutine scaleRoutine;
@@ -71,7 +72,7 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
             if (GamepadNavigationRouter.Dispatching)
             {
                 SetGamepadFocus(true);
-                gamepadHoveredSkill = GetComponentInChildren<TimelineSkillIconHoverUI>();
+                gamepadHoveredSkill = owner.GetOrderGamepadSkillHover(orderIndex);
                 if (gamepadHoveredSkill != null && gamepadHoveredSkill.gameObject != gameObject)
                 {
                     gamepadHoveredSkill.OnPointerEnter(eventData);
@@ -86,6 +87,7 @@ public class TimelineOrderClickTarget : MonoBehaviour, IPointerClickHandler, IPo
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (hasGamepadFocus && !GamepadNavigationRouter.Dispatching) return;
         if (GamepadNavigationRouter.Dispatching) SetGamepadFocus(false);
         ClearGamepadSkillHover(eventData);
         AnimateScale(false);

@@ -28,6 +28,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     internal bool IsSelectingConsumable => scope.regionIndex == ConsumableRegion;
     internal bool ShowingGamepadEffects { get; private set; }
     private bool reservationFocusPending = true;
+    private bool reservationInputWasActive;
 
     [SerializeField] private TMP_Text endTurnHoldHint;
     [SerializeField] private Image endTurnHoldFill;
@@ -54,6 +55,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     internal bool IsMoveTargeting => Targeting && reservation.IsMoveSkillSelectionActive();
     private void OnEnable()
     {
+        reservationInputWasActive = false;
         RequestReservationFocus();
         BattleTurnExecutor.PlayerTurnReturned += RequestReservationFocus;
     }
@@ -82,7 +84,12 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
 
     internal bool TryRestoreReservationFocus(List<GameObject> targets)
     {
-        if (!reservationFocusPending || !IsReservationInputActive ||
+        bool reservationInputActive = IsReservationInputActive;
+        if (reservationInputActive && !reservationInputWasActive)
+            reservationFocusPending = true;
+        reservationInputWasActive = reservationInputActive;
+
+        if (!reservationFocusPending || !reservationInputActive ||
             Targeting || IsSelectingConsumable || !targets.Contains(scope.firstSelection))
             return false;
 
@@ -97,59 +104,45 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         if (timeline == null || scope.regions.Length <= TimelineOrderRegion || scope.regions[TimelineOrderRegion] == null)
             return;
 
-        Transform timelineRoot = scope.regions[TimelineOrderRegion];
-        foreach (var group in timelineRoot.GetComponentsInChildren<BattleTimelineGroupUI>())
-        {
-            if (group.SlotIndex != timeline.ActiveSlotIndex) continue;
-
-            group.GetComponentsInChildren(false, timelineOrders);
-            timelineOrders.Sort((a, b) => a.OrderIndex.CompareTo(b.OrderIndex));
-            foreach (var order in timelineOrders)
-                if (order.HasAction && GamepadNavigationScope.IsUsable(order.gameObject))
-                    targets.Add(order.gameObject);
-            break;
-        }
-
-        if (targets.Count > 0) return;
-        foreach (var slot in timelineRoot.GetComponentsInChildren<ReserveTurnSlotUI>())
-        {
-            if (slot.SlotIndex != timeline.ActiveSlotIndex || !GamepadNavigationScope.IsUsable(slot.gameObject))
-                continue;
-
-            targets.Add(slot.gameObject);
+        // The trailing decorations reuse the same slot indexes and swap roles each turn.
+        BattleTimelineGroupUI group = timeline.GetActiveSlotGroupForGamepad();
+        if (group == null || !group.gameObject.activeInHierarchy)
             return;
-        }
+
+        group.GetComponentsInChildren(false, timelineOrders);
+        timelineOrders.Sort((a, b) => a.OrderIndex.CompareTo(b.OrderIndex));
+        foreach (var order in timelineOrders)
+            if (order.HasAction && GamepadNavigationScope.IsUsable(order.gameObject))
+                targets.Add(order.gameObject);
+
+        if (targets.Count == 0 && group.TryGetComponent<ReserveTurnSlotUI>(out _) &&
+            GamepadNavigationScope.IsUsable(group.gameObject))
+            targets.Add(group.gameObject);
     }
 
-    internal bool HandleTimelineDirection(Gamepad pad)
+    internal bool ToggleTimelineOrderFocus(Gamepad pad)
     {
-        if (!IsReservationInputActive || Targeting || IsSelectingConsumable || pad.leftTrigger.isPressed)
+        if (!pad.leftStickButton.wasPressedThisFrame || !IsReservationInputActive ||
+            Targeting || IsSelectingConsumable || pad.leftTrigger.isPressed)
             return false;
 
-        bool switchRegion = pad.leftStickButton.wasPressedThisFrame;
-        if (IsInspectingTimelineOrders && switchRegion)
+        if (IsInspectingTimelineOrders)
         {
             ExitTimelineOrderFocus();
             return true;
         }
 
-        int delta = pad.dpad.left.wasPressedThisFrame ? -1 : pad.dpad.right.wasPressedThisFrame ? 1 : 0;
-        if (!switchRegion && (!IsInspectingTimelineOrders || delta == 0)) return false;
+        if (scope.regions.Length <= TimelineOrderRegion ||
+            scope.regions[TimelineOrderRegion] == null ||
+            !scope.regions[TimelineOrderRegion].gameObject.activeInHierarchy)
+            return false;
 
-        if (!IsInspectingTimelineOrders)
-        {
-            CollectTimelineTargets(regionTargets);
-            if (regionTargets.Count == 0) return true;
-
-            timelineReturnTarget = scope.selected;
-            scope.regionIndex = TimelineOrderRegion;
-            scope.selected = regionTargets.Contains(lastTimelineTarget)
-                ? lastTimelineTarget
-                : regionTargets[0];
-            return true;
-        }
-
-        MoveTimelineOrderFocus(delta);
+        CollectTimelineTargets(regionTargets);
+        timelineReturnTarget = scope.selected;
+        scope.regionIndex = TimelineOrderRegion;
+        scope.selected = regionTargets.Contains(lastTimelineTarget)
+            ? lastTimelineTarget
+            : regionTargets.Count > 0 ? regionTargets[0] : null;
         return true;
     }
 

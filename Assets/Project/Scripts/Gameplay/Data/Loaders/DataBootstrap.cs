@@ -174,7 +174,8 @@ namespace Relic.Gameplay.Data
             {
                 if (characterPrefabDatabase.TryGetPrefab(character.CharacterId, out GameObject prefab))
                     character.BattlePrefab = prefab;
-                else
+                else if (!((character.CharacterId is "Char_05" or "Char_06") &&
+                           string.IsNullOrWhiteSpace(character.Name) && character.MaxHP <= 0))
                     Debug.LogWarning($"[DataBootstrap] BattlePrefab 없음: {character.CharacterId}");
             }
         }

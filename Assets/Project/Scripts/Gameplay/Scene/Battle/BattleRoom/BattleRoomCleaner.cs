@@ -25,6 +25,9 @@ public class BattleRoomCleaner : MonoBehaviour
 
         for (int i = 0; i < executors.Length; i++)
             executors[i]?.ForceStopBattleExecutionForRoomEnd();
+
+        // A room can close while a boss presentation coroutine is being stopped.
+        ArabellaPhaseTransition.CancelPresentationLock();
     }
 
     private static void ResetBattleRoomLoaders()
