@@ -174,7 +174,7 @@ MonoBehaviour:
     previewOffset: {x: -10, y: 45}
     previewFramesPerSecond: 6
   - monsterId: Mon_13_1
-    prefab: {fileID: 1910251976348132752, guid: 8df1171d9a06f794999c80c154f147eb, type: 3}
+    prefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
     idlePreviewSprites:
     - {fileID: 1507871695, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
     - {fileID: -1782718868, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
@@ -186,7 +186,7 @@ MonoBehaviour:
     previewOffset: {x: -10, y: 45}
     previewFramesPerSecond: 6
   - monsterId: Mon_13_2
-    prefab: {fileID: 1910251976348132752, guid: 8df1171d9a06f794999c80c154f147eb, type: 3}
+    prefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
     idlePreviewSprites:
     - {fileID: 1507871695, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}
     - {fileID: -1782718868, guid: 41f98d6e9ed61c140a27cdf0d9c6ec88, type: 3}

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 4b07c3aaa78dca740a79864cb5ab4ff2
+guid: 47dae8a03e3b28145a945403dc39ca5a
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -97,133 +97,133 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: boss2_test_0
+      name: Mon_B_02_b_idle_0
       rect:
         serializedVersion: 2
         x: 0
         y: 1024
         width: 1024
         height: 1024
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d87f01a97c7ecb04ea50913989642ffb
-      internalID: -1788811968
+      spriteID: 557a48006f476fb45bf643dabdfb3344
+      internalID: -1203838035
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boss2_test_1
+      name: Mon_B_02_b_idle_1
       rect:
         serializedVersion: 2
         x: 1024
         y: 1024
         width: 1024
         height: 1024
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5170c6e4f07ad9b43a79fc43d7034054
-      internalID: 1124437404
+      spriteID: a276f2e894dd5084e93802d46f291ce9
+      internalID: 899014347
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boss2_test_2
+      name: Mon_B_02_b_idle_2
       rect:
         serializedVersion: 2
         x: 2048
         y: 1024
         width: 1024
         height: 1024
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ae2a6a9b17ad49f47baa90c120bf3e77
-      internalID: -1010527934
+      spriteID: 57d9e0d191625b24ab6309cd6894f179
+      internalID: -2058591284
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boss2_test_3
+      name: Mon_B_02_b_idle_3
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 1024
         height: 1024
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 967bc126a6f5aec40a677a66d92f5537
-      internalID: 746988906
+      spriteID: 26673fbfd54b654479ae1a7f5f59a09d
+      internalID: 248626569
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boss2_test_4
+      name: Mon_B_02_b_idle_4
       rect:
         serializedVersion: 2
         x: 1024
         y: 0
         width: 1024
         height: 1024
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 49b02832dcc38d54b9dd8744040e89bf
-      internalID: -943496810
+      spriteID: b6c9f5a592e92494482d28df3ab56c34
+      internalID: 66744737
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boss2_test_5
+      name: Mon_B_02_b_idle_5
       rect:
         serializedVersion: 2
         x: 2048
         y: 0
         width: 1024
         height: 1024
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 89645b0e0ffdca444bd8f84d67546100
-      internalID: -14254566
+      spriteID: 5ebf4f93d2c563540894a249238b79cb
+      internalID: 36835422
       vertices: []
       indices: 
       edges: []
@@ -232,7 +232,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: feca55dc6e9db7149830ded2c47036ef
+    spriteID: 8834c247c09cea54f8a29363dbdef9b6
     internalID: 0
     vertices: []
     indices: 
@@ -242,12 +242,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      boss2_test_0: -1788811968
-      boss2_test_1: 1124437404
-      boss2_test_2: -1010527934
-      boss2_test_3: 746988906
-      boss2_test_4: -943496810
-      boss2_test_5: -14254566
+      Mon_B_02_b_idle_0: -1203838035
+      Mon_B_02_b_idle_1: 899014347
+      Mon_B_02_b_idle_2: -2058591284
+      Mon_B_02_b_idle_3: 248626569
+      Mon_B_02_b_idle_4: 66744737
+      Mon_B_02_b_idle_5: 36835422
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
