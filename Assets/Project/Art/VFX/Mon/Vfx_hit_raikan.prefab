@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7666085725847132441}
   - component: {fileID: 480200635859462646}
   m_Layer: 0
-  m_Name: Vfx_hit_raukan
+  m_Name: Vfx_hit_raikan
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
