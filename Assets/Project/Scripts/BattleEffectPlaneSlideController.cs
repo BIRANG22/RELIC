@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -216,7 +216,8 @@ public class BattleEffectPlaneSlideController : MonoBehaviour
             return false;
 
         sortingLayerId = bestRenderer.sortingLayerID;
-        sortingOrder = bestOrder + Mathf.Max(1, foregroundSortingOrderOffset);
+        // BattleEffect Plane이 항상 맨 앞에 보이도록, 행동 중인 유닛은 다른 유닛보다는 앞이지만 Plane보다는 뒤에 그립니다.
+        sortingOrder = bestOrder - Mathf.Max(1, foregroundSortingOrderOffset);
         return true;
     }
 

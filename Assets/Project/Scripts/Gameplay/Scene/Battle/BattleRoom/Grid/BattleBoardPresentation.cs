@@ -15,7 +15,12 @@ public sealed class BattleBoardPresentation : MonoBehaviour
     [SerializeField] private GridCell[] planeCells;
     [SerializeField] private Vector2 cellSize = new Vector2(1.8f, 0.9f);
     [SerializeField, Min(0f)] private float gridSurfaceOffset = 0.025f;
+    [Tooltip("View Camera를 찾지 못할 때만 사용하는 예비값입니다.")]
     [SerializeField, Range(15f, 75f)] private float cameraPitch = 45f;
+    [Tooltip("비워두면 Main Camera를 사용합니다. 이 카메라 회전의 X값이 Camera Pitch가 됩니다.")]
+    [SerializeField] private Camera viewCamera;
+    private bool hasCachedPitch;
+    private float cachedPitch;
     private bool initialized;
     private bool planeMode;
 
@@ -26,9 +31,40 @@ public sealed class BattleBoardPresentation : MonoBehaviour
 
     // Preserve authored screen-height spacing while placing feet on the XZ floor.
     public Vector3 EventGroundPoint(Vector3 legacyWorld) => boardRoot.TransformPoint(
-        new Vector3(legacyWorld.x, 0f, legacyWorld.y / Mathf.Sin(cameraPitch * Mathf.Deg2Rad)));
+        new Vector3(legacyWorld.x, 0f, legacyWorld.y / Mathf.Sin(CameraPitch * Mathf.Deg2Rad)));
 
-    public Quaternion ViewRotation => Quaternion.Euler(cameraPitch, 0f, 0f);
+    // 보드 pitch는 View Camera(없으면 Main Camera) 회전의 X값을 따릅니다.
+    // 플레이 중에는 처음 읽은 값을 고정해 카메라 흔들림으로 정렬이 떨리지 않게 합니다.
+    public float CameraPitch
+    {
+        get
+        {
+            if (Application.isPlaying && hasCachedPitch)
+                return cachedPitch;
+
+            Camera source = viewCamera != null ? viewCamera : Camera.main;
+            float pitch = ReadCameraPitch(source, cameraPitch);
+            if (Application.isPlaying && source != null)
+            {
+                cachedPitch = pitch;
+                hasCachedPitch = true;
+            }
+            return pitch;
+        }
+    }
+
+    public static float ReadCameraPitch(Camera source, float fallback)
+    {
+        if (source == null)
+            return fallback;
+
+        float x = source.transform.eulerAngles.x;
+        if (x > 180f)
+            x -= 360f;
+        return Mathf.Clamp(x, 15f, 75f);
+    }
+
+    public Quaternion ViewRotation => Quaternion.Euler(CameraPitch, 0f, 0f);
     public Transform BoardRoot => boardRoot;
     public Vector3 Normal => boardRoot != null ? boardRoot.up : Vector3.up;
     public Quaternion SurfaceRotation => boardRoot.rotation * Quaternion.Euler(90f, 0f, 0f);

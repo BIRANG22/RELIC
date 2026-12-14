@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 3
   tags:
   - CinemachineTarget
+  - Bullet
+  - SlashCam
   layers:
   - Default
   - TransparentFX
@@ -59,6 +61,9 @@ TagManager:
     locked: 0
   - name: DefeatPresentation
     uniqueID: 1739214426
+    locked: 0
+  - name: BattleEffect
+    uniqueID: 353038615
     locked: 0
   m_RenderingLayers:
   - Default

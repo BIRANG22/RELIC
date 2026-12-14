@@ -19,10 +19,242 @@ public class BattleCameraController : MonoBehaviour
 {
     public static BattleCameraController Instance { get; private set; }
 
+    // ===== 기본 · 기준 위치 =====
+    [Header("기본 · 기준 위치")]
+    [Tooltip("제어할 카메라입니다. 비워두면 Main Camera를 사용합니다.")]
     [SerializeField] private Camera targetCamera;
-
+    [Tooltip("전투 보드(Grid)입니다. 연결되어 있으면 씬에 설정한 카메라 회전을 기준 회전으로 사용해 모든 카메라 움직임을 계산합니다.")]
     [SerializeField] private BattleBoardPresentation boardPresentation;
+    [Tooltip("켜면 씬에 저장된 카메라 위치·회전을 이미 기준 회전이 적용된 상태로 보고 그대로 시작합니다. 끄면 시작 시 카메라를 기준 회전만큼 다시 돌립니다. 보통 켜 둡니다.")]
     [SerializeField] private bool scenePoseUsesBoardFrame;
+    [Tooltip("플레이어 차례(예약 입력 중)의 카메라 기본 위치(월드 좌표)입니다. 캐릭터 선택 포커스 등 평소 움직임의 기준이 됩니다.")]
+    [SerializeField] private Vector3 mapPosition = new Vector3(0f, 0f, -20f);
+    [Tooltip("End 버튼으로 전투가 진행되는 동안의 카메라 기본 위치(월드 좌표)입니다. 전투 중 줌·복귀 등 모든 움직임의 기준이 됩니다.")]
+    [SerializeField] private Vector3 battlePosition = new Vector3(0f, 6f, -10f);
+    [Tooltip("전투 진행 중 카메라 기본 회전(월드 오일러 각)입니다. 행동 Y회전·피격 Z회전은 이 회전 위에 더해집니다.")]
+    [SerializeField] private Vector3 battleRotation = new Vector3(35f, 0f, 0f);
+    [Tooltip("End 버튼을 눌렀을 때 Map Position에서 Battle Position으로 이동하는 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float battlePositionMoveDuration = 0.3f;
+    [Tooltip("위치 제한을 켠 이동(캐릭터 선택 포커스 등)에서 카메라가 갈 수 있는 최소 X/Y 값(카메라 기준 좌표)입니다.")]
+    [SerializeField] private Vector2 minCameraPosition = new Vector2(-0.5f, -1f);
+    [Tooltip("위치 제한을 켠 이동(캐릭터 선택 포커스 등)에서 카메라가 갈 수 있는 최대 X/Y 값(카메라 기준 좌표)입니다.")]
+    [SerializeField] private Vector2 maxCameraPosition = new Vector2(0.5f, 1f);
+    [Tooltip("켜면 특정 위치로 줌할 때(ZoomToPosition) 카메라 위치를 Min/Max Camera Position 범위 안으로 제한합니다.")]
+    [SerializeField] private bool clampZoomPosition = false;
+
+    // ===== 줌 공통 =====
+    [Header("줌 공통")]
+    [Tooltip("직교 카메라 크기로 줌할 때 사용할 Orthographic Size입니다. Use Orthographic Size Zoom이 켜져 있을 때만 사용합니다.")]
+    [SerializeField] private float zoomSize = 3.7f;
+    [Tooltip("근거리 행동·대상으로 줌인하는 데 걸리는 시간(초)입니다.")]
+    [SerializeField] private float zoomDuration = 0.3f;
+    [Tooltip("줌을 마치고 기본 위치로 돌아오는 시간(초)입니다. BattleEffect 판 복귀 시간에도 함께 쓰입니다.")]
+    [SerializeField] private float returnDuration = 0.3f;
+    [Tooltip("줌인·복귀 등 카메라 이동의 속도 곡선입니다. 비어 있으면 부드러운 기본 곡선을 사용합니다.")]
+    [SerializeField] private AnimationCurve zoomCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    [Tooltip("대상에게 줌할 때 목표 위치에 더하는 X/Y 오프셋입니다.")]
+    [SerializeField] private Vector2 zoomOffset = new Vector2(0f, 0.35f);
+    [Tooltip("켜면 카메라를 앞뒤(Z)로 움직여 줌합니다. 끄면 Z 위치는 그대로 둡니다. 원근 카메라는 켜 두세요.")]
+    [SerializeField] private bool usePositionZZoom = true;
+    [Tooltip("근거리 공격 줌 Z = Map Position Z + 이 값입니다.")]
+    [SerializeField] private float zoomZOffset = 5f;
+    [Tooltip("켜면 Orthographic Size를 Zoom Size로 바꿔 줌합니다. 직교 카메라용 옵션입니다.")]
+    [SerializeField] private bool useOrthographicSizeZoom = false;
+    [Tooltip("공격 연출 종료 시 BattleEffect 회전이 카메라 줌아웃보다 먼저 복귀하기 시작하는 시간(초)입니다. 0이면 동시 시작합니다.")]
+    [SerializeField, Min(0f)] private float battleEffectReturnLeadTime = 0.05f;
+
+    // ===== 행동 구도 =====
+    [Header("행동 구도")]
+    [Tooltip("전투 행동 중 시전자와 대상 방향에 따라 Y축 카메라 회전을 적용합니다.")]
+    [SerializeField] private bool enableActionDirectionYaw = true;
+    [Tooltip("오른쪽 공격은 음수, 왼쪽 공격은 양수로 적용되는 회전 크기입니다.")]
+    [SerializeField, Range(0f, 15f)] private float actionDirectionYaw = 5f;
+    [Tooltip("대상과 시전자의 X 거리 차이가 이 값 미만이면 카메라를 정면으로 유지합니다.")]
+    [SerializeField, Min(0f)] private float actionYawDeadZone = 0.15f;
+    [Tooltip("회전 중 주변 배경이 지나치게 잘리지 않도록 원근 카메라의 거리를 보정합니다.")]
+    [SerializeField] private bool compensateActionYawFrame = true;
+    [Tooltip("시전자와 모든 대상이 화면 가장자리에 닿지 않도록 확보하는 여백 비율입니다.")]
+    [SerializeField, Range(0f, 0.5f)] private float actionFramePadding = 0.20f;
+    [Tooltip("단일 대상일 때도 지나치게 확대되지 않도록 보장하는 반쪽 화면 높이(월드 단위)입니다.")]
+    [SerializeField, Min(0.1f)] private float actionFrameMinHalfHeight = 1.1f;
+    [Tooltip("원거리 공격 시 시전자가 배치될 화면 좌우 가장자리 여백 비율입니다. 0.15는 왼쪽/오른쪽에서 15% 지점입니다.")]
+    [SerializeField, Range(0.05f, 0.4f)] private float rangedCasterScreenEdgePadding = 0.15f;
+    [Tooltip("전투 그리드의 좌우 끝 두 열에 포커스할 때 화면 바깥 배경 노출을 줄입니다.")]
+    [SerializeField] private bool useCombatEdgeFraming = true;
+    [Tooltip("왼쪽 0~9번 그리드에 포커스할 때 카메라를 오른쪽으로 이동할 거리입니다.")]
+    [SerializeField, Min(0f)] private float leftEdgeCameraInset = 3.0f;
+    [Tooltip("오른쪽 25~34번 그리드에 포커스할 때 카메라를 왼쪽으로 이동할 거리입니다.")]
+    [SerializeField, Min(0f)] private float rightEdgeCameraInset = 3.0f;
+    [Tooltip("좌우 끝 두 열의 아래쪽 3~4행에 포커스할 때 카메라를 맵 위쪽으로 이동할 거리입니다.")]
+    [SerializeField, Min(0f)] private float bottomEdgeCameraInset = 1.4f;
+    [Tooltip("원거리/버프 스킬 실행 시 카메라 Z = Map Position Z + 이 값입니다. X/Y는 이동하지 않습니다.")]
+    [SerializeField] private float rangedExecutionZoomZOffset = -4f;
+    [Tooltip("원거리 스킬 실행 시작 시 Z 줌에 걸리는 시간입니다.")]
+    [SerializeField] private float rangedExecutionZoomDuration = 0.25f;
+    [Tooltip("시전자에서 피격 대상으로 이동할 때의 부드러운 전환 시간입니다.")]
+    [SerializeField, Min(0.05f)] private float combatTargetFocusDuration = 0.38f;
+    [Tooltip("한 번의 대상 포커스 이동에서 허용할 최대 XY 거리입니다. 0이면 제한하지 않습니다.")]
+    [SerializeField, Min(0f)] private float combatTargetFocusMaxDistance = 0f;
+    [Tooltip("버프/디버프 시전자 포커스 이동에 걸리는 시간입니다. 줌 거리에는 원거리 설정을 사용합니다.")]
+    [SerializeField, Min(0.05f)] private float statusCasterFocusDuration = 0.30f;
+    [Tooltip("연속 행동이 실행되는 동안 기본 위치 복귀를 보류하고 다음 행동 구도로 바로 이동합니다.")]
+    [SerializeField] private bool preserveCameraBetweenActions = true;
+    [Tooltip("이동 직후 구도 유지 판정 시 화면 가장자리의 여유 비율입니다. 0.08은 상하좌우 8% 여유를 의미합니다.")]
+    [SerializeField, Range(0f, 0.3f)] private float movementToActionViewportPadding = 0.08f;
+
+    // ===== 이동 카메라 =====
+    [Header("이동 카메라")]
+    [Tooltip("그리드 이동 전용 카메라 Z = Map Position Z + 이 값입니다. 공격 및 피격 줌 설정에는 영향을 주지 않습니다.")]
+    [SerializeField] private float movementZoomZOffset = -7f;
+    [Tooltip("전투 행동이 명시적으로 요청한 이동 유닛 중심으로 카메라 줌을 적용합니다.")]
+    [SerializeField] private bool enableGridMovementImpactZoom = true;
+    [Tooltip("그리드 이동 중 이동하는 유닛을 따라갈 때의 부드러움(SmoothDamp 시간, 초)입니다. 클수록 느리게 따라갑니다.")]
+    [SerializeField, Min(0.01f)] private float movementFollowSmoothTime = 0.12f;
+
+    // ===== 피격 연출 =====
+    [Header("피격 연출")]
+    [Tooltip("피격 시 카메라 연출(줌, 흔들림, 히트스톱, 반동)을 사용합니다.")]
+    [SerializeField] private bool enableDamageImpact = true;
+    [Tooltip("피격 시 카메라를 Z축으로 살짝 기울이는 연출을 사용합니다.")]
+    [SerializeField] private bool enableDamageImpactRotation = true;
+    [Tooltip("피격할 때마다 순서대로 적용할 카메라 Z 회전 각도(도) 목록입니다. 목록 끝에 도달하면 마지막 두 값을 번갈아 사용합니다.")]
+    [SerializeField] private float[] damageImpactRotationZPattern = { 0f, -1f, 1f };
+    [Tooltip("피격 시 Orthographic Size를 줄이는 양(직교 카메라 줌)입니다. 0이면 사용하지 않습니다.")]
+    [SerializeField] private float impactZoomAmount = 0f;
+    [Tooltip("피격 시 카메라가 앞으로(Z) 다가가는 거리입니다. Use Position Z Zoom이 켜져 있을 때 사용합니다.")]
+    [SerializeField] private float impactZoomZOffset = 1.5f;
+    [Tooltip("피격 줌인에 걸리는 시간(초)입니다.")]
+    [SerializeField] private float impactZoomInDuration = 0.08f;
+    [Tooltip("피격 줌인 후 원래 위치로 돌아오는 시간(초)입니다.")]
+    [SerializeField] private float impactZoomOutDuration = 0.12f;
+    [Tooltip("피격 시 화면 흔들림이 지속되는 시간(초)입니다.")]
+    [SerializeField] private float impactShakeDuration = 0.08f;
+    [Tooltip("피격 시 화면 흔들림의 세기(월드 거리)입니다.")]
+    [SerializeField] private float impactShakeStrength = 0.1f;
+    [Tooltip("피격 시 화면 흔들림의 빈도(초당 흔들림 횟수)입니다.")]
+    [SerializeField] private float impactShakeFrequency = 20f;
+    [Tooltip("피격 순간 게임 속도를 늦추는 히트스톱 시간(초)입니다. 0이면 사용하지 않습니다.")]
+    [SerializeField] private float impactHitStopDuration = 0.1f;
+    [Tooltip("히트스톱 동안의 게임 속도(Time.timeScale, 0~1)입니다. 작을수록 더 멈춘 것처럼 보입니다.")]
+    [SerializeField, Range(0f, 1f)] private float impactHitStopTimeScale = 0.08f;
+    [Tooltip("평소 피격 히트스톱 후 원래 속도로 돌아오는 곡선입니다. 가로축은 경과 비율(0~1), 세로축은 회복 정도(0=느린 속도, 1=원래 속도)입니다. Impact Hit Stop Duration 동안 이 곡선을 따라 회복합니다.")]
+    [SerializeField] private AnimationCurve impactHitStopRecoveryCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    [Tooltip("히트스톱이 끝난 직후 잠깐 게임 속도를 빠르게 하는 배율입니다. 1이면 사용하지 않습니다.")]
+    [SerializeField, Min(1f)] private float impactRecoverySpeedMultiplier = 1.5f;
+    [Tooltip("히트스톱 후 빠른 속도를 유지하는 시간(초)입니다. 0이면 사용하지 않습니다.")]
+    [SerializeField, Min(0f)] private float impactRecoverySpeedDuration = 0.18f;
+    [Tooltip("켜면 피격 연출 시간을 게임 속도(히트스톱)와 무관한 실제 시간으로 계산합니다.")]
+    [SerializeField] private bool useUnscaledTimeForImpact = true;
+    [Tooltip("피격 직전 카메라가 공격 방향으로 살짝 당겨지는 거리입니다.")]
+    [SerializeField, Min(0f)] private float impactCompressionDistance = 0.08f;
+    [Tooltip("피격 순간 카메라가 반대 방향으로 튕겨 나가는 반동 거리입니다.")]
+    [SerializeField, Min(0f)] private float impactRecoilDistance = 0.16f;
+    [Tooltip("반동 후 제자리로 돌아오며 살짝 지나치는 거리입니다.")]
+    [SerializeField, Min(0f)] private float impactOvershootDistance = 0.035f;
+    [Tooltip("피격 직전 당겨지는 동작의 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float impactCompressionDuration = 0.035f;
+    [Tooltip("피격 반동 동작의 시간(초)입니다. 원거리 피격 반동에도 사용합니다.")]
+    [SerializeField, Min(0f)] private float impactRecoilDuration = 0.045f;
+    [Tooltip("반동 후 제자리로 돌아와 안정되는 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float impactSettleDuration = 0.09f;
+    [Tooltip("원거리 공격 명중 시 적용할 약한 Z 줌 거리입니다. 근거리 impactZoomZOffset과 별도로 사용합니다.")]
+    [SerializeField] private float rangedImpactZoomZOffset = 0.5f;
+    [Tooltip("원거리 공격 명중 시 약한 줌이 들어가는 시간입니다.")]
+    [SerializeField] private float rangedImpactZoomInDuration = 0.06f;
+    [Tooltip("원거리 공격 명중 후 원래 카메라 Z 위치로 돌아오는 시간입니다.")]
+    [SerializeField] private float rangedImpactZoomOutDuration = 0.12f;
+    [Tooltip("버프/디버프 적용 순간 화면을 살짝 확대했다가 복귀하는 연출을 사용합니다. 화면 흔들림과 히트스톱은 사용하지 않습니다.")]
+    [SerializeField] private bool enableStatusEffectZoomPulse = true;
+    [Tooltip("상태 효과 적용 시 카메라가 추가로 가까워지는 Z 거리입니다. 원근 카메라에서 사용합니다.")]
+    [SerializeField, Min(0f)] private float statusEffectPulseZOffset = 0.45f;
+    [Tooltip("직교 카메라에서 상태 효과 적용 시 줄어드는 Orthographic Size입니다.")]
+    [SerializeField, Min(0f)] private float statusEffectPulseSizeOffset = 0.20f;
+    [Tooltip("버프·디버프 적용 시 펄스 줌인에 걸리는 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float statusEffectPulseZoomInDuration = 0.10f;
+    [Tooltip("버프·디버프 펄스 줌을 유지하는 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float statusEffectPulseHoldDuration = 0.09f;
+    [Tooltip("버프·디버프 펄스 줌에서 돌아오는 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float statusEffectPulseZoomOutDuration = 0.17f;
+    [Tooltip("실제 버프/디버프 대상이 있을 때 공격 적중 연출에 가까운 템포를 유지하는 최소 줌 펄스 시간(초)입니다. 부족한 시간은 확대 유지 구간에 추가됩니다.")]
+    [SerializeField, Min(0f)] private float statusEffectPulseMinimumDuration = 0.60f;
+    [Tooltip("사망 타격(이번 타격으로 유닛이 죽음)일 때 줌을 더 하고 히트스톱을 더 길고 느리게 하는 연출을 사용합니다.")]
+    [SerializeField] private bool enableLethalImpact = true;
+    [Tooltip("사망 타격일 때 평소 피격 줌 거리에 추가로 더 다가가는 거리입니다. Use Position Z Zoom이 켜져 있을 때 사용합니다.")]
+    [SerializeField, Min(0f)] private float lethalImpactExtraZoomZ = 1.5f;
+    [Tooltip("사망 타격일 때의 히트스톱 시간(초)입니다. 평소 히트스톱 대신 사용합니다.")]
+    [SerializeField, Min(0f)] private float lethalHitStopDuration = 0.3f;
+    [Tooltip("사망 타격일 때 히트스톱 동안의 게임 속도(0~1)입니다. 작을수록 더 느려집니다.")]
+    [SerializeField, Range(0f, 1f)] private float lethalHitStopTimeScale = 0.03f;
+    [Tooltip("사망 타격 후 원래 속도로 돌아오는 곡선입니다. 가로축은 경과 비율(0~1), 세로축은 회복 정도(0=느린 속도, 1=원래 속도)입니다. Lethal Hit Stop Duration 동안 이 곡선을 따라 회복합니다.")]
+    [SerializeField] private AnimationCurve lethalSlowMotionRecoveryCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
+    // ===== 선택 · 정보 포커스 =====
+    [Header("선택 · 정보 포커스")]
+    [Tooltip("캐릭터를 선택하면 카메라가 그 캐릭터 쪽으로 이동하는 기능을 사용합니다.")]
+    [SerializeField] private bool enableCharacterSelectionFocus = true;
+    [Tooltip("캐릭터 선택 포커스로 이동하는 시간(초)입니다. Minimum 값보다 짧으면 Minimum 값을 사용합니다.")]
+    [SerializeField] private float characterSelectionFocusDuration = 0.55f;
+    [Tooltip("캐릭터 선택 포커스 이동 시간의 최소값(초)입니다.")]
+    [SerializeField] private float minimumCharacterSelectionFocusDuration = 0.55f;
+    [Tooltip("그리드 기반 오프셋을 끈 경우, 선택 포커스 위치에 더하는 고정 X/Y 오프셋입니다.")]
+    [SerializeField] private Vector2 characterSelectionFocusOffset = new Vector2(0f, 0.25f);
+    [Tooltip("켜면 선택한 캐릭터가 서 있는 그리드 칸 위치에 따라 포커스 오프셋을 계산합니다(아래 네 모서리 값을 보간).")]
+    [SerializeField] private bool useGridBasedCharacterSelectionFocusOffset = true;
+    [Tooltip("그리드 기반 오프셋 계산에 사용하는 그리드 가로 칸 수입니다.")]
+    [SerializeField] private int characterSelectionFocusGridColumnCount = 7;
+    [Tooltip("그리드 기반 오프셋 계산에 사용하는 그리드 세로 칸 수입니다.")]
+    [SerializeField] private int characterSelectionFocusGridRowCount = 5;
+    [Tooltip("그리드 왼쪽 위 칸을 선택했을 때의 포커스 X/Y 오프셋입니다.")]
+    [SerializeField] private Vector2 characterSelectionFocusLeftTopOffset = new Vector2(-1f, 0.5f);
+    [Tooltip("그리드 왼쪽 아래 칸을 선택했을 때의 포커스 X/Y 오프셋입니다.")]
+    [SerializeField] private Vector2 characterSelectionFocusLeftBottomOffset = new Vector2(-1f, -1f);
+    [Tooltip("그리드 오른쪽 위 칸을 선택했을 때의 포커스 X/Y 오프셋입니다.")]
+    [SerializeField] private Vector2 characterSelectionFocusRightTopOffset = new Vector2(1f, 0.5f);
+    [Tooltip("그리드 오른쪽 아래 칸을 선택했을 때의 포커스 X/Y 오프셋입니다.")]
+    [SerializeField] private Vector2 characterSelectionFocusRightBottomOffset = new Vector2(1f, -1f);
+    [Tooltip("켜면 캐릭터 선택 포커스 때 카메라 Z를 Character Selection Focus Z Offset 위치로 옮깁니다. 끄면 현재 Z를 유지합니다.")]
+    [SerializeField] private bool useCharacterSelectionFocusZ = true;
+    [Tooltip("캐릭터 선택 포커스 Z = Map Position Z + 이 값입니다. 음수면 뒤로 물러나고(축소), 양수면 앞으로 다가갑니다(확대).")]
+    [SerializeField] private float characterSelectionFocusZOffset = -9f;
+    [Tooltip("켜면 캐릭터 선택 포커스 때 Orthographic Size를 바꿉니다. 직교 카메라용 옵션입니다.")]
+    [SerializeField] private bool useCharacterSelectionFocusOrthographicSize = false;
+    [Tooltip("캐릭터 선택 포커스 때 사용할 Orthographic Size입니다.")]
+    [SerializeField] private float characterSelectionFocusOrthographicSize = 4.4f;
+    [Tooltip("켜면 캐릭터 선택·몬스터 정보 포커스 위치를 Min/Max Camera Position 범위 안으로 제한합니다.")]
+    [SerializeField] private bool clampCharacterSelectionFocusPosition = false;
+    [Tooltip("몬스터 정보를 열 때 카메라가 그 몬스터 쪽으로 이동하는 기능을 사용합니다.")]
+    [SerializeField] private bool enableMonsterInfoFocus = true;
+    [Tooltip("몬스터 정보 포커스 위치에 더하는 고정 X/Y 오프셋입니다.")]
+    [SerializeField] private Vector2 monsterInfoFocusOffset = Vector2.zero;
+    [Tooltip("몬스터 정보 포커스 때 그리드 위치에 따른 X 오프셋에 곱하는 배율입니다.")]
+    [SerializeField, Min(0f)] private float monsterInfoFocusXMultiplier = 1.75f;
+    [Tooltip("몬스터 정보 포커스 때 카메라 Z = 기준 위치 Z + 이 값입니다. 양수면 앞으로 다가갑니다.")]
+    [SerializeField] private float monsterInfoFocusZOffset = 2f;
+    [Tooltip("몬스터 정보 포커스로 이동하는 시간(초)입니다. 0.55 또는 0.2로 두면 0.3초를 사용합니다.")]
+    [SerializeField, Min(0f)] private float monsterInfoFocusDuration = 0.3f;
+
+    // ===== 마우스 패럴랙스 =====
+    [Header("마우스 패럴랙스")]
+    [Tooltip("마우스 위치에 따라 카메라가 살짝 움직이는 패럴랙스 효과를 사용합니다.")]
+    [SerializeField] private bool enableMouseParallax = true;
+    [Tooltip("마우스가 화면 끝에 있을 때 카메라가 움직이는 최대 X/Y 거리입니다.")]
+    [SerializeField] private Vector2 mouseParallaxPositionAmount = new Vector2(0.08f, 0.05f);
+    [Tooltip("마우스 상하 이동에 따른 카메라 X 회전, 좌우 이동에 따른 Y 회전의 기본 각도입니다.")]
+    [SerializeField] private Vector2 mouseParallaxRotationAmount = new Vector2(1f, 1f);
+    [Tooltip("Mouse Parallax Y 회전 추가 배율입니다. 0이면 Y 회전 없음, 1이면 기존 설정 유지입니다.")]
+    [SerializeField, Min(0f)] private float mouseParallaxYRotationMultiplier = 1f;
+    [Tooltip("캐릭터/몬스터 그리드 선택 포커스 중에도 줌 상태의 Parallax 강도를 사용합니다.")]
+    [SerializeField] private bool treatGridSelectionAsZoomForParallax = true;
+    [Tooltip("패럴랙스가 마우스를 따라가는 속도입니다. 클수록 빠르게 반응하고, 0이면 즉시 따라갑니다.")]
+    [SerializeField, Min(0f)] private float mouseParallaxSmoothSpeed = 8f;
+    [Tooltip("카메라 줌·포커스·피격 연출 중에 패럴랙스 세기에 곱하는 배율(0~1)입니다. 0이면 연출 중에는 패럴랙스를 끕니다.")]
+    [SerializeField, Range(0f, 1f)] private float mouseParallaxCameraMotionMultiplier = 0.35f;
+
+    // ===== 몬스터 페이즈 조명 =====
+    [Header("몬스터 페이즈 조명")]
+    [Tooltip("몬스터 페이즈 카메라 연출에서 밝기를 조절할 씬의 Global Light 2D입니다. BattleCameraController에 한 번만 연결하면 됩니다.")]
+    [SerializeField] private Light2D monsterPhaseGlobalLight2D;
+
     private BattleCameraFrame cameraFrame;
     private Camera frameCamera;
     private Quaternion baseCameraRotation = Quaternion.identity;
@@ -44,23 +276,11 @@ public class BattleCameraController : MonoBehaviour
     public Vector3 WorldToCameraFrame(Vector3 world) => targetCamera != null ? CameraTransform.ToFramePoint(world) : world;
     public Vector3 CameraFrameToWorld(Vector3 point) => targetCamera != null ? CameraTransform.ToWorldPoint(point) : point;
     public Quaternion CameraFrameRotationToWorld(Quaternion rotation) =>
-        boardPresentation != null && boardPresentation.IsPresentationActive ? baseCameraRotation * rotation : rotation;
+        boardPresentation != null && targetCamera != null ? CameraTransform.ActiveRotation * rotation : rotation;
     private Vector3 FramePoint(Vector3 world) => CameraTransform.ToFramePoint(world);
     private Vector3 FocusPosition(Transform target) => FramePoint(target.position);
 
-    [Header("Zoom")]
-    [SerializeField] private float zoomSize = 3.7f;
-    [SerializeField] private float zoomDuration = 0.3f;
-    [SerializeField] private float returnDuration = 0.3f;
-
-    [Header("BattleEffect 복귀 선행")]
-    [Tooltip("공격 연출 종료 시 BattleEffect 회전이 카메라 줌아웃보다 먼저 복귀하기 시작하는 시간(초)입니다. 0이면 동시 시작합니다.")]
-    [SerializeField, Min(0f)] private float battleEffectReturnLeadTime = 0.05f;
-
     private float activeBattleEffectReturnLeadProgress;
-    [Header("Monster Phase Lighting")]
-    [Tooltip("Scene Global Light 2D used for monster-specific camera step lighting. Assign once on BattleCameraController.")]
-    [SerializeField] private Light2D monsterPhaseGlobalLight2D;
     public Light2D MonsterPhaseGlobalLight2D => monsterPhaseGlobalLight2D;
     private Coroutine monsterPhaseLightingRoutine;
     private bool monsterPhaseLightingSaved;
@@ -156,43 +376,7 @@ public class BattleCameraController : MonoBehaviour
         activeMonsterPhaseCamera = null;
     }
 
-
-    [SerializeField] private Vector2 zoomOffset = new Vector2(0f, 0.35f);
-    [SerializeField] private bool usePositionZZoom = true;
-    [Tooltip("근거리 공격 줌 Z = Map Position Z + 이 값입니다.")]
-    [SerializeField] private float zoomZOffset = 5f;
-
-    [Header("Movement Camera Zoom")]
-    [Tooltip("그리드 이동 전용 카메라 Z = Map Position Z + 이 값입니다. 공격 및 피격 줌 설정에는 영향을 주지 않습니다.")]
-    [SerializeField] private float movementZoomZOffset = -7f;
-    [SerializeField] private bool useOrthographicSizeZoom = false;
-    [SerializeField] private bool clampZoomPosition = false;
-    [SerializeField] private AnimationCurve zoomCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
-
-    [Header("Combat Edge Framing")]
-    [Tooltip("전투 그리드의 좌우 끝 두 열에 포커스할 때 화면 바깥 배경 노출을 줄입니다.")]
-    [SerializeField] private bool useCombatEdgeFraming = true;
-    [Tooltip("왼쪽 0~9번 그리드에 포커스할 때 카메라를 오른쪽으로 이동할 거리입니다.")]
-    [SerializeField, Min(0f)] private float leftEdgeCameraInset = 3.0f;
-    [Tooltip("오른쪽 25~34번 그리드에 포커스할 때 카메라를 왼쪽으로 이동할 거리입니다.")]
-    [SerializeField, Min(0f)] private float rightEdgeCameraInset = 3.0f;
-    [Tooltip("좌우 끝 두 열의 아래쪽 3~4행에 포커스할 때 카메라를 맵 위쪽으로 이동할 거리입니다.")]
-    [SerializeField, Min(0f)] private float bottomEdgeCameraInset = 1.4f;
     private GridManager combatEdgeGridManager;
-
-    [Header("Action Cinematic Camera")]
-    [Tooltip("전투 행동 중 시전자와 대상 방향에 따라 Y축 카메라 회전을 적용합니다.")]
-    [SerializeField] private bool enableActionDirectionYaw = true;
-    [Tooltip("오른쪽 공격은 음수, 왼쪽 공격은 양수로 적용되는 회전 크기입니다.")]
-    [SerializeField, Range(0f, 15f)] private float actionDirectionYaw = 5f;
-    [Tooltip("대상과 시전자의 X 거리 차이가 이 값 미만이면 카메라를 정면으로 유지합니다.")]
-    [SerializeField, Min(0f)] private float actionYawDeadZone = 0.15f;
-    [Tooltip("회전 중 주변 배경이 지나치게 잘리지 않도록 원근 카메라의 거리를 보정합니다.")]
-    [SerializeField] private bool compensateActionYawFrame = true;
-
-    [Header("Continuous Turn Camera")]
-    [Tooltip("연속 행동이 실행되는 동안 기본 위치 복귀를 보류하고 다음 행동 구도로 바로 이동합니다.")]
-    [SerializeField] private bool preserveCameraBetweenActions = true;
 
     private bool turnExecutionEventActive;
     private bool pendingTurnCameraReturn;
@@ -207,6 +391,57 @@ public class BattleCameraController : MonoBehaviour
         BattleTurnExecutor.PlayerTurnReturned += HandlePlayerTurnReturned;
     }
 
+    // ===== 사망 타격 판별 =====
+    private readonly List<BattleCharacter> lethalWatchCharacters = new();
+    private readonly List<MonsterUnit> lethalWatchMonsters = new();
+
+    // 지금 살아 있는 유닛을 기록합니다. 이후 피격 연출 때 이 중 사망한 유닛이 있으면 사망 타격으로 봅니다.
+    private void CaptureLethalImpactWatch()
+    {
+        lethalWatchCharacters.Clear();
+        lethalWatchMonsters.Clear();
+
+        foreach (BattleCharacter character in FindObjectsByType<BattleCharacter>(FindObjectsSortMode.None))
+        {
+            if (character != null && character.RuntimeData != null && !character.RuntimeData.IsDead)
+                lethalWatchCharacters.Add(character);
+        }
+
+        foreach (MonsterUnit monster in FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None))
+        {
+            if (monster != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead)
+                lethalWatchMonsters.Add(monster);
+        }
+    }
+
+    // 기록한 유닛 중 사망한 유닛이 있으면 true를 돌려주고, 그 유닛은 목록에서 뺍니다. (한 번만 사망 연출)
+    private bool ConsumeLethalImpact()
+    {
+        bool lethal = false;
+
+        for (int i = lethalWatchCharacters.Count - 1; i >= 0; i--)
+        {
+            BattleCharacter character = lethalWatchCharacters[i];
+            if (character == null || character.RuntimeData == null || character.RuntimeData.IsDead)
+            {
+                lethalWatchCharacters.RemoveAt(i);
+                lethal = true;
+            }
+        }
+
+        for (int i = lethalWatchMonsters.Count - 1; i >= 0; i--)
+        {
+            MonsterUnit monster = lethalWatchMonsters[i];
+            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
+            {
+                lethalWatchMonsters.RemoveAt(i);
+                lethal = true;
+            }
+        }
+
+        return lethal && enableLethalImpact;
+    }
+
     private void HandleTurnExecutionStarted()
     {
         turnExecutionEventActive = true;
@@ -217,18 +452,73 @@ public class BattleCameraController : MonoBehaviour
             StopCoroutine(deferredReturnRoutine);
             deferredReturnRoutine = null;
         }
+
+        // End 버튼으로 전투가 진행되면 Battle Position/Rotation 기준으로 전환하고 이동합니다.
+        SetBattleCameraPoseActive(true);
+        CaptureLethalImpactWatch();
+        MoveToBattleCameraPose();
     }
 
     private void HandlePlayerTurnReturned()
     {
         turnExecutionEventActive = false;
-        if (!pendingTurnCameraReturn || !isActiveAndEnabled)
+        BattleActorOcclusionFader.End();
+
+        // 플레이어 차례로 돌아오면 Map Position 기준으로 되돌립니다.
+        bool poseChanged = useBattleCameraPose;
+        SetBattleCameraPoseActive(false);
+
+        if ((!pendingTurnCameraReturn && !poseChanged) || !isActiveAndEnabled)
             return;
 
         pendingTurnCameraReturn = false;
         if (deferredReturnRoutine != null)
             StopCoroutine(deferredReturnRoutine);
         deferredReturnRoutine = StartCoroutine(FinishDeferredTurnCameraReturn());
+    }
+
+    // 카메라의 월드 위치·회전은 유지한 채 기준(Map/Battle)만 바꿉니다.
+    // 진행 중이던 이동은 이전 기준의 좌표라 중단합니다.
+    private void SetBattleCameraPoseActive(bool active)
+    {
+        if (useBattleCameraPose == active)
+            return;
+
+        useBattleCameraPose = active;
+        if (targetCamera == null)
+            return;
+
+        RemoveMouseParallax();
+        RemoveExternalShakeOffset();
+        EndZoomFollowTarget();
+        if (routine != null)
+        {
+            StopCoroutine(routine);
+            routine = null;
+        }
+        if (panelDownReturnRoutine != null)
+        {
+            StopCoroutine(panelDownReturnRoutine);
+            panelDownReturnRoutine = null;
+        }
+
+        if (boardPresentation != null)
+        {
+            CameraTransform.SetActiveRotationKeepingWorldPose(
+                active ? Quaternion.Euler(battleRotation) : baseCameraRotation);
+        }
+    }
+
+    private void MoveToBattleCameraPose()
+    {
+        if (targetCamera == null || !isActiveAndEnabled || activeMonsterPhaseCamera != null)
+            return;
+
+        ClearImpactOffset();
+        hasActiveGridSelectionFocus = false;
+        hasActiveMonsterInfoFocus = false;
+        routine = StartCoroutine(MoveCamera(
+            defaultPosition, defaultSize, battlePositionMoveDuration, false, true, false, 0f));
     }
 
     private IEnumerator FinishDeferredTurnCameraReturn()
@@ -318,128 +608,15 @@ public class BattleCameraController : MonoBehaviour
                (cachedTurnExecutor != null && cachedTurnExecutor.IsExecuting);
     }
 
-    [Header("Damage Impact")]
-    [SerializeField] private bool enableDamageImpact = true;
-    [SerializeField] private bool enableDamageImpactRotation = true;
-    [SerializeField] private float[] damageImpactRotationZPattern = { 0f, -1f, 1f };
-    [SerializeField] private float impactZoomAmount = 0f;
-    [SerializeField] private float impactZoomZOffset = 1.5f;
-    [SerializeField] private float impactZoomInDuration = 0.08f;
-    [SerializeField] private float impactZoomOutDuration = 0.12f;
-    [SerializeField] private float impactShakeDuration = 0.08f;
-    [SerializeField] private float impactShakeStrength = 0.1f;
-    [SerializeField] private float impactShakeFrequency = 20f;
-    [SerializeField] private float impactHitStopDuration = 0.1f;
-    [SerializeField, Range(0f, 1f)] private float impactHitStopTimeScale = 0.08f;
-    [SerializeField, Min(1f)] private float impactRecoverySpeedMultiplier = 1.5f;
-    [SerializeField, Min(0f)] private float impactRecoverySpeedDuration = 0.18f;
-    [SerializeField] private bool useUnscaledTimeForImpact = true;
-
-    [Header("Grid Movement Combat Zoom")]
-    [Tooltip("전투 행동이 명시적으로 요청한 이동 유닛 중심으로 카메라 줌을 적용합니다.")]
-    [SerializeField] private bool enableGridMovementImpactZoom = true;
     private Transform gridMovementFocusedUnit;
 
-    [Header("Movement To Action Camera Transition")]
-    [Tooltip("이동 직후 구도 유지 판정 시 화면 가장자리의 여유 비율입니다. 0.08은 상하좌우 8% 여유를 의미합니다.")]
-    [SerializeField, Range(0f, 0.3f)] private float movementToActionViewportPadding = 0.08f;
-
-
-    [Header("Directional Impact Beats")]
-    [SerializeField, Min(0f)] private float impactCompressionDistance = 0.08f;
-    [SerializeField, Min(0f)] private float impactRecoilDistance = 0.16f;
-    [SerializeField, Min(0f)] private float impactOvershootDistance = 0.035f;
-    [SerializeField, Min(0f)] private float impactCompressionDuration = 0.035f;
-    [SerializeField, Min(0f)] private float impactRecoilDuration = 0.045f;
-    [SerializeField, Min(0f)] private float impactSettleDuration = 0.09f;
-
-    [Header("Ranged Skill Zoom")]
-    [Tooltip("원거리/버프 스킬 실행 시 카메라 Z = Map Position Z + 이 값입니다. X/Y는 이동하지 않습니다.")]
-    [SerializeField] private float rangedExecutionZoomZOffset = -4f;
-    [Tooltip("원거리 스킬 실행 시작 시 Z 줌에 걸리는 시간입니다.")]
-    [SerializeField] private float rangedExecutionZoomDuration = 0.25f;
-
-    [Header("Combat Target Focus")]
-    [Tooltip("시전자에서 피격 대상으로 이동할 때의 부드러운 전환 시간입니다.")]
-    [SerializeField, Min(0.05f)] private float combatTargetFocusDuration = 0.38f;
-    [Tooltip("한 번의 대상 포커스 이동에서 허용할 최대 XY 거리입니다. 0이면 제한하지 않습니다.")]
-    [SerializeField, Min(0f)] private float combatTargetFocusMaxDistance = 0f;
-    [Tooltip("버프/디버프 시전자 포커스 이동에 걸리는 시간입니다. 줌 거리에는 원거리 설정을 사용합니다.")]
-    [SerializeField, Min(0.05f)] private float statusCasterFocusDuration = 0.30f;
-
-    [Header("Status Effect Zoom Pulse")]
-    [Tooltip("버프/디버프 적용 순간 화면을 살짝 확대했다가 복귀하는 연출을 사용합니다. 화면 흔들림과 히트스톱은 사용하지 않습니다.")]
-    [SerializeField] private bool enableStatusEffectZoomPulse = true;
-    [Tooltip("상태 효과 적용 시 카메라가 추가로 가까워지는 Z 거리입니다. 원근 카메라에서 사용합니다.")]
-    [SerializeField, Min(0f)] private float statusEffectPulseZOffset = 0.45f;
-    [Tooltip("직교 카메라에서 상태 효과 적용 시 줄어드는 Orthographic Size입니다.")]
-    [SerializeField, Min(0f)] private float statusEffectPulseSizeOffset = 0.20f;
-    [SerializeField, Min(0f)] private float statusEffectPulseZoomInDuration = 0.10f;
-    [SerializeField, Min(0f)] private float statusEffectPulseHoldDuration = 0.09f;
-    [SerializeField, Min(0f)] private float statusEffectPulseZoomOutDuration = 0.17f;
-    [Tooltip("실제 버프/디버프 대상이 있을 때 공격 적중 연출에 가까운 템포를 유지하는 최소 줌 펄스 시간(초)입니다. 부족한 시간은 확대 유지 구간에 추가됩니다.")]
-    [SerializeField, Min(0f)] private float statusEffectPulseMinimumDuration = 0.60f;
-
-    [Header("Ranged Damage Impact")]
-    [Tooltip("원거리 공격 명중 시 적용할 약한 Z 줌 거리입니다. 근거리 impactZoomZOffset과 별도로 사용합니다.")]
-    [SerializeField] private float rangedImpactZoomZOffset = 0.5f;
-    [Tooltip("원거리 공격 명중 시 약한 줌이 들어가는 시간입니다.")]
-    [SerializeField] private float rangedImpactZoomInDuration = 0.06f;
-    [Tooltip("원거리 공격 명중 후 원래 카메라 Z 위치로 돌아오는 시간입니다.")]
-    [SerializeField] private float rangedImpactZoomOutDuration = 0.12f;
-
-    [Header("Map Camera")]
-    [SerializeField] private Vector3 mapPosition = new Vector3(0f, 0f, -20f);
-
-    [Header("Character Selection Focus")]
-    [SerializeField] private bool enableCharacterSelectionFocus = true;
-    [SerializeField] private float characterSelectionFocusDuration = 0.55f;
-    [SerializeField] private float minimumCharacterSelectionFocusDuration = 0.55f;
-    [SerializeField] private Vector2 characterSelectionFocusOffset = new Vector2(0f, 0.25f);
-    [SerializeField] private bool useGridBasedCharacterSelectionFocusOffset = true;
-    [SerializeField] private int characterSelectionFocusGridColumnCount = 7;
-    [SerializeField] private int characterSelectionFocusGridRowCount = 5;
-    [SerializeField] private Vector2 characterSelectionFocusLeftTopOffset = new Vector2(-1f, 0.5f);
-    [SerializeField] private Vector2 characterSelectionFocusLeftBottomOffset = new Vector2(-1f, -1f);
-    [SerializeField] private Vector2 characterSelectionFocusRightTopOffset = new Vector2(1f, 0.5f);
-    [SerializeField] private Vector2 characterSelectionFocusRightBottomOffset = new Vector2(1f, -1f);
-    [SerializeField] private bool useCharacterSelectionFocusZ = true;
-    [Tooltip("캐릭터 선택 포커스 Z = Map Position Z + 이 값입니다. 음수면 뒤로 물러나고(축소), 양수면 앞으로 다가갑니다(확대).")]
-    [SerializeField] private float characterSelectionFocusZOffset = -9f;
-    [SerializeField] private bool useCharacterSelectionFocusOrthographicSize = false;
-    [SerializeField] private float characterSelectionFocusOrthographicSize = 4.4f;
-    [SerializeField] private bool clampCharacterSelectionFocusPosition = false;
-
-    [Header("Camera Position Clamp")]
-    [SerializeField] private Vector2 minCameraPosition = new Vector2(-0.5f, -1f);
-    [SerializeField] private Vector2 maxCameraPosition = new Vector2(0.5f, 1f);
-
-    [Header("Panel Down Position")]
-    // BattleCharacterPanel과 BattleSlot이 내려간 상태에서는 카메라 Y를 항상 1로 유지합니다.
-    // 기존 씬/프리팹에 저장된 1.5 값의 영향을 받지 않도록 상수로 정의합니다.
-    [Header("Monster Info Focus (Panel Down)")]
-    [SerializeField] private bool enableMonsterInfoFocus = true;
-    [SerializeField] private Vector2 monsterInfoFocusOffset = Vector2.zero;
-    [SerializeField, Min(0f)] private float monsterInfoFocusXMultiplier = 1.75f;
-    [SerializeField] private float monsterInfoFocusZOffset = 2f;
-    [SerializeField, Min(0f)] private float monsterInfoFocusDuration = 0.3f;
-
-
-    [Header("Mouse Parallax")]
-    [SerializeField] private bool enableMouseParallax = true;
-    [SerializeField] private Vector2 mouseParallaxPositionAmount = new Vector2(0.08f, 0.05f);
-    [Tooltip("마우스 상하 이동에 따른 카메라 X 회전, 좌우 이동에 따른 Y 회전의 기본 각도입니다.")]
-    [SerializeField] private Vector2 mouseParallaxRotationAmount = new Vector2(1f, 1f);
-    [Tooltip("Mouse Parallax Y 회전 추가 배율입니다. 0이면 Y 회전 없음, 1이면 기존 설정 유지입니다.")]
-    [SerializeField, Min(0f)] private float mouseParallaxYRotationMultiplier = 1f;
-    [Tooltip("캐릭터/몬스터 그리드 선택 포커스 중에도 줌 상태의 Parallax 강도를 사용합니다.")]
-    [SerializeField] private bool treatGridSelectionAsZoomForParallax = true;
-    [SerializeField, Min(0f)] private float mouseParallaxSmoothSpeed = 8f;
-    [SerializeField, Range(0f, 1f)] private float mouseParallaxCameraMotionMultiplier = 0.35f;
+    private bool useBattleCameraPose;
 
     private float defaultSize;
-    // Map Position(월드 좌표)을 현재 카메라 프레임 좌표로 변환한 값입니다. 기본 위치와 모든 오프셋의 기준입니다.
-    private Vector3 defaultPosition => targetCamera != null ? CameraTransform.ToFramePoint(mapPosition) : mapPosition;
+    // 현재 기준 위치(플레이어 차례: Map Position, 전투 진행 중: Battle Position)를 카메라 프레임 좌표로 변환한 값입니다.
+    // 기본 위치와 모든 오프셋의 기준입니다.
+    private Vector3 CurrentBasePosition => useBattleCameraPose ? battlePosition : mapPosition;
+    private Vector3 defaultPosition => targetCamera != null ? CameraTransform.ToFramePoint(CurrentBasePosition) : CurrentBasePosition;
     private Coroutine routine;
     private Coroutine panelDownReturnRoutine;
     private bool holdDefaultReturn;
@@ -459,8 +636,6 @@ public class BattleCameraController : MonoBehaviour
 
     private Transform zoomFollowTarget;
     private Vector3 zoomFollowVelocity;
-    [Header("Grid Movement Camera Smoothing")]
-    [SerializeField, Min(0.01f)] private float movementFollowSmoothTime = 0.12f;
     private Vector3 movementFocusVelocity;
     private float ZoomFollowSmoothTime => Mathf.Max(0.01f, movementFollowSmoothTime);
 
@@ -468,6 +643,8 @@ public class BattleCameraController : MonoBehaviour
     private Vector3 lastImpactAppliedPosition;
     private bool isImpactHitStopActive;
     private float previousTimeScale = 1f;
+    private bool impactHitStopPausedVfx;
+    private bool skipImpactRecoveryBoost;
     private Coroutine impactRecoverySpeedRoutine;
     private bool isImpactRecoverySpeedActive;
     private float impactRecoveryBaseTimeScale = 1f;
@@ -1202,14 +1379,6 @@ public class BattleCameraController : MonoBehaviour
         yield return routine;
     }
 
-    [Header("행동 범위 카메라 구도")]
-    [Tooltip("시전자와 모든 대상이 화면 가장자리에 닿지 않도록 확보하는 여백 비율입니다.")]
-    [SerializeField, Range(0f, 0.5f)] private float actionFramePadding = 0.20f;
-    [Tooltip("단일 대상일 때도 지나치게 확대되지 않도록 보장하는 반쪽 화면 높이(월드 단위)입니다.")]
-    [SerializeField, Min(0.1f)] private float actionFrameMinHalfHeight = 1.1f;
-    [Tooltip("원거리 공격 시 시전자가 배치될 화면 좌우 가장자리 여백 비율입니다. 0.15는 왼쪽/오른쪽에서 15% 지점입니다.")]
-    [SerializeField, Range(0.05f, 0.4f)] private float rangedCasterScreenEdgePadding = 0.15f;
-
     /// <summary>
     /// 시전자와 실제 효과 대상 전체를 한 구도로 잡습니다.
     /// 시전자 -> 피격자 이동 단계를 없애고, 시작 위치에서 최종 구도로 한 번만 이동합니다.
@@ -1221,6 +1390,9 @@ public class BattleCameraController : MonoBehaviour
     {
         if (targetCamera == null || caster == null)
             yield break;
+        // 행동 중인 유닛보다 앞에 그려지는 유닛을 반투명하게 합니다. (행동 대상은 제외)
+        BattleActorOcclusionFader.Begin(caster, targets);
+        CaptureLethalImpactWatch();
 
         // EndZoomFollowTarget() clears this flag; capture it before changing camera ownership.
         bool transitioningFromGridMovement = gridMovementFocusedUnit != null;
@@ -1777,7 +1949,9 @@ public class BattleCameraController : MonoBehaviour
             targetSize,
             focusDuration,
             clampCharacterSelectionFocusPosition,
-            useCharacterSelectionFocusOrthographicSize));
+            useCharacterSelectionFocusOrthographicSize,
+            false,
+            0f));
     }
 
     // Compatibility with other monster selection callers; the shared focus settings apply.
@@ -1845,6 +2019,7 @@ public class BattleCameraController : MonoBehaviour
 
         if (targetCamera == null)
             return;
+        BattleActorOcclusionFader.EndImmediate();
 
         if (panelDownReturnRoutine != null)
         {
@@ -1863,6 +2038,7 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
+        SetBattleCameraPoseActive(false);
         CameraTransform.position = defaultPosition;
         CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
@@ -1960,6 +2136,7 @@ public class BattleCameraController : MonoBehaviour
         pendingTurnCameraReturn = false;
         if (targetCamera == null)
             return;
+        BattleActorOcclusionFader.EndImmediate();
 
         if (panelDownReturnRoutine != null)
         {
@@ -1978,6 +2155,7 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
+        SetBattleCameraPoseActive(false);
         CameraTransform.position = GetNeutralBattlePosition();
         CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
@@ -2053,6 +2231,7 @@ public class BattleCameraController : MonoBehaviour
         pendingTurnCameraReturn = false;
         if (targetCamera == null)
             return;
+        BattleActorOcclusionFader.EndImmediate();
 
         if (panelDownReturnRoutine != null)
         {
@@ -2071,6 +2250,7 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
+        SetBattleCameraPoseActive(false);
         CameraTransform.position = GetNeutralBattlePosition();
         CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
@@ -2118,6 +2298,7 @@ public class BattleCameraController : MonoBehaviour
             targetCamera = Camera.main;
         if (targetCamera == null)
             yield break;
+        BattleActorOcclusionFader.End();
 
         if (panelDownReturnRoutine != null)
         {
@@ -2135,6 +2316,9 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
         ResetDamageImpactRotationSequence();
+
+        // 전투 종료 시에는 Map Position 기준으로 돌아갑니다.
+        SetBattleCameraPoseActive(false);
 
         // 전투 종료 처리는 카메라의 일반 이동 코루틴(routine)에 종속시키지 않습니다.
         // 다른 포커스 동작이 해당 코루틴을 중단해도 보상 흐름은 계속되어야 합니다.
@@ -2196,6 +2380,8 @@ public class BattleCameraController : MonoBehaviour
             yield break;
         }
         pendingTurnCameraReturn = false;
+        // 행동 중 앞쪽 유닛 반투명을 서서히 되돌립니다.
+        BattleActorOcclusionFader.End();
 
         // 카메라/Plane의 기존 복귀 속도를 유지하고 마지막 행동 유닛의 Idle 전환만 맞춥니다.
         if (hasActiveCombatZoom)
@@ -2323,7 +2509,11 @@ public class BattleCameraController : MonoBehaviour
         float baseZ = hasPreparedDamageImpact
             ? preparedImpactBaseZ
             : CameraTransform.position.z;
-        float targetZ = usePositionZZoom ? baseZ + Mathf.Max(0f, impactZoomZOffset) : baseZ;
+        // 사망 타격이면 더 가까이 다가가고, 히트스톱도 더 길고 느리게 합니다.
+        bool lethal = ConsumeLethalImpact();
+        float targetZ = usePositionZZoom
+            ? baseZ + Mathf.Max(0f, impactZoomZOffset) + (lethal ? Mathf.Max(0f, lethalImpactExtraZoomZ) : 0f)
+            : baseZ;
 
         float baseX = hasPreparedDamageImpact
             ? preparedImpactBaseX
@@ -2338,7 +2528,7 @@ public class BattleCameraController : MonoBehaviour
 
         hasPreparedDamageImpact = false;
         yield return LerpImpactZoom(baseSize, targetSize, baseZ, targetZ, impactZoomInDuration);
-        yield return ShakeAndHitStop();
+        yield return ShakeAndHitStop(lethal);
         yield return LerpImpactHorizontalPosition(
             CameraTransform.position.x,
             baseX + recoilX,
@@ -2382,9 +2572,12 @@ public class BattleCameraController : MonoBehaviour
         float baseZ = hasPreparedRangedImpact
             ? preparedImpactBaseZ
             : CameraTransform.position.z;
-        float targetZ = usePositionZZoom
+        // 사망 타격이면 더 가까이 다가가고, 히트스톱도 더 길고 느리게 합니다.
+        bool lethal = ConsumeLethalImpact();
+        float lethalExtraZ = lethal && usePositionZZoom ? Mathf.Max(0f, lethalImpactExtraZoomZ) : 0f;
+        float targetZ = (usePositionZZoom
             ? baseZ + Mathf.Max(0f, rangedImpactZoomZOffset)
-            : baseZ;
+            : baseZ) + lethalExtraZ;
 
         if (!hasPreparedRangedImpact)
         {
@@ -2395,10 +2588,20 @@ public class BattleCameraController : MonoBehaviour
                 targetZ,
                 rangedImpactZoomInDuration);
         }
+        else if (lethalExtraZ > 0f)
+        {
+            // 사망 타격: 미리 줌인한 위치에서 추가로 더 다가갑니다.
+            yield return LerpImpactZoom(
+                targetCamera.orthographicSize,
+                baseSize,
+                CameraTransform.position.z,
+                targetZ,
+                rangedImpactZoomInDuration);
+        }
 
         hasPreparedRangedImpact = false;
 
-        yield return ShakeAndHitStop();
+        yield return ShakeAndHitStop(lethal);
 
         float recoilZ = CalculateImpactDepthBeat(baseZ, rangedImpactZoomZOffset * 0.35f, true);
         yield return LerpImpactZoom(
@@ -2426,7 +2629,6 @@ public class BattleCameraController : MonoBehaviour
         CameraTransform.position = restoredPosition;
         ClearImpactOffset();
     }
-
 
     private void ApplyNextDamageImpactRotation()
     {
@@ -2459,7 +2661,8 @@ public class BattleCameraController : MonoBehaviour
 
         RemoveMouseParallax();
         Vector3 current = CameraTransform.eulerAngles;
-        CameraTransform.rotation = Quaternion.Euler(0f, Mathf.DeltaAngle(0f, current.y), rotationZ);
+        // X는 유지합니다. (Map/Battle 기준 전환 직후 남은 기울기가 한 번에 튀지 않도록)
+        CameraTransform.rotation = Quaternion.Euler(Mathf.DeltaAngle(0f, current.x), Mathf.DeltaAngle(0f, current.y), rotationZ);
     }
 
     private void ResetDamageImpactRotationSequence()
@@ -2730,7 +2933,7 @@ public class BattleCameraController : MonoBehaviour
         return baseZ + (recoil ? -safeDistance : safeDistance);
     }
 
-    private IEnumerator ShakeAndHitStop()
+    private IEnumerator ShakeAndHitStop(bool lethal = false)
     {
         if (targetCamera == null)
             yield break;
@@ -2741,7 +2944,7 @@ public class BattleCameraController : MonoBehaviour
         float shakeDuration = Mathf.Max(0f, impactShakeDuration);
         float shakeStrength = Mathf.Max(0f, impactShakeStrength);
         float shakeFrequency = Mathf.Max(1f, impactShakeFrequency);
-        float hitStopDuration = Mathf.Max(0f, impactHitStopDuration);
+        float hitStopDuration = Mathf.Max(0f, lethal ? lethalHitStopDuration : impactHitStopDuration);
 
         if (shakeDuration <= 0f && hitStopDuration <= 0f)
             yield break;
@@ -2752,12 +2955,22 @@ public class BattleCameraController : MonoBehaviour
         float seedX = Random.Range(0f, 1000f);
         float seedY = Random.Range(0f, 1000f);
 
+        bool lethalSlowMotion = lethal && hitStopRunning;
+        float slowTimeScale = 1f;
+
         if (hitStopRunning)
         {
             CancelImpactRecoverySpeedBoost();
             previousTimeScale = Time.timeScale;
-            BattleVfxPlaybackPauseController.PauseAll();
-            Time.timeScale = Mathf.Min(previousTimeScale, Mathf.Clamp01(impactHitStopTimeScale));
+
+            // 사망 타격은 이펙트를 멈추지 않고 슬로모션으로 계속 재생합니다.
+            impactHitStopPausedVfx = !lethalSlowMotion;
+            skipImpactRecoveryBoost = lethalSlowMotion;
+            if (impactHitStopPausedVfx)
+                BattleVfxPlaybackPauseController.PauseAll();
+
+            slowTimeScale = Mathf.Min(previousTimeScale, Mathf.Clamp01(lethal ? lethalHitStopTimeScale : impactHitStopTimeScale));
+            Time.timeScale = slowTimeScale;
             isImpactHitStopActive = true;
         }
 
@@ -2778,6 +2991,18 @@ public class BattleCameraController : MonoBehaviour
                 {
                     RestoreTimeScaleIfNeeded();
                     hitStopRunning = false;
+                }
+                else
+                {
+                    // 느린 속도에서 곡선을 따라 원래 속도로 서서히 돌아갑니다. (사망 타격 / 평소 피격 각각의 곡선 사용)
+                    AnimationCurve recoveryCurve = lethalSlowMotion
+                        ? lethalSlowMotionRecoveryCurve
+                        : impactHitStopRecoveryCurve;
+                    float recoverT = Mathf.Clamp01(hitStopElapsed / hitStopDuration);
+                    float recover = recoveryCurve != null && recoveryCurve.length > 0
+                        ? Mathf.Clamp01(recoveryCurve.Evaluate(recoverT))
+                        : recoverT;
+                    Time.timeScale = Mathf.Lerp(slowTimeScale, previousTimeScale, recover);
                 }
             }
 
@@ -3137,7 +3362,6 @@ public class BattleCameraController : MonoBehaviour
         return defaultPosition.z + rangedExecutionZoomZOffset;
     }
 
-
     private Vector2 GetCharacterSelectionGridFocusOffset(int gridIndex)
     {
         if (!useGridBasedCharacterSelectionFocusOffset || gridIndex < 0)
@@ -3198,9 +3422,17 @@ public class BattleCameraController : MonoBehaviour
             return;
 
         Time.timeScale = previousTimeScale;
-        BattleVfxPlaybackPauseController.ResumeAll();
+        // 이번 히트스톱이 이펙트를 멈췄을 때만 다시 재생합니다. (사망 슬로모션은 멈추지 않음)
+        if (impactHitStopPausedVfx)
+            BattleVfxPlaybackPauseController.ResumeAll();
+        impactHitStopPausedVfx = false;
         isImpactHitStopActive = false;
-        StartImpactRecoverySpeedBoost(previousTimeScale);
+
+        // 사망 슬로모션 뒤에는 빠르게 복귀하는 가속을 생략합니다.
+        bool skipBoost = skipImpactRecoveryBoost;
+        skipImpactRecoveryBoost = false;
+        if (!skipBoost)
+            StartImpactRecoverySpeedBoost(previousTimeScale);
     }
 
     private void StartImpactRecoverySpeedBoost(float baseTimeScale)

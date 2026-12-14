@@ -6,7 +6,7 @@ public sealed class BattleCameraFrame
     private readonly Transform target;
     private readonly BattleBoardPresentation board;
     private Quaternion appliedFrame = Quaternion.identity;
-    private readonly Quaternion activeRotation;
+    private Quaternion activeRotation;
 
     public BattleCameraFrame(Transform target, BattleBoardPresentation board)
         : this(target, board, Quaternion.identity, board != null ? board.ViewRotation : Quaternion.identity)
@@ -21,13 +21,23 @@ public sealed class BattleCameraFrame
         appliedFrame = initialFrame;
         this.activeRotation = activeRotation;
     }
+    public Quaternion ActiveRotation => activeRotation;
+
+    /// <summary>카메라의 월드 위치·회전은 그대로 두고 기준 회전만 바꿉니다. (Map ↔ Battle 카메라 기준 전환)</summary>
+    public void SetActiveRotationKeepingWorldPose(Quaternion rotation)
+    {
+        activeRotation = rotation;
+        if (board != null)
+            appliedFrame = rotation;
+    }
+
 
     private Quaternion Frame
     {
         get
         {
-            // 보드 연출이 켜져 있으면 카메라 기준 회전(씬에 설정한 Main Camera 회전)을 사용합니다.
-            Quaternion next = board != null && board.IsPresentationActive ? activeRotation : Quaternion.identity;
+            // 보드가 연결돼 있으면 방 종류(전투/이벤트/휴식)와 상관없이 항상 카메라 기준 회전(씬에 설정한 Main Camera 회전)을 사용합니다.
+            Quaternion next = board != null ? activeRotation : Quaternion.identity;
             if (Quaternion.Angle(next, appliedFrame) > 0.001f)
             {
                 Quaternion change = next * Quaternion.Inverse(appliedFrame);
