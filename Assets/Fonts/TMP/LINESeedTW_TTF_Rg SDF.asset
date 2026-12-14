@@ -169,8 +169,141 @@ MonoBehaviour:
   m_SourceFontFilePath: 
   m_AtlasPopulationMode: 1
   InternalDynamicOS: 0
-  m_GlyphTable: []
-  m_CharacterTable: []
+  m_GlyphTable:
+  - m_Index: 141
+    m_Metrics:
+      m_Width: 72.1875
+      m_Height: 12.0625
+      m_HorizontalBearingX: 8.90625
+      m_HorizontalBearingY: 40.234375
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 10
+      m_Y: 10
+      m_Width: 74
+      m_Height: 13
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 64
+    m_Metrics:
+      m_Width: 45.09375
+      m_Height: 7.296875
+      m_HorizontalBearingX: 4.3125
+      m_HorizontalBearingY: -3.59375
+      m_HorizontalAdvance: 53.734375
+    m_GlyphRect:
+      m_X: 103
+      m_Y: 10
+      m_Width: 46
+      m_Height: 8
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 5700
+    m_Metrics:
+      m_Width: 7.90625
+      m_Height: 69.84375
+      m_HorizontalBearingX: 41.046875
+      m_HorizontalBearingY: 67.59375
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 168
+      m_Y: 10
+      m_Width: 8
+      m_Height: 71
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 5701
+    m_Metrics:
+      m_Width: 41.03125
+      m_Height: 69.84375
+      m_HorizontalBearingX: 24.484375
+      m_HorizontalBearingY: 67.59375
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 103
+      m_Y: 37
+      m_Width: 42
+      m_Height: 71
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 5702
+    m_Metrics:
+      m_Width: 57.59375
+      m_Height: 69.84375
+      m_HorizontalBearingX: 16.203125
+      m_HorizontalBearingY: 67.59375
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 10
+      m_Y: 42
+      m_Width: 58
+      m_Height: 71
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 5703
+    m_Metrics:
+      m_Width: 63.90625
+      m_Height: 69.84375
+      m_HorizontalBearingX: 17.09375
+      m_HorizontalBearingY: 67.59375
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 195
+      m_Y: 10
+      m_Width: 64
+      m_Height: 71
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 5704
+    m_Metrics:
+      m_Width: 62.8125
+      m_Height: 69.84375
+      m_HorizontalBearingX: 13.59375
+      m_HorizontalBearingY: 67.59375
+      m_HorizontalAdvance: 90
+    m_GlyphRect:
+      m_X: 278
+      m_Y: 10
+      m_Width: 64
+      m_Height: 71
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  m_CharacterTable:
+  - m_ElementType: 1
+    m_Unicode: 8230
+    m_GlyphIndex: 141
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 95
+    m_GlyphIndex: 64
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 8544
+    m_GlyphIndex: 5700
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 8545
+    m_GlyphIndex: 5701
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 8546
+    m_GlyphIndex: 5702
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 8547
+    m_GlyphIndex: 5703
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 8548
+    m_GlyphIndex: 5704
+    m_Scale: 1
   m_AtlasTextures:
   - {fileID: 3633536610434922410}
   m_AtlasTextureIndex: 0
@@ -181,11 +314,59 @@ MonoBehaviour:
   m_AtlasHeight: 4096
   m_AtlasPadding: 9
   m_AtlasRenderMode: 4165
-  m_UsedGlyphRects: []
-  m_FreeGlyphRects:
+  m_UsedGlyphRects:
   - m_X: 0
     m_Y: 0
+    m_Width: 93
+    m_Height: 32
+  - m_X: 93
+    m_Y: 0
+    m_Width: 65
+    m_Height: 27
+  - m_X: 158
+    m_Y: 0
+    m_Width: 27
+    m_Height: 90
+  - m_X: 93
+    m_Y: 27
+    m_Width: 61
+    m_Height: 90
+  - m_X: 0
+    m_Y: 32
+    m_Width: 77
+    m_Height: 90
+  - m_X: 185
+    m_Y: 0
+    m_Width: 83
+    m_Height: 90
+  - m_X: 268
+    m_Y: 0
+    m_Width: 83
+    m_Height: 90
+  m_FreeGlyphRects:
+  - m_X: 154
+    m_Y: 90
+    m_Width: 3941
+    m_Height: 4005
+  - m_X: 154
+    m_Y: 27
+    m_Width: 4
+    m_Height: 4068
+  - m_X: 0
+    m_Y: 122
     m_Width: 4095
+    m_Height: 3973
+  - m_X: 77
+    m_Y: 117
+    m_Width: 4018
+    m_Height: 3978
+  - m_X: 77
+    m_Y: 32
+    m_Width: 16
+    m_Height: 4063
+  - m_X: 351
+    m_Y: 0
+    m_Width: 3744
     m_Height: 4095
   m_FontFeatureTable:
     m_MultipleSubstitutionRecords: []

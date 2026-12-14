@@ -26,10 +26,11 @@ Transform:
   m_GameObject: {fileID: 457453283886042227}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.4, z: 0}
-  m_LocalScale: {x: 5, y: 3.5, z: 0.19999999}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 5, y: 7, z: 0.19999999}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5517039797964053076}
   m_Father: {fileID: 6867562735545302686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7537085814783126633
@@ -77,7 +78,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_Sprite: {fileID: 21300000, guid: 9f50d00e0f5f7314ba28e83b3854e295, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.78431374}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.5019608}
   m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
@@ -113,12 +114,11 @@ Transform:
   m_GameObject: {fileID: 579637725321350266}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.4, z: 0}
-  m_LocalScale: {x: 5.2, y: 3.7, z: 0.19999999}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1.0400001, y: 1.057143, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1129830618436526834}
-  m_Father: {fileID: 6867562735545302686}
+  m_Children: []
+  m_Father: {fileID: 4681865591434600378}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7729747919098992585
 SpriteRenderer:
@@ -211,7 +211,6 @@ Transform:
   m_Children:
   - {fileID: 8384928610574305113}
   - {fileID: 5978043507335362550}
-  - {fileID: 5517039797964053076}
   - {fileID: 4681865591434600378}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -319,7 +318,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spriteRoot: {fileID: 8384928610574305113}
   linkedFacingRoots:
-  - {fileID: 5517039797964053076}
   - {fileID: 4681865591434600378}
   startFacingRight: 1
   minHorizontalDelta: 0.01
@@ -338,6 +336,7 @@ MonoBehaviour:
   timelineHoverHighlightObject: {fileID: 579637725321350266}
   playBattleReadyAnimationOnSelect: 1
   idleBackHoverFadeDuration: 0.18
+  idleBackObject: {fileID: 0}
 --- !u!114 &2576930730465953337
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -367,6 +366,39 @@ MonoBehaviour:
   guardFlashDuration: 0.08
   defaultHitFlashValue: 0
   autoFindHitFlashRenderers: 1
+  idleVfx:
+    prefab: {fileID: 0}
+    flipType: 0
+    renderMode: 0
+    proxyBlendMode: 0
+    scaleDirectWorldRendererToProxyHeight: 0
+    renderTextureWidth: 512
+    renderTextureHeight: 512
+    renderCameraOrthographicSize: 5
+    proxyWorldHeight: 10
+    proxyWorldOffset: {x: 0, y: 0, z: 0}
+    proxySortingLayerName: Unit
+    proxySortingOrderOffset: 0
+    proxySortingWorldYOffset: 0
+    proxyYMultiplier: 100
+  phaseTwoIdleVfx:
+    prefab: {fileID: 0}
+    flipType: 0
+    renderMode: 0
+    proxyBlendMode: 0
+    scaleDirectWorldRendererToProxyHeight: 0
+    renderTextureWidth: 512
+    renderTextureHeight: 512
+    renderCameraOrthographicSize: 5
+    proxyWorldHeight: 10
+    proxyWorldOffset: {x: 0, y: 0, z: 0}
+    proxySortingLayerName: Unit
+    proxySortingOrderOffset: 0
+    proxySortingWorldYOffset: 0
+    proxyYMultiplier: 100
+  phaseTwoIdleVfxFirstSpawnDelay: 0
+  idleVfxSpriteRootOrder: -1
+  phaseTwoIdleVfxSpriteRootOrder: -1
   moveVfx:
     prefab: {fileID: 4145361429921181282, guid: 64eec7862f4d94a4198ea5d201af5b88, type: 3}
     flipType: 2
@@ -931,6 +963,8 @@ MonoBehaviour:
         impactOffset: {x: 0, y: 0, z: 0}
   skillAttackOverrideDatabase: {fileID: 0}
   skillVfxDatabase: {fileID: 0}
+  monsterSkillAttackOverrideDatabase: {fileID: 0}
+  monsterSkillVfxDatabase: {fileID: 0}
   gridManager: {fileID: 0}
   monsterActionPresentations:
   - monsterSkillId: 
@@ -1405,7 +1439,6 @@ MonoBehaviour:
   animatorLayer: 0
   crossFadeDuration: 0
   deadAnimationDuration: 0.6
-  arabellaPhaseTransitionDuration: 3.34
   forceAnimatorUpdate: 1
   autoFindAnimatorInChildren: 1
   vfxLayerName: VFX
@@ -1421,6 +1454,7 @@ GameObject:
   - component: {fileID: 9215452416407100364}
   - component: {fileID: 3654664565015692111}
   - component: {fileID: 7141649912515866837}
+  - component: {fileID: 7278829319751999319}
   m_Layer: 0
   m_Name: SpriteRoot
   m_TagString: Untagged
@@ -1440,7 +1474,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1129830618436526834}
   m_Father: {fileID: 6867562735545302686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &9215452416407100364
@@ -1536,6 +1571,20 @@ MonoBehaviour:
   virtualYOffset: 0
   sortingOrderOffset: 0
   yMultiplier: 100
+--- !u!114 &7278829319751999319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3195001094512284873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f0f53af63a82f4ebd87cf3ab36ec2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetCamera: {fileID: 0}
+  lockYAxis: 0
 --- !u!1 &7809181756657930769
 GameObject:
   m_ObjectHideFlags: 0
@@ -1595,11 +1644,11 @@ Transform:
   m_GameObject: {fileID: 8875288951780589282}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.04, y: 0.10810812, z: 0}
-  m_LocalScale: {x: 0.39, y: 0.5481081, z: 10.139999}
+  m_LocalPosition: {x: -0.10399998, y: 0, z: 0}
+  m_LocalScale: {x: 1.0139999, y: 1.0139999, z: 2.0279994}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 5517039797964053076}
+  m_Father: {fileID: 8384928610574305113}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4407982081933301424
 SpriteRenderer:
@@ -1645,15 +1694,15 @@ SpriteRenderer:
   m_SortingLayerID: 1597553239
   m_SortingLayer: 1
   m_SortingOrder: -1
-  m_Sprite: {fileID: 1641862427, guid: 46ce53ead0f539742acb8849c58a10f6, type: 3}
+  m_Sprite: {fileID: 1390658027, guid: cea0a874744e18a4cb26a3b04bc4cf55, type: 3}
   m_Color: {r: 0.047058824, g: 0.34509805, b: 0.77254903, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 19.2, y: 10.8}
+  m_Size: {x: 10.24, y: 10.24}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!95 &5286406345117278735
