@@ -15,8 +15,8 @@ MonoBehaviour:
   generationPolicy: 0
   bossLayerIndex: 9
   layer0Start:
-    Type: Start
-    MapIdOverride: Map_16
+    Type: Boss
+    MapIdOverride: Map_15
     UseCustomPosition: 0
     CustomPosition: {x: 0, y: 0}
     NextNodeIndices: 
