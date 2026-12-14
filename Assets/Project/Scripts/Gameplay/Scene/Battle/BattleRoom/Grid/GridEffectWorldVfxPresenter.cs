@@ -3,6 +3,7 @@ using UnityEngine;
 
 public struct GridEffectWorldVfxSpawnContext
 {
+    public BattleBoardPresentation Board;
     public Vector3 WorldPosition;
     public int RenderLayer;
     public int VisibleLayer;
@@ -20,6 +21,7 @@ public struct GridEffectWorldVfxSpawnContext
         float yMultiplier,
         float lifeTime)
     {
+        Board = null;
         WorldPosition = worldPosition;
         RenderLayer = renderLayer;
         VisibleLayer = visibleLayer;
@@ -71,7 +73,11 @@ public class GridEffectWorldVfxPresenter : MonoBehaviour
             }
 
             if (handle != null)
+            {
+                BattleBoardSurface surface = GetComponentInParent<BattleBoardSurface>();
+                handle.SetBoardPresentation(context.Board, surface != null && surface.AlignToBoard);
                 spawnedHandles.Add(handle);
+            }
         }
     }
 

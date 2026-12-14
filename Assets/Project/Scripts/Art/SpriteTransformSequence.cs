@@ -409,6 +409,13 @@ public sealed class SpriteTransformSequence : MonoBehaviour
             Vector3 endPosition = motion.positionMode == CameraPositionMode.RelativeToSprite
                 ? Target.position + motion.position : motion.position;
             Quaternion endRotation = Quaternion.Euler(motion.rotation);
+            if (battleCameraController != null)
+            {
+                endPosition = motion.positionMode == CameraPositionMode.RelativeToSprite
+                    ? Target.position + battleCameraController.CameraFrameToWorld(motion.position)
+                    : battleCameraController.CameraFrameToWorld(motion.position);
+                endRotation = battleCameraController.CameraFrameRotationToWorld(endRotation);
+            }
             float duration = Mathf.Max(0f, motion.duration);
             if (duration <= 0f)
             {
@@ -440,7 +447,8 @@ public sealed class SpriteTransformSequence : MonoBehaviour
                         Mathf.PerlinNoise(seed, sample) * 2f - 1f,
                         Mathf.PerlinNoise(seed + 47f, sample) * 2f - 1f,
                         0f) * (motion.shakeStrength * attenuation);
-                    basePosition += offset;
+                    basePosition += battleCameraController != null
+                        ? battleCameraController.CameraFrameToWorld(offset) : offset;
                 }
                 Quaternion nextRotation = motion.animateRotation
                     ? Quaternion.SlerpUnclamped(startRotation, endRotation, eased)

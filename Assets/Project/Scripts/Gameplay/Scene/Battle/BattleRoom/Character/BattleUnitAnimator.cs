@@ -1857,7 +1857,7 @@ public class BattleUnitAnimator : MonoBehaviour
         if (cell == null)
             return false;
 
-        anchorPosition = cell.transform.position;
+        anchorPosition = manager.GetWorldPositionByIndex(cell.Index);
         return true;
     }
 
@@ -1971,7 +1971,7 @@ public class BattleUnitAnimator : MonoBehaviour
         if (cell == null)
             return false;
 
-        targetWorldPosition = cell.transform.position;
+        targetWorldPosition = manager.GetWorldPositionByIndex(cell.Index);
         return true;
     }
 
@@ -2201,13 +2201,15 @@ public class BattleUnitAnimator : MonoBehaviour
         SpawnImpactVfx(entry, impactPosition);
     }
 
-    private static Vector3 ResolveProjectileImpactPosition(
+    private Vector3 ResolveProjectileImpactPosition(
         Vector3 targetWorldPosition,
         Vector3 impactOffset,
         float projectileZ)
     {
         Vector3 impactPosition = targetWorldPosition + impactOffset;
-        impactPosition.z = projectileZ;
+        GridManager manager = ResolveGridManager();
+        if (manager == null || !manager.UsesPlaneBoard)
+            impactPosition.z = projectileZ;
         return impactPosition;
     }
 
@@ -2606,6 +2608,7 @@ public class BattleUnitAnimator : MonoBehaviour
         if (reference == null)
             return;
 
+        handle.SetBoardPresentation(ResolveGridManager()?.BoardPresentation);
         handle.SetSortingTarget(
             reference,
             vfxSortingReferenceYOffset + entry.proxySortingWorldYOffset);
@@ -2667,7 +2670,9 @@ public class BattleUnitAnimator : MonoBehaviour
     private float GetUnitVfxSortingReferenceY()
     {
         Transform reference = GetVfxSortingReferenceTransform();
-        float referenceY = reference != null ? reference.position.y : transform.position.y;
+        Vector3 point = reference != null ? reference.position : transform.position;
+        GridManager manager = ResolveGridManager();
+        float referenceY = manager != null ? manager.GetSortingCoordinate(point) : point.y;
         return referenceY + vfxSortingReferenceYOffset;
     }
 

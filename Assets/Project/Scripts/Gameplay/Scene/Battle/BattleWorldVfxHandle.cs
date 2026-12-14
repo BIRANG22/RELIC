@@ -6,6 +6,15 @@ public sealed class BattleWorldVfxHandle : MonoBehaviour
 {
     private static readonly List<BattleWorldVfxHandle> ActiveHandles = new();
 
+    private BattleBoardPresentation boardPresentation;
+    public void SetBoardPresentation(BattleBoardPresentation board, bool alignToSurface = false)
+    {
+        boardPresentation = board;
+        if (board != null && board.UsePlaneBoard && alignToSurface)
+            transform.rotation = board.SurfaceRotation;
+        RefreshSorting();
+    }
+
     private Transform followTarget;
     private Vector3 followWorldOffset;
     private Renderer proxyRenderer;
@@ -176,6 +185,11 @@ public sealed class BattleWorldVfxHandle : MonoBehaviour
 
         if (sortingTarget != null)
             sortingY = sortingTarget.position.y + sortingTargetWorldYOffset;
+
+        if (boardPresentation != null && boardPresentation.UsePlaneBoard)
+            sortingY = boardPresentation.GetSortingCoordinate(
+                sortingTarget != null ? sortingTarget.position : transform.position) +
+                (sortingTarget != null ? sortingTargetWorldYOffset : sortingWorldYOffset);
 
         proxyRenderer.sortingOrder = BattleWorldVfxSortUtility.CalculateSortingOrder(
             sortingY,

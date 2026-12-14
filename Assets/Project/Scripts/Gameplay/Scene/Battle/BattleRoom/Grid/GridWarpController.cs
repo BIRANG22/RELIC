@@ -31,6 +31,10 @@ public class GridQuadWarpController : MonoBehaviour
 
     public void ApplyWarp()
     {
+        // Keep the legacy warp and all corner settings available for rollback.
+        GridManager manager = GetComponent<GridManager>();
+        if (manager != null && manager.UsesPlaneBoard)
+            return;
         if (width <= 0 || height <= 0)
             return;
 

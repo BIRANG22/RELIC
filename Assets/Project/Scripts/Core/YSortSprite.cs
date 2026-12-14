@@ -13,6 +13,28 @@ public class YSortSprite : MonoBehaviour
     private const string LegacyIdleBackName = "Idle_back";
     private const string SpriteRootName = "SpriteRoot";
 
+    private BattleBoardPresentation boardPresentation;
+    private Transform boardFoot;
+    public void SetBoardPresentation(BattleBoardPresentation board, Transform foot)
+    {
+        if (boardPresentation == board && boardFoot == foot) return;
+        boardPresentation = board;
+        boardFoot = foot;
+        if (shadowRenderers == null) CacheShadowRenderers();
+        if (board != null && board.UsePlaneBoard && shadowRenderers != null)
+            foreach (SpriteRenderer shadow in shadowRenderers)
+            {
+                if (shadow == null) continue;
+                shadow.transform.rotation = board.SurfaceRotation;
+                shadow.transform.position = foot.position + board.Normal * 0.012f;
+            }
+        hasAppliedSortingOrder = false;
+    }
+
+    private float SortingCoordinate => boardPresentation != null && boardPresentation.UsePlaneBoard
+        ? boardPresentation.GetSortingCoordinate(boardFoot != null ? boardFoot.position : transform.position)
+        : hasSortingReferenceY ? sortingReferenceY : transform.position.y;
+
     private Renderer targetRenderer;
     private Renderer spriteRootRenderer;
     private YSortSprite spriteRootSorter;
@@ -51,7 +73,7 @@ public class YSortSprite : MonoBehaviour
 
     private int CalculateSortingOrder()
     {
-        float y = hasSortingReferenceY ? sortingReferenceY : transform.position.y;
+        float y = SortingCoordinate;
 
         if (useVirtualYOffset)
             y += virtualYOffset;
@@ -127,7 +149,7 @@ public class YSortSprite : MonoBehaviour
 
     private void ApplySortingIfChanged()
     {
-        float positionY = hasSortingReferenceY ? sortingReferenceY : transform.position.y;
+        float positionY = SortingCoordinate;
         if (hasAppliedSortingOrder &&
             Mathf.Approximately(lastPositionY, positionY) &&
             Mathf.Approximately(lastVirtualYOffset, virtualYOffset) &&

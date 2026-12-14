@@ -1060,7 +1060,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             {
                 Renderer renderer = renderers[i];
                 int relativeOrder = renderer.sortingOrder;
-                ApplyMoveHoverYSort(renderer, gridWorldPosition.y,
+                ApplyMoveHoverYSort(renderer, gridManager.GetSortingCoordinate(gridWorldPosition),
                     moveHoverPingVfxSortingOrder + relativeOrder, 0);
             }
 
@@ -1359,6 +1359,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
         }
 
+        handle.SetBoardPresentation(gridManager.BoardPresentation, true);
         GameObject indicatorObject = handle.gameObject;
         indicatorObject.name = $"Nocturn Portal Destination {runtimeId}_{destinationGridIndex}";
 

@@ -34,6 +34,9 @@ public class MapRoomController : MonoBehaviour
     [Tooltip("지도 패널이 비활성 -> 활성으로 바뀔 때 자동으로 다시 갱신합니다.")]
     [SerializeField] private bool refreshWhenMapOpens = true;
 
+    [SerializeField] private BattleBoardPresentation boardPresentation;
+    private readonly Dictionary<Transform, Vector3> legacySpawnPositions = new();
+    private bool useEventGround;
     private bool wasMapOpen;
 
     private void Awake()
@@ -71,13 +74,18 @@ public class MapRoomController : MonoBehaviour
             RefreshForMap(mapId);
     }
 
-    public void RefreshForMap(string mapId)
+    public void RefreshForMap(string mapId) =>
+        RefreshForMap(mapId, boardPresentation != null && boardPresentation.IsEventActive);
+
+    public void RefreshForMap(string mapId, bool isEventRoom)
     {
+        useEventGround = isEventRoom && boardPresentation != null && boardPresentation.UsePlaneBoard;
         Refresh(mapId, false);
     }
 
     public void RefreshForMapSelection(string mapId)
     {
+        useEventGround = false;
         Refresh(mapId, true);
     }
 
@@ -127,6 +135,13 @@ public class MapRoomController : MonoBehaviour
     {
         ResolveAllySpawnPoints();
         ClearAllSpawnPoints();
+        if (allySpawnPoints != null)
+        foreach (Transform point in allySpawnPoints)
+        {
+            if (point == null) continue;
+            if (!legacySpawnPositions.ContainsKey(point)) legacySpawnPositions.Add(point, point.position);
+            point.position = useEventGround ? boardPresentation.EventGroundPoint(legacySpawnPositions[point]) : legacySpawnPositions[point];
+        }
 
         bool useAllyRoot = isMapSelection || !ShouldSkipAllyRoot(mapId);
         SetAllyRootActive(useAllyRoot);
@@ -175,6 +190,7 @@ public class MapRoomController : MonoBehaviour
             if (prefabDatabase.TryGetBattlePrefab(characterId, out GameObject battlePrefab))
                 marker.ConfigureTransitionAnimator(battlePrefab);
 
+            if (useEventGround) boardPresentation.ConfigureUnit(ally);
             ConfigureCharacterResourceHover(ally, i);
         }
     }

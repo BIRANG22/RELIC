@@ -112,6 +112,8 @@ public class StageBackgroundController : MonoBehaviour
         return null;
     }
 
+    [SerializeField] private BattleBoardPresentation boardPresentation;
+
     private GameObject currentPrefab;
     private GameObject currentInstance;
 
@@ -182,6 +184,7 @@ public class StageBackgroundController : MonoBehaviour
         Transform parent = spawnRoot != null ? spawnRoot : transform;
         currentInstance = Instantiate(targetPrefab, parent, false);
         currentInstance.name = targetPrefab.name;
+        currentInstance.GetComponent<BattlePlaneBackground>()?.Configure(boardPresentation);
         currentPrefab = targetPrefab;
         SuppressPreviouslyIntroducedBossAppear(useBossBackground, mapId);
 

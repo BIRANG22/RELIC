@@ -768,7 +768,7 @@ public sealed class BossSpawnPresentation : MonoBehaviour
         }
 
         ownsIntroCamera = true;
-        cameraRestorePosition = introCamera.transform.position;
+        cameraRestorePosition = BattleCameraController.Instance.WorldToCameraFrame(introCamera.transform.position);
         cameraRestoreRotation = introCamera.transform.rotation;
         cameraRestoreOrthographicSize = introCamera.orthographicSize;
         cameraBasePosition = cameraRestorePosition;
@@ -895,7 +895,7 @@ public sealed class BossSpawnPresentation : MonoBehaviour
         if (BattleCameraController.Instance != null)
         {
             BattleCameraController.Instance.ApplyCinematicCameraPose(
-                position, cameraRestoreRotation, orthographicSize,
+                BattleCameraController.Instance.CameraFrameToWorld(position), cameraRestoreRotation, orthographicSize,
                 true, false, true);
             return;
         }

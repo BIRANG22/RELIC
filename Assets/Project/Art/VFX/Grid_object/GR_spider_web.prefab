@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 7400000000000000003}
   - component: {fileID: 7400000000000000004}
   - component: {fileID: 2068841948006904598}
+  - component: {fileID: 880141600001}
+  - component: {fileID: 880141600002}
   m_Layer: 0
   m_Name: GR_spider_web
   m_TagString: Untagged
@@ -242,3 +244,39 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1409891945227174719, guid: 675f32f386a432f409f44b450ac64ed4, type: 3}
   m_PrefabInstance: {fileID: 556273330921397438}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &880141600001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 672b72f9d87a0f85cf382dd567bc3ab3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  alignToBoard: 1
+  legacyCollider: {fileID: 2068841948006904598}
+  planeCollider: {fileID: 880141600002}
+--- !u!65 &880141600002
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000000000000001}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 4.09, y: 3.85, z: 0.05}
+  m_Center: {x: 0, y: 0, z: 0}

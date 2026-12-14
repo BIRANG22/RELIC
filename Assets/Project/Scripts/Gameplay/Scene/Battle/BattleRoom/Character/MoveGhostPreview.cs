@@ -25,8 +25,11 @@ public class MoveGhostPreview : MonoBehaviour
             ghostsByCharacterId[characterId] = ghost;
         }
 
+        gridManager.BoardPresentation?.ConfigureUnit(ghost.gameObject);
         ghost.transform.position = position;
         ghost.sprite = sprite;
+        if (gridManager.UsesPlaneBoard)
+            ghost.sortingOrder = Mathf.RoundToInt(-gridManager.GetSortingCoordinate(position) * 100f) + 1;
         ApplyDirection(ghost, direction);
 
         Color color = ghost.color;

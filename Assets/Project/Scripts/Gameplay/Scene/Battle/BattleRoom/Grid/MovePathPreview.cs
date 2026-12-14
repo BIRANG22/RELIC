@@ -141,7 +141,9 @@ public class MovePathPreview : MonoBehaviour
             MovePathTileView tile = GetOrCreateTile();
             tile.name = $"Move Path Tile {gridIndex}";
             tile.gameObject.SetActive(true);
-            tile.transform.position = worldPosition + tileOffset;
+            tile.transform.position = worldPosition + (gridManager.UsesPlaneBoard
+                ? gridManager.BoardPresentation.SurfaceOffset(tileOffset) + gridManager.BoardPresentation.Normal * 0.04f
+                : tileOffset);
             tile.transform.localScale = Vector3.one * scale;
             tile.Apply(
                 kind,
@@ -154,7 +156,7 @@ public class MovePathPreview : MonoBehaviour
             tile.ApplySorting(
                 sortingLayerName,
                 BattleWorldVfxSortUtility.CalculateSortingOrder(
-                    worldPosition.y,
+                    gridManager.GetSortingCoordinate(worldPosition),
                     ySortMultiplier,
                     sortingOrderOffset));
 
@@ -409,6 +411,11 @@ public class MovePathPreview : MonoBehaviour
         Vector3 from = gridManager.GetWorldPositionByIndex(gridManager.CoordToIndex(fromCoord));
         Vector3 to = gridManager.GetWorldPositionByIndex(gridManager.CoordToIndex(toCoord));
         Vector3 delta = to - from;
+        if (gridManager.UsesPlaneBoard)
+        {
+            Vector3 local = gridManager.BoardPresentation.BoardRoot.InverseTransformVector(delta);
+            delta = new Vector3(local.x, local.z, 0f);
+        }
 
         if (Mathf.Approximately(delta.x, 0f) &&
             Mathf.Approximately(delta.y, 0f))

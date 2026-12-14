@@ -10,6 +10,7 @@ public class GridCell : MonoBehaviour
     public int Index { get; private set; }
 
     private GridManager owner;
+    public GridManager Owner => owner;
 
     [Header("Highlight Object")]
     [SerializeField] private GameObject highlightObject;
