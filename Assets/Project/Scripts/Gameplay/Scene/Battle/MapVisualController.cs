@@ -14,11 +14,18 @@ public class MapVisualController : MonoBehaviour
     [Header("Missing Entry")]
     [SerializeField] private bool clearWhenNoEntry = true;
 
+    [SerializeField] private BattleBoardPresentation boardPresentation;
+    private bool useEventGround;
+
     private readonly List<GameObject> spawnedObjects = new();
     private readonly Dictionary<string, MapVisualActor> actorsById = new();
 
-    public void ApplyMapVisual(string mapId)
+    public void ApplyMapVisual(string mapId) =>
+        ApplyMapVisual(mapId, boardPresentation != null && boardPresentation.IsEventActive);
+
+    public void ApplyMapVisual(string mapId, bool isEventRoom)
     {
+        useEventGround = isEventRoom && boardPresentation != null && boardPresentation.UsePlaneBoard;
         MapVisualDatabase database = ResolveDatabase();
 
         if (database == null || !database.TryGetEntry(mapId, out MapVisualEntry entry))
@@ -105,6 +112,12 @@ public class MapVisualController : MonoBehaviour
         instanceTransform.localPosition = spawn.LocalPosition;
         instanceTransform.localEulerAngles = spawn.LocalEulerAngles;
         instanceTransform.localScale = spawn.LocalScale;
+
+        if (useEventGround)
+        {
+            instanceTransform.position = boardPresentation.EventGroundPoint(instanceTransform.position);
+            boardPresentation.ConfigureUnit(instance);
+        }
 
         spawnedObjects.Add(instance);
         RegisterActors(instance, spawn.VisualObjectId);

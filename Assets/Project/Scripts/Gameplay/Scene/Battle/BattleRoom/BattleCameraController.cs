@@ -21,6 +21,31 @@ public class BattleCameraController : MonoBehaviour
 
     [SerializeField] private Camera targetCamera;
 
+    [SerializeField] private BattleBoardPresentation boardPresentation;
+    [SerializeField] private bool scenePoseUsesBoardFrame;
+    private BattleCameraFrame cameraFrame;
+    private Camera frameCamera;
+    private BattleCameraFrame CameraTransform
+    {
+        get
+        {
+            if (cameraFrame == null || frameCamera != targetCamera)
+            {
+                frameCamera = targetCamera;
+                cameraFrame = new BattleCameraFrame(targetCamera.transform, boardPresentation,
+                    scenePoseUsesBoardFrame && boardPresentation != null ? boardPresentation.ViewRotation : Quaternion.identity);
+                scenePoseUsesBoardFrame = false;
+            }
+            return cameraFrame;
+        }
+    }
+    public Vector3 WorldToCameraFrame(Vector3 world) => targetCamera != null ? CameraTransform.ToFramePoint(world) : world;
+    public Vector3 CameraFrameToWorld(Vector3 point) => targetCamera != null ? CameraTransform.ToWorldPoint(point) : point;
+    public Quaternion CameraFrameRotationToWorld(Quaternion rotation) =>
+        boardPresentation != null && boardPresentation.IsPresentationActive ? boardPresentation.ViewRotation * rotation : rotation;
+    private Vector3 FramePoint(Vector3 world) => CameraTransform.ToFramePoint(world);
+    private Vector3 FocusPosition(Transform target) => FramePoint(target.position);
+
     [Header("Zoom")]
     [SerializeField] private float zoomSize = 3.7f;
     [SerializeField] private float zoomDuration = 0.3f;
@@ -485,6 +510,7 @@ public class BattleCameraController : MonoBehaviour
 
         if (targetCamera != null)
         {
+            Vector3 initialFramePosition = CameraTransform.position;
             defaultSize = targetCamera.orthographicSize;
             // 씬 복원 시 임시 지도/연출 카메라 위치를 전투 포커스 기준으로 저장하지 않습니다.
             defaultPosition = mapPosition;
@@ -515,6 +541,7 @@ public class BattleCameraController : MonoBehaviour
 
     private void Update()
     {
+        if (targetCamera != null) { Vector3 currentFramePosition = CameraTransform.position; }
         RemoveExternalShakeOffset();
         RemoveMouseParallax();
         HandleZoomFollowTarget();
@@ -608,8 +635,8 @@ public class BattleCameraController : MonoBehaviour
 
         if (!hasCinematicCameraState)
         {
-            cinematicRestorePosition = targetCamera.transform.position;
-            cinematicRestoreRotation = targetCamera.transform.rotation;
+            cinematicRestorePosition = CameraTransform.position;
+            cinematicRestoreRotation = CameraTransform.rotation;
             cinematicRestoreSize = targetCamera.orthographicSize;
             hasCinematicCameraState = true;
         }
@@ -631,11 +658,11 @@ public class BattleCameraController : MonoBehaviour
         RemoveExternalShakeOffset();
         RemoveMouseParallax();
 
-        Transform cameraTransform = targetCamera.transform;
+        BattleCameraFrame cameraTransform = CameraTransform;
         if (applyPosition)
-            cameraTransform.position = position;
+            cameraTransform.position = FramePoint(position);
         if (applyRotation)
-            cameraTransform.rotation = rotation;
+            cameraTransform.rotation = CameraTransform.ToFrameRotation(rotation);
         if (applyOrthographicSize && targetCamera.orthographic)
             targetCamera.orthographicSize = Mathf.Max(0.01f, orthographicSize);
     }
@@ -649,7 +676,7 @@ public class BattleCameraController : MonoBehaviour
         {
             RemoveExternalShakeOffset();
             RemoveMouseParallax();
-            targetCamera.transform.SetPositionAndRotation(
+            CameraTransform.SetPositionAndRotation(
                 cinematicRestorePosition,
                 cinematicRestoreRotation);
             if (targetCamera.orthographic)
@@ -727,7 +754,7 @@ public class BattleCameraController : MonoBehaviour
             return;
 
         appliedExternalShakeOffset = externalShakeOffset;
-        targetCamera.transform.localPosition += appliedExternalShakeOffset;
+        CameraTransform.localPosition += appliedExternalShakeOffset;
         hasAppliedExternalShake = true;
     }
 
@@ -736,7 +763,7 @@ public class BattleCameraController : MonoBehaviour
         if (targetCamera == null || !hasAppliedExternalShake)
             return;
 
-        targetCamera.transform.localPosition -= appliedExternalShakeOffset;
+        CameraTransform.localPosition -= appliedExternalShakeOffset;
         appliedExternalShakeOffset = Vector3.zero;
         hasAppliedExternalShake = false;
     }
@@ -762,18 +789,18 @@ public class BattleCameraController : MonoBehaviour
         }
         ClearImpactOffset();
 
-        Vector3 destination = caster.position;
+        Vector3 destination = FocusPosition(caster);
         destination.y += zoomOffset.y;
         destination.z = usePositionZZoom
             ? movementZoomZPosition
-            : targetCamera.transform.position.z;
+            : CameraTransform.position.z;
         float targetSize = useOrthographicSizeZoom
             ? zoomSize : targetCamera.orthographicSize;
         destination.x = CalculateCameraXForScreenAnchor(
-            caster.position, destination.z, targetCamera.transform.rotation,
+            FocusPosition(caster), destination.z, CameraTransform.rotation,
             0.5f, targetSize) + zoomOffset.x;
         // Apply the same inward framing as direct movement before the cutscene starts.
-        destination += GetCombatEdgeCameraOffset(caster.position);
+        destination += GetCombatEdgeCameraOffset(FocusPosition(caster));
 
         // Combat focus is intentionally not clamped to the grid camera bounds.
         routine = StartCoroutine(MoveCamera(
@@ -867,7 +894,7 @@ public class BattleCameraController : MonoBehaviour
                 if (step == null || !step.enabled)
                     continue;
 
-                Vector3 destination = target.position + new Vector3(step.offset.x, step.offset.y, 0f);
+                Vector3 destination = FocusPosition(target) + new Vector3(step.offset.x, step.offset.y, 0f);
                 destination.z = step.zPosition;
                 StartMonsterPhaseStepLighting(step);
                 yield return MoveCameraUsingCurve(destination, step.orthographicSize,
@@ -974,17 +1001,17 @@ public class BattleCameraController : MonoBehaviour
         bool applyOrthographicSize,
         bool resetRotation = false)
     {
-        Vector3 startPosition = targetCamera.transform.position;
+        Vector3 startPosition = CameraTransform.position;
         float startSize = targetCamera.orthographicSize;
-        Quaternion startRotation = targetCamera.transform.rotation;
+        Quaternion startRotation = CameraTransform.rotation;
 
         if (duration <= 0f)
         {
-            targetCamera.transform.position = targetPosition;
+            CameraTransform.position = targetPosition;
             if (applyOrthographicSize)
                 targetCamera.orthographicSize = targetSize;
             if (resetRotation)
-                targetCamera.transform.rotation = Quaternion.identity;
+                CameraTransform.rotation = Quaternion.identity;
             yield break;
         }
 
@@ -994,19 +1021,19 @@ public class BattleCameraController : MonoBehaviour
             elapsed += GetCameraDeltaTime();
             float t = Mathf.Clamp01(elapsed / duration);
             float eased = curve != null ? curve.Evaluate(t) : t * t * (3f - 2f * t);
-            targetCamera.transform.position = Vector3.Lerp(startPosition, targetPosition, eased);
+            CameraTransform.position = Vector3.Lerp(startPosition, targetPosition, eased);
             if (applyOrthographicSize)
                 targetCamera.orthographicSize = Mathf.Lerp(startSize, targetSize, eased);
             if (resetRotation)
-                targetCamera.transform.rotation = Quaternion.Slerp(startRotation, Quaternion.identity, eased);
+                CameraTransform.rotation = Quaternion.Slerp(startRotation, Quaternion.identity, eased);
             yield return null;
         }
 
-        targetCamera.transform.position = targetPosition;
+        CameraTransform.position = targetPosition;
         if (applyOrthographicSize)
             targetCamera.orthographicSize = targetSize;
         if (resetRotation)
-            targetCamera.transform.rotation = Quaternion.identity;
+            CameraTransform.rotation = Quaternion.identity;
     }
 
     public IEnumerator ZoomToBetween(Transform first, Transform second)
@@ -1079,7 +1106,7 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        Vector3 targetPos = targetCamera.transform.position;
+        Vector3 targetPos = CameraTransform.position;
         targetPos.z = rangedExecutionZoomZPosition;
 
         routine = StartCoroutine(MoveCamera(
@@ -1112,7 +1139,7 @@ public class BattleCameraController : MonoBehaviour
             StopCoroutine(routine);
 
         ClearImpactOffset();
-        Vector3 destination = caster.position;
+        Vector3 destination = FocusPosition(caster);
         destination.x += zoomOffset.x;
         destination.y += zoomOffset.y;
         destination.z = rangedExecutionZoomZPosition;
@@ -1141,7 +1168,7 @@ public class BattleCameraController : MonoBehaviour
         {
             if (targets[i] == null)
                 continue;
-            center += targets[i].position;
+            center += FocusPosition(targets[i]);
             validCount++;
         }
 
@@ -1149,7 +1176,7 @@ public class BattleCameraController : MonoBehaviour
             yield break;
 
         center /= validCount;
-        Vector3 start = targetCamera.transform.position;
+        Vector3 start = CameraTransform.position;
         Vector2 destinationXY = new Vector2(center.x + zoomOffset.x, center.y + zoomOffset.y);
         Vector2 offset = destinationXY - new Vector2(start.x, start.y);
         if (combatTargetFocusMaxDistance > 0f)
@@ -1196,7 +1223,7 @@ public class BattleCameraController : MonoBehaviour
 
         // EndZoomFollowTarget() clears this flag; capture it before changing camera ownership.
         bool transitioningFromGridMovement = gridMovementFocusedUnit != null;
-        Vector3 movementCameraPosition = targetCamera.transform.position;
+        Vector3 movementCameraPosition = CameraTransform.position;
         bool useRangedFrame = isStatusSkill || isRangedSkill;
         hasActiveGridSelectionFocus = false;
         hasActiveCombatZoom = true;
@@ -1212,9 +1239,9 @@ public class BattleCameraController : MonoBehaviour
         ClearImpactOffset();
 
         // 시전자를 항상 포함하므로 자기 자신 버프, 대상이 없는 공격도 같은 흐름입니다.
-        float minX = caster.position.x;
+        float minX = FocusPosition(caster).x;
         float maxX = minX;
-        float minY = caster.position.y;
+        float minY = FocusPosition(caster).y;
         float maxY = minY;
         if (targets != null)
         {
@@ -1223,7 +1250,7 @@ public class BattleCameraController : MonoBehaviour
                 Transform target = targets[i];
                 if (target == null)
                     continue;
-                Vector3 p = target.position;
+                Vector3 p = FocusPosition(target);
                 minX = Mathf.Min(minX, p.x);
                 maxX = Mathf.Max(maxX, p.x);
                 minY = Mathf.Min(minY, p.y);
@@ -1235,7 +1262,7 @@ public class BattleCameraController : MonoBehaviour
         // Transform. Include that cell in the framing bounds.
         if (fixedWorldTarget.HasValue)
         {
-            Vector3 point = fixedWorldTarget.Value;
+            Vector3 point = FramePoint(fixedWorldTarget.Value);
             minX = Mathf.Min(minX, point.x);
             maxX = Mathf.Max(maxX, point.x);
             minY = Mathf.Min(minY, point.y);
@@ -1246,8 +1273,8 @@ public class BattleCameraController : MonoBehaviour
         // 직접 그리드 이동은 별도의 FocusMovingGridUnit에서 이동 유닛을 중심으로 유지합니다.
         // 원거리 공격은 대상 방향에 따라 시전자를 화면 좌/우 가장자리 근처에 배치합니다.
         // 상태 효과는 기존처럼 시전자와 효과 대상 전체의 중앙 구도를 유지합니다.
-        Vector3 destination = targetCamera.transform.position;
-        float targetAverageX = caster.position.x;
+        Vector3 destination = CameraTransform.position;
+        float targetAverageX = FocusPosition(caster).x;
         int targetCountForFraming = 0;
         if (targets != null)
         {
@@ -1256,26 +1283,26 @@ public class BattleCameraController : MonoBehaviour
                 Transform target = targets[i];
                 if (target == null || target == caster)
                     continue;
-                targetAverageX += target.position.x;
+                targetAverageX += FocusPosition(target).x;
                 targetCountForFraming++;
             }
         }
         if (fixedWorldTarget.HasValue)
         {
-            targetAverageX = fixedWorldTarget.Value.x;
+            targetAverageX = FramePoint(fixedWorldTarget.Value).x;
             targetCountForFraming = 1;
         }
         else if (targetCountForFraming > 0)
-            targetAverageX = (targetAverageX - caster.position.x) / targetCountForFraming;
+            targetAverageX = (targetAverageX - FocusPosition(caster).x) / targetCountForFraming;
         else
-            targetAverageX = caster.position.x;
+            targetAverageX = FocusPosition(caster).x;
 
         // All attacks frame caster + actual targets/impact at their midpoint.
         // An edge frame with targets directly above/below used to send the camera
         // far along X even though the attack has no horizontal separation.
         bool rangedEdgeFrame = false;
-        float attackDirection = targetAverageX >= caster.position.x ? 1f : -1f;
-        if (Mathf.Abs(targetAverageX - caster.position.x) < 0.001f)
+        float attackDirection = targetAverageX >= FocusPosition(caster).x ? 1f : -1f;
+        if (Mathf.Abs(targetAverageX - FocusPosition(caster).x) < 0.001f)
             rangedEdgeFrame = false;
 
         // Melee: center the frame on both caster and hit target(s), not caster alone.
@@ -1309,7 +1336,7 @@ public class BattleCameraController : MonoBehaviour
                     Transform target = targets[i];
                     if (target == null)
                         continue;
-                    float forward = (target.position.x - caster.position.x) * attackDirection;
+                    float forward = (FocusPosition(target).x - FocusPosition(caster).x) * attackDirection;
                     farthestForward = Mathf.Max(farthestForward, forward);
                     farthestBackward = Mathf.Max(farthestBackward, -forward);
                 }
@@ -1330,26 +1357,26 @@ public class BattleCameraController : MonoBehaviour
             float verticalHalfFov = targetCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
             float tanHalfFov = Mathf.Max(0.01f, Mathf.Tan(verticalHalfFov));
             float requiredDistance = requiredHalfHeight / tanHalfFov;
-            destination.z = Mathf.Min(desiredZ, caster.position.z - requiredDistance);
+            destination.z = Mathf.Min(desiredZ, FocusPosition(caster).z - requiredDistance);
         }
         if (targetCamera.orthographic || !usePositionZZoom)
-            destination.z = usePositionZZoom ? desiredZ : targetCamera.transform.position.z;
+            destination.z = usePositionZZoom ? desiredZ : CameraTransform.position.z;
 
         if (rangedEdgeFrame)
         {
             float edgeFraction = Mathf.Clamp(rangedCasterScreenEdgePadding, 0.05f, 0.4f);
             float viewHalfWidth = targetCamera.orthographic
                 ? desiredSize * aspect
-                : Mathf.Max(0.01f, caster.position.z - destination.z)
+                : Mathf.Max(0.01f, FocusPosition(caster).z - destination.z)
                     * Mathf.Tan(targetCamera.fieldOfView * Mathf.Deg2Rad * 0.5f) * aspect;
-            destination.x = caster.position.x + zoomOffset.x
+            destination.x = FocusPosition(caster).x + zoomOffset.x
                 + attackDirection * viewHalfWidth * (1f - 2f * edgeFraction);
         }
 
         float actionYaw = 0f;
         if (enableActionDirectionYaw && !isStatusSkill && fixedWorldTarget.HasValue)
         {
-            float differenceX = fixedWorldTarget.Value.x - caster.position.x;
+            float differenceX = FramePoint(fixedWorldTarget.Value).x - FocusPosition(caster).x;
             if (Mathf.Abs(differenceX) >= actionYawDeadZone)
                 actionYaw = differenceX < 0f ? actionDirectionYaw : -actionDirectionYaw;
         }
@@ -1361,12 +1388,12 @@ public class BattleCameraController : MonoBehaviour
             {
                 if (targets[i] == null || targets[i] == caster)
                     continue;
-                targetXSum += targets[i].position.x;
+                targetXSum += FocusPosition(targets[i]).x;
                 targetCount++;
             }
             if (targetCount > 0)
             {
-                float differenceX = targetXSum / targetCount - caster.position.x;
+                float differenceX = targetXSum / targetCount - FocusPosition(caster).x;
                 if (Mathf.Abs(differenceX) >= actionYawDeadZone)
                     actionYaw = differenceX < 0f ? actionDirectionYaw : -actionDirectionYaw;
             }
@@ -1377,7 +1404,7 @@ public class BattleCameraController : MonoBehaviour
         {
             float yawRadians = Mathf.Abs(actionYaw) * Mathf.Deg2Rad;
             float extraDistance = requiredHalfHeight * Mathf.Tan(yawRadians);
-            destination.z = Mathf.Min(destination.z, caster.position.z - requiredHalfHeight /
+            destination.z = Mathf.Min(destination.z, FocusPosition(caster).z - requiredHalfHeight /
                 Mathf.Max(0.01f, Mathf.Tan(targetCamera.fieldOfView * Mathf.Deg2Rad * 0.5f)) - extraDistance);
         }
 
@@ -1390,11 +1417,11 @@ public class BattleCameraController : MonoBehaviour
         Vector3 screenAnchor = new Vector3(
             (minX + maxX) * 0.5f,
             (minY + maxY) * 0.5f,
-            caster.position.z);
+            FocusPosition(caster).z);
         float anchorViewportX = 0.5f;
         if (rangedEdgeFrame)
         {
-            screenAnchor = caster.position;
+            screenAnchor = FocusPosition(caster);
             float edgeFraction = Mathf.Clamp(rangedCasterScreenEdgePadding, 0.05f, 0.4f);
             anchorViewportX = attackDirection > 0f ? edgeFraction : 1f - edgeFraction;
         }
@@ -1403,6 +1430,8 @@ public class BattleCameraController : MonoBehaviour
             screenAnchor, destination.z, framingRotation, anchorViewportX, desiredSize)
             + zoomOffset.x;
         destination += GetCombatEdgeCameraOffset(screenAnchor);
+
+        FitPlaneActionFrame(ref destination, ref desiredSize, framingRotation, caster, targets, fixedWorldTarget);
 
         // Normal attacks obey the inspector clamp. A direct grid movement may already
         // have placed the camera beyond that range. Clamping the *first* frame of the
@@ -1424,6 +1453,62 @@ public class BattleCameraController : MonoBehaviour
         yield return routine;
     }
 
+    // Check actual projection after pitch/yaw and edge offsets. Preserve the legacy framing path.
+    private void FitPlaneActionFrame(ref Vector3 destination, ref float size, Quaternion rotation,
+        Transform caster, IReadOnlyList<Transform> targets, Vector3? fixedWorldTarget)
+    {
+        if (boardPresentation == null || !boardPresentation.IsBattleActive) return;
+        List<Vector3> points = new();
+        AddUnitFramePoints(points, caster);
+        if (targets != null)
+            foreach (Transform target in targets)
+                if (target != null && target != caster) AddUnitFramePoints(points, target);
+        if (fixedWorldTarget.HasValue) points.Add(FramePoint(fixedWorldTarget.Value));
+        Vector3 savedPosition = CameraTransform.position;
+        Quaternion savedRotation = CameraTransform.rotation;
+        float savedSize = targetCamera.orthographicSize;
+        try
+        {
+            CameraTransform.rotation = rotation;
+            for (int attempt = 0; attempt < 80; attempt++)
+            {
+                CameraTransform.position = destination;
+                targetCamera.orthographicSize = size;
+                bool visible = true;
+                foreach (Vector3 point in points)
+                    if (!IsWithinActionViewport(point, movementToActionViewportPadding))
+                    { visible = false; break; }
+                if (visible) break;
+                if (targetCamera.orthographic) size += 0.25f;
+                else destination.z -= 0.5f;
+            }
+        }
+        finally
+        {
+            CameraTransform.SetPositionAndRotation(savedPosition, savedRotation);
+            targetCamera.orthographicSize = savedSize;
+        }
+    }
+
+    private void AddUnitFramePoints(List<Vector3> points, Transform unit)
+    {
+        if (unit == null) return;
+        points.Add(FramePoint(unit.position));
+        bool found = false;
+        foreach (SpriteRenderer sprite in unit.GetComponentsInChildren<SpriteRenderer>())
+        {
+            if (!sprite.enabled || sprite.name != "SpriteRoot") continue;
+            found = true;
+            Bounds bounds = sprite.bounds;
+            for (int x = 0; x < 2; x++)
+                for (int y = 0; y < 2; y++)
+                    for (int z = 0; z < 2; z++)
+                        points.Add(FramePoint(new Vector3(x == 0 ? bounds.min.x : bounds.max.x,
+                            y == 0 ? bounds.min.y : bounds.max.y, z == 0 ? bounds.min.z : bounds.max.z)));
+        }
+        if (!found) points.Add(FramePoint(unit.position + Vector3.up * 2f));
+    }
+
     // Preview the new action's zoom/yaw while retaining the current movement X/Y.
     // When every participant fits inside this view, no recentering is necessary.
     private bool AreActionTargetsVisibleAtCameraPosition(
@@ -1433,7 +1518,7 @@ public class BattleCameraController : MonoBehaviour
         if (targetCamera == null || caster == null)
             return false;
 
-        Transform cameraTransform = targetCamera.transform;
+        BattleCameraFrame cameraTransform = CameraTransform;
         Vector3 originalPosition = cameraTransform.position;
         Quaternion originalRotation = cameraTransform.rotation;
         float originalSize = targetCamera.orthographicSize;
@@ -1445,14 +1530,14 @@ public class BattleCameraController : MonoBehaviour
             if (targetCamera.orthographic)
                 targetCamera.orthographicSize = actionSize;
 
-            if (!IsWithinActionViewport(caster.position, pad))
+            if (!IsWithinActionViewport(FocusPosition(caster), pad))
                 return false;
             if (targets != null)
             {
                 for (int i = 0; i < targets.Count; i++)
                 {
                     Transform target = targets[i];
-                    if (target != null && !IsWithinActionViewport(target.position, pad))
+                    if (target != null && !IsWithinActionViewport(FocusPosition(target), pad))
                         return false;
                 }
             }
@@ -1469,7 +1554,7 @@ public class BattleCameraController : MonoBehaviour
 
     private bool IsWithinActionViewport(Vector3 worldPosition, float padding)
     {
-        Vector3 viewport = targetCamera.WorldToViewportPoint(worldPosition);
+        Vector3 viewport = targetCamera.WorldToViewportPoint(CameraTransform.ToWorldPoint(worldPosition));
         return viewport.z > 0f &&
                viewport.x >= padding && viewport.x <= 1f - padding &&
                viewport.y >= padding && viewport.y <= 1f - padding;
@@ -1496,10 +1581,10 @@ public class BattleCameraController : MonoBehaviour
             return Vector3.zero;
 
         int height = grid.Height;
-        float leftStartX = grid.GetWorldPositionByIndex(0).x;
-        float leftEndX = grid.GetWorldPositionByIndex(height).x;
-        float rightStartX = grid.GetWorldPositionByIndex((grid.Width - 2) * height).x;
-        float rightEndX = grid.GetWorldPositionByIndex((grid.Width - 1) * height).x;
+        float leftStartX = FramePoint(grid.GetWorldPositionByIndex(0)).x;
+        float leftEndX = FramePoint(grid.GetWorldPositionByIndex(height)).x;
+        float rightStartX = FramePoint(grid.GetWorldPositionByIndex((grid.Width - 2) * height)).x;
+        float rightEndX = FramePoint(grid.GetWorldPositionByIndex((grid.Width - 1) * height)).x;
         bool increasingX = rightEndX > leftStartX;
         float directionalX = increasingX ? focusWorldPosition.x : -focusWorldPosition.x;
         float leftBoundary = increasingX ? leftEndX : -leftEndX;
@@ -1527,10 +1612,10 @@ public class BattleCameraController : MonoBehaviour
         // With column-major indexing, rows 3 and 4 are the bottom two cells.
         // Start blending at row 2 and reach full correction at row 3.
         // Derive the positive/upward direction from actual grid world positions.
-        float row2Y = grid.GetWorldPositionByIndex(2).y;
-        float row3Y = grid.GetWorldPositionByIndex(3).y;
-        float topY = grid.GetWorldPositionByIndex(0).y;
-        float bottomY = grid.GetWorldPositionByIndex(height - 1).y;
+        float row2Y = FramePoint(grid.GetWorldPositionByIndex(2)).y;
+        float row3Y = FramePoint(grid.GetWorldPositionByIndex(3)).y;
+        float topY = FramePoint(grid.GetWorldPositionByIndex(0)).y;
+        float bottomY = FramePoint(grid.GetWorldPositionByIndex(height - 1)).y;
         float bottomWeight = Mathf.SmoothStep(0f, 1f,
             Mathf.InverseLerp(row2Y, row3Y, focusWorldPosition.y));
         float towardTop = topY >= bottomY ? 1f : -1f;
@@ -1614,12 +1699,12 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        Vector3 targetPos = worldPosition;
+        Vector3 targetPos = FramePoint(worldPosition);
         targetPos.x += zoomOffset.x;
         targetPos.y += zoomOffset.y;
         targetPos.z = usePositionZZoom
             ? GetZoomZPosition()
-            : targetCamera.transform.position.z;
+            : CameraTransform.position.z;
 
         float targetSize = useOrthographicSizeZoom ? zoomSize : targetCamera.orthographicSize;
         routine = StartCoroutine(MoveCamera(
@@ -1678,7 +1763,7 @@ public class BattleCameraController : MonoBehaviour
 
         targetPos.z = useCharacterSelectionFocusZ
             ? GetCharacterSelectionFocusZPosition()
-            : targetCamera.transform.position.z;
+            : CameraTransform.position.z;
 
         float targetSize = useCharacterSelectionFocusOrthographicSize
             ? characterSelectionFocusOrthographicSize
@@ -1778,8 +1863,8 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        targetCamera.transform.position = mapPosition;
-        targetCamera.transform.rotation = Quaternion.identity;
+        CameraTransform.position = mapPosition;
+        CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
         BattleEffectPlaneRotation.UpdateCameraReturnFeedback(1f);
         hasActiveCombatZoom = false;
@@ -1893,8 +1978,8 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        targetCamera.transform.position = GetNeutralBattlePosition();
-        targetCamera.transform.rotation = Quaternion.identity;
+        CameraTransform.position = GetNeutralBattlePosition();
+        CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
         BattleEffectPlaneRotation.UpdateCameraReturnFeedback(1f);
         hasActiveCombatZoom = false;
@@ -1987,8 +2072,8 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        targetCamera.transform.position = GetNeutralBattlePosition();
-        targetCamera.transform.rotation = Quaternion.identity;
+        CameraTransform.position = GetNeutralBattlePosition();
+        CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
         hasActiveCombatZoom = false;
         ResetCombatFocusTracking();
@@ -2054,9 +2139,9 @@ public class BattleCameraController : MonoBehaviour
 
         // 전투 종료 처리는 카메라의 일반 이동 코루틴(routine)에 종속시키지 않습니다.
         // 다른 포커스 동작이 해당 코루틴을 중단해도 보상 흐름은 계속되어야 합니다.
-        Vector3 startPosition = targetCamera.transform.position;
+        Vector3 startPosition = CameraTransform.position;
         float startSize = targetCamera.orthographicSize;
-        Quaternion startRotation = targetCamera.transform.rotation;
+        Quaternion startRotation = CameraTransform.rotation;
         Vector3 destination = GetNeutralBattlePosition();
         if (!usePositionZZoom)
             destination.z = startPosition.z;
@@ -2069,15 +2154,15 @@ public class BattleCameraController : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             float eased = EvaluateZoomCurve(t);
-            targetCamera.transform.position = Vector3.Lerp(startPosition, destination, eased);
-            targetCamera.transform.rotation = Quaternion.Slerp(startRotation, Quaternion.identity, eased);
+            CameraTransform.position = Vector3.Lerp(startPosition, destination, eased);
+            CameraTransform.rotation = Quaternion.Slerp(startRotation, Quaternion.identity, eased);
             targetCamera.orthographicSize = Mathf.Lerp(startSize, defaultSize, eased);
             UpdateBattleEffectReturnAlongCamera(t);
             yield return null;
         }
 
-        targetCamera.transform.position = destination;
-        targetCamera.transform.rotation = Quaternion.identity;
+        CameraTransform.position = destination;
+        CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
         hasActiveCombatZoom = false;
         ResetCombatFocusTracking();
@@ -2160,7 +2245,7 @@ public class BattleCameraController : MonoBehaviour
             yield return routine;
 
         float baseSize = targetCamera.orthographicSize;
-        float baseZ = targetCamera.transform.position.z;
+        float baseZ = CameraTransform.position.z;
         bool orthographic = targetCamera.orthographic;
         float targetSize = orthographic
             ? Mathf.Max(0.1f, baseSize - statusEffectPulseSizeOffset)
@@ -2215,9 +2300,9 @@ public class BattleCameraController : MonoBehaviour
             targetCamera.orthographicSize = size;
         else
         {
-            Vector3 position = targetCamera.transform.position;
+            Vector3 position = CameraTransform.position;
             position.z = z;
-            targetCamera.transform.position = position;
+            CameraTransform.position = position;
         }
     }
 
@@ -2238,12 +2323,12 @@ public class BattleCameraController : MonoBehaviour
         float targetSize = Mathf.Max(0.1f, baseSize - Mathf.Max(0f, impactZoomAmount));
         float baseZ = hasPreparedDamageImpact
             ? preparedImpactBaseZ
-            : targetCamera.transform.position.z;
+            : CameraTransform.position.z;
         float targetZ = usePositionZZoom ? baseZ + Mathf.Max(0f, impactZoomZOffset) : baseZ;
 
         float baseX = hasPreparedDamageImpact
             ? preparedImpactBaseX
-            : targetCamera.transform.position.x;
+            : CameraTransform.position.x;
         int impactDirection = ConsumeNextImpactDirection();
         float compressionX = CalculateImpactBeatOffset(impactDirection, impactCompressionDistance).x;
         float recoilX = CalculateImpactBeatOffset(impactDirection, impactRecoilDistance, true).x;
@@ -2256,25 +2341,25 @@ public class BattleCameraController : MonoBehaviour
         yield return LerpImpactZoom(baseSize, targetSize, baseZ, targetZ, impactZoomInDuration);
         yield return ShakeAndHitStop();
         yield return LerpImpactHorizontalPosition(
-            targetCamera.transform.position.x,
+            CameraTransform.position.x,
             baseX + recoilX,
             impactRecoilDuration);
-        yield return LerpImpactZoom(targetCamera.orthographicSize, baseSize, targetCamera.transform.position.z, baseZ, impactZoomOutDuration);
+        yield return LerpImpactZoom(targetCamera.orthographicSize, baseSize, CameraTransform.position.z, baseZ, impactZoomOutDuration);
         yield return LerpImpactHorizontalPosition(
-            targetCamera.transform.position.x,
+            CameraTransform.position.x,
             baseX + overshootX,
             impactSettleDuration * 0.45f);
         yield return LerpImpactHorizontalPosition(
-            targetCamera.transform.position.x,
+            CameraTransform.position.x,
             baseX,
             impactSettleDuration * 0.55f);
 
         if (useOrthographicSizeZoom)
             targetCamera.orthographicSize = baseSize;
 
-        Vector3 restoredPosition = targetCamera.transform.position;
+        Vector3 restoredPosition = CameraTransform.position;
         restoredPosition.z = baseZ;
-        targetCamera.transform.position = restoredPosition;
+        CameraTransform.position = restoredPosition;
         ClearImpactOffset();
     }
 
@@ -2297,7 +2382,7 @@ public class BattleCameraController : MonoBehaviour
         float baseSize = targetCamera.orthographicSize;
         float baseZ = hasPreparedRangedImpact
             ? preparedImpactBaseZ
-            : targetCamera.transform.position.z;
+            : CameraTransform.position.z;
         float targetZ = usePositionZZoom
             ? baseZ + Mathf.Max(0f, rangedImpactZoomZOffset)
             : baseZ;
@@ -2320,26 +2405,26 @@ public class BattleCameraController : MonoBehaviour
         yield return LerpImpactZoom(
             targetCamera.orthographicSize,
             baseSize,
-            targetCamera.transform.position.z,
+            CameraTransform.position.z,
             recoilZ,
             impactRecoilDuration);
 
         yield return LerpImpactZoom(
             targetCamera.orthographicSize,
             baseSize,
-            targetCamera.transform.position.z,
+            CameraTransform.position.z,
             CalculateImpactDepthBeat(baseZ, rangedImpactZoomZOffset * 0.12f, false),
             rangedImpactZoomOutDuration * 0.45f);
         yield return LerpImpactZoom(
             targetCamera.orthographicSize,
             baseSize,
-            targetCamera.transform.position.z,
+            CameraTransform.position.z,
             baseZ,
             rangedImpactZoomOutDuration * 0.55f);
 
-        Vector3 restoredPosition = targetCamera.transform.position;
+        Vector3 restoredPosition = CameraTransform.position;
         restoredPosition.z = baseZ;
-        targetCamera.transform.position = restoredPosition;
+        CameraTransform.position = restoredPosition;
         ClearImpactOffset();
     }
 
@@ -2374,8 +2459,8 @@ public class BattleCameraController : MonoBehaviour
             return;
 
         RemoveMouseParallax();
-        Vector3 current = targetCamera.transform.eulerAngles;
-        targetCamera.transform.rotation = Quaternion.Euler(0f, Mathf.DeltaAngle(0f, current.y), rotationZ);
+        Vector3 current = CameraTransform.eulerAngles;
+        CameraTransform.rotation = Quaternion.Euler(0f, Mathf.DeltaAngle(0f, current.y), rotationZ);
     }
 
     private void ResetDamageImpactRotationSequence()
@@ -2393,9 +2478,9 @@ public class BattleCameraController : MonoBehaviour
         float targetYaw = float.NaN)
     {
         bool animateYaw = !float.IsNaN(targetYaw);
-        Quaternion startRotation = targetCamera.transform.rotation;
+        Quaternion startRotation = CameraTransform.rotation;
         Quaternion destinationRotation = animateYaw ? Quaternion.Euler(0f, targetYaw, 0f) : startRotation;
-        Vector3 startPos = targetCamera.transform.position;
+        Vector3 startPos = CameraTransform.position;
         float startSize = targetCamera.orthographicSize;
 
         if (!usePositionZZoom)
@@ -2403,12 +2488,12 @@ public class BattleCameraController : MonoBehaviour
 
         if (duration <= 0f)
         {
-            targetCamera.transform.position = clampPosition ? ClampCameraPosition(targetPos) : targetPos;
+            CameraTransform.position = clampPosition ? ClampCameraPosition(targetPos) : targetPos;
 
             if (applyOrthographicSize)
                 targetCamera.orthographicSize = targetSize;
             if (animateYaw)
-                targetCamera.transform.rotation = destinationRotation;
+                CameraTransform.rotation = destinationRotation;
             if (synchronizePlaneReturn)
                 BattleEffectPlaneRotation.UpdateCameraReturnFeedback(1f);
             routine = null;
@@ -2424,7 +2509,7 @@ public class BattleCameraController : MonoBehaviour
             float curvedT = EvaluateZoomCurve(t);
 
             Vector3 nextPosition = Vector3.Lerp(startPos, targetPos, curvedT);
-            targetCamera.transform.position = clampPosition ? ClampCameraPosition(nextPosition) : nextPosition;
+            CameraTransform.position = clampPosition ? ClampCameraPosition(nextPosition) : nextPosition;
 
             if (applyOrthographicSize)
             {
@@ -2433,18 +2518,18 @@ public class BattleCameraController : MonoBehaviour
             }
 
             if (animateYaw)
-                targetCamera.transform.rotation = Quaternion.Slerp(startRotation, destinationRotation, curvedT);
+                CameraTransform.rotation = Quaternion.Slerp(startRotation, destinationRotation, curvedT);
             if (synchronizePlaneReturn)
                 UpdateBattleEffectReturnAlongCamera(t);
             yield return null;
         }
 
-        targetCamera.transform.position = clampPosition ? ClampCameraPosition(targetPos) : targetPos;
+        CameraTransform.position = clampPosition ? ClampCameraPosition(targetPos) : targetPos;
 
         if (applyOrthographicSize)
             targetCamera.orthographicSize = targetSize;
         if (animateYaw)
-            targetCamera.transform.rotation = destinationRotation;
+            CameraTransform.rotation = destinationRotation;
         if (synchronizePlaneReturn)
             BattleEffectPlaneRotation.UpdateCameraReturnFeedback(1f);
         routine = null;
@@ -2462,7 +2547,7 @@ public class BattleCameraController : MonoBehaviour
 
         if (duration <= 0f)
         {
-            targetCamera.transform.position = clampPosition ? ClampCameraPosition(targetPos) : targetPos;
+            CameraTransform.position = clampPosition ? ClampCameraPosition(targetPos) : targetPos;
 
             if (applyOrthographicSize)
                 targetCamera.orthographicSize = targetSize;
@@ -2489,9 +2574,9 @@ public class BattleCameraController : MonoBehaviour
             if (useOrthographicSizeZoom)
                 targetCamera.orthographicSize = targetSize;
 
-            Vector3 instantPosition = targetCamera.transform.position;
+            Vector3 instantPosition = CameraTransform.position;
             instantPosition.z = targetZ;
-            targetCamera.transform.position = instantPosition;
+            CameraTransform.position = instantPosition;
             yield break;
         }
 
@@ -2506,9 +2591,9 @@ public class BattleCameraController : MonoBehaviour
             if (useOrthographicSizeZoom)
                 targetCamera.orthographicSize = Mathf.Lerp(startSize, targetSize, curvedT);
 
-            Vector3 position = targetCamera.transform.position;
+            Vector3 position = CameraTransform.position;
             position.z = Mathf.Lerp(startZ, targetZ, curvedT);
-            targetCamera.transform.position = position;
+            CameraTransform.position = position;
 
             yield return null;
         }
@@ -2516,9 +2601,9 @@ public class BattleCameraController : MonoBehaviour
         if (useOrthographicSizeZoom)
             targetCamera.orthographicSize = targetSize;
 
-        Vector3 finalPosition = targetCamera.transform.position;
+        Vector3 finalPosition = CameraTransform.position;
         finalPosition.z = targetZ;
-        targetCamera.transform.position = finalPosition;
+        CameraTransform.position = finalPosition;
     }
 
     private IEnumerator LerpImpactHorizontalPosition(float startX, float targetX, float duration)
@@ -2528,9 +2613,9 @@ public class BattleCameraController : MonoBehaviour
 
         if (duration <= 0f)
         {
-            Vector3 instantPosition = targetCamera.transform.position;
+            Vector3 instantPosition = CameraTransform.position;
             instantPosition.x = targetX;
-            targetCamera.transform.position = ClampCombatImpactPosition(instantPosition);
+            CameraTransform.position = ClampCombatImpactPosition(instantPosition);
             yield break;
         }
 
@@ -2539,15 +2624,15 @@ public class BattleCameraController : MonoBehaviour
         {
             elapsed += GetImpactDeltaTime();
             float t = Mathf.Clamp01(elapsed / duration);
-            Vector3 position = targetCamera.transform.position;
+            Vector3 position = CameraTransform.position;
             position.x = Mathf.Lerp(startX, targetX, EvaluateZoomCurve(t));
-            targetCamera.transform.position = ClampCombatImpactPosition(position);
+            CameraTransform.position = ClampCombatImpactPosition(position);
             yield return null;
         }
 
-        Vector3 finalPosition = targetCamera.transform.position;
+        Vector3 finalPosition = CameraTransform.position;
         finalPosition.x = targetX;
-        targetCamera.transform.position = ClampCombatImpactPosition(finalPosition);
+        CameraTransform.position = ClampCombatImpactPosition(finalPosition);
     }
 
     public void SetNextImpactDirection(int horizontalDirection)
@@ -2561,8 +2646,8 @@ public class BattleCameraController : MonoBehaviour
             yield break;
 
         SetNextImpactDirection(horizontalDirection);
-        preparedImpactBaseX = targetCamera.transform.position.x;
-        preparedImpactBaseZ = targetCamera.transform.position.z;
+        preparedImpactBaseX = CameraTransform.position.x;
+        preparedImpactBaseZ = CameraTransform.position.z;
         hasPreparedDamageImpact = true;
         float compressionX = CalculateImpactBeatOffset(
             horizontalDirection,
@@ -2578,7 +2663,7 @@ public class BattleCameraController : MonoBehaviour
         if (targetCamera == null || !enableDamageImpact)
             yield break;
 
-        preparedImpactBaseZ = targetCamera.transform.position.z;
+        preparedImpactBaseZ = CameraTransform.position.z;
         hasPreparedRangedImpact = true;
         float compressedZ = CalculateImpactDepthBeat(
             preparedImpactBaseZ,
@@ -2599,16 +2684,16 @@ public class BattleCameraController : MonoBehaviour
 
         if (hasPreparedDamageImpact)
         {
-            Vector3 position = targetCamera.transform.position;
+            Vector3 position = CameraTransform.position;
             position.x = preparedImpactBaseX;
-            targetCamera.transform.position = ClampCombatImpactPosition(position);
+            CameraTransform.position = ClampCombatImpactPosition(position);
         }
 
         if (hasPreparedRangedImpact)
         {
-            Vector3 position = targetCamera.transform.position;
+            Vector3 position = CameraTransform.position;
             position.z = preparedImpactBaseZ;
-            targetCamera.transform.position = position;
+            CameraTransform.position = position;
         }
 
         hasPreparedDamageImpact = false;
@@ -2678,7 +2763,7 @@ public class BattleCameraController : MonoBehaviour
         }
 
         activeImpactOffset = Vector3.zero;
-        lastImpactAppliedPosition = targetCamera.transform.position;
+        lastImpactAppliedPosition = CameraTransform.position;
 
         while (elapsed < shakeDuration || hitStopRunning)
         {
@@ -2703,7 +2788,7 @@ public class BattleCameraController : MonoBehaviour
                 float t = shakeDuration > 0f ? Mathf.Clamp01(elapsed / shakeDuration) : 1f;
                 float fade = 1f - t;
 
-                Vector3 currentPosition = targetCamera.transform.position;
+                Vector3 currentPosition = CameraTransform.position;
                 Vector3 basePosition = currentPosition;
 
                 if ((currentPosition - lastImpactAppliedPosition).sqrMagnitude < 0.0001f)
@@ -2714,8 +2799,8 @@ public class BattleCameraController : MonoBehaviour
                 float y = (Mathf.PerlinNoise(seedY, noiseTime) - 0.5f) * 2f;
 
                 activeImpactOffset = new Vector3(x, y, 0f) * shakeStrength * fade;
-                targetCamera.transform.position = ClampCombatImpactPosition(basePosition + activeImpactOffset);
-                lastImpactAppliedPosition = targetCamera.transform.position;
+                CameraTransform.position = ClampCombatImpactPosition(basePosition + activeImpactOffset);
+                lastImpactAppliedPosition = CameraTransform.position;
             }
 
             yield return null;
@@ -2730,18 +2815,18 @@ public class BattleCameraController : MonoBehaviour
         if (targetCamera == null || zoomFollowTarget == null || routine != null)
             return;
 
-        Vector3 targetPosition = zoomFollowTarget.position;
+        Vector3 targetPosition = FocusPosition(zoomFollowTarget);
         targetPosition.x += zoomOffset.x;
         targetPosition.y += zoomOffset.y;
-        targetPosition.z = targetCamera.transform.position.z;
+        targetPosition.z = CameraTransform.position.z;
         targetPosition.x = CalculateCameraXForScreenAnchor(
-            zoomFollowTarget.position, targetPosition.z, targetCamera.transform.rotation,
+            FocusPosition(zoomFollowTarget), targetPosition.z, CameraTransform.rotation,
             0.5f, targetCamera.orthographicSize) + zoomOffset.x;
-        targetPosition += GetCombatEdgeCameraOffset(zoomFollowTarget.position);
+        targetPosition += GetCombatEdgeCameraOffset(FocusPosition(zoomFollowTarget));
 
         // Keep the moving unit centered, without the normal camera position clamp.
-        targetCamera.transform.position = Vector3.SmoothDamp(
-            targetCamera.transform.position,
+        CameraTransform.position = Vector3.SmoothDamp(
+            CameraTransform.position,
             targetPosition,
             ref zoomFollowVelocity,
             ZoomFollowSmoothTime,
@@ -2842,36 +2927,36 @@ public class BattleCameraController : MonoBehaviour
             yield break;
         }
 
-        Vector3 startPosition = targetCamera.transform.position;
+        Vector3 startPosition = CameraTransform.position;
         float startSize = targetCamera.orthographicSize;
         float targetSize = useOrthographicSizeZoom ? zoomSize : startSize;
         float duration = Mathf.Max(0f, zoomDuration);
         float elapsed = 0f;
 
-        // Sample unit.position each frame so the XY focus follows a unit that
+        // Sample FocusPosition(unit) each frame so the XY focus follows a unit that
         // is travelling between grid cells during the zoom-in itself.
         while (elapsed < duration && unit != null && gridMovementFocusedUnit == unit)
         {
             elapsed += GetCameraDeltaTime();
             float t = Mathf.Clamp01(elapsed / duration);
             float eased = EvaluateZoomCurve(t);
-            Vector3 desiredPosition = unit.position;
+            Vector3 desiredPosition = FocusPosition(unit);
             desiredPosition.x += zoomOffset.x;
             desiredPosition.y += zoomOffset.y;
             desiredPosition.z = usePositionZZoom ? movementZoomZPosition : startPosition.z;
             desiredPosition.x = CalculateCameraXForScreenAnchor(
-                unit.position, desiredPosition.z, targetCamera.transform.rotation,
+                FocusPosition(unit), desiredPosition.z, CameraTransform.rotation,
                 0.5f, useOrthographicSizeZoom ? Mathf.Lerp(startSize, targetSize, eased) : startSize)
                 + zoomOffset.x;
-            desiredPosition += GetCombatEdgeCameraOffset(unit.position);
+            desiredPosition += GetCombatEdgeCameraOffset(FocusPosition(unit));
             // Follow the changing target continuously instead of lerping from an
             // obsolete starting point. This avoids cornering jitter on L-shaped paths.
             Vector3 nextXY = Vector3.SmoothDamp(
-                targetCamera.transform.position, desiredPosition,
+                CameraTransform.position, desiredPosition,
                 ref movementFocusVelocity, ZoomFollowSmoothTime,
                 Mathf.Infinity, GetCameraDeltaTime());
             nextXY.z = Mathf.Lerp(startPosition.z, desiredPosition.z, eased);
-            targetCamera.transform.position = nextXY;
+            CameraTransform.position = nextXY;
             if (useOrthographicSizeZoom)
                 targetCamera.orthographicSize = Mathf.Lerp(startSize, targetSize, eased);
             yield return null;
@@ -2879,14 +2964,14 @@ public class BattleCameraController : MonoBehaviour
 
         if (unit != null && gridMovementFocusedUnit == unit)
         {
-            Vector3 finalPosition = unit.position;
+            Vector3 finalPosition = FocusPosition(unit);
             finalPosition.x += zoomOffset.x;
             finalPosition.y += zoomOffset.y;
-            finalPosition.z = usePositionZZoom ? movementZoomZPosition : targetCamera.transform.position.z;
+            finalPosition.z = usePositionZZoom ? movementZoomZPosition : CameraTransform.position.z;
             finalPosition.x = CalculateCameraXForScreenAnchor(
-                unit.position, finalPosition.z, targetCamera.transform.rotation,
+                FocusPosition(unit), finalPosition.z, CameraTransform.rotation,
                 0.5f, targetSize) + zoomOffset.x;
-            finalPosition += GetCombatEdgeCameraOffset(unit.position);
+            finalPosition += GetCombatEdgeCameraOffset(FocusPosition(unit));
             // Do not snap to the unit at the zoom boundary: preserve camera
             // velocity and let normal follow settle smoothly around turns.
             if (useOrthographicSizeZoom)
@@ -2932,7 +3017,7 @@ public class BattleCameraController : MonoBehaviour
         eulerOffset.y *= mouseParallaxYRotationMultiplier;
         lastMouseParallaxRotationOffset = Quaternion.Euler(eulerOffset);
 
-        Transform cameraTransform = targetCamera.transform;
+        BattleCameraFrame cameraTransform = CameraTransform;
         cameraTransform.SetPositionAndRotation(
             cameraTransform.position + lastMouseParallaxPositionOffset,
             cameraTransform.rotation * lastMouseParallaxRotationOffset);
@@ -2945,7 +3030,7 @@ public class BattleCameraController : MonoBehaviour
         if (targetCamera == null || !hasAppliedMouseParallax)
             return;
 
-        Transform cameraTransform = targetCamera.transform;
+        BattleCameraFrame cameraTransform = CameraTransform;
         cameraTransform.SetPositionAndRotation(
             cameraTransform.position - lastMouseParallaxPositionOffset,
             cameraTransform.rotation * Quaternion.Inverse(lastMouseParallaxRotationOffset));
@@ -3172,14 +3257,14 @@ public class BattleCameraController : MonoBehaviour
 
         if (activeImpactOffset.sqrMagnitude > 0.000001f)
         {
-            Vector3 currentPosition = targetCamera.transform.position;
+            Vector3 currentPosition = CameraTransform.position;
 
             if ((currentPosition - lastImpactAppliedPosition).sqrMagnitude < 0.0001f)
-                targetCamera.transform.position = ClampCombatImpactPosition(currentPosition - activeImpactOffset);
+                CameraTransform.position = ClampCombatImpactPosition(currentPosition - activeImpactOffset);
         }
 
         activeImpactOffset = Vector3.zero;
-        lastImpactAppliedPosition = targetCamera.transform.position;
+        lastImpactAppliedPosition = CameraTransform.position;
     }
 
     // 그리드 외곽에서 이미 잡힌 전투 줌 구도가 위치 제한으로 밀리거나

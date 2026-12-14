@@ -794,8 +794,7 @@ public class BattleCharacter : MonoBehaviour
         YSortSprite ySortSprite = timelineHoverHighlightSourceRenderer.GetComponent<YSortSprite>();
 
         if (ySortSprite != null)
-            return (int)(-ySortSprite.transform.position.y * ySortSprite.yMultiplier) +
-                   ySortSprite.sortingOrderOffset;
+            return ySortSprite.CalculateCurrentSortingOrder();
 
         return timelineHoverHighlightSourceRenderer.sortingOrder;
     }

@@ -6,6 +6,7 @@ public class BattleUnitSpawner : MonoBehaviour
 {
     [Header("Grid Root")]
     [SerializeField] private Transform gridRoot;
+    [SerializeField] private GridManager gridManager;
 
     [Header("Spawn Root")]
     [SerializeField] private Transform playerRoot;
@@ -137,8 +138,12 @@ public class BattleUnitSpawner : MonoBehaviour
             ? spawnPoint.position
             : spawnGrid.position;
 
-        spawnPosition.z += unitSpawnZOffset;
-        spawnPosition.y += unitSpawnYOffset;
+        if (gridManager != null && gridManager.UsesPlaneBoard)
+            spawnPosition = gridManager.GetWorldPositionByIndex(gridIndex);
+        else
+            spawnPosition.z += unitSpawnZOffset;
+        if (gridManager == null || !gridManager.UsesPlaneBoard)
+            spawnPosition.y += unitSpawnYOffset;
 
         GameObject unit = Instantiate(
             characterData.BattlePrefab,
@@ -147,6 +152,7 @@ public class BattleUnitSpawner : MonoBehaviour
             playerRoot
         );
 
+        gridManager?.BoardPresentation?.ConfigureUnit(unit);
         BattleCharacter battleCharacter = unit.GetComponent<BattleCharacter>();
 
         if (battleCharacter != null)
@@ -173,6 +179,9 @@ public class BattleUnitSpawner : MonoBehaviour
 
     private Transform FindGridByIndex(int gridIndex)
     {
+        if (gridManager != null && gridManager.UsesPlaneBoard)
+            return gridManager.GetCellByIndex(gridIndex)?.transform;
+
         if (gridRoot == null)
         {
             Debug.LogError("[BattleUnitSpawner] gridRoot�� ������� �ʾҽ��ϴ�.");
@@ -197,6 +206,7 @@ public class BattleUnitSpawner : MonoBehaviour
 
     private Transform FindSpawnPoint(Transform grid)
     {
+        if (gridManager != null && gridManager.UsesPlaneBoard) return grid;
         Transform point = grid.Find(spawnPointName);
 
         if (point != null)

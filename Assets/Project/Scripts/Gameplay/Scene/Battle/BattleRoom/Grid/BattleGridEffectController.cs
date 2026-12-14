@@ -219,11 +219,13 @@ public class BattleGridEffectController : MonoBehaviour
         preview.transform.position = gridManager.GetWorldPositionByIndex(gridIndex) + worldOffset;
         preview.transform.localRotation = prefab.transform.localRotation;
         preview.transform.localScale = prefab.transform.localScale * Mathf.Max(0.01f, viewScale);
+        preview.GetComponent<BattleBoardSurface>()?.Configure(gridManager.BoardPresentation);
+        gridManager.BoardPresentation?.ConfigureUnit(preview);
 
         DisablePreviewInteraction(preview);
         ApplyRendererSorting(
             preview,
-            gridManager.GetWorldPositionByIndex(gridIndex).y);
+            gridManager.GetSortingCoordinateByIndex(gridIndex));
         ApplyPreviewAlpha(preview, Mathf.Clamp01(alpha));
         preview.SetActive(true);
         return true;
@@ -862,10 +864,12 @@ public class BattleGridEffectController : MonoBehaviour
         view.transform.position = gridManager.GetWorldPositionByIndex(placement.GridIndex) + worldOffset;
         view.transform.localRotation = prefab.transform.localRotation;
         view.transform.localScale = prefab.transform.localScale * Mathf.Max(0.01f, viewScale);
+        view.GetComponent<BattleBoardSurface>()?.Configure(gridManager.BoardPresentation);
+        gridManager.BoardPresentation?.ConfigureUnit(view);
 
         ApplyRendererSorting(
             view,
-            gridManager.GetWorldPositionByIndex(placement.GridIndex).y);
+            gridManager.GetSortingCoordinateByIndex(placement.GridIndex));
         view.SetActive(true);
 
         // 그리드 효과의 실제 오브젝트 또는 VFX 위에 마우스를 올리면
@@ -996,6 +1000,7 @@ public class BattleGridEffectController : MonoBehaviour
             worldVfxSortingOrderOffset,
             worldVfxYMultiplier,
             worldVfxLifeTime);
+        context.Board = gridManager.BoardPresentation;
 
         for (int i = 0; i < presenters.Length; i++)
             presenters[i].Play(context);

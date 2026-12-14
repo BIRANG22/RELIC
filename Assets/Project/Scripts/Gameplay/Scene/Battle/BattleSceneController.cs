@@ -953,7 +953,7 @@ public class BattleSceneController : MonoBehaviour
         AutoFindSharedRoomPresentationIfNeeded();
         if (sharedMapVisualController != null)
         {
-            sharedMapVisualController.ApplyMapVisual(nodeData?.MapId);
+            sharedMapVisualController.ApplyMapVisual(nodeData?.MapId, room == eventRoom);
             return;
         }
 
@@ -961,7 +961,7 @@ public class BattleSceneController : MonoBehaviour
             ? room.GetComponentInChildren<MapVisualController>(true)
             : null;
 
-        controller?.ApplyMapVisual(nodeData?.MapId);
+        controller?.ApplyMapVisual(nodeData?.MapId, room == eventRoom);
     }
 
     private void InstallMapPanelAutoReturnWatcher()
@@ -2691,7 +2691,7 @@ public class BattleSceneController : MonoBehaviour
         // 이벤트방에 들어올 때 현재 PartyRuntimeStore 기준으로 동료 월드 오브젝트를 다시 생성합니다.
         // 튜토리얼 Event_T_01에서 합류한 헤이즈도 Event_T_02 진입 시 즉시 표시됩니다.
         RefreshBack2LocationName(nodeData);
-        sharedRoomPresentationController?.RefreshForMap(nodeData.MapId);
+        sharedRoomPresentationController?.RefreshForMap(nodeData.MapId, true);
         ApplyRoomVisual(eventRoom, nodeData);
         OpenRoom(eventRoom, "EventRoom");
     }

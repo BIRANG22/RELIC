@@ -9,6 +9,7 @@ public class BattleMonsterSpawner : MonoBehaviour
 
     [Header("Grid Root")]
     [SerializeField] private Transform gridRoot;
+    [SerializeField] private GridManager gridManager;
 
     [Header("Spawn Root")]
     [SerializeField] private Transform monsterRoot;
@@ -63,7 +64,10 @@ public class BattleMonsterSpawner : MonoBehaviour
             ? spawnPoint.position
             : spawnGrid.position;
 
-        spawnPosition.z += unitSpawnZOffset;
+        if (gridManager != null && gridManager.UsesPlaneBoard)
+            spawnPosition = gridManager.GetWorldPositionByIndex(mainCell);
+        else
+            spawnPosition.z += unitSpawnZOffset;
 
         GameObject monster = Instantiate(
             monsterData.BattlePrefab,
@@ -72,6 +76,7 @@ public class BattleMonsterSpawner : MonoBehaviour
             monsterRoot
         );
 
+        gridManager?.BoardPresentation?.ConfigureUnit(monster);
         SetMonsterInitialFacingLeft(monster);
 
         string runtimeId = MonsterRuntimeIdGenerator.Create();
@@ -101,6 +106,9 @@ public class BattleMonsterSpawner : MonoBehaviour
 
     private Transform FindGridByIndex(int gridIndex)
     {
+        if (gridManager != null && gridManager.UsesPlaneBoard)
+            return gridManager.GetCellByIndex(gridIndex)?.transform;
+
         if (gridRoot == null)
         {
             Debug.LogError("[BattleMonsterSpawner] gridRoot가 연결되지 않았습니다.");
@@ -125,6 +133,7 @@ public class BattleMonsterSpawner : MonoBehaviour
 
     private Transform FindSpawnPoint(Transform grid)
     {
+        if (gridManager != null && gridManager.UsesPlaneBoard) return grid;
         Transform point = grid.Find(spawnPointName);
 
         if (point != null)
@@ -171,7 +180,10 @@ public class BattleMonsterSpawner : MonoBehaviour
             ? spawnPoint.position
             : spawnGrid.position;
 
-        spawnPosition.z += unitSpawnZOffset;
+        if (gridManager != null && gridManager.UsesPlaneBoard)
+            spawnPosition = gridManager.GetWorldPositionByIndex(mainCell);
+        else
+            spawnPosition.z += unitSpawnZOffset;
 
         GameObject monster = Instantiate(
             monsterData.BattlePrefab,
@@ -180,6 +192,7 @@ public class BattleMonsterSpawner : MonoBehaviour
             monsterRoot
         );
 
+        gridManager?.BoardPresentation?.ConfigureUnit(monster);
         SetMonsterInitialFacingLeft(monster);
 
         string runtimeId = MonsterRuntimeIdGenerator.Create();

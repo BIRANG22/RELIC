@@ -203,10 +203,15 @@ public class PanelCameraMover : MonoBehaviour
                 ? cameraMoveTarget.rotation
                 : moveTransform.rotation;
 
-        StartCameraMove(
-            cameraMoveTarget.position,
-            destinationRotation,
-            false);
+        Vector3 destinationPosition = cameraMoveTarget.position;
+        BattleCameraController battleCamera = BattleCameraController.Instance;
+        if (battleCamera != null && battleCamera.UsesCameraTransform(moveTransform))
+        {
+            destinationPosition = battleCamera.CameraFrameToWorld(destinationPosition);
+            if (applyTargetRotation)
+                destinationRotation = battleCamera.CameraFrameRotationToWorld(destinationRotation);
+        }
+        StartCameraMove(destinationPosition, destinationRotation, false);
 
         if (showDebugLog)
         {

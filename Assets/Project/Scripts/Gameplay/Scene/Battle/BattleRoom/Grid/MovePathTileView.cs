@@ -369,6 +369,20 @@ public class MovePathTileView : MonoBehaviour
         if (targetMesh == null || targetMesh.vertexCount < 4)
             return false;
 
+        if (targetCell.Owner != null && targetCell.Owner.UsesPlaneBoard)
+        {
+            Vector3 surfaceOffset = transform.position - targetCell.transform.position;
+            Transform cell = targetCell.transform;
+            // Plane UV winding is not the logical board's row/column direction.
+            Bounds planeBounds = targetMesh.bounds;
+            cellWarp = new CellWarp(
+                cell.TransformPoint(new Vector3(planeBounds.min.x, 0f, planeBounds.min.z)) + surfaceOffset,
+                cell.TransformPoint(new Vector3(planeBounds.max.x, 0f, planeBounds.min.z)) + surfaceOffset,
+                cell.TransformPoint(new Vector3(planeBounds.min.x, 0f, planeBounds.max.z)) + surfaceOffset,
+                cell.TransformPoint(new Vector3(planeBounds.max.x, 0f, planeBounds.max.z)) + surfaceOffset);
+            return true;
+        }
+
         Vector3[] vertices = targetMesh.vertices;
         Vector2[] uvs = targetMesh.uv;
 

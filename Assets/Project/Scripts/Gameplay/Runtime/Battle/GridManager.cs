@@ -23,6 +23,14 @@ public class GridManager : MonoBehaviour
     [SerializeField] private Color executionBuffColor = Color.blue;
     // Move actions do not alter the grid tint.
 
+    [SerializeField] private BattleBoardPresentation boardPresentation;
+    public BattleBoardPresentation BoardPresentation => boardPresentation;
+    public float GetSortingCoordinate(Vector3 world) => UsesPlaneBoard
+        ? boardPresentation.GetSortingCoordinate(world) : world.y;
+    public float GetSortingCoordinateByIndex(int index) => GetSortingCoordinate(GetWorldPositionByIndex(index));
+    public bool UsesPlaneBoard => boardPresentation != null && boardPresentation.UsePlaneBoard;
+    private GridCell[] activeCells;
+
     private GridCell[,] cellMap;
     private bool isGridVisible = true;
     private readonly List<GridCell> executionRangeCells = new();
@@ -44,14 +52,17 @@ public class GridManager : MonoBehaviour
 
     private void InitializeCells()
     {
+        if (cellMap != null) return;
         if (cells == null || cells.Length == 0)
             cells = GetComponentsInChildren<GridCell>(true);
 
+        activeCells = boardPresentation != null
+            ? boardPresentation.Initialize(cells, width, height) : cells;
         cellMap = new GridCell[width, height];
 
-        for (int i = 0; i < cells.Length; i++)
+        for (int i = 0; i < activeCells.Length; i++)
         {
-            GridCell cell = cells[i];
+            GridCell cell = activeCells[i];
 
             if (cell == null)
                 continue;
@@ -129,12 +140,12 @@ public class GridManager : MonoBehaviour
         if (cells == null || cells.Length == 0)
             cells = GetComponentsInChildren<GridCell>(true);
 
-        if (cells == null)
+        if (activeCells == null)
             return;
 
         for (int i = 0; i < cells.Length; i++)
         {
-            GridCell cell = cells[i];
+            GridCell cell = activeCells[i];
 
             if (cell == null)
                 continue;
@@ -234,6 +245,7 @@ public class GridManager : MonoBehaviour
         if (!IsValidCoord(x, y))
             return null;
 
+        if (cellMap == null) InitializeCells();
         return cellMap[x, y];
     }
 
@@ -279,7 +291,9 @@ public class GridManager : MonoBehaviour
         if (cell == null)
             return Vector3.zero;
 
-        return cell.transform.position;
+        return UsesPlaneBoard
+            ? boardPresentation.GetWorldPosition(index, width, height)
+            : cell.transform.position;
     }
 
     public List<GridCell> GetNeighbors(GridCell cell)
