@@ -50843,6 +50843,7 @@ MonoBehaviour:
   - {fileID: 1523052410}
   selectedPartySlotScale: 1.1
   partySlotScaleTransitionDuration: 0.18
+  unselectedPortraitBrightness: 0.5
   partyResourceFillSmoothTime: 0.2
   selectedCharacterVfxPrefab: {fileID: 7177989535156768956, guid: 39fd953cf52f4b24a9b925b7dae30c6f, type: 3}
   selectedCharacterVfxOffset: {x: 60, y: 90}
@@ -118335,8 +118336,8 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 353038615
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1608149080
@@ -118735,8 +118736,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1610817903}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.2588191, y: 0, z: 0, w: 0.9659258}
-  m_LocalPosition: {x: 0, y: 5.5, z: -11}
+  m_LocalRotation: {x: 0.30070576, y: 0, z: 0, w: 0.953717}
+  m_LocalPosition: {x: 0, y: 6, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -118744,7 +118745,7 @@ Transform:
   - {fileID: 1742854170}
   - {fileID: 900000000000000102}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 30, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 35, y: 0, z: 0}
 --- !u!114 &1610817907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118805,17 +118806,16 @@ MonoBehaviour:
   targetCamera: {fileID: 1610817905}
   boardPresentation: {fileID: 880141400003}
   scenePoseUsesBoardFrame: 1
+  mapPosition: {x: 0, y: 6, z: -10}
+  battlePosition: {x: 0, y: 4, z: -10}
+  battleRotation: {x: 20, y: 0, z: 0}
+  battlePositionMoveDuration: 0.3
+  minCameraPosition: {x: -1, y: -1}
+  maxCameraPosition: {x: 1, y: 1}
+  clampZoomPosition: 1
   zoomSize: 3.7
   zoomDuration: 0.3
   returnDuration: 0.3
-  battleEffectReturnLeadTime: 0.05
-  monsterPhaseGlobalLight2D: {fileID: 253914002}
-  zoomOffset: {x: 0, y: 0.35}
-  usePositionZZoom: 1
-  zoomZOffset: 5
-  movementZoomZOffset: 0
-  useOrthographicSizeZoom: 0
-  clampZoomPosition: 1
   zoomCurve:
     serializedVersion: 2
     m_Curve:
@@ -118840,15 +118840,32 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  zoomOffset: {x: 0, y: 0.35}
+  usePositionZZoom: 1
+  zoomZOffset: 5
+  useOrthographicSizeZoom: 0
+  battleEffectReturnLeadTime: 0.05
+  enableActionDirectionYaw: 0
+  actionDirectionYaw: 0
+  actionYawDeadZone: 0.15
+  compensateActionYawFrame: 1
+  actionFramePadding: 0.2
+  actionFrameMinHalfHeight: 1.1
+  rangedCasterScreenEdgePadding: 0.15
   useCombatEdgeFraming: 1
   leftEdgeCameraInset: 3
   rightEdgeCameraInset: 3
   bottomEdgeCameraInset: 1.4
-  enableActionDirectionYaw: 1
-  actionDirectionYaw: 5
-  actionYawDeadZone: 0.15
-  compensateActionYawFrame: 1
+  rangedExecutionZoomZOffset: 0
+  rangedExecutionZoomDuration: 0.3
+  combatTargetFocusDuration: 0.38
+  combatTargetFocusMaxDistance: 0
+  statusCasterFocusDuration: 0.3
   preserveCameraBetweenActions: 1
+  movementToActionViewportPadding: 0.08
+  movementZoomZOffset: 0
+  enableGridMovementImpactZoom: 1
+  movementFollowSmoothTime: 0.12
   enableDamageImpact: 1
   enableDamageImpactRotation: 1
   damageImpactRotationZPattern:
@@ -118862,35 +118879,79 @@ MonoBehaviour:
   impactShakeDuration: 0.1
   impactShakeStrength: 0.2
   impactShakeFrequency: 20
-  impactHitStopDuration: 0.1
-  impactHitStopTimeScale: 0.08
+  impactHitStopDuration: 0.3
+  impactHitStopTimeScale: 0.5
+  impactHitStopRecoveryCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   impactRecoverySpeedMultiplier: 1.5
   impactRecoverySpeedDuration: 0.18
   useUnscaledTimeForImpact: 1
-  enableGridMovementImpactZoom: 1
-  movementToActionViewportPadding: 0.08
   impactCompressionDistance: 0.08
   impactRecoilDistance: 0.16
   impactOvershootDistance: 0.035
   impactCompressionDuration: 0.035
   impactRecoilDuration: 0.045
   impactSettleDuration: 0.09
-  rangedExecutionZoomZOffset: 0
-  rangedExecutionZoomDuration: 0.3
-  combatTargetFocusDuration: 0.38
-  combatTargetFocusMaxDistance: 0
-  statusCasterFocusDuration: 0.3
+  rangedImpactZoomZOffset: 1
+  rangedImpactZoomInDuration: 0.06
+  rangedImpactZoomOutDuration: 0.12
   enableStatusEffectZoomPulse: 1
-  statusEffectPulseZOffset: 0.45
+  statusEffectPulseZOffset: 0.7
   statusEffectPulseSizeOffset: 5
   statusEffectPulseZoomInDuration: 0.1
   statusEffectPulseHoldDuration: 0.09
   statusEffectPulseZoomOutDuration: 0.17
   statusEffectPulseMinimumDuration: 0.6
-  rangedImpactZoomZOffset: 0.5
-  rangedImpactZoomInDuration: 0.06
-  rangedImpactZoomOutDuration: 0.12
-  mapPosition: {x: 0, y: 5.5, z: -11}
+  enableLethalImpact: 1
+  lethalImpactExtraZoomZ: 1
+  lethalHitStopDuration: 1.5
+  lethalHitStopTimeScale: 0.01
+  lethalSlowMotionRecoveryCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   enableCharacterSelectionFocus: 1
   characterSelectionFocusDuration: 0.3
   minimumCharacterSelectionFocusDuration: 0.3
@@ -118907,8 +118968,6 @@ MonoBehaviour:
   useCharacterSelectionFocusOrthographicSize: 0
   characterSelectionFocusOrthographicSize: 4.4
   clampCharacterSelectionFocusPosition: 0
-  minCameraPosition: {x: -1, y: -1}
-  maxCameraPosition: {x: 1, y: 1}
   enableMonsterInfoFocus: 1
   monsterInfoFocusOffset: {x: 0, y: 0}
   monsterInfoFocusXMultiplier: 1.75
@@ -118921,10 +118980,7 @@ MonoBehaviour:
   treatGridSelectionAsZoomForParallax: 1
   mouseParallaxSmoothSpeed: 8
   mouseParallaxCameraMotionMultiplier: 0.35
-  movementFollowSmoothTime: 0.12
-  actionFramePadding: 0.2
-  actionFrameMinHalfHeight: 1.1
-  rangedCasterScreenEdgePadding: 0.15
+  monsterPhaseGlobalLight2D: {fileID: 253914002}
 --- !u!114 &1610817909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127737,8 +127793,8 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 353038615
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1719543118
@@ -157451,7 +157507,8 @@ MonoBehaviour:
   - {fileID: 880141400451}
   cellSize: {x: 1.8, y: 0.9}
   gridSurfaceOffset: 0.025
-  cameraPitch: 30
+  cameraPitch: 35
+  viewCamera: {fileID: 0}
 --- !u!1 &880141400004
 GameObject:
   m_ObjectHideFlags: 0

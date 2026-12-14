@@ -1157,6 +1157,9 @@ public class BattleActionRunner
 
     private void ShowExecutionRange(IReadOnlyCollection<int> rangeGridIndices, BattleExecutionRangeType rangeType)
     {
+        // 실행 범위 안의 유닛(피격·버프·디버프 대상)은 행동 중 반투명에서 제외합니다.
+        BattleActorOcclusionFader.SetActionRange(rangeGridIndices);
+
         if (gridManager == null)
             return;
 

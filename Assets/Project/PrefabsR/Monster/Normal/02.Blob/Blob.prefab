@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3700595326482099818}
   - component: {fileID: 4102111945871168053}
   - component: {fileID: 6378924651290265512}
+  - component: {fileID: 8018620579825577687}
   m_Layer: 0
   m_Name: SpriteRoot
   m_TagString: Untagged
@@ -127,6 +128,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &8018620579825577687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386862442181004298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f0f53af63a82f4ebd87cf3ab36ec2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetCamera: {fileID: 0}
+  lockYAxis: 0
 --- !u!1 &2423744254409376743
 GameObject:
   m_ObjectHideFlags: 0
@@ -154,9 +169,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5, y: 3.5, z: 1}
+  m_LocalScale: {x: 5, y: 7, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8925332234310595719}
   m_Father: {fileID: 3791662060515219001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &252614297398486257
@@ -283,7 +299,6 @@ Transform:
   m_Children:
   - {fileID: 7616353992082844390}
   - {fileID: 2443549660959925802}
-  - {fileID: 8925332234310595719}
   - {fileID: 1530879800068049377}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -476,6 +491,9 @@ MonoBehaviour:
     proxySortingOrderOffset: 0
     proxySortingWorldYOffset: 0
     proxyYMultiplier: 100
+  phaseTwoIdleVfxFirstSpawnDelay: 0
+  idleVfxSpriteRootOrder: -1
+  phaseTwoIdleVfxSpriteRootOrder: -1
   moveVfx:
     prefab: {fileID: 4145361429921181282, guid: 14446538ebfd3ff4890ea1f5dd834341, type: 3}
     flipType: 2
@@ -1040,9 +1058,9 @@ MonoBehaviour:
         impactOffset: {x: 0, y: 0, z: 0}
   skillAttackOverrideDatabase: {fileID: 0}
   skillVfxDatabase: {fileID: 0}
-  gridManager: {fileID: 0}
   monsterSkillAttackOverrideDatabase: {fileID: 11400000, guid: 5287c423834c52a901418efad1438056, type: 2}
   monsterSkillVfxDatabase: {fileID: 11400000, guid: 739d0eb83332a3321431a2a289832848, type: 2}
+  gridManager: {fileID: 0}
   monsterActionPresentations:
   - monsterSkillId: 
     prepareStateName: 
@@ -1580,12 +1598,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8343663252781661587}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5.2, y: 3.7, z: 1}
+  m_LocalScale: {x: 1.0400001, y: 1.0571427, z: 0.99999994}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3791662060515219001}
+  m_Father: {fileID: 1530879800068049377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &6209691492024993201
 SpriteRenderer:

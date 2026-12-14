@@ -211,6 +211,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Header("CharHUD Selection")]
     [SerializeField, Min(1f)] private float selectedPartySlotScale = 1.1f;
     [SerializeField, Min(0f)] private float partySlotScaleTransitionDuration = 0.18f;
+    [Tooltip("대기 중인(선택되지 않은) 캐릭터의 CharHUD 아이콘(Char0N/Icon/Mask/Image) 밝기(HSV의 V, 0~1)입니다. 0.5 = V 50. 색상·채도·알파는 원래 값을 유지합니다.")]
+    [SerializeField, Range(0f, 1f)] private float unselectedPortraitBrightness = 0.5f;
 
     [Header("CharHUD Resource Fill Animation")]
     [Tooltip("HP와 Cost의 Fill 및 FillBefore가 목표 값으로 부드럽게 이동하는 시간입니다.")]
@@ -232,6 +234,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private readonly CharacterRuntimeData[] partyRuntimes = new CharacterRuntimeData[PartySlotCount];
     private readonly BattleCharacterSelectTarget[] partySelectTargets = new BattleCharacterSelectTarget[PartySlotCount];
     private readonly Image[] partySelectIcons = new Image[PartySlotCount];
+    private readonly Image[] partySelectIconColorSources = new Image[PartySlotCount];
+    private readonly Color[] partySelectIconOriginalColors = new Color[PartySlotCount];
     private readonly GameObject[] partySelectNoneIcons = new GameObject[PartySlotCount];
     private BattleRoomLoader partyRoomLoader;
 
@@ -2245,6 +2249,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
             UpdateSelectedCharacterVfx(i, selected);
             UpdateSelectedRuneVisual(i, selected);
+            // CharHUD/Char0N/Icon/Mask/Image: 대기 중인 캐릭터는 어둡게, 조작 중인 캐릭터는 원래 색으로 표시합니다.
+            ApplyPartySelectPortraitBrightness(i, slot?.CharacterIcon, selected);
 
             partySelectTargets[i]?.SetAvailable(runtime != null);
             partySelectTargets[i]?.SetSelected(selected);
@@ -2272,6 +2278,31 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
             ApplyPartySprite(iconImage, portrait);
         }
+    }
+
+    // 대기 중인(선택되지 않은) 캐릭터 초상화는 HSV의 V만 낮추고, 선택된 캐릭터는 원래 색으로 되돌립니다.
+    private void ApplyPartySelectPortraitBrightness(int index, Image iconImage, bool selected)
+    {
+        if (iconImage == null)
+            return;
+
+        if (partySelectIconColorSources[index] != iconImage)
+        {
+            partySelectIconColorSources[index] = iconImage;
+            partySelectIconOriginalColors[index] = iconImage.color;
+        }
+
+        Color original = partySelectIconOriginalColors[index];
+        if (selected)
+        {
+            iconImage.color = original;
+            return;
+        }
+
+        Color.RGBToHSV(original, out float hue, out float saturation, out _);
+        Color dimmed = Color.HSVToRGB(hue, saturation, Mathf.Clamp01(unselectedPortraitBrightness));
+        dimmed.a = original.a;
+        iconImage.color = dimmed;
     }
 
     // 각 Char01~03을 기준으로 생성하고, 항상 해당 Char의 첫 번째 자식에 배치합니다.
