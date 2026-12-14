@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Relic.Gameplay.Battle;
 using Relic.Gameplay.Data;
 using UnityEngine;
@@ -53,6 +53,8 @@ public class BattleCharacter : MonoBehaviour
     [SerializeField] private GameObject timelineHoverHighlightObject;
     [SerializeField] private bool playBattleReadyAnimationOnSelect = true;
     [SerializeField, Min(0.01f)] private float idleBackHoverFadeDuration = 0.18f;
+    [Tooltip("비워두면 HighlightSprite 하위 → SpriteRoot 하위 순서로 Idle_Back을 자동으로 찾습니다.")]
+    [SerializeField] private GameObject idleBackObject;
 
     private SpriteRenderer[] timelineHoverHighlightRenderers;
     private float[] timelineHoverHighlightOriginalAlphas;
@@ -664,7 +666,7 @@ public class BattleCharacter : MonoBehaviour
             color.a = shouldShow ? timelineHoverHighlightOriginalAlphas[i] : 0f;
             // Hover: HighlightSprite는 원래 알파(255)를 유지하고,
             // Idle_Back만 최대 100/255로 표시합니다.
-            if (spriteRenderer.gameObject.name == TimelineHoverHighlightIdleBackName)
+            if (IsTimelineHoverHighlightIdleBackRenderer(spriteRenderer))
             {
                 // 선택 상태의 파란색 Idle_Back은 실행 여부와 상관없이 알파 200을 유지합니다.
                 // 튜토리얼 제한 및 전투 종료 시에는 숨깁니다.
@@ -687,10 +689,17 @@ public class BattleCharacter : MonoBehaviour
         return RuntimeData != null && RuntimeData.IsDead;
     }
 
+    private bool IsTimelineHoverHighlightIdleBackRenderer(SpriteRenderer renderer)
+    {
+        return timelineHoverHighlightIdleBackRenderers != null &&
+               System.Array.IndexOf(timelineHoverHighlightIdleBackRenderers, renderer) >= 0;
+    }
+
     private void ForceTimelineHoverHighlightOff()
     {
         timelineHoverHighlightVisible = false;
         selectionHighlightVisible = false;
+        idleBackHoverAlpha = 0f;
 
         if (timelineHoverHighlightObject == null)
             return;
@@ -707,8 +716,23 @@ public class BattleCharacter : MonoBehaviour
         if (timelineHoverHighlightRenderers != null)
             return;
 
-        timelineHoverHighlightRenderers =
-            timelineHoverHighlightObject.GetComponentsInChildren<SpriteRenderer>(true);
+        List<SpriteRenderer> renderers = new(
+            timelineHoverHighlightObject.GetComponentsInChildren<SpriteRenderer>(true));
+
+        // 새 구조(SpriteRoot/Idle_Back)에서는 Idle_Back이 하이라이트 오브젝트 밖에 있으므로 따로 추가합니다.
+        CacheTimelineHoverHighlightIdleBackRenderers();
+        if (timelineHoverHighlightIdleBackRenderers != null)
+        {
+            for (int i = 0; i < timelineHoverHighlightIdleBackRenderers.Length; i++)
+            {
+                SpriteRenderer idleBackRenderer = timelineHoverHighlightIdleBackRenderers[i];
+
+                if (idleBackRenderer != null && !renderers.Contains(idleBackRenderer))
+                    renderers.Add(idleBackRenderer);
+            }
+        }
+
+        timelineHoverHighlightRenderers = renderers.ToArray();
         timelineHoverHighlightOriginalAlphas = new float[timelineHoverHighlightRenderers.Length];
 
         for (int i = 0; i < timelineHoverHighlightRenderers.Length; i++)
@@ -995,8 +1019,33 @@ public class BattleCharacter : MonoBehaviour
 
         timelineHoverHighlightShadowRenderers =
             shadow != null
-                ? shadow.GetComponentsInChildren<SpriteRenderer>(true)
+                ? FilterShadowRenderers(shadow.GetComponentsInChildren<SpriteRenderer>(true))
                 : System.Array.Empty<SpriteRenderer>();
+    }
+
+    // Shadow 하위에 들어간 HighlightSprite / Idle_Back은 그림자 정렬 대상에서 제외합니다.
+    private SpriteRenderer[] FilterShadowRenderers(SpriteRenderer[] renderers)
+    {
+        List<SpriteRenderer> result = new();
+        Transform idleBack = FindTimelineHoverHighlightIdleBackTransform();
+
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            SpriteRenderer renderer = renderers[i];
+
+            if (renderer == null)
+                continue;
+
+            if (IsTimelineHoverHighlightChild(renderer.transform))
+                continue;
+
+            if (idleBack != null && IsTransformChildOf(renderer.transform, idleBack))
+                continue;
+
+            result.Add(renderer);
+        }
+
+        return result.ToArray();
     }
 
     private static bool CanReadTimelineAnimatorState(Animator animator)
@@ -1024,16 +1073,22 @@ public class BattleCharacter : MonoBehaviour
 
     private Transform FindTimelineHoverHighlightIdleBackTransform()
     {
-        Transform idleBack = FindChildRecursive(
-            timelineHoverHighlightObject.transform,
-            TimelineHoverHighlightIdleBackName);
+        if (idleBackObject != null)
+            return idleBackObject.transform;
 
+        // 예전 구조: HighlightSprite/Idle_Back
+        Transform idleBack = timelineHoverHighlightObject != null
+            ? FindChildRecursive(timelineHoverHighlightObject.transform, TimelineHoverHighlightIdleBackName)
+            : null;
         if (idleBack != null)
             return idleBack;
 
-        return FindChildRecursive(
-            timelineHoverHighlightObject.transform,
-            "Idle_back");
+        // 새 구조: SpriteRoot/Idle_Back
+        idleBack = FindChildRecursive(transform.Find("SpriteRoot"), TimelineHoverHighlightIdleBackName);
+        if (idleBack != null)
+            return idleBack;
+
+        return FindChildRecursive(transform, TimelineHoverHighlightIdleBackName);
     }
 
     private static Transform FindChildRecursive(Transform root, string childName)

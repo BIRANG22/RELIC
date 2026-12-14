@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Monster;
+using Relic.Gameplay.Monster;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,6 +25,7 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField] private bool scenePoseUsesBoardFrame;
     private BattleCameraFrame cameraFrame;
     private Camera frameCamera;
+    private Quaternion baseCameraRotation = Quaternion.identity;
     private BattleCameraFrame CameraTransform
     {
         get
@@ -33,7 +34,8 @@ public class BattleCameraController : MonoBehaviour
             {
                 frameCamera = targetCamera;
                 cameraFrame = new BattleCameraFrame(targetCamera.transform, boardPresentation,
-                    scenePoseUsesBoardFrame && boardPresentation != null ? boardPresentation.ViewRotation : Quaternion.identity);
+                    scenePoseUsesBoardFrame && boardPresentation != null ? baseCameraRotation : Quaternion.identity,
+                    baseCameraRotation);
                 scenePoseUsesBoardFrame = false;
             }
             return cameraFrame;
@@ -42,7 +44,7 @@ public class BattleCameraController : MonoBehaviour
     public Vector3 WorldToCameraFrame(Vector3 world) => targetCamera != null ? CameraTransform.ToFramePoint(world) : world;
     public Vector3 CameraFrameToWorld(Vector3 point) => targetCamera != null ? CameraTransform.ToWorldPoint(point) : point;
     public Quaternion CameraFrameRotationToWorld(Quaternion rotation) =>
-        boardPresentation != null && boardPresentation.IsPresentationActive ? boardPresentation.ViewRotation * rotation : rotation;
+        boardPresentation != null && boardPresentation.IsPresentationActive ? baseCameraRotation * rotation : rotation;
     private Vector3 FramePoint(Vector3 world) => CameraTransform.ToFramePoint(world);
     private Vector3 FocusPosition(Transform target) => FramePoint(target.position);
 
@@ -157,13 +159,12 @@ public class BattleCameraController : MonoBehaviour
 
     [SerializeField] private Vector2 zoomOffset = new Vector2(0f, 0.35f);
     [SerializeField] private bool usePositionZZoom = true;
-    [SerializeField] private bool useFixedZoomZPosition = true;
-    [SerializeField] private float zoomZPosition = -13f;
+    [Tooltip("근거리 공격 줌 Z = Map Position Z + 이 값입니다.")]
     [SerializeField] private float zoomZOffset = 5f;
 
     [Header("Movement Camera Zoom")]
-    [Tooltip("그리드 이동 전용 카메라 Z 좌표입니다. 기본 -18이며 공격 및 피격 줌 설정에는 영향을 주지 않습니다.")]
-    [SerializeField] private float movementZoomZPosition = -18f;
+    [Tooltip("그리드 이동 전용 카메라 Z = Map Position Z + 이 값입니다. 공격 및 피격 줌 설정에는 영향을 주지 않습니다.")]
+    [SerializeField] private float movementZoomZOffset = -7f;
     [SerializeField] private bool useOrthographicSizeZoom = false;
     [SerializeField] private bool clampZoomPosition = false;
     [SerializeField] private AnimationCurve zoomCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
@@ -353,8 +354,8 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField, Min(0f)] private float impactSettleDuration = 0.09f;
 
     [Header("Ranged Skill Zoom")]
-    [Tooltip("원거리 스킬 실행 시작 시 카메라가 이동할 Z 위치입니다. X/Y는 이동하지 않습니다.")]
-    [SerializeField] private float rangedExecutionZoomZPosition = -18f;
+    [Tooltip("원거리/버프 스킬 실행 시 카메라 Z = Map Position Z + 이 값입니다. X/Y는 이동하지 않습니다.")]
+    [SerializeField] private float rangedExecutionZoomZOffset = -4f;
     [Tooltip("원거리 스킬 실행 시작 시 Z 줌에 걸리는 시간입니다.")]
     [SerializeField] private float rangedExecutionZoomDuration = 0.25f;
 
@@ -403,9 +404,8 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField] private Vector2 characterSelectionFocusRightTopOffset = new Vector2(1f, 0.5f);
     [SerializeField] private Vector2 characterSelectionFocusRightBottomOffset = new Vector2(1f, -1f);
     [SerializeField] private bool useCharacterSelectionFocusZ = true;
-    [SerializeField] private bool useFixedCharacterSelectionFocusZ = true;
-    [SerializeField] private float characterSelectionFocusZPosition = -17.5f;
-    [SerializeField] private float characterSelectionFocusZOffset = 2.5f;
+    [Tooltip("캐릭터 선택 포커스 Z = Map Position Z + 이 값입니다. 음수면 뒤로 물러나고(축소), 양수면 앞으로 다가갑니다(확대).")]
+    [SerializeField] private float characterSelectionFocusZOffset = -9f;
     [SerializeField] private bool useCharacterSelectionFocusOrthographicSize = false;
     [SerializeField] private float characterSelectionFocusOrthographicSize = 4.4f;
     [SerializeField] private bool clampCharacterSelectionFocusPosition = false;
@@ -424,7 +424,6 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField] private float monsterInfoFocusZOffset = 2f;
     [SerializeField, Min(0f)] private float monsterInfoFocusDuration = 0.3f;
 
-    private const float PanelDownPositionY = 1f;
 
     [Header("Mouse Parallax")]
     [SerializeField] private bool enableMouseParallax = true;
@@ -439,7 +438,8 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float mouseParallaxCameraMotionMultiplier = 0.35f;
 
     private float defaultSize;
-    private Vector3 defaultPosition;
+    // Map Position(월드 좌표)을 현재 카메라 프레임 좌표로 변환한 값입니다. 기본 위치와 모든 오프셋의 기준입니다.
+    private Vector3 defaultPosition => targetCamera != null ? CameraTransform.ToFramePoint(mapPosition) : mapPosition;
     private Coroutine routine;
     private Coroutine panelDownReturnRoutine;
     private bool holdDefaultReturn;
@@ -510,10 +510,11 @@ public class BattleCameraController : MonoBehaviour
 
         if (targetCamera != null)
         {
+            // 씬에 설정한 Main Camera 회전을 전투 카메라의 기준 회전으로 사용합니다. (보드 Camera Pitch는 사용하지 않음)
+            baseCameraRotation = targetCamera.transform.rotation;
             Vector3 initialFramePosition = CameraTransform.position;
             defaultSize = targetCamera.orthographicSize;
             // 씬 복원 시 임시 지도/연출 카메라 위치를 전투 포커스 기준으로 저장하지 않습니다.
-            defaultPosition = mapPosition;
         }
     }
 
@@ -792,7 +793,7 @@ public class BattleCameraController : MonoBehaviour
         Vector3 destination = FocusPosition(caster);
         destination.y += zoomOffset.y;
         destination.z = usePositionZZoom
-            ? movementZoomZPosition
+            ? GetMovementZoomZPosition()
             : CameraTransform.position.z;
         float targetSize = useOrthographicSizeZoom
             ? zoomSize : targetCamera.orthographicSize;
@@ -1107,7 +1108,7 @@ public class BattleCameraController : MonoBehaviour
         ClearImpactOffset();
 
         Vector3 targetPos = CameraTransform.position;
-        targetPos.z = rangedExecutionZoomZPosition;
+        targetPos.z = GetRangedExecutionZoomZPosition();
 
         routine = StartCoroutine(MoveCamera(
             targetPos,
@@ -1142,7 +1143,7 @@ public class BattleCameraController : MonoBehaviour
         Vector3 destination = FocusPosition(caster);
         destination.x += zoomOffset.x;
         destination.y += zoomOffset.y;
-        destination.z = rangedExecutionZoomZPosition;
+        destination.z = GetRangedExecutionZoomZPosition();
 
         routine = StartCoroutine(MoveCamera(
             destination,
@@ -1311,7 +1312,7 @@ public class BattleCameraController : MonoBehaviour
         destination.x = (minX + maxX) * 0.5f + zoomOffset.x;
         destination.y = (minY + maxY) * 0.5f + zoomOffset.y;
 
-        float desiredZ = useRangedFrame ? rangedExecutionZoomZPosition :
+        float desiredZ = useRangedFrame ? GetRangedExecutionZoomZPosition() :
             usePositionZZoom ? GetZoomZPosition() : destination.z;
         float desiredSize = !useRangedFrame && useOrthographicSizeZoom
             ? zoomSize : targetCamera.orthographicSize;
@@ -1831,9 +1832,8 @@ public class BattleCameraController : MonoBehaviour
 
     private Vector3 GetNeutralBattlePosition()
     {
-        Vector3 neutralPosition = defaultPosition;
-        neutralPosition.y = PanelDownPositionY;
-        return neutralPosition;
+        // 전투 기본 위치 = Map Position(월드 좌표) 그대로입니다.
+        return defaultPosition;
     }
 
     public void ForceReturnMapImmediate()
@@ -1863,7 +1863,7 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        CameraTransform.position = mapPosition;
+        CameraTransform.position = defaultPosition;
         CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
         BattleEffectPlaneRotation.UpdateCameraReturnFeedback(1f);
@@ -2044,7 +2044,6 @@ public class BattleCameraController : MonoBehaviour
     // 캐릭터 포커스 계산에 사용되는 기본 위치는 지도 기준으로 유지합니다.
     public void ForceReturnSceneStartPositionImmediate()
     {
-        defaultPosition = mapPosition;
         ForceReturnPanelDownImmediate();
     }
 
@@ -2943,7 +2942,7 @@ public class BattleCameraController : MonoBehaviour
             Vector3 desiredPosition = FocusPosition(unit);
             desiredPosition.x += zoomOffset.x;
             desiredPosition.y += zoomOffset.y;
-            desiredPosition.z = usePositionZZoom ? movementZoomZPosition : startPosition.z;
+            desiredPosition.z = usePositionZZoom ? GetMovementZoomZPosition() : startPosition.z;
             desiredPosition.x = CalculateCameraXForScreenAnchor(
                 FocusPosition(unit), desiredPosition.z, CameraTransform.rotation,
                 0.5f, useOrthographicSizeZoom ? Mathf.Lerp(startSize, targetSize, eased) : startSize)
@@ -2967,7 +2966,7 @@ public class BattleCameraController : MonoBehaviour
             Vector3 finalPosition = FocusPosition(unit);
             finalPosition.x += zoomOffset.x;
             finalPosition.y += zoomOffset.y;
-            finalPosition.z = usePositionZZoom ? movementZoomZPosition : CameraTransform.position.z;
+            finalPosition.z = usePositionZZoom ? GetMovementZoomZPosition() : CameraTransform.position.z;
             finalPosition.x = CalculateCameraXForScreenAnchor(
                 FocusPosition(unit), finalPosition.z, CameraTransform.rotation,
                 0.5f, targetSize) + zoomOffset.x;
@@ -3117,21 +3116,27 @@ public class BattleCameraController : MonoBehaviour
             Mathf.Clamp(normalizedMouseOffset.y, -1f, 1f));
     }
 
+    // 모든 줌 Z는 Map Position의 Z(defaultPosition.z) 기준 상대값으로 계산합니다.
     private float GetZoomZPosition()
     {
-        if (useFixedZoomZPosition)
-            return zoomZPosition;
-
         return defaultPosition.z + zoomZOffset;
     }
 
     private float GetCharacterSelectionFocusZPosition()
     {
-        if (useFixedCharacterSelectionFocusZ)
-            return characterSelectionFocusZPosition;
-
         return defaultPosition.z + characterSelectionFocusZOffset;
     }
+
+    private float GetMovementZoomZPosition()
+    {
+        return defaultPosition.z + movementZoomZOffset;
+    }
+
+    private float GetRangedExecutionZoomZPosition()
+    {
+        return defaultPosition.z + rangedExecutionZoomZOffset;
+    }
+
 
     private Vector2 GetCharacterSelectionGridFocusOffset(int gridIndex)
     {

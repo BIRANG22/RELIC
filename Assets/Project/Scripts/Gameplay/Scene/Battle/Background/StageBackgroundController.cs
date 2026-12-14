@@ -14,7 +14,7 @@ public class StageBackgroundController : MonoBehaviour
         [Min(1)]
         [SerializeField] private int maxRow = 1;
 
-        [Tooltip("ÀÌ Map ID¿¡¼­´Â ·¹ÀÌ¾î ¹üÀ§º¸´Ù ÀÌ ¹è°æÀ» ¿ì¼± »ç¿ëÇÕ´Ï´Ù.")]
+        [Tooltip("ï¿½ï¿½ Map IDï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì¾ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ì¼± ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.")]
         [SerializeField] private string mapId;
 
         [SerializeField] private GameObject prefab;
@@ -61,27 +61,27 @@ public class StageBackgroundController : MonoBehaviour
         public bool HasMapIdOverride => !string.IsNullOrWhiteSpace(mapId);
     }
 
-    [Header("¹è°æ »ý¼º ¼³Á¤")]
-    [Tooltip("¹è°æ ÇÁ¸®ÆÕÀÌ »ý¼ºµÉ ºÎ¸ð ¿ÀºêÁ§Æ®")]
+    [Header("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½")]
+    [Tooltip("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®")]
     [SerializeField] private Transform spawnRoot;
 
-    [Tooltip("Çà ¹üÀ§º°·Î »ý¼ºÇÒ ¹è°æ ÇÁ¸®ÆÕ")]
+    [Tooltip("ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField]
     private List<BackgroundRange> backgroundRanges = new();
 
-    [Header("St1 Boss ¿¬Ãâ ¼³Á¤")]
-    [Tooltip("º¸½º ±¸°£¿¡¼­ »ý¼ºµÇ´Â St1_boss ÇÁ¸®ÆÕ")]
+    [Header("St1 Boss ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç´ï¿½ St1_boss ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField] private GameObject st1BossPrefab;
 
-    [Tooltip("St1_boss°¡ »ý¼ºµÉ ¶§ ½ÇÇàÇÒ ¼øÂ÷ µîÀå ¿¬Ãâ")]
+    [Tooltip("St1_bossï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField]
     private TimedObjectRevealSequence timedObjectRevealSequence;
 
-    [Tooltip("¿¬Ãâ ½ºÅ©¸³Æ® ¿ÀºêÁ§Æ®°¡ ²¨Á® ÀÖÀ¸¸é ÀÚµ¿À¸·Î È°¼ºÈ­")]
+    [Tooltip("ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å©ï¿½ï¿½Æ® ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ È°ï¿½ï¿½È­")]
     [SerializeField] private bool activateSequenceObject = true;
 
     [Header("Tutorial Background")]
-    [Tooltip("Æ©Åä¸®¾ó ÀüÅõ¿¡¼­ Ç×»ó »ç¿ëÇÒ ¹è°æÀÔ´Ï´Ù. ºñ¿öµÎ¸é ¹è°æ ¸ñ·Ï¿¡¼­ St1_00À» ÀÚµ¿À¸·Î Ã£½À´Ï´Ù.")]
+    [Tooltip("Æ©ï¿½ä¸®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½×»ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ô´Ï´ï¿½. ï¿½ï¿½ï¿½ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½Ï¿ï¿½ï¿½ï¿½ St1_00ï¿½ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.")]
     [SerializeField] private GameObject tutorialBackgroundPrefab;
 
     private const string TutorialBackgroundPrefabName = "St1_00";
@@ -123,8 +123,8 @@ public class StageBackgroundController : MonoBehaviour
             : null;
 
     /// <summary>
-    /// ÇöÀç ·¹ÀÌ¾î¿¡ ÇØ´çÇÏ´Â ¹è°æÀ» »ý¼ºÇÕ´Ï´Ù.
-    /// layerIndex´Â 0ºÎÅÍ ½ÃÀÛÇÏ¹Ç·Î Çà ¹øÈ£´Â 1À» ´õÇÕ´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì¾î¿¡ ï¿½Ø´ï¿½ï¿½Ï´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+    /// layerIndexï¿½ï¿½ 0ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï¹Ç·ï¿½ ï¿½ï¿½ ï¿½ï¿½È£ï¿½ï¿½ 1ï¿½ï¿½ ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public void ShowForLayer(int layerIndex, bool playBossReveal = false)
     {
@@ -132,7 +132,7 @@ public class StageBackgroundController : MonoBehaviour
     }
 
     /// <summary>
-    /// Map ID¿¡ ¿¬°áµÈ ¹è°æÀÌ ÀÖÀ¸¸é ¿ì¼± Ç¥½ÃÇÏ°í, ¾øÀ¸¸é ·¹ÀÌ¾î ¹üÀ§ ¹è°æÀ» Ç¥½ÃÇÕ´Ï´Ù.
+    /// Map IDï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ì¼± Ç¥ï¿½ï¿½ï¿½Ï°ï¿½, ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì¾ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     public void ShowForMap(
         string mapId,
@@ -143,15 +143,15 @@ public class StageBackgroundController : MonoBehaviour
         int row = layerIndex + 1;
         BackgroundRange range = FindRange(mapId, row);
 
-        // º¸½º Å¸ÀÔÀ¸·Î ÁøÀÔÇÑ °æ¿ì ±âÁ¸ ¸¶Áö¸· ·¹ÀÌ¾î ¹üÀ§ ¼³Á¤°ú °ü°è¾øÀÌ
-        // ÁöÁ¤µÈ º¸½º ¹è°æÀ» »ç¿ëÇÕ´Ï´Ù. ÇöÀç ½ºÅ×ÀÌÁöÀÇ º¸½º´Â Layer 9ÀÔ´Ï´Ù.
-        // Æ©Åä¸®¾ó¿¡¼­´Â ¸ðµç ÀüÅõ¿¡¼­ µ¿ÀÏÇÑ St1_00 ¹è°æÀ» »ç¿ëÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ Å¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì¾ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½. ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Layer 9ï¿½Ô´Ï´ï¿½.
+        // Æ©ï¿½ä¸®ï¿½ó¿¡¼ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ St1_00 ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         GameObject targetPrefab;
         if (IsTutorialBattle())
         {
             targetPrefab = ResolveTutorialBackground();
             if (targetPrefab == null)
-                Debug.LogError("[StageBackgroundController] Æ©Åä¸®¾ó ¹è°æ St1_00À» Ã£À» ¼ö ¾ø½À´Ï´Ù. Tutorial Background PrefabÀ» ÁöÁ¤ÇÏ¼¼¿ä.", this);
+                Debug.LogError("[StageBackgroundController] Æ©ï¿½ä¸®ï¿½ï¿½ ï¿½ï¿½ï¿½ St1_00ï¿½ï¿½ Ã£ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½. Tutorial Background Prefabï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï¼ï¿½ï¿½ï¿½.", this);
         }
         else
         {
@@ -169,7 +169,7 @@ public class StageBackgroundController : MonoBehaviour
             return;
         }
 
-        // °°Àº ¹è°æÀÌ ÀÌ¹Ì »ý¼ºµÇ¾î ÀÖ´Ù¸é ´Ù½Ã »ý¼ºÇÏÁö ¾ÊÀ½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ì¹ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç¾ï¿½ ï¿½Ö´Ù¸ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
         if (currentPrefab == targetPrefab && currentInstance != null)
         {
             SuppressPreviouslyIntroducedBossAppear(useBossBackground, mapId);
@@ -184,7 +184,6 @@ public class StageBackgroundController : MonoBehaviour
         Transform parent = spawnRoot != null ? spawnRoot : transform;
         currentInstance = Instantiate(targetPrefab, parent, false);
         currentInstance.name = targetPrefab.name;
-        currentInstance.GetComponent<BattlePlaneBackground>()?.Configure(boardPresentation);
         currentPrefab = targetPrefab;
         SuppressPreviouslyIntroducedBossAppear(useBossBackground, mapId);
 
@@ -193,7 +192,7 @@ public class StageBackgroundController : MonoBehaviour
             PlaySt1BossRevealSequence();
     }
     /// <summary>
-    /// ÇöÀç Çà¿¡ ÇØ´çÇÏ´Â ¹è°æ ¹üÀ§¸¦ Ã£½À´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ï¿½ ï¿½à¿¡ ï¿½Ø´ï¿½ï¿½Ï´ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã£ï¿½ï¿½ï¿½Ï´ï¿½.
     /// </summary>
     public string ResolveBackgroundPrefabName(string mapId, int layerIndex)
     {
@@ -248,8 +247,8 @@ public class StageBackgroundController : MonoBehaviour
                SaveSystem.Instance.WasBossIntroStartedForNode(map.CurrentNodeIndex, mapId);
     }
 
-    // ÀÌ¾îÇÏ±â¿¡¼­´Â ÇÁ¸®ÆÕ ³»ºÎ appear°¡ ½º½º·Î Àç»ýµÇÁö ¾Ê°Ô ºñÈ°¼ºÈ­ÇÕ´Ï´Ù.
-    // º¸½º Ã¹ ÀÔÀå°ú 2ÆäÀÌÁî ÀüÈ¯Àº º¯°æÇÏÁö ¾Ê½À´Ï´Ù.
+    // ï¿½Ì¾ï¿½ï¿½Ï±â¿¡ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ appearï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½È°ï¿½ï¿½È­ï¿½Õ´Ï´ï¿½.
+    // ï¿½ï¿½ï¿½ï¿½ Ã¹ ï¿½ï¿½ï¿½ï¿½ï¿½ 2ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¯ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê½ï¿½ï¿½Ï´ï¿½.
     private void SuppressPreviouslyIntroducedBossAppear(bool useBossBackground, string mapId)
     {
         if (!useBossBackground || currentPrefab != st1BossPrefab ||
@@ -274,7 +273,7 @@ public class StageBackgroundController : MonoBehaviour
     }
 
     /// <summary>
-    /// St1_boss Àü¿ë ¼øÂ÷ µîÀå ¿¬ÃâÀ» ½ÇÇàÇÕ´Ï´Ù.
+    /// St1_boss ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     private bool PlaySt1BossRevealSequence()
     {
@@ -282,7 +281,7 @@ public class StageBackgroundController : MonoBehaviour
         {
             Debug.LogWarning(
                 "[StageBackgroundController] " +
-                "Timed Object Reveal Sequence°¡ ÁöÁ¤µÇÁö ¾Ê¾Ò½À´Ï´Ù.",
+                "Timed Object Reveal Sequenceï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê¾Ò½ï¿½ï¿½Ï´ï¿½.",
                 this
             );
 
@@ -292,20 +291,20 @@ public class StageBackgroundController : MonoBehaviour
         GameObject sequenceObject =
             timedObjectRevealSequence.gameObject;
 
-        // ¿¬Ãâ ½ºÅ©¸³Æ®°¡ ºÙÀº ¿ÀºêÁ§Æ®°¡ ²¨Á® ÀÖ´Ù¸é È°¼ºÈ­
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Å©ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ö´Ù¸ï¿½ È°ï¿½ï¿½È­
         if (activateSequenceObject &&
             !sequenceObject.activeSelf)
         {
             sequenceObject.SetActive(true);
         }
 
-        // ºÎ¸ð ¿ÀºêÁ§Æ®°¡ ²¨Á® ÀÖ´Â °æ¿ì¿¡´Â ½ÇÇà ºÒ°¡´É
+        // ï¿½Î¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ö´ï¿½ ï¿½ï¿½ì¿¡ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ò°ï¿½ï¿½ï¿½
         if (!sequenceObject.activeInHierarchy)
         {
             Debug.LogWarning(
                 "[StageBackgroundController] " +
-                "Timed Object Reveal Sequence ¿ÀºêÁ§Æ®°¡ " +
-                "Hierarchy¿¡¼­ ºñÈ°¼ºÈ­µÇ¾î ÀÖ½À´Ï´Ù.",
+                "Timed Object Reveal Sequence ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ " +
+                "Hierarchyï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È°ï¿½ï¿½È­ï¿½Ç¾ï¿½ ï¿½Ö½ï¿½ï¿½Ï´ï¿½.",
                 this
             );
 
@@ -317,7 +316,7 @@ public class StageBackgroundController : MonoBehaviour
     }
 
     /// <summary>
-    /// ÇöÀç »ý¼ºµÈ ¹è°æÀ» Á¦°ÅÇÕ´Ï´Ù.
+    /// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
     /// </summary>
     private void ClearCurrentBackground()
     {

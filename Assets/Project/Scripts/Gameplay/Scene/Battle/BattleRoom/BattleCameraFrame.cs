@@ -6,24 +6,28 @@ public sealed class BattleCameraFrame
     private readonly Transform target;
     private readonly BattleBoardPresentation board;
     private Quaternion appliedFrame = Quaternion.identity;
+    private readonly Quaternion activeRotation;
 
     public BattleCameraFrame(Transform target, BattleBoardPresentation board)
-        : this(target, board, Quaternion.identity)
+        : this(target, board, Quaternion.identity, board != null ? board.ViewRotation : Quaternion.identity)
     {
     }
 
-    public BattleCameraFrame(Transform target, BattleBoardPresentation board, Quaternion initialFrame)
+    /// <param name="activeRotation">보드 연출이 켜져 있을 때 사용할 카메라 기준 회전입니다.</param>
+    public BattleCameraFrame(Transform target, BattleBoardPresentation board, Quaternion initialFrame, Quaternion activeRotation)
     {
         this.target = target;
         this.board = board;
         appliedFrame = initialFrame;
+        this.activeRotation = activeRotation;
     }
 
     private Quaternion Frame
     {
         get
         {
-            Quaternion next = board != null && board.IsPresentationActive ? board.ViewRotation : Quaternion.identity;
+            // 보드 연출이 켜져 있으면 카메라 기준 회전(씬에 설정한 Main Camera 회전)을 사용합니다.
+            Quaternion next = board != null && board.IsPresentationActive ? activeRotation : Quaternion.identity;
             if (Quaternion.Angle(next, appliedFrame) > 0.001f)
             {
                 Quaternion change = next * Quaternion.Inverse(appliedFrame);
