@@ -181681,6 +181681,8 @@ MonoBehaviour:
   - Map_27
   refreshWhenMapOpens: 1
   boardPresentation: {fileID: 880141400003}
+  faceEventCharactersToCamera: 1
+  eventCharacterCamera: {fileID: 1610817905}
 --- !u!224 &930499998336360672
 RectTransform:
   m_ObjectHideFlags: 0

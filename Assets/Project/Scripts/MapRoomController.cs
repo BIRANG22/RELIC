@@ -35,7 +35,13 @@ public class MapRoomController : MonoBehaviour
     [SerializeField] private bool refreshWhenMapOpens = true;
 
     [SerializeField] private BattleBoardPresentation boardPresentation;
+    [Header("Event Character Facing")]
+    [Tooltip("Plane 이벤트방의 캐릭터를 카메라 방향으로 표시합니다. 공용 프리팹은 변경하지 않습니다.")]
+    [SerializeField] private bool faceEventCharactersToCamera = true;
+    [Tooltip("비워두면 Main Camera를 사용합니다.")]
+    [SerializeField] private Camera eventCharacterCamera;
     private readonly Dictionary<Transform, Vector3> legacySpawnPositions = new();
+    private readonly Dictionary<Transform, Quaternion> originalSpawnRotations = new();
     private bool useEventGround;
     private bool wasMapOpen;
 
@@ -62,6 +68,50 @@ public class MapRoomController : MonoBehaviour
             RefreshNow();
 
         wasMapOpen = isMapOpen;
+    }
+
+    private void LateUpdate()
+    {
+        ApplyEventCharacterFacing();
+    }
+
+    private void OnDisable()
+    {
+        RestoreSpawnRotations();
+    }
+
+    private void ApplyEventCharacterFacing()
+    {
+        if (!useEventGround || !faceEventCharactersToCamera)
+        {
+            RestoreSpawnRotations();
+            return;
+        }
+
+        Camera camera = eventCharacterCamera != null ? eventCharacterCamera : Camera.main;
+        if (camera == null || allySpawnPoints == null)
+            return;
+
+        foreach (Transform point in allySpawnPoints)
+        {
+            if (point == null || point.childCount == 0)
+                continue;
+
+            if (!originalSpawnRotations.ContainsKey(point))
+                originalSpawnRotations.Add(point, point.localRotation);
+
+            // Rotate above the point's non-uniform scale, not the character beneath it.
+            // This keeps the sprite's authored width/height while matching SpriteBillboard.
+            point.rotation = camera.transform.rotation;
+        }
+    }
+
+    private void RestoreSpawnRotations()
+    {
+        foreach (KeyValuePair<Transform, Quaternion> entry in originalSpawnRotations)
+            if (entry.Key != null)
+                entry.Key.localRotation = entry.Value;
+        originalSpawnRotations.Clear();
     }
 
     public void RefreshNow()
@@ -133,6 +183,7 @@ public class MapRoomController : MonoBehaviour
 
     private void SpawnPartyAllies(string mapId, bool isMapSelection)
     {
+        RestoreSpawnRotations();
         ResolveAllySpawnPoints();
         ClearAllSpawnPoints();
         if (allySpawnPoints != null)
@@ -193,6 +244,8 @@ public class MapRoomController : MonoBehaviour
             if (useEventGround) boardPresentation.ConfigureUnit(ally);
             ConfigureCharacterResourceHover(ally, i);
         }
+
+        ApplyEventCharacterFacing();
     }
 
     private void ConfigureCharacterResourceHover(GameObject ally, int partySlotIndex)
