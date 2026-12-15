@@ -7826,6 +7826,10 @@ MonoBehaviour:
     m_Localized: Recover the Awakening Core on your first expedition to unlock crafting.
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975894
+    m_Localized: This feature is not unlocked yet.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

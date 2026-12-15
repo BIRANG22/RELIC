@@ -31,6 +31,15 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         [Tooltip("선택된 메뉴 아래의 빛과 마름모 표시입니다.")]
         public GameObject selectionIndicator;
 
+        [Tooltip("이 아이콘으로 접근하는 로비 기능입니다.")]
+        public LobbyFeature feature;
+
+        [Tooltip("잠겨 있을 때 표시할 Unlock 오브젝트입니다.")]
+        public GameObject lockedIndicator;
+
+        [NonSerialized] public Color originalIconColor;
+        [NonSerialized] public bool hasOriginalIconColor;
+
         [Tooltip("메뉴 고유 색상을 선택/호버 중에도 유지합니다.")]
         public bool useIconColor;
         public Color iconColor = Color.white;
@@ -67,7 +76,11 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     private readonly Dictionary<Button, LobbyPositionShortcutHoverRelay> hoverRelays = new();
     private readonly HashSet<Button> hoveredButtons = new();
     private readonly Dictionary<Transform, Coroutine> iconScaleRoutines = new();
+    [SerializeField, Range(0f, 1f)] private float lockedIconBrightness = 0.5f;
+
     private Coroutine deferredMainDisplayRoutine;
+    private bool previouslyUnlockedByDebug;
+    private bool previouslyUnlockedCrafting;
     private GameObject selectedTargetPanel;
     private bool readySelected;
 
@@ -77,12 +90,16 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         BindButtons();
         BindHoverRelays();
         GamepadNavigationRouter.InputDeviceChanged += ClearMouseHoverOnGamepad;
+        previouslyUnlockedByDebug = LobbyFeatureLocks.OverrideUnlocked;
+        previouslyUnlockedCrafting = LobbyFeatureLocks.IsUnlocked(LobbyFeature.Crafting);
         RefreshShortcutVisuals(false);
         RefreshMainDisplayFromCurrentPanel();
     }
 
     private void Update()
     {
+        RefreshFeatureLocks();
+
         // Lobby_Icon remains active outside BackgroundPanel, so OnDisable no longer
         // resets its selection when the shared modal closes via BackButton.
         if (selectedTargetPanel == null)
@@ -102,6 +119,34 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             deferredMainDisplayRoutine = null;
         }
         RefreshShortcutVisuals(true);
+    }
+
+    private void RefreshFeatureLocks()
+    {
+        bool debugOverride = LobbyFeatureLocks.OverrideUnlocked;
+        bool crafting = LobbyFeatureLocks.IsUnlocked(LobbyFeature.Crafting);
+        if (debugOverride == previouslyUnlockedByDebug && crafting == previouslyUnlockedCrafting)
+            return;
+
+        previouslyUnlockedByDebug = debugOverride;
+        previouslyUnlockedCrafting = crafting;
+
+        var controller = FindFirstObjectByType<LobbyPositionSharedModalBackground>(FindObjectsInactive.Include);
+        if (controller?.ActivePanel != null)
+        {
+            foreach (ShortcutEntry entry in shortcuts)
+            {
+                if (entry == null || entry.targetPanel != controller.ActivePanel ||
+                    LobbyFeatureLocks.IsUnlocked(entry.feature))
+                    continue;
+
+                LobbyPositionSharedModalBackground.TryCloseActivePanel();
+                selectedTargetPanel = null;
+                break;
+            }
+        }
+
+        RefreshShortcutVisuals(false);
     }
 
     private void OnDisable()
@@ -135,8 +180,7 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             if (entry == null || entry.iconButton == null)
                 continue;
 
-            GameObject targetPanel = entry.targetPanel;
-            UnityAction listener = () => OpenTargetPanel(targetPanel);
+            UnityAction listener = () => OpenTargetPanel(entry);
             entry.iconButton.onClick.AddListener(listener);
             boundListeners[entry.iconButton] = listener;
         }
@@ -153,9 +197,10 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         boundListeners.Clear();
     }
 
-    private void OpenTargetPanel(GameObject targetPanel)
+    private void OpenTargetPanel(ShortcutEntry entry)
     {
-        if (targetPanel == null)
+        GameObject targetPanel = entry.targetPanel;
+        if (targetPanel == null || !LobbyFeatureLocks.TryOpen(entry.feature))
             return;
 
         if (LobbyPositionSharedModalBackground.IsPanelPresented(targetPanel))
@@ -330,13 +375,28 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             if (entry == null)
                 continue;
 
-            bool selected = selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
-            bool hovered = entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
-            if (useReferencePalette && entry.iconImage != null)
+            bool locked = !LobbyFeatureLocks.IsUnlocked(entry.feature);
+            bool selected = !locked && selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
+            bool hovered = !locked && entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
+
+            if (entry.lockedIndicator != null && entry.lockedIndicator.activeSelf != locked)
+                entry.lockedIndicator.SetActive(locked);
+
+            if (entry.iconImage != null)
             {
-                entry.iconImage.color = entry.useIconColor
-                    ? entry.iconColor
-                    : normalIconColor;
+                if (!entry.hasOriginalIconColor)
+                {
+                    entry.originalIconColor = entry.iconImage.color;
+                    entry.hasOriginalIconColor = true;
+                }
+
+                Color color = useReferencePalette
+                    ? (entry.useIconColor ? entry.iconColor : normalIconColor)
+                    : entry.originalIconColor;
+                if (locked)
+                    color = new Color(color.r * lockedIconBrightness, color.g * lockedIconBrightness,
+                        color.b * lockedIconBrightness, color.a);
+                entry.iconImage.color = color;
             }
             if (entry.iconButton != null && entry.iconButton.TryGetComponent(out ActivateObjectsOnClick nameDisplay))
                 nameDisplay.SetSelectionHidden(selected);
@@ -501,8 +561,9 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
                 if (entry == null)
                     continue;
 
-                bool selected = selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
-                bool hovered = entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
+                bool locked = !LobbyFeatureLocks.IsUnlocked(entry.feature);
+                bool selected = !locked && selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
+                bool hovered = !locked && entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
                 if (entry.selectionIndicator != null)
                     SetIndicatorVisible(entry.selectionIndicator.transform, selected || hovered, forceOpaque: true);
                 else

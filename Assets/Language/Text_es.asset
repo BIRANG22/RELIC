@@ -7927,6 +7927,10 @@ MonoBehaviour:
       para desbloquear la fabricaci\xF3n."
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975894
+    m_Localized: "Esta funci\xF3n a\xFAn no se ha desbloqueado."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -7439,6 +7439,10 @@ MonoBehaviour:
     m_Key: warning.erosion.no_active_conditions
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975894
+    m_Key: warning.lobby.feature_locked
+    m_Metadata:
+      m_Items: []
   - m_Id: 31947563796242435
     m_Key: system.expedition.abandoned
     m_Metadata:

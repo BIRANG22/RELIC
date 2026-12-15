@@ -74,7 +74,7 @@ public sealed class LobbyErosionMirrorButton : MonoBehaviour
 
     public void OpenErosionSelectPanel()
     {
-        if (ShouldBlockClick())
+        if (!LobbyFeatureLocks.TryOpen(LobbyFeature.Erosion) || ShouldBlockClick())
             return;
 
         if (!ResolveReferences())

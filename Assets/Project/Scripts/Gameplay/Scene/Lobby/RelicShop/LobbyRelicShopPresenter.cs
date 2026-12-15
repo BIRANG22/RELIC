@@ -136,6 +136,9 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     public void Open()
     {
+        if (!LobbyFeatureLocks.TryOpen(LobbyFeature.Resonance))
+            return;
+
         if (isPurchaseAnimating)
             return;
 
@@ -182,6 +185,9 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
             StopCoroutine(initialTextRefreshCoroutine);
             initialTextRefreshCoroutine = null;
         }
+
+        if (purchaseConfirmSelectedButton != null && UIManager.Instance != null && UIManager.Instance.IsConfirmDialogOpen)
+            UIManager.Instance.HideConfirmDialog();
 
         ClearPurchaseConfirmSelection();
         HideGamepadEffects();
@@ -446,7 +452,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     private void ConfirmPurchase(string relicId)
     {
-        if (isPurchaseAnimating)
+        if (!LobbyFeatureLocks.TryOpen(LobbyFeature.Resonance) || isPurchaseAnimating)
             return;
 
         if (!CanLocalPlayerMutateHostOnlyState())
@@ -552,6 +558,9 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         RelicEquipPanelUI.RefreshAll();
         RefreshOffers();
         PublishHostSnapshotAfterLocalMutation();
+
+        if (!LobbyFeatureLocks.IsUnlocked(LobbyFeature.Resonance))
+            Close();
     }
 
     private void EnsureShopPanelReady()
