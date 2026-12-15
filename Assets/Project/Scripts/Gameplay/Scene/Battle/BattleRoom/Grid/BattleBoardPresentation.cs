@@ -17,7 +17,7 @@ public sealed class BattleBoardPresentation : MonoBehaviour
     [SerializeField, Min(0f)] private float gridSurfaceOffset = 0.025f;
     [Tooltip("View Camera를 찾지 못할 때만 사용하는 예비값입니다.")]
     [SerializeField, Range(15f, 75f)] private float cameraPitch = 45f;
-    [Tooltip("비워두면 Main Camera를 사용합니다. 이 카메라 회전의 X값이 Camera Pitch가 됩니다.")]
+    [Tooltip("비워두면 씬에 설정한 Main Camera 회전(플레이 시작 시점)의 X값이 Camera Pitch가 됩니다. 연결하면 이 카메라의 회전 X값을 사용합니다.")]
     [SerializeField] private Camera viewCamera;
     private bool hasCachedPitch;
     private float cachedPitch;
@@ -43,7 +43,19 @@ public sealed class BattleBoardPresentation : MonoBehaviour
                 return cachedPitch;
 
             Camera source = viewCamera != null ? viewCamera : Camera.main;
-            float pitch = ReadCameraPitch(source, cameraPitch);
+            float pitch;
+            // 카메라는 평소 Battle Rotation으로 바뀌므로, View Camera가 비어 있으면
+            // 씬에 설정한 Main Camera 회전(BattleCameraController가 기억한 값)을 pitch로 사용합니다.
+            if (viewCamera == null && BattleCameraController.Instance != null &&
+                BattleCameraController.Instance.TryGetSceneCameraPitch(out float scenePitch))
+            {
+                pitch = Mathf.Clamp(scenePitch, 15f, 75f);
+            }
+            else
+            {
+                pitch = ReadCameraPitch(source, cameraPitch);
+            }
+
             if (Application.isPlaying && source != null)
             {
                 cachedPitch = pitch;

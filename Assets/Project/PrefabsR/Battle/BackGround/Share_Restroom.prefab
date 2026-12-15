@@ -640,8 +640,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 1.12, y: 1.3, z: 19.4}
-  m_LocalScale: {x: 16.813654, y: 45.214867, z: 42.024677}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 30, y: 80.67527, z: 74.98312}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 801717574754936926}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
