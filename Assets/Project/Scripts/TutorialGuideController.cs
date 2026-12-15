@@ -196,6 +196,9 @@ public sealed class TutorialGuideController : MonoBehaviour
         infoPreview ??= Find(root, "Info/Preview")?.GetComponent<Image>();
         infoExplanation ??= Find(root, "Info/Explanation")?.GetComponent<TMP_Text>();
         pageLabel ??= Find(root, "Page/Page")?.GetComponent<TMP_Text>();
+        TutorialBattleSequence.ProtectTutorialText(infoName);
+        TutorialBattleSequence.ProtectTutorialText(infoExplanation);
+        TutorialBattleSequence.ProtectTutorialText(pageLabel);
         beforeButton ??= Find(root, "Page/BeforeButton")?.GetComponent<Button>();
         nextButton ??= Find(root, "Page/NextButton")?.GetComponent<Button>();
         cancelButton ??= Find(root, "CancelButton")?.GetComponent<Button>();

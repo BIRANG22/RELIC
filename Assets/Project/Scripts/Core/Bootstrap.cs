@@ -25,6 +25,9 @@ public class Bootstrap : MonoBehaviour
         RunStep("Bootstrap.GameManager", GameManager.Instance.Initialize);
         StartupDiagnostics.Begin("Bootstrap.Localization");
         yield return InitializeLanguage();
+        var selectedLocale = LocalizationSettings.SelectedLocale;
+        if (selectedLocale != null)
+            yield return LocalizationSettings.StringDatabase.GetTableAsync(GameLocalization.TableName, selectedLocale);
         StartupDiagnostics.Success("Bootstrap.Localization");
         yield return null;
         yield return ChangeFirstState();

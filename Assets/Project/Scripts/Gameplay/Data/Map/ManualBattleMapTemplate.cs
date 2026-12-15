@@ -262,6 +262,10 @@ namespace Relic.Gameplay.Data
             set => bossLayerIndex = Mathf.Clamp(value, MinBossLayerIndex, MaxBossLayerIndex);
         }
 
+        [Header("Layered Expedition")]
+        [SerializeField] private ExpeditionMapRules expeditionRules = new();
+        public ExpeditionMapRules ExpeditionRules => expeditionRules;
+
         public ManualBattleMapGenerationPolicy GenerationPolicy => generationPolicy;
 
         public List<ManualBattleMapNodeDefinition> Nodes => BuildDefinitions();

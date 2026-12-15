@@ -63,7 +63,7 @@ public class BattleMapNodeInfoPresenter : MonoBehaviour
 
     public static BattleMapNodeInfoCopy ResolveCopy(string nodeType) => nodeType switch
     {
-        "Start" => new(GameLocalization.Get("ui_start"), GameLocalization.Get("battle.node_start_description")),
+        "Start" => new(GameLocalization.Get("battle.region"), GameLocalization.Get("battle.region.description")),
         "Rest" => new(GameLocalization.Get("lobby.rest"), GameLocalization.Get("battle.node_rest_description")),
         "Special" => new(GameLocalization.Get("battle.event"), GameLocalization.Get("battle.node_event_description")),
         "Common" => new(GameLocalization.Get("battle.battle"), GameLocalization.Get("battle.node_common_description")),

@@ -244,8 +244,10 @@ public class BattleResultChecker : MonoBehaviour
         }
         else if (isBossNode)
         {
-            if (!OpenRewardPanel(ShowBossClearChoiceButtons))
-                ShowBossClearChoiceButtons();
+            bool endsExpedition = MapRuntimeProgressUtility.IsExpeditionEnd(DataManager.Instance?.MapRuntimeStore?.Get());
+            System.Action complete = endsExpedition ? OpenLayeredExpeditionResult : ShowBossClearChoiceButtons;
+            if (!OpenRewardPanel(complete, requireContinueButton: endsExpedition))
+                complete();
         }
         else
         {
@@ -489,7 +491,10 @@ public class BattleResultChecker : MonoBehaviour
 
         if (IsCurrentNodeBoss())
         {
-            ShowBossClearChoiceButtons();
+            if (MapRuntimeProgressUtility.IsExpeditionEnd(DataManager.Instance?.MapRuntimeStore?.Get()))
+                OpenExplorationResultPanel();
+            else
+                ShowBossClearChoiceButtons();
             return;
         }
 
@@ -621,8 +626,17 @@ public class BattleResultChecker : MonoBehaviour
         await GameManager.Instance.StateMachine.ChangeState(GameStateType.Lobby);
     }
 
+    private void OpenLayeredExpeditionResult()
+    {
+        MarkCurrentBattleNodeCleared();
+        OpenExplorationResultPanel();
+    }
+
     private void ShowBossClearChoiceButtons()
     {
+        if (DataManager.Instance?.MapRuntimeStore?.Get()?.ExpeditionRoute != null)
+            MarkCurrentBattleNodeCleared();
+
         SetNextButtonVisible(false);
         BindBossClearButtons();
         SetBossClearChoiceButtonsVisible(true);
@@ -633,7 +647,29 @@ public class BattleResultChecker : MonoBehaviour
         if (SteamBattleStateSynchronizer.TryBlockSharedBattleStateEdit())
             return;
 
-        BattleWarningUI.ShowMessage(nextStageUnavailableMessage);
+        GeneratedMapNodeData nextArea = FindNextExpeditionArea();
+        BattleSceneController controller = Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
+        if (nextArea == null || controller == null)
+        {
+            BattleWarningUI.ShowMessage(nextStageUnavailableMessage);
+            return;
+        }
+
+        SetBossClearChoiceButtonsVisible(false);
+        controller.OnMapNodeSelected(nextArea);
+    }
+
+    private static GeneratedMapNodeData FindNextExpeditionArea()
+    {
+        MapRuntimeData runtime = DataManager.Instance?.MapRuntimeStore?.Get();
+        if (runtime?.ExpeditionRoute == null)
+            return null;
+
+        foreach (GeneratedMapNodeData node in MapRuntimeProgressUtility.CollectSelectableNextNodes(runtime))
+            if (node.Type == "Start" && !string.IsNullOrWhiteSpace(node.MapId))
+                return node;
+
+        return null;
     }
 
     private void OnReturnButtonClicked()
@@ -662,12 +698,11 @@ public class BattleResultChecker : MonoBehaviour
             returnButton.onClick.AddListener(OnReturnButtonClicked);
         }
 
-        // 2구역은 아직 구현 전이므로 NextStageButton은 클릭 자체는 받되
-        // ButtonAnimationCoroutine의 Hover/Click 연출과 SFX는 진행하지 않습니다.
+        bool nextAreaAvailable = FindNextExpeditionArea() != null;
         if (nextStageButtonAnimation != null)
-            nextStageButtonAnimation.SetInteractionEnabled(false);
-
-        ApplyNextStageUnavailableVisual();
+            nextStageButtonAnimation.SetInteractionEnabled(nextAreaAvailable);
+        if (!nextAreaAvailable)
+            ApplyNextStageUnavailableVisual();
     }
 
     private void BindBossClearButtonLocalization()

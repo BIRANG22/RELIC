@@ -14,7 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_GroupName: Localization-String-Tables-Chinese (Simplified) (zh-Hans)
   m_GUID: d5862b5f97e3e9b4c93d281cf57583d6
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 2a85ac20b471ffb42ad313d6db910c51
+    m_Address: Text_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: 46247d1e49be96e489b67e6f91b90973, type: 2}
   m_SchemaSet:

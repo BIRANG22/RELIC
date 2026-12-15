@@ -167,6 +167,10 @@ MonoBehaviour:
     m_Key: lobby.cannot_combine
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975893
+    m_Key: lobby.crafting.unlock_requirement
+    m_Metadata:
+      m_Items: []
   - m_Id: 41387432259100729
     m_Key: battle.battle
     m_Metadata:
@@ -337,6 +341,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 34952599186939904
     m_Key: battle.boss.arabella.appear.02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975888
+    m_Key: battle.confirm_discard_item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975889
+    m_Key: battle.confirm_use_consumable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975890
+    m_Key: battle.confirm_extract_relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975891
+    m_Key: battle.region
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975892
+    m_Key: battle.region.description
     m_Metadata:
       m_Items: []
   - m_Id: 41385915657494528
@@ -7445,6 +7469,82 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 45031574319898624
     m_Key: data.battle_map.battlemap_15.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303283957760
+    m_Key: data.battle_map.battlemap_001.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232448
+    m_Key: data.battle_map.battlemap_002.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232449
+    m_Key: data.battle_map.battlemap_003.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232450
+    m_Key: data.battle_map.battlemap_004.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232451
+    m_Key: data.battle_map.battlemap_005.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232452
+    m_Key: data.battle_map.battlemap_006.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232453
+    m_Key: data.battle_map.battlemap_007.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232454
+    m_Key: data.battle_map.battlemap_008.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232455
+    m_Key: data.battle_map.battlemap_009.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232456
+    m_Key: data.battle_map.battlemap_010.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232457
+    m_Key: data.battle_map.battlemap_011.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232458
+    m_Key: data.battle_map.battlemap_012.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232459
+    m_Key: data.battle_map.battlemap_101.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232460
+    m_Key: data.battle_map.battlemap_102.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232461
+    m_Key: data.battle_map.battlemap_103.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232462
+    m_Key: data.battle_map.battlemap_104.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232463
+    m_Key: data.battle_map.battlemap_105.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232464
+    m_Key: data.battle_map.battlemap_201.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232465
+    m_Key: data.battle_map.battlemap_202.description
     m_Metadata:
       m_Items: []
   m_Metadata:

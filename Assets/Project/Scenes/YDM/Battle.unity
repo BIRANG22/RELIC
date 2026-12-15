@@ -39607,7 +39607,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -3, y: -1, z: 0}
-  m_LocalScale: {x: 1.7, y: 1.7, z: 1.7}
+  m_LocalScale: {x: 2.2, y: 2.2, z: 2.2}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 1529565278}
@@ -42774,7 +42774,7 @@ MonoBehaviour:
   nodeInfoPresenter: {fileID: 0}
   battleSceneController: {fileID: 324115085}
   manualMapTemplate: {fileID: 11400000, guid: eb087c96417352340bd86871f1fad2f6, type: 2}
-  demoManualMapTemplate: {fileID: 11400000, guid: 07446dbf74572cb48829f3028af3e1f2, type: 2}
+  demoManualMapTemplate: {fileID: 11400000, guid: eb087c96417352340bd86871f1fad2f6, type: 2}
   eventMapRandomExclusionSettings:
     enabled: 1
     entries:

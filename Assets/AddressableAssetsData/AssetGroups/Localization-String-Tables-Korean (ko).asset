@@ -14,7 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_GroupName: Localization-String-Tables-Korean (ko)
   m_GUID: dc9ef3586e576e3489941c324333aa27
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: c631224b5219bae43a58f5a96e64c308
+    m_Address: Text_ko
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ko
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: 46247d1e49be96e489b67e6f91b90973, type: 2}
   m_SchemaSet:

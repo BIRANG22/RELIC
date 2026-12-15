@@ -257,4 +257,91 @@ MonoBehaviour:
     MapIdOverride: Map_118
     UseCustomPosition: 0
     CustomPosition: {x: 0, y: 0}
-    NextNodeIndices: 
+    NextNodeIndices:
+  expeditionRules:
+    enabled: 1
+    stages:
+    - StageId: Stage1
+      StartLayer: 0
+      BossLayer: 8
+      Available: 1
+      AreaMapId: Map_201
+      AreaBackground: {fileID: 0}
+      GenerateMiddleLayers: 1
+      ShopMapId: Map_202
+      RestMapId: Map_211
+      RestBackground: {fileID: 5645404833994028523, guid: e74dfb5d9c1a2d54cb0af60bd9f05ea0, type: 3}
+      MiddleLayers:
+      - Layer: 1
+        Rooms: []
+      - Layer: 2
+        Rooms: []
+      - Layer: 3
+        Rooms: []
+      - Layer: 4
+        Rooms: []
+      - Layer: 5
+        Rooms: []
+      - Layer: 6
+        Rooms: []
+      - Layer: 7
+        Rooms: []
+      Bosses:
+      - MapId: Map_118
+        Weight: 50
+        Background: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
+      - MapId: Map_119
+        Weight: 50
+        Background: {fileID: 6709005105554407538, guid: b2914920172680f41b0e9e128c99b97d, type: 3}
+      LayerBackgrounds:
+      - FirstLayer: 0
+        LastLayer: 2
+        Choices:
+        - {fileID: 2161158441460083256, guid: 77b87ab540251f7448b65bbfa5f103dc, type: 3}
+      - FirstLayer: 3
+        LastLayer: 4
+        Choices:
+        - {fileID: 7036759572937273705, guid: 068f3698f182e074cae37a353b2a718c, type: 3}
+      - FirstLayer: 5
+        LastLayer: 5
+        Choices:
+        - {fileID: 7036759572937273705, guid: 068f3698f182e074cae37a353b2a718c, type: 3}
+        - {fileID: 5309385919657742520, guid: f764d6b38eea26a41b7a95f5596efbe3, type: 3}
+      - FirstLayer: 6
+        LastLayer: 7
+        Choices:
+        - {fileID: 5309385919657742520, guid: f764d6b38eea26a41b7a95f5596efbe3, type: 3}
+    - StageId: Stage2
+      StartLayer: 9
+      BossLayer: 17
+      Available: 0
+      AreaMapId:
+      AreaBackground: {fileID: 0}
+      GenerateMiddleLayers: 0
+      ShopMapId:
+      RestMapId:
+      RestBackground: {fileID: 0}
+      MiddleLayers:
+      - Layer: 10
+        Rooms: []
+      - Layer: 11
+        Rooms: []
+      - Layer: 12
+        Rooms: []
+      - Layer: 13
+        Rooms: []
+      - Layer: 14
+        Rooms: []
+      - Layer: 15
+        Rooms: []
+      - Layer: 16
+        Rooms: []
+      Bosses: []
+      LayerBackgrounds: []
+    recoveryItemId: Item_101
+    firstRecoveryBoss:
+      MapId: Map_119
+      Weight: 50
+      Background: {fileID: 6709005105554407538, guid: b2914920172680f41b0e9e128c99b97d, type: 3}
+    demoLastVisibleLayer: 8
+    demoLastPlayableLayer: 8

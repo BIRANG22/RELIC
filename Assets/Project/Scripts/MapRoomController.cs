@@ -157,24 +157,11 @@ public class MapRoomController : MonoBehaviour
         if (stageBackgroundController == null)
             return;
 
-        int layerIndex = ResolveCurrentLayerIndex();
-        stageBackgroundController.ShowForMap(mapId, layerIndex);
-    }
-
-    private int ResolveCurrentLayerIndex()
-    {
-        if (DataManager.Instance == null || DataManager.Instance.MapRuntimeStore == null)
-            return Mathf.Max(0, fallbackLayerIndex);
-
-        MapRuntimeData runtime = DataManager.Instance.MapRuntimeStore.Get();
-        if (runtime == null)
-            return Mathf.Max(0, fallbackLayerIndex);
-
+        MapRuntimeData runtime = DataManager.Instance?.MapRuntimeStore?.Get();
         GeneratedMapNodeData currentNode = MapRuntimeProgressUtility.FindCurrentNode(runtime);
-        if (currentNode == null)
-            return Mathf.Max(0, fallbackLayerIndex);
-
-        return Mathf.Max(0, currentNode.LayerIndex);
+        int layerIndex = Mathf.Max(0, currentNode?.LayerIndex ?? fallbackLayerIndex);
+        GameObject background = battleMapPanel?.ResolveExpeditionBackground(currentNode?.BackgroundId);
+        stageBackgroundController.ShowForMap(mapId, layerIndex, configuredBackground: background);
     }
 
     private string ResolveCurrentMapId()

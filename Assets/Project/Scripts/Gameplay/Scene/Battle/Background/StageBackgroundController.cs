@@ -138,7 +138,8 @@ public class StageBackgroundController : MonoBehaviour
         string mapId,
         int layerIndex,
         bool useBossBackground = false,
-        bool playBossRevealImmediately = true)
+        bool playBossRevealImmediately = true,
+        GameObject configuredBackground = null)
     {
         int row = layerIndex + 1;
         BackgroundRange range = FindRange(mapId, row);
@@ -155,9 +156,9 @@ public class StageBackgroundController : MonoBehaviour
         }
         else
         {
-            targetPrefab = useBossBackground && st1BossPrefab != null
+            targetPrefab = configuredBackground ?? (useBossBackground && st1BossPrefab != null
                 ? st1BossPrefab
-                : range != null ? range.Prefab : null;
+                : range?.Prefab);
         }
 
         if (targetPrefab == null)

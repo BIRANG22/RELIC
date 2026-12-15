@@ -12,6 +12,9 @@ namespace Relic.Gameplay.Data
         public string MapId;
         public string Type;
         public string EventId;
+        public string BackgroundId;
+        public string StageId;
+        public string CommonBattleGroup;
         public bool IsMapIdOverride;
 
         public Vector2 Position;

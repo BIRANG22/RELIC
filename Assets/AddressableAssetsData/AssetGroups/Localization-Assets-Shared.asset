@@ -14,7 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_GroupName: Localization-Assets-Shared
   m_GUID: 68dc8a236ae48bf4184e9879c14664c8
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 3c628c627e41ed84fb431bc1e97cdb9f
+    m_Address: Assets/Text Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: 46247d1e49be96e489b67e6f91b90973, type: 2}
   m_SchemaSet:

@@ -1792,6 +1792,15 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         }
 
         LobbyRuntimeData lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
+        MapRuntimeData expeditionMap = DataManager.Instance.MapRuntimeStore.Get();
+        BattleRuntimeData expeditionBattle = DataManager.Instance.BattleRuntimeStore.Get();
+        if (!isDefeatResult && MapRuntimeProgressUtility.IsPendingExpeditionRecovery(expeditionMap) &&
+            expeditionBattle?.BagItemIds?.Contains(expeditionMap.ExpeditionRoute.RecoveryItemId) == true)
+        {
+            lobby.IsExpeditionCraftingUnlocked = true;
+            lobby.TutorialProgress = LobbyTutorialProgress.Completed;
+        }
+
         PartyConsumableRuntime.ReturnUnusedToLobby(
             DataManager.Instance.BattleRuntimeStore?.Get(),
             lobby);

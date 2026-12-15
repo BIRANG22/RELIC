@@ -920,13 +920,15 @@ public class BattleSceneController : MonoBehaviour
         bool playBossRevealImmediately = true)
     {
         AutoFindSharedRoomPresentationIfNeeded();
+        GameObject expeditionBackground = battleMapPanel?.ResolveExpeditionBackground(nodeData.BackgroundId);
         if (sharedBackgroundController != null)
         {
             sharedBackgroundController.ShowForMap(
                 nodeData.MapId,
                 nodeData.LayerIndex,
                 useBossBackground,
-                playBossRevealImmediately);
+                playBossRevealImmediately,
+                expeditionBackground);
             return;
         }
 
@@ -945,7 +947,8 @@ public class BattleSceneController : MonoBehaviour
             nodeData.MapId,
             nodeData.LayerIndex,
             useBossBackground,
-            playBossRevealImmediately);
+            playBossRevealImmediately,
+            expeditionBackground);
     }
 
     private void ApplyRoomVisual(GameObject room, GeneratedMapNodeData nodeData)
@@ -1719,9 +1722,9 @@ public class BattleSceneController : MonoBehaviour
     {
         AutoFindSharedRoomPresentationIfNeeded();
 
-        string backgroundName = sharedBackgroundController != null
-            ? sharedBackgroundController.ResolveBackgroundPrefabName(nodeData.MapId, nodeData.LayerIndex)
-            : string.Empty;
+        string backgroundName = nodeData.BackgroundId;
+        if (string.IsNullOrWhiteSpace(backgroundName) && sharedBackgroundController != null)
+            backgroundName = sharedBackgroundController.ResolveBackgroundPrefabName(nodeData.MapId, nodeData.LayerIndex);
 
         if (string.IsNullOrWhiteSpace(backgroundName))
         {
@@ -1840,8 +1843,15 @@ public class BattleSceneController : MonoBehaviour
         // 지도에 생성만 되고 지나가지 않은 방은 중복 방지 이력에 포함되지 않습니다.
         List<MapData> mapPool = DataManager.Instance.MapDatabase.GetAll();
         MapData resolvedMap = MapRoomSelectionResolver.ResolveForVisit(nodeData, mapRuntime, mapPool);
+        if (resolvedMap == null && mapRuntime.ExpeditionRoute != null)
+        {
+            Debug.LogError($"[BattleSceneController] No unused map for {nodeData.Type} on layer {nodeData.LayerIndex}.", this);
+            return;
+        }
         MapRoomSelectionResolver.ApplyToNode(nodeData, resolvedMap);
 
+        if (!string.IsNullOrWhiteSpace(nodeData.StageId))
+            mapRuntime.CurrentStage = nodeData.StageId;
         mapRuntime.CurrentMapId = nodeData.MapId;
         mapRuntime.CurrentNodeIndex = nodeData.NodeIndex;
 
@@ -2001,7 +2011,7 @@ public class BattleSceneController : MonoBehaviour
         UpdateLastActiveRoomState();
     }
 
-    public void ShowTutorialCompletion()
+    public void ShowExpeditionCompletion()
     {
         ExplorationResultPanelUI resultPanel =
             Object.FindFirstObjectByType<ExplorationResultPanelUI>(FindObjectsInactive.Include);
@@ -2033,6 +2043,14 @@ public class BattleSceneController : MonoBehaviour
             onCovered?.Invoke();
 
             BattleRuntimeData battleRuntime = DataManager.Instance?.BattleRuntimeStore?.Get();
+            if (MapRuntimeProgressUtility.IsExpeditionEnd(mapRuntime) &&
+                MapRuntimeProgressUtility.IsCurrentNodeCleared(mapRuntime))
+            {
+                HideMapPanelImmediate();
+                ShowExpeditionCompletion();
+                return;
+            }
+
             if (DemoBattleEndingPolicy.ShouldShow(battleRuntime, mapRuntime))
             {
                 HideMapPanelImmediate();
@@ -2692,6 +2710,8 @@ public class BattleSceneController : MonoBehaviour
         pendingBattleRoomUsesBossIntro = false;
 
         pendingRoomIntroMessage = ResolveEventRoomIntroMessage(nodeData, eventId);
+        if (!string.IsNullOrEmpty(nodeData.BackgroundId))
+            ShowRoomBackground(eventRoom, nodeData);
         EventRoomController eventController =
             eventRoom != null
                 ? eventRoom.GetComponentInChildren<EventRoomController>(true)
