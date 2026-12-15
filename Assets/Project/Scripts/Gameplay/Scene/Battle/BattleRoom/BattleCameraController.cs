@@ -27,13 +27,13 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField] private BattleBoardPresentation boardPresentation;
     [Tooltip("켜면 씬에 저장된 카메라 위치·회전을 이미 기준 회전이 적용된 상태로 보고 그대로 시작합니다. 끄면 시작 시 카메라를 기준 회전만큼 다시 돌립니다. 보통 켜 둡니다.")]
     [SerializeField] private bool scenePoseUsesBoardFrame;
-    [Tooltip("플레이어 차례(예약 입력 중)의 카메라 기본 위치(월드 좌표)입니다. 캐릭터 선택 포커스 등 평소 움직임의 기준이 됩니다.")]
+    [Tooltip("캐릭터를 선택해 BattleHUDCanvas(캐릭터 패널)가 올라와 있는 동안(예약 행동 입력 중)의 카메라 기본 위치(월드 좌표)입니다. 회전은 씬에 둔 Main Camera 회전을 사용합니다. 캐릭터 선택 포커스는 이 위치를 기준으로 계산합니다.")]
     [SerializeField] private Vector3 mapPosition = new Vector3(0f, 0f, -20f);
-    [Tooltip("End 버튼으로 전투가 진행되는 동안의 카메라 기본 위치(월드 좌표)입니다. 전투 중 줌·복귀 등 모든 움직임의 기준이 됩니다.")]
+    [Tooltip("평소(캐릭터 패널이 내려가 있을 때, End 이후 행동 실행 중, 방 이동, 전투 종료 후 등) 카메라 기본 위치(월드 좌표)입니다. 행동 줌·피격·복귀 등 실행 중 움직임의 기준이 됩니다.")]
     [SerializeField] private Vector3 battlePosition = new Vector3(0f, 6f, -10f);
-    [Tooltip("전투 진행 중 카메라 기본 회전(월드 오일러 각)입니다. 행동 Y회전·피격 Z회전은 이 회전 위에 더해집니다.")]
+    [Tooltip("평소 카메라 기본 회전(월드 오일러 각)입니다. 캐릭터 패널이 올라와 있는 동안(예약 행동 입력 중)에는 씬에 둔 Main Camera 회전을 사용합니다.")]
     [SerializeField] private Vector3 battleRotation = new Vector3(35f, 0f, 0f);
-    [Tooltip("End 버튼을 눌렀을 때 Map Position에서 Battle Position으로 이동하는 시간(초)입니다.")]
+    [Tooltip("End 버튼을 눌렀을 때 평소 자세(Battle Position/Rotation)로 이동하는 시간(초)입니다.")]
     [SerializeField, Min(0f)] private float battlePositionMoveDuration = 0.3f;
     [Tooltip("위치 제한을 켠 이동(캐릭터 선택 포커스 등)에서 카메라가 갈 수 있는 최소 X/Y 값(카메라 기준 좌표)입니다.")]
     [SerializeField] private Vector2 minCameraPosition = new Vector2(-0.5f, -1f);
@@ -453,10 +453,10 @@ public class BattleCameraController : MonoBehaviour
             deferredReturnRoutine = null;
         }
 
-        // End 버튼으로 전투가 진행되면 Battle Position/Rotation 기준으로 전환하고 이동합니다.
-        SetBattleCameraPoseActive(true);
+        // End 버튼으로 행동이 실행되면 평소 자세(Battle Position/Rotation)로 전환하고 이동합니다.
+        SetReservationCameraPoseActive(false);
         CaptureLethalImpactWatch();
-        MoveToBattleCameraPose();
+        MoveToCurrentCameraPose();
     }
 
     private void HandlePlayerTurnReturned()
@@ -464,11 +464,7 @@ public class BattleCameraController : MonoBehaviour
         turnExecutionEventActive = false;
         BattleActorOcclusionFader.End();
 
-        // 플레이어 차례로 돌아오면 Map Position 기준으로 되돌립니다.
-        bool poseChanged = useBattleCameraPose;
-        SetBattleCameraPoseActive(false);
-
-        if ((!pendingTurnCameraReturn && !poseChanged) || !isActiveAndEnabled)
+        if (!pendingTurnCameraReturn || !isActiveAndEnabled)
             return;
 
         pendingTurnCameraReturn = false;
@@ -477,26 +473,27 @@ public class BattleCameraController : MonoBehaviour
         deferredReturnRoutine = StartCoroutine(FinishDeferredTurnCameraReturn());
     }
 
-    // 카메라의 월드 위치·회전은 유지한 채 기준(Map/Battle)만 바꿉니다.
-    // 진행 중이던 이동은 이전 기준의 좌표라 중단합니다.
-    private void SetBattleCameraPoseActive(bool active)
+    // 예약 자세(캐릭터 패널이 올라와 있는 동안: Map Position·씬 회전) ↔ 평소 자세(Battle Position/Rotation)를 바꿉니다.
+    // 카메라의 월드 위치·회전은 유지한 채 기준만 바꾸며, 진행 중이던 이동은 이전 기준의 좌표라 중단합니다.
+    // stopActiveRoutines가 false면 호출한 코루틴이 직접 이동을 관리합니다. (패널 다운 복귀 중 호출용)
+    private void SetReservationCameraPoseActive(bool active, bool stopActiveRoutines = true)
     {
-        if (useBattleCameraPose == active)
+        if (useReservationCameraPose == active)
             return;
 
-        useBattleCameraPose = active;
+        useReservationCameraPose = active;
         if (targetCamera == null)
             return;
 
         RemoveMouseParallax();
         RemoveExternalShakeOffset();
         EndZoomFollowTarget();
-        if (routine != null)
+        if (stopActiveRoutines && routine != null)
         {
             StopCoroutine(routine);
             routine = null;
         }
-        if (panelDownReturnRoutine != null)
+        if (stopActiveRoutines && panelDownReturnRoutine != null)
         {
             StopCoroutine(panelDownReturnRoutine);
             panelDownReturnRoutine = null;
@@ -505,11 +502,12 @@ public class BattleCameraController : MonoBehaviour
         if (boardPresentation != null)
         {
             CameraTransform.SetActiveRotationKeepingWorldPose(
-                active ? Quaternion.Euler(battleRotation) : baseCameraRotation);
+                active ? baseCameraRotation : Quaternion.Euler(battleRotation));
         }
     }
 
-    private void MoveToBattleCameraPose()
+    // 현재 자세의 기본 위치·회전으로 이동합니다.
+    private void MoveToCurrentCameraPose()
     {
         if (targetCamera == null || !isActiveAndEnabled || activeMonsterPhaseCamera != null)
             return;
@@ -610,12 +608,12 @@ public class BattleCameraController : MonoBehaviour
 
     private Transform gridMovementFocusedUnit;
 
-    private bool useBattleCameraPose;
+    private bool useReservationCameraPose;
 
     private float defaultSize;
-    // 현재 기준 위치(플레이어 차례: Map Position, 전투 진행 중: Battle Position)를 카메라 프레임 좌표로 변환한 값입니다.
+    // 현재 기준 위치(평소: Battle Position, 캐릭터 패널이 올라와 있는 예약 행동 입력 중: Map Position)를 카메라 프레임 좌표로 변환한 값입니다.
     // 기본 위치와 모든 오프셋의 기준입니다.
-    private Vector3 CurrentBasePosition => useBattleCameraPose ? battlePosition : mapPosition;
+    private Vector3 CurrentBasePosition => useReservationCameraPose ? mapPosition : battlePosition;
     private Vector3 defaultPosition => targetCamera != null ? CameraTransform.ToFramePoint(CurrentBasePosition) : CurrentBasePosition;
     private Coroutine routine;
     private Coroutine panelDownReturnRoutine;
@@ -691,8 +689,31 @@ public class BattleCameraController : MonoBehaviour
             baseCameraRotation = targetCamera.transform.rotation;
             Vector3 initialFramePosition = CameraTransform.position;
             defaultSize = targetCamera.orthographicSize;
+            hasSceneCameraRotation = true;
+
+            // 평소 카메라는 Battle Position/Rotation을 사용합니다.
+            // 씬에 둔 카메라 자세(Map Position·회전)는 캐릭터 패널이 올라와 있는 예약 행동 입력 중의 기준입니다.
+            if (boardPresentation != null)
+            {
+                CameraTransform.SetActiveRotationKeepingWorldPose(Quaternion.Euler(battleRotation));
+                targetCamera.transform.SetPositionAndRotation(battlePosition, Quaternion.Euler(battleRotation));
+            }
             // 씬 복원 시 임시 지도/연출 카메라 위치를 전투 포커스 기준으로 저장하지 않습니다.
         }
+    }
+
+    private bool hasSceneCameraRotation;
+
+    /// <summary>씬에 설정한 Main Camera 회전의 X값(보드 Camera Pitch 기준)입니다. Awake 이후에만 true를 돌려줍니다.</summary>
+    public bool TryGetSceneCameraPitch(out float pitch)
+    {
+        pitch = 0f;
+        if (!hasSceneCameraRotation)
+            return false;
+
+        float x = baseCameraRotation.eulerAngles.x;
+        pitch = x > 180f ? x - 360f : x;
+        return true;
     }
 
     private void OnDisable()
@@ -1915,6 +1936,9 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
+        // 캐릭터를 선택해 패널이 올라오면 예약 자세(Map Position·씬 회전)로 전환합니다.
+        SetReservationCameraPoseActive(true);
+
         Vector2 gridFocusOffset = GetCharacterSelectionGridFocusOffset(gridIndex);
 
         // 선택 캐릭터 포커스는 캐릭터의 월드 좌표를 기준으로 잡지 않는다.
@@ -2038,7 +2062,7 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        SetBattleCameraPoseActive(false);
+        SetReservationCameraPoseActive(false);
         CameraTransform.position = defaultPosition;
         CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
@@ -2117,6 +2141,9 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
+        // 패널이 내려가면 평소 자세(Battle Position/Rotation)로 돌아갑니다.
+        SetReservationCameraPoseActive(false, false);
+
         ApplyCameraRotationZ(0f);
         ResetDamageImpactRotationSequence();
 
@@ -2155,7 +2182,7 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        SetBattleCameraPoseActive(false);
+        SetReservationCameraPoseActive(false);
         CameraTransform.position = GetNeutralBattlePosition();
         CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
@@ -2175,6 +2202,9 @@ public class BattleCameraController : MonoBehaviour
         if (HasActiveInfoSelection())
             return;
 
+        // 선택이 해제되어 패널이 내려가면 평소 자세(Battle Position/Rotation)로 돌아갑니다.
+        // (우클릭으로 선택을 유지한 채 복귀할 때는 예약 자세를 유지합니다.)
+        SetReservationCameraPoseActive(false);
         StartReturnDefaultCore();
     }
 
@@ -2250,7 +2280,7 @@ public class BattleCameraController : MonoBehaviour
 
         ClearImpactOffset();
 
-        SetBattleCameraPoseActive(false);
+        SetReservationCameraPoseActive(false);
         CameraTransform.position = GetNeutralBattlePosition();
         CameraTransform.rotation = Quaternion.identity;
         targetCamera.orthographicSize = defaultSize;
@@ -2317,8 +2347,8 @@ public class BattleCameraController : MonoBehaviour
         ClearImpactOffset();
         ResetDamageImpactRotationSequence();
 
-        // 전투 종료 시에는 Map Position 기준으로 돌아갑니다.
-        SetBattleCameraPoseActive(false);
+        // 전투 종료 시에는 평소 기준(Battle Position/Rotation)으로 돌아갑니다.
+        SetReservationCameraPoseActive(false);
 
         // 전투 종료 처리는 카메라의 일반 이동 코루틴(routine)에 종속시키지 않습니다.
         // 다른 포커스 동작이 해당 코루틴을 중단해도 보상 흐름은 계속되어야 합니다.
