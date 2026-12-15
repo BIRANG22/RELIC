@@ -49,7 +49,7 @@ public readonly struct LobbyQuestState
 
             case LobbyTutorialProgress.FirstExpeditionAssigned:
                 int targetCount = Math.Max(1, config.FirstExpeditionTargetCount);
-                int currentCount = TrialUnlockProgress.HasFirstStageAwakeningCore
+                int currentCount = lobby?.IsExpeditionCraftingUnlocked == true
                     ? targetCount
                     : 0;
                 string text = (IsKoreanLocale()

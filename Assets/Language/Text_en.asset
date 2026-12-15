@@ -7802,6 +7802,30 @@ MonoBehaviour:
     m_Localized: When you defeat an enemy, restore {ValueRate1} Mana.
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975888
+    m_Localized: Do you want to discard this item?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975889
+    m_Localized: Do you want to use this consumable?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975890
+    m_Localized: Do you want to extract this relic?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975891
+    m_Localized: Area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975892
+    m_Localized: A fixed event takes place in this area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975893
+    m_Localized: Recover the Awakening Core on your first expedition to unlock crafting.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

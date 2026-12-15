@@ -120,18 +120,25 @@ public static class TrialUnlockProgress
     /// </summary>
     public static void RecordBossClear(MapRuntimeData runtime, int selectedTrialMask)
     {
-        if (!IsFirstArea(runtime))
+        bool isFirstAreaBoss = runtime?.ExpeditionRoute != null
+            ? MapRuntimeProgressUtility.FindCurrentNode(runtime)?.LayerIndex == runtime.ExpeditionRoute.FirstBossLayer
+            : IsFirstArea(runtime);
+        if (!isFirstAreaBoss)
             return;
 
         // ù Ŭ���� ������ ����/�κ� ������ �ƴ� Ž�� ���� ��Ͽ� �����մϴ�.
-        if (Stage3ClearCount == 0)
+        bool recoverQuestItem = runtime.ExpeditionRoute != null
+            ? MapRuntimeProgressUtility.IsPendingExpeditionRecovery(runtime)
+            : Stage3ClearCount == 0;
+        if (recoverQuestItem)
         {
             BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
-            if (battle != null)
+            string itemId = runtime.ExpeditionRoute?.RecoveryItemId ?? AwakeningCoreItemId;
+            if (battle != null && !string.IsNullOrWhiteSpace(itemId))
             {
                 battle.QuestRewardItemIds ??= new List<string>();
-                if (!battle.QuestRewardItemIds.Contains(AwakeningCoreItemId))
-                    battle.QuestRewardItemIds.Add(AwakeningCoreItemId);
+                if (!battle.QuestRewardItemIds.Contains(itemId))
+                    battle.QuestRewardItemIds.Add(itemId);
                 DataManager.Instance.BattleRuntimeStore.Set(battle);
             }
         }

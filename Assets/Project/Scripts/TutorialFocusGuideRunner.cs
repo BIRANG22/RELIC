@@ -1120,13 +1120,8 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
             foreach (var candidate in labels)
                 if (candidate != null && candidate.name == "TextComplete")
                 { tooltipCompleteText = candidate; break; }
-            if (tooltipText != null)
-            {
-                var local = tooltipText.GetComponent<LocalizedTMPText>();
-                if (local != null) local.enabled = false;
-                var dynamic = tooltipText.GetComponent<DynamicLocalizedTMPText>();
-                if (dynamic != null) dynamic.enabled = false;
-            }
+            TutorialBattleSequence.ProtectTutorialText(tooltipText);
+            TutorialBattleSequence.ProtectTutorialText(tooltipCompleteText);
         }
         BindExistingFocusOverlay();
         SetupHighlightLinePieces();

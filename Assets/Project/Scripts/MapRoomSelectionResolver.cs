@@ -29,10 +29,20 @@ namespace Relic.Gameplay.Data
             if (selectedNode == null || runtime == null || mapPool == null)
                 return null;
 
-            string stage = runtime.CurrentStage?.Trim() ?? string.Empty;
+            string stage = (selectedNode.StageId ?? runtime.CurrentStage)?.Trim() ?? string.Empty;
 
             if (selectedNode.IsMapIdOverride)
-                return FindByMapId(selectedNode.MapId, stage, mapPool);
+            {
+                MapData fixedMap = FindByMapId(selectedNode.MapId, stage, mapPool);
+                if (fixedMap == null || runtime.ExpeditionRoute == null ||
+                    (selectedNode.Type != "Common" && selectedNode.Type != "Elite" && selectedNode.Type != "Special"))
+                    return fixedMap;
+
+                return ResolveExpeditionRoom(selectedNode, runtime, mapPool, stage, null, fixedMap.BattleGroup);
+            }
+
+            if (runtime.ExpeditionRoute != null)
+                return ResolveExpeditionRoom(selectedNode, runtime, mapPool, stage, null);
 
             switch (selectedNode.Type)
             {
@@ -48,6 +58,79 @@ namespace Relic.Gameplay.Data
                 default:
                     return FindByMapId(selectedNode.MapId, stage, mapPool);
             }
+        }
+
+        private static MapData ResolveExpeditionRoom(
+            GeneratedMapNodeData selectedNode, MapRuntimeData runtime, IReadOnlyList<MapData> pool,
+            string stage, HashSet<string> offeredMapIds, string authoredGroup = null)
+        {
+            string type = selectedNode.Type;
+            if (type != "Common" && type != "Elite" && type != "Special")
+                return FindByMapId(selectedNode.MapId, stage, pool);
+
+            var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string savedIndex in runtime.VisitedMapIds)
+            {
+                if (!int.TryParse(savedIndex, out int index))
+                    continue;
+
+                GeneratedMapNodeData visited = FindNode(runtime.GeneratedNodes, index);
+                if (visited == null || !Same(visited.Type, type))
+                    continue;
+
+                MapData entered = FindByMapId(visited.MapId, string.Empty, pool);
+                if (entered != null)
+                    used.Add(ExpeditionRoomKey(entered));
+            }
+
+            string group = authoredGroup ?? selectedNode.CommonBattleGroup;
+            if (string.IsNullOrWhiteSpace(group) && !selectedNode.IsMapIdOverride)
+                group = selectedNode.LayerIndex <= 2 ? "Weak" : "Normal";
+            List<MapData> candidates = FilterMaps(CollectByType(pool, stage, type), map =>
+                (type != "Common" || string.IsNullOrWhiteSpace(group) || Same(map.BattleGroup, group)) &&
+                (type != "Special" || IsNormalRandomEventMap(map)) &&
+                !used.Contains(ExpeditionRoomKey(map)));
+            if (offeredMapIds != null)
+            {
+                List<MapData> distinct = FilterMaps(candidates, map => !offeredMapIds.Contains(map.MapId));
+                if (distinct.Count > 0)
+                    candidates = distinct;
+            }
+
+            MapData existing = candidates.Find(map => Same(map.MapId, selectedNode.MapId));
+            return existing ?? PickByWeight(candidates);
+        }
+
+        public static void PrepareExpeditionChoices(MapRuntimeData runtime, IReadOnlyList<MapData> pool)
+        {
+            if (runtime?.ExpeditionRoute == null || pool == null)
+                return;
+
+            var offeredMapIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (GeneratedMapNodeData candidate in MapRuntimeProgressUtility.CollectSelectableNextNodes(runtime))
+            {
+                if (candidate.IsMapIdOverride)
+                    continue;
+
+                MapData map = ResolveExpeditionRoom(candidate, runtime, pool,
+                    candidate.StageId ?? runtime.CurrentStage, offeredMapIds);
+                if (map != null)
+                {
+                    ApplyToNode(candidate, map);
+                    offeredMapIds.Add(map.MapId);
+                }
+            }
+        }
+
+        private static string ExpeditionRoomKey(MapData map)
+        {
+            if (Same(map.Type, "Special"))
+                return EventIdUtility.Normalize(map.EventId);
+
+            if (Same(map.Type, "Elite") && !string.IsNullOrWhiteSpace(map.BattleGroup) && map.BattleGroup != "0")
+                return "group:" + map.BattleGroup.Trim();
+
+            return string.IsNullOrWhiteSpace(map.BattleMapId) ? map.MapId : map.BattleMapId.Trim();
         }
 
         public static void ApplyToNode(GeneratedMapNodeData node, MapData resolvedMap)

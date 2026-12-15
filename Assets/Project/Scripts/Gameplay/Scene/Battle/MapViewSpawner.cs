@@ -76,9 +76,8 @@ public class MapViewSpawner : MonoBehaviour
         lastOnNodeHoverExited = onNodeHoverExited;
 
         ApplyMapVisionFog();
-        ApplyMapWidth();
-
         MapRuntimeData runtime = DataManager.Instance?.MapRuntimeStore?.Get();
+        ApplyMapWidth(runtime);
         ApplyMapProgressOffset(nodes, runtime);
 
         // 방 클리어 후 맵으로 돌아왔을 때 이전 카테고리 버튼 색상이 남지 않도록 초기화합니다.
@@ -112,6 +111,8 @@ public class MapViewSpawner : MonoBehaviour
         for (int i = 0; i < nodes.Count; i++)
         {
             GeneratedMapNodeData data = nodes[i];
+            if (!IsNodeVisible(runtime, data))
+                continue;
 
             MapNodeView node = Instantiate(nodePrefab, nodeRoot);
 
@@ -140,6 +141,8 @@ public class MapViewSpawner : MonoBehaviour
         for (int i = 0; i < nodes.Count; i++)
         {
             GeneratedMapNodeData from = nodes[i];
+            if (!IsNodeVisible(runtime, from))
+                continue;
 
             for (int j = 0; j < from.NextNodeIndices.Count; j++)
             {
@@ -147,7 +150,8 @@ public class MapViewSpawner : MonoBehaviour
 
                 GeneratedMapNodeData to = GetNodeData(nodes, toIndex);
 
-                if (to == null)
+                if (to == null ||
+                    (!IsNodeVisible(runtime, to) && !IsExpeditionBoundaryLink(runtime, from, to)))
                     continue;
 
                 CreateLine(
@@ -160,12 +164,27 @@ public class MapViewSpawner : MonoBehaviour
     }
 
 
-    private void ApplyMapWidth()
+    private static bool IsNodeVisible(MapRuntimeData runtime, GeneratedMapNodeData node) =>
+        node != null && (runtime?.ExpeditionRoute == null || node.LayerIndex <= runtime.ExpeditionRoute.LastVisibleLayer);
+
+    private static bool IsExpeditionBoundaryLink(
+        MapRuntimeData runtime, GeneratedMapNodeData from, GeneratedMapNodeData to)
+    {
+        ExpeditionRouteState expedition = runtime?.ExpeditionRoute;
+        return expedition != null && from.LayerIndex == expedition.FirstBossLayer &&
+               to.LayerIndex == expedition.FirstBossLayer + 1;
+    }
+
+    private void ApplyMapWidth(MapRuntimeData runtime)
     {
         if (mapRect == null)
             return;
 
-        mapRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, mapWidth);
+        ExpeditionRouteState route = runtime?.ExpeditionRoute;
+        float width = route != null
+            ? Mathf.Max(mapWidth, (route.LastVisibleLayer + 0.5f) * nodeGapX)
+            : mapWidth;
+        mapRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
     }
 
     private void ApplyMapProgressOffset(List<GeneratedMapNodeData> nodes, MapRuntimeData runtime)

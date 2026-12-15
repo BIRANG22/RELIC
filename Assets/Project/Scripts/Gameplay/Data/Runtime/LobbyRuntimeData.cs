@@ -17,6 +17,7 @@ namespace Relic.Gameplay.Data
         public int BlueDustium = LobbyRuntimeStore.StartingBlueDustium;
         public LobbyTutorialProgress TutorialProgress = LobbyTutorialProgress.NotStarted;
         public int LobbySkillUpgradeCount;
+        public bool IsExpeditionCraftingUnlocked;
         public List<string> OwnedRelicIds = new();
         public List<string> SkillInventoryIds = new();
         public List<string> BagItemIds = new();

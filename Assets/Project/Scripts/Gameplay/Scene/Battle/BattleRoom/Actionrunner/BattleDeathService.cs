@@ -374,22 +374,16 @@ public class BattleDeathService
         if (monster == null || monster.RuntimeData == null)
             return false;
 
-        if (!string.Equals(
-                monster.RuntimeData.MonsterId,
-                ArabellaPhaseTransition.PhaseTwoMonsterId,
-                StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        if (TrialUnlockProgress.Stage3ClearCount > 0)
-            return false;
-
         MapRuntimeData runtime = DataManager.Instance?.MapRuntimeStore?.Get();
-        if (runtime == null)
-            return false;
+        string monsterId = monster.RuntimeData.MonsterId;
+        if (runtime?.ExpeditionRoute != null)
+            return MapRuntimeProgressUtility.IsPendingExpeditionRecovery(runtime) &&
+                (monsterId == ArabellaPhaseTransition.LycanPhaseTwoMonsterId ||
+                 monsterId == ArabellaPhaseTransition.PhaseTwoMonsterId);
 
-        return string.Equals(runtime.CurrentStage, FirstStageId, StringComparison.OrdinalIgnoreCase);
+        return monsterId == ArabellaPhaseTransition.PhaseTwoMonsterId &&
+               TrialUnlockProgress.Stage3ClearCount == 0 &&
+               string.Equals(runtime?.CurrentStage, FirstStageId, StringComparison.OrdinalIgnoreCase);
     }
 
     private IEnumerator PlayAwakeningCoreDropPresentation(MonsterUnit monster)
@@ -465,7 +459,9 @@ public class BattleDeathService
             return null;
 
         if (DataManager.Instance?.ItemIconDatabase == null ||
-            !DataManager.Instance.ItemIconDatabase.TryGetIcon(TrialUnlockProgress.AwakeningCoreItemId, out Sprite iconSprite) ||
+            !DataManager.Instance.ItemIconDatabase.TryGetIcon(
+                DataManager.Instance.MapRuntimeStore.Get()?.ExpeditionRoute?.RecoveryItemId ??
+                TrialUnlockProgress.AwakeningCoreItemId, out Sprite iconSprite) ||
             iconSprite == null)
         {
             return null;

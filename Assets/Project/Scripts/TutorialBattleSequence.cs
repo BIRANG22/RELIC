@@ -748,7 +748,6 @@ public sealed class TutorialBattleSequence : MonoBehaviour
             Debug.LogError("[TutorialBattleSequence] TutorialMode not found.", this);
             return;
         }
-        tutorialRoot.gameObject.SetActive(true);
         Transform dialog = FindChild(tutorialRoot, "Dialogbox");
         dialogRoot = dialog != null ? dialog.gameObject : null;
         tooltipRoot = FindChild(tutorialRoot, "TutorialTooltip")?.gameObject;
@@ -757,8 +756,9 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         dialogText = FindChild(dialog, "Dialog")?.GetComponent<TMP_Text>();
         completeText = FindChild(dialog, "TextComplete")?.GetComponentInChildren<TMP_Text>(true);
         portrait = FindChild(dialog, "Icon")?.GetComponent<Image>();
-        ProtectText(dialogText);
-        ProtectText(completeText);
+        ProtectTutorialText(dialogText);
+        ProtectTutorialText(completeText);
+        tutorialRoot.gameObject.SetActive(true);
     }
 
     private static Transform FindChild(Transform root, string childName)
@@ -773,7 +773,7 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         return null;
     }
 
-    private static void ProtectText(TMP_Text text)
+    internal static void ProtectTutorialText(TMP_Text text)
     {
         if (text == null) return;
         if (text.GetComponent<LocalizationAutoBindingIgnore>() == null)

@@ -14,7 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_GroupName: Localization-String-Tables-Spanish (es)
   m_GUID: 96d6d6fbf23f1ff4f906652039aa8fde
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 9c34cbf62e2717246bb78b70f99ad65c
+    m_Address: Text_es
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: 46247d1e49be96e489b67e6f91b90973, type: 2}
   m_SchemaSet:

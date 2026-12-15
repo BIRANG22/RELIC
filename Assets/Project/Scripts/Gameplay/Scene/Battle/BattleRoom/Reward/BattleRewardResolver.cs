@@ -107,8 +107,13 @@ public class BattleRewardResolver : MonoBehaviour
     {
         BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
         MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
-        if (battle?.QuestRewardItemIds == null || map == null ||
-            !string.Equals(map.CurrentStage, "Stage1", System.StringComparison.OrdinalIgnoreCase))
+        if (battle?.QuestRewardItemIds == null || map == null)
+            return;
+
+        bool grantQuestRewards = map.ExpeditionRoute != null
+            ? MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map)
+            : string.Equals(map.CurrentStage, "Stage1", System.StringComparison.OrdinalIgnoreCase);
+        if (!grantQuestRewards)
             return;
 
         foreach (string savedItemId in battle.QuestRewardItemIds)

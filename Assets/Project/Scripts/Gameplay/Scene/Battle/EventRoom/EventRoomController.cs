@@ -545,7 +545,7 @@ public class EventRoomController : MonoBehaviour
         if (TutorialMapRoute.IsLastRoom(currentMapId))
         {
             SetNextButtonVisible(false);
-            sceneController.ShowTutorialCompletion();
+            sceneController.ShowExpeditionCompletion();
             return true;
         }
 

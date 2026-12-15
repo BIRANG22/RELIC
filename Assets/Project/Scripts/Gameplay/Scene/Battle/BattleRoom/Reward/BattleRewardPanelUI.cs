@@ -1155,7 +1155,8 @@ public class BattleRewardPanelUI : MonoBehaviour
                 {
                     string itemId = reward.RewardId.Trim();
 
-                    if (BagItemStackUtility.CanAddItem(runtime.BagItemIds, itemId, MaxBagItemCount))
+                    if (IsRequiredRecoveryItem(itemId) ||
+                        BagItemStackUtility.CanAddItem(runtime.BagItemIds, itemId, MaxBagItemCount))
                     {
                         int amount = Mathf.Max(1, reward.Amount);
 
@@ -1210,7 +1211,8 @@ public class BattleRewardPanelUI : MonoBehaviour
         BattleRuntimeData runtime = DataManager.Instance.BattleRuntimeStore.GetOrCreate();
         runtime.BagItemIds ??= new List<string>();
 
-        if (BagItemStackUtility.CanAddItem(runtime.BagItemIds, reward.RewardId, MaxBagItemCount))
+        if (IsRequiredRecoveryItem(reward.RewardId) ||
+            BagItemStackUtility.CanAddItem(runtime.BagItemIds, reward.RewardId, MaxBagItemCount))
             return true;
 
         ShowWarning(string.Format(
@@ -1218,6 +1220,13 @@ public class BattleRewardPanelUI : MonoBehaviour
         // The blocked reward remains claimable after the player discards an item.
         BattleBagPanelUI.OpenBattleBagForFullReward();
         return false;
+    }
+
+    private static bool IsRequiredRecoveryItem(string itemId)
+    {
+        MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
+        return MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map) &&
+               string.Equals(itemId, map.ExpeditionRoute.RecoveryItemId, StringComparison.OrdinalIgnoreCase);
     }
 
     private void ShowWarning(string message)

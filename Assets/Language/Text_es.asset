@@ -7902,6 +7902,31 @@ MonoBehaviour:
     m_Localized: "Al derrotar a un enemigo, recuperas {ValueRate1} de man\xE1."
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975888
+    m_Localized: "\xBFQuieres descartar este objeto?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975889
+    m_Localized: "\xBFQuieres usar este consumible?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975890
+    m_Localized: "\xBFQuieres extraer esta reliquia?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975891
+    m_Localized: Zona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975892
+    m_Localized: En esta zona ocurre un suceso fijo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975893
+    m_Localized: "Recupera el n\xFAcleo del despertar en tu primera expedici\xF3n
+      para desbloquear la fabricaci\xF3n."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

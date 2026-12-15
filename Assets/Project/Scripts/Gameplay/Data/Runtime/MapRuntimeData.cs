@@ -24,6 +24,7 @@ namespace Relic.Gameplay.Data
         public string MapGenerationKey;
 
         public List<GeneratedMapNodeData> GeneratedNodes = new();
+        public ExpeditionRouteState ExpeditionRoute;
     }
 
     public static class BattleMapRuntimeGenerationPolicy
@@ -193,7 +194,7 @@ namespace Relic.Gameplay.Data
                 for (int j = 0; j < runtime.GeneratedNodes.Count; j++)
                 {
                     GeneratedMapNodeData candidate = runtime.GeneratedNodes[j];
-                    if (candidate == null || candidate.NodeIndex != nextNodeIndex)
+                    if (candidate == null || candidate.NodeIndex != nextNodeIndex || !IsExpeditionNodePlayable(runtime, candidate))
                         continue;
 
                     result.Add(candidate);
@@ -204,11 +205,27 @@ namespace Relic.Gameplay.Data
             return result;
         }
 
+        public static bool IsExpeditionNodePlayable(MapRuntimeData runtime, GeneratedMapNodeData node) =>
+            node != null && (runtime?.ExpeditionRoute == null ||
+                node.LayerIndex <= runtime.ExpeditionRoute.LastPlayableLayer);
+
+        public static bool IsExpeditionEnd(MapRuntimeData runtime)
+        {
+            return runtime?.ExpeditionRoute != null &&
+                FindCurrentNode(runtime)?.LayerIndex == runtime.ExpeditionRoute.LastPlayableLayer;
+        }
+
+        public static bool IsPendingExpeditionRecovery(MapRuntimeData runtime)
+        {
+            return runtime?.ExpeditionRoute?.FirstRecovery == true &&
+                FindCurrentNode(runtime)?.LayerIndex == runtime.ExpeditionRoute.FirstBossLayer;
+        }
+
         public static bool IsNodeClickableFromCurrentProgress(
             MapRuntimeData runtime,
             GeneratedMapNodeData node)
         {
-            if (runtime == null || node == null)
+            if (runtime == null || !IsExpeditionNodePlayable(runtime, node))
                 return false;
 
             if (runtime.CurrentNodeIndex < 0)

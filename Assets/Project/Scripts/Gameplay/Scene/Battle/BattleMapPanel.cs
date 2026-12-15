@@ -35,6 +35,8 @@ public class BattleMapPanel : MonoBehaviour
         isNextNodeSelectionProcessing = false;
         gameObject.SetActive(true);
         Prepare(mapRuntime);
+        MapRoomSelectionResolver.PrepareExpeditionChoices(runtime, DataManager.Instance?.MapDatabase?.GetAll());
+        runtimeStore?.Set(runtime);
         SpawnMapView();
         ShowCurrentNodeInfo();
         partyInfoPresenter?.RefreshFromRuntime();
@@ -102,6 +104,31 @@ public class BattleMapPanel : MonoBehaviour
 
         Debug.Log($"[BattleMapPanel] Stage: {runtime.CurrentStage}");
 
+        ExpeditionMapRules expedition = selectedMapTemplate?.ExpeditionRules;
+        if (expedition?.Enabled == true)
+        {
+            bool recovered = DataManager.Instance.LobbyRuntimeStore.Get()?.IsExpeditionCraftingUnlocked == true;
+            if (!expedition.TryBuild(
+                    mapPool, battleRuntime?.IsDemoBattle == true, recovered,
+                    BattleErosionEffectService.ShouldRemoveRestRoom, BattleErosionEffectService.ShouldRemoveShopRoom,
+                    out var expeditionNodes, out var expeditionRoute))
+            {
+                Debug.LogError("[BattleMapPanel] Expedition map or boss configuration is invalid.", this);
+                return;
+            }
+
+            runtime.GeneratedNodes = expeditionNodes;
+            runtime.ExpeditionRoute = expeditionRoute;
+            runtime.IsManualMapTemplate = true;
+            runtime.ManualMapTemplateKey = manualTemplateKey;
+            runtime.MapGenerationKey = generationKey;
+            runtime.IsRunInitialized = true;
+            BattleMapRuntimeGenerationPolicy.ResetProgressForRegeneratedMap(runtime);
+            runtimeStore.Set(runtime);
+            return;
+        }
+
+        runtime.ExpeditionRoute = null;
         BattleMapGenerationResult generationResult = BattleMapGenerationResolver.GenerateResult(
             mapPool,
             runtime.SelectedChapterId,
@@ -137,6 +164,16 @@ public class BattleMapPanel : MonoBehaviour
             return $"BattleMapGeneration:{MapDataResolutionVersion}:{randomExclusionKey.Trim()}";
 
         return $"BattleMapGeneration:{MapDataResolutionVersion}:{manualTemplateKey.Trim()}|{randomExclusionKey.Trim()}";
+    }
+
+    public GameObject ResolveExpeditionBackground(string backgroundId)
+    {
+        if (string.IsNullOrEmpty(backgroundId))
+            return null;
+
+        ManualBattleMapTemplate template = BattleMapTemplateSelection.Resolve(
+            DataManager.Instance?.BattleRuntimeStore?.Get(), manualMapTemplate, demoManualMapTemplate);
+        return template?.ExpeditionRules?.ResolveBackground(backgroundId);
     }
 
     private void SpawnMapView()
