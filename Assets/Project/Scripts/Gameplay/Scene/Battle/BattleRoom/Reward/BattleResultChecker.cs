@@ -227,21 +227,20 @@ public class BattleResultChecker : MonoBehaviour
         // The tutorial dialogue runs only once the reward slots are visible.
         MapRuntimeData tutorialMap = DataManager.Instance?.MapRuntimeStore?.Get();
         bool isFirstTutorialReward =
+            (TutorialMapRoute.ShowTutorial || TutorialMapRoute.ShowTutorialGuide) &&
             DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-            string.Equals(tutorialMap?.CurrentMapId, "Map_27", System.StringComparison.OrdinalIgnoreCase);
+            string.Equals(tutorialMap?.CurrentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle), System.StringComparison.OrdinalIgnoreCase);
         if (isFirstTutorialReward && rewardPanel != null)
             rewardPanel.SetTutorialRewardIntroPending(true);
 
         battleWinPresentationRoutine = null;
         bool isLastTutorialBattle =
             DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-            TutorialMapRoute.IsFinalBattle(
-                DataManager.Instance,
-                DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId);
+            TutorialMapRoute.IsLastRoom(DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId);
         if (isLastTutorialBattle)
         {
-            if (!OpenRewardPanel(OpenExplorationResultPanel, requireContinueButton: true))
-                OpenExplorationResultPanel();
+            if (!OpenRewardPanel(CompleteTutorialBattle, requireContinueButton: true))
+                CompleteTutorialBattle();
         }
         else if (isBossNode)
         {
@@ -259,7 +258,7 @@ public class BattleResultChecker : MonoBehaviour
             yield return rewardPanel.WaitForAllRewardSlotsRevealed();
             TutorialBattleSequence tutorial = Object.FindFirstObjectByType<TutorialBattleSequence>(FindObjectsInactive.Include);
             if (tutorial != null)
-                yield return tutorial.PlayVictoryDialogueAndGuide("Map_27");
+                yield return tutorial.PlayVictoryDialogueAndGuide(TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle));
             else
                 Debug.LogWarning("[BattleResultChecker] TutorialBattleSequence missing; victory dialogue skipped.", this);
             rewardPanel.SetTutorialRewardIntroPending(false);
@@ -356,6 +355,12 @@ public class BattleResultChecker : MonoBehaviour
         // 선택 캐릭터 상태는 변경하지 않습니다.
     }
 
+    private void CompleteTutorialBattle()
+    {
+        MarkCurrentBattleNodeCleared();
+        OpenExplorationResultPanel();
+    }
+
     private void OpenExplorationResultPanel()
     {
         if (explorationResultPanel == null)
@@ -429,9 +434,7 @@ public class BattleResultChecker : MonoBehaviour
         SaveSystem.Instance?.SaveCheckpoint(resume);
         bool isFinalTutorialBattle =
             DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-            TutorialMapRoute.IsFinalBattle(
-                DataManager.Instance,
-                DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId);
+            TutorialMapRoute.IsLastRoom(DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId);
         rewardPanel.SetTutorialArrivalLabel(isFinalTutorialBattle);
         rewardPanel.SetContinueWithGainButton(onRewardFlowCompleted == null || requireContinueButton);
         SetNextButtonVisible(false);
@@ -473,14 +476,12 @@ public class BattleResultChecker : MonoBehaviour
     // Continue 복원 전용: 보상 수령 완료 뒤 정상 전투 종료와 같은 Next/보스 선택 UI를 재구성한다.
     public bool IsBossRewardNodeForPresentation() => IsCurrentNodeBoss() ||
         (DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-         TutorialMapRoute.IsFinalBattle(DataManager.Instance,
-             DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId));
+         TutorialMapRoute.IsLastRoom(DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId));
 
     public void RestoreBattleRewardCompletionPresentation()
     {
         if (DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-            TutorialMapRoute.IsFinalBattle(DataManager.Instance,
-                DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId))
+            TutorialMapRoute.IsLastRoom(DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId))
         {
             OpenExplorationResultPanel();
             return;
@@ -576,8 +577,15 @@ public class BattleResultChecker : MonoBehaviour
             return false;
 
         string currentMapId = data.MapRuntimeStore?.Get()?.CurrentMapId;
-        if (!TutorialMapRoute.TryGetNext(data, currentMapId, out string nextMapId))
-            return false;
+        if (!TutorialMapRoute.TryGetNext(currentMapId, out string nextMapId))
+        {
+            if (TutorialMapRoute.IsLastRoom(currentMapId))
+                CompleteTutorialBattle();
+            else
+                Debug.LogError($"[BattleResultChecker] Tutorial room is missing from the route: {currentMapId}", this);
+
+            return true;
+        }
 
         sceneController.OpenTutorialMapDirect(nextMapId, () => SetNextButtonVisible(false));
         return true;

@@ -519,10 +519,6 @@ public class EventRoomController : MonoBehaviour
 
             CompleteCurrentNode();
 
-            // 튜토리얼 이벤트 종료 후에는 일반 지도를 건너뛰고 다음 전투방으로 직접 이동합니다.
-            if (TryContinueTutorialRoute())
-                return;
-
             ReturnToMap(() => SetNextButtonVisible(false));
             return;
         }
@@ -539,39 +535,39 @@ public class EventRoomController : MonoBehaviour
         ReturnToMap(() => SetNextButtonVisible(false));
     }
 
-    private bool TryContinueTutorialRoute()
+    private bool TryContinueTutorialRoute(BattleSceneController sceneController, System.Action onCovered)
     {
         DataManager data = DataManager.Instance;
         if (data?.BattleRuntimeStore?.Get()?.IsTutorialBattle != true)
             return false;
 
         string currentMapId = data.MapRuntimeStore?.Get()?.CurrentMapId;
-        if (!TutorialMapRoute.TryGetNext(data, currentMapId, out string nextMapId))
+        if (TutorialMapRoute.IsLastRoom(currentMapId))
         {
-            // 튜토리얼 진행 중에는 일반 탐사 지도로 복귀하지 않습니다.
-            Debug.LogError($"[EventRoomController] Tutorial route not found after {currentMapId}.", this);
+            SetNextButtonVisible(false);
+            sceneController.ShowTutorialCompletion();
             return true;
         }
 
-        BattleSceneController sceneController =
-            Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
-        if (sceneController == null)
+        if (!TutorialMapRoute.TryGetNext(currentMapId, out string nextMapId))
         {
-            Debug.LogError("[EventRoomController] BattleSceneController is missing for tutorial route.", this);
+            Debug.LogError($"[EventRoomController] Tutorial room is missing from the route: {currentMapId}", this);
             return true;
         }
 
-        // Haze joins only after the second tutorial event (Event_T_02 / Map_30).
-        if (string.Equals(currentMapId, TutorialBattleEntrySetup.SecondTutorialEventMapId,
-            System.StringComparison.OrdinalIgnoreCase) &&
+        if (TutorialMapRoute.GetProfile(currentMapId) == TutorialRoomProfile.HazeEvent &&
             !TutorialBattleEntrySetup.TryPrepareSecondBattleParty(data))
         {
-            Debug.LogError("[EventRoomController] Failed to prepare Haze after tutorial event 2.", this);
+            Debug.LogError("[EventRoomController] Failed to prepare Haze after the tutorial event.", this);
             return true;
         }
 
         BattleRewardPanelUI.LockNextButtonVisual(nextButton);
-        sceneController.OpenTutorialMapDirect(nextMapId, () => SetNextButtonVisible(false));
+        sceneController.OpenTutorialMapDirect(nextMapId, () =>
+        {
+            SetNextButtonVisible(false);
+            onCovered?.Invoke();
+        });
         return true;
     }
 
@@ -1857,7 +1853,7 @@ public class EventRoomController : MonoBehaviour
         if (result.Accepted &&
             DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
             string.Equals(DataManager.Instance.MapRuntimeStore?.Get()?.CurrentMapId,
-                TutorialBattleEntrySetup.FirstTutorialEventMapId, System.StringComparison.OrdinalIgnoreCase) &&
+                TutorialMapRoute.GetMapId(TutorialRoomProfile.KayaEvent), System.StringComparison.OrdinalIgnoreCase) &&
             string.Equals(choice.ResultType?.Trim(), "Gain", System.StringComparison.OrdinalIgnoreCase) &&
             !string.IsNullOrWhiteSpace(choice.ResultTarget) &&
             choice.ResultTarget.StartsWith("Relic_", System.StringComparison.OrdinalIgnoreCase) &&
@@ -6692,41 +6688,42 @@ public class EventRoomController : MonoBehaviour
         string currentMapId = DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId;
         string currentEventId = EventIdUtility.Normalize(currentEventDefinition?.EventId ?? pendingEventId);
         bool isFirstTutorialEvent =
-            string.Equals(currentMapId, TutorialBattleEntrySetup.FirstTutorialEventMapId,
+            string.Equals(currentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.KayaEvent),
                 StringComparison.OrdinalIgnoreCase) ||
             string.Equals(currentEventId, "Event_T_01", StringComparison.OrdinalIgnoreCase);
         bool isSecondTutorialEvent =
-            string.Equals(currentMapId, TutorialBattleEntrySetup.SecondTutorialEventMapId,
+            string.Equals(currentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.HazeEvent),
                 StringComparison.OrdinalIgnoreCase) ||
             string.Equals(currentEventId, "Event_T_02", StringComparison.OrdinalIgnoreCase);
         if ((isFirstTutorialEvent || isSecondTutorialEvent) && isActiveAndEnabled && isDataEventActive && !isEventResolved)
         {
-            TutorialBattleSequence sequence = FindFirstObjectByType<TutorialBattleSequence>(FindObjectsInactive.Include);
-            if (sequence == null)
+            bool isHazeEvent = isSecondTutorialEvent && !isFirstTutorialEvent;
+            if (TutorialMapRoute.ShowTutorial)
             {
-                BattleSceneController scene = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
-                if (scene != null)
-                    sequence = scene.gameObject.AddComponent<TutorialBattleSequence>();
-            }
-            if (sequence != null)
-            {
-                Debug.Log($"[EventRoomController] Starting {(isSecondTutorialEvent && !isFirstTutorialEvent ? "Tutorial_04" : "Tutorial_02")} dialogue; map={currentMapId}, event={currentEventId}.", this);
-                if (isSecondTutorialEvent && !isFirstTutorialEvent)
-                    yield return sequence.PlaySecondEventEntranceDialogue();
+                TutorialBattleSequence sequence = FindFirstObjectByType<TutorialBattleSequence>(FindObjectsInactive.Include);
+                if (sequence == null)
+                {
+                    BattleSceneController scene = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
+                    if (scene != null)
+                        sequence = scene.gameObject.AddComponent<TutorialBattleSequence>();
+                }
+
+                if (sequence != null)
+                {
+                    if (isHazeEvent)
+                        yield return sequence.PlaySecondEventEntranceDialogue();
+                    else
+                        yield return sequence.PlayFirstEventEntranceDialogue();
+                }
                 else
-                    yield return sequence.PlayFirstEventEntranceDialogue();
-                // Both event tutorials reveal choices before presenting their guide.
-                pendingTutorialEventGuide = isActiveAndEnabled && isDataEventActive && !isEventResolved;
-                pendingTutorialEventGuideIndex = isSecondTutorialEvent && !isFirstTutorialEvent ? "Index05" : "Index03";
+                    Debug.LogError($"[EventRoomController] Tutorial dialogue controller missing for {currentEventId}.", this);
             }
-            else
-                Debug.LogError($"[EventRoomController] Tutorial event dialogue cannot start: TutorialBattleSequence/BattleSceneController missing; map={currentMapId}, event={currentEventId}.", this);
-        }
-        else if (string.Equals(currentEventId, "Event_T_01", StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(currentMapId, TutorialBattleEntrySetup.FirstTutorialEventMapId, StringComparison.OrdinalIgnoreCase) ||
-                 isSecondTutorialEvent)
-        {
-            Debug.LogWarning($"[EventRoomController] Tutorial event dialogue skipped: active={isActiveAndEnabled}, dataEvent={isDataEventActive}, resolved={isEventResolved}, map={currentMapId}, event={currentEventId}.", this);
+
+            pendingTutorialEventGuide = TutorialMapRoute.ShowTutorialGuide &&
+                isActiveAndEnabled && isDataEventActive && !isEventResolved;
+            pendingTutorialEventGuideIndex = pendingTutorialEventGuide
+                ? (isHazeEvent ? "Index05" : "Index03")
+                : null;
         }
 
         eventEntranceTitleRoutine = null;
@@ -6857,7 +6854,6 @@ public class EventRoomController : MonoBehaviour
             BattleSceneController scene = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
             if (scene != null && !string.IsNullOrEmpty(guideIndex))
             {
-                if (guideIndex == "Index05") TutorialGuideController.UnlockIndex(guideIndex);
                 scene.SpawnTutorialGuideAfterDialogue(guideIndex);
                 yield return null;
                 while (TutorialGuideController.IsModalOpen && isActiveAndEnabled && !isEventResolved)
@@ -7014,6 +7010,9 @@ public class EventRoomController : MonoBehaviour
 
         if (sceneController != null)
         {
+            if (TryContinueTutorialRoute(sceneController, onCovered))
+                return;
+
             BattleRewardPanelUI.LockNextButtonVisual(nextButton);
             sceneController.ReturnToMap(onCovered);
         }

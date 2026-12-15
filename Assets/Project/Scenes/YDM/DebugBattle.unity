@@ -51334,7 +51334,7 @@ MonoBehaviour:
     prefab: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
   - minRow: 1
     maxRow: 1
-    mapId: Map_18
+    mapId: Map_211
     prefab: {fileID: 5645404833994028523, guid: e74dfb5d9c1a2d54cb0af60bd9f05ea0, type: 3}
   st1BossPrefab: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
   timedObjectRevealSequence: {fileID: 1761047532}
@@ -129504,7 +129504,7 @@ MonoBehaviour:
   autoFindAllySpawnPoints: 1
   characterResourcesUI: {fileID: 0}
   skipAllyRootMapIds:
-  - Map_27
+  - Map_001
   refreshWhenMapOpens: 1
   boardPresentation: {fileID: 880141400003}
   faceEventCharactersToCamera: 1
@@ -140445,6 +140445,7 @@ MonoBehaviour:
   skillVfxDatabase: {fileID: 11400000, guid: 64d6b86b66c94a0fa7609aa53000565e, type: 2}
   skillRewardPoolDatabase: {fileID: 11400000, guid: 3d6d0559fac6432f91912eab4d583f92, type: 2}
   mapVisualDatabase: {fileID: 0}
+  tutorialRoomDatabase: {fileID: 11400000, guid: 9f8709ec5ac748ffa1f9957cee19c8e4, type: 2}
   erosionIconDatabase: {fileID: 0}
   monsterSkillAttackOverrideDatabase: {fileID: 11400000, guid: 5287c423834c52a901418efad1438056, type: 2}
   monsterSkillVfxDatabase: {fileID: 11400000, guid: 739d0eb83332a3321431a2a289832848, type: 2}

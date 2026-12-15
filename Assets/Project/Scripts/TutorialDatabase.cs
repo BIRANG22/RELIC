@@ -59,7 +59,7 @@ namespace Relic.Gameplay.Data
         public IReadOnlyList<TutorialData> GetForMap(string mapId)
         {
             if (string.IsNullOrWhiteSpace(mapId)) return Array.Empty<TutorialData>();
-            return steps.Where(x => string.Equals(x.MapId, mapId, StringComparison.OrdinalIgnoreCase)).ToArray();
+            return steps.Where(step => SameId(step.MapId, mapId)).ToArray();
         }
 
         public bool HasForMap(string mapId)
@@ -68,12 +68,32 @@ namespace Relic.Gameplay.Data
 
             for (int i = 0; i < steps.Count; i++)
             {
-                if (string.Equals(steps[i].MapId, mapId, StringComparison.OrdinalIgnoreCase))
+                if (SameId(steps[i].MapId, mapId))
                     return true;
             }
 
             return false;
         }
+
+        public string GetMapId(string tutorialId)
+        {
+            if (string.IsNullOrWhiteSpace(tutorialId))
+                return string.Empty;
+
+            return steps.FirstOrDefault(step => SameId(step.TutorialId, tutorialId) &&
+                                                !string.IsNullOrWhiteSpace(step.MapId))?.MapId ?? string.Empty;
+        }
+
+        public string GetTutorialId(string mapId)
+        {
+            if (string.IsNullOrWhiteSpace(mapId))
+                return string.Empty;
+
+            return steps.FirstOrDefault(step => SameId(step.MapId, mapId))?.TutorialId ?? string.Empty;
+        }
+
+        private static bool SameId(string left, string right) =>
+            string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
 
         public TutorialData GetFirstEntry()
         {

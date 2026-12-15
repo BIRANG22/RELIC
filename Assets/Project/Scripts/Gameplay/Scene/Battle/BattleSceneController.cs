@@ -426,13 +426,33 @@ public class BattleSceneController : MonoBehaviour
         isStarted = true;
     }
 
-    // New data-driven tutorial guide. This is separate from the demo entry panel.
-    // Called only when the four opening dialogues have fully closed.
+    // The short interactive prompts can run without opening a TutorialGuide panel.
     public void SpawnTutorialGuideAfterDialogue(string indexId)
+    {
+        if (TutorialMapRoute.ShowTutorialGuide)
+            ShowTutorialGuidePanel(indexId);
+
+        if (!TutorialMapRoute.ShowTutorial)
+            return;
+
+        bool opening = string.Equals(indexId, "Index01", StringComparison.OrdinalIgnoreCase);
+        bool monsterInfo = string.Equals(indexId, "Index04", StringComparison.OrdinalIgnoreCase);
+        if (!opening && !monsterInfo)
+            return;
+
+        TutorialFocusGuideRunner runner = GetComponent<TutorialFocusGuideRunner>();
+        if (runner == null) runner = gameObject.AddComponent<TutorialFocusGuideRunner>();
+        if (monsterInfo)
+            runner.BeginMonsterInfoAfterPanel(TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle));
+        else
+            runner.BeginAfterPanel(TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle));
+    }
+
+    private void ShowTutorialGuidePanel(string indexId)
     {
         if (tutorialGuidePrefab == null)
         {
-            Debug.LogError("[BattleSceneController] TutorialGuidePrefab is not assigned. Assign the NEW TutorialGuidePanel prefab with TutorialGuideController.", this);
+            Debug.LogError("[BattleSceneController] TutorialGuidePrefab is not assigned.", this);
             return;
         }
 
@@ -443,35 +463,15 @@ public class BattleSceneController : MonoBehaviour
             return;
         }
 
-        TutorialGuideController existing = parent.GetComponentInChildren<TutorialGuideController>(true);
-        if (existing != null)
+        TutorialGuideController panel = parent.GetComponentInChildren<TutorialGuideController>(true);
+        if (panel == null)
         {
-            existing.OpenIndex(indexId);
-            existing.transform.SetAsLastSibling();
-            if (string.Equals(indexId, "Index01", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(indexId, "Index04", StringComparison.OrdinalIgnoreCase))
-            {
-                TutorialFocusGuideRunner runner = GetComponent<TutorialFocusGuideRunner>();
-                if (runner == null) runner = gameObject.AddComponent<TutorialFocusGuideRunner>();
-                if (indexId == "Index04") runner.BeginMonsterInfoAfterPanel("Map_29");
-                else runner.BeginAfterPanel("Map_27");
-            }
-            return;
+            panel = Instantiate(tutorialGuidePrefab, parent, false);
+            panel.name = tutorialGuidePrefab.gameObject.name + "(Clone)";
         }
 
-        TutorialGuideController panel = Instantiate(tutorialGuidePrefab, parent, false);
-        panel.name = tutorialGuidePrefab.gameObject.name + "(Clone)";
         panel.transform.SetAsLastSibling();
         panel.OpenIndex(indexId);
-        // Continue the new interactive tutorial only after the guide panel closes.
-        if (string.Equals(indexId, "Index01", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(indexId, "Index04", StringComparison.OrdinalIgnoreCase))
-        {
-            TutorialFocusGuideRunner runner = GetComponent<TutorialFocusGuideRunner>();
-            if (runner == null) runner = gameObject.AddComponent<TutorialFocusGuideRunner>();
-            if (indexId == "Index04") runner.BeginMonsterInfoAfterPanel("Map_29");
-            else runner.BeginAfterPanel("Map_27");
-        }
     }
 
     private void TrySpawnTutorialEntryGuide()
@@ -1143,7 +1143,7 @@ public class BattleSceneController : MonoBehaviour
             return;
 
         string mapId = mapRuntime.CurrentMapId;
-        bool isTutorialRoute = TutorialMapRoute.IsTutorialMap(data, mapId);
+        bool isTutorialRoute = TutorialMapRoute.IsTutorialMap(mapId);
         if (!isTutorialRoute || !data.MapDatabase.TryGet(mapId, out MapData mapData) || mapData == null)
             return;
 
@@ -2001,6 +2001,20 @@ public class BattleSceneController : MonoBehaviour
         UpdateLastActiveRoomState();
     }
 
+    public void ShowTutorialCompletion()
+    {
+        ExplorationResultPanelUI resultPanel =
+            Object.FindFirstObjectByType<ExplorationResultPanelUI>(FindObjectsInactive.Include);
+        if (resultPanel == null)
+        {
+            Debug.LogError("[BattleSceneController] ExplorationResultPanelUI is missing.", this);
+            return;
+        }
+
+        BattleRewardCollector.Instance?.Clear();
+        resultPanel.Open();
+    }
+
     public void ReturnToMap()
     {
         ReturnToMap(null);
@@ -2260,7 +2274,7 @@ public class BattleSceneController : MonoBehaviour
     {
         DataManager data = DataManager.Instance;
         if (data?.BattleRuntimeStore?.Get()?.IsTutorialBattle != true) return false;
-        string firstMapId = data.TutorialDatabase?.GetFirstEntry()?.MapId;
+        string firstMapId = TutorialMapRoute.FirstMapId;
         string currentMapId = data.MapRuntimeStore?.Get()?.CurrentMapId;
         return !string.IsNullOrWhiteSpace(firstMapId) &&
                string.Equals(firstMapId, currentMapId, StringComparison.OrdinalIgnoreCase);
