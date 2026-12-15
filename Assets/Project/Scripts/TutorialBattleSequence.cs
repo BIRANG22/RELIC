@@ -208,7 +208,7 @@ public sealed class TutorialBattleSequence : MonoBehaviour
     // worksheet and dedicated tutorial map jointly identify these rewards.
     public static bool HasTutorialRewardSteps(string mapId, string tutorialId, int firstOrder, int lastOrder)
     {
-        var steps = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
+        var steps = TutorialMapRoute.GetTutorialSteps(mapId);
         if (steps == null) return false;
         foreach (TutorialData step in steps)
             if (step != null && string.Equals(step.TutorialId, tutorialId, StringComparison.OrdinalIgnoreCase) &&
@@ -250,8 +250,13 @@ public sealed class TutorialBattleSequence : MonoBehaviour
     {
         if (routine != null) StopCoroutine(routine);
         Cleanup();
-        IReadOnlyList<TutorialData> steps = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
-        if (steps == null || steps.Count == 0) return;
+        IReadOnlyList<TutorialData> steps = TutorialMapRoute.GetTutorialSteps(mapId);
+        bool showTutorial = steps != null && steps.Count > 0;
+        TutorialRoomProfile profile = TutorialMapRoute.GetProfile(mapId);
+        bool showOpeningGuide = TutorialMapRoute.ShowTutorialGuide &&
+            (profile == TutorialRoomProfile.OpeningBattle || profile == TutorialRoomProfile.MemoryBattle);
+        if (!showTutorial && !showOpeningGuide) return;
+
         ActiveTutorialMapId = mapId ?? string.Empty;
         initialHudReady = false;
         dialogueInputActive = false;
@@ -262,10 +267,10 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         ResolveUi();
         HideUi();
         CreateDialogueShield();
-        routine = StartCoroutine(Run(steps));
+        routine = StartCoroutine(Run(steps, showTutorial));
     }
 
-    private IEnumerator Run(IReadOnlyList<TutorialData> steps)
+    private IEnumerator Run(IReadOnlyList<TutorialData> steps, bool showTutorial)
     {
         // BattleRoomLoader owns monster creation, enemy intent planning and the
         // normal battle-start presentation. It signals this runner only after
@@ -273,6 +278,33 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         while (!initialHudReady) yield return null;
         while (BattleSceneController.IsBattleRoomIntroPlaying || BattleMapIntroText.IsAnyPlayingOrVisible())
             yield return null;
+        if (showTutorial)
+            yield return PlayOpeningDialogue(steps);
+
+        // Preserve Map_005 before Cleanup resets ActiveTutorialMapId.
+        string currentMap = ActiveTutorialMapId;
+        string guideIndex = string.Equals(currentMap, TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle), StringComparison.OrdinalIgnoreCase)
+            ? "Index04" : "Index01";
+        Cleanup();
+        // Release the dialogue raycast shield before displaying the guide.
+        // Spawn next frame so Destroy(shield) completes first.
+        yield return null;
+        if (string.Equals(currentMap, TutorialMapRoute.GetMapId(TutorialRoomProfile.PartyBattle), StringComparison.OrdinalIgnoreCase))
+        {
+            TutorialFocusGuideRunner focus = GetComponent<TutorialFocusGuideRunner>();
+            if (focus == null) focus = gameObject.AddComponent<TutorialFocusGuideRunner>();
+            focus.BeginTutorial05(currentMap);
+            enabled = false;
+            yield break;
+        }
+        BattleSceneController scene = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
+        if (scene != null) scene.SpawnTutorialGuideAfterDialogue(guideIndex);
+        else Debug.LogError("[TutorialBattleSequence] BattleSceneController missing; guide not opened.", this);
+        enabled = false;
+    }
+
+    private IEnumerator PlayOpeningDialogue(IReadOnlyList<TutorialData> steps)
+    {
         // The initial HUD-ready event occurs while BattleTurnExecutor is still
         // holding player input locked, so its reservation grid is hidden.
         // Show it explicitly and wait for a visible grid AND character selection.
@@ -339,63 +371,48 @@ public sealed class TutorialBattleSequence : MonoBehaviour
             yield return RevealAndAdvance();
             if (dialogRoot != null) dialogRoot.SetActive(false);
         }
-        // Preserve Map_31 before Cleanup resets ActiveTutorialMapId.
-        string currentMap = ActiveTutorialMapId;
-        string guideIndex = string.Equals(currentMap, "Map_29", StringComparison.OrdinalIgnoreCase)
-            ? "Index04" : "Index01";
-        Cleanup();
-        // Release the dialogue raycast shield before displaying the guide.
-        // Spawn next frame so Destroy(shield) completes first.
-        yield return null;
-        if (string.Equals(currentMap, "Map_31", StringComparison.OrdinalIgnoreCase))
-        {
-            TutorialFocusGuideRunner focus = GetComponent<TutorialFocusGuideRunner>();
-            if (focus == null) focus = gameObject.AddComponent<TutorialFocusGuideRunner>();
-            focus.BeginTutorial05(currentMap);
-            enabled = false;
-            yield break;
-        }
-        TutorialGuideController.UnlockIndex(guideIndex);
-        BattleSceneController scene = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
-        if (scene != null) scene.SpawnTutorialGuideAfterDialogue(guideIndex);
-        else Debug.LogError("[TutorialBattleSequence] BattleSceneController missing; guide not opened.", this);
-        enabled = false;
     }
 
     // Reuse the opening dialogue presentation for the first battle's victory lines.
     // Called after the battle-end text and before the reward panel is opened.
     public IEnumerator PlayVictoryDialogueAndGuide(string mapId)
     {
-        IReadOnlyList<TutorialData> steps = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
-        if (steps == null) yield break;
-
+        IReadOnlyList<TutorialData> steps = TutorialMapRoute.GetTutorialSteps(mapId);
         var victoryLines = new List<TutorialData>();
-        foreach (TutorialData item in steps)
-            if (item != null && item.Order >= 13 && item.Order <= 15 &&
-                string.Equals(item.TextOutput, "Dialogbox", StringComparison.OrdinalIgnoreCase))
-                victoryLines.Add(item);
-        if (victoryLines.Count == 0) yield break;
-        victoryLines.Sort((a, b) => a.Order.CompareTo(b.Order));
-
-        dialoguePresentationRunning = true;
-        dialogueInputActive = true;
-        ActiveTutorialMapId = mapId;
-        ResolveUi();
-        HideUi();
-        CreateDialogueShield();
-        try
+        if (steps != null)
         {
-            foreach (TutorialData line in victoryLines)
+            foreach (TutorialData item in steps)
+                if (item != null && item.Order >= 13 && item.Order <= 15 &&
+                    string.Equals(item.TextOutput, "Dialogbox", StringComparison.OrdinalIgnoreCase))
+                    victoryLines.Add(item);
+        }
+
+        if (victoryLines.Count > 0)
+        {
+            victoryLines.Sort((a, b) => a.Order.CompareTo(b.Order));
+            dialoguePresentationRunning = true;
+            dialogueInputActive = true;
+            ActiveTutorialMapId = mapId;
+            ResolveUi();
+            HideUi();
+            CreateDialogueShield();
+            try
             {
-                ShowDialogue(line);
-                yield return RevealAndAdvance();
-                if (dialogRoot != null) dialogRoot.SetActive(false);
+                foreach (TutorialData line in victoryLines)
+                {
+                    ShowDialogue(line);
+                    yield return RevealAndAdvance();
+                    if (dialogRoot != null) dialogRoot.SetActive(false);
+                }
+            }
+            finally
+            {
+                Cleanup();
             }
         }
-        finally
-        {
-            Cleanup();
-        }
+
+        if (!TutorialMapRoute.ShowTutorialGuide)
+            yield break;
 
         // The shield must be destroyed before the modal guide takes input.
         yield return null;
@@ -414,14 +431,14 @@ public sealed class TutorialBattleSequence : MonoBehaviour
     // Event tutorial: play sheet-defined dialogue after the title and room intro,
     // before the event choices enter the screen.
     public IEnumerator PlayFirstEventEntranceDialogue() =>
-        PlayEventEntranceDialogue(TutorialBattleEntrySetup.FirstTutorialEventMapId, "Tutorial_02", 2);
+        PlayEventEntranceDialogue(TutorialMapRoute.GetMapId(TutorialRoomProfile.KayaEvent), "Tutorial_02", 2);
 
     public IEnumerator PlaySecondEventEntranceDialogue() =>
-        PlayEventEntranceDialogue(TutorialBattleEntrySetup.SecondTutorialEventMapId, "Tutorial_04", 4);
+        PlayEventEntranceDialogue(TutorialMapRoute.GetMapId(TutorialRoomProfile.HazeEvent), "Tutorial_04", 4);
 
     private IEnumerator PlayEventEntranceDialogue(string mapId, string tutorialId, int lastOrder)
     {
-        IReadOnlyList<TutorialData> steps = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
+        IReadOnlyList<TutorialData> steps = TutorialMapRoute.GetTutorialSteps(mapId);
         if (steps == null || steps.Count == 0)
         {
             Debug.LogError($"[TutorialBattleSequence] {tutorialId} {mapId} rows are not loaded in TutorialDatabase. Reimport the Tutorial sheet from GameData.xlsx into Unity game data.", this);
@@ -482,7 +499,7 @@ public sealed class TutorialBattleSequence : MonoBehaviour
     // Dialogue orders 16+ are intentionally data-driven; an empty range is a no-op.
     public IEnumerator PlayFirstRelicRewardDialogue()
     {
-        IReadOnlyList<TutorialData> steps = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_27");
+        IReadOnlyList<TutorialData> steps = TutorialMapRoute.GetTutorialSteps(TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle));
         if (steps == null) yield break;
 
         var lines = new List<TutorialData>();
@@ -504,7 +521,7 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         }
         dialoguePresentationRunning = true;
         dialogueInputActive = true;
-        ActiveTutorialMapId = "Map_27";
+        ActiveTutorialMapId = TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle);
         ResolveUi();
         HideUi();
         CreateDialogueShield();
@@ -529,8 +546,8 @@ public sealed class TutorialBattleSequence : MonoBehaviour
     // Tutorial_02 reward continuation; retained alongside Tutorial_03 guides.
     public IEnumerator PlaySecondTutorialRelicRewardDialogue()
     {
-        const string mapId = "Map_28";
-        var steps = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
+        string mapId = TutorialMapRoute.GetMapId(TutorialRoomProfile.KayaEvent);
+        var steps = TutorialMapRoute.GetTutorialSteps(mapId);
         if (steps == null) yield break;
         var lines = new List<TutorialData>();
         foreach (TutorialData item in steps)
@@ -571,13 +588,13 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         }
     }
 
-    // Runs after Map_29 Skill_panel's entry animations, before memory selection.
+    // Runs after Map_003 Skill_panel's entry animations, before memory selection.
     // Only dialogue orders 26-27 are played here. The next selection guide is
     // deliberately not started until its Tutorial sheet row is authored.
     public IEnumerator PlayThirdTutorialSkillRewardDialogue()
     {
-        const string mapId = "Map_29";
-        var steps = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
+        string mapId = TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle);
+        var steps = TutorialMapRoute.GetTutorialSteps(mapId);
         if (steps == null) yield break;
         var lines = new List<TutorialData>();
         foreach (TutorialData item in steps)

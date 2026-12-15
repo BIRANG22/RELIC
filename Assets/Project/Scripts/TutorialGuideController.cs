@@ -97,6 +97,8 @@ public sealed class TutorialGuideController : MonoBehaviour
 
     public void OpenIndex(string indexId)
     {
+        if (!TutorialMapRoute.ShowTutorialGuide) return;
+
         UnlockIndex(indexId);
         gameObject.SetActive(true);
         EnsureBound();
@@ -138,6 +140,12 @@ public sealed class TutorialGuideController : MonoBehaviour
 
     private void OnEnable()
     {
+        if (!TutorialMapRoute.ShowTutorialGuide)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
         IsModalOpen = true;
         if (modalBlocker != null) modalBlocker.SetActive(true);
         LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;

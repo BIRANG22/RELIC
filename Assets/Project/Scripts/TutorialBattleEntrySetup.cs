@@ -8,11 +8,6 @@ using UnityEngine;
 /// </summary>
 public static class TutorialBattleEntrySetup
 {
-    public static string FirstTutorialMapId => DataManager.Instance?.TutorialDatabase?.GetFirstEntry()?.MapId ?? string.Empty;
-    public const string SecondTutorialMapId = "Map_29";
-    public const string FirstTutorialEventMapId = "Map_28";
-    public const string SecondTutorialEventMapId = "Map_30";
-    public const string ThirdTutorialMapId = "Map_31";
     public const string HiltCharacterId = "Char_01";
     public const string HazeCharacterId = "Char_03";
     public const string KayaCharacterId = "Char_02";
@@ -35,6 +30,9 @@ public static class TutorialBattleEntrySetup
         }
 
         dataManager.Initialize();
+
+        if (!TutorialMapRoute.Validate(dataManager.MapDatabase))
+            return false;
 
         TutorialData entry = dataManager.TutorialDatabase?.GetFirstEntry();
         if (entry == null)
@@ -361,9 +359,9 @@ public static class TutorialBattleEntrySetup
             return false;
         }
 
-        if (!dataManager.MapDatabase.TryGet(FirstTutorialMapId, out MapData tutorialMap) || tutorialMap == null)
+        if (!dataManager.MapDatabase.TryGet(TutorialMapRoute.FirstMapId, out MapData tutorialMap) || tutorialMap == null)
         {
-            Debug.LogError($"[TutorialBattleEntrySetup] Tutorial map data was not found: {FirstTutorialMapId}");
+            Debug.LogError($"[TutorialBattleEntrySetup] Tutorial map data was not found: {TutorialMapRoute.FirstMapId}");
             return false;
         }
 
