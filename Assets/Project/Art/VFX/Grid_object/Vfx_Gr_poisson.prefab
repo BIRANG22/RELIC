@@ -117,6 +117,7 @@ GameObject:
   - component: {fileID: 2764893236833711709}
   - component: {fileID: 1883596238492093184}
   - component: {fileID: 4829093618030990336}
+  - component: {fileID: 249878342599477454}
   m_Layer: 0
   m_Name: Vfx_Gr_poisson
   m_TagString: Untagged
@@ -5028,3 +5029,17 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.2, y: 0.35}
   m_EdgeRadius: 0
+--- !u!114 &249878342599477454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6416350362071025190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f0f53af63a82f4ebd87cf3ab36ec2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetCamera: {fileID: 0}
+  lockYAxis: 0
