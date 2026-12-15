@@ -88348,8 +88348,6 @@ MonoBehaviour:
     selectionIndicator: {fileID: 487843152}
     feature: 2
     lockedIndicator: {fileID: 1252761695}
-    useIconColor: 1
-    iconColor: {r: 0.5, g: 0.13207546, b: 0.13207546, a: 1}
     localizationKey: ui.lobby.panel.erosion
   - iconButton: {fileID: 316461454}
     targetPanel: {fileID: 230010000}
@@ -88357,8 +88355,6 @@ MonoBehaviour:
     selectionIndicator: {fileID: 1226444154}
     feature: 3
     lockedIndicator: {fileID: 1958848053}
-    useIconColor: 1
-    iconColor: {r: 0.39240503, g: 0.43037978, b: 0.5, a: 1}
     localizationKey: ui.lobby.panel.resonance
   - iconButton: {fileID: 1909441171}
     targetPanel: {fileID: 821549304}
@@ -88366,24 +88362,18 @@ MonoBehaviour:
     selectionIndicator: {fileID: 1220417829}
     feature: 1
     lockedIndicator: {fileID: 1205509943}
-    useIconColor: 1
-    iconColor: {r: 0.5, g: 0.471519, b: 0.39240503, a: 1}
     localizationKey: ui.lobby.panel.crafting
   - iconButton: {fileID: 1499436854}
     targetPanel: {fileID: 1880677614}
     iconImage: {fileID: 1408327043}
     selectionIndicator: {fileID: 635220198}
-    useIconColor: 1
-    iconColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    feature: 0
+    lockedIndicator: {fileID: 0}
     localizationKey: ui.lobby.panel.mercenary
   readyButton: {fileID: 999125867}
   mainIconImage: {fileID: 2036913836}
   mainText: {fileID: 2119781216}
   iconScaleDuration: 0.15
-  useReferencePalette: 1
-  normalIconColor: {r: 0.73, g: 0.73, b: 0.74, a: 1}
-  hoveredIconColor: {r: 0.93, g: 0.92, b: 0.92, a: 1}
-  selectedIconColor: {r: 0.82, g: 0.29, b: 0.29, a: 1}
 --- !u!114 &1190419641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -102286,7 +102276,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_Color: {r: 0.29957277, g: 0.33962262, b: 0.31126022, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

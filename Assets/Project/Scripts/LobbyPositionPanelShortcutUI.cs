@@ -40,10 +40,6 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         [NonSerialized] public Color originalIconColor;
         [NonSerialized] public bool hasOriginalIconColor;
 
-        [Tooltip("메뉴 고유 색상을 선택/호버 중에도 유지합니다.")]
-        public bool useIconColor;
-        public Color iconColor = Color.white;
-
         [Tooltip("Mainicon/MainText에 표시할 로컬라이제이션 키입니다.")]
         [FormerlySerializedAs("displayName")]
         public string localizationKey;
@@ -65,18 +61,12 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     [Tooltip("Lobby_Icon의 선택/호버 스케일 전환에 걸리는 시간(초)입니다.")]
     [SerializeField] private float iconScaleDuration = 0.15f;
 
-    [Header("Reference Palette")]
-    [SerializeField] private bool useReferencePalette;
-    [SerializeField] private Color normalIconColor = new Color32(0xBB, 0xBB, 0xBD, 0xFF);
-    [SerializeField] private Color hoveredIconColor = new Color32(0xEE, 0xEB, 0xEA, 0xFF);
-    [SerializeField] private Color selectedIconColor = new Color32(0xD1, 0x4A, 0x49, 0xFF);
-
     private readonly Dictionary<Button, UnityAction> boundListeners = new();
     private readonly Dictionary<Transform, Vector3> iconBaseScales = new();
     private readonly Dictionary<Button, LobbyPositionShortcutHoverRelay> hoverRelays = new();
     private readonly HashSet<Button> hoveredButtons = new();
     private readonly Dictionary<Transform, Coroutine> iconScaleRoutines = new();
-    [SerializeField, Range(0f, 1f)] private float lockedIconBrightness = 0.5f;
+    private const float LockedIconColorChannel = 102f / 255f;
 
     private Coroutine deferredMainDisplayRoutine;
     private bool previouslyUnlockedByDebug;
@@ -390,12 +380,9 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
                     entry.hasOriginalIconColor = true;
                 }
 
-                Color color = useReferencePalette
-                    ? (entry.useIconColor ? entry.iconColor : normalIconColor)
-                    : entry.originalIconColor;
+                Color color = entry.originalIconColor;
                 if (locked)
-                    color = new Color(color.r * lockedIconBrightness, color.g * lockedIconBrightness,
-                        color.b * lockedIconBrightness, color.a);
+                    color = new Color(LockedIconColorChannel, LockedIconColorChannel, LockedIconColorChannel, color.a);
                 entry.iconImage.color = color;
             }
             if (entry.iconButton != null && entry.iconButton.TryGetComponent(out ActivateObjectsOnClick nameDisplay))
