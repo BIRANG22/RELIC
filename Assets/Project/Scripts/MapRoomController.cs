@@ -38,11 +38,14 @@ public class MapRoomController : MonoBehaviour
     [Header("Event Character Facing")]
     [Tooltip("Plane 이벤트방의 캐릭터를 카메라 방향으로 표시합니다. 공용 프리팹은 변경하지 않습니다.")]
     [SerializeField] private bool faceEventCharactersToCamera = true;
+    [Tooltip("맵 선택 캐릭터도 현재 카메라 방향을 따릅니다. 배치 좌표는 변경하지 않습니다.")]
+    [SerializeField] private bool faceMapCharactersToCamera = true;
     [Tooltip("비워두면 Main Camera를 사용합니다.")]
     [SerializeField] private Camera eventCharacterCamera;
     private readonly Dictionary<Transform, Vector3> legacySpawnPositions = new();
     private readonly Dictionary<Transform, Quaternion> originalSpawnRotations = new();
     private bool useEventGround;
+    private bool isMapSelectionPresentation;
     private bool wasMapOpen;
 
     private void Awake()
@@ -82,7 +85,9 @@ public class MapRoomController : MonoBehaviour
 
     private void ApplyEventCharacterFacing()
     {
-        if (!useEventGround || !faceEventCharactersToCamera)
+        bool shouldFaceCamera = (useEventGround && faceEventCharactersToCamera) ||
+            (isMapSelectionPresentation && faceMapCharactersToCamera);
+        if (!shouldFaceCamera)
         {
             RestoreSpawnRotations();
             return;
@@ -141,6 +146,7 @@ public class MapRoomController : MonoBehaviour
 
     private void Refresh(string mapId, bool isMapSelection)
     {
+        isMapSelectionPresentation = isMapSelection;
         ResolveReferences();
         RefreshBackground(mapId);
         SpawnPartyAllies(mapId, isMapSelection);

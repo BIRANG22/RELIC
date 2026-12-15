@@ -5,8 +5,21 @@ public class MoveGhostPreview : MonoBehaviour
 {
     [SerializeField] private GridManager gridManager;
     [SerializeField] private SpriteRenderer ghostPrefab;
+    [Tooltip("고스트가 바라볼 카메라입니다. 비워두면 Main Camera를 사용합니다.")]
+    [SerializeField] private Camera viewCamera;
 
     private readonly Dictionary<string, SpriteRenderer> ghostsByCharacterId = new();
+
+    private void LateUpdate()
+    {
+        Camera camera = viewCamera != null ? viewCamera : Camera.main;
+        if (camera == null)
+            return;
+
+        foreach (SpriteRenderer ghost in ghostsByCharacterId.Values)
+            if (ghost != null)
+                ghost.transform.rotation = camera.transform.rotation;
+    }
 
     public void Show(string characterId, Sprite sprite, int gridIndex, BattleDirection direction)
     {
@@ -35,6 +48,9 @@ public class MoveGhostPreview : MonoBehaviour
         Color color = ghost.color;
         color.a = 0.4f;
         ghost.color = color;
+        Camera camera = viewCamera != null ? viewCamera : Camera.main;
+        if (camera != null)
+            ghost.transform.rotation = camera.transform.rotation;
     }
 
     public void ClearExcept(ICollection<string> characterIdsToKeep)
