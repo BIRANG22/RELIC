@@ -56,7 +56,7 @@ public sealed class EventCharacterFacingTests
     }
 
     [Test]
-    public void CameraChangesAreFollowedAndMapModeRestoresOriginalRotation()
+    public void CameraChangesAreFollowedAndOtherRoomRestoresOriginalRotation()
     {
         Invoke("ApplyEventCharacterFacing");
         cameraObject.transform.rotation = Quaternion.Euler(45f, 10f, 0f);
@@ -82,10 +82,40 @@ public sealed class EventCharacterFacingTests
     }
 
     [Test]
-    public void OrdinaryMapDoesNotChangeSpawnRotation()
+    public void OtherRoomDoesNotChangeSpawnRotation()
     {
         Set("useEventGround", false);
         Invoke("ApplyEventCharacterFacing");
+        AssertRotation(point.localRotation, originalRotation);
+    }
+
+    [Test]
+    public void EventToMapSelectionKeepsFacingWithoutMovingGroundPoint()
+    {
+        Invoke("ApplyEventCharacterFacing");
+        Vector3 position = point.position;
+        Set("useEventGround", false);
+        Set("isMapSelectionPresentation", true);
+        cameraObject.transform.rotation = Quaternion.Euler(35f, 8f, 2f);
+        Invoke("LateUpdate");
+        AssertRotation(point.rotation, cameraObject.transform.rotation);
+        Assert.That(point.position, Is.EqualTo(position));
+        Assert.That(character.TransformVector(Vector3.up).magnitude, Is.EqualTo(0.425f).Within(0.0001f));
+        Set("isMapSelectionPresentation", false);
+        Invoke("LateUpdate");
+        AssertRotation(point.localRotation, originalRotation);
+    }
+
+    [Test]
+    public void MapOptionIsIndependentFromEventOptionAndRestoresWhenDisabled()
+    {
+        Set("useEventGround", false);
+        Set("isMapSelectionPresentation", true);
+        Set("faceEventCharactersToCamera", false);
+        Invoke("LateUpdate");
+        AssertRotation(point.rotation, cameraObject.transform.rotation);
+        Set("faceMapCharactersToCamera", false);
+        Invoke("LateUpdate");
         AssertRotation(point.localRotation, originalRotation);
     }
 

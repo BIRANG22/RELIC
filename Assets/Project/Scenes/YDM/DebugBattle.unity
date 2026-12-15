@@ -108059,6 +108059,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   gridManager: {fileID: 124704205}
   ghostPrefab: {fileID: 3715784158339308793, guid: fe7a5cfd0e7e7ba44aae99ec19def5a8, type: 3}
+  viewCamera: {fileID: 1610817905}
 --- !u!114 &1832433056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -129507,6 +129508,7 @@ MonoBehaviour:
   refreshWhenMapOpens: 1
   boardPresentation: {fileID: 880141400003}
   faceEventCharactersToCamera: 1
+  faceMapCharactersToCamera: 1
   eventCharacterCamera: {fileID: 1610817905}
 --- !u!224 &930499998336360672
 RectTransform:
