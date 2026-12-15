@@ -22,6 +22,7 @@ public class DataManager : Singleton<DataManager>
     [SerializeField] private SkillVfxDatabase skillVfxDatabase;
     [SerializeField] private SkillRewardPoolDatabase skillRewardPoolDatabase;
     [SerializeField] private MapVisualDatabase mapVisualDatabase;
+    [SerializeField] private TutorialRoomDatabase tutorialRoomDatabase;
     [SerializeField] private ErosionIconDatabase erosionIconDatabase;
 
     [SerializeField] private MonsterSkillAttackOverrideDatabase monsterSkillAttackOverrideDatabase;
@@ -67,6 +68,7 @@ public class DataManager : Singleton<DataManager>
     public MapVisualDatabase MapVisualDatabase => mapVisualDatabase;
     public ErosionDatabase ErosionDatabase => dataBootstrap.ErosionDatabase;
     public TutorialDatabase TutorialDatabase => dataBootstrap.TutorialDatabase;
+    public TutorialRoomDatabase TutorialRoomDatabase => tutorialRoomDatabase;
     public TutorialGuideDatabase TutorialGuideDatabase => dataBootstrap.TutorialGuideDatabase;
     public ErosionIconDatabase ErosionIconDatabase => erosionIconDatabase;
     public CharacterRuntimeStore CharacterRuntimeStore { get; private set; } = new();

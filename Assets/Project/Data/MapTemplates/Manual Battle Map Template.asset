@@ -16,7 +16,7 @@ MonoBehaviour:
   bossLayerIndex: 9
   layer0Start:
     Type: Start
-    MapIdOverride: Map_16
+    MapIdOverride: Map_201
     UseCustomPosition: 0
     CustomPosition: {x: 0, y: 0}
     NextNodeIndices: 
@@ -111,7 +111,7 @@ MonoBehaviour:
     Slot1:
       Enabled: 1
       Type: Shop
-      MapIdOverride: Map_17
+      MapIdOverride: Map_202
       UseCustomPosition: 0
       CustomPosition: {x: 0, y: 0}
       NextNodeIndices: 
@@ -227,7 +227,7 @@ MonoBehaviour:
     Slot1:
       Enabled: 1
       Type: Rest
-      MapIdOverride: Map_18
+      MapIdOverride: Map_211
       UseCustomPosition: 0
       CustomPosition: {x: 0, y: 0}
       NextNodeIndices: 
@@ -254,7 +254,7 @@ MonoBehaviour:
       NextNodeIndices: 
   layer9Boss:
     Type: Boss
-    MapIdOverride: Map_14
+    MapIdOverride: Map_118
     UseCustomPosition: 0
     CustomPosition: {x: 0, y: 0}
     NextNodeIndices: 

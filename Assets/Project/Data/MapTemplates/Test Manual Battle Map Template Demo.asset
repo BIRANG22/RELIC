@@ -16,7 +16,7 @@ MonoBehaviour:
   bossLayerIndex: 5
   layer0Start:
     Type: Common
-    MapIdOverride: Map_01
+    MapIdOverride: Map_101
     UseCustomPosition: 0
     CustomPosition: {x: 0, y: 0}
     NextNodeIndices: 01000000
@@ -24,7 +24,7 @@ MonoBehaviour:
     Slot1:
       Enabled: 1
       Type: Special
-      MapIdOverride: Map_21
+      MapIdOverride: Map_205
       UseCustomPosition: 1
       CustomPosition: {x: 100, y: 0}
       NextNodeIndices: 05000000
@@ -82,7 +82,7 @@ MonoBehaviour:
     Slot1:
       Enabled: 1
       Type: Shop
-      MapIdOverride: Map_17
+      MapIdOverride: Map_202
       UseCustomPosition: 1
       CustomPosition: {x: 300, y: 0}
       NextNodeIndices: 0d000000
@@ -205,14 +205,14 @@ MonoBehaviour:
     Slot2:
       Enabled: 1
       Type: Shop
-      MapIdOverride: Map_23
+      MapIdOverride: Map_207
       UseCustomPosition: 0
       CustomPosition: {x: 0, y: 0}
       NextNodeIndices: 1d0000001f000000
     Slot3:
       Enabled: 1
       Type: Shop
-      MapIdOverride: Map_23
+      MapIdOverride: Map_207
       UseCustomPosition: 0
       CustomPosition: {x: 0, y: 0}
       NextNodeIndices: 1f00000020000000

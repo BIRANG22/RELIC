@@ -109,7 +109,7 @@ public sealed class ManualBattleMapTemplateTests
             Is.EqualTo(new[] { 0, 1, 2, 3, 4, 5 }));
         Assert.That(nodes.Select(node => node.Type),
             Is.EqualTo(new[] { "Common", "Special", "Common", "Shop", "Rest", "Boss" }));
-        Assert.That(nodes[0].MapIdOverride, Is.EqualTo("Map_01"),
+        Assert.That(nodes[0].MapIdOverride, Is.EqualTo("Map_101"),
             "The authored demo must keep its existing fixed opening battle map.");
         Assert.That(nodes.Select(node => node.NodeIndex),
             Is.EqualTo(new[] { 0, 1, 5, 9, 13, 17 }));
@@ -141,10 +141,10 @@ public sealed class ManualBattleMapTemplateTests
             UnityEditor.AssetDatabase.LoadAssetAtPath<ManualBattleMapTemplate>(DemoTemplatePath);
         var mapPool = new List<MapData>
         {
-            new() { MapId = "Map_01", Type = "Common", Stage = "Stage1", SpawnWeight = 1 },
+            new() { MapId = "Map_101", Type = "Common", Stage = "Stage1", SpawnWeight = 1 },
             new() { MapId = "Map_Common", Type = "Common", Stage = "Stage1", SpawnWeight = 1 },
-            new() { MapId = "Map_Event", Type = "Special", EventId = "Event_01", Stage = "Stage1", SpawnWeight = 1 },
-            new() { MapId = "Map_22", Type = "Shop", Stage = "Stage1", SpawnWeight = 1 },
+            new() { MapId = "Map_205", Type = "Special", EventId = "Event_05", Stage = "Stage1", SpawnWeight = 1 },
+            new() { MapId = "Map_202", Type = "Shop", Stage = "Stage1", SpawnWeight = 1 },
             new() { MapId = "Map_Rest", Type = "Rest", Stage = "Stage1", SpawnWeight = 1 },
             new() { MapId = "Map_Boss", Type = "Boss", Stage = "Stage1", SpawnWeight = 1 }
         };

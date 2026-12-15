@@ -612,7 +612,7 @@ public class BattleRoomLoader : MonoBehaviour
         if (steps == null || steps.Count == 0) return;
         // The second tutorial battle can be entered after resuming a run, even if
         // the battle runtime no longer carries the original tutorial flag.
-        bool isThirdTutorial = string.Equals(loadedMapId, TutorialBattleEntrySetup.SecondTutorialMapId,
+        bool isThirdTutorial = string.Equals(loadedMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle),
             System.StringComparison.OrdinalIgnoreCase);
         if (isThirdTutorial)
         {
@@ -627,8 +627,8 @@ public class BattleRoomLoader : MonoBehaviour
                 }
             }
         }
-        // Map_31 (Tutorial_05) must start even when a resumed run lost its tutorial flag.
-        bool isTutorial05 = string.Equals(loadedMapId, "Map_31", System.StringComparison.OrdinalIgnoreCase);
+        // Map_005 (Tutorial_05) must start even when a resumed run lost its tutorial flag.
+        bool isTutorial05 = string.Equals(loadedMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.PartyBattle), System.StringComparison.OrdinalIgnoreCase);
         if (isTutorial05)
         {
             isTutorial05 = false;
@@ -1774,7 +1774,7 @@ public class BattleRoomLoader : MonoBehaviour
     {
         if (!IsTutorialBattleRun()) return false;
         DataManager data = DataManager.Instance;
-        string firstMapId = data?.TutorialDatabase?.GetFirstEntry()?.MapId;
+        string firstMapId = TutorialMapRoute.FirstMapId;
         string currentMapId = data?.MapRuntimeStore?.Get()?.CurrentMapId;
         return !string.IsNullOrWhiteSpace(firstMapId) &&
                string.Equals(firstMapId, currentMapId, System.StringComparison.OrdinalIgnoreCase);

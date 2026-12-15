@@ -10155,7 +10155,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -850, y: 475}
+  m_AnchoredPosition: {x: -850, y: 375}
   m_SizeDelta: {x: 160, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &125875264
@@ -64153,7 +64153,7 @@ MonoBehaviour:
     prefab: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
   - minRow: 1
     maxRow: 1
-    mapId: Map_18
+    mapId: Map_211
     prefab: {fileID: 5645404833994028523, guid: e74dfb5d9c1a2d54cb0af60bd9f05ea0, type: 3}
   st1BossPrefab: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
   timedObjectRevealSequence: {fileID: 1761047532}
@@ -181679,7 +181679,7 @@ MonoBehaviour:
   autoFindAllySpawnPoints: 1
   characterResourcesUI: {fileID: 0}
   skipAllyRootMapIds:
-  - Map_27
+  - Map_001
   refreshWhenMapOpens: 1
   boardPresentation: {fileID: 880141400003}
   faceEventCharactersToCamera: 1

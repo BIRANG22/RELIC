@@ -201,7 +201,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
         if (frame != null) frame.gameObject.SetActive(false);
     }
 
-    // Map_31: the four opening dialogue rows are followed directly by focus steps 5-11.
+    // Map_005: the four opening dialogue rows are followed directly by focus steps 5-11.
     public void BeginTutorial05(string mapId)
     {
         if (routine != null) StopCoroutine(routine);
@@ -248,7 +248,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
     {
         yield return null;
         while (TutorialGuideController.IsModalOpen) yield return null;
-        var all = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
+        var all = TutorialMapRoute.GetTutorialSteps(mapId);
         if (all == null) yield break;
         var guideSteps = new List<TutorialData>();
         foreach (var item in all)
@@ -342,7 +342,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
             yield return null;
         yield return null;
 
-        var all = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
+        var all = TutorialMapRoute.GetTutorialSteps(mapId);
         if (all == null) yield break;
         var guideSteps = new List<TutorialData>();
         foreach (var item in all)
@@ -404,7 +404,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
 
     private IEnumerator RunTutorial03RewardGuide(string mapId)
     {
-        var all = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
+        var all = TutorialMapRoute.GetTutorialSteps(mapId);
         TutorialData rewardStep = null;
         if (all != null)
             foreach (TutorialData item in all)
@@ -457,7 +457,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
         while (TutorialGuideController.IsModalOpen) yield return null;
         yield return null;
 
-        var all = DataManager.Instance?.TutorialDatabase?.GetForMap(mapId);
+        var all = TutorialMapRoute.GetTutorialSteps(mapId);
         var steps = new List<TutorialData>();
         if (all != null)
             foreach (var item in all)
@@ -739,7 +739,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
     public IEnumerator PlayFirstRelicRewardGuide(BattleRewardRelicPanelUI rewardPanel)
     {
         if (rewardPanel == null) yield break;
-        var all = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_27");
+        var all = TutorialMapRoute.GetTutorialSteps(TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle));
         if (all == null) yield break;
         var rewardSteps = new List<TutorialData>();
         foreach (var item in all)
@@ -801,7 +801,7 @@ public sealed class TutorialFocusGuideRunner : MonoBehaviour
     public IEnumerator PlaySecondTutorialRelicRewardGuide(BattleRewardRelicPanelUI rewardPanel)
     {
         if (rewardPanel == null) yield break;
-        var all = DataManager.Instance?.TutorialDatabase?.GetForMap("Map_28");
+        var all = TutorialMapRoute.GetTutorialSteps(TutorialMapRoute.GetMapId(TutorialRoomProfile.KayaEvent));
         TutorialData equipStep = null;
         if (all != null)
             foreach (TutorialData item in all)

@@ -1246,6 +1246,9 @@ public class SaveSystem : Singleton<SaveSystem>
         NormalizeLobby(saveData.Lobby);
 
         NormalizeMap(saveData.Map, activeSceneName);
+        if (saveData.Resume != null)
+            saveData.Resume.MapId = MigrateLegacyMapId(saveData.Resume.MapId);
+
         NormalizeBattle(saveData.Battle);
 
         for (int i = 0; i < saveData.Characters.Count; i++)
@@ -1264,15 +1267,43 @@ public class SaveSystem : Singleton<SaveSystem>
         if (string.IsNullOrWhiteSpace(map.CurrentSceneName))
             map.CurrentSceneName = activeSceneName;
 
+        map.CurrentMapId = MigrateLegacyMapId(map.CurrentMapId);
         map.ClearedMapIds ??= new List<string>();
         map.VisitedMapIds ??= new List<string>();
         map.GeneratedNodes ??= new List<GeneratedMapNodeData>();
 
         for (int i = 0; i < map.GeneratedNodes.Count; i++)
         {
-            if (map.GeneratedNodes[i] != null)
-                map.GeneratedNodes[i].NextNodeIndices ??= new List<int>();
+            GeneratedMapNodeData node = map.GeneratedNodes[i];
+            if (node == null)
+                continue;
+
+            node.MapId = MigrateLegacyMapId(node.MapId);
+            node.NextNodeIndices ??= new List<int>();
         }
+    }
+
+    private static string MigrateLegacyMapId(string mapId)
+    {
+        if (mapId == null || mapId.Length != 6 ||
+            !mapId.StartsWith("Map_", StringComparison.OrdinalIgnoreCase) ||
+            mapId[4] < '0' || mapId[4] > '9' || mapId[5] < '0' || mapId[5] > '9')
+            return mapId;
+
+        int oldNumber = (mapId[4] - '0') * 10 + (mapId[5] - '0');
+        int newNumber = oldNumber switch
+        {
+            >= 1 and <= 8 => 100 + oldNumber,
+            >= 9 and <= 15 => 104 + oldNumber,
+            16 => 201,
+            17 => 202,
+            18 => 211,
+            >= 19 and <= 26 => 184 + oldNumber,
+            >= 27 and <= 31 => oldNumber - 26,
+            _ => 0
+        };
+
+        return newNumber == 0 ? mapId : $"Map_{newNumber:D3}";
     }
 
     private static void NormalizeBattle(BattleRuntimeData battle)
