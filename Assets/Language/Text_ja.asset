@@ -7531,6 +7531,10 @@ MonoBehaviour:
     m_Localized: "\u6700\u521D\u306E\u63A2\u7D22\u3067\u899A\u9192\u6838\u3092\u56DE\u53CE\u3059\u308B\u3068\u3001\u88FD\u4F5C\u304C\u89E3\u653E\u3055\u308C\u307E\u3059\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975894
+    m_Localized: "\u3053\u306E\u6A5F\u80FD\u306F\u307E\u3060\u89E3\u653E\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

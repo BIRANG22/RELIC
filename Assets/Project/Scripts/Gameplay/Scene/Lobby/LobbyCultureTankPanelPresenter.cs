@@ -296,11 +296,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     public void Open()
     {
-        if (DataManager.Instance?.LobbyRuntimeStore?.Get()?.IsExpeditionCraftingUnlocked != true)
-        {
-            SettingWarningUI.ShowMessage(GameLocalization.Get("lobby.crafting.unlock_requirement"));
+        if (!LobbyFeatureLocks.TryOpen(LobbyFeature.Crafting))
             return;
-        }
 
         if (LobbyPositionModalInputBlocker.IsBlockedByAnother(this)) return;
         BindSceneObjects(); BindButtons();

@@ -8420,6 +8420,10 @@ MonoBehaviour:
       \uC81C\uC791\uC774 \uD574\uAE08\uB429\uB2C8\uB2E4."
     m_Metadata:
       m_Items: []
+  - m_Id: 9164888147097975894
+    m_Localized: "\uC544\uC9C1 \uD574\uAE08\uB418\uC9C0 \uC54A\uC740 \uAE30\uB2A5\uC785\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -142,6 +142,18 @@ public sealed class DebugProgressResetHotkey : MonoBehaviour
         if (keyboard == null)
             return;
 
+        if (keyboard.periodKey.wasPressedThisFrame)
+        {
+            LobbyFeatureLocks.SetDebugOverride(true);
+            return;
+        }
+
+        if (keyboard.commaKey.wasPressedThisFrame)
+        {
+            LobbyFeatureLocks.SetDebugOverride(false);
+            return;
+        }
+
         if (keyboard.lKey.wasPressedThisFrame)
         {
             ToggleTestBundle();
@@ -570,6 +582,7 @@ public sealed class DebugProgressResetHotkey : MonoBehaviour
     private async void ResetAllProgress()
     {
         isResetting = true;
+        LobbyFeatureLocks.SetDebugOverride(false);
         pendingCharacterCheatGrant = false;
         pendingLobbyCheatReapply = false;
         testBundleActive = false;
