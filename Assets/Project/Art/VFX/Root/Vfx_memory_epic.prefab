@@ -108,6 +108,10 @@ MonoBehaviour:
   playOnClick: 0
   clickSoundId: ui.normal.click
   clickVolume: 1
+  playOnDisable: 0
+  playDisableSoundOnRejectedPress: 0
+  disableSoundId: ui.normal.click
+  disableVolume: 1
 --- !u!1 &1602463514788093582
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_BrokenGlass
+  m_Shader: {fileID: 4800000, guid: 14320d2d7aee577408cbd3ccc3e9c7f4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Aspect: 1.51
+    - _CellCount: 0
+    - _ColorMask: 15
+    - _CrackWidth: 0
+    - _EdgeHighlightWidth: 0
+    - _GlintAngle: 130.36
+    - _GlintIntensity: 0.46
+    - _GlintMode: 0
+    - _GlintPosition: 0.348
+    - _GlintRotationScale: 1
+    - _GlintSpeed: 1.29
+    - _GlintTiltScale: 0.57
+    - _GlintWidth: 0.288
+    - _MissingShards: 0
+    - _Opacity: 0.9
+    - _Seed: 27.38
+    - _ShardBrightness: 0
+    - _ShardOffset: 0.0091
+    - _Stencil: 0
+    - _StencilComp: 8
+    - _StencilOp: 0
+    - _StencilReadMask: 255
+    - _StencilWriteMask: 255
+    - _TintStrength: 1
+    - _UseUIAlphaClip: 0
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _CrackColor: {r: 0.04, g: 0.059999965, b: 0.089999996, a: 0.9}
+    - _EdgeHighlightColor: {r: 1, g: 1, b: 1, a: 0.6}
+    - _GlintColor: {r: 1, g: 1, b: 1, a: 1}
+    - _ShardTint: {r: 0, g: 0, b: 0, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

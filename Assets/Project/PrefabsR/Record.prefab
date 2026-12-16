@@ -632,8 +632,8 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
-    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_PressedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
+    m_SelectedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
     m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -1047,9 +1047,12 @@ MonoBehaviour:
   showHorizontalDpadHint: 0
   showVerticalDpadHint: 0
   confirmLabel: 
+  confirmUsesMainAction: 0
+  disableCancel: 0
   selectOnMove: 0
   allowShortcuts: 0
   hidePrompt: 0
+  confirmOnly: 0
   directConfirmation: 0
   yesButton: {fileID: 0}
   secondaryButton: {fileID: 0}
@@ -1057,14 +1060,22 @@ MonoBehaviour:
   secondaryHint: {fileID: 0}
   confirmSecondary: 0
   primaryUsesCancel: 0
+  useWestForSkip: 0
+  useWestForPrimary: 0
   cancelInnerOnTab: 0
   requireTargets: 0
   eventChoiceRoot: {fileID: 0}
   eventRoom: {fileID: 0}
+  eventShop: {fileID: 0}
+  explorationResult: {fileID: 0}
   eventChoicePriority: 46
+  rewardPanel: {fileID: 0}
+  restRoom: {fileID: 0}
+  relicRewardPanel: {fileID: 0}
   yesHint: {fileID: 0}
   noHint: {fileID: 0}
   mapScroll: {fileID: 0}
+  mapErosionList: {fileID: 0}
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
@@ -2080,9 +2091,12 @@ MonoBehaviour:
   showHorizontalDpadHint: 0
   showVerticalDpadHint: 0
   confirmLabel: 
+  confirmUsesMainAction: 0
+  disableCancel: 0
   selectOnMove: 0
   allowShortcuts: 0
   hidePrompt: 0
+  confirmOnly: 0
   directConfirmation: 0
   yesButton: {fileID: 0}
   secondaryButton: {fileID: 0}
@@ -2090,14 +2104,22 @@ MonoBehaviour:
   secondaryHint: {fileID: 0}
   confirmSecondary: 0
   primaryUsesCancel: 0
+  useWestForSkip: 0
+  useWestForPrimary: 0
   cancelInnerOnTab: 0
   requireTargets: 0
   eventChoiceRoot: {fileID: 0}
   eventRoom: {fileID: 0}
+  eventShop: {fileID: 0}
+  explorationResult: {fileID: 0}
   eventChoicePriority: 46
+  rewardPanel: {fileID: 0}
+  restRoom: {fileID: 0}
+  relicRewardPanel: {fileID: 0}
   yesHint: {fileID: 0}
   noHint: {fileID: 0}
   mapScroll: {fileID: 0}
+  mapErosionList: {fileID: 0}
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
@@ -4252,8 +4274,8 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
-    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_PressedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
+    m_SelectedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
     m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -7328,8 +7350,8 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
-    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_PressedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
+    m_SelectedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
     m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -8369,8 +8391,8 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
-    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_PressedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
+    m_SelectedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
     m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -10126,8 +10148,8 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 0, g: 0, b: 0, a: 1}
     m_HighlightedColor: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 1}
-    m_PressedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
-    m_SelectedColor: {r: 0.22745098, g: 0.30588236, b: 0.45490196, a: 1}
+    m_PressedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
+    m_SelectedColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
     m_DisabledColor: {r: 0, g: 0, b: 0, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
