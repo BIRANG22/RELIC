@@ -10,6 +10,12 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class OptionPanelTransition : MonoBehaviour
 {
+    [Header("즉시 열기/닫기")]
+    [Tooltip("켜면 열 때 스케일업·페이드인 없이 바로 켜집니다.")]
+    [SerializeField] private bool instantOpen = true;
+    [Tooltip("켜면 닫을 때 축소·페이드아웃 없이 바로 닫힙니다.")]
+    [SerializeField] private bool instantClose = true;
+
     [Header("열기 효과")]
     [SerializeField, Min(0.01f)] private float openDuration = 0.22f;
     [SerializeField, Range(0.5f, 1f)] private float openStartScale = 0.96f;
@@ -61,6 +67,12 @@ public class OptionPanelTransition : MonoBehaviour
         FindTransitionBackgroundAutomatically();
         StopCurrentTransition();
 
+        if (instantOpen)
+        {
+            SetOpenedImmediately();
+            return;
+        }
+
         isClosing = false;
         canvasGroup.alpha = 0f;
         canvasGroup.interactable = false;
@@ -91,6 +103,18 @@ public class OptionPanelTransition : MonoBehaviour
         isClosing = true;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
+
+        if (instantClose)
+        {
+            // 애니메이션 없이 바로 닫습니다. 다음에 열 때를 위해 크기와 배경 색은 원래대로 둡니다.
+            canvasGroup.alpha = 0f;
+            rectTransform.localScale = Vector3.one;
+            isClosing = false;
+            onClosed?.Invoke();
+            RestoreTransitionBackgroundColors();
+            return;
+        }
+
         transitionCoroutine = StartCoroutine(CloseRoutine(onClosed));
     }
 

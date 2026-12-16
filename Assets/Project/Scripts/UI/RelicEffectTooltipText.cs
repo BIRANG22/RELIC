@@ -216,6 +216,10 @@ namespace Relic.Gameplay.Data
                         int.TryParse(name.Substring("SkillPanel".Length), out int panelNumber) &&
                         panelNumber >= 1 && panelNumber <= 3)
                         return skillPanel.IsCardInteractionReady(panelNumber - 1);
+                    if (name.StartsWith("Skill ", System.StringComparison.OrdinalIgnoreCase) &&
+                        int.TryParse(name.Substring("Skill ".Length), out int spacedNumber) &&
+                        spacedNumber >= 1 && spacedNumber <= 3)
+                        return skillPanel.IsCardInteractionReady(spacedNumber - 1);
                     if (name.StartsWith("Skill0", System.StringComparison.OrdinalIgnoreCase) &&
                         int.TryParse(name.Substring("Skill0".Length), out int cardNumber) &&
                         cardNumber >= 1 && cardNumber <= 3)
