@@ -140,7 +140,16 @@ public sealed class SkillPanelCharacterView : MonoBehaviour
     private AnimationCurve spriteCurve;
     private bool spriteAnimating;
 
+    [Tooltip("선택지(스킬 카드, 교체 칸 클릭 전 카드 클릭, 스킵)를 고르면 조명 밝기가 시작 값(0)으로 내려가는 시간(초, 실제 시간)입니다. 0이면 바로 꺼집니다.")]
+    [Min(0f)] public float lightOffDuration = 0.6f;
+
+    [Tooltip("조명이 내려가는 속도 곡선입니다. 가로 0~1 = 진행, 세로 0~1 = 내려간 정도.")]
+    public AnimationCurve lightOffCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
     private Light2D viewLight;
+    private bool lightTurningOff;
+    private float lightOffElapsed;
+    private float lightOffFrom;
     private bool lightWaitingForEyeOpen;
     private float lightWaitElapsed;
     private bool lightRamping;
@@ -169,6 +178,8 @@ public sealed class SkillPanelCharacterView : MonoBehaviour
         BattleRewardSkillPanelUI.DisplayCharacterChanged += OnDisplayCharacterChanged;
         BattleRewardSkillPanelUI.ContentRevealStarted -= OnContentRevealStarted;
         BattleRewardSkillPanelUI.ContentRevealStarted += OnContentRevealStarted;
+        BattleRewardSkillPanelUI.SelectionConfirmed -= OnSelectionLightOff;
+        BattleRewardSkillPanelUI.SelectionConfirmed += OnSelectionLightOff;
 
         if (!Application.isPlaying)
             return;
@@ -180,6 +191,8 @@ public sealed class SkillPanelCharacterView : MonoBehaviour
     {
         BattleRewardSkillPanelUI.DisplayCharacterChanged -= OnDisplayCharacterChanged;
         BattleRewardSkillPanelUI.ContentRevealStarted -= OnContentRevealStarted;
+        BattleRewardSkillPanelUI.SelectionConfirmed -= OnSelectionLightOff;
+        lightTurningOff = false;
         lightWaitingForEyeOpen = false;
         lightRamping = false;
         spriteAnimating = false;
@@ -254,6 +267,7 @@ public sealed class SkillPanelCharacterView : MonoBehaviour
     private void BeginLightIntro()
     {
         lightRamping = false;
+        lightTurningOff = false;
         lightWaitingForEyeOpen = false;
         if (!useLight)
         {
@@ -287,6 +301,26 @@ public sealed class SkillPanelCharacterView : MonoBehaviour
             StartLightRamp();
     }
 
+    // 선택지(스킬 카드 또는 스킵)를 고르면 조명만 지금 밝기에서 시작 값(0)으로 내립니다. 캐릭터 스프라이트 색은 그대로입니다.
+    private void OnSelectionLightOff(BattleRewardSkillPanelUI source)
+    {
+        if (panel != null && source != panel)
+            return;
+        if (viewLight == null || !useLight)
+            return;
+
+        lightWaitingForEyeOpen = false;
+        lightRamping = false;
+        lightTurningOff = true;
+        lightOffElapsed = 0f;
+        lightOffFrom = viewLight.intensity;
+        if (lightOffDuration <= 0f)
+        {
+            lightTurningOff = false;
+            viewLight.intensity = lightStartIntensity;
+        }
+    }
+
     private void StartLightRamp()
     {
         lightWaitingForEyeOpen = false;
@@ -301,6 +335,20 @@ public sealed class SkillPanelCharacterView : MonoBehaviour
 
         // 플레이 중 인스펙터에서 바꾼 조명 값을 바로 반영합니다.
         ApplyLightSettings();
+
+        if (lightTurningOff)
+        {
+            lightOffElapsed += Time.unscaledDeltaTime;
+            float offT = Mathf.Clamp01(lightOffElapsed / lightOffDuration);
+            float offAmount = lightOffCurve != null && lightOffCurve.length > 0 ? lightOffCurve.Evaluate(offT) : offT;
+            viewLight.intensity = Mathf.LerpUnclamped(lightOffFrom, lightStartIntensity, offAmount);
+            if (offT >= 1f)
+            {
+                lightTurningOff = false;
+                viewLight.intensity = lightStartIntensity;
+            }
+            return;
+        }
 
         if (lightWaitingForEyeOpen)
         {

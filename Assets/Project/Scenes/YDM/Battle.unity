@@ -68487,6 +68487,31 @@ MonoBehaviour:
   spriteEndValue: 0.2
   spriteStartAlpha: 0
   spriteEndAlpha: 1
+  lightOffDuration: 0.6
+  lightOffCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &868425343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -119370,7 +119395,7 @@ MonoBehaviour:
   softness: 0.05
   lidColor: {r: 0, g: 0, b: 0, a: 1}
   closeDuration: 0.3
-  holdDuration: 0.4
+  holdDuration: 0.2
   openDuration: 0.6
   closeCurve:
     serializedVersion: 2

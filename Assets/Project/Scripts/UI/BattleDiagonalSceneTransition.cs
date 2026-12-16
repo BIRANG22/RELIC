@@ -57,6 +57,9 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
     private bool isPlaying;
 
     private Material transitionMaterial;
+    // 공용 에셋(M_transition)을 직접 바꾸지 않도록 쓰는 인스턴스 머티리얼과 원래 머티리얼입니다.
+    private Material sharedTransitionMaterial;
+    private Material runtimeTransitionMaterial;
     private string resolvedProgressProperty;
     private string resolvedDirectionProperty;
 
@@ -66,6 +69,15 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
     {
         InitializeIfNeeded();
         HideImmediate();
+    }
+
+    private void OnDestroy()
+    {
+        if (transitionImage != null && runtimeTransitionMaterial != null && transitionImage.material == runtimeTransitionMaterial)
+            transitionImage.material = sharedTransitionMaterial;
+        if (runtimeTransitionMaterial != null)
+            Destroy(runtimeTransitionMaterial);
+        runtimeTransitionMaterial = null;
     }
 
     public async Task PlayMapToRoomAsync(Action onCovered)
@@ -302,6 +314,15 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
                 this);
             return;
         }
+
+        // 공용 에셋을 직접 바꾸면 에셋 파일 값이 바뀌고, 같은 머티리얼을 복사해 쓰는 레디 패널 등에도 영향을 줍니다.
+        if (runtimeTransitionMaterial == null || transitionImage.material != runtimeTransitionMaterial)
+        {
+            sharedTransitionMaterial = transitionMaterial;
+            runtimeTransitionMaterial = new Material(sharedTransitionMaterial) { name = sharedTransitionMaterial.name + " (Runtime)" };
+            transitionImage.material = runtimeTransitionMaterial;
+        }
+        transitionMaterial = runtimeTransitionMaterial;
 
         Debug.Log(
             $"[BattleDiagonalSceneTransition] Material property resolved - " +
