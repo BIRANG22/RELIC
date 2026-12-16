@@ -96,6 +96,10 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
 
     [Header("Initial State")]
     [SerializeField] private float initialProgress = 0f;
+    [Tooltip("켜면 시작할 때 인스턴스 머티리얼의 _direction을 아래 값으로 고정합니다. 공용 에셋(M_transition)에 남은 값에 영향을 받지 않습니다.")]
+    [SerializeField] private bool overrideDirection = true;
+    [Tooltip("레디 트랜지션의 _direction 값입니다.")]
+    [SerializeField] private float initialDirection = 0f;
     [SerializeField] private bool useUnscaledTime = true;
 
     [Header("Play Button - Transition")]
@@ -140,6 +144,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
     };
 
     private static readonly int ProgressId = Shader.PropertyToID("_progress");
+    private static readonly int DirectionId = Shader.PropertyToID("_direction");
     private Material instanceMaterial;
     private Material originalMaterial;
     private Coroutine panelSequence;
@@ -167,6 +172,8 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
         instanceMaterial = new Material(originalMaterial);
         instanceMaterial.name = originalMaterial.name + " (Ready Transition Instance)";
         transitionGraphic.material = instanceMaterial;
+        if (overrideDirection && instanceMaterial.HasProperty(DirectionId))
+            instanceMaterial.SetFloat(DirectionId, initialDirection);
         SetProgress(initialProgress);
         ResolveReadyBackButtonCanvasGroup();
         ResolveBackButtonColorTargets();
