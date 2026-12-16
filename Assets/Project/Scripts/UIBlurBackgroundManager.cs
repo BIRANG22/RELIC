@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -102,6 +102,7 @@ public sealed class UIBlurBackgroundManager : MonoBehaviour
         requesters.Remove(requester);
         requesters.Add(requester);
         activeRequester = requester;
+        SetSharedBackgroundAlpha(1f);
         RefreshPresentation();
     }
 
@@ -137,6 +138,7 @@ public sealed class UIBlurBackgroundManager : MonoBehaviour
 
             if (!hasRequesters)
             {
+                SetSharedBackgroundAlpha(1f);
                 RestorePresentationCanvases();
                 SetReplicaVisibility(null);
                 UpdateCameraPause(false);
@@ -154,6 +156,28 @@ public sealed class UIBlurBackgroundManager : MonoBehaviour
         {
             isRefreshing = false;
         }
+    }
+
+    /// <summary>
+    /// 블러 화면의 투명도(0~1)를 바꿉니다. 패널 닫기 페이드에 맞춰 블러도 함께 사라지게 할 때 씁니다.
+    /// requester가 유일한 블러 요청자일 때만 적용되며, 아래에 다른 블러 패널이 있으면 1을 유지합니다.
+    /// 요청이 새로 들어오거나 모든 요청이 해제되면 1로 돌아갑니다.
+    /// </summary>
+    public void SetPresentationAlpha(UIBlurBackground requester, float alpha)
+    {
+        RemoveInvalidRequesters();
+        bool onlyRequester = requester != null && requesters.Count == 1 && requesters[0] == requester;
+        SetSharedBackgroundAlpha(onlyRequester ? alpha : 1f);
+    }
+
+    private void SetSharedBackgroundAlpha(float alpha)
+    {
+        if (sharedBackground == null)
+            return;
+
+        Color color = sharedBackground.color;
+        color.a = Mathf.Clamp01(alpha);
+        sharedBackground.color = color;
     }
 
     public bool ContainsRequester(UIBlurBackground requester)

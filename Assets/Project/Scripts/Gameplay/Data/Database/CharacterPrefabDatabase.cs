@@ -95,6 +95,20 @@ namespace Relic.Gameplay.Data
             return prefab != null;
         }
 
+        public bool TryGetSkillPrefab(string characterId, out GameObject prefab)
+        {
+            prefab = null;
+
+            if (map == null)
+                Initialize();
+
+            if (!map.TryGetValue(characterId, out var entry))
+                return false;
+
+            prefab = entry.SkillPrefab;
+            return prefab != null;
+        }
+
         // 기존 코드 호환용
         public bool TryGetPrefab(string characterId, out GameObject prefab)
         {
@@ -121,5 +135,8 @@ namespace Relic.Gameplay.Data
 
         [Header("Battle Event World")]
         public GameObject BattleEventWorldPrefab;
+
+        [Header("Skill")]
+        public GameObject SkillPrefab;
     }
 }

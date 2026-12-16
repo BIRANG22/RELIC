@@ -1,5 +1,20 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8426225009455088525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a348dfb1b01d2741938a84c6b410c45, type: 3}
+  m_Name: EyeBlink
+  m_EditorClassIdentifier: 
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 873078fd9c449b1489c7c0b65512174a, type: 3}
+  passEvent: 600
 --- !u!114 &-7635025352263951031
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40,7 +55,8 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
   - {fileID: -7635025352263951031}
-  m_RendererFeatureMap: ad6b866f10d7b46c499d34ebe4f00a96
+  - {fileID: -8426225009455088525}
+  m_RendererFeatureMap: ad6b866f10d7b46c499d34ebe4f00a9673bcea79ff08108b
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}

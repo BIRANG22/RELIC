@@ -280,6 +280,9 @@ public class BattleUnitAnimator : MonoBehaviour
     public void PlayRevived()
     {
         deathPresentationPlayed = false;
+        MonsterUnit revivedMonster = GetComponentInParent<MonsterUnit>();
+        if (revivedMonster != null)
+            DeathSpriteDarken.Restore(revivedMonster.gameObject);
         PlayIdle();
     }
 
@@ -445,6 +448,10 @@ public class BattleUnitAnimator : MonoBehaviour
             return;
 
         deathPresentationPlayed = true;
+        // 몬스터는 Dead 애니메이션 동안 스프라이트를 서서히 검게 만듭니다. (Art/claude/DeathSpriteDarken)
+        MonsterUnit deadMonster = GetComponentInParent<MonsterUnit>();
+        if (deadMonster != null)
+            DeathSpriteDarken.Play(deadMonster.gameObject, DeadAnimationDuration);
         StopPersistentIdleVfx();
         ApplyPresentationPlaybackSpeed();
         PlayState(deadStateName);
