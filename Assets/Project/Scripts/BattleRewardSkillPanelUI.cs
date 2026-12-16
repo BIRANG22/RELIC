@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using Relic.Gameplay.Battle;
@@ -13,6 +13,61 @@ using UnityEngine.EventSystems;
 // 전투/이벤트 기억 보상 전용 패널. 카드 1~3은 서로 다른 기억 후보입니다.
 public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 {
+    // ===== 표시 캐릭터 (SkillPanelCharacterView 연동) =====
+    /// <summary>표시 캐릭터 ID가 정해질 때 호출됩니다. (패널, 캐릭터 ID)</summary>
+    public static event Action<BattleRewardSkillPanelUI, string> DisplayCharacterChanged;
+
+    /// <summary>스킬 콘텐츠(Skill_content, Char_content, SkipButton)가 나타나기 시작할 때 호출됩니다.</summary>
+    public static event Action<BattleRewardSkillPanelUI> ContentRevealStarted;
+
+    /// <summary>선택지를 고른 순간 호출됩니다. (스킬 카드 클릭 - 교체 모드 포함, 또는 스킵)</summary>
+    public static event Action<BattleRewardSkillPanelUI> SelectionConfirmed;
+
+    /// <summary>이번에 열린 패널의 스킬 콘텐츠가 이미 나타나기 시작했는지입니다.</summary>
+    public bool IsContentRevealed { get; private set; }
+
+    /// <summary>현재 보상에서 표시할 캐릭터 ID입니다. 첫 번째 카드의 캐릭터를 씁니다.</summary>
+    public string DisplayCharacterId { get; private set; }
+
+    private string ResolveDisplayCharacterId()
+    {
+        if (!string.IsNullOrWhiteSpace(characterIds[0])) return characterIds[0];
+        for (int i = 1; i < characterIds.Length; i++)
+            if (!string.IsNullOrWhiteSpace(characterIds[i])) return characterIds[i];
+        return null;
+    }
+
+    private void SetDisplayCharacterId(string characterId)
+    {
+        DisplayCharacterId = characterId;
+        DisplayCharacterChanged?.Invoke(this, characterId);
+    }
+
+    // ===== 눈 깜빡임 등장 연출 =====
+    [Header("눈 깜빡임 등장 연출")]
+    [Tooltip("켜면 패널을 열 때 눈을 감았다 뜹니다. 감긴 동안 배경만 켜지고, 눈이 다 떠지면 나머지 내용과 카드 연출이 시작됩니다. Main Camera에 EyeBlinkEffect가 없으면 바로 열립니다.")]
+    [SerializeField] private bool useEyeBlinkIntro = true;
+    [Tooltip("눈이 다 떠진 뒤 나타날 오브젝트입니다(배경 제외). 비어 있으면 Skill_content, Char_content, SkipButton을 씁니다.")]
+    [SerializeField] private GameObject[] eyeBlinkIntroHiddenObjects;
+    [Tooltip("눈이 다 떠진 뒤 나머지 내용이 나타나는 페이드 시간(초, 실제 시간)입니다.")]
+    [SerializeField, Min(0f)] private float eyeBlinkIntroContentFadeDuration = 0.3f;
+    private int eyeBlinkIntroToken;
+    private Coroutine eyeBlinkIntroFadeRoutine;
+    private readonly List<CanvasGroup> eyeBlinkIntroGroups = new List<CanvasGroup>();
+    [Tooltip("켜면 선택지(스킬 카드, 교체 칸, 스킵)를 고르는 순간 눈을 감고, 감긴 동안 장착 처리 후 패널을 닫은 뒤 눈을 뜹니다. Main Camera에 EyeBlinkEffect가 없으면 기존 닫기 연출을 씁니다.")]
+    [SerializeField] private bool useEyeBlinkOnClose = true;
+    [Tooltip("선택지를 고른 뒤 눈이 감기기 시작할 때까지 기다리는 시간(초, 실제 시간)입니다. 기다리는 동안 입력은 막힙니다.")]
+    [SerializeField, Min(0f)] private float eyeBlinkCloseDelay = 0f;
+    [Tooltip("선택지를 고른 뒤 눈이 완전히 감기고(패널이 닫힌 뒤) 눈이 떠지기 시작할 때까지 유지하는 시간(초, 실제 시간)입니다.")]
+    [SerializeField, Min(0f)] private float eyeBlinkCloseHoldDuration = 0.1f;
+    private int eyeBlinkCloseToken;
+    [Tooltip("고르지 않은 카드의 Mask에 씌울 디졸브 머티리얼입니다(Dustium/UI/Card Image Dissolve). 비어 있으면 카드 그림(Card/Cardimage)이 쓰는 CardImage_Dissolve를 씁니다.")]
+    [SerializeField] private Material unselectedCardDissolveMaterial;
+    private readonly Material[] unselectedMaskMaterials = new Material[3];
+    private readonly Image[] unselectedMaskImages = new Image[3];
+    private readonly Material[] unselectedMaskOriginalMaterials = new Material[3];
+    private readonly CardUIStencilDissolveMaskController[] unselectedMaskControllers = new CardUIStencilDissolveMaskController[3];
+
     [SerializeField] private Color commonColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     [SerializeField] private Color exclusiveTooltipLineColor = Color.white;
     [SerializeField] private Color rareColor = new Color32(0x52, 0x86, 0xC7, 0xFF);
@@ -309,6 +364,8 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        eyeBlinkIntroFadeRoutine = null;
+        SetEyeBlinkIntroGroups(1f, true);
         if (tutorial03RewardDialogueRoutine != null)
         {
             StopCoroutine(tutorial03RewardDialogueRoutine);
@@ -490,10 +547,89 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             if (hover == null) hover = card.gameObject.AddComponent<RewardSkillCardHover>();
             hover.Configure(GetImage(card, "Background/Back"), this, i);
         }
+        // 패널에 표시할 캐릭터(첫 번째 카드의 캐릭터)를 알립니다. SkillPanelCharacterView가 사용합니다.
+        SetDisplayCharacterId(ResolveDisplayCharacterId());
         BindPartyContent();
         BattleUIBlurRootCollector.ConfigureForPanel(gameObject);
+        // 눈 깜빡임 등장 연출: 감긴 동안 배경만 켜고, 눈이 다 떠지면 나머지 내용과 카드 연출을 시작합니다.
+        ShowPanelWithEyeBlinkIntro(content);
+        return true;
+    }
+
+    // 눈을 감고, 완전히 감긴 순간 whileClosed(장착 처리·닫기)를 실행합니다. 눈은 그 뒤 hold 후 떠집니다.
+    // 눈 깜빡임 효과가 없거나 꺼져 있으면 false를 돌려주며, 호출한 쪽은 기존 닫기 연출을 씁니다.
+    private bool TryCloseWithEyeBlink(Action whileClosed)
+    {
+        EyeBlinkEffect blink = useEyeBlinkOnClose && Application.isPlaying ? EyeBlinkEffect.FindDefault() : null;
+        if (blink == null || whileClosed == null)
+            return false;
+
+        // 눈이 감기는 동안 다른 입력을 막습니다.
+        CanvasGroup group = GetSkillPanelCloseCanvasGroup();
+        if (group != null)
+        {
+            group.interactable = false;
+            group.blocksRaycasts = false;
+        }
+
+        int token = ++eyeBlinkCloseToken;
+        BattleRewardData closingReward = reward;
+        blink.PlayBlink(eyeBlinkCloseDelay, () =>
+        {
+            if (token != eyeBlinkCloseToken || reward == null || reward != closingReward) return;
+            whileClosed();
+        }, null, eyeBlinkCloseHoldDuration, true);
+        return true;
+    }
+
+    private void ShowPanelWithEyeBlinkIntro(Transform content)
+    {
+        IsContentRevealed = false;
+        int token = ++eyeBlinkIntroToken;
+        EyeBlinkEffect blink = useEyeBlinkIntro && Application.isPlaying ? EyeBlinkEffect.FindDefault() : null;
+        if (blink == null)
+        {
+            ActivatePanelForIntro(false);
+            StartPanelIntro(content, false);
+            return;
+        }
+
+        blink.PlayBlink(0f,
+            () =>
+            {
+                if (token == eyeBlinkIntroToken && reward != null)
+                    ActivatePanelForIntro(true);
+            },
+            () =>
+            {
+                if (token != eyeBlinkIntroToken || reward == null) return;
+                if (!gameObject.activeSelf) ActivatePanelForIntro(true);
+                StartPanelIntro(content, true);
+            }, -1f, true);
+    }
+
+    // 패널을 켭니다. hideContent면 배경을 뺀 나머지(Skill_content 등)를 숨긴 채로 켭니다.
+    private void ActivatePanelForIntro(bool hideContent)
+    {
+        CollectEyeBlinkIntroGroups();
+        SetEyeBlinkIntroGroups(hideContent ? 0f : 1f, !hideContent);
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
+    }
+
+    // 카드 디졸브, 등급 VFX, 스킬 정보 공개, 스킵 버튼 준비, 튜토리얼 대사를 시작합니다.
+    private void StartPanelIntro(Transform content, bool fadeContent)
+    {
+        if (!gameObject.activeInHierarchy) return;
+        IsContentRevealed = true;
+        ContentRevealStarted?.Invoke(this);
+        if (eyeBlinkIntroFadeRoutine != null)
+        {
+            StopCoroutine(eyeBlinkIntroFadeRoutine);
+            eyeBlinkIntroFadeRoutine = null;
+        }
+        if (fadeContent) eyeBlinkIntroFadeRoutine = StartCoroutine(FadeInEyeBlinkIntroGroups());
+        else SetEyeBlinkIntroGroups(1f, true);
         for (int i = 0; i < 3; i++)
         {
             if (offeredSkills[i] == null) continue;
@@ -532,7 +668,55 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         RefreshSkipRevealState();
         if (tutorial03RewardDialoguePending)
             tutorial03RewardDialogueRoutine = StartCoroutine(PlayTutorial03RewardDialogueAfterIntro());
-        return true;
+    }
+
+    private void CollectEyeBlinkIntroGroups()
+    {
+        eyeBlinkIntroGroups.Clear();
+        if (eyeBlinkIntroHiddenObjects != null && eyeBlinkIntroHiddenObjects.Length > 0)
+        {
+            foreach (GameObject target in eyeBlinkIntroHiddenObjects)
+                AddEyeBlinkIntroGroup(target != null ? target.transform : null);
+            return;
+        }
+
+        AddEyeBlinkIntroGroup(skillContent != null ? skillContent : FindChild(transform, "Skill_content"));
+        AddEyeBlinkIntroGroup(charContent != null ? charContent : FindChild(transform, "Char_content"));
+        AddEyeBlinkIntroGroup(skipButton != null ? skipButton.transform : FindChild(transform, "SkipButton"));
+    }
+
+    private void AddEyeBlinkIntroGroup(Transform target)
+    {
+        if (target == null) return;
+        CanvasGroup group = target.GetComponent<CanvasGroup>();
+        if (group == null) group = target.gameObject.AddComponent<CanvasGroup>();
+        if (!eyeBlinkIntroGroups.Contains(group)) eyeBlinkIntroGroups.Add(group);
+    }
+
+    private void SetEyeBlinkIntroGroups(float alpha, bool interactive)
+    {
+        foreach (CanvasGroup group in eyeBlinkIntroGroups)
+        {
+            if (group == null) continue;
+            group.alpha = alpha;
+            group.interactable = interactive;
+            group.blocksRaycasts = interactive;
+        }
+    }
+
+    private IEnumerator FadeInEyeBlinkIntroGroups()
+    {
+        SetEyeBlinkIntroGroups(0f, true);
+        float duration = Mathf.Max(0f, eyeBlinkIntroContentFadeDuration);
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            float a = Mathf.SmoothStep(0f, 1f, t / duration);
+            foreach (CanvasGroup group in eyeBlinkIntroGroups)
+                if (group != null) group.alpha = a;
+            yield return null;
+        }
+        SetEyeBlinkIntroGroups(1f, true);
+        eyeBlinkIntroFadeRoutine = null;
     }
 
     private IEnumerator PlayTutorial03RewardDialogueAfterIntro()
@@ -1183,6 +1367,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (!dm.CharacterRuntimeStore.TryGet(id, out CharacterRuntimeData character) || character == null) return;
         TutorialFocusGuideRunner.NotifyTutorial03RewardSelected(index);
         SkillInventoryEquipService.EnsureEquippedSkillArray(character);
+        SelectionConfirmed?.Invoke(this);
         // 임의의 장착 기억 교체를 피하기 위해 비어 있는 슬롯에만 장착합니다.
         int target = -1;
         for (int i = 1; i <= 3 && i < character.EquippedSkillIds.Length; i++)
@@ -1280,10 +1465,14 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         pendingReplacementCharacterId = null;
         RefreshReplacementSlotHovers();
         processing = true;
+        // 카드 연출(나머지 카드 디졸브, 고른 카드 페이드)은 바로 시작하고, 눈은 Eye Blink Close Delay 뒤에 감깁니다.
         if (isReplacement)
             StartSelectedCardFade(index);
         else
             PlaySelectionCardEffects(index, true);
+        // 눈을 감고, 감긴 동안 장착 처리 후 패널을 닫습니다. (전송 구슬, 장착 VFX, 닫기 대기는 쓰지 않습니다.)
+        if (TryCloseWithEyeBlink(() => EquipSelectedSkill(id, skillId, character, target, false, true)))
+            return;
         bool orbStarted = PlaySkillEquipTransferOrb(index, id, target);
         EquipSelectedSkill(id, skillId, character, target, orbStarted);
     }
@@ -1479,6 +1668,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void ResetSelectedCardMovement()
     {
+        ReleaseAllUnselectedMaskDissolves();
         selectionUsedCenterMove = false;
         if (selectedCardMoveCoroutine != null)
         {
@@ -1521,40 +1711,41 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             yield break;
         }
 
+        // 고른 카드: Mask의 스케일을 줄이면서(내용이 통째로 작아짐) 알파를 0으로 만듭니다.
         RectTransform maskRect = visual as RectTransform;
-        Vector2 originalSize = maskRect != null ? maskRect.rect.size : Vector2.zero;
+        Vector3 baseVisualScale = visual != null ? visual.localScale : Vector3.one;
         float endRatio = Mathf.Clamp01(selectedCardEquipEndScale);
         // Keep the geometric center fixed even when the RectTransform pivot is not 0.5.
         Vector3 fixedCenter = maskRect != null
             ? maskRect.TransformPoint(maskRect.rect.center) : Vector3.zero;
         group.alpha = 1f;
-        float shrinkDuration = Mathf.Max(0f, selectedCardEquipShrinkDuration);
+        // 스케일은 알파와 같은 시간(selectedCardFadeDuration) 동안 줄어듭니다.
         float fadeDuration = Mathf.Max(0f, selectedCardFadeDuration);
+        float shrinkDuration = fadeDuration;
         float totalDuration = Mathf.Max(shrinkDuration, fadeDuration);
         float elapsed = 0f;
         while (elapsed < totalDuration && reward != null)
         {
             elapsed += Time.deltaTime;
-            if (maskRect != null)
+            if (visual != null)
             {
                 float t = shrinkDuration <= 0f ? 1f : Mathf.Clamp01(elapsed / shrinkDuration);
                 t = t * t * (3f - 2f * t);
-                Vector2 targetSize = Vector2.LerpUnclamped(originalSize, originalSize * endRatio, t);
-                // SetSizeWithCurrentAnchors changes the actual rect, not localScale.
-                maskRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, targetSize.x);
-                maskRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, targetSize.y);
-                maskRect.position += fixedCenter - maskRect.TransformPoint(maskRect.rect.center);
+                visual.localScale = Vector3.LerpUnclamped(baseVisualScale, baseVisualScale * endRatio, t);
+                // 피벗이 가운데가 아니어도 카드 가운데를 기준으로 작아지게 위치를 보정합니다.
+                if (maskRect != null)
+                    maskRect.position += fixedCenter - maskRect.TransformPoint(maskRect.rect.center);
             }
             group.alpha = fadeDuration <= 0f ? 0f : 1f - Mathf.Clamp01(elapsed / fadeDuration);
             yield return null;
         }
         if (reward != null)
         {
-            if (maskRect != null)
+            if (visual != null)
             {
-                maskRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, originalSize.x * endRatio);
-                maskRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, originalSize.y * endRatio);
-                maskRect.position += fixedCenter - maskRect.TransformPoint(maskRect.rect.center);
+                visual.localScale = baseVisualScale * endRatio;
+                if (maskRect != null)
+                    maskRect.position += fixedCenter - maskRect.TransformPoint(maskRect.rect.center);
             }
             group.alpha = 0f;
         }
@@ -1607,25 +1798,30 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     // Fade only unselected cards. Keep their root objects active so layout positions do not change.
     // The original stencil dissolve routine is retained separately for compatibility.
+    // 고르지 않은 카드: Mask Image에 디졸브 머티리얼(CardImage_Dissolve) 인스턴스를 씌워 _DissolveAmount를 0 → 1로 올립니다.
+    // UNITY_UI_ALPHACLIP을 켜서 디졸브된 픽셀에는 Mask 스텐실이 쓰이지 않으므로, 하위 오브젝트도 함께 사라집니다.
+    // 머티리얼을 쓸 수 없는 카드만 기존처럼 알파로 사라집니다.
     private IEnumerator FadeUnselectedCards(int selectedIndex)
     {
-        CanvasGroup[] targets = new CanvasGroup[selectedCardFadeGroups.Length];
-        for (int i = 0; i < targets.Length; i++)
+        CanvasGroup[] alphaTargets = new CanvasGroup[selectedCardFadeGroups.Length];
+        bool[] dissolving = new bool[selectedCardFadeGroups.Length];
+        for (int i = 0; i < alphaTargets.Length; i++)
         {
             if (i == selectedIndex || scaleCardRoots[i] == null ||
                 !scaleCardRoots[i].gameObject.activeInHierarchy)
                 continue;
 
-            CardUIStencilDissolveMaskController mask = GetUnselectedDissolveMask(i);
-            if (mask != null) mask.ResetDissolve();
-
             CanvasGroup group = selectedCardFadeGroups[i];
-            if (group == null) continue;
-            targets[i] = group;
-            group.alpha = 1f;
-            group.interactable = false;
-            group.blocksRaycasts = false;
+            if (group != null)
+            {
+                group.alpha = 1f;
+                group.interactable = false;
+                group.blocksRaycasts = false;
+            }
             ClearRarityVfx(i);
+
+            dissolving[i] = BeginUnselectedMaskDissolve(i);
+            if (!dissolving[i]) alphaTargets[i] = group;
         }
 
         float duration = Mathf.Max(0f, unselectedCardDissolveDuration);
@@ -1633,16 +1829,92 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         while (elapsed < duration && reward != null)
         {
             elapsed += Time.deltaTime;
-            float alpha = 1f - Mathf.Clamp01(elapsed / duration);
-            for (int i = 0; i < targets.Length; i++)
-                if (targets[i] != null) targets[i].alpha = alpha;
+            float progress = Mathf.Clamp01(elapsed / duration);
+            for (int i = 0; i < alphaTargets.Length; i++)
+            {
+                if (dissolving[i]) SetUnselectedMaskDissolve(i, progress);
+                else if (alphaTargets[i] != null) alphaTargets[i].alpha = 1f - progress;
+            }
             yield return null;
         }
 
         if (reward == null) yield break;
-        for (int i = 0; i < targets.Length; i++)
-            if (targets[i] != null) targets[i].alpha = 0f;
+        for (int i = 0; i < alphaTargets.Length; i++)
+        {
+            if (dissolving[i]) SetUnselectedMaskDissolve(i, 1f);
+            else if (alphaTargets[i] != null) alphaTargets[i].alpha = 0f;
+        }
         selectionDissolveCoroutine = null;
+    }
+
+    private bool BeginUnselectedMaskDissolve(int index)
+    {
+        ReleaseUnselectedMaskDissolve(index);
+        Transform maskRoot = selectedCardVisualRoots[index];
+        Image maskImage = maskRoot != null ? maskRoot.GetComponent<Image>() : null;
+        Material source = unselectedCardDissolveMaterial != null ? unselectedCardDissolveMaterial : originalCardMaterials[index];
+        if (maskImage == null || source == null || !source.HasProperty(DissolveAmountId))
+            return false;
+
+        // 기존 Mask 디졸브 컨트롤러가 매 프레임 값을 덮어쓰지 않도록 잠시 끕니다.
+        CardUIStencilDissolveMaskController controller = maskImage.GetComponent<CardUIStencilDissolveMaskController>();
+        if (controller != null && controller.enabled)
+        {
+            controller.enabled = false;
+            unselectedMaskControllers[index] = controller;
+        }
+
+        Material instance = new Material(source)
+        {
+            name = source.name + " (Unselected Mask " + (index + 1) + ")",
+            hideFlags = HideFlags.DontSave
+        };
+        instance.EnableKeyword("UNITY_UI_ALPHACLIP");
+        instance.SetFloat(DissolveAmountId, 0f);
+        if (instance.HasProperty(DissolveEdgeColorId) && offeredSkills[index] != null)
+            instance.SetColor(DissolveEdgeColorId, RarityColor(offeredSkills[index].Rarity));
+
+        unselectedMaskOriginalMaterials[index] = maskImage.material;
+        unselectedMaskImages[index] = maskImage;
+        unselectedMaskMaterials[index] = instance;
+        maskImage.material = instance;
+        maskImage.SetMaterialDirty();
+        return true;
+    }
+
+    // Mask는 스텐실용 머티리얼(materialForRendering)을 따로 만들기 때문에 그쪽에도 값을 넣습니다.
+    private void SetUnselectedMaskDissolve(int index, float amount)
+    {
+        Material instance = unselectedMaskMaterials[index];
+        Image maskImage = unselectedMaskImages[index];
+        if (instance == null || maskImage == null) return;
+        instance.SetFloat(DissolveAmountId, amount);
+        Material rendered = maskImage.materialForRendering;
+        if (rendered != null && rendered != instance && rendered.HasProperty(DissolveAmountId))
+            rendered.SetFloat(DissolveAmountId, amount);
+    }
+
+    private void ReleaseUnselectedMaskDissolve(int index)
+    {
+        Image maskImage = unselectedMaskImages[index];
+        Material instance = unselectedMaskMaterials[index];
+        if (maskImage != null && instance != null && maskImage.material == instance)
+        {
+            maskImage.material = unselectedMaskOriginalMaterials[index];
+            maskImage.SetMaterialDirty();
+        }
+        if (instance != null) Destroy(instance);
+        if (unselectedMaskControllers[index] != null) unselectedMaskControllers[index].enabled = true;
+        unselectedMaskMaterials[index] = null;
+        unselectedMaskImages[index] = null;
+        unselectedMaskOriginalMaterials[index] = null;
+        unselectedMaskControllers[index] = null;
+    }
+
+    private void ReleaseAllUnselectedMaskDissolves()
+    {
+        for (int i = 0; i < unselectedMaskMaterials.Length; i++)
+            ReleaseUnselectedMaskDissolve(i);
     }
 
     private IEnumerator DissolveUnselectedCards(int selectedIndex)
@@ -1695,7 +1967,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     }
 
     private void EquipSelectedSkill(string characterId, string skillId,
-        CharacterRuntimeData character, int targetSlot, bool orbStarted)
+        CharacterRuntimeData character, int targetSlot, bool orbStarted, bool closeImmediately = false)
     {
         if (reward == null || !gameObject.activeInHierarchy) return;
         var dm = DataManager.Instance;
@@ -1707,6 +1979,12 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (!runtime.AcquiredSkillIds.Contains(skillId)) runtime.AcquiredSkillIds.Add(skillId);
         dm.BattleRuntimeStore.Set(runtime);
         RecordDiscoveryService.RegisterSkill(dm, skillId);
+        if (closeImmediately)
+        {
+            // 눈이 감긴 동안 바로 닫습니다.
+            Finish();
+            return;
+        }
         // Keep the current slot image (or empty slot) visible during orb travel.
         // Updating Char_content here would reveal the new equipped skill too early.
         // Without an orb, equip and show the icon immediately as before.
@@ -1791,12 +2069,26 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             {
                 elapsed += Time.deltaTime;
                 group.alpha = Mathf.Lerp(startAlpha, 0f, Mathf.Clamp01(elapsed / duration));
+                SetCloseBlurAlpha(group.alpha);
                 yield return null;
             }
             group.alpha = 0f;
+            SetCloseBlurAlpha(0f);
         }
         equipCloseCoroutine = null;
         Finish();
+    }
+
+    private UIBlurBackground closeBlurBackground;
+
+    // 닫기 페이드에 맞춰 블러 배경(SharedBlurCanvas)도 함께 투명하게 만듭니다.
+    // 블러는 패널 밖의 별도 캔버스에서 그려져서 패널 CanvasGroup 페이드가 적용되지 않기 때문입니다.
+    private void SetCloseBlurAlpha(float alpha)
+    {
+        if (!UIBlurBackgroundManager.HasInstance) return;
+        if (closeBlurBackground == null) closeBlurBackground = GetComponentInChildren<UIBlurBackground>(true);
+        if (closeBlurBackground != null)
+            UIBlurBackgroundManager.Instance.SetPresentationAlpha(closeBlurBackground, alpha);
     }
 
     private CanvasGroup GetSkillPanelCloseCanvasGroup()
@@ -1819,6 +2111,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             group.interactable = true;
             group.blocksRaycasts = true;
         }
+        SetCloseBlurAlpha(1f);
         SetSkipRevealState(false);
     }
 
@@ -1831,8 +2124,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         HideOfferedSkillEffectTooltip();
         HideEquippedSkillTooltipImmediately();
         processing = true;
+        SelectionConfirmed?.Invoke(this);
         ClearSkillSlotPreviewVfx();
         SetSkipRevealState(false);
+        if (TryCloseWithEyeBlink(Finish))
+            return;
         StartCoroutine(CloseAfterSkippedReward());
     }
 
@@ -1857,9 +2153,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             {
                 elapsed += Time.deltaTime;
                 group.alpha = Mathf.Lerp(startAlpha, 0f, Mathf.Clamp01(elapsed / duration));
+                SetCloseBlurAlpha(group.alpha);
                 yield return null;
             }
             group.alpha = 0f;
+            SetCloseBlurAlpha(0f);
         }
         Finish();
     }

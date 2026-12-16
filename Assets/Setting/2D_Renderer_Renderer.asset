@@ -13,6 +13,21 @@ MonoBehaviour:
   m_Name: UIBackgroundBlurRendererFeature
   m_EditorClassIdentifier: 
   m_Active: 1
+--- !u!114 &-2872313042334446228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a348dfb1b01d2741938a84c6b410c45, type: 3}
+  m_Name: EyeBlink
+  m_EditorClassIdentifier: 
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 873078fd9c449b1489c7c0b65512174a, type: 3}
+  passEvent: 600
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39,7 +54,8 @@ MonoBehaviour:
     probeVolumeBlendStatesCS: {fileID: 0}
   m_RendererFeatures:
   - {fileID: -4958334451939786656}
-  m_RendererFeatureMap: 60408c1a167530bb
+  - {fileID: -2872313042334446228}
+  m_RendererFeatureMap: 60408c1a167530bb6c0def93817e23d8
   m_UseNativeRenderPass: 0
   m_LayerMask:
     serializedVersion: 2

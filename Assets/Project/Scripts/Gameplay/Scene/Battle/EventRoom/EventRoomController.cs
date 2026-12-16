@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5764,6 +5764,12 @@ public class EventRoomController : MonoBehaviour
         if (delayOpening && openDelay > 0f && isActiveAndEnabled)
         {
             StopEventRewardPanelDelay();
+            // 첫 장비 보상이 스킬이면 선택 즉시 눈을 감고, 스킬 패널이 열릴 때까지 감은 채로 기다립니다.
+            if (IsFirstEquipmentRewardSkill(rewards))
+            {
+                EyeBlinkEffect blink = EyeBlinkEffect.FindDefault();
+                if (blink != null) blink.CloseAndHold();
+            }
             eventRewardPanelDelayRoutine =
                 StartCoroutine(OpenPendingEventRewardPanelAfterDelay(rewards, openDelay));
             return true;
@@ -5771,6 +5777,18 @@ public class EventRoomController : MonoBehaviour
 
         OpenPendingEventRewardPanelNow(rewards);
         return true;
+    }
+
+    private static bool IsFirstEquipmentRewardSkill(List<BattleRewardData> rewards)
+    {
+        if (rewards == null) return false;
+        foreach (BattleRewardData reward in rewards)
+        {
+            if (reward == null) continue;
+            if (reward.Type == BattleRewardType.Skill) return true;
+            if (reward.Type == BattleRewardType.Relic) return false;
+        }
+        return false;
     }
 
     private IEnumerator OpenPendingEventRewardPanelAfterDelay(List<BattleRewardData> rewards, float delay)
@@ -5806,6 +5824,8 @@ public class EventRoomController : MonoBehaviour
 
                 if (!opened)
                 {
+                    EyeBlinkEffect failedBlink = EyeBlinkEffect.FindDefault();
+                    if (failedBlink != null) failedBlink.ReleaseHold();
                     Debug.LogError($"[EventRoomController] Cannot open event equipment reward: {reward.Type} / {reward.RewardId}");
                     eventDirectRewardRoutine = null;
                     yield break; // Keep event progression blocked rather than silently losing the reward.
