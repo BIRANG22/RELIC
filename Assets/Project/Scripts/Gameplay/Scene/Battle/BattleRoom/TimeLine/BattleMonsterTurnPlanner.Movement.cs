@@ -105,8 +105,7 @@ public partial class BattleMonsterTurnPlanner
         {
             if (request.Attack == null)
                 return;
-            var command = new MonsterReservedCommand(request.Unit.RuntimeData, request.Attack);
-            SetMonsterRange(request.Unit, request.Attack, command);
+            var command = BuildMonsterCommand(request.Unit, request.Attack, request.Plan.AttackAction);
             plans.Add(new MonsterReservedCommandPlan(slot, command));
         }
     }
