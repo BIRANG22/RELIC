@@ -250,7 +250,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631884
-    m_Localized: Increase the amount of buffs applied to adjacent allies by {ValueRate1}.
+    m_Localized: Increase {E_Boost} or {E_Smite} applied to adjacent allies by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631885
@@ -267,8 +267,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631888
-    m_Localized: When applying a buff or debuff, gain {E_Armor} equal to the amount
-      applied.
+    m_Localized: Gain {E_Armor} equal to the actual {E_Poison} applied, including
+      extra poison from Infiltration and relics.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631889
@@ -276,7 +276,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631890
-    m_Localized: When applying a debuff to an enemy, also apply {ValueRate1} {E_Poison}.
+    m_Localized: Whenever a memory or relic applies {E_Poison} to an enemy, apply
+      {ValueRate1} extra {E_Poison}. This extra poison does not trigger Infiltration
+      again.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631891
@@ -293,8 +295,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631894
-    m_Localized: When healing yourself at 75% HP or above, reduce the earliest applied
-      debuff by 1.
+    m_Localized: When healing yourself while at 75% health or above before healing,
+      gain {E_Armor} equal to the health actually restored.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631895
@@ -639,7 +641,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826178
-    m_Localized: Negate incoming damage. (Decreases by 1 when hit.)
+    m_Localized: Negate incoming attack damage. Does not affect damage over time
+      such as poison or bleeding.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826179
@@ -2874,39 +2877,41 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866579
-    m_Localized: If the attack targets only one enemy, increase its damage by the
-      value.
+    m_Localized: Attack damage increases when exactly one enemy is alive.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866580
-    m_Localized: If the attack targets only one enemy, increase its damage by {ValueRate1}.
+    m_Localized: Attack damage increases when exactly one enemy is alive.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866581
-    m_Localized: When applying a buff or debuff, gain Armor equal to the amount actually
-      applied.
+    m_Localized: Gain {E_Armor} equal to the actual {E_Poison} applied, including
+      extra poison from Infiltration and relics.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866582
-    m_Localized: When applying a buff or debuff, gain Armor equal to the amount actually
-      applied.
+    m_Localized: Gain {E_Armor} equal to the actual {E_Poison} applied, including
+      extra poison from Infiltration and relics.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866583
-    m_Localized: Increase buffs applied to adjacent allies by the value.
+    m_Localized: Increase {E_Boost} or {E_Smite} applied to adjacent allies by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866584
-    m_Localized: Increase buffs applied to adjacent allies by {ValueRate1}.
+    m_Localized: Increase {E_Boost} or {E_Smite} applied to adjacent allies by {ValueRate1}.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866585
-    m_Localized: When applying a debuff to an enemy, also apply Poison equal to the
-      value.
+    m_Localized: Whenever a memory or relic applies {E_Poison} to an enemy, apply
+      {ValueRate1} extra {E_Poison}. This extra poison does not trigger Infiltration
+      again.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866586
-    m_Localized: When applying a debuff to an enemy, also apply {ValueRate1} Poison.
+    m_Localized: Whenever a memory or relic applies {E_Poison} to an enemy, apply
+      {ValueRate1} extra {E_Poison}. This extra poison does not trigger Infiltration
+      again.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866587
@@ -2938,13 +2943,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060867
-    m_Localized: When healed at 75% HP or more, reduce the earliest applied debuff
-      by the value.
+    m_Localized: When healing yourself while at 75% health or above before healing,
+      gain {E_Armor} equal to the health actually restored.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060868
-    m_Localized: When healed at 75% HP or more, reduce the earliest applied debuff
-      by {ValueRate1}.
+    m_Localized: When healing yourself while at 75% health or above before healing,
+      gain {E_Armor} equal to the health actually restored.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060869
@@ -6479,8 +6484,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071536
-    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area. Restore {ValueRate2}
-      Mana for each enemy hit.
+    m_Localized: Deal {ValueRate1} {E_Strike} in the area. Restore mana equal to
+      the number of distinct targets hit plus the total number of hits.
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071537
@@ -7096,7 +7101,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865473
-    m_Localized: While at 30% HP or less, take {ValueRate1}% less damage.
+    m_Localized: At 30% health or below, incoming attack damage is reduced by {ValueRate1}%.
+      Does not affect damage over time such as poison or bleeding.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865474

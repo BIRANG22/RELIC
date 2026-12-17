@@ -921,88 +921,16 @@ namespace Relic.Gameplay.Data
         }
 
         private static int ModifyPartyCurrentHp(EventChoiceExecutionContext context, int amount)
-        {
-            int count = 0;
-
-            if (context.PartyCharacters == null)
-                return count;
-
-            for (int i = 0; i < context.PartyCharacters.Count; i++)
-            {
-                CharacterRuntimeData character = context.PartyCharacters[i];
-                if (character == null)
-                    continue;
-
-                character.CurrentHP = Mathf.Clamp(character.CurrentHP + amount, 0, Mathf.Max(0, character.MaxHP));
-                count++;
-            }
-
-            return count;
-        }
+        => EventPartyStatService.Execute(context.PartyCharacters, new EventPartyStatCommand(EventPartyStat.Health, amount)).Count;
 
         private static int ModifyPartyMaxHp(EventChoiceExecutionContext context, int amount)
-        {
-            int count = 0;
-
-            if (context.PartyCharacters == null)
-                return count;
-
-            for (int i = 0; i < context.PartyCharacters.Count; i++)
-            {
-                CharacterRuntimeData character = context.PartyCharacters[i];
-                if (character == null)
-                    continue;
-
-                character.RunMaxHPBonus += amount;
-                character.MaxHP = Mathf.Max(0, character.MaxHP + amount);
-                character.CurrentHP = Mathf.Clamp(character.CurrentHP + Mathf.Max(0, amount), 0, character.MaxHP);
-                count++;
-            }
-
-            return count;
-        }
+        => EventPartyStatService.Execute(context.PartyCharacters, new EventPartyStatCommand(EventPartyStat.MaxHealth, amount)).Count;
 
         private static int ModifyPartyMaxCost(EventChoiceExecutionContext context, int amount)
-        {
-            int count = 0;
-
-            if (context.PartyCharacters == null)
-                return count;
-
-            for (int i = 0; i < context.PartyCharacters.Count; i++)
-            {
-                CharacterRuntimeData character = context.PartyCharacters[i];
-                if (character == null)
-                    continue;
-
-                character.RunMaxCostBonus += amount;
-                character.MaxCost = Mathf.Max(0, character.MaxCost + amount);
-                character.CurrentCost = Mathf.Clamp(character.CurrentCost + Mathf.Max(0, amount), 0, character.MaxCost);
-                count++;
-            }
-
-            return count;
-        }
+        => EventPartyStatService.Execute(context.PartyCharacters, new EventPartyStatCommand(EventPartyStat.MaxCost, amount)).Count;
 
         private static int ModifyPartyCostRecovery(EventChoiceExecutionContext context, int amount)
-        {
-            int count = 0;
-
-            if (context.PartyCharacters == null)
-                return count;
-
-            for (int i = 0; i < context.PartyCharacters.Count; i++)
-            {
-                CharacterRuntimeData character = context.PartyCharacters[i];
-                if (character == null)
-                    continue;
-
-                character.BonusCostRecovery += amount;
-                count++;
-            }
-
-            return count;
-        }
+        => EventPartyStatService.Execute(context.PartyCharacters, new EventPartyStatCommand(EventPartyStat.CostRecovery, amount)).Count;
 
         private static void AddRemnant(EventChoiceExecutionContext context, int amount)
         {

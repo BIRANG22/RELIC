@@ -31,6 +31,7 @@ public class AnimationKeyTestController : MonoBehaviour
 
     private void Update()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (Input.GetKeyDown(KeyCode.Alpha1))
             PlayOnceThenIdle(attack00StateName);
 

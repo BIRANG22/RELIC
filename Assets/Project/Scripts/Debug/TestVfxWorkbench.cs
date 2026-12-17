@@ -110,6 +110,7 @@ public sealed class TestVfxWorkbench : MonoBehaviour
 
     private void Update()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (!IsTextInputFocused())
             HandleShortcutInput();
 
@@ -126,6 +127,7 @@ public sealed class TestVfxWorkbench : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (!panelVisible)
         {
             GUILayout.BeginArea(new Rect(16f, 16f, 260f, 44f), GUI.skin.box);

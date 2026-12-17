@@ -32,17 +32,19 @@ public class GrabEffect : BattleEffectBase
                 if (BattleEquipmentEffectService.IsForcedMoveImmune(playerTarget.RuntimeData, true))
                     break;
 
-                if (!TryMovePlayer(playerTarget, offset, context.GridManager))
+                if (!TryMovePlayer(playerTarget, offset, context.GridManager, context))
                     break;
 
+                BattleEffectUtility.ApplyMovementBleed(playerTarget);
                 if (playerTarget.RuntimeData.IsDead)
                     break;
             }
             else if (monsterTarget != null)
             {
-                if (!TryMoveMonster(monsterTarget, offset, context.GridManager))
+                if (!TryMoveMonster(monsterTarget, offset, context.GridManager, context))
                     break;
 
+                BattleEffectUtility.ApplyMovementBleed(monsterTarget);
                 if (monsterTarget.RuntimeData.IsDead)
                     break;
             }
@@ -67,6 +69,7 @@ public class GrabEffect : BattleEffectBase
             else if (monsterTarget != null)
                 monsterTarget.StartCoroutine(MoveTransformSmooth(visualTarget, startWorldPosition, finalWorldPosition));
         }
+        if (monsterTarget?.RuntimeData?.IsDead == true) context.MonsterDefeated?.Invoke(monsterTarget);
     }
 
     private Vector2Int GetReverseDirectionOffset(BattleDirection direction)
@@ -76,7 +79,7 @@ public class GrabEffect : BattleEffectBase
             : Vector2Int.left;
     }
 
-    private bool TryMovePlayer(BattleCharacter target, Vector2Int offset, GridManager gridManager)
+    private bool TryMovePlayer(BattleCharacter target, Vector2Int offset, GridManager gridManager, BattleEffectContext source)
     {
         if (target == null || target.RuntimeData == null)
             return false;
@@ -96,7 +99,7 @@ public class GrabEffect : BattleEffectBase
 
         if (BattleOccupancyService.IsOccupiedByAnyUnit(targetIndex, target.CharacterId))
         {
-            HandlePlayerUnitCollision(target, targetIndex, gridManager);
+            HandlePlayerUnitCollision(target, targetIndex, gridManager, source);
             return false;
         }
 
@@ -105,7 +108,7 @@ public class GrabEffect : BattleEffectBase
         if (IsGridEffectBlocked(targetIndex))
         {
             TryDamageBlockedGridEffect(targetIndex);
-            ApplyCrashToPlayer(target, gridManager);
+            ApplyCrashToPlayer(target, gridManager, 2, source);
             return false;
         }
 
@@ -122,7 +125,7 @@ public class GrabEffect : BattleEffectBase
         return true;
     }
 
-    private bool TryMoveMonster(MonsterUnit target, Vector2Int offset, GridManager gridManager)
+    private bool TryMoveMonster(MonsterUnit target, Vector2Int offset, GridManager gridManager, BattleEffectContext source)
     {
         if (target == null || target.RuntimeData == null)
             return false;
@@ -149,14 +152,14 @@ public class GrabEffect : BattleEffectBase
 
             if (BattleOccupancyService.IsOccupiedByAnyUnit(targetIndex, null, target))
             {
-                HandleMonsterUnitCollision(target, targetIndex, gridManager);
+                HandleMonsterUnitCollision(target, targetIndex, gridManager, source);
                 return false;
             }
 
             if (IsGridEffectBlocked(targetIndex))
             {
                 TryDamageBlockedGridEffect(targetIndex);
-                ApplyCrashToMonster(target, gridManager);
+                ApplyCrashToMonster(target, gridManager, 2, source);
                 return false;
             }
 
@@ -190,7 +193,7 @@ public class GrabEffect : BattleEffectBase
     private static void HandlePlayerUnitCollision(
         BattleCharacter movingPlayer,
         int blockingGridIndex,
-        GridManager gridManager)
+        GridManager gridManager, BattleEffectContext source)
     {
         if (movingPlayer == null || movingPlayer.RuntimeData == null || movingPlayer.RuntimeData.IsDead)
             return;
@@ -207,8 +210,8 @@ public class GrabEffect : BattleEffectBase
             int damageToBlockingPlayer = baseCrashDamage +
                 BattleEquipmentEffectService.GetCollisionTargetDamageDelta(movingPlayer.RuntimeData);
 
-            ApplyCrashToPlayer(movingPlayer, gridManager, damageToMovingPlayer);
-            ApplyCrashToPlayer(blockingPlayer, gridManager, damageToBlockingPlayer);
+            ApplyCrashToPlayer(movingPlayer, gridManager, damageToMovingPlayer, source);
+            ApplyCrashToPlayer(blockingPlayer, gridManager, damageToBlockingPlayer, source);
 
             BattleEquipmentEffectService.ApplyPlayerCollisionEffects(
                 movingPlayer,
@@ -228,9 +231,9 @@ public class GrabEffect : BattleEffectBase
             int damageToBlockingMonster = baseCrashDamage +
                 BattleEquipmentEffectService.GetCollisionTargetDamageDelta(movingPlayer.RuntimeData);
 
-            ApplyCrashToPlayer(movingPlayer, gridManager, baseCrashDamage);
+            ApplyCrashToPlayer(movingPlayer, gridManager, baseCrashDamage, source);
             bool blockingMonsterKilled =
-                ApplyCrashToMonster(blockingMonster, gridManager, damageToBlockingMonster);
+                ApplyCrashToMonster(blockingMonster, gridManager, damageToBlockingMonster, source);
 
             BattleEquipmentEffectService.ApplyPlayerCollisionEffects(
                 movingPlayer,
@@ -243,7 +246,7 @@ public class GrabEffect : BattleEffectBase
     private static void HandleMonsterUnitCollision(
         MonsterUnit movingMonster,
         int blockingGridIndex,
-        GridManager gridManager)
+        GridManager gridManager, BattleEffectContext source)
     {
         if (movingMonster == null || movingMonster.RuntimeData == null || movingMonster.RuntimeData.IsDead)
             return;
@@ -258,8 +261,8 @@ public class GrabEffect : BattleEffectBase
                 BattleEquipmentEffectService.GetCollisionTargetDamageDelta(blockingPlayer.RuntimeData);
 
             bool movingMonsterKilled =
-                ApplyCrashToMonster(movingMonster, gridManager, damageToMovingMonster);
-            ApplyCrashToPlayer(blockingPlayer, gridManager, baseCrashDamage);
+                ApplyCrashToMonster(movingMonster, gridManager, damageToMovingMonster, source);
+            ApplyCrashToPlayer(blockingPlayer, gridManager, baseCrashDamage, source);
 
             BattleEquipmentEffectService.ApplyPlayerCollisionEffects(
                 blockingPlayer,
@@ -274,8 +277,8 @@ public class GrabEffect : BattleEffectBase
                 out MonsterUnit blockingMonster,
                 movingMonster))
         {
-            ApplyCrashToMonster(movingMonster, gridManager, baseCrashDamage);
-            ApplyCrashToMonster(blockingMonster, gridManager, baseCrashDamage);
+            ApplyCrashToMonster(movingMonster, gridManager, baseCrashDamage, source);
+            ApplyCrashToMonster(blockingMonster, gridManager, baseCrashDamage, source);
         }
     }
 
@@ -301,7 +304,7 @@ public class GrabEffect : BattleEffectBase
     private static void ApplyCrashToPlayer(
         BattleCharacter target,
         GridManager gridManager,
-        int damage = 2)
+        int damage, BattleEffectContext source)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return;
@@ -319,7 +322,7 @@ public class GrabEffect : BattleEffectBase
     private static bool ApplyCrashToMonster(
         MonsterUnit target,
         GridManager gridManager,
-        int damage = 2)
+        int damage, BattleEffectContext source)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return false;
@@ -328,6 +331,10 @@ public class GrabEffect : BattleEffectBase
 
         new CrashEffect().Execute(new BattleEffectContext
         {
+            PlayerCaster = source?.PlayerCaster,
+            PlayerCommand = source?.PlayerCommand,
+            ExecutionResult = source?.ExecutionResult,
+            MonsterDefeated = source?.MonsterDefeated,
             MonsterTarget = target,
             GridManager = gridManager,
             EffectId = "E_Crash",

@@ -8,7 +8,8 @@ using UnityEngine;
 /// </summary>
 public static class MortNecromancyTracker
 {
-    private sealed class SoldierDeathRecord
+    [System.Serializable]
+    public sealed class SoldierDeathRecord
     {
         public string MonsterId;
         public List<int> OccupiedGridIndices;
@@ -17,8 +18,10 @@ public static class MortNecromancyTracker
 
     private const string SkullBoneGridEffectId = "GR_Skull_bone";
 
-    private static readonly Dictionary<string, List<SoldierDeathRecord>> recordsByMortRuntimeId = new();
-    private static readonly HashSet<string> revivedSoldierRuntimeIds = new();
+    private static Relic.Gameplay.Data.NecromancyRecords recordsByMortRuntimeId =>
+        DataManager.Instance?.BattleRuntimeStore?.GetOrCreate().Necromancy ?? new();
+    private static List<string> revivedSoldierRuntimeIds =>
+        DataManager.Instance?.BattleRuntimeStore?.GetOrCreate().RevivedSoldierRuntimeIds ?? new();
 
     public static void RecordSoldierDeath(MonsterUnit soldier, GridManager gridManager)
     {
@@ -42,7 +45,7 @@ public static class MortNecromancyTracker
         {
             MonsterId = soldier.RuntimeData.MonsterId,
             OccupiedGridIndices = new List<int>(soldier.OccupiedGridIndices),
-            ReadyMortTurnCount = mort.RuntimeData.TurnCount + 1
+            ReadyMortTurnCount = mort.RuntimeData.TurnCount + Mathf.Max(1, DataManager.Instance?.MonsterMechanicDatabase?.GetInt("Mon_11", "M_Mort_Necromancy", "ReviveDelayTurns", 1) ?? 1)
         });
     }
 
@@ -120,6 +123,7 @@ public static class MortNecromancyTracker
         }
 
         int recordIndex = -1;
+        List<int> spawnCells = null;
 
         for (int i = 0; i < records.Count; i++)
         {
@@ -128,7 +132,10 @@ public static class MortNecromancyTracker
             if (candidate == null || mort.RuntimeData.TurnCount < candidate.ReadyMortTurnCount)
                 continue;
 
+            var candidateCells = ResolveSpawnCells(candidate, mort, gridManager);
+            if (candidateCells.Count == 0) continue;
             recordIndex = i;
+            spawnCells = candidateCells;
             break;
         }
 
@@ -136,7 +143,7 @@ public static class MortNecromancyTracker
             return false;
 
         SoldierDeathRecord record = records[recordIndex];
-        List<int> spawnCells = ResolveSpawnCells(record, mort, gridManager);
+
 
         if (spawnCells.Count <= 0)
             return false;

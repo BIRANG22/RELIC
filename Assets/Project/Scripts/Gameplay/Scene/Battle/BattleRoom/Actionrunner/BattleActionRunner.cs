@@ -1378,8 +1378,7 @@ public class BattleActionRunner
             int gridIndex = enteredGridIndices[i];
             bool hasEffect = controller != null && controller.HasEffect(gridIndex);
             bool atDestination = i == totalSteps - 1;
-            if (!hasEffect && !atDestination)
-                continue;
+
 
             int previousGridIndex = character.CurrentGridIndex;
             if (gridIndex != previousGridIndex)
@@ -1387,7 +1386,7 @@ public class BattleActionRunner
                 Vector2Int previousCoord = gridManager.IndexToCoord(previousGridIndex);
                 Vector2Int nextCoord = gridManager.IndexToCoord(gridIndex);
                 // Increase travel time gently for longer movement without slowing every cell equally.
-                float segmentDuration = GetMoveAnimationDuration(i - segmentStart + 1);
+                float segmentDuration = GetMoveAnimationDuration(totalSteps) / totalSteps;
                 yield return MoveTransformSmooth(
                     character.transform,
                     character.transform.position,
@@ -1400,6 +1399,8 @@ public class BattleActionRunner
                 UpdatePartyGridIndex(characterId, gridIndex);
             }
 
+            ApplyPlayerBleedForMovedCells(character, 1);
+            if (character.RuntimeData.IsDead) yield break;
             segmentStart = i + 1;
             if (!hasEffect)
                 continue;
@@ -1416,6 +1417,28 @@ public class BattleActionRunner
                 if (animator != null)
                     animator.PlayMove();
             }
+        }
+    }
+
+    private IEnumerator MoveMonsterBySteps(MonsterUnit monster, Vector2Int offset)
+    {
+        int steps = Mathf.Abs(offset.x) + Mathf.Abs(offset.y);
+        if (steps <= 0) yield break;
+        bool horizontalFirst = offset.y == 0 || CanApplyMonsterMoveAxisOrder(monster, offset, true);
+        foreach (Vector2Int step in Relic.Gameplay.Battle.BattleMovementStepRules.AxisSteps(offset, horizontalFirst))
+        {
+            if (monster?.RuntimeData == null || monster.RuntimeData.IsDead) yield break;
+            if (!CanApplyMonsterMove(monster, step)) yield break;
+            var entered = BuildMonsterEnteredGridIndices(monster, step);
+            Vector2Int cell = gridManager.IndexToCoord(monster.MainGridIndex) + step;
+            if (!gridManager.IsValidCoord(cell)) yield break;
+            yield return MoveTransformSmooth(monster.transform, monster.transform.position,
+                gridManager.GetWorldPositionByIndex(gridManager.CoordToIndex(cell)), GetMoveAnimationDuration(steps) / steps);
+            monster.MoveOccupiedCells(step, gridManager);
+            ApplyMonsterBleedForMovedCells(monster, 1);
+            if (monster.RuntimeData.IsDead) yield break;
+            ApplyGridEffectsToMonster(entered, monster);
+
         }
     }
 
@@ -1594,7 +1617,6 @@ public class BattleActionRunner
 
             // Apply each grid effect only after the character visibly reaches that tile.
             yield return MovePlayerThroughEnteredGrids(character, command.CharacterId, enteredGridIndices);
-            ApplyPlayerBleedForMovedCells(character, enteredGridIndices.Count);
 
             ApplyPlayerMoveCollisionOnce(blockingUnitGridIndices, command.CharacterId);
 
@@ -1671,7 +1693,6 @@ public class BattleActionRunner
                 }
 
                 yield return MovePlayerThroughEnteredGrids(character, command.CharacterId, enteredGridIndices);
-                ApplyPlayerBleedForMovedCells(character, enteredGridIndices.Count);
                 int reachedGridIndex = character.CurrentGridIndex;
                 executedDistance += GetMoveDistance(
                     gridManager.IndexToCoord(reachedGridIndex) - currentCoord);
@@ -2082,7 +2103,7 @@ public class BattleActionRunner
                 );
 
                 bool allowTargetUnitPlayOnceCue = true;
-                var deadTargetCounts = new Dictionary<SkillEffectEntry, int>();
+                var supportTargets = new List<BattleCharacter>();
                 System.Array.Sort(characters, (a, b) => string.CompareOrdinal(a?.RuntimeData?.CharacterId, b?.RuntimeData?.CharacterId));
 
                 for (int i = 0; i < characters.Length; i++)
@@ -2107,9 +2128,10 @@ public class BattleActionRunner
                     if (spawnedTargetUnitVfx)
                         allowTargetUnitPlayOnceCue = false;
 
-                    ExecutePlayerSkillEffectsToPlayer(attacker, target, command, deadTargetCounts);
+                    supportTargets.Add(target);
                 }
 
+                ExecutePlayerSkillEffectsToPlayers(attacker, supportTargets, command);
                 hudService.RefreshHUDs();
                 // 범위에 아군이 없으면 줌 펄스를 생략하고 미적중 속도로 진행합니다.
                 if (IsPlayerStatusSkill(command) && HasPlayerPartyTarget(command))
@@ -2372,7 +2394,7 @@ public class BattleActionRunner
             try
             {
                 yield return ExecutePlayerSkillEffectsToMonstersOnce(caster, monsterTargets,
-                    gridEffectTargets, command, attackerAnimator);
+                    gridEffectTargets, command, attackerAnimator, repeat == repetitions - 1);
             }
             finally { if (repeat > 0) command.EndRelicEffectRepeat(); }
         }
@@ -2383,7 +2405,7 @@ public class BattleActionRunner
         List<MonsterUnit> monsterTargets,
         List<int> gridEffectTargets,
         PlayerReservedCommand command,
-        BattleUnitAnimator attackerAnimator)
+        BattleUnitAnimator attackerAnimator, bool isFinalExecution)
     {
         if (caster == null || command == null || command.SkillData == null)
             yield break;
@@ -2423,6 +2445,7 @@ public class BattleActionRunner
 
         for (int i = 0; i < command.SkillData.EffectEntries.Count; i++)
         {
+            if (caster?.RuntimeData == null || caster.RuntimeData.IsDead) yield break;
             if (consumedDirectionalMoveEffects.Contains(i))
                 continue;
 
@@ -2538,6 +2561,8 @@ public class BattleActionRunner
                 hasForcedMoveVisual = true;
         }
 
+        if (caster.RuntimeData.IsDead) yield break;
+
         // Elasticity is a single independent fixed-damage hit AFTER the entire
         // multi-hit sequence. Do not modify each hit's normal damage value.
         if (landedHits.Count > 0 && command.SkillData.SkillType == SkillType.Attack)
@@ -2566,7 +2591,10 @@ public class BattleActionRunner
                 int dealtDamage = Mathf.Max(0, hpBefore - monster.RuntimeData.CurrentHP);
                 if (dealtDamage > 0)
                 {
-                    bool killed = monster.RuntimeData.IsDead;
+                    bool killed = monster.RuntimeData.IsDead && !ArabellaPhaseTransition.IsPhaseOneBoss(monster.RuntimeData.MonsterId);
+                    command.ExecutionResult?.RecordImpact(new SkillImpactResult { TargetRuntimeId = monster.RuntimeData.RuntimeId,
+                        TargetGridIndex = monster.MainGridIndex, Attempted = true, Hit = true, DamageAmount = dealtDamage, Killed = killed });
+                    if (killed) BattleEffectUtility.HandleRelicKill(caster.RuntimeData, monster, false, command);
                     if (!killed && HasActiveMonsterCounter(monster.RuntimeData))
                         draugrCounterCandidates.Add(monster);
                     if (caster.RuntimeData != null)
@@ -2581,7 +2609,15 @@ public class BattleActionRunner
             hudService.RefreshHUDs();
         }
 
-        ExecutePlayerPostResolutionEffects(caster, command);
+        foreach (MonsterUnit target in monsterTargets)
+        {
+            if (!isFinalExecution || caster.RuntimeData.IsDead) break;
+            if (target?.RuntimeData == null || target.RuntimeData.IsDead || !landedHits.ContainsKey(target)) continue;
+            BattleEquipmentEffectService.ApplyFinalConsecutivePierce(
+                CreatePlayerMonsterEffectContext(caster, target, command, "E_Pierce", 0, 1));
+            if (target.RuntimeData.IsDead) deathService.HandleMonsterDead(target);
+        }
+        if (!caster.RuntimeData.IsDead) ExecutePlayerPostResolutionEffects(caster, command);
 
         // 드라우그 반격은 공격 스킬의 모든 효과가 끝난 뒤 실행합니다.
         // 넉백/그랩이 포함된 경우 강제이동과 충돌 처리가 먼저 끝나므로,
@@ -2623,7 +2659,7 @@ public class BattleActionRunner
         int amount = 0;
         foreach (var status in statuses)
             if (status != null && status.EffectId == ElasticityEffectId)
-                amount += Mathf.Max(0, status.Stack);
+                amount = RuneEffectRules.SaturatingAdd(amount, Mathf.Max(0, status.Stack));
         return amount;
     }
 
@@ -2752,6 +2788,9 @@ public class BattleActionRunner
         int effectParameterCount = NewSkillEffectRules.ResolveDirectDamageParameterCount(
             effectId,
             count);
+        if (BattleEquipmentEffectService.UsesDamageParameterCount(effectId))
+            hitCount = BattleEquipmentEffectService.ModifyPlayerEffectCount(caster.RuntimeData, command,
+                new SkillEffectEntry { EffectId = "E_Strike" }, hitCount);
         bool isMultiHit = hitCount > 1;
         float multiHitAnimationSpeed = GetMultiHitAnimationSpeed(hitCount);
 
@@ -2903,6 +2942,7 @@ public class BattleActionRunner
                         effectId,
                         value,
                         effectParameterCount);
+                    context.ActionHitCount = hitCount;
 
                     bool liveRearAttack =
                         BattleDamageModifierUtility.IsAttackingMonsterFromBehind(caster, monster);
@@ -3314,7 +3354,7 @@ public class BattleActionRunner
 
         if (targetGridIndex == startGridIndex)
         {
-            if (NewSkillEffectRules.ShouldApplyMoveCollisionEffect(effectId))
+            if (!caster.RuntimeData.IsDead && NewSkillEffectRules.ShouldApplyMoveCollisionEffect(effectId))
                 ApplyPlayerMoveCollisionOnce(blockingUnitGridIndices, command.CharacterId);
             yield break;
         }
@@ -3332,9 +3372,8 @@ public class BattleActionRunner
             animator.PlayMove();
 
         yield return MovePlayerThroughEnteredGrids(caster, command.CharacterId, enteredGridIndices);
-        ApplyPlayerBleedForMovedCells(caster, enteredGridIndices.Count);
 
-        if (NewSkillEffectRules.ShouldApplyMoveCollisionEffect(effectId))
+        if (!caster.RuntimeData.IsDead && NewSkillEffectRules.ShouldApplyMoveCollisionEffect(effectId))
             ApplyPlayerMoveCollisionOnce(blockingUnitGridIndices, command.CharacterId);
 
         hudService.RefreshHUDs();
@@ -3411,6 +3450,7 @@ public class BattleActionRunner
             MonsterTarget = monsterTarget,
             PlayerSkillData = command.SkillData,
             PlayerCommand = command,
+            DamageIgnoresArmor = BattleEquipmentEffectService.ShouldIgnoreArmor(caster.RuntimeData, command),
 
             Direction = command.Direction,
             GridManager = gridManager,
@@ -3731,16 +3771,25 @@ public class BattleActionRunner
         }
     }
 
-    private void ExecutePlayerSkillEffectsToPlayer(
-        BattleCharacter caster, BattleCharacter playerTarget, PlayerReservedCommand command,
-        Dictionary<SkillEffectEntry, int> deadTargetCounts = null)
+    private void ExecutePlayerSkillEffectsToPlayer(BattleCharacter caster, BattleCharacter target, PlayerReservedCommand command)
+        => ExecutePlayerSkillEffectsToPlayers(caster, new[] { target }, command);
+
+    private void ExecutePlayerSkillEffectsToPlayers(BattleCharacter caster, IReadOnlyList<BattleCharacter> targets, PlayerReservedCommand command)
     {
         int repetitions = BattleEquipmentEffectService.RelicEffectRepeatCount(command);
         for (int repeat = 0; repeat < repetitions; repeat++)
         {
-            if (caster == null || caster.RuntimeData == null || caster.RuntimeData.IsDead) return;
+            if (caster?.RuntimeData == null || caster.RuntimeData.IsDead) return;
             if (repeat > 0) command.BeginRelicEffectRepeat();
-            try { ExecutePlayerSkillEffectsToPlayerOnce(caster, playerTarget, command, deadTargetCounts); }
+            var deadTargetCounts = new Dictionary<SkillEffectEntry, int>();
+            try
+            {
+                foreach (var target in targets)
+                {
+                    if (caster.RuntimeData.IsDead) return;
+                    ExecutePlayerSkillEffectsToPlayerOnce(caster, target, command, deadTargetCounts);
+                }
+            }
             finally { if (repeat > 0) command.EndRelicEffectRepeat(); }
         }
     }
@@ -3762,7 +3811,7 @@ public class BattleActionRunner
 
         for (int i = 0; i < command.SkillData.EffectEntries.Count; i++)
         {
-            if (playerTarget.RuntimeData == null)
+            if (caster?.RuntimeData == null || caster.RuntimeData.IsDead || playerTarget.RuntimeData == null)
                 break;
 
             SkillEffectEntry entry = command.SkillData.EffectEntries[i];
@@ -3784,7 +3833,7 @@ public class BattleActionRunner
                 continue;
             if (acceptsDead && deadTargetCounts != null &&
                 deadTargetCounts.TryGetValue(entry, out int usedTargets) &&
-                usedTargets >= GetPlayerEffectCount(command, entry) * BattleEquipmentEffectService.RelicEffectRepeatCount(command))
+                usedTargets >= GetPlayerEffectCount(command, entry))
                 continue;
             BattleEffectContext context = new BattleEffectContext
             {
@@ -3874,6 +3923,7 @@ public class BattleActionRunner
                 context.PlayerCommand?.PendingRelicResults.Clear();
                 return;
             }
+            context.MonsterDefeated ??= deathService.HandleMonsterDead;
             effectExecutor.Execute(effectId, context);
             BattleEquipmentEffectService.PublishCommandRelicResults(context.PlayerCommand);
             if (effectId == "E_Pierce" && context.PlayerCommand?.SkillData?.EffectIds?.Contains("E_Strike") == true &&
@@ -4425,14 +4475,8 @@ public class BattleActionRunner
                 BattleCameraController.Instance.BeginDirectGridMovement(directCameraUnit);
             }
 
-            yield return MoveTransformSmooth(
-                monster.transform,
-                monster.transform.position,
-                pos,
-                GetMoveAnimationDuration(enteredGridIndices.Count)
-            );
-
-            monster.MoveOccupiedCells(moveResolution.ActualOffset, gridManager);
+            yield return MoveMonsterBySteps(monster, moveResolution.ActualOffset);
+            if (monster.RuntimeData.IsDead) yield break;
 
             // 예약 후 다른 유닛이 경로를 막은 경우, 실제로 이동 가능한 지점까지 이동한 뒤
             // 막힌 유닛과 이동한 몬스터 양쪽에 충돌 피해를 적용합니다.
@@ -4445,9 +4489,6 @@ public class BattleActionRunner
             {
                 TryPlaceResidue(currentGridIndex);
             }
-
-            ApplyGridEffectsToMonster(enteredGridIndices, monster);
-            ApplyMonsterBleedForMovedCells(monster, enteredGridIndices.Count);
 
             hudService.RefreshHUDs();
 
@@ -5175,10 +5216,7 @@ public class BattleActionRunner
             MonsterMoveResolution step = ResolveMonsterMove(monster, forward * distance);
             if (step.ActualOffset != Vector2Int.zero)
             {
-                monster.MoveOccupiedCells(step.ActualOffset, gridManager);
-                monster.transform.position = gridManager.GetWorldPositionByIndex(monster.MainGridIndex);
-                ApplyGridEffectsToMonster(step.EnteredGridIndices, monster);
-                ApplyMonsterBleedForMovedCells(monster, step.EnteredGridIndices.Count);
+                yield return MoveMonsterBySteps(monster, step.ActualOffset);
                 if (monster.RuntimeData.IsDead)
                     yield break;
             }
@@ -6514,16 +6552,7 @@ public class BattleActionRunner
             if (hitPlayer != null && BattleCameraController.Instance != null)
                 BattleCameraController.Instance.BeginZoomFollowTarget(monster.transform);
 
-            yield return MoveTransformSmooth(
-                monster.transform,
-                monster.transform.position,
-                pos,
-                GetMoveAnimationDuration(enteredGridIndices.Count)
-            );
-
-            monster.MoveOccupiedCells(finalOffset, gridManager);
-            ApplyGridEffectsToMonster(enteredGridIndices, monster);
-            ApplyMonsterBleedForMovedCells(monster, enteredGridIndices.Count);
+            yield return MoveMonsterBySteps(monster, finalOffset);
             if (monster.RuntimeData == null || monster.RuntimeData.IsDead)
             {
                 yield return ReturnCameraAfterActiveActionIfNeeded();

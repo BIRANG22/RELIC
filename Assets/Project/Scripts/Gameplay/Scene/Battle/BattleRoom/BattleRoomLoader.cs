@@ -534,6 +534,8 @@ public class BattleRoomLoader : MonoBehaviour
             BattleResultChecker.Instance.ResetBattle();
 
         ClearSpawnedBattleObjects();
+        var mechanicRuntime = DataManager.Instance?.BattleRuntimeStore?.GetOrCreate();
+        if (mechanicRuntime != null) { mechanicRuntime.Necromancy = new(); mechanicRuntime.RevivedSoldierRuntimeIds = new(); }
 
         if (monsterTurnPlanner != null)
             monsterTurnPlanner.ResetBattleStartIntroState();

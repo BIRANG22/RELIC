@@ -7,7 +7,7 @@ public static class RelicEffectRules
         effectId == "E_Strike" && slotIndex == 4 && isAttack && hasObsidianEffect ? "E_Pierce" : effectId;
 
     public static int RecoverMana(int current, int maximum, int amount) =>
-        Math.Max(current, Math.Min(Math.Max(0, maximum), Math.Max(0, current) + Math.Max(0, amount)));
+        Math.Max(current, Math.Min(Math.Max(0, maximum), RuneEffectRules.SaturatingAdd(Math.Max(0, current), Math.Max(0, amount))));
 
     public static int ResolveTurnEndMana(int captured, int current, int reserved) =>
         captured >= 0 ? captured : Math.Max(0, current - reserved);
@@ -27,10 +27,10 @@ public static class RelicEffectRules
     public static bool WasSlotUsed(int mask, int slot) => slot >= 0 && slot < 5 && (mask & (1 << slot)) != 0;
     public static int ReduceDamage(int damage, int reduction) => Math.Max(0, damage - Math.Max(0, reduction));
     public static int ApplyFirstArmor(int value, int multiplier, bool alreadyGained) =>
-        Math.Max(0, value) * (alreadyGained ? 1 : Math.Max(1, multiplier));
+        (int)Math.Min(int.MaxValue, (long)Math.Max(0, value) * (alreadyGained ? 1 : Math.Max(1, multiplier)));
     public static bool MeetsResourceThreshold(int threshold, int hp, int mana, int resource, int shield) =>
-        threshold > 0 && Math.Max(0, hp) + Math.Max(0, mana) + Math.Max(0, resource) + Math.Max(0, shield) >= threshold;
+        threshold > 0 && (long)Math.Max(0, hp) + Math.Max(0, mana) + Math.Max(0, resource) + Math.Max(0, shield) >= threshold;
     // Karma is stored in half units; apply the multiplier before converting back.
     public static int KarmaArmor(int halfUnitsSpent, int multiplier) =>
-        Math.Max(0, halfUnitsSpent) * Math.Max(0, multiplier) / 2;
+        (int)Math.Min(int.MaxValue, (long)Math.Max(0, halfUnitsSpent) * Math.Max(0, multiplier) / 2);
 }

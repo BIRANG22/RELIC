@@ -38,6 +38,8 @@ namespace Relic.Gameplay.Data
     {
         // 소지 재화
         public int Remnant;
+        public NecromancyRecords Necromancy = new();
+        public List<string> RevivedSoldierRuntimeIds = new();
 
         // 소지 렐릭
         public List<string> OwnedRelicIds = new();
@@ -190,6 +192,7 @@ namespace Relic.Gameplay.Data
             dataManager.SkillRuntimeStore?.Clear();
             dataManager.MapRuntimeStore?.Clear();
             dataManager.BattleRuntimeStore?.Clear();
+            Relic.Gameplay.Battle.BattleRandom.ClearSeed();
 
             // 전투 포기 후에는 로비에 남아 있는 전투용 장비 정보도 반드시 비웁니다.
             // 캐릭터 런타임만 비우면 로비 재진입 시 CharacterLoadouts가 장비를 다시 복원할 수 있습니다.

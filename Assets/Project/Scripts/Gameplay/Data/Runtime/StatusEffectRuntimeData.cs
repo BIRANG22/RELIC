@@ -44,7 +44,7 @@ namespace Relic.Gameplay.Data
             if (amount <= 0)
                 return;
 
-            Stack += amount;
+            Stack = (int)System.Math.Min(int.MaxValue, System.Math.Max(0L, (long)Stack + amount));
         }
 
         public void RemoveStack(int amount)

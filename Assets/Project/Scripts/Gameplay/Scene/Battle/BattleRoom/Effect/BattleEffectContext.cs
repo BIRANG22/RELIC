@@ -22,8 +22,11 @@ public class BattleEffectContext
     public string EffectId;
     public int Value;
     public int Count;
+    public int ActionHitCount = 1;
+    public bool DamageIgnoresArmor;
     public int LivingEnemyCount;
     public SkillExecutionResult ExecutionResult;
+    public Action<MonsterUnit> MonsterDefeated;
 
     // 같은 공격 행동의 연타는 첫 피해 판정 시점의 기습 성립 여부를 공유합니다.
     public bool? RearAttackQualifiedAtActionStart;

@@ -471,7 +471,7 @@ public static partial class BattleEquipmentEffectService
             TryMarkBattleEffectApplied(runtime, Relic06Turn2ArmorAppliedId))
         {
             int gainedArmor = ModifyArmorGain(runtime, 10);
-            runtime.CurrentShield += gainedArmor;
+            runtime.CurrentShield = RuneEffectRules.SaturatingAdd(runtime.CurrentShield, gainedArmor);
             BattleDamageTextPopupUI.ShowArmorGain(runtime.CharacterId, gainedArmor);
         }
     }
@@ -970,18 +970,7 @@ public static partial class BattleEquipmentEffectService
 
         ApplyTargetStatusDamageExtras(runtime, context.PlayerCaster, target);
 
-        int chainPierce = SumConfiguredEffectValues(runtime, RuneConsecutiveAttackFinalPierceEffectId);
-        if (chainPierce > 0 &&
-            context.PlayerCommand != null &&
-            context.PlayerCommand.ConsecutiveAttackCountIfSequenceEnd > 0 &&
-            context.PlayerCommand.TryMarkRuneFinalPierceApplied())
-        {
-            BattleEffectUtility.PierceDamageMonster(
-                target,
-                chainPierce * context.PlayerCommand.ConsecutiveAttackCountIfSequenceEnd);
-        }
-
-        if (context.EffectId == "E_Pierce")
+        if (context.EffectId == "E_Pierce" || context.DamageIgnoresArmor)
         {
             int bleed = SumConfiguredEffectValues(runtime, RunePierceHitBleedEffectId);
             if (bleed > 0)
@@ -992,8 +981,29 @@ public static partial class BattleEquipmentEffectService
         if (!targetKilledAfterExtras)
             return;
 
-        BattleEffectUtility.HandleRelicKill(runtime, target);
-        ApplyKillTriggeredEffects(runtime, context.PlayerCaster, context.PlayerCommand);
+        BattleEffectUtility.HandleRelicKill(runtime, target, false, context.PlayerCommand);
+        if (target.RuntimeData.IsDead) context.ExecutionResult?.RecordKill(target.RuntimeData.RuntimeId);
+    }
+
+    public static void ApplyFinalConsecutivePierce(BattleEffectContext context)
+    {
+        var owner = context?.PlayerCaster?.RuntimeData;
+        var target = context?.MonsterTarget;
+        var command = context?.PlayerCommand;
+        if (owner == null || owner.IsDead || target?.RuntimeData == null || target.RuntimeData.IsDead || command == null) return;
+        int amount = BattleEffectUtility.GetRepeatedValue(
+            SumConfiguredEffectValues(owner, RuneConsecutiveAttackFinalPierceEffectId), command.ConsecutiveAttackCountIfSequenceEnd);
+        if (amount <= 0 || !command.TryMarkRuneFinalPierceApplied()) return;
+        int damage = BattleEffectUtility.PierceDamageMonster(target, amount);
+        if (damage <= 0) return;
+        BattleEffectUtility.AddStatusToMonster(target, "E_Bleed",
+            SumConfiguredEffectValues(owner, RunePierceHitBleedEffectId), 1, owner);
+        bool killed = target.RuntimeData.IsDead && !ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId);
+        context.ExecutionResult?.RecordImpact(new SkillImpactResult {
+            TargetRuntimeId = target.RuntimeData.RuntimeId, TargetGridIndex = target.MainGridIndex,
+            Attempted = true, Hit = true, DamageAmount = damage, Killed = killed });
+        BattleRunStatisticsRecorder.RecordDamageDealt(owner.CharacterId, damage, killed);
+        if (killed) BattleEffectUtility.HandleRelicKill(owner, target, false, command);
     }
 
     public static void PrepareConsecutiveAttackRune(IReadOnlyList<BattleActionBatch> batches)
@@ -1178,6 +1188,14 @@ public static partial class BattleEquipmentEffectService
         }
     }
 
+    public static void ApplyBeforeShieldReset(CharacterRuntimeData runtime)
+    {
+        if (runtime == null || runtime.IsDead) return;
+        int armorThreshold = SumConfiguredEffectValues(runtime, RuneArmorThresholdSmiteEffectId);
+        if (RuneEffectRules.MeetsArmorThresholdAtTurnEnd(runtime.CurrentShield, armorThreshold))
+            AddTemporaryStatus(runtime, "E_Smite", 1, RuneArmorThresholdSmiteEffectId);
+    }
+
     public static void ApplyEndTurnTriggeredEffects(CharacterRuntimeData runtime)
     {
         if (runtime == null)
@@ -1192,9 +1210,6 @@ public static partial class BattleEquipmentEffectService
             SumConfiguredEffectValues(runtime, RuneZeroManaNextFirstSkillFreeEffectId) > 0 &&
             remainingCost <= 0;
 
-        int armorThreshold = SumConfiguredEffectValues(runtime, RuneArmorThresholdSmiteEffectId);
-        if (RuneEffectRules.MeetsArmorThresholdAtTurnEnd(runtime.CurrentShield, armorThreshold))
-            AddTemporaryStatus(runtime, "E_Smite", 1, RuneArmorThresholdSmiteEffectId);
 
         int recovery = SumConfiguredEffectValues(runtime, OnceBattleEndTurnZeroCostChargeEffectId);
 
@@ -1231,7 +1246,7 @@ public static partial class BattleEquipmentEffectService
 
         result = ModifyLowHpRuneDamage(runtime, result);
 
-        int hitCount = Mathf.Max(1, context.Count);
+        int hitCount = Mathf.Max(1, context.ActionHitCount);
 
         int livingEnemyCount = context.LivingEnemyCount;
         if (hitCount >= 3)
@@ -1344,11 +1359,12 @@ public static partial class BattleEquipmentEffectService
 
             int heal = SumConfiguredEffectValues(runtime, BattleEndHealEffectId);
 
-            if (heal <= 0)
+            if (heal <= 0 || ShouldBlockPlayerHealing(runtime))
                 continue;
 
             int before = runtime.CurrentHP;
             runtime.CurrentHP = Mathf.Clamp(runtime.CurrentHP + heal, 1, runtime.MaxHP);
+            HandleSelfHealing(runtime, runtime, before, runtime.CurrentHP - before);
             PublishRelicResult(runtime, BattleEndHealEffectId, "E_Cure", runtime.CurrentHP - before);
         }
     }
@@ -1611,12 +1627,6 @@ public static partial class BattleEquipmentEffectService
                 count + SumConfiguredRelicEffectValues(runtime, AttackCountDeltaEffectId, results));
         }
 
-        if (UsesUniqueResource(command.SkillData))
-        {
-            count = Mathf.Max(
-                0,
-                count + SumConfiguredRelicEffectValues(runtime, UniqueSkillCountDeltaEffectId, results));
-        }
 
         if (!IsPlayerHitCountEffect(entry.EffectId) ||
             command.SkillData == null ||
@@ -1888,7 +1898,7 @@ public static partial class BattleEquipmentEffectService
 
         if (context?.PlayerCaster?.RuntimeData == null ||
             context.PlayerSkillData == null ||
-            context.PlayerSkillData.SkillType != SkillType.Buff ||
+            !RuneEffectRules.IsRadianceEffect(context.EffectId) ||
             context.PlayerTarget == null ||
             context.PlayerTarget.RuntimeData == null ||
             context.PlayerTarget.RuntimeData.CharacterId == context.PlayerCaster.RuntimeData.CharacterId)
@@ -1908,41 +1918,37 @@ public static partial class BattleEquipmentEffectService
             RuneAdjacentAllyBuffDeltaEffectId);
     }
 
-    public static void HandlePlayerEffectApplied(BattleEffectContext context, int casterHpBeforeEffect)
+    // Called with the actual state delta, including relic and Infiltration bonuses.
+    public static void HandlePoisonApplied(CharacterRuntimeData owner, int actualAmount)
     {
-        if (context?.PlayerCaster?.RuntimeData == null || context.PlayerSkillData == null)
-            return;
+        if (owner == null || owner.IsDead || actualAmount <= 0) return;
+        AddRuneTriggeredArmor(owner, BattleEffectUtility.GetRepeatedValue(actualAmount,
+            SumConfiguredEffectValues(owner, RuneStatusApplyArmorEffectId)));
+    }
 
-        CharacterRuntimeData runtime = context.PlayerCaster.RuntimeData;
-        int appliedAmount = BattleEffectUtility.GetRepeatedValue(context);
+    public static Relic.Gameplay.Battle.PoisonApplicationResult ApplyPoisonState(
+        CharacterRuntimeData owner, MonsterRuntimeData target, int amount)
+    {
+        int rune = owner != null && !owner.IsDead ? SumConfiguredEffectValues(owner, RuneDebuffApplyPoisonEffectId) : 0;
+        int relic = owner != null && !owner.IsDead ? SumConfiguredEffectValues(owner, PoisonApplyDelta) : 0;
+        return Relic.Gameplay.Battle.BattlePoisonApplicationService.Execute(target,
+            new Relic.Gameplay.Battle.PoisonApplicationCommand(target?.RuntimeId, owner?.CharacterId, amount, rune, relic));
+    }
 
-        if ((context.PlayerSkillData.SkillType == SkillType.Buff ||
-             context.PlayerSkillData.SkillType == SkillType.Debuff) &&
-            appliedAmount > 0)
-        {
-            int armorMultiplier = SumConfiguredEffectValues(runtime, RuneStatusApplyArmorEffectId);
-            if (armorMultiplier > 0)
-                AddRuneTriggeredArmor(runtime, appliedAmount * armorMultiplier);
-        }
+    public static int ModifyRunePoisonApplication(CharacterRuntimeData owner, int amount)
+    {
+        if (owner == null || owner.IsDead || amount <= 0) return amount;
+        return RuneEffectRules.SaturatingAdd(amount,
+            Mathf.Max(0, SumConfiguredEffectValues(owner, RuneDebuffApplyPoisonEffectId)));
+    }
 
-        if (context.PlayerSkillData.SkillType == SkillType.Debuff && context.MonsterTarget != null)
-        {
-            int poison = SumConfiguredEffectValues(runtime, RuneDebuffApplyPoisonEffectId);
-            if (poison > 0)
-                BattleEffectUtility.AddStatusToMonster(context.MonsterTarget, "E_Poison", poison, 1, runtime);
-        }
-
-        BattleCharacter healedCharacter = context.PlayerTarget != null
-            ? context.PlayerTarget
-            : context.PlayerCaster;
-        if (context.EffectId == "E_Cure" &&
-            healedCharacter?.RuntimeData == runtime &&
-            runtime.MaxHP > 0 &&
-            RuneEffectRules.MeetsPurificationThresholdBeforeHealing(casterHpBeforeEffect, runtime.MaxHP) &&
-            SumConfiguredEffectValues(runtime, RuneHighHpHealRemoveFirstDebuffEffectId) > 0)
-        {
-            RemoveEarliestHarmfulStatus(runtime);
-        }
+    public static void HandleSelfHealing(CharacterRuntimeData owner, CharacterRuntimeData target,
+        int hpBefore, int actualHealing)
+    {
+        if (owner == null || target == null || owner.IsDead || owner.CharacterId != target.CharacterId) return;
+        int armor = RuneEffectRules.ResolvePurificationArmor(hpBefore, target.MaxHP, actualHealing);
+        AddRuneTriggeredArmor(target, BattleEffectUtility.GetRepeatedValue(armor,
+            SumConfiguredEffectValues(owner, RuneHighHpHealRemoveFirstDebuffEffectId)));
     }
 
     private static void ApplyAdjacentAllyTurnStartHeal(CharacterRuntimeData owner)
@@ -1977,7 +1983,7 @@ public static partial class BattleEquipmentEffectService
                 continue;
 
             if (AreAdjacent(ownerCharacter, ally, grid))
-                BattleEffectUtility.AddStatusToPlayer(ally, "E_Heal", heal, 1);
+                BattleEffectUtility.AddStatusToPlayer(ally, "E_Heal", heal, 1, owner);
         }
     }
 
@@ -1992,28 +1998,6 @@ public static partial class BattleEquipmentEffectService
         Vector2Int firstCoord = grid.IndexToCoord(first.CurrentGridIndex);
         Vector2Int secondCoord = grid.IndexToCoord(second.CurrentGridIndex);
         return Mathf.Abs(firstCoord.x - secondCoord.x) + Mathf.Abs(firstCoord.y - secondCoord.y) == 1;
-    }
-
-    private static void RemoveEarliestHarmfulStatus(CharacterRuntimeData runtime)
-    {
-        if (runtime?.StatusEffects == null || DataManager.Instance?.EffectDatabase == null)
-            return;
-
-        for (int i = 0; i < runtime.StatusEffects.Count; i++)
-        {
-            StatusEffectRuntimeData status = runtime.StatusEffects[i];
-            if (status == null || status.Stack <= 0 ||
-                !DataManager.Instance.EffectDatabase.TryGet(status.EffectId, out EffectMasterData master) ||
-                master == null || master.EffectType != EffectType.Harmful)
-            {
-                continue;
-            }
-
-            status.Stack = Mathf.Max(0, status.Stack - 1);
-            if (status.Stack <= 0)
-                runtime.StatusEffects.RemoveAt(i);
-            return;
-        }
     }
 
     private static void ApplyNoDamagePreviousTurnEffect(
@@ -2379,17 +2363,13 @@ public static partial class BattleEquipmentEffectService
         }
     }
 
-    private static void ApplyKillTriggeredEffects(
+    public static void ApplyKillTriggeredEffects(
         CharacterRuntimeData runtime,
         BattleCharacter caster,
         PlayerReservedCommand command)
     {
-        if (runtime == null || caster == null)
+        if (runtime == null || runtime.IsDead)
             return;
-
-        int runeResource = SumConfiguredEffectValues(runtime, RuneKillUniqueResourceEffectId);
-        if (runeResource > 0)
-            RecoverUniqueResource(runtime, runeResource);
 
         if (command != null &&
             command.SkillData != null &&
@@ -2999,10 +2979,11 @@ public static partial class BattleEquipmentEffectService
             if (existing == null || existing.EffectId != effectId)
                 continue;
 
-            existing.Stack += stack;
+            existing.Stack = RuneEffectRules.SaturatingAdd(existing.Stack, stack);
             existing.TurnCount = Mathf.Max(existing.TurnCount, 1);
             existing.IsPassive = false;
             existing.SourceSkillId = sourceId;
+            existing.SourceCharacterId = (sourceOwner ?? runtime).CharacterId;
             BattleDamageTextPopupUI.ShowCharacterStatusChange(runtime.CharacterId, effectId, stack);
             PublishRelicResult(sourceOwner ?? runtime, sourceId, effectId, stack, runtime.CharacterId);
             return;
@@ -3014,7 +2995,8 @@ public static partial class BattleEquipmentEffectService
             Stack = stack,
             TurnCount = 1,
             IsPassive = false,
-            SourceSkillId = sourceId
+            SourceSkillId = sourceId,
+            SourceCharacterId = (sourceOwner ?? runtime).CharacterId
         });
         BattleDamageTextPopupUI.ShowCharacterStatusChange(runtime.CharacterId, effectId, stack);
         PublishRelicResult(sourceOwner ?? runtime, sourceId, effectId, stack, runtime.CharacterId);
@@ -3122,10 +3104,17 @@ public static partial class BattleEquipmentEffectService
                effectId == "E_StrikeCountByBuff" || effectId == "E_StrikeCountByDebuff";
     }
 
+    public static bool UsesDamageParameterCount(string effectId) =>
+        effectId == "E_StrikeByVulnerable" || effectId == "E_StrikeByTargetPoison";
+
+    public static bool ShouldIgnoreArmor(CharacterRuntimeData runtime, PlayerReservedCommand command) =>
+        command?.SkillData?.SkillType == SkillType.Attack &&
+        command.TimelineSlotIndex == LastTimelineSlotIndex &&
+        SumConfiguredEffectValues(runtime, Slot5AttackPierceEffectId) > 0;
+
     public static bool IsPlayerHitCountEffect(string effectId)
     {
-        return effectId == "E_Strike" || effectId == "E_Pierce" ||
-               effectId == "E_MissingHPStrike";
+        return IsPlayerDamageEffect(effectId) && !UsesDamageParameterCount(effectId);
     }
 
     public static int ResolvePlayerDamageBaseValue(

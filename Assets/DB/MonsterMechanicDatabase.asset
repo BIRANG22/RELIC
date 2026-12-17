@@ -1,0 +1,333 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12d5de8444b790869a9393c40ff2cf5d, type: 3}
+  m_Name: MonsterMechanicDatabase
+  m_EditorClassIdentifier: 
+  Entries:
+  - MechanicId: M_Ruke_Fortress
+    Name: "루크 요새"
+    MonsterIds:
+    - Mon_09
+    EffectIds:
+    - E_Fortress
+    SkillIds: []
+    PropertyPaths: []
+    Trigger: "몬스터 턴 시작"
+    Description: "요새 특성에 따른 방어도 처리. 스킬 외의 턴 시작 처리 경로."
+    Implementation: {fileID: 11500000, guid: 710931741d53cc24e833d891a927394c, type: 3}
+    SourcePrefab: {fileID: 5089267951778699808, guid: 495aec57f056c2c448b337692c68afca, type: 3}
+    ComponentType: 
+    Parameters: []
+  - MechanicId: M_Nocturn_Portal
+    Name: "녹턴 사슬 이동·연계"
+    MonsterIds:
+    - Mon_10
+    EffectIds:
+    - E_Ambush
+    SkillIds:
+    - S_Monster_25
+    - S_Monster_26
+    - S_Monster_27
+    - S_Monster_28
+    PropertyPaths: []
+    Trigger: "예약 및 사슬 실행 시"
+    Description: "도착 칸 점유/속박에 따라 이동을 취소하고 후속 공격 원점을 실제 위치로 보정한다."
+    Implementation: {fileID: 11500000, guid: ac99da9ff67f0ef488142d36d7b9422b, type: 3}
+    SourcePrefab: {fileID: 1910251976348132752, guid: 69f02f80bdce5664b89b099b867d6b4e, type: 3}
+    ComponentType: 
+    Parameters: []
+  - MechanicId: M_Mort_Necromancy
+    Name: "모르트 유골·부활"
+    MonsterIds:
+    - Mon_11
+    EffectIds:
+    - E_Necromancy
+    SkillIds: []
+    PropertyPaths: []
+    Trigger: "병사 사망 기록 후 지정 턴 경과"
+    Description: "유골을 생성하고 부활 가능한 병사를 순서대로 검사한다. ReviveDelayTurns는 사망 후 대기 턴 수."
+    Implementation: {fileID: 11500000, guid: 8c817c779046881448cbb2165e264877, type: 3}
+    SourcePrefab: {fileID: 5089267951778699808, guid: 4ef514e68769a0444a2085e9b7e228b3, type: 3}
+    ComponentType: 
+    Parameters:
+    - Key: ReviveDelayTurns
+      Value: 1
+  - MechanicId: M_Arabella_Web
+    Name: "아라벨라 거미줄 생성"
+    MonsterIds:
+    - Mon_12_1
+    - Mon_12_2
+    EffectIds:
+    - E_WebCreation
+    SkillIds: []
+    PropertyPaths: []
+    Trigger: "몬스터 턴 시작"
+    Description: "두 페이즈 모두 거미줄 생성 특성을 유지한다."
+    Implementation: {fileID: 11500000, guid: 710931741d53cc24e833d891a927394c, type: 3}
+    SourcePrefab: {fileID: 1910251976348132752, guid: 8df1171d9a06f794999c80c154f147eb, type: 3}
+    ComponentType: 
+    Parameters: []
+  - MechanicId: M_Arabella_Leap
+    Name: "아라벨라 도약·강습"
+    MonsterIds:
+    - Mon_12_2
+    EffectIds:
+    - E_Raid
+    - E_Entanglement
+    SkillIds: []
+    PropertyPaths: []
+    Trigger: "도약 예약·실행 시"
+    Description: "강습 대상 및 착지 칸을 판정한다. 예약 이후 점유 변화는 실행 시 재검증한다."
+    Implementation: {fileID: 11500000, guid: 5e04372acf3c42e2b0977bd03b1d2fe6, type: 3}
+    SourcePrefab: {fileID: 1910251976348132752, guid: 8df1171d9a06f794999c80c154f147eb, type: 3}
+    ComponentType: 
+    Parameters: []
+  - MechanicId: M_Lycan_Trace
+    Name: "라이칸 추적"
+    MonsterIds:
+    - Mon_13_1
+    EffectIds:
+    - E_Trace
+    SkillIds: []
+    PropertyPaths: []
+    Trigger: "추적 특성 실행 시"
+    Description: "대상의 이동 위치에 따른 추적과 방향 보정."
+    Implementation: {fileID: 11500000, guid: 710931741d53cc24e833d891a927394c, type: 3}
+    SourcePrefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
+    ComponentType: 
+    Parameters: []
+  - MechanicId: M_Lycan_Frenzy
+    Name: "라이칸 광란·야성"
+    MonsterIds:
+    - Mon_13_1
+    - Mon_13_2
+    EffectIds:
+    - E_Wild
+    - E_Frenzy
+    SkillIds:
+    - S_Monster_43
+    - S_Monster_44
+    - S_Monster_45
+    - S_Monster_47
+    - S_Monster_48
+    PropertyPaths: []
+    Trigger: "페이즈별 행동 계획"
+    Description: "야성과 2페이즈 광란에 따른 행동 구성."
+    Implementation: {fileID: 11500000, guid: cdf30b9431ca4f7ba33ff5050a69685f, type: 3}
+    SourcePrefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
+    ComponentType: 
+    Parameters: []
+  - MechanicId: M_Arabella_Phase
+    Name: "페이즈 전환"
+    MonsterIds:
+    - Mon_12_1
+    - Mon_12_2
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths: []
+    Trigger: "1페이즈 HP 0"
+    Description: "기존 전투 상태를 2페이즈 데이터로 전환하고 예약을 정리한다. 연출은 별도 연결."
+    Implementation: {fileID: 11500000, guid: 56fd3da0345c47cc8c85df16e8296607, type: 3}
+    SourcePrefab: {fileID: 1910251976348132752, guid: 8df1171d9a06f794999c80c154f147eb, type: 3}
+    ComponentType: 
+    Parameters: []
+  - MechanicId: M_Arabella_Spawn
+    Name: "보스 등장 연출"
+    MonsterIds:
+    - Mon_12_1
+    - Mon_12_2
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - animationSteps
+    - animationSpeed
+    - animationStartDelay
+    - timedDialogues
+    - sequenceSteps
+    - restoreCameraOnPresentationEnd
+    Trigger: "전투 입장"
+    Description: "프리팹의 실제 등장 애니메이션·대사·카메라 순서를 편집한다."
+    Implementation: {fileID: 11500000, guid: 9b800127c3f28154b917410979a79c87, type: 3}
+    SourcePrefab: {fileID: 1910251976348132752, guid: 8df1171d9a06f794999c80c154f147eb, type: 3}
+    ComponentType: BossSpawnPresentation
+    Parameters: []
+  - MechanicId: M_Arabella_Camera
+    Name: "페이즈 카메라 연출"
+    MonsterIds:
+    - Mon_12_1
+    - Mon_12_2
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - enablePhaseCamera
+    - steps
+    - autoReturnAfterSteps
+    - returnDuration
+    - phaseStateName
+    - phaseAnimatorLayer
+    - phaseStateEnterTimeout
+    - returnToIdleAfterPhaseAnimation
+    Trigger: "페이즈 전환 연출 요청"
+    Description: "판정은 변경하지 않는다. 실제 카메라 단계와 애니메이션 대기 설정."
+    Implementation: {fileID: 11500000, guid: 05cd55f43ce51304eb373d0f397cab2c, type: 3}
+    SourcePrefab: {fileID: 1910251976348132752, guid: 8df1171d9a06f794999c80c154f147eb, type: 3}
+    ComponentType: MonsterPhaseCameraSequence
+    Parameters: []
+  - MechanicId: M_Arabella_Vfx
+    Name: "페이즈 상시·전환 VFX"
+    MonsterIds:
+    - Mon_12_1
+    - Mon_12_2
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - idleVfx
+    - phaseTwoIdleVfx
+    - phaseTwoIdleVfxFirstSpawnDelay
+    - idleVfxSpriteRootOrder
+    - phaseTwoIdleVfxSpriteRootOrder
+    - phaseTransitionVfx
+    - arabellaPhaseOneDefeatedStateName
+    Trigger: "상시/페이즈 전환"
+    Description: "스킬 DB에 없는 상시 VFX와 페이즈 전환 VFX의 실제 원본 연결."
+    Implementation: {fileID: 11500000, guid: 65329b3ce76752d4b9607a6211627f3d, type: 3}
+    SourcePrefab: {fileID: 1910251976348132752, guid: 8df1171d9a06f794999c80c154f147eb, type: 3}
+    ComponentType: BattleUnitAnimator
+    Parameters: []
+  - MechanicId: M_Lycan_Phase
+    Name: "페이즈 전환"
+    MonsterIds:
+    - Mon_13_1
+    - Mon_13_2
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths: []
+    Trigger: "1페이즈 HP 0"
+    Description: "기존 전투 상태를 2페이즈 데이터로 전환하고 예약을 정리한다. 연출은 별도 연결."
+    Implementation: {fileID: 11500000, guid: 56fd3da0345c47cc8c85df16e8296607, type: 3}
+    SourcePrefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
+    ComponentType: 
+    Parameters: []
+  - MechanicId: M_Lycan_Spawn
+    Name: "보스 등장 연출"
+    MonsterIds:
+    - Mon_13_1
+    - Mon_13_2
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - animationSteps
+    - animationSpeed
+    - animationStartDelay
+    - timedDialogues
+    - sequenceSteps
+    - restoreCameraOnPresentationEnd
+    Trigger: "전투 입장"
+    Description: "프리팹의 실제 등장 애니메이션·대사·카메라 순서를 편집한다."
+    Implementation: {fileID: 11500000, guid: 9b800127c3f28154b917410979a79c87, type: 3}
+    SourcePrefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
+    ComponentType: BossSpawnPresentation
+    Parameters: []
+  - MechanicId: M_Lycan_Camera
+    Name: "페이즈 카메라 연출"
+    MonsterIds:
+    - Mon_13_1
+    - Mon_13_2
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - enablePhaseCamera
+    - steps
+    - autoReturnAfterSteps
+    - returnDuration
+    - phaseStateName
+    - phaseAnimatorLayer
+    - phaseStateEnterTimeout
+    - returnToIdleAfterPhaseAnimation
+    Trigger: "페이즈 전환 연출 요청"
+    Description: "판정은 변경하지 않는다. 실제 카메라 단계와 애니메이션 대기 설정."
+    Implementation: {fileID: 11500000, guid: 05cd55f43ce51304eb373d0f397cab2c, type: 3}
+    SourcePrefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
+    ComponentType: MonsterPhaseCameraSequence
+    Parameters: []
+  - MechanicId: M_Lycan_Vfx
+    Name: "페이즈 상시·전환 VFX"
+    MonsterIds:
+    - Mon_13_1
+    - Mon_13_2
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - idleVfx
+    - phaseTwoIdleVfx
+    - phaseTwoIdleVfxFirstSpawnDelay
+    - idleVfxSpriteRootOrder
+    - phaseTwoIdleVfxSpriteRootOrder
+    - phaseTransitionVfx
+    - arabellaPhaseOneDefeatedStateName
+    Trigger: "상시/페이즈 전환"
+    Description: "스킬 DB에 없는 상시 VFX와 페이즈 전환 VFX의 실제 원본 연결."
+    Implementation: {fileID: 11500000, guid: 65329b3ce76752d4b9607a6211627f3d, type: 3}
+    SourcePrefab: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
+    ComponentType: BattleUnitAnimator
+    Parameters: []
+  - MechanicId: M_Ruke_Presentation
+    Name: "Ruke 특수 상태 연출"
+    MonsterIds:
+    - Mon_09
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - idleVfx
+    - guardVfx
+    - hitVfx
+    - deathVfx
+    Trigger: "상시/피격/사망"
+    Description: "스킬과 별도로 연결된 상시·피격·사망 연출의 실제 프리팹 설정."
+    Implementation: {fileID: 11500000, guid: 65329b3ce76752d4b9607a6211627f3d, type: 3}
+    SourcePrefab: {fileID: 5089267951778699808, guid: 495aec57f056c2c448b337692c68afca, type: 3}
+    ComponentType: BattleUnitAnimator
+    Parameters: []
+  - MechanicId: M_Nocturn_Presentation
+    Name: "Nocturn 특수 상태 연출"
+    MonsterIds:
+    - Mon_10
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - idleVfx
+    - guardVfx
+    - hitVfx
+    - deathVfx
+    Trigger: "상시/피격/사망"
+    Description: "스킬과 별도로 연결된 상시·피격·사망 연출의 실제 프리팹 설정."
+    Implementation: {fileID: 11500000, guid: 65329b3ce76752d4b9607a6211627f3d, type: 3}
+    SourcePrefab: {fileID: 1910251976348132752, guid: 69f02f80bdce5664b89b099b867d6b4e, type: 3}
+    ComponentType: BattleUnitAnimator
+    Parameters: []
+  - MechanicId: M_Mort_Presentation
+    Name: "Mort 특수 상태 연출"
+    MonsterIds:
+    - Mon_11
+    EffectIds: []
+    SkillIds: []
+    PropertyPaths:
+    - idleVfx
+    - guardVfx
+    - hitVfx
+    - deathVfx
+    Trigger: "상시/피격/사망"
+    Description: "스킬과 별도로 연결된 상시·피격·사망 연출의 실제 프리팹 설정."
+    Implementation: {fileID: 11500000, guid: 65329b3ce76752d4b9607a6211627f3d, type: 3}
+    SourcePrefab: {fileID: 5089267951778699808, guid: 4ef514e68769a0444a2085e9b7e228b3, type: 3}
+    ComponentType: BattleUnitAnimator
+    Parameters: []

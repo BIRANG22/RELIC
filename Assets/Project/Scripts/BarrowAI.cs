@@ -100,6 +100,7 @@ namespace Relic.Gameplay.Monster
             if (monsterUnit.RuntimeData.PendingPlayerEffectEscape ||
                 HasCharacterInAdjacentEightCells(monsterUnit, gridManager))
             {
+                monsterUnit.RuntimeData.PendingPlayerEffectEscape = false;
                 Vector2Int moveOffset = GetBestEscapeMove(monsterUnit, gridManager);
                 if (moveOffset != Vector2Int.zero)
                 {

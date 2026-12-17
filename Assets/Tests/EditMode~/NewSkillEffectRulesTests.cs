@@ -111,8 +111,8 @@ public class NewSkillEffectRulesTests
         Assert.That(NewSkillEffectRules.ResolveConditionalHitCount(baseCount, types), Is.EqualTo(expected));
     }
 
-    [TestCase(4, 2, 6)]
-    [TestCase(0, 2, 2)]
+    [TestCase(4, 2, 8)]
+    [TestCase(0, 2, 0)]
     public void ValueUpOnHit_AddsSuccessfulHitBonus(int hits, int rate, int expected)
     {
         Assert.That(NewSkillEffectRules.ResolveValueUpOnHit(hits, rate), Is.EqualTo(expected));

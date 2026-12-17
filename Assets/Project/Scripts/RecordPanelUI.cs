@@ -1407,10 +1407,10 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (monsterCharacteristicRoot == null || monsterCharacteristicItemPrefab == null || data.EffectDatabase == null)
             return;
 
-        string innateEffectId = MonsterRuntimeData.GetInitialInnateTrait(monster.MonsterId).EffectId;
+
         List<EffectMasterData> effects = new(3);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (string effectId in new[] { monster.Characteristic01, monster.Characteristic02, innateEffectId })
+        foreach (string effectId in monster.GetCharacteristicIds())
         {
             if (data.EffectDatabase.TryGet(effectId?.Trim(), out EffectMasterData effect) && seen.Add(effect.EffectId))
                 effects.Add(effect);

@@ -4134,72 +4134,16 @@ public class EventRoomController : MonoBehaviour
     }
 
     private int ModifyPartyCurrentHp(int amount)
-    {
-        int count = 0;
-
-        foreach (CharacterRuntimeData character in EnumeratePartyCharacters())
-        {
-            if (character == null)
-                continue;
-
-            character.CurrentHP = Mathf.Clamp(character.CurrentHP + amount, 0, Mathf.Max(0, character.MaxHP));
-            count++;
-        }
-
-        return count;
-    }
+        => EventPartyStatService.Execute(EnumeratePartyCharacters(), new EventPartyStatCommand(EventPartyStat.Health, amount)).Count;
 
     private int ModifyPartyMaxHp(int amount)
-    {
-        int count = 0;
-
-        foreach (CharacterRuntimeData character in EnumeratePartyCharacters())
-        {
-            if (character == null)
-                continue;
-
-            character.RunMaxHPBonus += amount;
-            character.MaxHP = Mathf.Max(0, character.MaxHP + amount);
-            character.CurrentHP = Mathf.Clamp(character.CurrentHP + Mathf.Max(0, amount), 0, character.MaxHP);
-            count++;
-        }
-
-        return count;
-    }
+        => EventPartyStatService.Execute(EnumeratePartyCharacters(), new EventPartyStatCommand(EventPartyStat.MaxHealth, amount)).Count;
 
     private int ModifyPartyMaxCost(int amount)
-    {
-        int count = 0;
-
-        foreach (CharacterRuntimeData character in EnumeratePartyCharacters())
-        {
-            if (character == null)
-                continue;
-
-            character.RunMaxCostBonus += amount;
-            character.MaxCost = Mathf.Max(0, character.MaxCost + amount);
-            character.CurrentCost = Mathf.Clamp(character.CurrentCost + Mathf.Max(0, amount), 0, character.MaxCost);
-            count++;
-        }
-
-        return count;
-    }
+        => EventPartyStatService.Execute(EnumeratePartyCharacters(), new EventPartyStatCommand(EventPartyStat.MaxCost, amount)).Count;
 
     private int ModifyPartyCostRecovery(int amount)
-    {
-        int count = 0;
-
-        foreach (CharacterRuntimeData character in EnumeratePartyCharacters())
-        {
-            if (character == null)
-                continue;
-
-            character.BonusCostRecovery += amount;
-            count++;
-        }
-
-        return count;
-    }
+        => EventPartyStatService.Execute(EnumeratePartyCharacters(), new EventPartyStatCommand(EventPartyStat.CostRecovery, amount)).Count;
 
     private IEnumerable<CharacterRuntimeData> EnumeratePartyCharacters()
     {

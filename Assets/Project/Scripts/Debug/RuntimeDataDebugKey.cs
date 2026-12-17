@@ -15,6 +15,7 @@ public class RuntimeDataDebugKey : Singleton<RuntimeDataDebugKey>
 
     private void Update()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (Input.GetKeyDown(debugKey))
             PrintRuntimeData();
     }

@@ -557,47 +557,13 @@ public class BattleStatusEffectService
         });
     }
 
-    public void ApplyBleedDamageToPlayerOnMove(BattleCharacter character)
-    {
-        if (character == null || character.RuntimeData == null || character.RuntimeData.IsDead)
-            return;
-
-        int bleedStack = ConsumeBleedMoveStep(character.RuntimeData.StatusEffects);
-
-        if (bleedStack <= 0)
-            return;
-
-        BattleDamageTextPopupUI.ShowStatusChange(character.transform, "E_Bleed", -1);
-        BattleEffectUtility.StatusDamagePlayer(character, bleedStack);
-
-        BattleUnitAnimator animator = character.GetComponent<BattleUnitAnimator>();
-
-        if (animator != null && character.RuntimeData.CurrentHP <= 0)
-            animator.PlayDead();
-    }
+    public void ApplyBleedDamageToPlayerOnMove(BattleCharacter character) => BattleEffectUtility.ApplyMovementBleed(character);
 
     public void ApplyBleedDamageToMonsterOnMove(MonsterUnit monster)
     {
-        if (monster == null || monster.RuntimeData == null)
-            return;
-
-        string sourceId = null;
-        foreach (var status in monster.RuntimeData.StatusEffects)
-            if (status != null && status.EffectId == "E_Bleed" && status.Stack > 0)
-            { sourceId = status.SourceCharacterId; break; }
-        int bleedStack = ConsumeBleedMoveStep(monster.RuntimeData.StatusEffects);
-
-        if (bleedStack <= 0)
-            return;
-
-        BattleDamageTextPopupUI.ShowStatusChange(monster.transform, "E_Bleed", -1);
-        BattleEffectUtility.StatusDamageMonster(monster, bleedStack);
-
-        if (monster.RuntimeData.IsDead)
-        {
-            BattleEffectUtility.HandleRelicKill(BattleEquipmentEffectService.FindRelicOwner(sourceId), monster, true);
-            deathService.HandleMonsterDead(monster);
-        }
+        if (monster?.RuntimeData == null || monster.RuntimeData.IsDead) return;
+        BattleEffectUtility.ApplyMovementBleed(monster);
+        if (monster.RuntimeData.IsDead) deathService.HandleMonsterDead(monster);
     }
 
     public static int ConsumeBleedMoveStep(List<StatusEffectRuntimeData> statusEffects)

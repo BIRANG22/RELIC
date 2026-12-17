@@ -41,6 +41,12 @@ namespace Relic.Gameplay.Data
 
         // 플레이어의 효과를 받은 뒤 다음 행동 계획에서 도주하도록 기록합니다.
         public bool PendingPlayerEffectEscape;
+        public bool MortHasPlanSnapshot;
+        public int MortLastPlanHP;
+        public int MortLastPlanTurn;
+        public bool MortWasDamaged;
+        public int MortPreviousGridIndex = -1;
+        public List<MonsterApproachPosition> MortPreviousPlayerPositions = new();
 
         public BattleDirection Direction = BattleDirection.Left;
 
@@ -78,7 +84,7 @@ namespace Relic.Gameplay.Data
 
             TurnCount = 0;
             InitializePossibleSkills(masterData);
-            InitializeMonsterTraits();
+            InitializeMonsterTraits(masterData);
         }
 
         public string GetDisplayName()
@@ -180,7 +186,7 @@ namespace Relic.Gameplay.Data
             if (amount <= 0)
                 return;
 
-            CurrentShield += amount;
+            CurrentShield = RuneEffectRules.SaturatingAdd(CurrentShield, amount);
         }
 
         public void ClearTemporaryShield()
@@ -199,7 +205,7 @@ namespace Relic.Gameplay.Data
             if (amount <= 0)
                 return;
 
-            CurrentHP += amount;
+            CurrentHP = RuneEffectRules.SaturatingAdd(CurrentHP, amount);
 
             if (CurrentHP > MaxHP)
                 CurrentHP = MaxHP;
@@ -305,28 +311,21 @@ namespace Relic.Gameplay.Data
             return (float)CurrentHP / MaxHP;
         }
 
-        private void InitializeMonsterTraits()
+        private void InitializeMonsterTraits(MonsterMasterData master)
         {
-            if (StatusEffects == null)
-                StatusEffects = new List<StatusEffectRuntimeData>();
-
-            var (traitId, stacks, infinite) = GetInitialInnateTrait(MonsterId);
-
-            if (!string.IsNullOrEmpty(traitId))
-                StatusEffects.Add(new StatusEffectRuntimeData(traitId, stacks)
+            StatusEffects ??= new List<StatusEffectRuntimeData>();
+            foreach (string configured in master.GetCharacteristicIds())
+            {
+                if (string.IsNullOrWhiteSpace(configured) || configured == "0") continue;
+                foreach (string raw in configured.Split(';'))
                 {
-                    IsPassive = infinite,
-                    IsMonsterInnateTrait = true
-                });
-
-            if (MonsterId == "Mon_13_1" || MonsterId == "Mon_13_2")
-                StatusEffects.Add(new StatusEffectRuntimeData("E_Wild", 0)
-                {
-                    IsPassive = true,
-                    IsMonsterInnateTrait = true
-                });
-
-            EnsureArabellaInnateTraits();
+                    string id = raw.Trim();
+                    if (id.Length == 0 || StatusEffects.Exists(s => s != null && s.EffectId == id)) continue;
+                    int stack = id == "E_Split" ? 5 : id == "E_Explode" ? 2 : id == "E_Wild" ? 0 : 1;
+                    StatusEffects.Add(new StatusEffectRuntimeData(id, stack) {
+                        IsPassive = id != "E_Split" && id != "E_Explode", IsMonsterInnateTrait = true });
+                }
+            }
         }
 
         internal static (string EffectId, int Stacks, bool IsPassive) GetInitialInnateTrait(string monsterId)
@@ -338,8 +337,7 @@ namespace Relic.Gameplay.Data
             {
                 case "Mon_01": traitId = "E_Split"; stacks = 5; infinite = false; break;
                 case "Mon_02": traitId = "E_Trail"; break;
-                case "Mon_03":
-                case "Mon_04": traitId = "E_Ember"; break;
+
                 case "Mon_05": traitId = "E_DoubleMove"; break;
                 case "Mon_06": traitId = "E_Explode"; stacks = 2; infinite = false; break;
                 case "Mon_07": traitId = "E_Counter"; break;

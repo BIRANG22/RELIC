@@ -223,8 +223,13 @@ public static partial class BattleEquipmentEffectService
 
     public static int RelicEffectRepeatCount(PlayerReservedCommand c)
     {
-        return IsRelicMemory(c) && c.TimelineSlotIndex == 2 && c.RelicFirstMemoryInSlot
-            ? 1 + Mathf.Max(0, SumConfiguredEffectValues(c.UserRuntime, Slot3Repeat)) : 1;
+        if (!IsRelicMemory(c)) return 1;
+        int repeats = c.TimelineSlotIndex == 2 && c.RelicFirstMemoryInSlot
+            ? Mathf.Max(0, SumConfiguredEffectValues(c.UserRuntime, Slot3Repeat)) : 0;
+        if (UsesUniqueResource(c.SkillData))
+            repeats = RuneEffectRules.SaturatingAdd(repeats,
+                Mathf.Max(0, SumConfiguredEffectValues(c.UserRuntime, UniqueSkillCountDeltaEffectId)));
+        return RuneEffectRules.SaturatingAdd(1, repeats);
     }
 
     public static int ModifyFirstMemoryArmor(BattleEffectContext context, CharacterRuntimeData target, int value)
@@ -462,7 +467,7 @@ public static partial class BattleEquipmentEffectService
     public static int ModifyRelicPoisonApplication(CharacterRuntimeData owner, int total)
     {
         if (owner == null || owner.IsDead || total <= 0) return total;
-        return total + Mathf.Max(0, SumConfiguredEffectValues(owner, PoisonApplyDelta));
+        return RuneEffectRules.SaturatingAdd(total, Mathf.Max(0, SumConfiguredEffectValues(owner, PoisonApplyDelta)));
     }
 
     public static int ModifyRelicVulnerableApplication(BattleEffectContext context, int value)
@@ -492,7 +497,7 @@ public static partial class BattleEquipmentEffectService
     {
         int total = 0;
         if (statuses != null) foreach (var status in statuses)
-            if (status != null && status.EffectId == id) total += Mathf.Max(0, status.Stack);
+            if (status != null && status.EffectId == id) total = RuneEffectRules.SaturatingAdd(total, Mathf.Max(0, status.Stack));
         return total;
     }
 
@@ -536,6 +541,7 @@ public static partial class BattleEquipmentEffectService
         int baseHeal = 0, bool memory = false)
     {
         if (owner == null || target == null || owner.IsDead || target.CurrentHP <= hpBefore) return;
+        HandleSelfHealing(owner, target, hpBefore, target.CurrentHP - hpBefore);
         int bonus = Mathf.Max(0, target.CurrentHP - hpBefore - baseHeal);
         if (memory && MeetsRelicHealthThreshold(hpBefore, target.MaxHP, SumConfiguredEffectValues(owner, LowAllyHealThreshold)))
         {
@@ -584,6 +590,7 @@ public static partial class BattleEquipmentEffectService
     {
         if (!TryRecordRelicKill(owner, victim)) return false;
         owner.RelicDealtDamage = true;
+        RecoverUniqueResource(owner, Mathf.Max(0, SumConfiguredEffectValues(owner, RuneKillUniqueResourceEffectId)));
         RecoverRelicMana(owner, KillMana);
         if (wasBleeding || HasStatus(victim.StatusEffects, "E_Bleed"))
         {
@@ -596,18 +603,22 @@ public static partial class BattleEquipmentEffectService
                 else
                 {
                     int before = owner.CurrentHP;
-                    owner.CurrentHP = Mathf.Min(owner.MaxHP, owner.CurrentHP + heal);
+                    owner.CurrentHP = Mathf.Min(owner.MaxHP, RuneEffectRules.SaturatingAdd(owner.CurrentHP, heal));
+                    HandleSelfHealing(owner, owner, before, owner.CurrentHP - before);
                     PublishRelicResult(owner, BleedingKillHeal, "E_Cure", owner.CurrentHP - before);
                 }
             }
         }
         int poison = HasStatus(victim.StatusEffects, "E_Poison") ? SumConfiguredEffectValues(owner, PoisonedKillPoison) : 0;
         if (poison <= 0 || enemies == null) return true;
-        int total = ModifyRelicPoisonApplication(owner, poison);
+
         foreach (var enemy in enemies)
         {
             if (enemy == null || enemy.IsDead || string.IsNullOrEmpty(enemy.RuntimeId)) continue;
-            if (!BattleEffectUtility.AddOrStackStatus(enemy.StatusEffects, "E_Poison", total, 1, owner.CharacterId)) continue;
+            var application = ApplyPoisonState(owner, enemy, poison);
+            if (!application.Applied) continue;
+            int total = application.ActualAmount;
+            HandlePoisonApplied(owner, total);
             BattleDamageTextPopupUI.ShowMonsterStatusChange(enemy.RuntimeId, "E_Poison", total);
             PublishRelicResult(owner, PoisonedKillPoison, "E_Poison", total, enemy.RuntimeId, true);
             PublishRelicResult(owner, PoisonApplyDelta, "E_Poison", total - poison, enemy.RuntimeId, true);

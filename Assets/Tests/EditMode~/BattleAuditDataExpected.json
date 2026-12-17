@@ -1,0 +1,102 @@
+[
+  {
+    "Key": "Rune_62",
+    "Column": "EffectDesc",
+    "Value": "인접한 아군에게 부여하는 {E_Boost} 또는 {E_Smite}의 수치가 {ValueRate1} 증가한다."
+  },
+  {
+    "Key": "Rune_64",
+    "Column": "EffectDesc",
+    "Value": "{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다. 침투와 유물로 추가한 수치도 포함한다."
+  },
+  {
+    "Key": "Rune_65",
+    "Column": "EffectDesc",
+    "Value": "기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다. 이 추가분은 침투를 다시 발동시키지 않는다."
+  },
+  {
+    "Key": "Rune_67",
+    "Column": "EffectDesc",
+    "Value": "생명력 75% 이상에서 스스로 생명력을 회복하면, 실제 회복한 수치만큼 {E_Armor}를 얻는다."
+  },
+  {
+    "Key": "E_Rune_Adjacent_Ally_Buff_Delta",
+    "Column": "ToolTip",
+    "Value": "인접한 아군에게 부여하는 증폭 또는 강타의 수치가 증가한다."
+  },
+  {
+    "Key": "E_Rune_Adjacent_Ally_Buff_Delta",
+    "Column": "Name",
+    "Value": "인접한 아군에게 부여하는 증폭 또는 강타의 수치가 증가한다."
+  },
+  {
+    "Key": "E_Rune_Status_Apply_Armor",
+    "Column": "ToolTip",
+    "Value": "침투와 유물의 추가분을 포함해 실제 부여한 중독 수치만큼 방어도를 얻는다."
+  },
+  {
+    "Key": "E_Rune_Status_Apply_Armor",
+    "Column": "Name",
+    "Value": "침투와 유물의 추가분을 포함해 실제 부여한 중독 수치만큼 방어도를 얻는다."
+  },
+  {
+    "Key": "E_Rune_Debuff_Apply_Poison",
+    "Column": "ToolTip",
+    "Value": "기억 또는 유물로 중독을 부여할 때마다 중독을 추가한다. 자체 추가분은 다시 발동하지 않는다."
+  },
+  {
+    "Key": "E_Rune_Debuff_Apply_Poison",
+    "Column": "Name",
+    "Value": "기억 또는 유물로 중독을 부여할 때마다 중독을 추가한다. 자체 추가분은 다시 발동하지 않는다."
+  },
+  {
+    "Key": "E_Rune_High_HP_Heal_Remove_First_Debuff",
+    "Column": "ToolTip",
+    "Value": "회복 전 생명력이 75% 이상일 때 스스로 실제 회복한 생명력만큼 방어도를 얻는다."
+  },
+  {
+    "Key": "E_Rune_High_HP_Heal_Remove_First_Debuff",
+    "Column": "Name",
+    "Value": "회복 전 생명력이 75% 이상일 때 스스로 실제 회복한 생명력만큼 방어도를 얻는다."
+  },
+  {
+    "Key": "E_RestoreManaPerHitTarget",
+    "Column": "ToolTip",
+    "Value": "서로 다른 적중 대상 수와 총 적중 횟수의 합에 비례하여 마나를 회복한다."
+  },
+  {
+    "Key": "E_Rune_Single_Target_Damage_Delta",
+    "Column": "ToolTip",
+    "Value": "살아 있는 적이 하나일 때 공격 피해량이 증가한다."
+  },
+  {
+    "Key": "E_Rune_Single_Target_Damage_Delta",
+    "Column": "Name",
+    "Value": "살아 있는 적이 하나일 때 공격 피해량이 증가한다."
+  },
+  {
+    "Key": "E_Barrier",
+    "Column": "ToolTip",
+    "Value": "공격으로 받는 피해를 무효화한다. 중독·출혈 등 지속 피해에는 적용되지 않는다."
+  },
+  {
+    "Key": "S_Core_306",
+    "Column": "Details",
+    "Value": "범위에 {ValueRate1}의 {E_Strike}를 준다. 서로 다른 적중 대상 수와 총 적중 횟수의 합만큼 마나를 회복한다."
+  },
+  {
+    "Key": "Relic_P_046",
+    "Column": "EffectDesc",
+    "Value": "생명력이 30% 이하일 때, 공격으로 받는 피해량이 {ValueRate1}% 감소한다. 중독·출혈 등 지속 피해에는 적용되지 않는다."
+  },
+  {
+    "Key": "Mon_08",
+    "Column": "Characteristic01",
+    "Value": "E_Resistance"
+  },
+  {
+    "Key": "Mon_12_2",
+    "Column": "Characteristic03",
+    "Value": "E_WebCreation"
+  }
+]

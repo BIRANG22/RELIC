@@ -468,6 +468,7 @@ public class SaveSystem : Singleton<SaveSystem>
         if (battleRoomEntryCheckpoint == null)
             return;
 
+        battleRoomEntryCheckpoint.RandomState = Relic.Gameplay.Battle.BattleRandom.Capture();
         battleRoomEntryCheckpoint.HasResolvedBattleRoomEntryState = true;
         battleRoomEntryCheckpoint.BattleRoomGridEffects = CloneGridEffectSaves(gridEffects);
         battleRoomEntryCheckpoint.BattleRoomMonsterCommands = CloneMonsterCommandSaves(monsterCommands);
@@ -764,6 +765,8 @@ public class SaveSystem : Singleton<SaveSystem>
         public List<string> MonsterIds;
     }
 
+    public static bool IsSupportedSaveVersion(int version) => version >= 1 && version <= CurrentSaveVersion;
+
     private static bool TryDeserializeSaveData(string json, out GameSaveData saveData)
     {
         saveData = null;
@@ -773,7 +776,7 @@ public class SaveSystem : Singleton<SaveSystem>
         try
         {
             saveData = JsonUtility.FromJson<GameSaveData>(json);
-            return saveData != null && saveData.Version > 0;
+            return saveData != null && IsSupportedSaveVersion(saveData.Version);
         }
         catch (Exception)
         {
@@ -817,6 +820,7 @@ public class SaveSystem : Singleton<SaveSystem>
     {
         var saveData = new GameSaveData
         {
+            RandomState = Relic.Gameplay.Battle.BattleRandom.Capture(),
             Version = CurrentSaveVersion,
             SavedAtUtc = DateTime.UtcNow.ToString("O"),
             ActiveSceneName = activeSceneName,
@@ -1035,6 +1039,7 @@ public class SaveSystem : Singleton<SaveSystem>
 
         DataManager dataManager = DataManager.Instance;
 
+        Relic.Gameplay.Battle.BattleRandom.Restore(saveData.RandomState);
         dataManager.PlayerRuntimeStore?.SetData(saveData.Player);
         ApplyPartyData(dataManager.PartyRuntimeStore, saveData.Party);
         dataManager.CharacterRuntimeStore?.SetAll(saveData.Characters);
@@ -1396,6 +1401,7 @@ public class SaveSystem : Singleton<SaveSystem>
 [Serializable]
 public class GameSaveData
 {
+    public Relic.Gameplay.Battle.BattleRandomState RandomState;
     public int Version;
     public string SavedAtUtc;
     public string ActiveSceneName;

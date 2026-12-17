@@ -117,6 +117,10 @@ public static class LobbyBattleEntryService
 
             BattleRandom.SetSeed(command.BattleSeed);
         }
+        else
+        {
+            BattleRandom.ClearSeed();
+        }
 
         LobbyRuntimeData lobbyRuntime =
             DataManager.Instance.LobbyRuntimeStore?.GetOrCreate();

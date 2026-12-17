@@ -43,13 +43,14 @@ public class KnockbackEffect : BattleEffectBase
                 {
                     BattleEffectInfoFeed.ShowCollision(context.MonsterCaster != null);
                     if (blockingUnitGridIndex >= 0)
-                        HandlePlayerUnitCollision(playerTarget, blockingUnitGridIndex, context.GridManager);
+                        HandlePlayerUnitCollision(playerTarget, blockingUnitGridIndex, context.GridManager, context);
                     else
                         ApplyCrashEffect(context, playerTarget);
 
                     break;
                 }
 
+                BattleEffectUtility.ApplyMovementBleed(playerTarget);
                 if (playerTarget.RuntimeData.IsDead)
                     break;
             }
@@ -66,13 +67,14 @@ public class KnockbackEffect : BattleEffectBase
                 {
                     BattleEffectInfoFeed.ShowCollision(context.MonsterCaster != null || context.PlayerCaster == null);
                     if (blockingUnitGridIndex >= 0)
-                        HandleMonsterUnitCollision(monsterTarget, blockingUnitGridIndex, context.GridManager);
+                        HandleMonsterUnitCollision(monsterTarget, blockingUnitGridIndex, context.GridManager, context);
                     else
                         ApplyCrashEffect(context, monsterTarget);
 
                     break;
                 }
 
+                BattleEffectUtility.ApplyMovementBleed(monsterTarget);
                 if (monsterTarget.RuntimeData.IsDead)
                     break;
             }
@@ -101,6 +103,7 @@ public class KnockbackEffect : BattleEffectBase
                 monsterTarget.StartCoroutine(MoveTransformSmooth(
                     visualTarget, startWorldPosition, finalWorldPosition, context.ForcedMoveVisualCompleted));
         }
+        if (monsterTarget?.RuntimeData?.IsDead == true) context.MonsterDefeated?.Invoke(monsterTarget);
     }
 
 
@@ -272,7 +275,7 @@ public class KnockbackEffect : BattleEffectBase
     private static void HandlePlayerUnitCollision(
         BattleCharacter movingPlayer,
         int blockingGridIndex,
-        GridManager gridManager)
+        GridManager gridManager, BattleEffectContext source)
     {
         if (movingPlayer == null || movingPlayer.RuntimeData == null || movingPlayer.RuntimeData.IsDead)
             return;
@@ -289,8 +292,8 @@ public class KnockbackEffect : BattleEffectBase
             int damageToBlockingPlayer = baseCrashDamage +
                 BattleEquipmentEffectService.GetCollisionTargetDamageDelta(movingPlayer.RuntimeData);
 
-            ApplyCrashToPlayer(movingPlayer, gridManager, damageToMovingPlayer);
-            ApplyCrashToPlayer(blockingCharacter, gridManager, damageToBlockingPlayer);
+            ApplyCrashToPlayer(movingPlayer, gridManager, damageToMovingPlayer, source);
+            ApplyCrashToPlayer(blockingCharacter, gridManager, damageToBlockingPlayer, source);
 
             BattleEquipmentEffectService.ApplyPlayerCollisionEffects(
                 movingPlayer,
@@ -310,9 +313,9 @@ public class KnockbackEffect : BattleEffectBase
             int damageToBlockingMonster = baseCrashDamage +
                 BattleEquipmentEffectService.GetCollisionTargetDamageDelta(movingPlayer.RuntimeData);
 
-            ApplyCrashToPlayer(movingPlayer, gridManager, baseCrashDamage);
+            ApplyCrashToPlayer(movingPlayer, gridManager, baseCrashDamage, source);
             bool blockingMonsterKilled =
-                ApplyCrashToMonster(blockingMonster, gridManager, damageToBlockingMonster);
+                ApplyCrashToMonster(blockingMonster, gridManager, damageToBlockingMonster, source);
 
             BattleEquipmentEffectService.ApplyPlayerCollisionEffects(
                 movingPlayer,
@@ -325,7 +328,7 @@ public class KnockbackEffect : BattleEffectBase
     private static void HandleMonsterUnitCollision(
         MonsterUnit movingMonster,
         int blockingGridIndex,
-        GridManager gridManager)
+        GridManager gridManager, BattleEffectContext source)
     {
         if (movingMonster == null || movingMonster.RuntimeData == null || movingMonster.RuntimeData.IsDead)
             return;
@@ -340,8 +343,8 @@ public class KnockbackEffect : BattleEffectBase
                 BattleEquipmentEffectService.GetCollisionTargetDamageDelta(blockingCharacter.RuntimeData);
 
             bool movingMonsterKilled =
-                ApplyCrashToMonster(movingMonster, gridManager, damageToMovingMonster);
-            ApplyCrashToPlayer(blockingCharacter, gridManager, baseCrashDamage);
+                ApplyCrashToMonster(movingMonster, gridManager, damageToMovingMonster, source);
+            ApplyCrashToPlayer(blockingCharacter, gridManager, baseCrashDamage, source);
 
             BattleEquipmentEffectService.ApplyPlayerCollisionEffects(
                 blockingCharacter,
@@ -356,15 +359,15 @@ public class KnockbackEffect : BattleEffectBase
                 out MonsterUnit blockingMonster,
                 movingMonster))
         {
-            ApplyCrashToMonster(movingMonster, gridManager, baseCrashDamage);
-            ApplyCrashToMonster(blockingMonster, gridManager, baseCrashDamage);
+            ApplyCrashToMonster(movingMonster, gridManager, baseCrashDamage, source);
+            ApplyCrashToMonster(blockingMonster, gridManager, baseCrashDamage, source);
         }
     }
 
     private static void ApplyCrashToPlayer(
         BattleCharacter target,
         GridManager gridManager,
-        int damage = 2)
+        int damage, BattleEffectContext source)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return;
@@ -382,7 +385,7 @@ public class KnockbackEffect : BattleEffectBase
     private static bool ApplyCrashToMonster(
         MonsterUnit target,
         GridManager gridManager,
-        int damage = 2)
+        int damage, BattleEffectContext source)
     {
         if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
             return false;
@@ -391,6 +394,10 @@ public class KnockbackEffect : BattleEffectBase
 
         new CrashEffect().Execute(new BattleEffectContext
         {
+            PlayerCaster = source?.PlayerCaster,
+            PlayerCommand = source?.PlayerCommand,
+            ExecutionResult = source?.ExecutionResult,
+            MonsterDefeated = source?.MonsterDefeated,
             MonsterTarget = target,
             GridManager = gridManager,
             EffectId = "E_Crash",
@@ -422,6 +429,9 @@ public class KnockbackEffect : BattleEffectBase
         {
             PlayerCaster = sourceContext?.PlayerCaster,
             MonsterCaster = sourceContext?.MonsterCaster,
+            PlayerCommand = sourceContext?.PlayerCommand,
+            ExecutionResult = sourceContext?.ExecutionResult,
+            MonsterDefeated = sourceContext?.MonsterDefeated,
             PlayerTarget = target,
             Direction = sourceContext != null ? sourceContext.Direction : BattleDirection.Right,
             GridManager = sourceContext?.GridManager,
@@ -442,6 +452,9 @@ public class KnockbackEffect : BattleEffectBase
         {
             PlayerCaster = sourceContext?.PlayerCaster,
             MonsterCaster = sourceContext?.MonsterCaster,
+            PlayerCommand = sourceContext?.PlayerCommand,
+            ExecutionResult = sourceContext?.ExecutionResult,
+            MonsterDefeated = sourceContext?.MonsterDefeated,
             MonsterTarget = target,
             Direction = sourceContext != null ? sourceContext.Direction : BattleDirection.Right,
             GridManager = sourceContext?.GridManager,
