@@ -39,6 +39,15 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     [SerializeField] private Color availableLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     [SerializeField] private Color clickLineColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
     [SerializeField, Min(0f)] private float clickHighlightDuration = 0.15f;
+
+    [Header("Gamepad Select Highlight")]
+    [Tooltip("패드에서 LT를 눌러 소모품 선택이 켜졌을 때 색을 바꿀 Image입니다. 비어 있으면 Back/Bacground (1)을 찾습니다.")]
+    [SerializeField] private Image gamepadSelectHighlightImage;
+    [Tooltip("소모품 선택이 켜졌을 때의 색입니다. 꺼지면 원래 색으로 돌아갑니다.")]
+    [SerializeField] private Color gamepadSelectHighlightColor = new Color32(0x91, 0x86, 0x60, 0xFF);
+    private Color gamepadSelectHighlightNormalColor;
+    private bool gamepadSelectHighlightCaptured;
+    private bool gamepadSelectionActive;
     private ActiveRelicService effectService;
     private BattleCharacterPanelUI tooltipOwner;
     private SlotView hoveredSlot;
@@ -51,7 +60,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     public static BattleConsumablePanelUI EnsureForCanvas(
         Transform canvas, BattleCharacterPanelUI tooltipOwner)
     {
-        Transform root = canvas != null ? canvas.Find("Consumable") : null;
+        Transform root = FindConsumableRoot(canvas);
         if (root == null) return null;
         var panel = root.GetComponent<BattleConsumablePanelUI>();
         if (panel == null) panel = root.gameObject.AddComponent<BattleConsumablePanelUI>();
@@ -63,6 +72,43 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         }
         panel.Refresh();
         return panel;
+    }
+
+    // Consumable은 캔버스 바로 아래가 아니라 BattleCharacterPanel 등 하위에 있을 수도 있으므로,
+    // 바로 아래 자식을 먼저 찾고, 없으면 하위 전체에서 이름(또는 이미 붙은 컴포넌트)으로 찾습니다.
+    private static Transform FindConsumableRoot(Transform canvas)
+    {
+        if (canvas == null) return null;
+        Transform direct = canvas.Find("Consumable");
+        if (direct != null) return direct;
+        BattleConsumablePanelUI existing = canvas.GetComponentInChildren<BattleConsumablePanelUI>(true);
+        if (existing != null) return existing.transform;
+        foreach (Transform child in canvas.GetComponentsInChildren<Transform>(true))
+            if (child.name == "Consumable") return child;
+        return null;
+    }
+
+    // 패드 LT로 소모품 선택이 켜지거나 꺼질 때 GamepadBattleNavigation이 호출합니다.
+    public void SetGamepadSelectionActive(bool active)
+    {
+        if (gamepadSelectHighlightImage == null)
+        {
+            Transform target = transform.Find("Back/Bacground (1)");
+            if (target != null) gamepadSelectHighlightImage = target.GetComponent<Image>();
+        }
+        if (gamepadSelectHighlightImage == null)
+        {
+            gamepadSelectionActive = active;
+            return;
+        }
+        if (!gamepadSelectHighlightCaptured)
+        {
+            gamepadSelectHighlightNormalColor = gamepadSelectHighlightImage.color;
+            gamepadSelectHighlightCaptured = true;
+        }
+        if (gamepadSelectionActive == active) return;
+        gamepadSelectionActive = active;
+        gamepadSelectHighlightImage.color = active ? gamepadSelectHighlightColor : gamepadSelectHighlightNormalColor;
     }
 
     public bool IsGamepadSlot(GameObject target)
@@ -125,6 +171,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        SetGamepadSelectionActive(false);
         hoveredSlot = null;
         HideSlotTooltip();
         if (gamepadHint != null) gamepadHint.gameObject.SetActive(false);
