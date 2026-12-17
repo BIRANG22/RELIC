@@ -777,27 +777,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                     continue;
                 }
 
-                MonsterReservedCommand command = new MonsterReservedCommand(runtime, skillData);
-                command.SetMoveOffset(action.MoveOffset);
-                command.SetRangeOriginGridIndex(action.RangeOriginGridIndex);
-                command.SetPortalMove(action.IsPortalMove);
-
-                if (action.HasForcedDirection)
-                    command.SetForcedDirection(action.ForcedDirection);
-
-                if (action.ExplicitRangeGridIndices != null && action.ExplicitRangeGridIndices.Count > 0)
-                {
-                    command.SetExplicitRangeResult(
-                        action.ExplicitRangeGridIndices,
-                        action.ExplicitRangeGridIndices);
-                }
-                // 포탈 명령의 RangeOriginGridIndex에는 실제 순간이동 목적지가 저장되어 있습니다.
-                // 일반 공격 범위 계산으로 이 값을 덮어쓰면 포탈 목적지가 엉뚱한 칸으로 바뀔 수 있으므로
-                // 포탈 이동은 공격 범위 계산에서 제외합니다.
-                else if (!action.IsPortalMove && !IsMoveSkill(skillData))
-                {
-                    SetMonsterRange(monsterUnit, skillData, command);
-                }
+                MonsterReservedCommand command = BuildMonsterCommand(monsterUnit, skillData, action);
 
                 int slotIndex = ResolveMonsterActionSlot(baseSlotIndex, action, plans, runtime);
                 if (action.SameSlotGroup >= 0 &&
@@ -1699,6 +1679,31 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
             return true;
 
         return false;
+    }
+
+    private MonsterReservedCommand BuildMonsterCommand(
+        MonsterUnit monsterUnit, MonsterSkillData skillData, MonsterAIAction action)
+    {
+        MonsterReservedCommand command = new MonsterReservedCommand(monsterUnit.RuntimeData, skillData);
+        if (action != null)
+        {
+            command.SetMoveOffset(action.MoveOffset);
+            command.SetRangeOriginGridIndex(action.RangeOriginGridIndex);
+            command.SetPortalMove(action.IsPortalMove);
+            if (action.HasForcedDirection)
+                command.SetForcedDirection(action.ForcedDirection);
+
+            if (action.ExplicitRangeGridIndices != null && action.ExplicitRangeGridIndices.Count > 0)
+            {
+                command.SetExplicitRangeResult(action.ExplicitRangeGridIndices, action.ExplicitRangeGridIndices);
+                return command;
+            }
+        }
+
+        if (action == null || (!action.IsPortalMove && !IsMoveSkill(skillData)))
+            SetMonsterRange(monsterUnit, skillData, command);
+
+        return command;
     }
 
     private void SetMonsterRange(
