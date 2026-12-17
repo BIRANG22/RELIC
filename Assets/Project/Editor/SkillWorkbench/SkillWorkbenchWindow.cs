@@ -35,13 +35,22 @@ namespace Relic.Editor.SkillWorkbench
         List<string> assetReferences;
         bool rebuild;
         bool reloadLocked;
+        Vector2 previewScroll;
+        bool showPreviewPanel = true;
+        float previewWidth = 420f;
+        bool draggingPreviewSplitter;
+        const string PreviewPanelPrefKey = "Relic.SkillWorkbench.ShowPreviewPanel";
+        const string PreviewWidthPrefKey = "Relic.SkillWorkbench.PreviewWidth";
+        const float PreviewMinWidth = 300f, PreviewMaxWidth = 900f;
 
         [MenuItem("Tools/Relic/Skill Workbench")]
         public static void Open() => GetWindow<SkillWorkbenchWindow>("스킬 통합 편집기");
 
         void OnEnable()
         {
-            minSize = new Vector2(1050, 700);
+            minSize = new Vector2(1300, 700);
+            showPreviewPanel = EditorPrefs.GetBool(PreviewPanelPrefKey, true);
+            previewWidth = Mathf.Clamp(EditorPrefs.GetFloat(PreviewWidthPrefKey, 420f), PreviewMinWidth, PreviewMaxWidth);
             workspace = new SkillEditorTransaction();
             preview = new SkillEditorPreview();
             sound = AssetDatabase.LoadAssetAtPath<SoundDatabase>("Assets/DB/SoundDatabase.asset");
@@ -125,6 +134,7 @@ namespace Relic.Editor.SkillWorkbench
             selected = record; owner = catalog.Owners(record).FirstOrDefault() ?? "";
             detailScroll = Vector2.zero; codeReferences = null; assetReferences = null;
             Resolve();
+            AutoPreview();
         }
         void Resolve()
         {
@@ -153,6 +163,8 @@ namespace Relic.Editor.SkillWorkbench
                 int nextKind = EditorGUILayout.Popup(kind, new[] { "전체", "캐릭터", "몬스터" }, EditorStyles.toolbarPopup, GUILayout.Width(85));
                 if (nextKind != kind) { kind = nextKind; gradeFilter = ownerFilter = "전체"; }
                 if (GUILayout.Button("목록 새로고침", EditorStyles.toolbarButton, GUILayout.Width(100))) Refresh();
+                bool nextShowPreview = GUILayout.Toggle(showPreviewPanel, "미리보기 패널", EditorStyles.toolbarButton, GUILayout.Width(90));
+                if (nextShowPreview != showPreviewPanel) { showPreviewPanel = nextShowPreview; EditorPrefs.SetBool(PreviewPanelPrefKey, showPreviewPanel); }
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("변경 검토", EditorStyles.toolbarButton)) tab = 3;
                 using (new EditorGUI.DisabledScope(!workspace.HasChanges || EditorApplication.isPlayingOrWillChangePlaymode))
@@ -182,6 +194,20 @@ namespace Relic.Editor.SkillWorkbench
                 {
                     if (selected == null) EditorGUILayout.HelpBox("왼쪽에서 스킬을 선택하세요. 조회만으로 DB 항목을 만들지 않습니다.", MessageType.Info);
                     else DrawDetails();
+                }
+                // 미리보기를 연결·편집 칸과 함께 볼 수 있도록 오른쪽에 따로 둡니다.
+                if (showPreviewPanel && selected != null)
+                {
+                    DrawPreviewSplitter();
+                    using (new EditorGUILayout.VerticalScope(GUILayout.Width(previewWidth)))
+                    {
+                        EditorGUILayout.LabelField("미리보기", EditorStyles.boldLabel);
+                        using (var scroll = new EditorGUILayout.ScrollViewScope(previewScroll))
+                        {
+                            previewScroll = scroll.scrollPosition;
+                            DrawPreview();
+                        }
+                    }
                 }
             }
             EditorGUILayout.LabelField("스킬 " + catalog.Skills.Count + "개  |  변경 파일 " + workspace.Changed.Count() + "개  |  " + SkillEditorCatalog.SourcePath, EditorStyles.miniLabel);
@@ -281,7 +307,7 @@ namespace Relic.Editor.SkillWorkbench
                     if (GUI.Button(rect, label, style))
                     {
                         Select(skill);
-                        if (ids.Contains(ownerFilter)) { owner = ownerFilter; Resolve(); }
+                        if (ids.Contains(ownerFilter)) { owner = ownerFilter; Resolve(); AutoPreview(); }
                     }
                     var icon = ListIcon(skill);
                     var iconRect = new Rect(rect.x + 5, rect.y + 7, 50, 50);
@@ -306,7 +332,7 @@ namespace Relic.Editor.SkillWorkbench
                 {
                     int current = Mathf.Max(0, Array.IndexOf(owners, owner));
                     int next = EditorGUILayout.Popup("사용 대상 / 페이즈", current, owners.Select(id => string.IsNullOrEmpty(id) ? "공용 설정" : catalog.OwnerName(selected.Kind, id) + " (" + id + ")").ToArray());
-                    if (next != current) { owner = owners[next]; Resolve(); }
+                    if (next != current) { owner = owners[next]; Resolve(); AutoPreview(); }
                 }
                 else EditorGUILayout.LabelField("엑셀의 사용 대상 연결 없음");
             }
@@ -315,7 +341,15 @@ namespace Relic.Editor.SkillWorkbench
             if (newContext != context || newSound != sound)
             { context = newContext; sound = newSound; Resolve(); }
             EditorGUILayout.LabelField("스킬 ID별 DB 연결 편집 · 엑셀은 목록과 분류 조회에만 사용", EditorStyles.wordWrappedMiniLabel);
-            tab = GUILayout.Toolbar(tab, new[] { "연결·편집", "미리보기", "원본·적용 경로", "변경·검증" });
+            if (showPreviewPanel)
+            {
+                // 미리보기는 오른쪽 패널에 있으므로 탭에서는 뺍니다. (내부 탭 번호 0·2·3은 그대로 사용)
+                if (tab == 1) tab = 0;
+                int[] tabMap = { 0, 2, 3 };
+                int shownTab = Mathf.Max(0, Array.IndexOf(tabMap, tab));
+                tab = tabMap[GUILayout.Toolbar(shownTab, new[] { "연결·편집", "원본·적용 경로", "변경·검증" })];
+            }
+            else tab = GUILayout.Toolbar(tab, new[] { "연결·편집", "미리보기", "원본·적용 경로", "변경·검증" });
             using (var scroll = new EditorGUILayout.ScrollViewScope(detailScroll))
             {
                 detailScroll = scroll.scrollPosition;
@@ -431,6 +465,41 @@ namespace Relic.Editor.SkillWorkbench
         {
             try { action?.Invoke(); if (selected != null) selected.HasDatabaseConnection = true; hasUnsavedChanges = workspace.HasChanges; rebuild = true; GUI.FocusControl(null); }
             catch (Exception ex) { error = ex.Message; }
+        }
+
+        // 미리보기 패널이 켜져 있으면, 스킬(또는 사용 대상)을 고르는 즉시 준비 + 행동 연출을 불러와 재생합니다.
+        void AutoPreview()
+        {
+            if (!showPreviewPanel || resolver == null || preview == null || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            try { preview.Load(resolver); preview.Playing = true; }
+            catch (Exception ex) { error = ex.Message; Debug.LogException(ex); }
+        }
+
+        // 상세 칸과 미리보기 패널 사이의 경계입니다. 드래그해서 미리보기 폭을 바꿉니다.
+        void DrawPreviewSplitter()
+        {
+            Rect rect = GUILayoutUtility.GetRect(6, 6, GUILayout.Width(6), GUILayout.ExpandHeight(true));
+            EditorGUI.DrawRect(new Rect(rect.x + 2, rect.y, 1, rect.height), new Color(0f, 0f, 0f, 0.35f));
+            EditorGUIUtility.AddCursorRect(rect, MouseCursor.ResizeHorizontal);
+            Event e = Event.current;
+            if (e.type == EventType.MouseDown && e.button == 0 && rect.Contains(e.mousePosition))
+            {
+                draggingPreviewSplitter = true;
+                e.Use();
+            }
+            else if (draggingPreviewSplitter && e.type == EventType.MouseDrag)
+            {
+                float max = Mathf.Max(PreviewMinWidth, Mathf.Min(PreviewMaxWidth, position.width - 340f - 300f));
+                previewWidth = Mathf.Clamp(previewWidth - e.delta.x, PreviewMinWidth, max);
+                e.Use();
+                Repaint();
+            }
+            else if (draggingPreviewSplitter && e.rawType == EventType.MouseUp)
+            {
+                draggingPreviewSplitter = false;
+                EditorPrefs.SetFloat(PreviewWidthPrefKey, previewWidth);
+                e.Use();
+            }
         }
 
         void DrawPreview()
