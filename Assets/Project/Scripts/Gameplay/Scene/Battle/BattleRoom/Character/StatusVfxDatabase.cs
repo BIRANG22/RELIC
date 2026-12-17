@@ -22,19 +22,19 @@ public class StatusVfxDatabase : ScriptableObject
     [Header("Debuff")]
     [SerializeField] private StatusVfxDatabaseEntry[] debuffEntries = Array.Empty<StatusVfxDatabaseEntry>();
 
-    public bool TryGetVfx(string effectId, out BattleVfxEntry vfx)
+    public bool TryGetVfx(string effectId, out BattleVfxEntry vfx) =>
+        TryGetVfx(effectId, out vfx, out _);
+
+    public bool TryGetVfx(string effectId, out BattleVfxEntry vfx, out bool isBuff)
     {
         vfx = null;
-
+        isBuff = false;
         if (string.IsNullOrWhiteSpace(effectId))
             return false;
 
         string targetId = effectId.Trim();
-
-        if (TryGetFromEntries(buffEntries, targetId, out vfx))
-            return true;
-
-        return TryGetFromEntries(debuffEntries, targetId, out vfx);
+        isBuff = TryGetFromEntries(buffEntries, targetId, out vfx);
+        return isBuff || TryGetFromEntries(debuffEntries, targetId, out vfx);
     }
 
     public BattleVfxEntry GetVfx(string effectId)

@@ -20,49 +20,49 @@ Char_06,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,
 
 # Monster
-몬스터ID,페이즈,이름,등급,HP,방어도,최소 가격,최대 가격,고유아이템,고유 아이템 확률,이동범위,보유스킬1 ID,보유스킬2 ID,보유스킬3 ID,보유스킬4 ID,보유스킬5 ID,특성1,특성2
-MonsterId,Phase,Name,Grade,HP,Armor,MinRemnant,MaxRemnant,UniqueItemId ,UniqueItemChance,AttackRange,PossSkillId01,PossSkillId02,PossSkillId03,PossSkillId04,PossSkillId05,Characteristic01,Characteristic02,Characteristic03
-Mon_01,0,머크,Common,46,0,24,32,Item_001,0.34999999999999998,Range_18,S_Monster_01,S_Monster_02,,,,E_Split,
-Mon_02,0,블롭,Common,20,0,10,16,Item_002,0.34999999999999998,Range_17,S_Monster_03,S_Monster_04,,,,E_Trail,
-Mon_03,0,랜서,Common,38,0,18,24,Item_003,0.34999999999999998,Range_19,S_Monster_05,S_Monster_06,S_Monster_07,,,,
-Mon_04,0,블라이트,Common,38,0,18,24,Item_004,0.34999999999999998,Range_19,S_Monster_08,S_Monster_09,S_Monster_10,,,,
-Mon_05,0,베스파,Common,50,0,25,30,Item_005,0.34999999999999998,Range_19,S_Monster_11,S_Monster_12,,,,E_DoubleMove,
-Mon_06,0,신더,Common,32,20,20,25,Item_006,0.34999999999999998,Range_18,S_Monster_13,S_Monster_14,,,,E_Explode,
-Mon_07,0,드라우그,Common,66,0,30,35,Item_007,0.34999999999999998,Range_18,S_Monster_15,S_Monster_16,S_Monster_17,,,E_Counter,
-Mon_08,0,바로우,Common,58,0,30,35,Item_008,0.34999999999999998,Range_19,S_Monster_18,S_Monster_19,S_Monster_20,,,E_Resistance,
-Mon_09,0,루크,Elite,90,0,65,75,Item_009,0.5,Range_18,S_Monster_21,S_Monster_22,S_Monster_23,S_Monster_24,,E_Fortress,
-Mon_10,0,녹턴,Elite,96,0,80,95,Item_010,0.5,Range_18,S_Monster_25,S_Monster_26,S_Monster_27,S_Monster_28,S_Monster_29,E_Ambush,
-Mon_11,0,모르트,Elite,78,0,55,65,Item_011,0.5,Range_19,S_Monster_30,S_Monster_31,S_Monster_32,S_Monster_33,,E_Necromancy,
-Mon_12_1,1,아라벨라,Boss,112,0,0,0,0,0,Range_19,S_Monster_34,S_Monster_35,S_Monster_36,S_Monster_37,S_Monster_38,E_WebCreation,
-Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.69999999999999996,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_Raid,E_Entanglement,E_WebCreation
-Mon_13_1,1,라이칸,Boss,108,0,0,0,0,0,Range_18,S_Monster_42,S_Monster_43,S_Monster_44,S_Monster_45,,E_Wild,E_Trace,,
-Mon_13_2,2,야수 라이칸,Boss,75,0,90,105,Item_013,0.69999999999999996,Range_19,S_Monster_46,S_Monster_43,S_Monster_47,S_Monster_48,,E_Wild,E_Frenzy,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
+몬스터ID,페이즈,이름,등급,HP,방어도,최소 가격,최대 가격,고유아이템,고유 아이템 확률,공중 유닛 여부,이동범위,보유스킬1 ID,보유스킬2 ID,보유스킬3 ID,보유스킬4 ID,보유스킬5 ID,특성1,특성2
+MonsterId,Phase,Name,Grade,HP,Armor,MinRemnant,MaxRemnant,UniqueItemId ,UniqueItemChance,IsAirborne,AttackRange,PossSkillId01,PossSkillId02,PossSkillId03,PossSkillId04,PossSkillId05,Characteristic01,Characteristic02
+Mon_01,0,머크,Common,46,0,24,32,Item_001,0.34999999999999998,,Range_18,S_Monster_01,S_Monster_02,,,,E_Split,
+Mon_02,0,블롭,Common,20,0,10,16,Item_002,0.34999999999999998,,Range_17,S_Monster_03,S_Monster_04,,,,E_Trail,
+Mon_03,0,랜서,Common,38,0,18,24,Item_003,0.34999999999999998,TRUE,Range_19,S_Monster_05,S_Monster_06,S_Monster_07,,,,
+Mon_04,0,블라이트,Common,38,0,18,24,Item_004,0.34999999999999998,TRUE,Range_19,S_Monster_08,S_Monster_09,S_Monster_10,,,,
+Mon_05,0,베스파,Common,50,0,25,30,Item_005,0.34999999999999998,TRUE,Range_19,S_Monster_11,S_Monster_12,,,,E_DoubleMove,
+Mon_06,0,신더,Common,32,20,20,25,Item_006,0.34999999999999998,,Range_18,S_Monster_13,S_Monster_14,,,,E_Explode,
+Mon_07,0,드라우그,Common,66,0,30,35,Item_007,0.34999999999999998,,Range_18,S_Monster_15,S_Monster_16,S_Monster_17,,,E_Counter,
+Mon_08,0,바로우,Common,58,0,30,35,Item_008,0.34999999999999998,,Range_19,S_Monster_18,S_Monster_19,S_Monster_20,,,E_Resistance,
+Mon_09,0,루크,Elite,90,0,65,75,Item_009,0.5,,Range_18,S_Monster_21,S_Monster_22,S_Monster_23,S_Monster_24,,E_Fortress,
+Mon_10,0,녹턴,Elite,96,0,80,95,Item_010,0.5,,Range_18,S_Monster_25,S_Monster_26,S_Monster_27,S_Monster_28,S_Monster_29,E_Ambush,
+Mon_11,0,모르트,Elite,78,0,55,65,Item_011,0.5,,Range_19,S_Monster_30,S_Monster_31,S_Monster_32,S_Monster_33,,E_Necromancy,
+Mon_12_1,1,아라벨라,Boss,112,0,0,0,0,0,,Range_19,S_Monster_34,S_Monster_35,S_Monster_36,S_Monster_37,S_Monster_38,E_WebCreation,
+Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.69999999999999996,,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_Raid,E_Entanglement
+Mon_13_1,1,라이칸,Boss,108,0,0,0,0,0,,Range_18,S_Monster_42,S_Monster_43,S_Monster_44,S_Monster_45,,E_Wild,E_Trace,,
+Mon_13_2,2,야수 라이칸,Boss,75,0,90,105,Item_013,0.69999999999999996,,Range_19,S_Monster_46,S_Monster_43,S_Monster_47,S_Monster_48,,E_Wild,E_Frenzy,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
 
 # SkillMaster
 스킬 ID,이름,분류,레어도,참조자원,대상,레벨,점유,캐릭터ID,스킬,선행스킬,패시브트리거,효과 ID,수치계수,횟수계수,자원소모량,범위타입,범위ID,효과
@@ -618,14 +618,15 @@ Map_208,Special6,Special,0,Event_08,Stage1,,
 Map_209,Special7,Special,0,Event_09,Stage1,,
 Map_210,Special8,Special,0,Event_10,Stage1,,
 Map_211,Rest,Rest,0,0,Stage1,,
+Map_120,Common_Battle13,Common,Battlemap_013,0,Stage1,,Weak
 
 # BattleMap
 전투맵ID,몬스터ID,점유칸1,점유칸2,점유칸3,점유칸4,설명,기억 획득,유물 노말,유물 레어,유물 에픽,유물 유니크,기억 노말,기억 레어,기억 에픽,기억 유니크
 BattleMapId,MonsterId,OccupiedCell1,OccupiedCell2,OccupiedCell3,OccupiedCell4,Description,MemoryDropChance,RelicCommonChance,RelicRareChance,RelicEpicChance,RelicUniqueChance,MemoryCommonChance,MemoryRareChance,MemoryEpicChance,MemoryUniqueChance
-Battlemap_T_01,Mon_02,,-1,-1,-1,블롭,0,0,0,0,0,0,0,0,0
-Battlemap_T_02,Mon_07,,-1,-1,-1,드라우그,0,0,0,0,0,0,0,0,0
-Battlemap_T_03,Mon_01,,-1,-1,-1,"머크, 블라이트",0,0,0,0,0,0,0,0,0
-Battlemap_T_03,Mon_04,,-1,-1,-1,,,,,,,,,,
+Battlemap_T_01,Mon_02,22,-1,-1,-1,블롭,0,0,0,0,0,0,0,0,0
+Battlemap_T_02,Mon_07,22,-1,-1,-1,드라우그,0,0,0,0,0,0,0,0,0
+Battlemap_T_03,Mon_01,21,-1,-1,-1,"머크, 블라이트",0,0,0,0,0,0,0,0,0
+Battlemap_T_03,Mon_04,23,-1,-1,-1,,,,,,,,,,
 Battlemap_001,Mon_02,21,-1,-1,-1,"블롭, 블롭",10,40,30,20,10,40,35,17,8
 Battlemap_001,Mon_02,28,-1,-1,-1,,,,,,,,,,
 Battlemap_002,Mon_02,24,-1,-1,-1,"블롭, 머크",10,40,30,20,10,40,35,17,8,,0,5,10,15,20,25,30
@@ -664,8 +665,8 @@ Battlemap_105,Mon_08,31,-1,-1,-1,,,,,,,,,,,,,,,,,
 Battlemap_201,Mon_12_1,27,-1,-1,-1,아라벨라,100,5,15,50,30,0,10,60,30,,,,,,,
 Battlemap_202,Mon_13_1,27,-1,-1,-1,라이칸,100,5,15,50,30,0,10,60,30,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
+Battlemap_013,Mon_07,21,-1,-1,-1,,0,0,0,0,0,0,0,0,0,,,,,,,
+Battlemap_013,Mon_07,23,-1,-1,-1,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,

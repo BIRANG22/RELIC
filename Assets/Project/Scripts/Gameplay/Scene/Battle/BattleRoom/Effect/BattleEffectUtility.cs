@@ -218,8 +218,8 @@ public static class BattleEffectUtility
 
         if (applied)
         {
-            BattleDamageTextPopupUI.ShowStatusChange(target.transform, effectId, total);
-            PlayStatusVfx(ResolveUnitAnimator(target), effectId);
+            bool showsPopup = BattleDamageTextPopupUI.TryShowStatusChange(target.transform, effectId, total);
+            PlayStatusVfx(ResolveUnitAnimator(target), effectId, hideBuffIcon: showsPopup);
         }
 
         target.ShowTemporaryHUDForEffect();
@@ -265,12 +265,12 @@ public static class BattleEffectUtility
         return target.GetComponentInParent<BattleUnitAnimator>();
     }
 
-    private static void PlayStatusVfx(BattleUnitAnimator animator, string effectId)
+    private static void PlayStatusVfx(BattleUnitAnimator animator, string effectId, bool hideBuffIcon = false)
     {
         if (animator == null)
             return;
 
-        animator.PlayStatusVfx(effectId);
+        animator.PlayStatusVfx(effectId, hideBuffIcon);
     }
 
     private static void PlayHealVfx(BattleUnitAnimator animator)
@@ -912,7 +912,7 @@ public static class BattleEffectUtility
 
         target.RuntimeData.AddTemporaryShield(shieldValue);
         BattleDamageTextPopupUI.ShowArmorGain(target.transform, shieldValue);
-        PlayStatusVfx(ResolveUnitAnimator(target), "E_Armor");
+        PlayStatusVfx(ResolveUnitAnimator(target), "E_Armor", hideBuffIcon: true);
         target.ShowTemporaryHUDForEffect();
     }
 }

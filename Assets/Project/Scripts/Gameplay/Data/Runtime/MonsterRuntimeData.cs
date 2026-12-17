@@ -26,6 +26,7 @@ namespace Relic.Gameplay.Data
         public int MaxRemnant;
         public string UniqueItemId;
         public float UniqueItemChance;
+        public bool IsAirborne;
         public string AttackRangeId;
         public string SpecialAction2;
 
@@ -79,6 +80,7 @@ namespace Relic.Gameplay.Data
             MaxRemnant = masterData.MaxRemnant;
             UniqueItemId = masterData.UniqueItemId;
             UniqueItemChance = masterData.UniqueItemChance;
+            IsAirborne = masterData.IsAirborne;
             AttackRangeId = masterData.AttackRangeId;
             SpecialAction2 = masterData.SpecialAction2;
 

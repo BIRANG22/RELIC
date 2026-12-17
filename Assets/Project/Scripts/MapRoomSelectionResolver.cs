@@ -32,14 +32,7 @@ namespace Relic.Gameplay.Data
             string stage = (selectedNode.StageId ?? runtime.CurrentStage)?.Trim() ?? string.Empty;
 
             if (selectedNode.IsMapIdOverride)
-            {
-                MapData fixedMap = FindByMapId(selectedNode.MapId, stage, mapPool);
-                if (fixedMap == null || runtime.ExpeditionRoute == null ||
-                    (selectedNode.Type != "Common" && selectedNode.Type != "Elite" && selectedNode.Type != "Special"))
-                    return fixedMap;
-
-                return ResolveExpeditionRoom(selectedNode, runtime, mapPool, stage, null, fixedMap.BattleGroup);
-            }
+                return FindByMapId(selectedNode.MapId, stage, mapPool);
 
             if (runtime.ExpeditionRoute != null)
                 return ResolveExpeditionRoom(selectedNode, runtime, mapPool, stage, null);
@@ -62,7 +55,7 @@ namespace Relic.Gameplay.Data
 
         private static MapData ResolveExpeditionRoom(
             GeneratedMapNodeData selectedNode, MapRuntimeData runtime, IReadOnlyList<MapData> pool,
-            string stage, HashSet<string> offeredMapIds, string authoredGroup = null)
+            string stage, HashSet<string> offeredMapIds)
         {
             string type = selectedNode.Type;
             if (type != "Common" && type != "Elite" && type != "Special")
@@ -83,8 +76,8 @@ namespace Relic.Gameplay.Data
                     used.Add(ExpeditionRoomKey(entered));
             }
 
-            string group = authoredGroup ?? selectedNode.CommonBattleGroup;
-            if (string.IsNullOrWhiteSpace(group) && !selectedNode.IsMapIdOverride)
+            string group = selectedNode.CommonBattleGroup;
+            if (string.IsNullOrWhiteSpace(group))
                 group = selectedNode.LayerIndex <= 2 ? "Weak" : "Normal";
             List<MapData> candidates = FilterMaps(CollectByType(pool, stage, type), map =>
                 (type != "Common" || string.IsNullOrWhiteSpace(group) || Same(map.BattleGroup, group)) &&

@@ -328,7 +328,7 @@ namespace Relic.Gameplay.Monster
                         (dx == 0 && dy == 0))
                         continue;
                     int originIndex = gridManager.CoordToIndex(candidate);
-                    int risk = IsRiskyGridEffectDestination(originIndex, effects) ? 1 : 0;
+                    int risk = IsRiskyGroundEffect(monsterUnit, originIndex, effects) ? 1 : 0;
                     int distance = Mathf.Abs(dx) + Mathf.Abs(dy);
                     if (risk > bestRisk || (risk == bestRisk && distance >= bestDistance))
                         continue;
@@ -396,7 +396,7 @@ namespace Relic.Gameplay.Monster
                 if (moveDestination < 0)
                     continue;
                 Vector2Int candidate = gridManager.IndexToCoord(moveDestination);
-                int risk = IsRiskyGridEffectDestination(moveDestination, effects) ? 1 : 0;
+                int risk = IsRiskyGroundEffect(monsterUnit, moveDestination, effects) ? 1 : 0;
                 for (int t = 0; t < targetIndices.Count; t++)
                 {
                     Vector2Int target = gridManager.IndexToCoord(targetIndices[t]);
@@ -509,7 +509,7 @@ namespace Relic.Gameplay.Monster
                 if (!candidateCanBash)
                     continue;
 
-                bool isRisky = IsRiskyGridEffectDestination(candidateGridIndex, gridEffectController);
+                bool isRisky = IsRiskyGroundEffect(monsterUnit, candidateGridIndex, gridEffectController);
                 int riskRank = isRisky ? 1 : 0;
                 Vector2Int candidateCoord = currentCoord + candidateOffset;
                 int nearestDistance = GetNearestTargetDistance(candidateCoord, targets, gridManager);
@@ -560,7 +560,7 @@ namespace Relic.Gameplay.Monster
                     continue;
 
                 int candidateGridIndex = GetProjectedMainGridIndex(monsterUnit, gridManager, candidateOffset);
-                bool isRisky = IsRiskyGridEffectDestination(candidateGridIndex, gridEffectController);
+                bool isRisky = IsRiskyGroundEffect(monsterUnit, candidateGridIndex, gridEffectController);
                 int riskRank = isRisky ? 1 : 0;
                 Vector2Int candidateCoord = currentCoord + candidateOffset;
                 int distance =
@@ -608,19 +608,6 @@ namespace Relic.Gameplay.Monster
             }
 
             return nearestDistance;
-        }
-
-        private static bool IsRiskyGridEffectDestination(
-            int gridIndex,
-            BattleGridEffectController gridEffectController)
-        {
-            if (gridIndex < 0 || gridEffectController == null)
-                return false;
-
-            if (!gridEffectController.State.TryGetEffectId(gridIndex, out string gridEffectId))
-                return false;
-
-            return !string.IsNullOrWhiteSpace(gridEffectId);
         }
 
         private bool TryBuildDash(
@@ -671,25 +658,9 @@ namespace Relic.Gameplay.Monster
         private static bool IsDashPathClear(
             Vector2Int origin, Vector2Int target, GridManager gridManager)
         {
-            if (gridManager == null || origin.y != target.y)
-                return false;
-
-            int sign = target.x > origin.x ? 1 : -1;
-            BattleGridEffectController effects =
-                Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
-
-            for (int x = origin.x + sign; x != target.x; x += sign)
-            {
-                Vector2Int cell = new Vector2Int(x, origin.y);
-                if (!gridManager.IsValidCoord(cell))
-                    return false;
-
-                int index = gridManager.CoordToIndex(cell);
-                if (effects != null && effects.IsBlocked(index))
-                    return false;
-            }
-
-            return true;
+            var effects = Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
+            return IsHorizontalAttackPathClear(gridManager, origin, target,
+                index => effects != null && effects.IsBlocked(index));
         }
 
         private bool TryBuildBash(

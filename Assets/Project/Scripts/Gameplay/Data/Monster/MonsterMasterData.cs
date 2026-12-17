@@ -22,6 +22,7 @@ namespace Relic.Gameplay.Data
         public int MaxRemnant;
         public string UniqueItemId;
         public float UniqueItemChance;
+        public bool IsAirborne;
         public string AttackRangeId;
 
         public string PossSkillId01;

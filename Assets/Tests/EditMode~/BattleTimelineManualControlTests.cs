@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Relic.Gameplay.Data;
@@ -988,6 +989,47 @@ public class BattleTimelineManualControlTests
     }
 
     [Test]
+    public void FacingFlipThenAttack_AndNextSlotFacingFlipThenMove_BothShowTurnMarkers()
+    {
+        BattleTimelineController controller = CreateControllerWithSlots(2, 0);
+        CharacterRuntimeData runtime = Runtime("FlipAcrossSlots", BattleDirection.Right);
+        PlayerReservedCommand firstFlip = Move(runtime, BattleDirection.Left, 3, Vector2Int.zero);
+        firstFlip.SetFacingFlipCommand();
+        PlayerReservedCommand attack = Attack(runtime);
+        attack.SetDirectionResult(BattleDirection.Left, new List<int> { 2 }, new List<int> { 2 });
+        PlayerReservedCommand secondFlip = Move(runtime, BattleDirection.Right, 3, Vector2Int.zero);
+        secondFlip.SetFacingFlipCommand();
+        PlayerReservedCommand move = Move(runtime, BattleDirection.Right, 4, Vector2Int.right);
+
+        Assert.That(controller.ConfirmPlayerCommandFromNetwork(0, firstFlip), Is.True);
+        Assert.That(controller.ConfirmPlayerCommandFromNetwork(0, attack), Is.True);
+        Assert.That(controller.SelectTimelineSlotFromNetwork(1, false, false), Is.True);
+        Assert.That(controller.ConfirmPlayerCommandFromNetwork(1, secondFlip), Is.True);
+        Assert.That(controller.ConfirmPlayerCommandFromNetwork(1, move), Is.True);
+
+        Assert.That(BattleTimelinePreviewEntry.CreatePlayer(0, 0, attack, 0).HasMergedFacingFlip, Is.True);
+        Assert.That(BattleTimelinePreviewEntry.CreatePlayer(1, 0, move, 0).HasMergedFacingFlip, Is.True);
+        Assert.That(controller.GetPreviewDirection(runtime, 0), Is.EqualTo(BattleDirection.Left));
+        Assert.That(controller.GetPreviewDirection(runtime, 1), Is.EqualTo(BattleDirection.Right));
+    }
+
+    [Test]
+    public void HorizontalMoveAfterOppositeAttack_DisplaysTurnWithoutAddingAnotherFlipCommand()
+    {
+        CharacterRuntimeData runtime = Runtime("TurnForMove", BattleDirection.Right);
+        PlayerReservedCommand attack = Attack(runtime);
+        attack.SetDirectionResult(BattleDirection.Left, new List<int> { 2 }, new List<int> { 2 });
+        PlayerReservedCommand move = Move(runtime, BattleDirection.Right, 4, Vector2Int.right);
+        var pending = new HashSet<string>();
+        var directions = new Dictionary<string, BattleDirection>();
+
+        Assert.That(BattleTimelineBarUI.TrackPlayerFacingChange(pending, directions, attack), Is.False);
+        bool mark = BattleTimelineBarUI.TrackPlayerFacingChange(pending, directions, move);
+        Assert.That(BattleTimelinePreviewEntry.CreatePlayer(1, 0, move, 0, mark).HasMergedFacingFlip, Is.True);
+        Assert.That(move.FlipBeforeAction, Is.False);
+    }
+
+    [Test]
     public void FacingFlipFollowedByZeroOffsetMove_DoesNotMergeIntoEarlierMove()
     {
         BattleTimelineController controller = CreateControllerWithSlots(1, 0);
@@ -1008,7 +1050,7 @@ public class BattleTimelineManualControlTests
     }
 
     [Test]
-    public void SelectingAnotherSlot_RemovesTrailingUnmergedFacingFlip()
+    public void SelectingAnotherSlot_PreservesTrailingUnmergedFacingFlip()
     {
         BattleTimelineController controller = CreateControllerWithSlots(2, 0);
         CharacterRuntimeData runtime = Runtime("FlipSlotChange", BattleDirection.Right);
@@ -1018,11 +1060,11 @@ public class BattleTimelineManualControlTests
 
         Assert.That(controller.SelectTimelineSlotFromNetwork(1, false, false), Is.True);
 
-        Assert.That(Slot(0).Commands, Is.Empty);
+        Assert.That(Slot(0).Commands, Is.EqualTo(new[] { flip }));
     }
 
     [Test]
-    public void MovingReservedAction_RemovesTrailingUnmergedFacingFlip()
+    public void MovingReservedAction_PreservesTrailingUnmergedFacingFlip()
     {
         BattleTimelineController controller = CreateControllerWithSlots(2, 0);
         CharacterRuntimeData runtime = Runtime("FlipMoveEdit", BattleDirection.Right);
@@ -1034,12 +1076,12 @@ public class BattleTimelineManualControlTests
 
         Assert.That(controller.TryMovePlayerReservationFromNetwork(attack, 1, 0), Is.True);
 
-        Assert.That(Slot(0).Commands, Is.Empty);
+        Assert.That(Slot(0).Commands, Is.EqualTo(new[] { flip }));
         Assert.That(Slot(1).Commands, Is.EqualTo(new[] { attack }));
     }
 
     [Test]
-    public void RemovingReservedAction_RemovesTrailingUnmergedFacingFlip()
+    public void RemovingReservedAction_PreservesTrailingUnmergedFacingFlip()
     {
         BattleTimelineController controller = CreateControllerWithSlots(1, 0);
         CharacterRuntimeData runtime = Runtime("FlipRemoveEdit", BattleDirection.Right);
@@ -1051,11 +1093,11 @@ public class BattleTimelineManualControlTests
 
         Assert.That(controller.RemoveCommandFromNetwork(0, 0), Is.True);
 
-        Assert.That(Slot(0).Commands, Is.Empty);
+        Assert.That(Slot(0).Commands, Is.EqualTo(new[] { flip }));
     }
 
     [Test]
-    public void UndoingReservedAction_RemovesTrailingUnmergedFacingFlip()
+    public void UndoingReservedAction_PreservesTrailingUnmergedFacingFlip()
     {
         BattleTimelineController controller = CreateControllerWithSlots(1, 0);
         CharacterRuntimeData runtime = Runtime("FlipUndo", BattleDirection.Right);
@@ -1067,7 +1109,7 @@ public class BattleTimelineManualControlTests
 
         Assert.That(controller.UndoLastPlayerReservation(), Is.True);
 
-        Assert.That(Slot(0).Commands, Is.Empty);
+        Assert.That(Slot(0).Commands, Is.EqualTo(new[] { flip }));
     }
 
     [Test]

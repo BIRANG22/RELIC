@@ -129,36 +129,9 @@ namespace Relic.Gameplay.Monster
 
         private int FindPreferredTarget(int originIndex, GridManager gridManager)
         {
-            List<int> targets = FindCharacterTargetGridIndices();
-            Vector2Int origin = gridManager.IndexToCoord(originIndex);
-            int bestIndex = -1;
-            int bestDistance = int.MaxValue;
-            bool bestAttackable = false;
-            int bestSecondaryDistance = int.MaxValue;
-
-            foreach (int target in targets)
-            {
-                if (target < 0 || gridManager.GetCellByIndex(target) == null)
-                    continue;
-                Vector2Int coord = gridManager.IndexToCoord(target);
-                int dx = Mathf.Abs(coord.x - origin.x);
-                int dy = Mathf.Abs(coord.y - origin.y);
-                int distance = Mathf.Max(dx, dy);
-                bool attackable = TryBuildAttackForTarget(
-                    originIndex, target, gridManager, out _, out _);
-                int secondary = dx + dy;
-                if (distance < bestDistance ||
-                    (distance == bestDistance && attackable && !bestAttackable) ||
-                    (distance == bestDistance && attackable == bestAttackable &&
-                     secondary < bestSecondaryDistance))
-                {
-                    bestIndex = target;
-                    bestDistance = distance;
-                    bestAttackable = attackable;
-                    bestSecondaryDistance = secondary;
-                }
-            }
-            return bestIndex;
+            return SelectTargetByDistance(
+                originIndex, FindCharacterTargetGridIndices(), gridManager, -1,
+                index => index >= 0 && gridManager.GetCellByIndex(index) != null ? index : -1);
         }
 
         private Vector2Int GetBestSafeOneTileMoveTowardTarget(
@@ -166,238 +139,53 @@ namespace Relic.Gameplay.Monster
         {
             Vector2Int origin = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
             Vector2Int target = gridManager.IndexToCoord(targetIndex);
-            int currentDistance = Mathf.Max(Mathf.Abs(target.x - origin.x),
-                                            Mathf.Abs(target.y - origin.y));
-            // Only remain stationary when a character is directly in front (one tile).
-            // Being within the broader attack area must not stop the approach.
-            foreach (int characterIndex in FindCharacterTargetGridIndices())
-            {
-                if (characterIndex < 0 || gridManager.GetCellByIndex(characterIndex) == null)
-                    continue;
-                Vector2Int character = gridManager.IndexToCoord(characterIndex);
-                if (character.y == origin.y && Mathf.Abs(character.x - origin.x) == 1)
-                    return Vector2Int.zero;
-            }
-            // 아군이 경로를 막아도 공격 위치까지 갈 수 있는 안전한 우회로를 우선합니다.
-            // Counter positioning: if a player is already on our row, first try
-            // a safe horizontal step toward that player. The generic attack-path
-            // search can otherwise select a diagonal step for sweep coverage.
-            Vector2Int alignedStep = FindSafeSameRowApproach(monsterUnit, gridManager);
-            if (alignedStep != Vector2Int.zero)
-                return alignedStep;
-
-            Vector2Int routeStep = FindSafeRouteStepToAttack(monsterUnit, gridManager);
-            if (routeStep != Vector2Int.zero)
-                return routeStep;
-
-            Vector2Int best = Vector2Int.zero;
-            int bestSafety = int.MaxValue;
-            int bestDistance = int.MaxValue;
-            int bestSecondary = int.MaxValue;
-            int bestRowOffset = int.MaxValue;
             BattleGridEffectController effects =
                 Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
-
+            var candidates = new List<(Vector2Int Offset, bool Risky)>();
             foreach (Vector2Int offset in GetSkillRangeOffsets(monsterUnit, MoveSkillId))
             {
-                if (!CanMonsterMove(monsterUnit, gridManager, offset))
-                    continue;
                 Vector2Int next = origin + offset;
-                if (!gridManager.IsValidCoord(next))
+                if (next == target || !gridManager.IsValidCoord(next) || !CanMonsterMove(monsterUnit, gridManager, offset))
                     continue;
+
                 int nextIndex = gridManager.CoordToIndex(next);
-                // Never plan a move into a character's tile, even when occupancy
-                // objects have not yet been synchronized for this reservation.
-                if (nextIndex == targetIndex ||
-                    BattleOccupancyService.IsOccupiedByAnyUnit(nextIndex, null, monsterUnit))
-                    continue;
-
-                // Check every occupied cell of larger monsters at the projected destination.
-                bool destinationBlocked = false;
-                foreach (int occupiedIndex in monsterUnit.OccupiedGridIndices)
-                {
-                    Vector2Int occupiedCoord = gridManager.IndexToCoord(occupiedIndex) + offset;
-                    if (!gridManager.IsValidCoord(occupiedCoord) ||
-                        BattleOccupancyService.IsOccupiedByAnyUnit(
-                            gridManager.CoordToIndex(occupiedCoord), null, monsterUnit))
-                    {
-                        destinationBlocked = true;
-                        break;
-                    }
-                }
-                if (destinationBlocked)
-                    continue;
-
-                int safety = effects != null && effects.HasEffect(nextIndex) ? 1 : 0;
-                int distance = Mathf.Max(Mathf.Abs(target.x - next.x),
-                                         Mathf.Abs(target.y - next.y));
-                int secondary = Mathf.Abs(target.x - next.x) + Mathf.Abs(target.y - next.y);
-                // Prefer lining up the counter with a character, then closing distance.
-                // An aligned counter opportunity is preferred over sweep coverage.
-                int rowOffset = Mathf.Abs(target.y - next.y);
-                if (rowOffset < bestRowOffset ||
-                    (rowOffset == bestRowOffset && distance < bestDistance) ||
-                    (rowOffset == bestRowOffset && distance == bestDistance && secondary < bestSecondary) ||
-                    (rowOffset == bestRowOffset && distance == bestDistance &&
-                     secondary == bestSecondary && safety < bestSafety))
-                {
-                    bestRowOffset = rowOffset;
-                    bestSafety = safety;
-                    bestDistance = distance;
-                    bestSecondary = secondary;
-                    best = offset;
-                }
+                candidates.Add((offset, IsRiskyGroundEffect(monsterUnit, nextIndex, effects)));
             }
-            // Do not move away purely for the sake of moving when already in reach.
-            if (best != Vector2Int.zero && bestDistance > currentDistance &&
-                bestRowOffset >= Mathf.Abs(target.y - origin.y))
-                return Vector2Int.zero;
-            return best;
+
+            return SelectCounterApproachStep(origin, target, candidates);
         }
 
-        /// <summary>
-        /// 아군 몬스터가 앞을 막고 있어도 돌아서 캐릭터를 공격할 위치를 찾습니다.
-        /// 첫 이동은 실제 이동 가능 여부를 확인하고, 이후 경로도 전체 점유 칸을 검사합니다.
-        /// </summary>
-        private Vector2Int FindSafeSameRowApproach(MonsterUnit unit, GridManager gridManager)
+        public static Vector2Int SelectCounterApproachStep(
+            Vector2Int origin, Vector2Int target, IReadOnlyList<(Vector2Int Offset, bool Risky)> candidates)
         {
-            Vector2Int origin = gridManager.IndexToCoord(unit.MainGridIndex);
-            List<int> targets = FindCharacterTargetGridIndices();
-            BattleGridEffectController effects =
-                Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
+            int currentRowGap = DistanceToTargetRow(origin, target);
+            int currentDistance = TargetGridDistance(origin, target);
+            int currentCardinalDistance = CardinalDistance(origin, target);
             Vector2Int best = Vector2Int.zero;
-            int bestDistance = int.MaxValue;
+            var bestScore = (RowGap: currentRowGap, Distance: currentDistance, Cardinal: currentCardinalDistance, Risk: 0);
 
-            foreach (int targetIndex in targets)
+            foreach (var candidate in candidates)
             {
-                if (targetIndex < 0 || gridManager.GetCellByIndex(targetIndex) == null)
-                    continue;
-                Vector2Int target = gridManager.IndexToCoord(targetIndex);
-                if (target.y != origin.y || Mathf.Abs(target.x - origin.x) <= 1)
+                Vector2Int next = origin + candidate.Offset;
+                if (candidate.Offset == Vector2Int.zero || next == target)
                     continue;
 
-                Vector2Int step = target.x < origin.x ? Vector2Int.left : Vector2Int.right;
-                if (!GetSkillRangeOffsets(unit, MoveSkillId).Contains(step) ||
-                    !CanMonsterMove(unit, gridManager, step))
+                int rowGap = DistanceToTargetRow(next, target);
+                int distance = TargetGridDistance(next, target);
+                int cardinal = CardinalDistance(next, target);
+
+                // Preserve row alignment and never step farther from the selected target.
+                if (rowGap > currentRowGap || distance > currentDistance || cardinal > currentCardinalDistance)
                     continue;
 
-                bool blocked = false;
-                foreach (int occupiedIndex in unit.OccupiedGridIndices)
+                var score = (RowGap: rowGap, Distance: distance, Cardinal: cardinal, Risk: candidate.Risky ? 1 : 0);
+                if (score.CompareTo(bestScore) < 0)
                 {
-                    Vector2Int nextCoord = gridManager.IndexToCoord(occupiedIndex) + step;
-                    if (!gridManager.IsValidCoord(nextCoord))
-                    {
-                        blocked = true;
-                        break;
-                    }
-                    int nextIndex = gridManager.CoordToIndex(nextCoord);
-                    if (BattleOccupancyService.IsOccupiedByAnyUnit(nextIndex, null, unit) ||
-                        (effects != null && effects.HasEffect(nextIndex)))
-                    {
-                        blocked = true;
-                        break;
-                    }
-                }
-                if (blocked)
-                    continue;
-
-                int remainingDistance = Mathf.Abs(target.x - origin.x - step.x);
-                if (remainingDistance < bestDistance)
-                {
-                    bestDistance = remainingDistance;
-                    best = step;
+                    bestScore = score;
+                    best = candidate.Offset;
                 }
             }
             return best;
-        }
-
-        private Vector2Int FindSafeRouteStepToAttack(MonsterUnit unit, GridManager gridManager)
-        {
-            List<int> targets = FindCharacterTargetGridIndices();
-            if (targets.Count == 0 || unit.OccupiedGridIndices == null)
-                return Vector2Int.zero;
-
-            Vector2Int origin = gridManager.IndexToCoord(unit.MainGridIndex);
-            Queue<Vector2Int> open = new();
-            HashSet<Vector2Int> visited = new();
-            Dictionary<Vector2Int, Vector2Int> firstSteps = new();
-            BattleGridEffectController effects =
-                Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
-            open.Enqueue(Vector2Int.zero);
-            visited.Add(Vector2Int.zero);
-            firstSteps[Vector2Int.zero] = Vector2Int.zero;
-
-            while (open.Count > 0)
-            {
-                Vector2Int offset = open.Dequeue();
-                if (offset != Vector2Int.zero)
-                {
-                    int projected = gridManager.CoordToIndex(origin + offset);
-                    for (int i = 0; i < targets.Count; i++)
-                    {
-                        if (TryBuildAttackForTarget(projected, targets[i], gridManager,
-                                out _, out _))
-                            return firstSteps[offset];
-                    }
-                }
-
-                foreach (Vector2Int direction in GetSkillRangeOffsets(unit, MoveSkillId))
-                {
-                    Vector2Int nextOffset = offset + direction;
-                    if (!visited.Add(nextOffset))
-                        continue;
-                    if (offset == Vector2Int.zero && !CanMonsterMove(unit, gridManager, direction))
-                        continue;
-                    bool blocked = false;
-                    foreach (int occupied in unit.OccupiedGridIndices)
-                    {
-                        Vector2Int nextCoord = gridManager.IndexToCoord(occupied) + nextOffset;
-                        if (!gridManager.IsValidCoord(nextCoord))
-                        {
-                            blocked = true;
-                            break;
-                        }
-                        int cell = gridManager.CoordToIndex(nextCoord);
-                        if (BattleOccupancyService.IsOccupiedByAnyUnit(cell, null, unit) ||
-                            (effects != null && effects.HasEffect(cell)))
-                        {
-                            blocked = true;
-                            break;
-                        }
-                    }
-                    if (blocked)
-                        continue;
-                    firstSteps[nextOffset] = offset == Vector2Int.zero
-                        ? direction : firstSteps[offset];
-                    open.Enqueue(nextOffset);
-                }
-            }
-            return Vector2Int.zero;
-        }
-
-        private bool TryBuildAttackForTarget(
-            int originGridIndex, int targetGridIndex, GridManager gridManager,
-            out BattleDirection direction, out List<int> rangeGridIndices)
-        {
-            direction = BattleDirection.Right;
-            rangeGridIndices = new List<int>();
-            if (originGridIndex < 0 || targetGridIndex < 0 || gridManager == null)
-                return false;
-            List<int> right = BuildSweepRange(originGridIndex, gridManager, 1);
-            List<int> left = BuildSweepRange(originGridIndex, gridManager, -1);
-            if (right.Contains(targetGridIndex))
-            {
-                direction = BattleDirection.Right;
-                rangeGridIndices = right;
-                return true;
-            }
-            if (left.Contains(targetGridIndex))
-            {
-                direction = BattleDirection.Left;
-                rangeGridIndices = left;
-                return true;
-            }
-            return false;
         }
 
         private bool HasAttackableTargetOnSameHorizontalLine(

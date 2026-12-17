@@ -622,7 +622,6 @@ public class BattleTimelineController : MonoBehaviour
                 playerReservationHistory.RemoveAt(playerReservationHistory.Count - 1);
                 RestoreMissingAddHistoryAfterMoveUndo(entry);
                 playerReservationRedoHistory.Add(entry);
-                CancelUnmergedFacingFlips();
                 NotifyPlayerReservationHistoryChanged(PlayerReservationHistoryAction.Undo);
                 return true;
             }
@@ -636,7 +635,6 @@ public class BattleTimelineController : MonoBehaviour
                 entry.SlotIndex,
                 entry.Command,
                 removedOrderIndex));
-            CancelUnmergedFacingFlips();
             NotifyPlayerReservationHistoryChanged(PlayerReservationHistoryAction.Undo);
             return true;
         }
@@ -844,17 +842,6 @@ public class BattleTimelineController : MonoBehaviour
             selectedCharacter != runtimeData ||
             (selectedCharacter != null && runtimeData != null &&
              selectedCharacter.CharacterId != runtimeData.CharacterId);
-        bool characterIdChanged =
-            !string.IsNullOrWhiteSpace(previousCharacterId) &&
-            runtimeData != null &&
-            !string.Equals(
-                previousCharacterId,
-                runtimeData.CharacterId,
-                System.StringComparison.OrdinalIgnoreCase);
-
-        if (characterIdChanged)
-            CancelUnmergedFacingFlips();
-
         if (runtimeData != null)
 
             selectedCharacter = runtimeData;
@@ -905,7 +892,6 @@ public class BattleTimelineController : MonoBehaviour
         if (previousCharacter != null)
         {
             CancelSkillReservationPreviewFromSkillList(previousCharacter);
-            CancelUnmergedFacingFlips();
         }
 
         selectedCharacter = null;
@@ -1393,7 +1379,6 @@ public class BattleTimelineController : MonoBehaviour
         if (previousSlotIndex != slotIndex)
         {
             CancelPendingActionSelection(false);
-            CancelUnmergedFacingFlips();
         }
 
         activeSlotIndex = slotIndex;
@@ -4148,45 +4133,6 @@ public class BattleTimelineController : MonoBehaviour
         slot.RemoveCommandAt(commandIndex - 1, out _);
     }
 
-    public int CancelUnmergedFacingFlips()
-    {
-        if (reserveSlots == null)
-            return 0;
-
-        int removedCount = 0;
-        for (int slotIndex = 0; slotIndex < reserveSlots.Length; slotIndex++)
-        {
-            ReserveTurnSlotUI slot = reserveSlots[slotIndex];
-            if (slot == null || slot.Commands == null)
-                continue;
-
-            for (int commandIndex = slot.Commands.Count - 1; commandIndex >= 0; commandIndex--)
-            {
-                PlayerReservedCommand command = slot.Commands[commandIndex];
-                if (command == null || !command.IsFacingFlipCommand)
-                    continue;
-
-                if (slot.RemoveCommandAt(commandIndex, out _))
-                {
-                    RemovePlayerReservationHistoryEntries(command);
-                    removedCount++;
-                }
-            }
-        }
-
-        if (removedCount > 0)
-        {
-            RecalculateAllReservedCosts();
-            RefreshReservationSimulation();
-            RefreshTimeline();
-            RefreshPlayerHUDs();
-            RefreshMoveGhostPreview();
-            PlayerReservationHistoryChanged?.Invoke();
-        }
-
-        return removedCount;
-    }
-
     private void NotifyPlayerReservationHistoryChanged(PlayerReservationHistoryAction performedAction)
     {
         PlayerReservationHistoryChanged?.Invoke();
@@ -5921,7 +5867,6 @@ public class BattleTimelineController : MonoBehaviour
         RefreshTimeline();
         RefreshPlayerHUDs();
         RefreshMoveGhostPreview();
-        CancelUnmergedFacingFlips();
         PlayerReservationHistoryChanged?.Invoke();
         return true;
     }
@@ -6084,7 +6029,6 @@ public class BattleTimelineController : MonoBehaviour
         RefreshMoveGhostPreview();
 
         Debug.Log($"[BattleTimelineController] 예약 취소 / Slot:{slotIndex} / Order:{orderIndex}");
-        CancelUnmergedFacingFlips();
         PlayerReservationHistoryChanged?.Invoke();
         return true;
     }

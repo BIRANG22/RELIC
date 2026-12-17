@@ -137,22 +137,25 @@ namespace Relic.Gameplay.Battle
             );
         }
 
+        public bool CanAffectMonster(
+            BattleGridEffectState state, int gridIndex, MonsterRuntimeData runtimeData)
+        {
+            if (runtimeData == null || runtimeData.IsDead || runtimeData.IsAirborne ||
+                !TryGetGridEffectData(state, gridIndex, out GridEffectData data) || data.Passed == 0)
+                return false;
+
+            // Residue and spider webs do not trigger when monsters enter their cells.
+            return !string.Equals(data.GridEffectID, "GR_Residue", StringComparison.OrdinalIgnoreCase) &&
+                   !string.Equals(data.GridEffectID, SpiderWebGridEffectId, StringComparison.OrdinalIgnoreCase);
+        }
+
         public BattleGridEffectApplyResult ApplyToMonster(
             BattleGridEffectState state,
             int gridIndex,
             MonsterRuntimeData runtimeData)
         {
-            if (runtimeData == null || runtimeData.IsDead)
+            if (!CanAffectMonster(state, gridIndex, runtimeData))
                 return BattleGridEffectApplyResult.None;
-
-            // 잔여물은 머크와 블롭이 생성하는 몬스터 전용 지형입니다.
-            // 거미줄은 플레이어 전용 방해 지형이므로 몬스터가 지나가도 발동하거나 사라지지 않습니다.
-            if (TryGetGridEffectData(state, gridIndex, out GridEffectData gridEffectData) &&
-                (string.Equals(gridEffectData.GridEffectID, "GR_Residue", StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(gridEffectData.GridEffectID, SpiderWebGridEffectId, StringComparison.OrdinalIgnoreCase)))
-            {
-                return BattleGridEffectApplyResult.None;
-            }
 
             return ApplyToRuntime(
                 state,
