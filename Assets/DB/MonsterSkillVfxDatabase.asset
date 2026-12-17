@@ -1439,7 +1439,7 @@ MonoBehaviour:
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
     vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 7504876253414955642, guid: 6c96fe66d3d5321458160c40faa279bb, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 0
@@ -1967,7 +1967,7 @@ MonoBehaviour:
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
     vfx:
-      prefab: {fileID: 6777511389748738985, guid: a94e2a1da999a3240a95c7b8a424be0b, type: 3}
+      prefab: {fileID: 7198205617747263144, guid: 7026777c3e6840e47827e8773b4b5939, type: 3}
       flipType: 0
       renderMode: 2
       proxyBlendMode: 0
@@ -2011,9 +2011,9 @@ MonoBehaviour:
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
     vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 7613448359228553002, guid: 26c8a9ce7687efb478d4f648d72149a9, type: 3}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 1
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -2055,9 +2055,9 @@ MonoBehaviour:
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
     vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 8548795179150687425, guid: 2f932e8a6ed0e2f4898f6d2a55fec31e, type: 3}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 1
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -2187,9 +2187,9 @@ MonoBehaviour:
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
     vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 7064986306854689320, guid: 05eadeabd55b46942865f18f2e39bbc3, type: 3}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 1
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -2231,9 +2231,9 @@ MonoBehaviour:
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
     vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 7630273092054404276, guid: 4a14b9f43c48d404a9973c567b012243, type: 3}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512

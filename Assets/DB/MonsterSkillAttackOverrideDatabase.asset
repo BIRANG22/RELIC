@@ -242,17 +242,17 @@ MonoBehaviour:
     SkillId: S_Monster_44
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: 
+    stateName: AttackAction2
   - MonsterId: Mon_13_1
     SkillId: S_Monster_45
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: 
+    stateName: AttackAction3
   - MonsterId: Mon_13_2
     SkillId: S_Monster_46
     prepareStateName: 
     prepareDuration: 0
-    stateName: Move
+    stateName: Move_b
   - MonsterId: Mon_13_2
     SkillId: S_Monster_43
     prepareStateName: 
@@ -262,9 +262,9 @@ MonoBehaviour:
     SkillId: S_Monster_47
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: 
+    stateName: AttackAction2_b
   - MonsterId: Mon_13_2
     SkillId: S_Monster_48
     prepareStateName: 
     prepareDuration: 0
-    stateName: 
+    stateName: AttackAction3_b
