@@ -25,43 +25,18 @@ namespace Relic.Gameplay.Monster
 
         // 이전 예약 시점의 생명력을 기록하여 이번 턴에 받은 피해를 판정합니다.
         // 체력이 최대치보다 낮다는 이유만으로 매 턴 도망치지 않습니다.
-        private sealed class EscapeDamageSnapshot
-        {
-            public int LastHP;
-            public int TurnCount;
-            public bool WasDamaged;
-        }
-
-        private static readonly Dictionary<string, EscapeDamageSnapshot> EscapeDamageSnapshots = new();
-
         private static bool WasDamagedSinceLastPlan(MonsterRuntimeData runtime)
         {
-            if (runtime == null || string.IsNullOrEmpty(runtime.RuntimeId))
-                return false;
-
-            if (!EscapeDamageSnapshots.TryGetValue(runtime.RuntimeId, out EscapeDamageSnapshot snapshot))
+            if (runtime == null) return false;
+            if (!runtime.MortHasPlanSnapshot)
             {
-                EscapeDamageSnapshots[runtime.RuntimeId] = new EscapeDamageSnapshot
-                {
-                    LastHP = runtime.CurrentHP,
-                    TurnCount = runtime.TurnCount,
-                    WasDamaged = false
-                };
-                return false;
+                runtime.MortHasPlanSnapshot = true; runtime.MortLastPlanHP = runtime.CurrentHP;
+                runtime.MortLastPlanTurn = runtime.TurnCount; return false;
             }
-
-            if (snapshot.TurnCount != runtime.TurnCount)
-            {
-                snapshot.WasDamaged = runtime.CurrentHP < snapshot.LastHP;
-                snapshot.TurnCount = runtime.TurnCount;
-            }
-            else if (runtime.CurrentHP < snapshot.LastHP)
-            {
-                snapshot.WasDamaged = true;
-            }
-
-            snapshot.LastHP = runtime.CurrentHP;
-            return snapshot.WasDamaged;
+            if (runtime.MortLastPlanTurn != runtime.TurnCount) runtime.MortWasDamaged = runtime.CurrentHP < runtime.MortLastPlanHP;
+            else if (runtime.CurrentHP < runtime.MortLastPlanHP) runtime.MortWasDamaged = true;
+            runtime.MortLastPlanTurn = runtime.TurnCount; runtime.MortLastPlanHP = runtime.CurrentHP;
+            return runtime.MortWasDamaged;
         }
 
         private List<BattleCharacter> FindAdjacentPlayers(int originGridIndex, GridManager gridManager)
@@ -84,26 +59,14 @@ namespace Relic.Gameplay.Monster
         }
 
         // 직전 예약 당시의 위치를 보관하여 멀리서 접근한 캐릭터도 감지합니다.
-        private sealed class ApproachSnapshot
-        {
-            public int MortGridIndex;
-            public readonly Dictionary<string, int> PlayerPositions = new();
-        }
-
-        private static readonly Dictionary<string, ApproachSnapshot> ApproachSnapshots = new();
-
         private bool DidAnyPlayerApproach(MonsterUnit monsterUnit, GridManager gridManager)
         {
             string runtimeId = monsterUnit.RuntimeData.RuntimeId;
             if (string.IsNullOrEmpty(runtimeId))
                 return false;
 
-            if (!ApproachSnapshots.TryGetValue(runtimeId, out ApproachSnapshot previous))
-            {
-                previous = new ApproachSnapshot();
-                ApproachSnapshots[runtimeId] = previous;
-            }
-
+            var runtime = monsterUnit.RuntimeData;
+            runtime.MortPreviousPlayerPositions ??= new();
             int currentMortIndex = monsterUnit.MainGridIndex;
             Vector2Int currentMortCoord = gridManager.IndexToCoord(currentMortIndex);
             bool approached = false;
@@ -115,25 +78,27 @@ namespace Relic.Gameplay.Monster
                     continue;
 
                 nextPositions[player.CharacterId] = player.CurrentGridIndex;
-                if (!previous.PlayerPositions.TryGetValue(player.CharacterId, out int oldIndex) ||
+                var oldPosition = runtime.MortPreviousPlayerPositions.Find(p => p.CharacterId == player.CharacterId);
+                int oldIndex = oldPosition?.GridIndex ?? -1;
+                if (oldPosition == null ||
                     oldIndex == player.CurrentGridIndex)
                     continue;
 
                 Vector2Int oldCoord = gridManager.IndexToCoord(oldIndex);
                 Vector2Int newCoord = gridManager.IndexToCoord(player.CurrentGridIndex);
                 // 이전 위치와 현재 위치를 동일한 모르트 위치를 기준으로 비교합니다.
-                Vector2Int mortCoord = previous.MortGridIndex >= 0
-                    ? gridManager.IndexToCoord(previous.MortGridIndex) : currentMortCoord;
+                Vector2Int mortCoord = runtime.MortPreviousGridIndex >= 0
+                    ? gridManager.IndexToCoord(runtime.MortPreviousGridIndex) : currentMortCoord;
                 int before = Mathf.Max(Mathf.Abs(oldCoord.x - mortCoord.x), Mathf.Abs(oldCoord.y - mortCoord.y));
                 int after = Mathf.Max(Mathf.Abs(newCoord.x - mortCoord.x), Mathf.Abs(newCoord.y - mortCoord.y));
                 if (after < before)
                     approached = true;
             }
 
-            previous.MortGridIndex = currentMortIndex;
-            previous.PlayerPositions.Clear();
+            runtime.MortPreviousGridIndex = currentMortIndex;
+            runtime.MortPreviousPlayerPositions.Clear();
             foreach (KeyValuePair<string, int> entry in nextPositions)
-                previous.PlayerPositions[entry.Key] = entry.Value;
+                runtime.MortPreviousPlayerPositions.Add(new MonsterApproachPosition { CharacterId = entry.Key, GridIndex = entry.Value });
             return approached;
         }
 

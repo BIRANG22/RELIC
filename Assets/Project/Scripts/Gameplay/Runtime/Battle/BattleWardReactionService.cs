@@ -44,6 +44,7 @@ public static class BattleWardReactionService
         if (context.PlayerTarget != null && context.MonsterCaster != null)
         {
             BattleEffectUtility.DamageMonster(context.MonsterCaster, reactionDamage);
+            BattleEffectUtility.HandleRelicKill(context.PlayerTarget.RuntimeData, context.MonsterCaster);
             ConsumeTriggeredWard(context.PlayerTarget.RuntimeData?.StatusEffects);
             return;
         }

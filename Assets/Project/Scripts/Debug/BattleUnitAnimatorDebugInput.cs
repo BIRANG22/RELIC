@@ -81,6 +81,7 @@ public class BattleUnitAnimatorDebugInput : MonoBehaviour
 
     private void Update()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (targetAnimator == null)
             ResolveTargets();
 

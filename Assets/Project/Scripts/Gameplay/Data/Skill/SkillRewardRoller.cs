@@ -14,12 +14,12 @@ namespace Relic.Gameplay.Data
     {
         public float Value()
         {
-            return Random.value;
+            return Relic.Gameplay.Battle.BattleRandom.Value();
         }
 
         public int Range(int minInclusive, int maxExclusive)
         {
-            return Random.Range(minInclusive, maxExclusive);
+            return Relic.Gameplay.Battle.BattleRandom.Range(minInclusive, maxExclusive);
         }
     }
 

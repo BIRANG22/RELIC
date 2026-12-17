@@ -2264,6 +2264,7 @@ public class BattleTurnExecutor : MonoBehaviour
             if (characters[i] == null || characters[i].RuntimeData == null)
                 continue;
 
+            BattleEquipmentEffectService.ApplyBeforeShieldReset(characters[i].RuntimeData);
             characters[i].RuntimeData.CurrentShield = 0;
         }
 

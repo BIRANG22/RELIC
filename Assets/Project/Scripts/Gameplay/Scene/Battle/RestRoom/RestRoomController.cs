@@ -1497,40 +1497,17 @@ public class RestRoomController : MonoBehaviour
         DataManager dm = DataManager.Instance;
         if (dm?.PartyRuntimeStore == null || dm.SkillDatabase == null || dm.CharacterRuntimeStore == null) return;
 
-        List<SkillMasterData> offers = new List<SkillMasterData>();
+        var party = new List<CharacterRuntimeData>();
         for (int slot = 0; slot < 3; slot++)
         {
             string id = dm.PartyRuntimeStore.GetCharacterId(slot);
-            if (string.IsNullOrWhiteSpace(id) || !dm.CharacterRuntimeStore.TryGet(id, out CharacterRuntimeData character))
-                return;
-            HashSet<string> equipped = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
-            if (character.EquippedSkillIds != null)
-                foreach (string skillId in character.EquippedSkillIds)
-                    if (!string.IsNullOrWhiteSpace(skillId)) equipped.Add(skillId.Trim());
-            List<SkillMasterData> candidates = new List<SkillMasterData>();
-            foreach (SkillMasterData skill in dm.SkillDatabase.GetAll())
-                if (skill != null && skill.Category == Category.Core &&
-                    SkillRarityUtility.IsCoreDropRarity(skill.Rarity) &&
-                    SkillRarityUtility.IsBaseSkillVariant(skill.SkillId) &&
-                    !equipped.Contains(skill.SkillId) && SkillOwnershipPolicy.CanEquip(skill, id))
-                    candidates.Add(skill);
-            if (candidates.Count == 0) { BattleWarningUI.ShowMessage(GameLocalization.Get(LocalizationKeys.Warning.NoManifestableMemory)); return; }
-            // 각 레어도의 기본 확률은 30/30/30/10. 후보가 없는 레어도의 가중치는
-            // 남아 있는 레어도에 비례해 재분배되며, 같은 레어도 내에서 균등 추첨합니다.
-            float totalWeight = 0f;
-            foreach (SkillRarity rarity in new[] { SkillRarity.Common, SkillRarity.Rare, SkillRarity.Epic, SkillRarity.Unique })
-                if (candidates.Exists(x => x.Rarity == rarity)) totalWeight += rarity == SkillRarity.Unique ? 10f : 30f;
-            float roll = UnityEngine.Random.value * totalWeight;
-            SkillRarity selectedRarity = candidates[0].Rarity;
-            foreach (SkillRarity rarity in new[] { SkillRarity.Common, SkillRarity.Rare, SkillRarity.Epic, SkillRarity.Unique })
-            {
-                if (!candidates.Exists(x => x.Rarity == rarity)) continue;
-                selectedRarity = rarity;
-                roll -= rarity == SkillRarity.Unique ? 10f : 30f;
-                if (roll <= 0f) break;
-            }
-            List<SkillMasterData> sameRarity = candidates.FindAll(x => x.Rarity == selectedRarity);
-            offers.Add(sameRarity[UnityEngine.Random.Range(0, sameRarity.Count)]);
+            if (string.IsNullOrWhiteSpace(id) || !dm.CharacterRuntimeStore.TryGet(id, out var character)) return;
+            party.Add(character);
+        }
+        if (!RestMeditationRewardService.TryRoll(party, dm.SkillDatabase.GetAll(), new BattleSkillRewardRandom(), out var offers))
+        {
+            BattleWarningUI.ShowMessage(GameLocalization.Get(LocalizationKeys.Warning.NoManifestableMemory));
+            return;
         }
         BattleRewardData reward = new BattleRewardData
         {

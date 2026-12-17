@@ -3403,7 +3403,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             totalWeight += 1f / (1f + equippedMemoryCount);
         }
         if (totalWeight <= 0f) return offers;
-        float roll = (isBattleDrop ? BattleRandom.Value() : UnityEngine.Random.value) * totalWeight;
+        float roll = (isBattleDrop ? BattleRandom.Value() : Relic.Gameplay.Battle.BattleRandom.Value()) * totalWeight;
         foreach (string id in eligibleOwners)
         {
             if (pools[id].Count == 0 || (hasFullOfferPool && pools[id].Count < 3)) continue;
@@ -3440,9 +3440,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         {
             while (offers.Count < 3 && candidates.Count > 0)
             {
-                int index = isBattleDrop
-                    ? BattleRandom.Range(0, candidates.Count)
-                    : UnityEngine.Random.Range(0, candidates.Count);
+                int index = BattleRandom.Range(0, candidates.Count);
                 offers.Add(candidates[index]);
                 candidates.RemoveAt(index);
             }

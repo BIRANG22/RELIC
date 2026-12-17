@@ -9,6 +9,7 @@ public sealed class TitleDebugBattleLauncher : MonoBehaviour
 
     public void LoadDebugBattle()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (isLoading)
             return;
 

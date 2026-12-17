@@ -56,7 +56,7 @@ namespace Relic.Gameplay.Data
                 };
             }
 
-            data.PermanentValueBonus = System.Math.Max(0, data.PermanentValueBonus) + amount;
+            data.PermanentValueBonus = RuneEffectRules.SaturatingAdd(System.Math.Max(0, data.PermanentValueBonus), amount);
             AddOrUpdate(data);
         }
 
@@ -75,7 +75,7 @@ namespace Relic.Gameplay.Data
                 };
             }
 
-            data.BattleValueBonus = System.Math.Max(0, data.BattleValueBonus) + amount;
+            data.BattleValueBonus = RuneEffectRules.SaturatingAdd(System.Math.Max(0, data.BattleValueBonus), amount);
             AddOrUpdate(data);
         }
 

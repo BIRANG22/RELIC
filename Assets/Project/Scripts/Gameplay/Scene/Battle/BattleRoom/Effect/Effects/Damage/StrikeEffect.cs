@@ -58,7 +58,9 @@ public class StrikeEffect : BattleEffectBase
                 1);
             int finalDamage = CalculateFinalDamageToMonster(context, damage);
 
-            int dealtDamage = BattleEffectUtility.DamageMonster(context.MonsterTarget, finalDamage);
+            int dealtDamage = context.DamageIgnoresArmor
+                ? BattleEffectUtility.PierceDamageMonster(context.MonsterTarget, finalDamage)
+                : BattleEffectUtility.DamageMonster(context.MonsterTarget, finalDamage);
             BattleWardReactionService.Apply(context, dealtDamage, wardDamage);
             if (!context.RearAttackQualifiedAtActionStart.HasValue)
                 ConfiguredDamageRules.ConsumeRearHit(context, dealtDamage);
@@ -99,7 +101,7 @@ public class StrikeEffect : BattleEffectBase
                     context.PlayerCaster.RuntimeData);
 
                 if (healAmount > 0)
-                    BattleEffectUtility.HealPlayer(context.PlayerCaster, healAmount);
+                    BattleEffectUtility.HealPlayer(context.PlayerCaster, healAmount, context.PlayerCaster.RuntimeData);
             }
 
             BattleDamageModifierUtility.TryConsumeVulnerableOnDamageTrigger(

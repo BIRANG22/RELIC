@@ -10,7 +10,7 @@ using AssetDatabase = UnityEditor.AssetDatabase;
 
 namespace Relic.Editor.SkillWorkbench
 {
-    public sealed class SkillWorkbenchWindow : EditorWindow
+    public sealed partial class SkillWorkbenchWindow : EditorWindow
     {
         SkillEditorCatalog catalog;
         SkillEditorTransaction workspace;
@@ -164,6 +164,17 @@ namespace Relic.Editor.SkillWorkbench
             DrawFilters();
             if (!string.IsNullOrEmpty(error)) EditorGUILayout.HelpBox(error, MessageType.Error);
             if (catalog == null) return;
+            if (kind == 2)
+            {
+                bool nextMechanics = GUILayout.Toolbar(showMechanics ? 1 : 0, new[] { "몬스터 스킬", "특수 기믹·특성" }) == 1;
+                if (nextMechanics != showMechanics) { showMechanics = nextMechanics; tab = 0; }
+                if (showMechanics)
+                {
+                    if (tab == 3) { DrawChanges(); if (GUILayout.Button("기믹으로 돌아가기")) tab = 0; }
+                    else DrawMonsterMechanics();
+                    return;
+                }
+            }
             using (new EditorGUILayout.HorizontalScope())
             {
                 DrawList();
@@ -549,6 +560,7 @@ namespace Relic.Editor.SkillWorkbench
         void Validate()
         {
             validation.Clear();
+            ValidateMonsterMechanics();
             if (catalog.Skills.GroupBy(s => s.Key).Any(g => g.Count() > 1))
                 validation.Add("엑셀에 중복 스킬 ID가 있습니다. 원본을 정리한 뒤 새로고침하세요.");
             if (SkillEditorCatalog.Hash(SkillEditorCatalog.SourcePath) != catalog.SourceHash) Refresh();

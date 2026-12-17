@@ -2,19 +2,8 @@
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 Set-Location $repo
-$unity = 'C:/Program Files/Unity/Hub/Editor/6000.0.68f1/Editor/Data'
-$output = Join-Path $repo 'Temp/CodexBattleFixValidation'
-New-Item -ItemType Directory -Force -Path $output | Out-Null
-$response = @(Get-Content 'Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp' | Where-Object { $_ -notmatch '^-(out|refout):' })
-$response += '-out:"' + (Join-Path $output 'Assembly-CSharp.dll') + '"'
-foreach ($source in @('ArabellaLeapLandingPolicy','ArabellaLeapLandingResolver','NocturnPortalLandingPolicy')) {
-    $path = "Assets/Project/Scripts/Gameplay/Monster/Ai/$source.cs"
-    if (-not ($response | Where-Object { $_.Trim('"') -eq $path })) { $response += '"' + $path + '"' }
-}
-$rsp = Join-Path $output 'runtime.rsp'
-[IO.File]::WriteAllLines($rsp, $response)
-& "$unity/NetCoreRuntime/dotnet.exe" "$unity/DotNetSdkRoslyn/csc.dll" ('@' + $rsp)
-if ($LASTEXITCODE -ne 0) { throw "Runtime compilation failed: $LASTEXITCODE" }
+. (Join-Path $PSScriptRoot 'BattleValidationEnvironment.ps1')
+$response=Compile-BattleAssembly
 Write-Output 'PASS: full Assembly-CSharp compilation'
 
 $nunit = (Get-ChildItem 'Library/PackageCache/com.unity.ext.nunit*/net40/unity-custom/nunit.framework.dll').FullName
@@ -23,7 +12,7 @@ $testResponse += @($response | Where-Object { $_ -match '^-r:' })
 $testResponse += '-r:"' + (Join-Path $output 'Assembly-CSharp.dll') + '"'
 $testResponse += '-r:"' + $nunit + '"'
 $testResponse += '-out:"' + (Join-Path $output 'BattleFix.Tests.dll') + '"'
-foreach ($test in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTests','TimelineSkillHoverPresentationTests','RecordMonsterDiscoveryTests')) {
+foreach ($test in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTests','TimelineSkillHoverPresentationTests','RecordMonsterDiscoveryTests','BattleAuditFoundationTests','BattleAuditSimulationTests','NewSkillEffectRulesTests','RelicEffectRulesTests','RuneEffectRulesTests','BattleRelicBugRegressionTests')) {
     $testResponse += '"' + (Join-Path $PSScriptRoot "$test.cs") + '"'
 }
 $rsp = Join-Path $output 'tests.rsp'
@@ -40,7 +29,7 @@ foreach ($name in @('Unity.TextMeshPro','UnityEngine.UI','Unity.Localization','U
 [void][Reflection.Assembly]::LoadFrom((Join-Path $output 'Assembly-CSharp.dll'))
 $tests = [Reflection.Assembly]::LoadFrom((Join-Path $output 'BattleFix.Tests.dll'))
 $passed = 0
-foreach ($typeName in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTests','TimelineSkillHoverPresentationTests')) {
+foreach ($typeName in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTests','TimelineSkillHoverPresentationTests','RecordMonsterDiscoveryTests','BattleAuditFoundationTests','BattleAuditSimulationTests','NewSkillEffectRulesTests','RelicEffectRulesTests','RuneEffectRulesTests','BattleRelicBugRegressionTests')) {
     $type = $tests.GetType($typeName)
     $instance = [Activator]::CreateInstance($type)
     foreach ($method in $type.GetMethods()) {
@@ -58,19 +47,13 @@ foreach ($typeName in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTes
                 if ($setup) { $setup.Invoke($instance, @()) | Out-Null }
                 $method.Invoke($instance, [object[]]$case.Arguments) | Out-Null
                 $passed++
+            } catch {
+                throw ("FAIL " + $typeName + "." + $method.Name + "(" + ($case.Arguments -join ",") + "): " + $_.Exception.GetBaseException().Message)
             } finally {
                 if ($teardown) { $teardown.Invoke($instance, @()) | Out-Null }
             }
         }
     }
 }
-Write-Output "PASS: $passed managed NUnit cases (Nocturn, save file recovery/deletion, timeline owner display)"
+Write-Output "PASS: $passed managed NUnit cases (selected foundation, combat simulation, relic/rune, save and UI policies)"
 
-# Existing unrelated expectation conflicts with the project's case-sensitive IDs.
-$known = $tests.GetType('RecordMonsterDiscoveryTests')
-try {
-    $known.GetMethod('Normalize_RemovesBlankAndCaseInsensitiveDuplicates').Invoke([Activator]::CreateInstance($known), @()) | Out-Null
-    Write-Output 'PASS: legacy monster ID normalization test'
-} catch {
-    Write-Output ('KNOWN FAILURE: RecordMonsterDiscoveryTests.Normalize_RemovesBlankAndCaseInsensitiveDuplicates: ' + $_.Exception.GetBaseException().Message)
-}

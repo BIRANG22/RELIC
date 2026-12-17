@@ -49,6 +49,8 @@ public class DataManager : Singleton<DataManager>
     public MapNodeIconDatabase MapNodeIconDatabase => mapNodeIconDatabase;
     public BattleMapDatabase BattleMapDatabase => dataBootstrap.BattleMapDatabase;
     public MonsterDatabase MonsterDatabase => dataBootstrap.MonsterDatabase;
+    [SerializeField] private MonsterMechanicDatabase monsterMechanicDatabase;
+    public MonsterMechanicDatabase MonsterMechanicDatabase => monsterMechanicDatabase;
     public MonsterPrefabDatabase MonsterPrefabDatabase => monsterPrefabDatabase;
     public MonsterIconDatabase MonsterIconDatabase => monsterIconDatabase;
     public MonsterSkillIconDatabase MonsterSkillIconDatabase => monsterSkillIconDatabase;
@@ -71,6 +73,7 @@ public class DataManager : Singleton<DataManager>
     public TutorialRoomDatabase TutorialRoomDatabase => tutorialRoomDatabase;
     public TutorialGuideDatabase TutorialGuideDatabase => dataBootstrap.TutorialGuideDatabase;
     public ErosionIconDatabase ErosionIconDatabase => erosionIconDatabase;
+    public Relic.Gameplay.Battle.BattleRandomState RandomState { get; } = new();
     public CharacterRuntimeStore CharacterRuntimeStore { get; private set; } = new();
     public PartyRuntimeStore PartyRuntimeStore { get; private set; } = new();
     public SkillRuntimeStore SkillRuntimeStore { get; private set; } = new();

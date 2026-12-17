@@ -21,7 +21,7 @@ Char_06,,,,,,,,,,,,,,,,,,,,,,
 
 # Monster
 몬스터ID,페이즈,이름,등급,HP,방어도,최소 가격,최대 가격,고유아이템,고유 아이템 확률,이동범위,보유스킬1 ID,보유스킬2 ID,보유스킬3 ID,보유스킬4 ID,보유스킬5 ID,특성1,특성2
-MonsterId,Phase,Name,Grade,HP,Armor,MinRemnant,MaxRemnant,UniqueItemId ,UniqueItemChance,AttackRange,PossSkillId01,PossSkillId02,PossSkillId03,PossSkillId04,PossSkillId05,Characteristic01,Characteristic02
+MonsterId,Phase,Name,Grade,HP,Armor,MinRemnant,MaxRemnant,UniqueItemId ,UniqueItemChance,AttackRange,PossSkillId01,PossSkillId02,PossSkillId03,PossSkillId04,PossSkillId05,Characteristic01,Characteristic02,Characteristic03
 Mon_01,0,머크,Common,46,0,24,32,Item_001,0.34999999999999998,Range_18,S_Monster_01,S_Monster_02,,,,E_Split,
 Mon_02,0,블롭,Common,20,0,10,16,Item_002,0.34999999999999998,Range_17,S_Monster_03,S_Monster_04,,,,E_Trail,
 Mon_03,0,랜서,Common,38,0,18,24,Item_003,0.34999999999999998,Range_19,S_Monster_05,S_Monster_06,S_Monster_07,,,,
@@ -29,12 +29,12 @@ Mon_04,0,블라이트,Common,38,0,18,24,Item_004,0.34999999999999998,Range_19,S_
 Mon_05,0,베스파,Common,50,0,25,30,Item_005,0.34999999999999998,Range_19,S_Monster_11,S_Monster_12,,,,E_DoubleMove,
 Mon_06,0,신더,Common,32,20,20,25,Item_006,0.34999999999999998,Range_18,S_Monster_13,S_Monster_14,,,,E_Explode,
 Mon_07,0,드라우그,Common,66,0,30,35,Item_007,0.34999999999999998,Range_18,S_Monster_15,S_Monster_16,S_Monster_17,,,E_Counter,
-Mon_08,0,바로우,Common,58,0,30,35,Item_008,0.34999999999999998,Range_19,S_Monster_18,S_Monster_19,S_Monster_20,,,E_Targeting,
+Mon_08,0,바로우,Common,58,0,30,35,Item_008,0.34999999999999998,Range_19,S_Monster_18,S_Monster_19,S_Monster_20,,,E_Resistance,
 Mon_09,0,루크,Elite,90,0,65,75,Item_009,0.5,Range_18,S_Monster_21,S_Monster_22,S_Monster_23,S_Monster_24,,E_Fortress,
 Mon_10,0,녹턴,Elite,96,0,80,95,Item_010,0.5,Range_18,S_Monster_25,S_Monster_26,S_Monster_27,S_Monster_28,S_Monster_29,E_Ambush,
 Mon_11,0,모르트,Elite,78,0,55,65,Item_011,0.5,Range_19,S_Monster_30,S_Monster_31,S_Monster_32,S_Monster_33,,E_Necromancy,
 Mon_12_1,1,아라벨라,Boss,112,0,0,0,0,0,Range_19,S_Monster_34,S_Monster_35,S_Monster_36,S_Monster_37,S_Monster_38,E_WebCreation,
-Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.69999999999999996,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_Raid,E_Entanglement
+Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.69999999999999996,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_Raid,E_Entanglement,E_WebCreation
 Mon_13_1,1,라이칸,Boss,108,0,0,0,0,0,Range_18,S_Monster_42,S_Monster_43,S_Monster_44,S_Monster_45,,E_Wild,E_Trace,,
 Mon_13_2,2,야수 라이칸,Boss,75,0,90,105,Item_013,0.69999999999999996,Range_19,S_Monster_46,S_Monster_43,S_Monster_47,S_Monster_48,,E_Wild,E_Frenzy,,
 ,,,,,,,,,,,,,,,,,,,
@@ -145,7 +145,7 @@ S_Core_302,마나 스파크,Core,Common,Cost,PlayerParty,1,1,Char_03,Buff,0,,E_C
 S_Core_303,날카로운 섬광,Core,Common,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike,9,1,3,Direction,Range_23,범위에 {ValueRate1}의 {E_Strike}를 준다.,,
 S_Core_304,마비독,Core,Rare,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison;E_Weaken,4;1,1;1,4,Direction,Range_24,"범위에 {E_Poison}을 {ValueRate1}, {E_Weaken}을 {ValueRate2} 부여한다.",,
 S_Core_305,짙은 그림자,Core,Rare,Ulti,EnemyParty,1,2,Char_03,Debuff,0,,E_Fatigue;E_Vulnerable,3;1,1;1,1,Direction,Range_22,"범위에 {E_Fatigue}을 {ValueRate1}, {E_Vulnerable}을 {ValueRate2} 부여한다.",,
-S_Core_306,영혼 흡수,Core,Rare,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike;E_RestoreManaPerHitTarget,8;1,1;1,4,Direction,Range_24,범위에 {ValueRate1}의 {E_Strike}를 준다. 적중한 적 하나당 마나를 {ValueRate2} 회복한다.,,
+S_Core_306,영혼 흡수,Core,Rare,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike;E_RestoreManaPerHitTarget,8;1,1;1,4,Direction,Range_24,범위에 {ValueRate1}의 {E_Strike}를 준다. 서로 다른 적중 대상 수와 총 적중 횟수의 합만큼 마나를 회복한다.,,
 S_Core_307,마력 공명,Core,Rare,Ulti,PlayerParty,1,1,Char_03,Buff,0,,E_Focus,1,1,2,Direction,Range_b_09,범위에 {E_Focus}을 {ValueRate1} 부여한다.,,
 S_Core_308,암흑 섬광,Core,Epic,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike;E_Weaken,10;1,1;1,4,Direction,Range_13,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Weaken}을 {ValueRate2} 부여한다.",,
 S_Core_309,독성증식,Core,Epic,Cost,EnemyParty,1,3,Char_03,Debuff,0,,E_PoisonEqualTargetPoison,1,1,6,Direction,Range_12,대상이 보유한 {E_Poison} 수치만큼 {E_Poison}을 추가로 부여한다.,,
@@ -284,7 +284,7 @@ E_Fatigue,쇠약,Harmful,Remove,턴 종료 시 소멸,공격 피해량이 수치
 E_Bondage,속박,Harmful,DecreaseOnTrigger,이동 시도 시 1 감소,이동을 시도하면 해당 행동이 취소된다.,1
 E_Grudge,원한,Beneficial,Maintain,0,공격 피해량이 수치만큼 증가한다.,1
 E_Corrosion,침식,Harmful,Maintain,0,받는 피해량이 수치만큼 증가한다.,1
-E_Barrier,장막,Beneficial,DecreaseOnTrigger,피격마다 1 감소,받는 피해를 무효화한다.,1
+E_Barrier,장막,Beneficial,DecreaseOnTrigger,피격마다 1 감소,공격으로 받는 피해를 무효화한다. 중독·출혈 등 지속 피해에는 적용되지 않는다.,1
 E_Split,분열,Neutral,DecreaseOnTrigger,피격마다 1 감소,수치가 0이 되면 블롭 2마리로 분열한다.,1
 E_Trail,흔적,Neutral,Maintain,0,이동하면 이전 위치에 점액을 남긴다.,1
 E_Ember,잔불,Neutral,Maintain,0,사망 시 모든 용병과 변이체에게 {E_Boost}을 2 부여한다.,1
@@ -405,7 +405,7 @@ E_ValueUpOnHit,명중 시 전투 피해 증가,Neutral,0,0,성공한 타격마�
 E_DamageUpIfBleeding,출혈 대상 피해 증가,Neutral,0,0,출혈이 있는 대상에게 주는 피해가 50% 증가한다.,0,,
 E_PoisonByTargetPoison,중독 비례 중독,Harmful,0,0,대상의 중독 수치를 수치계수로 나눈 몫만큼 중독을 추가한다.,0,,
 E_TriggerPoison,중독 즉시 발동,Neutral,0,0,현재 중독 수치만큼 즉시 피해를 주고 중독 수치를 1 감소시킨다.,0,,
-E_RestoreManaPerHitTarget,타격당 마나 회복,Neutral,0,0,성공한 총 타격 수에 비례해 마나를 회복한다.,0,,
+E_RestoreManaPerHitTarget,타격당 마나 회복,Neutral,0,0,서로 다른 적중 대상 수와 총 적중 횟수의 합에 비례하여 마나를 회복한다.,0,,
 E_RandomStrike,무작위 연속 타격,Neutral,0,0,범위 내 살아 있는 적을 매 타격마다 다시 추첨해 피해를 준다.,0,,
 E_StrikeByVulnerable,취약 비례 피해,Neutral,0,0,기본 피해에 대상 취약 수치와 횟수계수의 곱을 더한다.,0,,
 E_StrikeCountByBuff,버프 종류 비례 타격,Neutral,0,0,시전자의 서로 다른 이로운 효과 종류 수만큼 타격 횟수가 증가한다.,0,,
@@ -419,14 +419,14 @@ E_Rune_First_Registered_Skill_Attack_Count,전투에서 처음 등록한 공격 
 E_Rune_Consecutive_Attack_Final_Pierce,연속 등록한 공격 수만큼 마지막 공격 뒤에 관통 피해를 준다.,Neutral,0,0,연속 등록한 공격 수만큼 마지막 공격 뒤에 관통 피해를 준다.,0,,
 E_Rune_Multi_Hit_Damage_Delta,공격 횟수가 횟수회 이상인 기억의 피해가 수치 증가한다.,Neutral,0,0,공격 횟수가 {CountRate1}회 이상인 기억의 피해가 {ValueRate1} 증가한다.,0,,
 E_Rune_Pierce_Hit_Bleed,관통 피해 적중 시 대상에게 출혈을 수치 부여한다.,Neutral,0,0,관통 피해 적중 시 대상에게 출혈을 {ValueRate1} 부여한다.,0,,
-E_Rune_Single_Target_Damage_Delta,공격 대상이 적 1명뿐이라면 피해가 수치 증가한다.,Neutral,0,0,공격 대상이 적 1명뿐이라면 피해가 {ValueRate1} 증가한다.,0,,
-E_Rune_Status_Apply_Armor,버프 또는 디버프 부여 시 실제 부여한 수치만큼 방어도를 획득한다.,Neutral,0,0,버프 또는 디버프 부여 시 실제 부여한 수치만큼 방어도를 획득한다.,0,,
-E_Rune_Adjacent_Ally_Buff_Delta,자신과 인접한 아군에게 부여하는 버프 수치가 수치 증가한다.,Neutral,0,0,자신과 인접한 아군에게 부여하는 버프 수치가 {ValueRate1} 증가한다.,0,,
-E_Rune_Debuff_Apply_Poison,적에게 디버프 부여 시 추가로 중독을 수치 부여한다.,Neutral,0,0,적에게 디버프 부여 시 추가로 중독을 {ValueRate1} 부여한다.,0,,
+E_Rune_Single_Target_Damage_Delta,살아 있는 적이 하나일 때 공격 피해량이 증가한다.,Neutral,0,0,살아 있는 적이 하나일 때 공격 피해량이 증가한다.,0,,
+E_Rune_Status_Apply_Armor,침투와 유물의 추가분을 포함해 실제 부여한 중독 수치만큼 방어도를 얻는다.,Neutral,0,0,침투와 유물의 추가분을 포함해 실제 부여한 중독 수치만큼 방어도를 얻는다.,0,,
+E_Rune_Adjacent_Ally_Buff_Delta,인접한 아군에게 부여하는 증폭 또는 강타의 수치가 증가한다.,Neutral,0,0,인접한 아군에게 부여하는 증폭 또는 강타의 수치가 증가한다.,0,,
+E_Rune_Debuff_Apply_Poison,기억 또는 유물로 중독을 부여할 때마다 중독을 추가한다. 자체 추가분은 다시 발동하지 않는다.,Neutral,0,0,기억 또는 유물로 중독을 부여할 때마다 중독을 추가한다. 자체 추가분은 다시 발동하지 않는다.,0,,
 E_Rune_Zero_Mana_Next_First_Skill_Free,턴 종료 시 마나가 0이면 다음 턴 첫 등록 기억의 마나 소모가 0이 된다.,Neutral,0,0,턴 종료 시 마나가 0이면 다음 턴 첫 등록 기억의 마나 소모가 0이 된다.,0,,
 E_Rune_Turn_Start_Adjacent_Ally_Heal,매 턴 시작 시 인접한 아군에게 재생을 수치 부여한다.,Neutral,0,0,매 턴 시작 시 인접한 아군에게 재생을 {ValueRate1} 부여한다.,0,,
 E_Rune_Kill_Unique_Resource,처치한 적 1명당 카르마를 수치 획득한다.,Neutral,0,0,처치한 적 1명당 카르마를 {ValueRate1} 획득한다.,0,,
-E_Rune_High_HP_Heal_Remove_First_Debuff,생명력 75% 이상에서 회복 시 가장 먼저 부여된 디버프 수치가 수치 감소한다.,Neutral,0,0,생명력 75% 이상에서 회복 시 가장 먼저 부여된 디버프 수치가 {ValueRate1} 감소한다.,0,,
+E_Rune_High_HP_Heal_Remove_First_Debuff,회복 전 생명력이 75% 이상일 때 스스로 실제 회복한 생명력만큼 방어도를 얻는다.,Neutral,0,0,회복 전 생명력이 75% 이상일 때 스스로 실제 회복한 생명력만큼 방어도를 얻는다.,0,,
 E_Rune_Vulnerable_Bonus_Percent,자신이 공격할 때 취약의 피해 증가율이 수치%로 증가한다.,Neutral,0,0,자신이 공격할 때 취약의 피해 증가율이 {ValueRate1}%로 증가한다.,0,,
 E_Rune_Max_Unique_Resource_All_Enemy_Vulnerable,카르마가 최대치에 도달하면 모든 적에게 취약을 수치 부여한다.,Neutral,0,0,카르마가 최대치에 도달하면 모든 적에게 취약을 {ValueRate1} 부여한다.,0,,
 E_PoisonEqualTargetPoison,대상 중독만큼 중독 부여,Harmful,0,0,대상이 보유한 중독 수치만큼 중독을 추가로 부여한다.,0,,
@@ -622,47 +622,54 @@ Map_211,Rest,Rest,0,0,Stage1,,
 # BattleMap
 전투맵ID,몬스터ID,점유칸1,점유칸2,점유칸3,점유칸4,설명,기억 획득,유물 노말,유물 레어,유물 에픽,유물 유니크,기억 노말,기억 레어,기억 에픽,기억 유니크
 BattleMapId,MonsterId,OccupiedCell1,OccupiedCell2,OccupiedCell3,OccupiedCell4,Description,MemoryDropChance,RelicCommonChance,RelicRareChance,RelicEpicChance,RelicUniqueChance,MemoryCommonChance,MemoryRareChance,MemoryEpicChance,MemoryUniqueChance
-Battlemap_T_01,Mon_02,22,-1,-1,-1,블롭,0,0,0,0,0,0,0,0,0
-Battlemap_T_02,Mon_07,23,-1,-1,-1,드라우그,0,0,0,0,0,0,0,0,0
-Battlemap_T_03,Mon_01,21,-1,-1,-1,"머크, 블라이트",0,0,0,0,0,0,0,0,0
-Battlemap_T_03,Mon_04,24,-1,-1,-1,,,,,,,,,,
+Battlemap_T_01,Mon_02,,-1,-1,-1,블롭,0,0,0,0,0,0,0,0,0
+Battlemap_T_02,Mon_07,,-1,-1,-1,드라우그,0,0,0,0,0,0,0,0,0
+Battlemap_T_03,Mon_01,,-1,-1,-1,"머크, 블라이트",0,0,0,0,0,0,0,0,0
+Battlemap_T_03,Mon_04,,-1,-1,-1,,,,,,,,,,
 Battlemap_001,Mon_02,21,-1,-1,-1,"블롭, 블롭",10,40,30,20,10,40,35,17,8
 Battlemap_001,Mon_02,28,-1,-1,-1,,,,,,,,,,
-Battlemap_002,Mon_02,24,-1,-1,-1,"블롭, 머크",10,40,30,20,10,40,35,17,8
-Battlemap_002,Mon_01,27,-1,-1,-1,,,,,,,,,,
-Battlemap_003,Mon_02,22,-1,-1,-1,"블롭, 블라이트",10,40,30,20,10,40,35,17,8
-Battlemap_003,Mon_04,27,-1,-1,-1,,,,,,,,,,
-Battlemap_004,Mon_02,22,-1,-1,-1,"블롭, 랜서",10,40,30,20,10,40,35,17,8
-Battlemap_004,Mon_03,27,-1,-1,-1,,,,,,,,,,
-Battlemap_005,Mon_01,27,-1,-1,-1,"머크, 신더",10,40,30,20,10,40,35,17,8
-Battlemap_005,Mon_06,23,-1,-1,-1,,,,,,,,,,
-Battlemap_006,Mon_05,26,-1,-1,-1,"베스파, 베스파",10,40,30,20,10,40,35,17,8
-Battlemap_006,Mon_05,28,-1,-1,-1,,,,,,,,,,
-Battlemap_007,Mon_05,33,-1,-1,-1,"베스파, 신더",10,40,30,20,10,40,35,17,8
-Battlemap_007,Mon_06,22,-1,-1,-1,,,,,,,,,,
-Battlemap_008,Mon_07,21,-1,-1,-1,"드라우그, 드라우그",10,40,30,20,10,40,35,17,8
-Battlemap_008,Mon_07,23,-1,-1,-1,,,,,,,,,,
-Battlemap_009,Mon_07,22,-1,-1,-1,"드라우그, 바로우",10,40,30,20,10,40,35,17,8
-Battlemap_009,Mon_08,26,-1,-1,-1,,,,,,,,,,
-Battlemap_010,Mon_08,31,-1,-1,-1,"바로우, 바로우",10,40,30,20,10,40,35,17,8
-Battlemap_010,Mon_08,34,-1,-1,-1,,,,,,,,,,
-Battlemap_011,Mon_01,27,-1,-1,-1,"머크, 신더, 블라이트",10,40,30,20,10,40,35,17,8
-Battlemap_011,Mon_06,21,-1,-1,-1,,,,,,,,,,
-Battlemap_011,Mon_04,24,-1,-1,-1,,,,,,,,,,
-Battlemap_012,Mon_01,27,-1,-1,-1,"머크, 신더, 랜서",10,40,30,20,10,40,35,17,8
-Battlemap_012,Mon_06,23,-1,-1,-1,,,,,,,,,,
-Battlemap_012,Mon_03,31,-1,-1,-1,,,,,,,,,,
-Battlemap_101,Mon_09,27,-1,-1,-1,"루크, 블라이트",60,20,25,30,25,25,35,25,15
-Battlemap_101,Mon_04,33,-1,-1,-1,,,,,,,,,,
-Battlemap_102,Mon_09,27,-1,-1,-1,"루크, 랜서",60,20,25,30,25,25,35,25,15
-Battlemap_102,Mon_03,33,-1,-1,-1,,,,,,,,,,
-Battlemap_103,Mon_10,27,-1,-1,-1,녹턴,60,20,25,30,25,25,35,25,15
-Battlemap_104,Mon_11,27,-1,-1,-1,"모르트, 드라우그",60,20,25,30,25,25,35,25,15
-Battlemap_104,Mon_07,21,-1,-1,-1,,,,,,,,,,
-Battlemap_105,Mon_11,27,-1,-1,-1,"모르트, 바로우",60,20,25,30,25,25,35,25,15
-Battlemap_105,Mon_08,31,-1,-1,-1,,,,,,,,,,
-Battlemap_201,Mon_12_1,27,-1,-1,-1,아라벨라,100,5,15,50,30,0,10,60,30
-Battlemap_202,Mon_13_1,27,-1,-1,-1,라이칸,100,5,15,50,30,0,10,60,30
+Battlemap_002,Mon_02,24,-1,-1,-1,"블롭, 머크",10,40,30,20,10,40,35,17,8,,0,5,10,15,20,25,30
+Battlemap_002,Mon_01,27,-1,-1,-1,,,,,,,,,,,,1,6,11,16,21,26,31
+Battlemap_003,Mon_02,22,-1,-1,-1,"블롭, 블라이트",10,40,30,20,10,40,35,17,8,,2,7,12,17,22,27,32
+Battlemap_003,Mon_04,27,-1,-1,-1,,,,,,,,,,,,3,8,13,18,23,28,33
+Battlemap_004,Mon_02,22,-1,-1,-1,"블롭, 랜서",10,40,30,20,10,40,35,17,8,,4,9,14,19,24,29,34
+Battlemap_004,Mon_03,27,-1,-1,-1,,,,,,,,,,,,,,,,,,,,,
+Battlemap_005,Mon_01,27,-1,-1,-1,"머크, 신더",10,40,30,20,10,40,35,17,8,,,,,,,,,,,
+Battlemap_005,Mon_06,23,-1,-1,-1,,,,,,,,,,,,,,,,,,,,,
+Battlemap_006,Mon_05,26,-1,-1,-1,"베스파, 베스파",10,40,30,20,10,40,35,17,8,,,
+Battlemap_006,Mon_05,28,-1,-1,-1,,,,,,,,,,,,,
+Battlemap_007,Mon_05,33,-1,-1,-1,"베스파, 신더",10,40,30,20,10,40,35,17,8,,,
+Battlemap_007,Mon_06,22,-1,-1,-1,,,,,,,,,,,,,
+Battlemap_008,Mon_07,21,-1,-1,-1,"드라우그, 드라우그",10,40,30,20,10,40,35,17,8,,,
+Battlemap_008,Mon_07,23,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_009,Mon_07,22,-1,-1,-1,"드라우그, 바로우",10,40,30,20,10,40,35,17,8,,,,,,,,,,
+Battlemap_009,Mon_08,26,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_010,Mon_08,31,-1,-1,-1,"바로우, 바로우",10,40,30,20,10,40,35,17,8,,,,,,,,,,
+Battlemap_010,Mon_08,34,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_011,Mon_01,27,-1,-1,-1,"머크, 신더, 블라이트",10,40,30,20,10,40,35,17,8,,,,,,,,,,
+Battlemap_011,Mon_06,21,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_011,Mon_04,24,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_012,Mon_01,27,-1,-1,-1,"머크, 신더, 랜서",10,40,30,20,10,40,35,17,8,,,,,,,,,,
+Battlemap_012,Mon_06,23,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_012,Mon_03,31,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_101,Mon_09,27,-1,-1,-1,"루크, 블라이트",60,20,25,30,25,25,35,25,15,,,,,,,,,,
+Battlemap_101,Mon_04,33,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_102,Mon_09,27,-1,-1,-1,"루크, 랜서",60,20,25,30,25,25,35,25,15,,,,,,,,,,
+Battlemap_102,Mon_03,33,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
+Battlemap_103,Mon_10,27,-1,-1,-1,녹턴,60,20,25,30,25,25,35,25,15,,,,,,,,,,
+Battlemap_104,Mon_11,27,-1,-1,-1,"모르트, 드라우그",60,20,25,30,25,25,35,25,15,,,,,,,
+Battlemap_104,Mon_07,21,-1,-1,-1,,,,,,,,,,,,,,,,,
+Battlemap_105,Mon_11,27,-1,-1,-1,"모르트, 바로우",60,20,25,30,25,25,35,25,15,,,,,,,
+Battlemap_105,Mon_08,31,-1,-1,-1,,,,,,,,,,,,,,,,,
+Battlemap_201,Mon_12_1,27,-1,-1,-1,아라벨라,100,5,15,50,30,0,10,60,30,,,,,,,
+Battlemap_202,Mon_13_1,27,-1,-1,-1,라이칸,100,5,15,50,30,0,10,60,30,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
 
 # Event
 이벤트 ID,이벤트 이름,이벤트 본문,선택지 순서,선택지 이름,선택지 설명,선택 불가 설명,선택지 방식,선택 가능 조건,지불 자원 종류,비용 대상,비용 수치,주사위·코인 성공 기준,실행할 효과,효과 적용 대상,유물·기억 등급,효과 수치·수량,제시,연결 이벤트,실패 이벤트,실패 결과 타입,실패 결과 대상,실패 결과값,성공 시각적 객체,성공 시각적 동작,실패 시각적 객체,실패 시각적 동작
@@ -838,12 +845,12 @@ Rune_58,섬광,Char_02,E_Rune_First_Registered_Skill_Attack_Count,1,1,0,9,매 �
 Rune_59,극의,Char_02,E_Rune_Consecutive_Attack_Final_Pierce,1,1,0,12,"공격을 연속으로 예약하면, 마지막 공격 후 연속 예약한 공격 수만큼 {E_Pierce}를 준다.",Exclusive,"연달아 검을 휘두른 뒤, 검기는 방패 너머까지 닿았다."
 Rune_60,절개,Char_02,E_Rune_Pierce_Hit_Bleed,2,1,0,15,{E_Pierce} 적중 시 대상에게 {E_Bleed}을 {ValueRate1} 부여한다.,Exclusive,"칼끝이 갑옷을 지나는 감각은 짧았고, 그 자리에 번진 피는 오래 남았다."
 Rune_61,해방,Char_03,E_Rune_Zero_Mana_Next_First_Skill_Free,1,1,0,3,턴 종료 시 마나가 0이면 다음 턴 첫 예약 기억의 마나 소모량이 0이 된다.,Exclusive,마나를 모두 태운 재에서 다음 주문의 첫 불씨가 일었다.
-Rune_62,광휘,Char_03,E_Rune_Adjacent_Ally_Buff_Delta,1,1,0,6,인접한 아군에게 부여하는 버프의 수치가 {ValueRate1} 증가한다.,Exclusive,어깨를 맞댄 전우에게 건넨 축복은 한층 밝게 빛났다.
+Rune_62,광휘,Char_03,E_Rune_Adjacent_Ally_Buff_Delta,1,1,0,6,인접한 아군에게 부여하는 {E_Boost} 또는 {E_Smite}의 수치가 {ValueRate1} 증가한다.,Exclusive,어깨를 맞댄 전우에게 건넨 축복은 한층 밝게 빛났다.
 Rune_63,위축,Char_03,E_Turn_Start_All_Enemy_Weaken,1,1,0,9,첫 턴 시작 시 모든 적에게 {E_Weaken}을 {ValueRate1} 부여한다.,Exclusive,전투가 시작되자 적진의 깃발이 일제히 기울었다.
-Rune_64,여운,Char_03,E_Rune_Status_Apply_Armor,1,1,0,12,버프나 디버프를 부여하면 부여량만큼 {E_Armor}를 얻는다.,Exclusive,"주문이 손끝을 떠나고도, 그 열기는 한동안 나를 감싸고 있었다."
-Rune_65,침투,Char_03,E_Rune_Debuff_Apply_Poison,1,1,0,15,적에게 디버프를 부여하면 {E_Poison}을 {ValueRate1} 추가로 부여한다.,Exclusive,저주가 새겨진 자리마다 검푸른 독이 번졌다.
+Rune_64,여운,Char_03,E_Rune_Status_Apply_Armor,1,1,0,12,{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다. 침투와 유물로 추가한 수치도 포함한다.,Exclusive,"주문이 손끝을 떠나고도, 그 열기는 한동안 나를 감싸고 있었다."
+Rune_65,침투,Char_03,E_Rune_Debuff_Apply_Poison,1,1,0,15,기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다. 이 추가분은 침투를 다시 발동시키지 않는다.,Exclusive,저주가 새겨진 자리마다 검푸른 독이 번졌다.
 Rune_66,헌신,Char_04,E_Rune_Max_Unique_Resource_All_Enemy_Vulnerable,1,1,0,3,카르마가 최대치에 도달하면 모든 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,Exclusive,카르마가 한계에 닿자 적들의 몸에 금이 간 듯한 문양이 번졌다.
-Rune_67,정화,Char_04,E_Rune_High_HP_Heal_Remove_First_Debuff,1,1,0,6,"생명력 75% 이상에서 스스로 회복하면, 가장 먼저 걸린 디버프의 수치를 1 감소시킨다.",Exclusive,"상처가 아물자, 살갗 아래 저주의 감각도 희미해졌다."
+Rune_67,정화,Char_04,E_Rune_High_HP_Heal_Remove_First_Debuff,1,1,0,6,"생명력 75% 이상에서 스스로 생명력을 회복하면, 실제 회복한 수치만큼 {E_Armor}를 얻는다.",Exclusive,"상처가 아물자, 살갗 아래 저주의 감각도 희미해졌다."
 Rune_68,온정,Char_04,E_Rune_Turn_Start_Adjacent_Ally_Heal,1,1,0,9,턴 시작 시 인접한 아군에게 {E_Heal}을 {ValueRate1} 부여한다.,Exclusive,날이 밝자 곁에 누운 전우의 상처부터 아물기 시작했다.
 Rune_69,수확,Char_04,E_Rune_Kill_Unique_Resource,1,1,0,12,처치한 적 하나당 카르마를 {ValueRate1} 회복한다.,Exclusive,"적이 쓰러진 자리에 잠시 고요가 내려앉고, 내 손끝에는 카르마가 돌아왔다."
 Rune_70,심판,Char_04,E_Rune_Vulnerable_Bonus_Percent,75,1,0,15,"취약 상태의 적을 공격할 때, {E_Vulnerable}의 피해 증가율이 {ValueRate1}%로 바뀐다.",Exclusive,"이미 벌어진 틈 앞에서, 나는 마지막 한 치를 망설이지 않는다."
@@ -926,7 +933,7 @@ Relic_P_042,신수의 뿔,E_No_Damage_Dealt_Next_Armor,6,1,피해를 주지 않�
 Relic_P_043,피의 잔,E_Healing_Blocked;E_Armor_Gain_Percent,1;50,1;1,"생명력을 회복할 수 없는 대신, {E_Armor} 획득량이 {ValueRate2}% 증가한다.",Rare,104,52,세계관 기록
 Relic_P_044,낡은 허리띠,E_Low_HP_Skill_Cost_Delta,-1,1,"생명력이 30% 이하일 때, 기억의 마나 소모량이 {ValueRate1} 감소한다.",Epic,152,76,세계관 기록
 Relic_P_045,피 묻은 발톱,E_Low_HP_Attack_Value_Delta,1,1,"생명력이 30% 이하일 때, 주는 피해량이 {ValueRate1} 증가한다.",Rare,84,42,세계관 기록
-Relic_P_046,두꺼운 가죽,E_Low_HP_Damage_Reduction_Percent,50,1,"생명력이 30% 이하일 때, 받는 피해량이 {ValueRate1}% 감소한다.",Epic,170,85,세계관 기록
+Relic_P_046,두꺼운 가죽,E_Low_HP_Damage_Reduction_Percent,50,1,"생명력이 30% 이하일 때, 공격으로 받는 피해량이 {ValueRate1}% 감소한다. 중독·출혈 등 지속 피해에는 적용되지 않는다.",Epic,170,85,세계관 기록
 Relic_P_047,잘 익은 배,E_High_HP_Cost_Recovery_Delta,1,1,"생명력이 90% 이상일 때, 마나 재생량이 {ValueRate1} 증가한다.",Rare,118,59,세계관 기록
 Relic_P_048,활력의 지팡이,E_High_HP_First_Memory_Per_Turn_Cost_Delta,-1,1,"생명력이 90% 이상일 때, 매 턴 처음 사용하는 기억의 마나 소모량이 {ValueRate1} 감소한다.",Epic,158,79,세계관 기록
 Relic_P_049,흉터 난 뿔,E_HP_Lost_Next_Armor,5,1,이번 턴에 생명력을 잃었다면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,Rare,110,55,세계관 기록

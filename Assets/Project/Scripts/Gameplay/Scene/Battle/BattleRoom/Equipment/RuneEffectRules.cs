@@ -3,6 +3,14 @@ using Relic.Gameplay.Data;
 
 public static class RuneEffectRules
 {
+    public static int SaturatingAdd(int value, int amount) =>
+        (int)System.Math.Min(int.MaxValue, System.Math.Max(0L, (long)value + amount));
+
+    public static bool IsRadianceEffect(string effectId) => effectId == "E_Boost" || effectId == "E_Smite";
+
+    public static int ResolvePurificationArmor(int hpBefore, int maxHp, int actualHealing) =>
+        MeetsPurificationThresholdBeforeHealing(hpBefore, maxHp) ? Mathf.Max(0, actualHealing) : 0;
+
     public static float ApplyVulnerable(float damage, bool enhanced) =>
         Mathf.Max(0f, damage) * (enhanced ? 1.75f : 1.5f);
 

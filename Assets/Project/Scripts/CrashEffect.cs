@@ -31,6 +31,15 @@ public class CrashEffect : BattleEffectBase
         }
 
         if (context.MonsterTarget != null)
-            BattleEffectUtility.DamageMonster(context.MonsterTarget, damage);
+        {
+            var target = context.MonsterTarget;
+            bool alive = !target.RuntimeData.IsDead;
+            int actual = BattleEffectUtility.DamageMonster(target, damage);
+            bool killed = alive && target.RuntimeData.IsDead && !ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId);
+            context.ExecutionResult?.RecordImpact(new SkillImpactResult { TargetRuntimeId = target.RuntimeData.RuntimeId,
+                TargetGridIndex = target.MainGridIndex, Attempted = true, Hit = actual > 0, DamageAmount = actual, Killed = killed });
+            if (killed) BattleEffectUtility.HandleRelicKill(context.PlayerCaster?.RuntimeData, target, false, context.PlayerCommand);
+            if (target.RuntimeData.IsDead) context.MonsterDefeated?.Invoke(target);
+        }
     }
 }

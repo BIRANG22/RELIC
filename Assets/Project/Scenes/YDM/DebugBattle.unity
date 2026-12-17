@@ -140425,6 +140425,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bc31f73c849d5c0458e5b706f96d67b2, type: 3}
+  monsterMechanicDatabase: {fileID: 11400000, guid: 960042439533acff3e7dd2a8fa45c252, type: 2}
   m_Name:
   m_EditorClassIdentifier:
   characterPrefabDatabase: {fileID: 11400000, guid: ac387f80eed220a499605aa01e734ef5, type: 2}

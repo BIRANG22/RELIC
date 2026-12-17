@@ -3,13 +3,13 @@ using UnityEngine;
 public static class NewSkillEffectRules
 {
     public static int ResolveArmorStrikeDamage(int currentArmor, int valueRate) =>
-        Mathf.Max(0, currentArmor) * Mathf.Max(0, valueRate);
+        BattleEffectUtility.GetRepeatedValue(currentArmor, valueRate);
 
     public static int ApplyBleedingDamageBonus(int damage, bool hasBleeding) =>
         hasBleeding ? Mathf.CeilToInt(Mathf.Max(0, damage) * 1.5f) : Mathf.Max(0, damage);
 
     public static int ResolveVulnerableStrikeDamage(int value, int vulnerable, int countRate) =>
-        Mathf.Max(0, value) + Mathf.Max(0, vulnerable) * Mathf.Max(0, countRate);
+        RuneEffectRules.SaturatingAdd(Mathf.Max(0, value), BattleEffectUtility.GetRepeatedValue(vulnerable, countRate));
 
     public static int ResolvePoisonByTargetPoison(int poison, int divisor) =>
         divisor > 0 ? Mathf.Max(0, poison) / divisor : 0;
@@ -34,14 +34,14 @@ public static class NewSkillEffectRules
         effectId != "E_Rush";
 
     public static int ResolveManaRestore(int successfulHitCount, int valueRate) =>
-        Mathf.Max(0, successfulHitCount) * Mathf.Max(0, valueRate);
+        BattleEffectUtility.GetRepeatedValue(successfulHitCount, valueRate);
 
     public static int ResolvePermanentValueBonus(int killCount, int valueRate) =>
-        Mathf.Max(0, killCount) * Mathf.Max(0, valueRate);
+        BattleEffectUtility.GetRepeatedValue(killCount, valueRate);
 
     public static int ResolveConditionalHitCount(int baseCount, int distinctEffectTypes) =>
-        Mathf.Max(0, baseCount) + Mathf.Max(0, distinctEffectTypes);
+        RuneEffectRules.SaturatingAdd(Mathf.Max(0, baseCount), Mathf.Max(0, distinctEffectTypes));
 
     public static int ResolveValueUpOnHit(int successfulHitCount, int valueRate) =>
-        Mathf.Max(0, successfulHitCount) * Mathf.Max(0, valueRate);
+        BattleEffectUtility.GetRepeatedValue(successfulHitCount, valueRate);
 }

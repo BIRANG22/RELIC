@@ -37,6 +37,9 @@ namespace Relic.Gameplay.Data
 
         public string Characteristic01;
         public string Characteristic02;
+        public string Characteristic03;
+
+        public string[] GetCharacteristicIds() => new[] { Characteristic01, Characteristic02, Characteristic03 };
 
         public string SpecialAction2;
 

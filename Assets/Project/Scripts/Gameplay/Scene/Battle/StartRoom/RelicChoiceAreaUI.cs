@@ -712,7 +712,7 @@ public class RelicChoiceAreaUI : MonoBehaviour
     {
         for (int i = 0; i < list.Count; i++)
         {
-            int randomIndex = Random.Range(i, list.Count);
+            int randomIndex = Relic.Gameplay.Battle.BattleRandom.Range(i, list.Count);
             (list[i], list[randomIndex]) = (list[randomIndex], list[i]);
         }
     }

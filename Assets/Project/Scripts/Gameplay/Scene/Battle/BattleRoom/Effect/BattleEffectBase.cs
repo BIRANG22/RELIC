@@ -6,7 +6,9 @@ public abstract class BattleEffectBase
 
     public virtual bool CanApply(BattleEffectContext context)
     {
-        return context != null;
+        return context != null && context.PlayerCaster?.RuntimeData?.IsDead != true &&
+            context.MonsterCaster?.RuntimeData?.IsDead != true && (AcceptsDeadTarget ||
+            (context.PlayerTarget?.RuntimeData?.IsDead != true && context.MonsterTarget?.RuntimeData?.IsDead != true));
     }
 
     public void Execute(BattleEffectContext context)
@@ -31,12 +33,11 @@ public abstract class BattleEffectBase
             int hpBefore = affectedMonster != null ? affectedMonster.CurrentHP : 0;
             int shieldBefore = affectedMonster != null ? affectedMonster.CurrentShield : 0;
             int statusBefore = CountStatusStacks(affectedMonster);
-            int casterHpBeforeEffect = context.PlayerCaster?.RuntimeData?.CurrentHP ?? 0;
 
             Apply(context);
             BattleEquipmentEffectService.RecordRelicVulnerableApplication(context, vulnerableBefore);
             if (monsterHpBeforeRelics > 0 && context.MonsterTarget?.RuntimeData?.IsDead == true)
-                BattleEffectUtility.HandleRelicKill(context.PlayerCaster?.RuntimeData, context.MonsterTarget);
+                BattleEffectUtility.HandleRelicKill(context.PlayerCaster?.RuntimeData, context.MonsterTarget, false, context.PlayerCommand);
 
             if (context.PlayerCaster?.RuntimeData != null && affectedMonster != null &&
                 (affectedMonster.CurrentHP < hpBefore || affectedMonster.CurrentShield < shieldBefore))
@@ -50,7 +51,6 @@ public abstract class BattleEffectBase
                 affectedMonster.PendingPlayerEffectEscape = true;
             }
 
-            BattleEquipmentEffectService.HandlePlayerEffectApplied(context, casterHpBeforeEffect);
 
             if (context.PlayerSkillData != null &&
                 context.PlayerSkillData.SkillType == Relic.Gameplay.Data.SkillType.Buff)
@@ -85,7 +85,7 @@ public abstract class BattleEffectBase
         foreach (var status in monster.StatusEffects)
         {
             if (status != null)
-                total += status.Stack;
+                total = RuneEffectRules.SaturatingAdd(total, status.Stack);
         }
         return total;
     }

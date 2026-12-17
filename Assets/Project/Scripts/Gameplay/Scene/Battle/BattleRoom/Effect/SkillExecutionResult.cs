@@ -20,6 +20,13 @@ public sealed class SkillExecutionResult
     private readonly List<SkillImpactResult> impacts = new();
     private readonly HashSet<string> distinctHitTargetIds = new(StringComparer.Ordinal);
 
+    private readonly HashSet<string> killedTargetIds = new(StringComparer.Ordinal);
+
+    public void RecordKill(string runtimeId)
+    {
+        if (!string.IsNullOrEmpty(runtimeId) && killedTargetIds.Add(runtimeId)) KillCount++;
+    }
+
     public void RecordImpact(SkillImpactResult impact)
     {
         if (impact == null)
@@ -34,7 +41,6 @@ public sealed class SkillExecutionResult
             if (!string.IsNullOrWhiteSpace(impact.TargetRuntimeId))
                 distinctHitTargetIds.Add(impact.TargetRuntimeId);
         }
-        if (impact.Killed)
-            KillCount++;
+        if (impact.Killed) RecordKill(impact.TargetRuntimeId);
     }
 }

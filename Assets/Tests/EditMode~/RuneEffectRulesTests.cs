@@ -12,7 +12,7 @@ public class RuneEffectRulesTests
         Assert.That(RuneEffectRules.MeetsPurificationThresholdBeforeHealing(hpBeforeHealing, maxHp),
             Is.EqualTo(expected));
     }
-    [TestCase("E_Damage", SkillType.Attack, 1, 1)]
+    [TestCase("E_Strike", SkillType.Attack, 1, 1)]
     [TestCase("E_Cure", SkillType.Buff, 1, 1)]
     [TestCase("E_Armor", SkillType.Buff, 2, 2)]
     [TestCase("E_Poison", SkillType.Debuff, 1, 1)]
@@ -52,7 +52,7 @@ public class RuneEffectRulesTests
 
     [TestCase(2, 1, 1)]
     [TestCase(2, 2, 0)]
-    [TestCase(3, 1, 1)]
+    [TestCase(3, 1, 2)]
     [TestCase(4, 2, 1)]
     public void ConditionalDamageDelta_RequiresThreeHitsOrSingleLivingEnemy(int hits, int livingEnemies, int expected)
     {

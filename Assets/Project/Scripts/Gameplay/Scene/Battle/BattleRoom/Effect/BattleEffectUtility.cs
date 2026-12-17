@@ -10,7 +10,7 @@ public static class BattleEffectUtility
     private const string BondEffectId = "E_Bond";
 
     // Scene adapter: core kill rewards only receive runtime snapshots and stable IDs.
-    public static void HandleRelicKill(CharacterRuntimeData owner, MonsterUnit victim, bool wasBleeding = false)
+    public static void HandleRelicKill(CharacterRuntimeData owner, MonsterUnit victim, bool wasBleeding = false, PlayerReservedCommand command = null)
     {
         if (owner == null || owner.IsDead || victim?.RuntimeData == null || !victim.RuntimeData.IsDead ||
             !string.IsNullOrEmpty(victim.RuntimeData.RelicDefeatedByCharacterId)) return;
@@ -26,6 +26,7 @@ public static class BattleEffectUtility
             before[runtime.RuntimeId] = BattleEquipmentEffectService.RelicStatusStack(runtime.StatusEffects, "E_Poison");
         }
         if (!BattleEquipmentEffectService.HandleRelicKill(owner, victim.RuntimeData, enemies, wasBleeding)) return;
+        BattleEquipmentEffectService.ApplyKillTriggeredEffects(owner, null, command);
         foreach (var unit in units)
         {
             var runtime = unit.RuntimeData;
@@ -95,9 +96,11 @@ public static class BattleEffectUtility
             // 패시브 갱신 시 IsPassive 상태만 제거되므로 서로 합치면 일반 스택도 함께 사라질 수 있습니다.
             if (status.IsPassive)
                 continue;
-            status.Stack += stack;
+            int before = Mathf.Max(0, status.Stack);
+            status.Stack = RuneEffectRules.SaturatingAdd(before, stack);
+            if (status.Stack == before) return false;
             // Keep one stack per effect; periodic effects credit the latest contributor.
-            status.SourceCharacterId = sourceCharacterId;
+            if (!string.IsNullOrEmpty(sourceCharacterId)) status.SourceCharacterId = sourceCharacterId;
             status.TurnCount = Mathf.Max(status.TurnCount, 1);
             return true;
         }
@@ -121,7 +124,7 @@ public static class BattleEffectUtility
         if (value <= 0 || count <= 0)
             return 0;
 
-        return value * count;
+        return (int)System.Math.Min(int.MaxValue, (long)value * count);
     }
 
     public static int GetRepeatedValue(BattleEffectContext context)
@@ -192,8 +195,21 @@ public static class BattleEffectUtility
             return false;
 
         int original = GetRepeatedValue(stack, count);
-        int total = effectId == "E_Poison" ? BattleEquipmentEffectService.ModifyRelicPoisonApplication(sourceOwner, original) : original;
-        bool applied = AddOrStackStatus(target.RuntimeData.StatusEffects, effectId, total, 1, sourceOwner?.CharacterId);
+        int total = original;
+        bool applied;
+        if (effectId == "E_Poison")
+        {
+            var result = BattleEquipmentEffectService.ApplyPoisonState(sourceOwner, target.RuntimeData, original);
+            total = result.ActualAmount;
+            applied = result.Applied;
+        }
+        else
+        {
+            int before = BattleEquipmentEffectService.RelicStatusStack(target.RuntimeData.StatusEffects, effectId);
+            applied = AddOrStackStatus(target.RuntimeData.StatusEffects, effectId, total, 1, sourceOwner?.CharacterId);
+            if (applied) total = Mathf.Max(0, BattleEquipmentEffectService.RelicStatusStack(target.RuntimeData.StatusEffects, effectId) - before);
+        }
+        if (applied && effectId == "E_Poison") BattleEquipmentEffectService.HandlePoisonApplied(sourceOwner, total);
         if (applied && total > original)
             BattleEquipmentEffectService.PublishRelicResult(sourceOwner, BattleEquipmentEffectService.PoisonApplyDelta,
                 effectId, total - original, target.RuntimeData.RuntimeId, true);
@@ -206,6 +222,27 @@ public static class BattleEffectUtility
 
         target.ShowTemporaryHUDForEffect();
         return applied;
+    }
+
+    public static void ApplyMovementBleed(BattleCharacter target)
+    {
+        if (target?.RuntimeData == null || target.RuntimeData.IsDead) return;
+        int damage = BattleStatusEffectService.ConsumeBleedMoveStep(target.RuntimeData.StatusEffects);
+        if (damage <= 0) return;
+        BattleDamageTextPopupUI.ShowStatusChange(target.transform, "E_Bleed", -1);
+        StatusDamagePlayer(target, damage);
+        if (target.RuntimeData.IsDead) ResolveUnitAnimator(target)?.PlayDead();
+    }
+
+    public static void ApplyMovementBleed(MonsterUnit target)
+    {
+        if (target?.RuntimeData == null || target.RuntimeData.IsDead) return;
+        string source = target.RuntimeData.StatusEffects?.Find(s => s != null && s.EffectId == "E_Bleed" && s.Stack > 0)?.SourceCharacterId;
+        int damage = BattleStatusEffectService.ConsumeBleedMoveStep(target.RuntimeData.StatusEffects);
+        if (damage <= 0) return;
+        BattleDamageTextPopupUI.ShowStatusChange(target.transform, "E_Bleed", -1);
+        StatusDamageMonster(target, damage);
+        if (target.RuntimeData.IsDead) HandleRelicKill(BattleEquipmentEffectService.FindRelicOwner(source), target, true);
     }
 
     private static BattleUnitAnimator ResolveUnitAnimator(Component target)
@@ -791,7 +828,7 @@ public static class BattleEffectUtility
 
         if (maxHP <= 0)
         {
-            target.RuntimeData.CurrentHP += value;
+            target.RuntimeData.CurrentHP = RuneEffectRules.SaturatingAdd(target.RuntimeData.CurrentHP, value);
             int healedValue = Mathf.Max(0, target.RuntimeData.CurrentHP - hpBefore);
             BattleEquipmentEffectService.HandleRelicHealing(sourceOwner, target.RuntimeData, hpBefore, baseHealingValue, memory);
 
@@ -808,7 +845,7 @@ public static class BattleEffectUtility
         }
 
         target.RuntimeData.CurrentHP =
-            Mathf.Min(maxHP, target.RuntimeData.CurrentHP + value);
+            Mathf.Min(maxHP, RuneEffectRules.SaturatingAdd(target.RuntimeData.CurrentHP, value));
 
         int healedAmount = Mathf.Max(0, target.RuntimeData.CurrentHP - hpBefore);
         BattleEquipmentEffectService.HandleRelicHealing(sourceOwner, target.RuntimeData, hpBefore, baseHealingValue, memory);

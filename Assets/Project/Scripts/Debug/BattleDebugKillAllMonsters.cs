@@ -13,6 +13,7 @@ public class BattleDebugKillAllMonsters : MonoBehaviour
 
     private void Update()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (!CheatEnabled)
             return;
 

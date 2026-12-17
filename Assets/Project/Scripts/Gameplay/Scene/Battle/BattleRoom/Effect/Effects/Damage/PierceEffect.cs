@@ -86,7 +86,7 @@ public class PierceEffect : BattleEffectBase
                     context.PlayerCaster.RuntimeData);
 
                 if (healAmount > 0)
-                    BattleEffectUtility.HealPlayer(context.PlayerCaster, healAmount);
+                    BattleEffectUtility.HealPlayer(context.PlayerCaster, healAmount, context.PlayerCaster.RuntimeData);
             }
 
             BattleDamageModifierUtility.TryConsumeVulnerableOnDamageTrigger(

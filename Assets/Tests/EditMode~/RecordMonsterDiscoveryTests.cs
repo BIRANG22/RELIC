@@ -5,15 +5,15 @@ using Relic.Gameplay.Data;
 public sealed class RecordMonsterDiscoveryTests
 {
     [Test]
-    public void Normalize_RemovesBlankAndCaseInsensitiveDuplicates()
+    public void Normalize_RemovesBlankAndExactDuplicatesPreservingCaseSensitiveIds()
     {
         PlayerRuntimeData player = new()
         {
-            DiscoveredMonsterIds = new List<string> { " Monster_A ", "monster_a", "", null }
+            DiscoveredMonsterIds = new List<string> { " Monster_A ", "monster_a", "Monster_A", "", null }
         };
 
         RecordDiscoveryService.Normalize(player);
 
-        Assert.That(player.DiscoveredMonsterIds, Is.EqualTo(new[] { "Monster_A" }));
+        Assert.That(player.DiscoveredMonsterIds, Is.EquivalentTo(new[] { "Monster_A", "monster_a" }));
     }
 }

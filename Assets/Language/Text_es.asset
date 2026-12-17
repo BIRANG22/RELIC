@@ -252,7 +252,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631884
-    m_Localized: Aumenta en {ValueRate1} la cantidad de mejoras aplicadas a los aliados
+    m_Localized: Aumenta en {ValueRate1} el {E_Boost} o {E_Smite} aplicado a aliados
       adyacentes.
     m_Metadata:
       m_Items: []
@@ -270,8 +270,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631888
-    m_Localized: Al aplicar un efecto positivo o negativo, obtiene {E_Armor} igual
-      a la cantidad aplicada.
+    m_Localized: "Obt\xE9n {E_Armor} igual al {E_Poison} aplicado realmente, incluido
+      el adicional de Infiltraci\xF3n y reliquias."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631889
@@ -279,8 +279,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631890
-    m_Localized: "Al aplicar un efecto negativo a un enemigo, aplica tambi\xE9n {ValueRate1}
-      de {E_Poison}."
+    m_Localized: "Cada vez que una memoria o reliquia aplique {E_Poison} a un enemigo,
+      aplica {ValueRate1} adicional. Este extra no vuelve a activar Infiltraci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631891
@@ -297,8 +297,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631894
-    m_Localized: "Al curarse a s\xED mismo con un 75% de PV o m\xE1s, reduce en 1
-      el valor del primer efecto negativo recibido."
+    m_Localized: "Al curarte con al menos un 75% de vida antes de la curaci\xF3n,
+      obt\xE9n {E_Armor} igual a la vida realmente recuperada."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631895
@@ -651,7 +651,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826178
-    m_Localized: "Anula el da\xF1o recibido. (Disminuye en 1 al recibir un golpe)."
+    m_Localized: "Anula el da\xF1o de ataques recibido. No afecta al da\xF1o peri\xF3dico
+      como veneno o sangrado."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826179
@@ -3079,42 +3080,41 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866579
-    m_Localized: "Si el ataque solo alcanza a un enemigo, aumenta el da\xF1o seg\xFAn
-      el valor indicado."
+    m_Localized: "El da\xF1o de ataque aumenta cuando solo queda un enemigo vivo."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866580
-    m_Localized: "Si atacas a un \xFAnico enemigo, infliges {ValueRate1} de da\xF1o
-      adicional."
+    m_Localized: "El da\xF1o de ataque aumenta cuando solo queda un enemigo vivo."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866581
-    m_Localized: "Al aplicar una mejora o una debilitaci\xF3n, obtienes tanta Armadura
-      como el valor aplicado realmente."
+    m_Localized: "Obt\xE9n {E_Armor} igual al {E_Poison} aplicado realmente, incluido
+      el adicional de Infiltraci\xF3n y reliquias."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866582
-    m_Localized: "Al aplicar una mejora o una debilitaci\xF3n, obtienes tanta Armadura
-      como el valor aplicado realmente."
+    m_Localized: "Obt\xE9n {E_Armor} igual al {E_Poison} aplicado realmente, incluido
+      el adicional de Infiltraci\xF3n y reliquias."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866583
-    m_Localized: "Aumenta seg\xFAn el valor indicado las mejoras que aplicas a aliados
-      adyacentes."
+    m_Localized: Aumenta en {ValueRate1} el {E_Boost} o {E_Smite} aplicado a aliados
+      adyacentes.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866584
-    m_Localized: Las mejoras que aplicas a aliados adyacentes aumentan en {ValueRate1}.
+    m_Localized: Aumenta en {ValueRate1} el {E_Boost} o {E_Smite} aplicado a aliados
+      adyacentes.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866585
-    m_Localized: "Al aplicar un efecto negativo a un enemigo, tambi\xE9n aplica Veneno
-      seg\xFAn el valor indicado."
+    m_Localized: "Cada vez que una memoria o reliquia aplique {E_Poison} a un enemigo,
+      aplica {ValueRate1} adicional. Este extra no vuelve a activar Infiltraci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866586
-    m_Localized: "Cuando aplicas una debilitaci\xF3n a un enemigo, tambi\xE9n le
-      aplicas {ValueRate1} de Veneno."
+    m_Localized: "Cada vez que una memoria o reliquia aplique {E_Poison} a un enemigo,
+      aplica {ValueRate1} adicional. Este extra no vuelve a activar Infiltraci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866587
@@ -3146,13 +3146,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060867
-    m_Localized: "Al recibir curaci\xF3n con un 75% de PV o m\xE1s, reduce seg\xFAn
-      el valor indicado el primer efecto negativo recibido."
+    m_Localized: "Al curarte con al menos un 75% de vida antes de la curaci\xF3n,
+      obt\xE9n {E_Armor} igual a la vida realmente recuperada."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060868
-    m_Localized: "Si recibes curaci\xF3n con un 75% de PV o m\xE1s, reduces en {ValueRate1}
-      la debilitaci\xF3n aplicada hace m\xE1s tiempo."
+    m_Localized: "Al curarte con al menos un 75% de vida antes de la curaci\xF3n,
+      obt\xE9n {E_Armor} igual a la vida realmente recuperada."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060869
@@ -6558,8 +6558,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071536
-    m_Localized: "Inflige {ValueRate1} de {E_Strike} en el \xE1rea. Recupera {ValueRate2}
-      de man\xE1 por cada enemigo golpeado."
+    m_Localized: "Inflige {ValueRate1} de {E_Strike} en el \xE1rea. Recupera man\xE1
+      igual al n\xFAmero de objetivos distintos alcanzados m\xE1s el total de impactos."
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071537
@@ -7186,8 +7186,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865473
-    m_Localized: "Mientras tengas un 30% de PV o menos, recibes un {ValueRate1}%
-      menos de da\xF1o."
+    m_Localized: "Con un 30% de vida o menos, reduce el da\xF1o de ataques recibido
+      un {ValueRate1}%. No afecta al da\xF1o peri\xF3dico como veneno o sangrado."
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865474

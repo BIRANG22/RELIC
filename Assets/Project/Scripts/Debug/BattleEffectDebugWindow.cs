@@ -81,12 +81,14 @@ public sealed class BattleEffectDebugWindow : MonoBehaviour
 
     private void Update()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (Input.GetKeyDown(toggleKey))
             visible = !visible;
     }
 
     private void OnGUI()
     {
+        if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (!visible)
             return;
 
