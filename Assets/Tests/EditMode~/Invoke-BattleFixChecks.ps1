@@ -1,8 +1,9 @@
 # Runs managed policies and file I/O tests without launching or controlling Unity.
+param([string]$UnityRoot)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 Set-Location $repo
-. (Join-Path $PSScriptRoot 'BattleValidationEnvironment.ps1')
+. (Join-Path $PSScriptRoot 'BattleValidationEnvironment.ps1') -UnityRoot $UnityRoot
 $response=Compile-BattleAssembly
 Write-Output 'PASS: full Assembly-CSharp compilation'
 
@@ -12,7 +13,7 @@ $testResponse += @($response | Where-Object { $_ -match '^-r:' })
 $testResponse += '-r:"' + (Join-Path $output 'Assembly-CSharp.dll') + '"'
 $testResponse += '-r:"' + $nunit + '"'
 $testResponse += '-out:"' + (Join-Path $output 'BattleFix.Tests.dll') + '"'
-foreach ($test in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTests','TimelineSkillHoverPresentationTests','RecordMonsterDiscoveryTests','BattleAuditFoundationTests','BattleAuditSimulationTests','NewSkillEffectRulesTests','RelicEffectRulesTests','RuneEffectRulesTests','BattleRelicBugRegressionTests')) {
+foreach ($test in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTests','TimelineSkillHoverPresentationTests','RecordMonsterDiscoveryTests','BattleAuditFoundationTests','BattleAuditSimulationTests','BattleAdditionalFixTests','NewSkillEffectRulesTests','RelicEffectRulesTests','RuneEffectRulesTests','BattleRelicBugRegressionTests')) {
     $testResponse += '"' + (Join-Path $PSScriptRoot "$test.cs") + '"'
 }
 $rsp = Join-Path $output 'tests.rsp'
@@ -29,7 +30,7 @@ foreach ($name in @('Unity.TextMeshPro','UnityEngine.UI','Unity.Localization','U
 [void][Reflection.Assembly]::LoadFrom((Join-Path $output 'Assembly-CSharp.dll'))
 $tests = [Reflection.Assembly]::LoadFrom((Join-Path $output 'BattleFix.Tests.dll'))
 $passed = 0
-foreach ($typeName in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTests','TimelineSkillHoverPresentationTests','RecordMonsterDiscoveryTests','BattleAuditFoundationTests','BattleAuditSimulationTests','NewSkillEffectRulesTests','RelicEffectRulesTests','RuneEffectRulesTests','BattleRelicBugRegressionTests')) {
+foreach ($typeName in @('NocturnPortalLandingPolicyTests','SaveSystemRecoveryTests','TimelineSkillHoverPresentationTests','RecordMonsterDiscoveryTests','BattleAuditFoundationTests','BattleAuditSimulationTests','BattleAdditionalFixTests','NewSkillEffectRulesTests','RelicEffectRulesTests','RuneEffectRulesTests','BattleRelicBugRegressionTests')) {
     $type = $tests.GetType($typeName)
     $instance = [Activator]::CreateInstance($type)
     foreach ($method in $type.GetMethods()) {

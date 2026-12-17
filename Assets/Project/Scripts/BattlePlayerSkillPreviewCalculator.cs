@@ -172,6 +172,12 @@ public static class BattlePlayerSkillPreviewCalculator
             string original = displayEffectIds[i].Trim();
             string effective = BattleEquipmentEffectService.GetEffectivePlayerDamageEffectId(
                 preview.Command?.UserRuntime, preview.Command, original);
+            if (BattleEquipmentEffectService.ShouldIgnoreArmor(preview.Command?.UserRuntime, preview.Command) &&
+                BattleEquipmentEffectService.IsPlayerDamageEffect(original))
+            {
+                effective = "E_Pierce";
+                description = description.Replace("{E_Strike}", "{E_Pierce}");
+            }
             if (original != effective)
                 description = description.Replace("{" + original + "}", "{" + effective + "}");
             displayEffectIds[i] = effective;

@@ -12,69 +12,43 @@ public class BattleStatusEffectService
     private const int FortressShieldPerTurn = 10;
     private const float FortressPresentationDelay = 0.65f;
 
-    // This is a free, non-timeline action. Keep the former skill's action
-    // presentation (including its configured VFX) before granting armor.
+    // Commit every fortress result before any animation can suspend execution.
     public static IEnumerator PlayMonsterTurnStartTraitsRoutine()
     {
         MonsterUnit[] monsters = Object.FindObjectsByType<MonsterUnit>(
             FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-
-        foreach (MonsterUnit monster in monsters)
+        var results = new List<(MonsterUnit Unit, FortressResult Result)>();
+        foreach (var monster in monsters)
         {
-            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
-                continue;
-
-            List<StatusEffectRuntimeData> statuses = monster.RuntimeData.StatusEffects;
-            if (statuses == null)
-                continue;
-
-            bool hasFortress = false;
-            foreach (StatusEffectRuntimeData status in statuses)
-            {
-                if (status != null && status.IsMonsterInnateTrait &&
-                    string.Equals(status.EffectId, FortressEffectId, System.StringComparison.Ordinal))
-                {
-                    hasFortress = true;
-                    break;
-                }
-            }
-
-            if (!hasFortress)
-                continue;
-
-            BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
+            var result = BattleFortressService.Execute(monster?.RuntimeData, monster?.RuntimeData?.RuntimeId);
+            if (result.Applied) results.Add((monster, result));
+        }
+        foreach (var entry in results)
+        {
+            var monster = entry.Unit;
+            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead) continue;
+            var animator = monster.GetComponent<BattleUnitAnimator>();
             if (animator != null)
             {
-                // The fortress trait is not a MonsterSkill row. Play the legacy
-                // Rook action presentation directly without booking a timeline slot.
                 animator.PlayMonsterActionPresentation(FortressPresentationIndex);
                 yield return new WaitForSeconds(FortressPresentationDelay);
-                // Free action presentations do not pass through the timeline's
-                // normal animation-completion path, so restore the idle state.
-                if (monster != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead)
-                    animator.PlayIdle();
+                if (monster != null && !monster.RuntimeData.IsDead) animator.PlayIdle();
             }
-
-            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
-                continue;
-
-            monster.RuntimeData.AddTemporaryShield(FortressShieldPerTurn);
-            BattleDamageTextPopupUI.ShowArmorGain(monster.transform, FortressShieldPerTurn);
+            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead) continue;
+            BattleDamageTextPopupUI.ShowArmorGain(monster.transform, entry.Result.ArmorAdded);
             monster.ShowAndRefreshHUD();
         }
-
         yield return PlayArabellaWebCreationRoutine(monsters);
         yield return PlayNocturnPortalPresentationsRoutine(monsters);
-
     }
 
-    public static void ApplyLycanTurnStartTrace(IEnumerable<MonsterUnit> monsters)
+    public static void ApplyLycanTurnStartTrace(IEnumerable<MonsterUnit> monsters, System.Action<MonsterUnit> onDefeated = null)
     {
-        foreach (MonsterUnit monster in monsters)
-            ApplyLycanTrace(monster);
+        foreach (MonsterUnit monster in new List<MonsterUnit>(monsters))
+            ApplyLycanTrace(monster, onDefeated);
     }
 
-    private static void ApplyLycanTrace(MonsterUnit monster)
+    private static void ApplyLycanTrace(MonsterUnit monster, System.Action<MonsterUnit> onDefeated)
     {
         if (monster?.RuntimeData == null || monster.RuntimeData.IsDead || monster.MainGridIndex < 0 ||
             !monster.RuntimeData.StatusEffects.Exists(status => status != null && status.EffectId == "E_Trace"))
@@ -133,6 +107,10 @@ public class BattleStatusEffectService
             return;
         monster.MoveOccupiedCells(grid.IndexToCoord(landing) - origin, grid);
         monster.transform.position = grid.GetWorldPositionByIndex(landing);
+        BattleEffectUtility.ApplyMovementBleed(monster);
+        if (monster.RuntimeData.IsDead) { onDefeated?.Invoke(monster); return; }
+        effects?.ApplyToMonster(landing, monster);
+        if (monster.RuntimeData.IsDead) onDefeated?.Invoke(monster);
     }
 
     private const string ArabellaWebTraitId = "E_WebCreation";
@@ -500,7 +478,7 @@ public class BattleStatusEffectService
             if (effectId == "E_Armor")
             {
                 int gainedArmor = BattleEffectUtility.GetRepeatedValue(value, count);
-                caster.RuntimeData.CurrentShield += gainedArmor;
+                gainedArmor = BattleGainRules.AddShield(caster.RuntimeData, gainedArmor);
                 BattleDamageTextPopupUI.ShowArmorGain(caster.transform, gainedArmor);
                 applied = true;
             }

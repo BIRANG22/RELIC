@@ -193,7 +193,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         manager.RelicIconDatabase?.TryGetIcon(result.RelicId, out icon);
         string statusKey = result.TargetId + "|" + result.EffectId;
         explicitStatusAmounts.TryGetValue(statusKey, out int alreadyReported);
-        explicitStatusAmounts[statusKey] = alreadyReported + Mathf.Max(0, result.Amount);
+        explicitStatusAmounts[statusKey] = RuneEffectRules.SaturatingAdd(alreadyReported, Mathf.Max(0, result.SourceContribution));
         string label = GameDataLocalization.RelicName(relic);
         bool damageRelic = IsDamageRelic(result.EffectId);
         System.Action showWorld = () =>

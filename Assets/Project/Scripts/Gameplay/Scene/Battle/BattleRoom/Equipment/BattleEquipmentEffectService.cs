@@ -471,7 +471,7 @@ public static partial class BattleEquipmentEffectService
             TryMarkBattleEffectApplied(runtime, Relic06Turn2ArmorAppliedId))
         {
             int gainedArmor = ModifyArmorGain(runtime, 10);
-            runtime.CurrentShield = RuneEffectRules.SaturatingAdd(runtime.CurrentShield, gainedArmor);
+            gainedArmor = Relic.Gameplay.Battle.BattleGainRules.AddShield(runtime, gainedArmor);
             BattleDamageTextPopupUI.ShowArmorGain(runtime.CharacterId, gainedArmor);
         }
     }
@@ -653,7 +653,7 @@ public static partial class BattleEquipmentEffectService
         if (gainedArmor <= 0)
             return;
 
-        runtime.CurrentShield += gainedArmor;
+        gainedArmor = Relic.Gameplay.Battle.BattleGainRules.AddShield(runtime, gainedArmor);
         BattleDamageTextPopupUI.ShowArmorGain(runtime.CharacterId, gainedArmor);
     }
 
@@ -1363,7 +1363,7 @@ public static partial class BattleEquipmentEffectService
                 continue;
 
             int before = runtime.CurrentHP;
-            runtime.CurrentHP = Mathf.Clamp(runtime.CurrentHP + heal, 1, runtime.MaxHP);
+            runtime.CurrentHP = Mathf.Clamp(RuneEffectRules.SaturatingAdd(runtime.CurrentHP, heal), 1, runtime.MaxHP);
             HandleSelfHealing(runtime, runtime, before, runtime.CurrentHP - before);
             PublishRelicResult(runtime, BattleEndHealEffectId, "E_Cure", runtime.CurrentHP - before);
         }
@@ -1406,15 +1406,17 @@ public static partial class BattleEquipmentEffectService
             return 0;
 
         int multiplier = SumConfiguredEffectValues(runtime, OverhealToArmorEffectId);
-        int amount = multiplier > 0 ? healValue * multiplier : 0;
-        PublishRelicResult(runtime, OverhealToArmorEffectId, "E_Armor", amount);
+        int amount = Relic.Gameplay.Battle.BattleGainRules.Multiply(healValue, multiplier);
+        PublishRelicResult(runtime, OverhealToArmorEffectId, "E_Armor", Relic.Gameplay.Battle.BattleGainRules.AvailableShieldGain(runtime, amount));
         return amount;
     }
 
     public static int ModifyArmorGainForPlayer(CharacterRuntimeData runtime, int baseValue)
     {
         int amount = ModifyArmorGain(runtime, baseValue);
-        PublishRelicResult(runtime, ArmorGainPercentEffectId, "E_Armor", amount - baseValue);
+        PublishRelicResult(runtime, ArmorGainPercentEffectId, "E_Armor",
+            Relic.Gameplay.Battle.BattleGainRules.AvailableShieldGain(runtime, amount) -
+            Relic.Gameplay.Battle.BattleGainRules.AvailableShieldGain(runtime, baseValue));
         return amount;
     }
 
@@ -1809,13 +1811,10 @@ public static partial class BattleEquipmentEffectService
     {
         int value = Mathf.Max(0, baseValue);
 
-        value += SumConfiguredEffectValues(runtime, ArmorGainDeltaEffectId);
+        int delta = SumConfiguredEffectValues(runtime, ArmorGainDeltaEffectId);
 
         int percent = SumConfiguredEffectValues(runtime, ArmorGainPercentEffectId);
-        if (percent != 0)
-            value = Mathf.Max(0, Mathf.CeilToInt(value * (1f + percent / 100f)));
-
-        return value;
+        return Relic.Gameplay.Battle.BattleGainRules.Armor(value, delta, percent);
     }
 
     private static void ApplyConfiguredTurnStartEffects(
@@ -2101,7 +2100,7 @@ public static partial class BattleEquipmentEffectService
         if (gainedArmor <= 0)
             return;
 
-        runtime.CurrentShield += gainedArmor;
+        gainedArmor = Relic.Gameplay.Battle.BattleGainRules.AddShield(runtime, gainedArmor);
         PublishRelicResult(runtime, sourceId, "E_Armor", gainedArmor);
         BattleDamageTextPopupUI.ShowArmorGain(runtime.CharacterId, gainedArmor);
     }
@@ -2133,8 +2132,10 @@ public static partial class BattleEquipmentEffectService
             if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
                 continue;
 
+            int before = RelicStatusStack(monster.RuntimeData.StatusEffects, statusEffectId);
             BattleEffectUtility.AddStatusToMonster(monster, statusEffectId, stack, 1, owner);
-            PublishRelicResult(owner, sourceId, statusEffectId, stack, monster.RuntimeData.RuntimeId, true);
+            int actual = Mathf.Max(0, RelicStatusStack(monster.RuntimeData.StatusEffects, statusEffectId) - before);
+            PublishRelicResult(owner, sourceId, statusEffectId, actual, monster.RuntimeData.RuntimeId, true, Mathf.Min(stack, actual));
         }
 
         // Each affected target has its own result; UI groups/queues those results.
@@ -2163,7 +2164,7 @@ public static partial class BattleEquipmentEffectService
 
             if (gainedArmor > 0)
             {
-                runtime.CurrentShield += gainedArmor;
+                gainedArmor = Relic.Gameplay.Battle.BattleGainRules.AddShield(runtime, gainedArmor);
                 BattleDamageTextPopupUI.ShowArmorGain(runtime.CharacterId, gainedArmor);
             }
 
@@ -2337,10 +2338,10 @@ public static partial class BattleEquipmentEffectService
         int gainedArmor = 0;
 
         if (HasStatus(target.RuntimeData.StatusEffects, "E_Vulnerable"))
-            gainedArmor += SumConfiguredEffectValues(runtime, DamageVulnerableArmorEffectId);
+            gainedArmor = RuneEffectRules.SaturatingAdd(gainedArmor, SumConfiguredEffectValues(runtime, DamageVulnerableArmorEffectId));
 
         if (HasStatus(target.RuntimeData.StatusEffects, "E_Weaken"))
-            gainedArmor += SumConfiguredEffectValues(runtime, DamageWeakenedArmorEffectId);
+            gainedArmor = RuneEffectRules.SaturatingAdd(gainedArmor, SumConfiguredEffectValues(runtime, DamageWeakenedArmorEffectId));
 
         if (gainedArmor > 0)
         {
@@ -2357,8 +2358,10 @@ public static partial class BattleEquipmentEffectService
 
             if (poison > 0)
             {
+                int before = RelicStatusStack(target.RuntimeData.StatusEffects, "E_Poison");
                 BattleEffectUtility.AddStatusToMonster(target, "E_Poison", poison, 1, runtime);
-                PublishRelicResult(runtime, DamageNonPoisonedApplyPoisonEffectId, "E_Poison", poison, target.RuntimeData.RuntimeId, true);
+                int actual = Mathf.Max(0, RelicStatusStack(target.RuntimeData.StatusEffects, "E_Poison") - before);
+                PublishRelicResult(runtime, DamageNonPoisonedApplyPoisonEffectId, "E_Poison", actual, target.RuntimeData.RuntimeId, true, Mathf.Min(poison, actual));
             }
         }
     }

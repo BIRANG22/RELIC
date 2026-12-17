@@ -49,8 +49,6 @@ public class KnockbackEffect : BattleEffectBase
 
                     break;
                 }
-
-                BattleEffectUtility.ApplyMovementBleed(playerTarget);
                 if (playerTarget.RuntimeData.IsDead)
                     break;
             }
@@ -73,8 +71,6 @@ public class KnockbackEffect : BattleEffectBase
 
                     break;
                 }
-
-                BattleEffectUtility.ApplyMovementBleed(monsterTarget);
                 if (monsterTarget.RuntimeData.IsDead)
                     break;
             }
@@ -187,6 +183,8 @@ public class KnockbackEffect : BattleEffectBase
         // 판정용 그리드 위치는 즉시 갱신합니다.
         // 화면 이동은 전체 넉백 판정이 끝난 뒤 최종 칸까지 한 번만 재생합니다.
         target.SetGridIndex(targetIndex);
+        BattleEffectUtility.ApplyMovementBleed(target);
+        if (target.RuntimeData.IsDead) return true;
 
         if (gridEffectController != null)
             gridEffectController.ApplyToPlayer(targetIndex, target);
@@ -251,6 +249,8 @@ public class KnockbackEffect : BattleEffectBase
         // 점유 그리드는 즉시 갱신합니다.
         // 화면 이동은 전체 넉백 판정이 끝난 뒤 최종 칸까지 한 번만 재생합니다.
         target.SetOccupiedCells(movedCells);
+        BattleEffectUtility.ApplyMovementBleed(target);
+        if (target.RuntimeData.IsDead) return true;
 
         if (gridEffectController != null)
         {

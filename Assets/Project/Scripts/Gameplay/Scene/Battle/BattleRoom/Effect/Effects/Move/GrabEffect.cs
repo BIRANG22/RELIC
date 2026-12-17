@@ -34,8 +34,6 @@ public class GrabEffect : BattleEffectBase
 
                 if (!TryMovePlayer(playerTarget, offset, context.GridManager, context))
                     break;
-
-                BattleEffectUtility.ApplyMovementBleed(playerTarget);
                 if (playerTarget.RuntimeData.IsDead)
                     break;
             }
@@ -43,8 +41,6 @@ public class GrabEffect : BattleEffectBase
             {
                 if (!TryMoveMonster(monsterTarget, offset, context.GridManager, context))
                     break;
-
-                BattleEffectUtility.ApplyMovementBleed(monsterTarget);
                 if (monsterTarget.RuntimeData.IsDead)
                     break;
             }
@@ -115,6 +111,8 @@ public class GrabEffect : BattleEffectBase
         // 논리 그리드 위치를 즉시 갱신합니다.
         // 화면 이동은 전체 그랩 판정이 끝난 뒤 최종 칸까지 한 번만 재생합니다.
         target.SetGridIndex(targetIndex);
+        BattleEffectUtility.ApplyMovementBleed(target);
+        if (target.RuntimeData.IsDead) return true;
 
         BattleGridEffectController gridEffectController =
             Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
@@ -170,6 +168,8 @@ public class GrabEffect : BattleEffectBase
         // 점유 그리드를 즉시 갱신합니다.
         // 화면 이동은 전체 그랩 판정이 끝난 뒤 최종 칸까지 한 번만 재생합니다.
         target.MoveOccupiedCells(offset, gridManager);
+        BattleEffectUtility.ApplyMovementBleed(target);
+        if (target.RuntimeData.IsDead) return true;
 
         BattleGridEffectController gridEffectController =
             Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
