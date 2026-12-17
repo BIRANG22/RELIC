@@ -13,9 +13,15 @@ namespace Relic.Gameplay.Battle
     {
         public readonly string TargetRuntimeId, SourceCharacterId;
         public readonly int ActualAmount;
+        public readonly int BaseAmount, RuneAmount, RelicAmount;
         public bool Applied => ActualAmount>0;
         public PoisonApplicationResult(PoisonApplicationCommand command,int actual)
-        { TargetRuntimeId=command.TargetRuntimeId; SourceCharacterId=command.SourceCharacterId; ActualAmount=actual; }
+        {
+            TargetRuntimeId=command.TargetRuntimeId; SourceCharacterId=command.SourceCharacterId; ActualAmount=actual;
+            BaseAmount=Math.Min(actual, Math.Max(0, command.Amount));
+            RuneAmount=Math.Min(actual-BaseAmount, Math.Max(0, command.RuneExtra));
+            RelicAmount=Math.Min(actual-BaseAmount-RuneAmount, Math.Max(0, command.RelicExtra));
+        }
     }
     public static class BattlePoisonApplicationService
     {

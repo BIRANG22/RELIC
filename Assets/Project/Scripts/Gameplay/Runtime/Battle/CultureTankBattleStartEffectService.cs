@@ -100,7 +100,7 @@ public static class CultureTankBattleStartEffectService
 
         if (effectId == ArmorEffectId)
         {
-            character.CurrentShield += repeatedValue;
+            Relic.Gameplay.Battle.BattleGainRules.AddShield(character, repeatedValue);
             return true;
         }
 

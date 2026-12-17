@@ -3454,6 +3454,7 @@ public class BattleActionRunner
 
             Direction = command.Direction,
             GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
 
             EffectId = effectId,
             Value = value,
@@ -3532,6 +3533,7 @@ public class BattleActionRunner
             PlayerCommand = command,
             Direction = command.Direction,
             GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
             EffectId = effectId,
             Value = value,
             Count = 1,
@@ -3744,6 +3746,7 @@ public class BattleActionRunner
 
                 Direction = command.Direction,
                 GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
 
                 EffectId = effectId,
                 Value = GetPlayerEffectValue(command, entry),
@@ -3844,6 +3847,7 @@ public class BattleActionRunner
 
                 Direction = command.Direction,
                 GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
 
                 EffectId = effectId,
                 Value = GetPlayerEffectValue(command, entry),
@@ -4248,6 +4252,8 @@ public class BattleActionRunner
         Transform leapSpriteRoot = monster.transform.Find("SpriteRoot");
         Vector3 spriteRootDefaultLocalPosition = leapSpriteRoot != null ? leapSpriteRoot.localPosition : Vector3.zero;
         monster.MoveOccupiedCells(delta, gridManager);
+        if (delta != Vector2Int.zero) statusEffectService.ApplyBleedDamageToMonsterOnMove(monster);
+        if (monster.RuntimeData.IsDead) { monster.transform.position = pos; yield break; }
         if (monster.MainGridIndex != destinationIndex)
             yield break;
         if (animator != null)
@@ -4332,6 +4338,7 @@ public class BattleActionRunner
                     MonsterCommand = command,
                     MonsterSkillData = command.SkillData,
                     GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
                     Direction = pushDirection,
                     EffectId = "E_Strike",
                     Value = damageValue,
@@ -4345,6 +4352,7 @@ public class BattleActionRunner
                     MonsterCommand = command,
                     MonsterSkillData = command.SkillData,
                     GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
                     Direction = pushDirection,
                     EffectId = "E_Knockback",
                     Value = knockbackValue,
@@ -4657,8 +4665,9 @@ public class BattleActionRunner
             animator.RestorePlaybackSpeed();
         }
 
+        if (moveOffset != Vector2Int.zero) statusEffectService.ApplyBleedDamageToMonsterOnMove(monster);
+        if (monster.RuntimeData.IsDead) yield break;
         ApplyGridEffectsToMonster(new List<int> { destinationGridIndex }, monster);
-        statusEffectService.ApplyBleedDamageToMonsterOnMove(monster);
         hudService.RefreshHUDs();
         yield return new WaitForSeconds(GetActiveActionBeatDelay());
     }
@@ -5077,6 +5086,7 @@ public class BattleActionRunner
         {
             PlayerTarget = target,
             GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
             EffectId = "E_Crash",
             Value = Mathf.Max(0, damage),
             Count = 1
@@ -5096,6 +5106,7 @@ public class BattleActionRunner
         {
             MonsterTarget = target,
             GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
             EffectId = "E_Crash",
             Value = Mathf.Max(0, damage),
             Count = 1
@@ -5264,6 +5275,7 @@ public class BattleActionRunner
                 MonsterCommand = command,
                 MonsterSkillData = command.SkillData,
                 GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
                 EffectId = "E_Spawn_Spider_Egg"
             });
         }
@@ -6743,6 +6755,7 @@ public class BattleActionRunner
             PlayerTarget = target,
             Direction = knockbackDirection,
             GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
             EffectId = "E_Knockback",
             Value = Mathf.Max(1, knockbackValue),
             Count = 1,

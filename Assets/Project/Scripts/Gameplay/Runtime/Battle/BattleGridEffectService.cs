@@ -304,7 +304,7 @@ namespace Relic.Gameplay.Battle
             if (shield <= 0)
                 return false;
 
-            runtimeData.CurrentShield += shield;
+            BattleGainRules.AddShield(runtimeData, shield);
             return true;
         }
 
@@ -341,16 +341,16 @@ namespace Relic.Gameplay.Battle
 
             if (overhealArmor > 0)
             {
-                runtimeData.CurrentShield += BattleEquipmentEffectService.ModifyArmorGainForPlayer(
+                BattleGainRules.AddShield(runtimeData, BattleEquipmentEffectService.ModifyArmorGainForPlayer(
                     runtimeData,
-                    overhealArmor);
+                    overhealArmor));
                 return true;
             }
 
             if (runtimeData.MaxHP > 0)
-                runtimeData.CurrentHP = Mathf.Min(runtimeData.MaxHP, runtimeData.CurrentHP + heal);
+                runtimeData.CurrentHP = Mathf.Min(runtimeData.MaxHP, RuneEffectRules.SaturatingAdd(runtimeData.CurrentHP, heal));
             else
-                runtimeData.CurrentHP += heal;
+                runtimeData.CurrentHP = RuneEffectRules.SaturatingAdd(runtimeData.CurrentHP, heal);
 
             return true;
         }

@@ -6,7 +6,7 @@ using UnityEngine;
 public static partial class BattleEquipmentEffectService
 {
     public static void PublishRelicResult(CharacterRuntimeData owner, string sourceId, string effectId,
-        int amount, string targetId = null, bool enemy = false)
+        int amount, string targetId = null, bool enemy = false, int sourceContribution = -1)
     {
         if (owner == null || amount == 0 || string.IsNullOrEmpty(sourceId) ||
             IsAlwaysAppliedRelicModifier(sourceId) || IsAlwaysAppliedRelicModifier(effectId))
@@ -22,7 +22,7 @@ public static partial class BattleEquipmentEffectService
             if (effect.SourceId != sourceId && effect.Entry.EffectId != sourceId && !queuedAlias) continue;
             if (!published.Add(effect.SourceId)) continue;
             BattleRelicEffectEvents.Publish(new BattleRelicEffectResult(effect.SourceId,
-                targetId ?? owner.CharacterId, effectId, amount, enemy, owner.CharacterId));
+                targetId ?? owner.CharacterId, effectId, amount, enemy, owner.CharacterId, sourceContribution));
         }
     }
 
@@ -237,7 +237,9 @@ public static partial class BattleEquipmentEffectService
         if (target == null || value <= 0 || !IsRelicMemory(context?.PlayerCommand) || target.RelicMemoryArmorGained) return value;
         target.RelicMemoryArmorGained = true;
         int result = RelicEffectRules.ApplyFirstArmor(value, SumConfiguredEffectValues(target, FirstArmorMultiplier), false);
-        PublishRelicResult(target, FirstArmorMultiplier, "E_Armor", result - value);
+        PublishRelicResult(target, FirstArmorMultiplier, "E_Armor",
+            Relic.Gameplay.Battle.BattleGainRules.AvailableShieldGain(target, result) -
+            Relic.Gameplay.Battle.BattleGainRules.AvailableShieldGain(target, value));
         return result;
     }
 
@@ -458,7 +460,7 @@ public static partial class BattleEquipmentEffectService
             {
                 if (ally == null || ally.IsDead) continue;
                 int gained = ModifyArmorGainForPlayer(ally, armor);
-                ally.CurrentShield += gained;
+                gained = Relic.Gameplay.Battle.BattleGainRules.AddShield(ally, gained);
                 PublishRelicResult(owner, PartySlotArmor, "E_Armor", gained, ally.CharacterId);
             }
         }
@@ -532,8 +534,8 @@ public static partial class BattleEquipmentEffectService
         if (owner == null || target == null || owner.IsDead || target.IsDead || value <= 0) return value;
         int result = value;
         if (memory && MeetsRelicHealthThreshold(target.CurrentHP, target.MaxHP, SumConfiguredEffectValues(owner, LowAllyHealThreshold)))
-            result += Mathf.Max(0, SumConfiguredEffectValues(owner, LowAllyHeal));
-        if (target.RelicLostHP) result += Mathf.Max(0, SumConfiguredEffectValues(owner, InjuredAllyHeal));
+            result = RuneEffectRules.SaturatingAdd(result, Mathf.Max(0, SumConfiguredEffectValues(owner, LowAllyHeal)));
+        if (target.RelicLostHP) result = RuneEffectRules.SaturatingAdd(result, Mathf.Max(0, SumConfiguredEffectValues(owner, InjuredAllyHeal)));
         return result;
     }
 
@@ -620,8 +622,8 @@ public static partial class BattleEquipmentEffectService
             int total = application.ActualAmount;
             HandlePoisonApplied(owner, total);
             BattleDamageTextPopupUI.ShowMonsterStatusChange(enemy.RuntimeId, "E_Poison", total);
-            PublishRelicResult(owner, PoisonedKillPoison, "E_Poison", total, enemy.RuntimeId, true);
-            PublishRelicResult(owner, PoisonApplyDelta, "E_Poison", total - poison, enemy.RuntimeId, true);
+            PublishRelicResult(owner, PoisonedKillPoison, "E_Poison", total, enemy.RuntimeId, true, application.BaseAmount);
+            PublishRelicResult(owner, PoisonApplyDelta, "E_Poison", application.RelicAmount, enemy.RuntimeId, true);
         }
         return true;
     }

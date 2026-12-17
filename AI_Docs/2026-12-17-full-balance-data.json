@@ -1,0 +1,4794 @@
+{
+  "scope": "Full data inventory, all character subsets, literal direct-damage component comparison. No complete combat, legal loadout enumeration, AI, range occupancy or win-rate simulation.",
+  "counts": {
+    "characters": 4,
+    "skills": 81,
+    "monsterPhases": 15,
+    "monsterSkills": 48,
+    "runes": 40,
+    "relics": 80,
+    "compounds": 18,
+    "erosion": 24,
+    "partySubsets": 15,
+    "directComponents": 30,
+    "matchups": 450
+  },
+  "warnings": [],
+  "characters": [
+    {
+      "CharacterId": "Char_01",
+      "Name": "힐트",
+      "MaxHP": "96",
+      "MaxCost": "10",
+      "CostRecovery": "4",
+      "MaxResource": "5",
+      "ResourceType": "Karma",
+      "IsDefaultProvided": "1",
+      "UnlockCondition": "1",
+      "PassiveSkill1": "S_Passive_101",
+      "PassiveSkill2": "S_Passive_102",
+      "UniqueSkill1": "S_Unique_101",
+      "UniqueSkill2": "S_Unique_102",
+      "UniqueSkill3": "S_Unique_103",
+      "CharacterSkill1": "S_Ability_101",
+      "CharacterSkill2": "S_Ability_102",
+      "CharacterSkill3": "S_Ability_103",
+      "Rune1": "Rune_51",
+      "Rune2": "Rune_52",
+      "Rune3": "Rune_53",
+      "Rune4": "Rune_54",
+      "Rune5": "Rune_55",
+      "introduction": "“강한 놈들이 득실거린다며? 그럼 내가 가야지.”"
+    },
+    {
+      "CharacterId": "Char_02",
+      "Name": "카야",
+      "MaxHP": "85",
+      "MaxCost": "12",
+      "CostRecovery": "4",
+      "MaxResource": "5",
+      "ResourceType": "Karma",
+      "IsDefaultProvided": "1",
+      "UnlockCondition": "1",
+      "PassiveSkill1": "S_Passive_201",
+      "PassiveSkill2": "S_Passive_202",
+      "UniqueSkill1": "S_Unique_201",
+      "UniqueSkill2": "S_Unique_202",
+      "UniqueSkill3": "S_Unique_203",
+      "CharacterSkill1": "S_Ability_201",
+      "CharacterSkill2": "S_Ability_202",
+      "CharacterSkill3": "S_Ability_203",
+      "Rune1": "Rune_56",
+      "Rune2": "Rune_57",
+      "Rune3": "Rune_58",
+      "Rune4": "Rune_59",
+      "Rune5": "Rune_60",
+      "introduction": "\"임무라면 완수합니다. 그뿐입니다.\""
+    },
+    {
+      "CharacterId": "Char_03",
+      "Name": "헤이즈",
+      "MaxHP": "77",
+      "MaxCost": "14",
+      "CostRecovery": "4",
+      "MaxResource": "5",
+      "ResourceType": "Karma",
+      "IsDefaultProvided": "1",
+      "UnlockCondition": "1",
+      "PassiveSkill1": "S_Passive_301",
+      "PassiveSkill2": "S_Passive_302",
+      "UniqueSkill1": "S_Unique_301",
+      "UniqueSkill2": "S_Unique_302",
+      "UniqueSkill3": "S_Unique_303",
+      "CharacterSkill1": "S_Ability_301",
+      "CharacterSkill2": "S_Ability_302",
+      "CharacterSkill3": "S_Ability_303",
+      "Rune1": "Rune_61",
+      "Rune2": "Rune_62",
+      "Rune3": "Rune_63",
+      "Rune4": "Rune_64",
+      "Rune5": "Rune_65",
+      "introduction": "\"정말 가야 하나요…? 두렵지만 해볼게요.\""
+    },
+    {
+      "CharacterId": "Char_04",
+      "Name": "이네스",
+      "MaxHP": "90",
+      "MaxCost": "11",
+      "CostRecovery": "4",
+      "MaxResource": "5",
+      "ResourceType": "Karma",
+      "IsDefaultProvided": "2",
+      "UnlockCondition": "2",
+      "PassiveSkill1": "S_Passive_401",
+      "PassiveSkill2": "S_Passive_402",
+      "UniqueSkill1": "S_Unique_401",
+      "UniqueSkill2": "S_Unique_402",
+      "UniqueSkill3": "S_Unique_403",
+      "CharacterSkill1": "S_Ability_401",
+      "CharacterSkill2": "S_Ability_402",
+      "CharacterSkill3": "S_Ability_403",
+      "Rune1": "Rune_66",
+      "Rune2": "Rune_67",
+      "Rune3": "Rune_68",
+      "Rune4": "Rune_69",
+      "Rune5": "Rune_70",
+      "introduction": "“걱정 마세요. 제가 모두 지킬게요.”"
+    }
+  ],
+  "parties": [
+    {
+      "ids": [
+        "Char_01"
+      ],
+      "names": [
+        "힐트"
+      ],
+      "hp": 96,
+      "mana": 10,
+      "regen": 4
+    },
+    {
+      "ids": [
+        "Char_02"
+      ],
+      "names": [
+        "카야"
+      ],
+      "hp": 85,
+      "mana": 12,
+      "regen": 4
+    },
+    {
+      "ids": [
+        "Char_01",
+        "Char_02"
+      ],
+      "names": [
+        "힐트",
+        "카야"
+      ],
+      "hp": 181,
+      "mana": 22,
+      "regen": 8
+    },
+    {
+      "ids": [
+        "Char_03"
+      ],
+      "names": [
+        "헤이즈"
+      ],
+      "hp": 77,
+      "mana": 14,
+      "regen": 4
+    },
+    {
+      "ids": [
+        "Char_01",
+        "Char_03"
+      ],
+      "names": [
+        "힐트",
+        "헤이즈"
+      ],
+      "hp": 173,
+      "mana": 24,
+      "regen": 8
+    },
+    {
+      "ids": [
+        "Char_02",
+        "Char_03"
+      ],
+      "names": [
+        "카야",
+        "헤이즈"
+      ],
+      "hp": 162,
+      "mana": 26,
+      "regen": 8
+    },
+    {
+      "ids": [
+        "Char_01",
+        "Char_02",
+        "Char_03"
+      ],
+      "names": [
+        "힐트",
+        "카야",
+        "헤이즈"
+      ],
+      "hp": 258,
+      "mana": 36,
+      "regen": 12
+    },
+    {
+      "ids": [
+        "Char_04"
+      ],
+      "names": [
+        "이네스"
+      ],
+      "hp": 90,
+      "mana": 11,
+      "regen": 4
+    },
+    {
+      "ids": [
+        "Char_01",
+        "Char_04"
+      ],
+      "names": [
+        "힐트",
+        "이네스"
+      ],
+      "hp": 186,
+      "mana": 21,
+      "regen": 8
+    },
+    {
+      "ids": [
+        "Char_02",
+        "Char_04"
+      ],
+      "names": [
+        "카야",
+        "이네스"
+      ],
+      "hp": 175,
+      "mana": 23,
+      "regen": 8
+    },
+    {
+      "ids": [
+        "Char_01",
+        "Char_02",
+        "Char_04"
+      ],
+      "names": [
+        "힐트",
+        "카야",
+        "이네스"
+      ],
+      "hp": 271,
+      "mana": 33,
+      "regen": 12
+    },
+    {
+      "ids": [
+        "Char_03",
+        "Char_04"
+      ],
+      "names": [
+        "헤이즈",
+        "이네스"
+      ],
+      "hp": 167,
+      "mana": 25,
+      "regen": 8
+    },
+    {
+      "ids": [
+        "Char_01",
+        "Char_03",
+        "Char_04"
+      ],
+      "names": [
+        "힐트",
+        "헤이즈",
+        "이네스"
+      ],
+      "hp": 263,
+      "mana": 35,
+      "regen": 12
+    },
+    {
+      "ids": [
+        "Char_02",
+        "Char_03",
+        "Char_04"
+      ],
+      "names": [
+        "카야",
+        "헤이즈",
+        "이네스"
+      ],
+      "hp": 252,
+      "mana": 37,
+      "regen": 12
+    },
+    {
+      "ids": [
+        "Char_01",
+        "Char_02",
+        "Char_03",
+        "Char_04"
+      ],
+      "names": [
+        "힐트",
+        "카야",
+        "헤이즈",
+        "이네스"
+      ],
+      "hp": 348,
+      "mana": 47,
+      "regen": 16
+    }
+  ],
+  "directComponents": [
+    {
+      "skill": "S_Unique_103",
+      "name": "거센 포효",
+      "char": "Char_01",
+      "resource": "Ulti",
+      "cost": 2,
+      "entry": 3,
+      "range": "Range_13",
+      "effect": "E_Strike",
+      "damage": 15,
+      "perHit": 15,
+      "hits": 1,
+      "shard": 26
+    },
+    {
+      "skill": "S_Unique_201",
+      "name": "질풍난무",
+      "char": "Char_02",
+      "resource": "Ulti",
+      "cost": 4,
+      "entry": 3,
+      "range": "Range_13",
+      "effect": "E_Strike",
+      "damage": 20,
+      "perHit": 5,
+      "hits": 4,
+      "shard": 15
+    },
+    {
+      "skill": "S_Unique_202",
+      "name": "달그림자",
+      "char": "Char_02",
+      "resource": "Ulti",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_06",
+      "effect": "E_Pierce",
+      "damage": 21,
+      "perHit": 21,
+      "hits": 1,
+      "shard": 38
+    },
+    {
+      "skill": "S_Unique_203",
+      "name": "절단",
+      "char": "Char_02",
+      "resource": "Ulti",
+      "cost": 3,
+      "entry": 3,
+      "range": "Range_16",
+      "effect": "E_Strike",
+      "damage": 18,
+      "perHit": 18,
+      "hits": 1,
+      "shard": 32
+    },
+    {
+      "skill": "S_Unique_303",
+      "name": "무력화",
+      "char": "Char_03",
+      "resource": "Ulti",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_23",
+      "effect": "E_Strike",
+      "damage": 16,
+      "perHit": 16,
+      "hits": 1,
+      "shard": 28
+    },
+    {
+      "skill": "S_Unique_402",
+      "name": "처형",
+      "char": "Char_04",
+      "resource": "Ulti",
+      "cost": 4,
+      "entry": 3,
+      "range": "Range_23",
+      "effect": "E_Strike",
+      "damage": 20,
+      "perHit": 20,
+      "hits": 1,
+      "shard": 36
+    },
+    {
+      "skill": "S_Ability_101",
+      "name": "반월베기",
+      "char": "Char_01",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_15",
+      "effect": "E_Strike",
+      "damage": 8,
+      "perHit": 8,
+      "hits": 1,
+      "shard": 12
+    },
+    {
+      "skill": "S_Ability_102",
+      "name": "휘두르기",
+      "char": "Char_01",
+      "resource": "Cost",
+      "cost": 5,
+      "entry": 2,
+      "range": "Range_18",
+      "effect": "E_Strike",
+      "damage": 13,
+      "perHit": 13,
+      "hits": 1,
+      "shard": 22
+    },
+    {
+      "skill": "S_Ability_103",
+      "name": "지면강타",
+      "char": "Char_01",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_16",
+      "effect": "E_Strike",
+      "damage": 9,
+      "perHit": 9,
+      "hits": 1,
+      "shard": 14
+    },
+    {
+      "skill": "S_Ability_201",
+      "name": "제2식 연무",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_11",
+      "effect": "E_Strike",
+      "damage": 6,
+      "perHit": 3,
+      "hits": 2,
+      "shard": 3
+    },
+    {
+      "skill": "S_Ability_202",
+      "name": "제1식 백야",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 4,
+      "entry": 2,
+      "range": "Range_04",
+      "effect": "E_Pierce",
+      "damage": 10,
+      "perHit": 10,
+      "hits": 1,
+      "shard": 16
+    },
+    {
+      "skill": "S_Ability_203",
+      "name": "제5식 낙화",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_10",
+      "effect": "E_Strike",
+      "damage": 7,
+      "perHit": 7,
+      "hits": 1,
+      "shard": 10
+    },
+    {
+      "skill": "S_Ability_303",
+      "name": "펄스",
+      "char": "Char_03",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_04",
+      "effect": "E_Strike",
+      "damage": 8,
+      "perHit": 8,
+      "hits": 1,
+      "shard": 12
+    },
+    {
+      "skill": "S_Ability_402",
+      "name": "응징",
+      "char": "Char_04",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_12",
+      "effect": "E_Strike",
+      "damage": 7,
+      "perHit": 7,
+      "hits": 1,
+      "shard": 10
+    },
+    {
+      "skill": "S_Core_103",
+      "name": "꼬리 쓸기",
+      "char": "Char_01",
+      "resource": "Cost",
+      "cost": 2,
+      "entry": 1,
+      "range": "Range_10",
+      "effect": "E_Strike",
+      "damage": 4,
+      "perHit": 4,
+      "hits": 1,
+      "shard": 4
+    },
+    {
+      "skill": "S_Core_104",
+      "name": "갑주 파쇄",
+      "char": "Char_01",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_11",
+      "effect": "E_Strike",
+      "damage": 6,
+      "perHit": 6,
+      "hits": 1,
+      "shard": 8
+    },
+    {
+      "skill": "S_Core_107",
+      "name": "압도",
+      "char": "Char_01",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_20",
+      "effect": "E_Strike",
+      "damage": 6,
+      "perHit": 6,
+      "hits": 1,
+      "shard": 8
+    },
+    {
+      "skill": "S_Core_109",
+      "name": "무모한 일격",
+      "char": "Char_01",
+      "resource": "Cost",
+      "cost": 4,
+      "entry": 2,
+      "range": "Range_02",
+      "effect": "E_Strike",
+      "damage": 16,
+      "perHit": 16,
+      "hits": 1,
+      "shard": 28
+    },
+    {
+      "skill": "S_Core_112",
+      "name": "핏빛 수확",
+      "char": "Char_01",
+      "resource": "Cost",
+      "cost": 5,
+      "entry": 3,
+      "range": "Range_10",
+      "effect": "E_Strike",
+      "damage": 6,
+      "perHit": 6,
+      "hits": 1,
+      "shard": 8
+    },
+    {
+      "skill": "S_Core_202",
+      "name": "비상검",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_15",
+      "effect": "E_Strike",
+      "damage": 9,
+      "perHit": 9,
+      "hits": 1,
+      "shard": 14
+    },
+    {
+      "skill": "S_Core_203",
+      "name": "비연검",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_16",
+      "effect": "E_Strike",
+      "damage": 9,
+      "perHit": 9,
+      "hits": 1,
+      "shard": 14
+    },
+    {
+      "skill": "S_Core_206",
+      "name": "일섬",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 2,
+      "entry": 1,
+      "range": "Range_09",
+      "effect": "E_Strike",
+      "damage": 4,
+      "perHit": 4,
+      "hits": 1,
+      "shard": 4
+    },
+    {
+      "skill": "S_Core_207",
+      "name": "급소베기",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_14",
+      "effect": "E_Strike",
+      "damage": 7,
+      "perHit": 7,
+      "hits": 1,
+      "shard": 10
+    },
+    {
+      "skill": "S_Core_209",
+      "name": "혈맥쐐기",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 2,
+      "entry": 2,
+      "range": "Range_03",
+      "effect": "E_Pierce",
+      "damage": 8,
+      "perHit": 8,
+      "hits": 1,
+      "shard": 12
+    },
+    {
+      "skill": "S_Core_212",
+      "name": "공단참",
+      "char": "Char_02",
+      "resource": "Cost",
+      "cost": 4,
+      "entry": 2,
+      "range": "Range_11",
+      "effect": "E_Pierce",
+      "damage": 7,
+      "perHit": 7,
+      "hits": 1,
+      "shard": 10
+    },
+    {
+      "skill": "S_Core_303",
+      "name": "날카로운 섬광",
+      "char": "Char_03",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_23",
+      "effect": "E_Strike",
+      "damage": 9,
+      "perHit": 9,
+      "hits": 1,
+      "shard": 14
+    },
+    {
+      "skill": "S_Core_306",
+      "name": "영혼 흡수",
+      "char": "Char_03",
+      "resource": "Cost",
+      "cost": 4,
+      "entry": 2,
+      "range": "Range_24",
+      "effect": "E_Strike",
+      "damage": 8,
+      "perHit": 8,
+      "hits": 1,
+      "shard": 12
+    },
+    {
+      "skill": "S_Core_308",
+      "name": "암흑 섬광",
+      "char": "Char_03",
+      "resource": "Cost",
+      "cost": 4,
+      "entry": 2,
+      "range": "Range_13",
+      "effect": "E_Strike",
+      "damage": 10,
+      "perHit": 10,
+      "hits": 1,
+      "shard": 16
+    },
+    {
+      "skill": "S_Core_402",
+      "name": "죄의 무게",
+      "char": "Char_04",
+      "resource": "Cost",
+      "cost": 3,
+      "entry": 2,
+      "range": "Range_08",
+      "effect": "E_Strike",
+      "damage": 9,
+      "perHit": 9,
+      "hits": 1,
+      "shard": 14
+    },
+    {
+      "skill": "S_Core_407",
+      "name": "고통의 계시",
+      "char": "Char_04",
+      "resource": "Cost",
+      "cost": 4,
+      "entry": 2,
+      "range": "Range_15",
+      "effect": "E_Strike",
+      "damage": 10,
+      "perHit": 10,
+      "hits": 1,
+      "shard": 16
+    }
+  ],
+  "matchups": [
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.32608695652173914
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.75
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.39473684210526316
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.39473684210526316
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.3
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.22727272727272727
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.25862068965517243
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.16666666666666666
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.15625
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.19230769230769232
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.13392857142857142
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.1744186046511628
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.1388888888888889
+    },
+    {
+      "skill": "S_Unique_103",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 15,
+      "hpFraction": 0.2
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.43478260869565216
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 1
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.5263157894736842
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.5263157894736842
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.4
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.30303030303030304
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.3448275862068966
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.2222222222222222
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.20833333333333334
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.2564102564102564
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.17857142857142858
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.23255813953488372
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.18518518518518517
+    },
+    {
+      "skill": "S_Unique_201",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.26666666666666666
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.45652173913043476
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 1.05
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.5526315789473685
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.5526315789473685
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.42
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 21,
+      "hpFraction": 0.65625
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.3181818181818182
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.3620689655172414
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.23333333333333334
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.21875
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.2692307692307692
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.1875
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.2441860465116279
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.19444444444444445
+    },
+    {
+      "skill": "S_Unique_202",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 21,
+      "hpFraction": 0.28
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.391304347826087
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.9
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.47368421052631576
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.47368421052631576
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.36
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.2727272727272727
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.3103448275862069
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.2
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.1875
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.23076923076923078
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.16071428571428573
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.20930232558139536
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.16666666666666666
+    },
+    {
+      "skill": "S_Unique_203",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 18,
+      "hpFraction": 0.24
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.34782608695652173
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.8
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.42105263157894735
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.42105263157894735
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.32
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.24242424242424243
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.27586206896551724
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.17777777777777778
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.16666666666666666
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.20512820512820512
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.14285714285714285
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.18604651162790697
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.14814814814814814
+    },
+    {
+      "skill": "S_Unique_303",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.21333333333333335
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.43478260869565216
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 1
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.5263157894736842
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.5263157894736842
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.4
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.30303030303030304
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.3448275862068966
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.2222222222222222
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.20833333333333334
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.2564102564102564
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.17857142857142858
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.23255813953488372
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.18518518518518517
+    },
+    {
+      "skill": "S_Unique_402",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 20,
+      "hpFraction": 0.26666666666666666
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.17391304347826086
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.4
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.21052631578947367
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.21052631578947367
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.16
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.12121212121212122
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.13793103448275862
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.08888888888888889
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.10256410256410256
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.07142857142857142
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.09302325581395349
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.07407407407407407
+    },
+    {
+      "skill": "S_Ability_101",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.10666666666666667
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.2826086956521739
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.65
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.34210526315789475
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.34210526315789475
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.26
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.19696969696969696
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.22413793103448276
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.14444444444444443
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.13541666666666666
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.16666666666666666
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.11607142857142858
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.1511627906976744
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.12037037037037036
+    },
+    {
+      "skill": "S_Ability_102",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 13,
+      "hpFraction": 0.17333333333333334
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1956521739130435
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.45
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.18
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.13636363636363635
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.15517241379310345
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.09375
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.11538461538461539
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08035714285714286
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.10465116279069768
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Ability_103",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.13043478260869565
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.3
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.15789473684210525
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.15789473684210525
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.09090909090909091
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.10344827586206896
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.06666666666666667
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.0625
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.07692307692307693
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.05357142857142857
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.06976744186046512
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.05555555555555555
+    },
+    {
+      "skill": "S_Ability_201",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.08
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.21739130434782608
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.5
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2631578947368421
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2631578947368421
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 10,
+      "hpFraction": 0.3125
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.15151515151515152
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1724137931034483
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1111111111111111
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.10416666666666667
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1282051282051282
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.08928571428571429
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.11627906976744186
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.09259259259259259
+    },
+    {
+      "skill": "S_Ability_202",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.13333333333333333
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.15217391304347827
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.35
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.18421052631578946
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.18421052631578946
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.14
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.10606060606060606
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.1206896551724138
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.07777777777777778
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.07291666666666667
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.08974358974358974
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.0625
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.08139534883720931
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.06481481481481481
+    },
+    {
+      "skill": "S_Ability_203",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.09333333333333334
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.17391304347826086
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.4
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.21052631578947367
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.21052631578947367
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.16
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.12121212121212122
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.13793103448275862
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.08888888888888889
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.10256410256410256
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.07142857142857142
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.09302325581395349
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.07407407407407407
+    },
+    {
+      "skill": "S_Ability_303",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.10666666666666667
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.15217391304347827
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.35
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.18421052631578946
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.18421052631578946
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.14
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.10606060606060606
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.1206896551724138
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.07777777777777778
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.07291666666666667
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.08974358974358974
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.0625
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.08139534883720931
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.06481481481481481
+    },
+    {
+      "skill": "S_Ability_402",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.09333333333333334
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.08695652173913043
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.2
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.10526315789473684
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.10526315789473684
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.08
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.06060606060606061
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.06896551724137931
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.044444444444444446
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.041666666666666664
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.05128205128205128
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.03571428571428571
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.046511627906976744
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.037037037037037035
+    },
+    {
+      "skill": "S_Core_103",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.05333333333333334
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.13043478260869565
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.3
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.15789473684210525
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.15789473684210525
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.09090909090909091
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.10344827586206896
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.06666666666666667
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.0625
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.07692307692307693
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.05357142857142857
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.06976744186046512
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.05555555555555555
+    },
+    {
+      "skill": "S_Core_104",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.08
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.13043478260869565
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.3
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.15789473684210525
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.15789473684210525
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.09090909090909091
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.10344827586206896
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.06666666666666667
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.0625
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.07692307692307693
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.05357142857142857
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.06976744186046512
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.05555555555555555
+    },
+    {
+      "skill": "S_Core_107",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.08
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.34782608695652173
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.8
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.42105263157894735
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.42105263157894735
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.32
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.24242424242424243
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.27586206896551724
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.17777777777777778
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.16666666666666666
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.20512820512820512
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.14285714285714285
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.18604651162790697
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.14814814814814814
+    },
+    {
+      "skill": "S_Core_109",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 16,
+      "hpFraction": 0.21333333333333335
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.13043478260869565
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.3
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.15789473684210525
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.15789473684210525
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.09090909090909091
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.10344827586206896
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.06666666666666667
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.0625
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.07692307692307693
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.05357142857142857
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.06976744186046512
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.05555555555555555
+    },
+    {
+      "skill": "S_Core_112",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 6,
+      "hpFraction": 0.08
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1956521739130435
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.45
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.18
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.13636363636363635
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.15517241379310345
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.09375
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.11538461538461539
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08035714285714286
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.10465116279069768
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Core_202",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1956521739130435
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.45
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.18
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.13636363636363635
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.15517241379310345
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.09375
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.11538461538461539
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08035714285714286
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.10465116279069768
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Core_203",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.08695652173913043
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.2
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.10526315789473684
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.10526315789473684
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.08
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.06060606060606061
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.06896551724137931
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.044444444444444446
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.041666666666666664
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.05128205128205128
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.03571428571428571
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.046511627906976744
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.037037037037037035
+    },
+    {
+      "skill": "S_Core_206",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 4,
+      "hpFraction": 0.05333333333333334
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.15217391304347827
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.35
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.18421052631578946
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.18421052631578946
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.14
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.10606060606060606
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.1206896551724138
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.07777777777777778
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.07291666666666667
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.08974358974358974
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.0625
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.08139534883720931
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.06481481481481481
+    },
+    {
+      "skill": "S_Core_207",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.09333333333333334
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.17391304347826086
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.4
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.21052631578947367
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.21052631578947367
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.16
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 8,
+      "hpFraction": 0.25
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.12121212121212122
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.13793103448275862
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.08888888888888889
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.10256410256410256
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.07142857142857142
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.09302325581395349
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.07407407407407407
+    },
+    {
+      "skill": "S_Core_209",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.10666666666666667
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.15217391304347827
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.35
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.18421052631578946
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.18421052631578946
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.14
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 7,
+      "hpFraction": 0.21875
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.10606060606060606
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.1206896551724138
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.07777777777777778
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.07291666666666667
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.08974358974358974
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.0625
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.08139534883720931
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.06481481481481481
+    },
+    {
+      "skill": "S_Core_212",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 7,
+      "hpFraction": 0.09333333333333334
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1956521739130435
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.45
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.18
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.13636363636363635
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.15517241379310345
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.09375
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.11538461538461539
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08035714285714286
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.10465116279069768
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Core_303",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.17391304347826086
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.4
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.21052631578947367
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.21052631578947367
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.16
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.12121212121212122
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.13793103448275862
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.08888888888888889
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.10256410256410256
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.07142857142857142
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.09302325581395349
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.07407407407407407
+    },
+    {
+      "skill": "S_Core_306",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 8,
+      "hpFraction": 0.10666666666666667
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.21739130434782608
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.5
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2631578947368421
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2631578947368421
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.15151515151515152
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1724137931034483
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1111111111111111
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.10416666666666667
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1282051282051282
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.08928571428571429
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.11627906976744186
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.09259259259259259
+    },
+    {
+      "skill": "S_Core_308",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.13333333333333333
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1956521739130435
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.45
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.23684210526315788
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.18
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.13636363636363635
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.15517241379310345
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.1
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.09375
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.11538461538461539
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08035714285714286
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.10465116279069768
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.08333333333333333
+    },
+    {
+      "skill": "S_Core_402",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 9,
+      "hpFraction": 0.12
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_01",
+      "phase": "0",
+      "hp": 46,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.21739130434782608
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_02",
+      "phase": "0",
+      "hp": 20,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.5
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_03",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2631578947368421
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_04",
+      "phase": "0",
+      "hp": 38,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2631578947368421
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_05",
+      "phase": "0",
+      "hp": 50,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.2
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_06",
+      "phase": "0",
+      "hp": 32,
+      "armor": 20,
+      "firstUseDamage": 0,
+      "hpFraction": 0
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_07",
+      "phase": "0",
+      "hp": 66,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.15151515151515152
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_08",
+      "phase": "0",
+      "hp": 58,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1724137931034483
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_09",
+      "phase": "0",
+      "hp": 90,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1111111111111111
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_10",
+      "phase": "0",
+      "hp": 96,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.10416666666666667
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_11",
+      "phase": "0",
+      "hp": 78,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.1282051282051282
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_12_1",
+      "phase": "1",
+      "hp": 112,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.08928571428571429
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_12_2",
+      "phase": "2",
+      "hp": 86,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.11627906976744186
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_13_1",
+      "phase": "1",
+      "hp": 108,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.09259259259259259
+    },
+    {
+      "skill": "S_Core_407",
+      "monster": "Mon_13_2",
+      "phase": "2",
+      "hp": 75,
+      "armor": 0,
+      "firstUseDamage": 10,
+      "hpFraction": 0.13333333333333333
+    }
+  ]
+}

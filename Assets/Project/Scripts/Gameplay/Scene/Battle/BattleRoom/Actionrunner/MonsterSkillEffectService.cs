@@ -363,6 +363,7 @@ public class MonsterSkillEffectService
 
                 Direction = direction,
                 GridManager = gridManager,
+                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
 
                 EffectId = effectId,
                 Value = value,

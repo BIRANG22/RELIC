@@ -323,7 +323,7 @@ public class BattlePassiveSkillService
         if (finalValue <= 0)
             return;
 
-        targetRuntime.CurrentShield += finalValue;
+        finalValue = Relic.Gameplay.Battle.BattleGainRules.AddShield(targetRuntime, finalValue);
         BattleDamageTextPopupUI.ShowArmorGain(targetRuntime.CharacterId, finalValue);
 
         Debug.Log(

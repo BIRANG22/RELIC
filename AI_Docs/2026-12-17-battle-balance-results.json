@@ -1,0 +1,125 @@
+{
+  "Scope": "Actual poison/purification/mana rules; configured gear, timing, UI, full battle not executed",
+  "Poison": [
+    {
+      "Scenario": "맹독화+침투+독주사기: 1회",
+      "Targets": 1,
+      "Executions": 1,
+      "PoisonPerTarget": 8,
+      "EchoBaseArmor": 8
+    },
+    {
+      "Scenario": "맹독화+침투+독주사기+마력 수정: 2회",
+      "Targets": 1,
+      "Executions": 2,
+      "PoisonPerTarget": 16,
+      "EchoBaseArmor": 16
+    },
+    {
+      "Scenario": "맹독화+침투+독주사기+마력 수정+사슬낫: 3회",
+      "Targets": 1,
+      "Executions": 3,
+      "PoisonPerTarget": 24,
+      "EchoBaseArmor": 24
+    },
+    {
+      "Scenario": "베놈+침투+독주사기: 적 3명 가정",
+      "Targets": 3,
+      "Executions": 1,
+      "PoisonPerTarget": 6,
+      "EchoBaseArmor": 18
+    },
+    {
+      "Scenario": "독성증식: 초기10, 1회",
+      "Targets": 1,
+      "Executions": 1,
+      "PoisonPerTarget": 22,
+      "EchoBaseArmor": 12
+    },
+    {
+      "Scenario": "독성증식: 초기10, 2회",
+      "Targets": 1,
+      "Executions": 2,
+      "PoisonPerTarget": 46,
+      "EchoBaseArmor": 36
+    },
+    {
+      "Scenario": "독성증식: 초기10, 3회 누적",
+      "Targets": 1,
+      "Executions": 3,
+      "PoisonPerTarget": 94,
+      "EchoBaseArmor": 84
+    }
+  ],
+  "SoulAbsorption": [
+    {
+      "Targets": 1,
+      "HitsPerTarget": 1,
+      "GrossMana": 2,
+      "AtZeroAfterRecovery": 2,
+      "NetBeforeCap": -2
+    },
+    {
+      "Targets": 1,
+      "HitsPerTarget": 2,
+      "GrossMana": 3,
+      "AtZeroAfterRecovery": 3,
+      "NetBeforeCap": -1
+    },
+    {
+      "Targets": 2,
+      "HitsPerTarget": 1,
+      "GrossMana": 4,
+      "AtZeroAfterRecovery": 4,
+      "NetBeforeCap": 0
+    },
+    {
+      "Targets": 2,
+      "HitsPerTarget": 2,
+      "GrossMana": 6,
+      "AtZeroAfterRecovery": 6,
+      "NetBeforeCap": 2
+    },
+    {
+      "Targets": 3,
+      "HitsPerTarget": 1,
+      "GrossMana": 6,
+      "AtZeroAfterRecovery": 6,
+      "NetBeforeCap": 2
+    },
+    {
+      "Targets": 3,
+      "HitsPerTarget": 2,
+      "GrossMana": 9,
+      "AtZeroAfterRecovery": 9,
+      "NetBeforeCap": 5
+    }
+  ],
+  "Purification": [
+    {
+      "BeforeHP": 67,
+      "MaxHP": 90,
+      "ActualHeal": 3,
+      "Armor": 0
+    },
+    {
+      "BeforeHP": 68,
+      "MaxHP": 90,
+      "ActualHeal": 3,
+      "Armor": 3
+    },
+    {
+      "BeforeHP": 89,
+      "MaxHP": 90,
+      "ActualHeal": 1,
+      "Armor": 1
+    },
+    {
+      "BeforeHP": 90,
+      "MaxHP": 90,
+      "ActualHeal": 0,
+      "Armor": 0
+    }
+  ],
+  "UncheckedShieldExample": -2147483647
+}

@@ -8,16 +8,19 @@ public readonly struct BattleRelicEffectResult
     public readonly string OwnerCharacterId;
     public readonly string EffectId;
     public readonly int Amount;
+    // Actual source contribution; Amount may include the whole triggered application.
+    public readonly int SourceContribution;
     public readonly bool Enemy;
 
     public BattleRelicEffectResult(string relicId, string targetId, string effectId, int amount,
-        bool enemy = false, string ownerCharacterId = null)
+        bool enemy = false, string ownerCharacterId = null, int sourceContribution = -1)
     {
         RelicId = relicId;
         TargetId = targetId;
         OwnerCharacterId = ownerCharacterId ?? (enemy ? null : targetId);
         EffectId = effectId;
         Amount = amount;
+        SourceContribution = sourceContribution < 0 ? amount : sourceContribution;
         Enemy = enemy;
     }
 }

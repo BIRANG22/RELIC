@@ -196,11 +196,13 @@ public static class BattleEffectUtility
 
         int original = GetRepeatedValue(stack, count);
         int total = original;
+        int relicContribution = 0;
         bool applied;
         if (effectId == "E_Poison")
         {
             var result = BattleEquipmentEffectService.ApplyPoisonState(sourceOwner, target.RuntimeData, original);
             total = result.ActualAmount;
+            relicContribution = result.RelicAmount;
             applied = result.Applied;
         }
         else
@@ -210,9 +212,9 @@ public static class BattleEffectUtility
             if (applied) total = Mathf.Max(0, BattleEquipmentEffectService.RelicStatusStack(target.RuntimeData.StatusEffects, effectId) - before);
         }
         if (applied && effectId == "E_Poison") BattleEquipmentEffectService.HandlePoisonApplied(sourceOwner, total);
-        if (applied && total > original)
+        if (applied && relicContribution > 0)
             BattleEquipmentEffectService.PublishRelicResult(sourceOwner, BattleEquipmentEffectService.PoisonApplyDelta,
-                effectId, total - original, target.RuntimeData.RuntimeId, true);
+                effectId, relicContribution, target.RuntimeData.RuntimeId, true);
 
         if (applied)
         {
@@ -892,7 +894,7 @@ public static class BattleEffectUtility
         if (shieldValue <= 0)
             return;
 
-        target.RuntimeData.CurrentShield += shieldValue;
+        shieldValue = Relic.Gameplay.Battle.BattleGainRules.AddShield(target.RuntimeData, shieldValue);
         BattleDamageTextPopupUI.ShowArmorGain(target.transform, shieldValue);
         PlayStatusVfx(ResolveUnitAnimator(target), "E_Armor");
         OnPlayerHudRefreshRequested?.Invoke(target);
