@@ -491,15 +491,16 @@ public class BattleUnitAnimator : MonoBehaviour
         //PlayState(controlStateName);
     }
 
-    public void PlayStatusVfx(string effectId)
+    public void PlayStatusVfx(string effectId, bool hideBuffIcon = false)
     {
         if (statusVfxDatabase == null)
             return;
 
-        if (!statusVfxDatabase.TryGetVfx(effectId, out BattleVfxEntry entry))
+        if (!statusVfxDatabase.TryGetVfx(effectId, out BattleVfxEntry entry, out bool isBuff))
             return;
 
-        SpawnVfx(entry);
+        SpawnVfx(entry, null, allowPlayOncePerActionCues: true,
+            hideStatusIcon: hideBuffIcon && isBuff);
     }
 
     public void PlaySkillReady(SkillMasterData skillData)
@@ -1895,7 +1896,8 @@ public class BattleUnitAnimator : MonoBehaviour
     private void SpawnVfx(
         BattleVfxEntry entry,
         PlayerReservedCommand command,
-        bool allowPlayOncePerActionCues)
+        bool allowPlayOncePerActionCues,
+        bool hideStatusIcon = false)
     {
         if (entry == null || entry.prefab == null)
             return;
@@ -1909,7 +1911,8 @@ public class BattleUnitAnimator : MonoBehaviour
                 entry,
                 spawn,
                 vfxLifeTime,
-                allowPlayOncePerActionCues))
+                allowPlayOncePerActionCues,
+                hideStatusIcon: hideStatusIcon))
         {
             return;
         }
@@ -1918,7 +1921,8 @@ public class BattleUnitAnimator : MonoBehaviour
                 entry,
                 spawn,
                 vfxLifeTime,
-                allowPlayOncePerActionCues))
+                allowPlayOncePerActionCues,
+                hideStatusIcon: hideStatusIcon))
         {
             return;
         }
@@ -1929,7 +1933,8 @@ public class BattleUnitAnimator : MonoBehaviour
             vfx,
             entry,
             applyFacingFlip: true,
-            allowPlayOncePerActionCues: allowPlayOncePerActionCues);
+            allowPlayOncePerActionCues: allowPlayOncePerActionCues,
+            hideStatusIcon: hideStatusIcon);
         ApplyDirectWorldVfxSorting(vfx, entry, GetUnitVfxSortingReferenceY());
 
         Destroy(
@@ -2329,7 +2334,8 @@ public class BattleUnitAnimator : MonoBehaviour
         BattleVfxEntry entry,
         Transform spawn,
         float lifeTime,
-        bool allowPlayOncePerActionCues = true)
+        bool allowPlayOncePerActionCues = true,
+        bool hideStatusIcon = false)
     {
         bool spawned = BattleWorldVfxRenderer.TrySpawn(
             entry,
@@ -2342,7 +2348,8 @@ public class BattleUnitAnimator : MonoBehaviour
                 vfx,
                 entry,
                 applyFacingFlip: true,
-                allowPlayOncePerActionCues: allowPlayOncePerActionCues),
+                allowPlayOncePerActionCues: allowPlayOncePerActionCues,
+                hideStatusIcon: hideStatusIcon),
             out BattleWorldVfxHandle handle);
 
         if (spawned)
@@ -2357,7 +2364,8 @@ public class BattleUnitAnimator : MonoBehaviour
         float lifeTime,
         bool allowPlayOncePerActionCues = true,
         Vector3? localScaleMultiplier = null,
-        bool resetLocalPosition = false)
+        bool resetLocalPosition = false,
+        bool hideStatusIcon = false)
     {
         if (entry.renderMode != BattleVfxRenderMode.DirectWorldRenderer)
             return false;
@@ -2375,7 +2383,8 @@ public class BattleUnitAnimator : MonoBehaviour
             entry,
             GetUnitVfxSortingReferenceY(),
             applyFacingFlip: true,
-            allowPlayOncePerActionCues: allowPlayOncePerActionCues);
+            allowPlayOncePerActionCues: allowPlayOncePerActionCues,
+            hideStatusIcon: hideStatusIcon);
         Destroy(
             vfx,
             Mathf.Max(
@@ -2401,13 +2410,15 @@ public class BattleUnitAnimator : MonoBehaviour
         BattleVfxEntry entry,
         float sortingReferenceY,
         bool applyFacingFlip,
-        bool allowPlayOncePerActionCues = true)
+        bool allowPlayOncePerActionCues = true,
+        bool hideStatusIcon = false)
     {
         ConfigureVfxInstance(
             vfx,
             entry,
             applyFacingFlip,
-            allowPlayOncePerActionCues);
+            allowPlayOncePerActionCues,
+            hideStatusIcon);
         ScaleDirectWorldVfxToProxyHeight(vfx, entry);
         ApplyDirectWorldVfxSorting(vfx, entry, sortingReferenceY);
     }
@@ -2634,8 +2645,16 @@ public class BattleUnitAnimator : MonoBehaviour
         GameObject vfx,
         BattleVfxEntry entry,
         bool applyFacingFlip,
-        bool allowPlayOncePerActionCues = true)
+        bool allowPlayOncePerActionCues = true,
+        bool hideStatusIcon = false)
     {
+        if (hideStatusIcon)
+        {
+            Transform icon = vfx.transform.Find("icon");
+            if (icon != null)
+                icon.gameObject.SetActive(false);
+        }
+
         if (vfxLayer >= 0)
             SetLayerRecursively(vfx, vfxLayer);
 

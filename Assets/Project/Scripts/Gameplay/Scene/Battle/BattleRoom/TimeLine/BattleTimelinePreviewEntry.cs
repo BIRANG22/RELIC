@@ -21,8 +21,9 @@ public class BattleTimelinePreviewEntry
     public PlayerReservedCommand PlayerCommand { get; private set; }
     public int PlayerCommandIndex = -1;
     public MonsterReservedCommand MonsterCommand { get; private set; }
+    private bool hasPriorFacingFlip;
     public bool HasMergedFacingFlip =>
-        IsPlayer && PlayerCommand != null && PlayerCommand.FlipBeforeAction ||
+        IsPlayer && PlayerCommand != null && (PlayerCommand.FlipBeforeAction || hasPriorFacingFlip) ||
         IsMonster && MonsterCommand != null &&
         (MonsterCommand.FlipBeforeAction || MonsterCommand.ShowMovementFacingTransition);
 
@@ -181,7 +182,8 @@ public class BattleTimelinePreviewEntry
     int slotIndex,
     int orderIndex,
     PlayerReservedCommand command,
-    int playerCommandIndex)
+    int playerCommandIndex,
+    bool hasPriorFacingFlip = false)
     {
         if (command == null)
             return null;
@@ -196,7 +198,8 @@ public class BattleTimelinePreviewEntry
             IsMonster = false,
             CharacterRuntime = command.UserRuntime,
             PlayerSkillData = command.SkillData,
-            PlayerCommand = command
+            PlayerCommand = command,
+            hasPriorFacingFlip = hasPriorFacingFlip
         };
 
         return entry;

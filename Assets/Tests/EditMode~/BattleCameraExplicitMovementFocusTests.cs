@@ -71,6 +71,44 @@ public class BattleCameraExplicitMovementFocusTests
         }
     }
 
+    [TestCase(0, 3.5f)]
+    [TestCase(6, 3f)]
+    [TestCase(17, 2.5f)]
+    [TestCase(23, 2f)]
+    [TestCase(34, 1.5f)]
+    [TestCase(-1, 3.5f)]
+    public void MeleeRowZoom_UsesTheAttackersGridRow(int gridIndex, float expected)
+    {
+        Assert.That(BattleCameraPositionPolicy.ResolveMeleeRowZoomOffset(
+            gridIndex, 5, 3.5f, 0.5f), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void DashAttackFollow_TracksTheAttackerAndKeepsTheCurrentZoom()
+    {
+        BattleCameraController controller = cameraObject.GetComponent<BattleCameraController>();
+        Camera camera = cameraObject.GetComponent<Camera>();
+        cameraObject.transform.SetPositionAndRotation(new Vector3(0f, 0f, -10f), Quaternion.identity);
+        camera.orthographicSize = 4f;
+        controller.BeginDashAttackFollow(attackerObject.transform);
+        attackerObject.transform.position = new Vector3(12f, 2f, 0f);
+
+        controller.EndDashAttackFollow(targetObject.transform);
+        typeof(BattleCameraController).GetMethod("HandleDashAttackFollow", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?.Invoke(controller, null);
+
+        Assert.That(camera.WorldToViewportPoint(attackerObject.transform.position).x, Is.EqualTo(0.5f).Within(0.001f));
+        Assert.That(camera.transform.position.z, Is.EqualTo(-10f).Within(0.001f));
+        Assert.That(camera.orthographicSize, Is.EqualTo(4f));
+
+        attackerObject.transform.position += Vector3.right;
+        controller.EndDashAttackFollow(attackerObject.transform);
+        Assert.That(camera.WorldToViewportPoint(attackerObject.transform.position).x, Is.EqualTo(0.5f).Within(0.001f));
+        Assert.That(typeof(BattleCameraController)
+            .GetField("dashAttackFollowTarget", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?.GetValue(controller), Is.Null);
+    }
+
     private static Transform GetFocusedUnit(BattleCameraController controller)
     {
         return (Transform)typeof(BattleCameraController)

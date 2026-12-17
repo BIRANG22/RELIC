@@ -324,6 +324,15 @@ public class BattleActionRunner
         if (command.UserRuntime == null || command.UserRuntime.IsDead)
             return;
 
+        if (command.IsFacingFlipCommand)
+        {
+            actionRoutines.Add(CreateActionRoutine(
+                $"PlayerFacingFlip:{command.CharacterId}",
+                ExecutePlayerCommandAndNotify(command, timelineSlotIndex, null),
+                BattleConsecutiveActionInfo.Single));
+            return;
+        }
+
         if (command.ReservedMoveGridIndex >= 0)
         {
             if (IsConsumedVisualSkipMove(command))
@@ -352,6 +361,13 @@ public class BattleActionRunner
         if (command == null || command.UserRuntime == null || command.UserRuntime.IsDead)
             yield break;
 
+        if (command.IsFacingFlipCommand)
+        {
+            ApplyPlayerFacingDirection(command, command.Direction);
+            onPlayerCommandExecuted?.Invoke(command, timelineSlotIndex);
+            yield break;
+        }
+
         ApplyFlipBeforePlayerAction(command);
         BattleEffectInfoFeed.ShowPlayer(command);
 
@@ -378,13 +394,18 @@ public class BattleActionRunner
         BattleDirection flippedDirection = command.UserRuntime.Direction == BattleDirection.Right
             ? BattleDirection.Left
             : BattleDirection.Right;
-        command.UserRuntime.Direction = flippedDirection;
+        ApplyPlayerFacingDirection(command, flippedDirection);
+    }
+
+    private void ApplyPlayerFacingDirection(PlayerReservedCommand command, BattleDirection direction)
+    {
+        command.UserRuntime.Direction = direction;
 
         BattleCharacter character = unitFinder?.FindBattleCharacter(command.CharacterId);
         BattleUnitFacing facing = character != null
             ? character.GetComponent<BattleUnitFacing>()
             : null;
-        facing?.FaceRight(flippedDirection == BattleDirection.Right);
+        facing?.FaceRight(direction == BattleDirection.Right);
     }
 
     private IEnumerator ShowMonsterEffectInfoAndExecute(MonsterReservedCommand command)
@@ -2600,9 +2621,8 @@ public class BattleActionRunner
                     if (caster.RuntimeData != null)
                         BattleRunStatisticsRecorder.RecordDamageDealt(
                             caster.RuntimeData.CharacterId, dealtDamage, killed);
-                    if (statusEffectService.ApplySplitHitAndCheckTrigger(monster))
-                        deathService.HandleMuckSplit(monster);
-                    else if (killed)
+                    // 탄력의 추가 피해는 분열의 피격 횟수에 포함하지 않습니다.
+                    if (killed)
                         deathService.HandleMonsterDead(monster);
                 }
             }
@@ -6538,10 +6558,14 @@ public class BattleActionRunner
 
         BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
 
-        if (ShouldEnterCameraForActiveAction() &&
-            hitPlayer != null &&
-            BattleCameraController.Instance != null)
-            yield return BattleCameraController.Instance.ZoomToAttacker(monster.transform);
+        bool hasDashMovement = finalOffset != Vector2Int.zero;
+        BattleCameraController dashCamera = BattleCameraController.Instance;
+        if (dashCamera != null && ShouldEnterCameraForActiveAction() && (hasDashMovement || hitPlayer != null))
+        {
+            // Center on the attacker before it moves; frame both units for a point-blank hit.
+            Transform[] stationaryTargets = !hasDashMovement && hitPlayer != null ? new[] { hitPlayer.transform } : null;
+            yield return dashCamera.ZoomForActionTargets(monster.transform, stationaryTargets, false, false);
+        }
 
         // 돌진 공격도 카메라 포커스가 끝난 뒤 모션과 기울기를 동시에 시작합니다.
         BeginAttackPlaneFeedbackIfNeeded(
@@ -6552,19 +6576,20 @@ public class BattleActionRunner
         if (animator != null)
             animator.PlayMonsterSkillAction(command);
 
-        if (finalOffset != Vector2Int.zero)
+        if (hasDashMovement)
         {
-            List<int> enteredGridIndices = BuildMonsterEnteredGridIndices(monster, finalOffset);
-            Vector2Int currentCoord = gridManager.IndexToCoord(monster.MainGridIndex);
-            Vector2Int movedCoord = currentCoord + finalOffset;
-            int movedIndex = gridManager.CoordToIndex(movedCoord);
-
-            Vector3 pos = gridManager.GetWorldPositionByIndex(movedIndex);
-
-            if (hitPlayer != null && BattleCameraController.Instance != null)
-                BattleCameraController.Instance.BeginZoomFollowTarget(monster.transform);
-
-            yield return MoveMonsterBySteps(monster, finalOffset);
+            Transform dashTarget = monster.transform;
+            if (dashCamera != null)
+                dashCamera.BeginDashAttackFollow(dashTarget);
+            try
+            {
+                yield return MoveMonsterBySteps(monster, finalOffset);
+            }
+            finally
+            {
+                if (dashCamera != null)
+                    dashCamera.EndDashAttackFollow(dashTarget);
+            }
             if (monster.RuntimeData == null || monster.RuntimeData.IsDead)
             {
                 yield return ReturnCameraAfterActiveActionIfNeeded();
@@ -6596,7 +6621,6 @@ public class BattleActionRunner
                     ? dashHitDelay / GetActivePresentationSpeed()
                     : GetActiveActionBeatDelay(dashHitDelay));
 
-            yield return ReturnCameraAfterActiveActionIfNeeded();
         }
         else if (hitBlockingMonster != null)
         {
@@ -6620,6 +6644,9 @@ public class BattleActionRunner
 
             yield return new WaitForSeconds(GetActiveActionBeatDelay());
         }
+
+        if (hasDashMovement || hitPlayer != null)
+            yield return ReturnCameraAfterActiveActionIfNeeded();
 
         hudService.RefreshHUDs();
     }

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Relic.Gameplay.Monster
 {
-    public abstract class MonsterAIBase
+    public abstract partial class MonsterAIBase
     {
         protected static List<Vector2Int> GetSkillRangeOffsets(
             MonsterUnit monsterUnit,
@@ -43,6 +43,15 @@ namespace Relic.Gameplay.Monster
 
         // Distance for selecting nearest/farthest targets on the 8-direction grid.
         // This is not a pathfinding cost or a skill range check.
+        protected static int CardinalDistance(Vector2Int a, Vector2Int b) =>
+            Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+
+        protected static int DistanceToTargetRow(Vector2Int position, Vector2Int target) =>
+            Mathf.Abs(position.y - target.y);
+
+        protected static bool IsHorizontalNeighbor(Vector2Int position, Vector2Int target) =>
+            DistanceToApproachGoal(position, target, ApproachGoal.HorizontalNeighbor) == 0;
+
         protected static int TargetGridDistance(Vector2Int a, Vector2Int b)
         {
             return Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.y - b.y));
@@ -58,8 +67,8 @@ namespace Relic.Gameplay.Monster
             if (aPrimary != bPrimary)
                 return aPrimary.CompareTo(bPrimary);
 
-            int aSecondary = Mathf.Abs(origin.x - a.x) + Mathf.Abs(origin.y - a.y);
-            int bSecondary = Mathf.Abs(origin.x - b.x) + Mathf.Abs(origin.y - b.y);
+            int aSecondary = CardinalDistance(origin, a);
+            int bSecondary = CardinalDistance(origin, b);
             return aSecondary.CompareTo(bSecondary);
         }
 
@@ -200,45 +209,15 @@ namespace Relic.Gameplay.Monster
         }
 
         protected int FindNearestCharacterTargetGridIndex(
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
+            MonsterUnit monsterUnit, GridManager gridManager)
         {
             if (monsterUnit == null || gridManager == null || monsterUnit.MainGridIndex < 0)
                 return -1;
 
-            List<int> targets = FindCharacterTargetGridIndices();
-            Vector2Int monsterCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
-            int nearestGridIndex = -1;
-            int equalDistanceCount = 0;
-            for (int i = 0; i < targets.Count; i++)
-            {
-                int gridIndex = targets[i];
-
-                if (gridIndex < 0 || gridManager.GetCellByIndex(gridIndex) == null)
-                    continue;
-
-                Vector2Int targetCoord = gridManager.IndexToCoord(gridIndex);
-                if (nearestGridIndex >= 0)
-                {
-                    int comparison = CompareTargetDistance(monsterCoord, targetCoord,
-                        gridManager.IndexToCoord(nearestGridIndex));
-                    if (comparison > 0)
-                        continue;
-                    if (comparison == 0)
-                    {
-                        // Reservoir sampling: every equally near target has the same chance.
-                        equalDistanceCount++;
-                        if (BattleRandom.Range(0, equalDistanceCount) == 0)
-                            nearestGridIndex = gridIndex;
-                        continue;
-                    }
-                }
-
-                nearestGridIndex = gridIndex;
-                equalDistanceCount = 1;
-            }
-
-            return nearestGridIndex;
+            return SelectTargetByDistance(
+                monsterUnit.MainGridIndex, FindCharacterTargetGridIndices(), gridManager, -1,
+                index => index >= 0 && gridManager.GetCellByIndex(index) != null ? index : -1,
+                farthest: false, randomizeTies: true);
         }
 
         protected Vector2Int GetMoveTowardNearestPlayer(
@@ -254,50 +233,8 @@ namespace Relic.Gameplay.Monster
             return GetMoveTowardTarget(monsterUnit.MainGridIndex, targetGridIndex, gridManager, moveAmount);
         }
 
-        protected BattleCharacter FindNearestPlayer(
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
-        {
-            if (monsterUnit == null || gridManager == null)
-                return null;
-
-            BattleCharacter[] players = FindPlayers();
-            Vector2Int monsterCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
-
-            BattleCharacter nearest = null;
-            int equalDistanceCount = 0;
-            for (int i = 0; i < players.Length; i++)
-            {
-                BattleCharacter player = players[i];
-
-                if (!IsAlivePlayer(player) || player.CurrentGridIndex < 0)
-                    continue;
-
-                Vector2Int playerCoord = gridManager.IndexToCoord(player.CurrentGridIndex);
-                if (nearest == null)
-                {
-                    nearest = player;
-                    equalDistanceCount = 1;
-                    continue;
-                }
-
-                int comparison = CompareTargetDistance(monsterCoord, playerCoord,
-                    gridManager.IndexToCoord(nearest.CurrentGridIndex));
-                if (comparison < 0)
-                {
-                    nearest = player;
-                    equalDistanceCount = 1;
-                }
-                else if (comparison == 0)
-                {
-                    equalDistanceCount++;
-                    if (BattleRandom.Range(0, equalDistanceCount) == 0)
-                        nearest = player;
-                }
-            }
-
-            return nearest;
-        }
+        protected BattleCharacter FindNearestPlayer(MonsterUnit monsterUnit, GridManager gridManager) =>
+            FindPlayerByDistance(monsterUnit != null ? monsterUnit.MainGridIndex : -1, gridManager);
 
         protected int FindRangedAttackOrigin(
             MonsterUnit monsterUnit,
@@ -433,49 +370,64 @@ namespace Relic.Gameplay.Monster
                 : BattleDirection.Left;
         }
 
-        protected BattleCharacter FindFarthestPlayer(
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
+        protected BattleCharacter FindFarthestPlayer(MonsterUnit monsterUnit, GridManager gridManager) =>
+            FindPlayerByDistance(monsterUnit != null ? monsterUnit.MainGridIndex : -1, gridManager, farthest: true);
+
+        protected BattleCharacter FindPlayerByDistance(int originGridIndex, GridManager gridManager, bool farthest = false)
         {
-            if (monsterUnit == null || gridManager == null)
-                return null;
+            return SelectTargetByDistance(
+                originGridIndex, FindPlayers(), gridManager, default(BattleCharacter),
+                player => IsAlivePlayer(player) ? player.CurrentGridIndex : -1,
+                farthest, randomizeTies: true);
+        }
 
-            BattleCharacter[] players = FindPlayers();
-            Vector2Int monsterCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
+        protected static T SelectTargetByDistance<T>(
+            int originGridIndex, IReadOnlyList<T> targets, GridManager gridManager,
+            T noTarget, System.Func<T, int> getGridIndex, bool farthest = false,
+            bool useCardinalDistance = false, bool sameRowOnly = false, bool randomizeTies = false)
+        {
+            if (originGridIndex < 0 || targets == null || gridManager == null)
+                return noTarget;
 
-            BattleCharacter farthest = null;
-            int equalDistanceCount = 0;
-            for (int i = 0; i < players.Length; i++)
+            Vector2Int origin = gridManager.IndexToCoord(originGridIndex);
+            Vector2Int bestPosition = default;
+            T best = noTarget;
+            int tiedCount = 0;
+            foreach (T candidate in targets)
             {
-                BattleCharacter player = players[i];
-
-                if (!IsAlivePlayer(player) || player.CurrentGridIndex < 0)
+                int gridIndex = getGridIndex(candidate);
+                if (gridIndex < 0)
                     continue;
 
-                Vector2Int playerCoord = gridManager.IndexToCoord(player.CurrentGridIndex);
-                if (farthest == null)
-                {
-                    farthest = player;
-                    equalDistanceCount = 1;
+                Vector2Int position = gridManager.IndexToCoord(gridIndex);
+                if (sameRowOnly && DistanceToTargetRow(position, origin) != 0)
                     continue;
-                }
 
-                int comparison = CompareTargetDistance(monsterCoord, playerCoord,
-                    gridManager.IndexToCoord(farthest.CurrentGridIndex));
+                int comparison = tiedCount == 0 ? -1
+                    : useCardinalDistance
+                        ? CardinalDistance(origin, position).CompareTo(CardinalDistance(origin, bestPosition))
+                        : CompareTargetDistance(origin, position, bestPosition);
+                if (tiedCount != 0 && farthest)
+                    comparison = -comparison;
+
                 if (comparison > 0)
+                    continue;
+
+                if (comparison == 0)
                 {
-                    farthest = player;
-                    equalDistanceCount = 1;
+                    if (!randomizeTies || BattleRandom.Range(0, ++tiedCount) != 0)
+                        continue;
                 }
-                else if (comparison == 0)
+                else
                 {
-                    equalDistanceCount++;
-                    if (BattleRandom.Range(0, equalDistanceCount) == 0)
-                        farthest = player;
+                    tiedCount = 1;
                 }
+
+                best = candidate;
+                bestPosition = position;
             }
 
-            return farthest;
+            return best;
         }
 
         protected BattleCharacter FindHighestHPPlayer()
@@ -701,115 +653,12 @@ namespace Relic.Gameplay.Monster
             return bestOffset;
         }
 
-        protected bool CanMonsterMove(
-            MonsterUnit monsterUnit,
-            GridManager gridManager,
-            Vector2Int moveOffset)
+        protected static string GetConfiguredSkill(MonsterRuntimeData monster, int actionIndex)
         {
-            if (monsterUnit == null || gridManager == null)
-                return false;
-
-            if (moveOffset == Vector2Int.zero)
-                return false;
-
-            if (moveOffset.x != 0 && moveOffset.y != 0)
-            {
-                return CanMonsterMoveAxisOrder(monsterUnit, gridManager, moveOffset, true) ||
-                       CanMonsterMoveAxisOrder(monsterUnit, gridManager, moveOffset, false);
-            }
-
-            return CanMonsterMoveAxisOrder(
-                monsterUnit,
-                gridManager,
-                moveOffset,
-                moveOffset.x != 0);
-        }
-
-        private bool CanMonsterMoveAxisOrder(
-            MonsterUnit monsterUnit,
-            GridManager gridManager,
-            Vector2Int moveOffset,
-            bool horizontalFirst)
-        {
-            List<Vector2Int> currentCoords = new();
-
-            for (int i = 0; i < monsterUnit.OccupiedGridIndices.Count; i++)
-                currentCoords.Add(gridManager.IndexToCoord(monsterUnit.OccupiedGridIndices[i]));
-
-            if (horizontalFirst)
-            {
-                return TryApplyMonsterMoveAxisSteps(
-                           currentCoords,
-                           moveOffset.x,
-                           true,
-                           monsterUnit,
-                           gridManager) &&
-                       TryApplyMonsterMoveAxisSteps(
-                           currentCoords,
-                           moveOffset.y,
-                           false,
-                           monsterUnit,
-                           gridManager);
-            }
-
-            return TryApplyMonsterMoveAxisSteps(
-                       currentCoords,
-                       moveOffset.y,
-                       false,
-                       monsterUnit,
-                       gridManager) &&
-                   TryApplyMonsterMoveAxisSteps(
-                       currentCoords,
-                       moveOffset.x,
-                       true,
-                       monsterUnit,
-                       gridManager);
-        }
-
-        private bool TryApplyMonsterMoveAxisSteps(
-            List<Vector2Int> currentCoords,
-            int amount,
-            bool horizontal,
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
-        {
-            int remaining = amount;
-
-            while (remaining != 0)
-            {
-                int step = remaining > 0 ? 1 : -1;
-                List<Vector2Int> nextCoords = new();
-
-                for (int i = 0; i < currentCoords.Count; i++)
-                {
-                    Vector2Int nextCoord = currentCoords[i] + (horizontal
-                        ? new Vector2Int(step, 0)
-                        : new Vector2Int(0, step));
-
-                    if (!gridManager.IsValidCoord(nextCoord))
-                        return false;
-
-                    int targetIndex = gridManager.CoordToIndex(nextCoord);
-
-                    if (BattleOccupancyService.IsOccupiedByAnyUnit(targetIndex, null, monsterUnit))
-                        return false;
-
-                    BattleGridEffectController gridEffectController =
-                        Object.FindFirstObjectByType<BattleGridEffectController>(
-                            FindObjectsInactive.Include);
-
-                    if (gridEffectController != null && gridEffectController.IsBlocked(targetIndex))
-                        return false;
-
-                    nextCoords.Add(nextCoord);
-                }
-
-                currentCoords.Clear();
-                currentCoords.AddRange(nextCoords);
-                remaining -= step;
-            }
-
-            return true;
+            string[] slots = monster?.PossibleSkillIdsByActionIndex;
+            return slots != null && actionIndex > 0 && actionIndex <= slots.Length
+                ? slots[actionIndex - 1]
+                : null;
         }
     }
 }

@@ -543,7 +543,7 @@ namespace Relic.Gameplay.Monster
                     continue;
 
                 Vector2Int targetCoord = gridManager.IndexToCoord(target.CurrentGridIndex);
-                int distance = Manhattan(origin, targetCoord);
+                int distance = CardinalDistance(origin, targetCoord);
                 nearestDistance = Mathf.Min(nearestDistance, distance);
             }
 
@@ -564,7 +564,7 @@ namespace Relic.Gameplay.Monster
                 if (target == null || target.CurrentGridIndex < 0)
                     continue;
 
-                total += Manhattan(origin, gridManager.IndexToCoord(target.CurrentGridIndex));
+                total += CardinalDistance(origin, gridManager.IndexToCoord(target.CurrentGridIndex));
             }
 
             return total;
@@ -573,70 +573,21 @@ namespace Relic.Gameplay.Monster
         private static BattleCharacter FindNearestTarget(
             int originGridIndex,
             List<BattleCharacter> targets,
-            GridManager gridManager)
-        {
-            if (originGridIndex < 0 || targets == null || gridManager == null)
-                return null;
-
-            Vector2Int origin = gridManager.IndexToCoord(originGridIndex);
-            BattleCharacter best = null;
-            int bestDistance = int.MaxValue;
-
-            for (int i = 0; i < targets.Count; i++)
-            {
-                BattleCharacter target = targets[i];
-
-                if (target == null || target.CurrentGridIndex < 0)
-                    continue;
-
-                int distance = Manhattan(origin, gridManager.IndexToCoord(target.CurrentGridIndex));
-
-                if (distance >= bestDistance)
-                    continue;
-
-                bestDistance = distance;
-                best = target;
-            }
-
-            return best;
-        }
+            GridManager gridManager) =>
+            SelectTargetByDistance(
+                originGridIndex, targets, gridManager, default(BattleCharacter),
+                target => target != null ? target.CurrentGridIndex : -1,
+                useCardinalDistance: true);
 
 
         private static BattleCharacter FindNearestSameLineTarget(
             int originGridIndex,
             List<BattleCharacter> targets,
-            GridManager gridManager)
-        {
-            if (originGridIndex < 0 || targets == null || gridManager == null)
-                return null;
-
-            Vector2Int origin = gridManager.IndexToCoord(originGridIndex);
-            BattleCharacter best = null;
-            int bestDistance = int.MaxValue;
-
-            for (int i = 0; i < targets.Count; i++)
-            {
-                BattleCharacter target = targets[i];
-
-                if (target == null || target.CurrentGridIndex < 0)
-                    continue;
-
-                Vector2Int targetCoord = gridManager.IndexToCoord(target.CurrentGridIndex);
-
-                if (targetCoord.y != origin.y)
-                    continue;
-
-                int distance = Mathf.Abs(targetCoord.x - origin.x);
-
-                if (distance >= bestDistance)
-                    continue;
-
-                bestDistance = distance;
-                best = target;
-            }
-
-            return best;
-        }
+            GridManager gridManager) =>
+            SelectTargetByDistance(
+                originGridIndex, targets, gridManager, default(BattleCharacter),
+                target => target != null ? target.CurrentGridIndex : -1,
+                useCardinalDistance: true, sameRowOnly: true);
 
         private static BattleCharacter FindBestExplosionTarget(
             int originGridIndex,
@@ -651,31 +602,11 @@ namespace Relic.Gameplay.Monster
         private BattleCharacter FindFarthestTarget(
             int originGridIndex,
             List<BattleCharacter> targets,
-            GridManager gridManager)
-        {
-            if (originGridIndex < 0 || targets == null || gridManager == null)
-                return null;
-
-            Vector2Int origin = gridManager.IndexToCoord(originGridIndex);
-            BattleCharacter best = null;
-            int farthestDistance = int.MinValue;
-
-            foreach (BattleCharacter target in targets)
-            {
-                if (target == null || target.CurrentGridIndex < 0 ||
-                    !IsAlivePlayer(target))
-                    continue;
-
-                int distance = Manhattan(origin, gridManager.IndexToCoord(target.CurrentGridIndex));
-                if (distance <= farthestDistance)
-                    continue;
-
-                farthestDistance = distance;
-                best = target;
-            }
-
-            return best;
-        }
+            GridManager gridManager) =>
+            SelectTargetByDistance(
+                originGridIndex, targets, gridManager, default(BattleCharacter),
+                target => IsAlivePlayer(target) ? target.CurrentGridIndex : -1,
+                useCardinalDistance: true, farthest: true);
 
         private static BattleDirection ResolveHorizontalDirection(
             int originGridIndex,
@@ -698,9 +629,5 @@ namespace Relic.Gameplay.Monster
             return fallbackDirection;
         }
 
-        private static int Manhattan(Vector2Int a, Vector2Int b)
-        {
-            return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
-        }
     }
 }

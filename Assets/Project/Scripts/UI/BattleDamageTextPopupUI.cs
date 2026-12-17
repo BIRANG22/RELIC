@@ -392,20 +392,23 @@ public class BattleDamageTextPopupUI : MonoBehaviour
     }
 
     public static void ShowStatusChange(Transform target, string effectId, int delta)
+        => TryShowStatusChange(target, effectId, delta);
+
+    public static bool TryShowStatusChange(Transform target, string effectId, int delta)
     {
         if (target == null || delta == 0 ||
             string.IsNullOrWhiteSpace(effectId))
-            return;
+            return false;
 
         DataManager manager = DataManager.Instance;
         var iconDatabase = manager?.StatusEffectIconDatabase;
         if (iconDatabase == null ||
             (!iconDatabase.TryGetIcon(effectId, out Sprite icon) &&
              !iconDatabase.TryGetTypeIcon(effectId, manager.EffectDatabase, out icon)))
-            return;
+            return false;
 
         Color iconTint = iconDatabase.GetIconColor(effectId, manager.EffectDatabase, isMonsterInnateTrait: false);
-        ShowSignedChange(target, delta, PopupType.StatusChange, icon, iconTint);
+        return ShowSignedChange(target, delta, PopupType.StatusChange, icon, iconTint);
     }
 
     public static void ShowRelicActivation(string characterId, Sprite icon)
@@ -449,25 +452,26 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         return null;
     }
 
-    private static void ShowSignedChange(Transform target, int delta, PopupType popupType,
+    private static bool ShowSignedChange(Transform target, int delta, PopupType popupType,
         Sprite icon = null, Color? iconTint = null)
     {
-        if (delta != 0)
-            QueueBattleChange(target, delta.ToString(CultureInfo.InvariantCulture), popupType, icon, iconTint);
+        return delta != 0 &&
+               QueueBattleChange(target, delta.ToString(CultureInfo.InvariantCulture), popupType, icon, iconTint);
     }
 
-    private static void QueueBattleChange(Transform target, string value, PopupType popupType,
+    private static bool QueueBattleChange(Transform target, string value, PopupType popupType,
         Sprite icon = null, Color? iconTint = null)
     {
         if (target == null)
-            return;
+            return false;
 
         BattleDamageTextPopupUI popup = GetOrCreateInstance();
         if (popup == null)
-            return;
+            return false;
 
         popup.UseBattleCanvas();
         popup.QueueRecoveryPopup(target, value, popupType, icon, iconTint: iconTint);
+        return true;
     }
 
     private static void ShowTyped(Transform target, int value, PopupType popupType)

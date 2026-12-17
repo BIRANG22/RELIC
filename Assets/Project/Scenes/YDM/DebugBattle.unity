@@ -95451,7 +95451,8 @@ MonoBehaviour:
   usePositionZZoom: 1
   useFixedZoomZPosition: 0
   zoomZPosition: -10
-  zoomZOffset: 5
+  zoomZOffset: 3.5
+  meleeZoomRowStep: 0.5
   movementZoomZPosition: -18
   useOrthographicSizeZoom: 0
   clampZoomPosition: 1
@@ -95514,7 +95515,7 @@ MonoBehaviour:
   impactCompressionDuration: 0.035
   impactRecoilDuration: 0.045
   impactSettleDuration: 0.09
-  rangedExecutionZoomZPosition: -15
+  rangedExecutionZoomZOffset: 1
   rangedExecutionZoomDuration: 0.3
   combatTargetFocusDuration: 0.38
   combatTargetFocusMaxDistance: 0
@@ -95565,7 +95566,6 @@ MonoBehaviour:
   movementFollowSmoothTime: 0.12
   actionFramePadding: 0.2
   actionFrameMinHalfHeight: 1.1
-  rangedCasterScreenEdgePadding: 0.15
   scenePoseUsesBoardFrame: 1
   boardPresentation: {fileID: 880141400003}
 --- !u!114 &1610817909

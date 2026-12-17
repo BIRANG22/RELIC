@@ -6,6 +6,15 @@ using UnityEngine.Rendering.Universal;
 
 public static class BattleCameraPositionPolicy
 {
+    public static float ResolveMeleeRowZoomOffset(int gridIndex, int rows, float topRowOffset, float rowStep)
+    {
+        if (gridIndex < 0 || rows <= 0)
+            return Mathf.Max(0f, topRowOffset);
+
+        int row = gridIndex % rows;
+        return Mathf.Max(0f, topRowOffset - row * Mathf.Max(0f, rowStep));
+    }
+
     public static Vector3 ResolveSceneStartBattlePosition(
         Vector3 mapPosition,
         float panelDownPositionY)
@@ -56,8 +65,10 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField] private Vector2 zoomOffset = new Vector2(0f, 0.35f);
     [Tooltip("켜면 카메라를 앞뒤(Z)로 움직여 줌합니다. 끄면 Z 위치는 그대로 둡니다. 원근 카메라는 켜 두세요.")]
     [SerializeField] private bool usePositionZZoom = true;
-    [Tooltip("근거리 공격 줌 Z = Map Position Z + 이 값입니다.")]
-    [SerializeField] private float zoomZOffset = 5f;
+    [Tooltip("0번 행의 근거리 공격 줌 Z 오프셋입니다.")]
+    [SerializeField] private float zoomZOffset = 3.5f;
+    [Tooltip("공격자가 한 행 아래에 있을 때마다 근거리 줌 Z 오프셋에서 뺄 값입니다.")]
+    [SerializeField, Min(0f)] private float meleeZoomRowStep = 0.5f;
     [Tooltip("켜면 Orthographic Size를 Zoom Size로 바꿔 줌합니다. 직교 카메라용 옵션입니다.")]
     [SerializeField] private bool useOrthographicSizeZoom = false;
     [Tooltip("공격 연출 종료 시 BattleEffect 회전이 카메라 줌아웃보다 먼저 복귀하기 시작하는 시간(초)입니다. 0이면 동시 시작합니다.")]
@@ -77,8 +88,6 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField, Range(0f, 0.5f)] private float actionFramePadding = 0.20f;
     [Tooltip("단일 대상일 때도 지나치게 확대되지 않도록 보장하는 반쪽 화면 높이(월드 단위)입니다.")]
     [SerializeField, Min(0.1f)] private float actionFrameMinHalfHeight = 1.1f;
-    [Tooltip("원거리 공격 시 시전자가 배치될 화면 좌우 가장자리 여백 비율입니다. 0.15는 왼쪽/오른쪽에서 15% 지점입니다.")]
-    [SerializeField, Range(0.05f, 0.4f)] private float rangedCasterScreenEdgePadding = 0.15f;
     [Tooltip("전투 그리드의 좌우 끝 두 열에 포커스할 때 화면 바깥 배경 노출을 줄입니다.")]
     [SerializeField] private bool useCombatEdgeFraming = true;
     [Tooltip("왼쪽 0~9번 그리드에 포커스할 때 카메라를 오른쪽으로 이동할 거리입니다.")]
@@ -87,15 +96,17 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField, Min(0f)] private float rightEdgeCameraInset = 3.0f;
     [Tooltip("좌우 끝 두 열의 아래쪽 3~4행에 포커스할 때 카메라를 맵 위쪽으로 이동할 거리입니다.")]
     [SerializeField, Min(0f)] private float bottomEdgeCameraInset = 1.4f;
-    [Tooltip("원거리/버프 스킬 실행 시 카메라 Z = Map Position Z + 이 값입니다. X/Y는 이동하지 않습니다.")]
-    [SerializeField] private float rangedExecutionZoomZOffset = -4f;
+    [Tooltip("원거리 공격 시 카메라 Z = Map Position Z + 이 값입니다. 대상이 잘리면 더 뒤로 이동합니다.")]
+    [SerializeField] private float rangedExecutionZoomZOffset = 1f;
+    [Tooltip("버프·디버프 연출의 배틀 기본 Z 기준 오프셋입니다.")]
+    [SerializeField] private float statusExecutionZoomZOffset = -4f;
     [Tooltip("원거리 스킬 실행 시작 시 Z 줌에 걸리는 시간입니다.")]
     [SerializeField] private float rangedExecutionZoomDuration = 0.25f;
     [Tooltip("시전자에서 피격 대상으로 이동할 때의 부드러운 전환 시간입니다.")]
     [SerializeField, Min(0.05f)] private float combatTargetFocusDuration = 0.38f;
     [Tooltip("한 번의 대상 포커스 이동에서 허용할 최대 XY 거리입니다. 0이면 제한하지 않습니다.")]
     [SerializeField, Min(0f)] private float combatTargetFocusMaxDistance = 0f;
-    [Tooltip("버프/디버프 시전자 포커스 이동에 걸리는 시간입니다. 줌 거리에는 원거리 설정을 사용합니다.")]
+    [Tooltip("버프/디버프 시전자 포커스 이동에 걸리는 시간입니다. 줌 거리에는 상태 효과의 Z 오프셋을 사용합니다.")]
     [SerializeField, Min(0.05f)] private float statusCasterFocusDuration = 0.30f;
     [Tooltip("연속 행동이 실행되는 동안 기본 위치 복귀를 보류하고 다음 행동 구도로 바로 이동합니다.")]
     [SerializeField] private bool preserveCameraBetweenActions = true;
@@ -633,6 +644,7 @@ public class BattleCameraController : MonoBehaviour
     private CombatCameraFocusMode activeCombatFocusMode = CombatCameraFocusMode.None;
 
     private Transform zoomFollowTarget;
+    private Transform dashAttackFollowTarget;
     private Vector3 zoomFollowVelocity;
     private Vector3 movementFocusVelocity;
     private float ZoomFollowSmoothTime => Mathf.Max(0.01f, movementFollowSmoothTime);
@@ -748,6 +760,7 @@ public class BattleCameraController : MonoBehaviour
 
     private void LateUpdate()
     {
+        HandleDashAttackFollow();
         ApplyMouseParallax();
         ApplyExternalShakeOffset();
     }
@@ -1258,13 +1271,7 @@ public class BattleCameraController : MonoBehaviour
             yield break;
         }
 
-        hasActiveGridSelectionFocus = false;
-        hasActiveCombatZoom = true;
-        activeCombatFocusOwner = attacker;
-        activeCombatFocusMode = CombatCameraFocusMode.Melee;
-        ResetDamageImpactRotationSequence();
-
-        yield return ZoomToPosition(attacker.position);
+        yield return ZoomForActionTargets(attacker, null, false, false);
     }
 
     public IEnumerator ZoomToHitTarget(Transform hitTarget)
@@ -1274,8 +1281,7 @@ public class BattleCameraController : MonoBehaviour
     }
 
     /// <summary>
-    /// 원거리 스킬 실행용 카메라 줌입니다.
-    /// 공격자 위치를 따라가지 않고 현재 X/Y를 유지한 채 Z만 약하게 확대합니다.
+    /// 원거리 공격의 시전자 중심 포커스입니다. 시전자가 없으면 현재 위치에서 Z만 적용합니다.
     /// </summary>
     public IEnumerator ZoomForRangedSkill(Transform attacker = null)
     {
@@ -1288,6 +1294,12 @@ public class BattleCameraController : MonoBehaviour
             activeCombatFocusOwner == attacker &&
             activeCombatFocusMode == CombatCameraFocusMode.Ranged)
         {
+            yield break;
+        }
+
+        if (attacker != null)
+        {
+            yield return ZoomForActionTargets(attacker, null, false, true);
             yield break;
         }
 
@@ -1318,7 +1330,7 @@ public class BattleCameraController : MonoBehaviour
     }
 
     /// <summary>
-    /// 버프/디버프는 원거리 Z 줌을 사용하지만 XY는 시전자를 향해 부드럽게 이동합니다.
+    /// 버프/디버프는 상태 효과의 줌 거리에서 시전자를 향해 부드럽게 이동합니다.
     /// </summary>
     public IEnumerator ZoomForStatusSkill(Transform caster)
     {
@@ -1341,7 +1353,7 @@ public class BattleCameraController : MonoBehaviour
         Vector3 destination = FocusPosition(caster);
         destination.x += zoomOffset.x;
         destination.y += zoomOffset.y;
-        destination.z = GetRangedExecutionZoomZPosition();
+        destination.z = defaultPosition.z + statusExecutionZoomZOffset;
 
         routine = StartCoroutine(MoveCamera(
             destination,
@@ -1403,7 +1415,7 @@ public class BattleCameraController : MonoBehaviour
     /// <summary>
     /// 시전자와 실제 효과 대상 전체를 한 구도로 잡습니다.
     /// 시전자 -> 피격자 이동 단계를 없애고, 시작 위치에서 최종 구도로 한 번만 이동합니다.
-    /// 버프/디버프는 원거리 줌을 기준으로 하며 시전자 자신이 대상에 포함되어도 추가 이동하지 않습니다.
+    /// 버프/디버프는 상태 효과 전용 줌 거리를 사용합니다.
     /// </summary>
     public IEnumerator ZoomForActionTargets(
         Transform caster, System.Collections.Generic.IReadOnlyList<Transform> targets,
@@ -1415,9 +1427,6 @@ public class BattleCameraController : MonoBehaviour
         BattleActorOcclusionFader.Begin(caster, targets);
         CaptureLethalImpactWatch();
 
-        // EndZoomFollowTarget() clears this flag; capture it before changing camera ownership.
-        bool transitioningFromGridMovement = gridMovementFocusedUnit != null;
-        Vector3 movementCameraPosition = CameraTransform.position;
         bool useRangedFrame = isStatusSkill || isRangedSkill;
         hasActiveGridSelectionFocus = false;
         hasActiveCombatZoom = true;
@@ -1465,48 +1474,14 @@ public class BattleCameraController : MonoBehaviour
 
         // 근거리 공격은 시전자와 실제 피격 대상(들)을 포함한 구도의 중심을 사용합니다.
         // 직접 그리드 이동은 별도의 FocusMovingGridUnit에서 이동 유닛을 중심으로 유지합니다.
-        // 원거리 공격은 대상 방향에 따라 시전자를 화면 좌/우 가장자리 근처에 배치합니다.
         // 상태 효과는 기존처럼 시전자와 효과 대상 전체의 중앙 구도를 유지합니다.
         Vector3 destination = CameraTransform.position;
-        float targetAverageX = FocusPosition(caster).x;
-        int targetCountForFraming = 0;
-        if (targets != null)
-        {
-            for (int i = 0; i < targets.Count; i++)
-            {
-                Transform target = targets[i];
-                if (target == null || target == caster)
-                    continue;
-                targetAverageX += FocusPosition(target).x;
-                targetCountForFraming++;
-            }
-        }
-        if (fixedWorldTarget.HasValue)
-        {
-            targetAverageX = FramePoint(fixedWorldTarget.Value).x;
-            targetCountForFraming = 1;
-        }
-        else if (targetCountForFraming > 0)
-            targetAverageX = (targetAverageX - FocusPosition(caster).x) / targetCountForFraming;
-        else
-            targetAverageX = FocusPosition(caster).x;
-
-        // All attacks frame caster + actual targets/impact at their midpoint.
-        // An edge frame with targets directly above/below used to send the camera
-        // far along X even though the attack has no horizontal separation.
-        bool rangedEdgeFrame = false;
-        float attackDirection = targetAverageX >= FocusPosition(caster).x ? 1f : -1f;
-        if (Mathf.Abs(targetAverageX - FocusPosition(caster).x) < 0.001f)
-            rangedEdgeFrame = false;
-
-        // Melee: center the frame on both caster and hit target(s), not caster alone.
-        // Status skills retain their shared bounds framing; ranged attacks retain
-        // the dedicated edge framing below.
         destination.x = (minX + maxX) * 0.5f + zoomOffset.x;
         destination.y = (minY + maxY) * 0.5f + zoomOffset.y;
 
-        float desiredZ = useRangedFrame ? GetRangedExecutionZoomZPosition() :
-            usePositionZZoom ? GetZoomZPosition() : destination.z;
+        float desiredZ = isStatusSkill ? defaultPosition.z + statusExecutionZoomZOffset
+            : isRangedSkill ? GetRangedExecutionZoomZPosition()
+            : usePositionZZoom ? GetMeleeZoomZPosition(caster) : destination.z;
         float desiredSize = !useRangedFrame && useOrthographicSizeZoom
             ? zoomSize : targetCamera.orthographicSize;
 
@@ -1516,31 +1491,6 @@ public class BattleCameraController : MonoBehaviour
         float halfHeight = Mathf.Max(actionFrameMinHalfHeight,
             Mathf.Max(0f, (maxY - minY) * 0.5f) * paddingFactor);
         float requiredHalfHeight = Mathf.Max(halfHeight, halfWidth / aspect);
-
-        if (rangedEdgeFrame)
-        {
-            // Keep the caster near an edge while giving the targets the rest of
-            // the screen. The farthest target determines the minimum view width.
-            float farthestForward = 0f;
-            float farthestBackward = 0f;
-            if (targets != null)
-            {
-                for (int i = 0; i < targets.Count; i++)
-                {
-                    Transform target = targets[i];
-                    if (target == null)
-                        continue;
-                    float forward = (FocusPosition(target).x - FocusPosition(caster).x) * attackDirection;
-                    farthestForward = Mathf.Max(farthestForward, forward);
-                    farthestBackward = Mathf.Max(farthestBackward, -forward);
-                }
-            }
-            float edgeFraction = Mathf.Clamp(rangedCasterScreenEdgePadding, 0.05f, 0.4f);
-            float forwardWidth = farthestForward * paddingFactor / (2f * (1f - edgeFraction));
-            float backwardWidth = farthestBackward * paddingFactor / (2f * edgeFraction);
-            requiredHalfHeight = Mathf.Max(requiredHalfHeight,
-                Mathf.Max(forwardWidth, backwardWidth) / aspect);
-        }
 
         if (targetCamera.orthographic)
         {
@@ -1555,17 +1505,6 @@ public class BattleCameraController : MonoBehaviour
         }
         if (targetCamera.orthographic || !usePositionZZoom)
             destination.z = usePositionZZoom ? desiredZ : CameraTransform.position.z;
-
-        if (rangedEdgeFrame)
-        {
-            float edgeFraction = Mathf.Clamp(rangedCasterScreenEdgePadding, 0.05f, 0.4f);
-            float viewHalfWidth = targetCamera.orthographic
-                ? desiredSize * aspect
-                : Mathf.Max(0.01f, FocusPosition(caster).z - destination.z)
-                    * Mathf.Tan(targetCamera.fieldOfView * Mathf.Deg2Rad * 0.5f) * aspect;
-            destination.x = FocusPosition(caster).x + zoomOffset.x
-                + attackDirection * viewHalfWidth * (1f - 2f * edgeFraction);
-        }
 
         float actionYaw = 0f;
         if (enableActionDirectionYaw && !isStatusSkill && fixedWorldTarget.HasValue)
@@ -1602,43 +1541,18 @@ public class BattleCameraController : MonoBehaviour
                 Mathf.Max(0.01f, Mathf.Tan(targetCamera.fieldOfView * Mathf.Deg2Rad * 0.5f)) - extraDistance);
         }
 
-        // The camera's yaw changes the projected screen X of every target.
-        // Solve for the camera X that puts the desired anchor at its requested
-        // viewport position AFTER yaw and Z framing have been decided.
-        // Melee: caster + all hit targets at screen center.
-        // Ranged: caster near the screen edge facing the targets.
-        // Status: preserve the existing shared center framing.
         Vector3 screenAnchor = new Vector3(
             (minX + maxX) * 0.5f,
             (minY + maxY) * 0.5f,
             FocusPosition(caster).z);
-        float anchorViewportX = 0.5f;
-        if (rangedEdgeFrame)
-        {
-            screenAnchor = FocusPosition(caster);
-            float edgeFraction = Mathf.Clamp(rangedCasterScreenEdgePadding, 0.05f, 0.4f);
-            anchorViewportX = attackDirection > 0f ? edgeFraction : 1f - edgeFraction;
-        }
         Quaternion framingRotation = Quaternion.Euler(0f, actionYaw, 0f);
         destination.x = CalculateCameraXForScreenAnchor(
-            screenAnchor, destination.z, framingRotation, anchorViewportX, desiredSize)
-            + zoomOffset.x;
-        destination += GetCombatEdgeCameraOffset(screenAnchor);
+            screenAnchor, destination.z, framingRotation, 0.5f, desiredSize) + zoomOffset.x;
+        if (isStatusSkill)
+            destination += GetCombatEdgeCameraOffset(screenAnchor);
 
-        FitPlaneActionFrame(ref destination, ref desiredSize, framingRotation, caster, targets, fixedWorldTarget);
-
-        // Normal attacks obey the inspector clamp. A direct grid movement may already
-        // have placed the camera beyond that range. Clamping the *first* frame of the
-        // next action would snap the camera back into the grid.
-        bool keepMovementXY = false;
-        if (keepMovementXY)
-        {
-            destination.x = movementCameraPosition.x;
-            destination.y = movementCameraPosition.y;
-        }
-
-        // Combat actions use the same unrestricted framing as direct movement.
-        // Do not snap back to the inspector's normal/selection camera bounds.
+        FitPlaneActionFrame(ref destination, ref desiredSize, framingRotation, caster, targets,
+            fixedWorldTarget, isStatusSkill ? null : screenAnchor);
         float duration = useRangedFrame ? rangedExecutionZoomDuration : zoomDuration;
         routine = StartCoroutine(MoveCamera(
             destination, desiredSize, duration, false,
@@ -1649,7 +1563,7 @@ public class BattleCameraController : MonoBehaviour
 
     // Check actual projection after pitch/yaw and edge offsets. Preserve the legacy framing path.
     private void FitPlaneActionFrame(ref Vector3 destination, ref float size, Quaternion rotation,
-        Transform caster, IReadOnlyList<Transform> targets, Vector3? fixedWorldTarget)
+        Transform caster, IReadOnlyList<Transform> targets, Vector3? fixedWorldTarget, Vector3? attackAnchor)
     {
         if (boardPresentation == null || !boardPresentation.IsBattleActive) return;
         List<Vector3> points = new();
@@ -1666,6 +1580,11 @@ public class BattleCameraController : MonoBehaviour
             CameraTransform.rotation = rotation;
             for (int attempt = 0; attempt < 80; attempt++)
             {
+                // Recenter at the final depth when widening a tilted attack shot.
+                if (attackAnchor.HasValue)
+                    destination.x = CalculateCameraXForScreenAnchor(
+                        attackAnchor.Value, destination.z, rotation, 0.5f, size) + zoomOffset.x;
+
                 CameraTransform.position = destination;
                 targetCamera.orthographicSize = size;
                 bool visible = true;
@@ -1676,6 +1595,10 @@ public class BattleCameraController : MonoBehaviour
                 if (targetCamera.orthographic) size += 0.25f;
                 else destination.z -= 0.5f;
             }
+
+            if (attackAnchor.HasValue)
+                destination.x = CalculateCameraXForScreenAnchor(
+                    attackAnchor.Value, destination.z, rotation, 0.5f, size) + zoomOffset.x;
         }
         finally
         {
@@ -1759,10 +1682,8 @@ public class BattleCameraController : MonoBehaviour
     // also accounts for the change in camera-relative depth caused by yaw.
     // The grid is indexed by column (five rows per column). The camera is
     // nudged inward near columns 0-1 and 5-6, without enabling world clamps.
-    // This also works with attacks focused between units, not only cell centers.
-    // Both the movement focus and all action/cutscene focuses use this one
-    // world-space offset. The bottom correction applies only at the two outer
-    // columns, not to the center of the battlefield.
+    // Movement, status and introduction framing use this world-space offset.
+    // The bottom correction applies only at the two outer columns.
     private Vector3 GetCombatEdgeCameraOffset(Vector3 focusWorldPosition)
     {
         if (!useCombatEdgeFraming)
@@ -1867,8 +1788,52 @@ public class BattleCameraController : MonoBehaviour
     public void EndZoomFollowTarget()
     {
         gridMovementFocusedUnit = null;
+        dashAttackFollowTarget = null;
         zoomFollowTarget = null;
         zoomFollowVelocity = Vector3.zero;
+    }
+
+    public void BeginDashAttackFollow(Transform attacker)
+    {
+        if (targetCamera == null || attacker == null || hasCinematicCameraState)
+            return;
+
+        EndZoomFollowTarget();
+        if (routine != null)
+        {
+            StopCoroutine(routine);
+            routine = null;
+        }
+
+        RemoveMouseParallax();
+        dashAttackFollowTarget = attacker;
+        hasActiveCombatZoom = true;
+        activeCombatFocusOwner = attacker;
+        activeCombatFocusMode = CombatCameraFocusMode.Melee;
+    }
+
+    public void EndDashAttackFollow(Transform attacker)
+    {
+        if (attacker == null || dashAttackFollowTarget != attacker)
+            return;
+
+        // The last movement step can finish before LateUpdate.
+        HandleDashAttackFollow();
+        dashAttackFollowTarget = null;
+    }
+
+    private void HandleDashAttackFollow()
+    {
+        if (targetCamera == null || dashAttackFollowTarget == null || routine != null)
+            return;
+
+        Vector3 anchor = FocusPosition(dashAttackFollowTarget);
+        Vector3 destination = CameraTransform.position;
+        destination.x = CalculateCameraXForScreenAnchor(
+            anchor, destination.z, CameraTransform.rotation, 0.5f, targetCamera.orthographicSize) + zoomOffset.x;
+        destination.y = anchor.y + zoomOffset.y;
+        // Use the unit's current frame position without movement smoothing or map-edge insets.
+        CameraTransform.position = destination;
     }
 
     public IEnumerator ReturnDefaultIfNotHeld()
@@ -3377,6 +3342,24 @@ public class BattleCameraController : MonoBehaviour
         return defaultPosition.z + zoomZOffset;
     }
 
+    private float GetMeleeZoomZPosition(Transform attacker)
+    {
+        BattleCharacter character = attacker.GetComponentInParent<BattleCharacter>();
+        MonsterUnit monster = character == null ? attacker.GetComponentInParent<MonsterUnit>() : null;
+        int gridIndex = character != null ? character.CurrentGridIndex : monster != null ? monster.MainGridIndex : -1;
+        if (gridIndex < 0)
+            return GetZoomZPosition();
+
+        if (combatEdgeGridManager == null)
+            combatEdgeGridManager = FindFirstObjectByType<GridManager>();
+        GridManager grid = combatEdgeGridManager;
+        if (grid == null || gridIndex >= grid.Width * grid.Height)
+            return GetZoomZPosition();
+
+        return defaultPosition.z + BattleCameraPositionPolicy.ResolveMeleeRowZoomOffset(
+            gridIndex, grid.Height, zoomZOffset, meleeZoomRowStep);
+    }
+
     private float GetCharacterSelectionFocusZPosition()
     {
         return defaultPosition.z + characterSelectionFocusZOffset;
@@ -3555,7 +3538,6 @@ public class BattleCameraController : MonoBehaviour
         monsterInfoFocusXMultiplier = Mathf.Max(0f, monsterInfoFocusXMultiplier);
         monsterInfoFocusDuration = Mathf.Max(0f, monsterInfoFocusDuration);
         zoomSize = Mathf.Max(0.1f, zoomSize);
-        rangedCasterScreenEdgePadding = Mathf.Clamp(rangedCasterScreenEdgePadding, 0.05f, 0.4f);
         zoomDuration = Mathf.Max(0f, zoomDuration);
         returnDuration = Mathf.Max(0f, returnDuration);
         battleEffectReturnLeadTime = Mathf.Max(0f, battleEffectReturnLeadTime);

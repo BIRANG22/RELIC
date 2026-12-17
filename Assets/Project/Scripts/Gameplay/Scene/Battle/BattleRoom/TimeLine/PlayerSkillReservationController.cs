@@ -2006,19 +2006,18 @@ public class PlayerSkillReservationController : MonoBehaviour
 
         if (isCurrentCasterGridIndex)
         {
-            List<PlayerReservedCommand> selfFlipCommands = BuildMoveReservationCommands(
-                selectedGridIndex,
-                new List<Vector2Int> { Vector2Int.zero }
-            );
-
-            if (selfFlipCommands.Count <= 0)
+            EnsureTimelineController();
+            if (timelineController == null)
+            {
+                ShowBattleWarning(GameLocalization.Get(LocalizationKeys.Warning.TimelineControllerMissing));
                 return;
+            }
 
-            bool selfFlipConfirmed = ConfirmCommands(selfFlipCommands);
-
-            // A completed move is a single action selection. Do not keep move mode active.
-            if (selfFlipConfirmed)
+            if (timelineController.TryReserveFacingFlip(currentUserRuntime, currentSkillData))
+            {
+                PlayReservationConfirmSfx();
                 ClearPreview();
+            }
             return;
         }
 

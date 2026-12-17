@@ -9,7 +9,6 @@ namespace Relic.Gameplay.Monster
     {
         private const string MoveSkillId = "S_Monster_03";
         private const string AttackSkillId = "S_Monster_04";
-        private const string ResidueGridEffectId = "GR_Residue";
 
         // 같은 예약 턴에서 먼저 계획한 블롭의 목표를 공유합니다.
         private static readonly Dictionary<MonsterUnit, int> reservedTargets = new();
@@ -187,7 +186,7 @@ namespace Relic.Gameplay.Monster
                     Vector2Int step = fallbackMoveDirections[d];
                     if (!CanMonsterMove(monsterUnit, gridManager, step)) continue;
                     int next = GetProjectedMainGridIndex(monsterUnit, gridManager, step);
-                    if (next < 0 || IsRiskyGridEffectDestination(next, gridEffectController)) continue;
+                    if (next < 0 || IsRiskyGroundEffect(monsterUnit, next, gridEffectController)) continue;
                     Vector2Int nextCoord = gridManager.IndexToCoord(next);
                     int score = Mathf.Abs(targetCoord.y - nextCoord.y) * 10 +
                                 Mathf.Abs(targetCoord.x - nextCoord.x);
@@ -273,7 +272,7 @@ namespace Relic.Gameplay.Monster
                         continue;
 
                     int cost = costs[current] + 10 +
-                        (IsRiskyGridEffectDestination(next, gridEffectController) ? 1000 : 0);
+                        (IsRiskyGroundEffect(monsterUnit, next, gridEffectController) ? 1000 : 0);
                     if (cost >= costs[next]) continue;
                     costs[next] = cost;
                     initialSteps[next] = current == origin ? direction : initialSteps[current];
@@ -530,7 +529,7 @@ namespace Relic.Gameplay.Monster
                         targetGridIndex,
                         attackSkill,
                         gridManager);
-                bool isRisky = IsRiskyGridEffectDestination(projectedGridIndex, gridEffectController);
+                bool isRisky = IsRiskyGroundEffect(monsterUnit, projectedGridIndex, gridEffectController);
                 int targetDistance =
                     Mathf.Abs(targetCoord.x - projectedCoord.x) +
                     Mathf.Abs(targetCoord.y - projectedCoord.y);
@@ -615,7 +614,7 @@ namespace Relic.Gameplay.Monster
                         targetGridIndex,
                         attackSkill,
                         gridManager);
-                bool isRisky = IsRiskyGridEffectDestination(projectedGridIndex, gridEffectController);
+                bool isRisky = IsRiskyGroundEffect(monsterUnit, projectedGridIndex, gridEffectController);
 
                 bool isBetter = bestOffset == Vector2Int.zero;
 
@@ -716,7 +715,7 @@ namespace Relic.Gameplay.Monster
                     // Another monster may vacate its cell on a subsequent turn.
                     // Penalize that future route, but never move into it right now.
                     int stepCost = 10 + (occupiedByMonster ? 100 : 0) +
-                        (IsRiskyGridEffectDestination(next, gridEffectController) ? 1000 : 0);
+                        (IsRiskyGroundEffect(monsterUnit, next, gridEffectController) ? 1000 : 0);
                     int newCost = cost[current] + stepCost;
                     if (newCost >= cost[next])
                         continue;
@@ -774,57 +773,6 @@ namespace Relic.Gameplay.Monster
             }
 
             return bestDistance;
-        }
-
-        private static bool IsCharacterCollisionMoveCandidate(
-            MonsterUnit monsterUnit,
-            int projectedGridIndex,
-            int targetGridIndex,
-            BattleGridEffectController gridEffectController)
-        {
-            if (monsterUnit == null || projectedGridIndex < 0 || targetGridIndex < 0)
-                return false;
-
-            if (projectedGridIndex != targetGridIndex)
-                return false;
-
-            if (gridEffectController != null && gridEffectController.IsBlocked(projectedGridIndex))
-                return false;
-
-            if (BattleOccupancyService.IsOccupiedByMonster(projectedGridIndex, monsterUnit))
-                return false;
-
-            if (!BattleOccupancyService.TryGetCharacterAtGrid(
-                    projectedGridIndex,
-                    out BattleCharacter character) ||
-                character == null ||
-                character.RuntimeData == null ||
-                character.RuntimeData.IsDead)
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool IsRiskyGridEffectDestination(
-            int gridIndex,
-            BattleGridEffectController gridEffectController)
-        {
-            if (gridIndex < 0 || gridEffectController == null)
-                return false;
-
-            if (!gridEffectController.State.TryGetEffectId(gridIndex, out string gridEffectId) ||
-                string.IsNullOrWhiteSpace(gridEffectId))
-            {
-                return false;
-            }
-
-            // 점액은 몬스터에게 적용되지 않으므로 블롭에게 위험 지형이 아닙니다.
-            return !string.Equals(
-                gridEffectId,
-                ResidueGridEffectId,
-                System.StringComparison.OrdinalIgnoreCase);
         }
 
         private int FindNearestAttackableCharacterTarget(

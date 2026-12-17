@@ -676,33 +676,12 @@ namespace Relic.Gameplay.Monster
         }
 
         private static bool IsHorizontalDashPathClear(
-            GridManager gridManager,
-            Vector2Int originCoord,
-            Vector2Int targetCoord,
-            int targetGridIndex,
-            HashSet<int> occupiedIndices,
-            HashSet<int> blockedGridEffectIndices)
+            GridManager gridManager, Vector2Int originCoord, Vector2Int targetCoord,
+            int targetGridIndex, HashSet<int> occupiedIndices, HashSet<int> blockedGridEffectIndices)
         {
-            if (gridManager == null || originCoord.y != targetCoord.y || originCoord.x == targetCoord.x)
-                return false;
-
-            int direction = targetCoord.x > originCoord.x ? 1 : -1;
-
-            for (int x = originCoord.x + direction; x != targetCoord.x; x += direction)
-            {
-                Vector2Int checkCoord = new(x, originCoord.y);
-
-                if (!gridManager.IsValidCoord(checkCoord))
-                    return false;
-
-                int checkIndex = gridManager.CoordToIndex(checkCoord);
-
-                if (occupiedIndices.Contains(checkIndex) || blockedGridEffectIndices.Contains(checkIndex))
-                    return false;
-            }
-
-            // 대상 칸은 살아 있는 캐릭터가 점유하고 있어도 정상 공격 대상입니다.
-            return gridManager.IsValidCoord(targetCoord) && targetGridIndex >= 0;
+            return targetGridIndex >= 0 &&
+                   IsHorizontalAttackPathClear(gridManager, originCoord, targetCoord,
+                       index => occupiedIndices.Contains(index) || blockedGridEffectIndices.Contains(index));
         }
 
         private static void AddMoveActions(

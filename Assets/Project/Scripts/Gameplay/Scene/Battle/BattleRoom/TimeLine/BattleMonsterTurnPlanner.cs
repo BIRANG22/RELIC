@@ -7,7 +7,7 @@ using Relic.Gameplay.Data;
 using Relic.Gameplay.Monster;
 using UnityEngine;
 
-public class BattleMonsterTurnPlanner : MonoBehaviour
+public partial class BattleMonsterTurnPlanner : MonoBehaviour
 {
     [Header("Timeline")]
     [SerializeField] private BattleTimelineController timelineController;
@@ -643,6 +643,8 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
         {
             CurrentTurn = plannedBattleTurn
         };
+        var occupancy = new MonsterReservationOccupancy(gridManager, monsterUnits);
+        var linkedMoves = new List<LinkedMoveRequest>();
 
         for (int i = 0; i < monsterUnits.Count; i++)
         {
@@ -698,6 +700,9 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
                 if (aiWatch.Elapsed.TotalMilliseconds >= slowMonsterThresholdMs)
                     UnityEngine.Debug.Log($"[MonsterReservationPerf] AI Monster:{runtime.MonsterId} Grid:{monsterUnit.MainGridIndex} Time:{aiWatch.Elapsed.TotalMilliseconds:F2}ms Actions:{plan?.Actions?.Count ?? 0}", this);
             }
+
+            if (plan?.LinkedMove != null)
+                linkedMoves.Add(new LinkedMoveRequest(monsterUnit, plan.LinkedMove, DataManager.Instance.MonsterSkillDatabase));
 
             if (plan == null || plan.Actions == null || plan.Actions.Count <= 0)
                 continue;
@@ -881,7 +886,7 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
                     action.MoveOffset != Vector2Int.zero &&
                     (isCinderMove
                         ? WouldCinderDestinationConflict(monsterUnit, action.MoveOffset, slotIndex, monsterUnits, plans)
-                        : WouldVoluntaryMoveCollide(monsterUnit, action.MoveOffset, monsterUnits, plans)))
+                        : occupancy.WouldCollide(monsterUnit, action.MoveOffset, slotIndex, plans)))
                 {
                     if ((runtime.MonsterId == "Mon_08" || runtime.MonsterId == "Mon_11") && action.MoveOffset != Vector2Int.zero)
                         UnityEngine.Debug.LogWarning($"[MonsterMoveReservation] {runtime.MonsterId}: 이동 예약 충돌 거부, Offset={action.MoveOffset}, Slot={slotIndex + 1}");
@@ -905,6 +910,7 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
             }
         }
 
+        ReserveLinkedMonsterMoves(linkedMoves, occupancy, plans);
         AssignMonsterMergedFlips(plans);
         return plans;
     }
@@ -1128,87 +1134,6 @@ public class BattleMonsterTurnPlanner : MonoBehaviour
                 return true;
         }
         return false;
-    }
-
-    // Conservatively reserve the swept footprint of previously planned voluntary moves.
-    // This also catches diagonal crossings and routes through occupied starting cells.
-    private bool WouldVoluntaryMoveCollide(
-        MonsterUnit movingUnit,
-        Vector2Int offset,
-        List<MonsterUnit> allUnits,
-        List<MonsterReservedCommandPlan> pendingPlans)
-    {
-        if (movingUnit == null || gridManager == null)
-            return true;
-
-        HashSet<int> proposed = BuildSweptFootprint(movingUnit, offset);
-        if (proposed.Count == 0)
-            return true;
-
-        // Never voluntarily enter or pass through another monster's current footprint.
-        if (allUnits != null)
-        {
-            foreach (MonsterUnit other in allUnits)
-            {
-                if (other == null || other == movingUnit || other.RuntimeData == null ||
-                    other.RuntimeData.IsDead)
-                    continue;
-
-                foreach (int occupiedIndex in other.OccupiedGridIndices)
-                    if (proposed.Contains(occupiedIndex))
-                        return true;
-            }
-        }
-
-        if (pendingPlans == null || allUnits == null)
-            return false;
-
-        foreach (MonsterReservedCommandPlan pending in pendingPlans)
-        {
-            MonsterReservedCommand previous = pending.Command;
-            if (previous == null || previous.UserRuntime == null ||
-                previous.UserRuntime == movingUnit.RuntimeData ||
-                previous.IsPortalMove || previous.MoveOffset == Vector2Int.zero ||
-                previous.SkillData == null ||
-                previous.SkillData.TimelineNotation != TimelineActionType.Move)
-                continue;
-
-            MonsterUnit previousUnit = allUnits.Find(u =>
-                u != null && u.RuntimeData == previous.UserRuntime);
-            if (previousUnit == null)
-                continue;
-
-            HashSet<int> reserved = BuildSweptFootprint(previousUnit, previous.MoveOffset);
-            reserved.IntersectWith(proposed);
-            if (reserved.Count > 0)
-                return true;
-        }
-        return false;
-    }
-
-    private HashSet<int> BuildSweptFootprint(MonsterUnit unit, Vector2Int offset)
-    {
-        HashSet<int> indices = new HashSet<int>();
-        if (unit == null || gridManager == null || unit.OccupiedGridIndices == null)
-            return indices;
-
-        // Cover both axis orders for diagonal moves: a corner-cut must not bypass a unit.
-        int minX = Mathf.Min(0, offset.x);
-        int maxX = Mathf.Max(0, offset.x);
-        int minY = Mathf.Min(0, offset.y);
-        int maxY = Mathf.Max(0, offset.y);
-        foreach (int startIndex in unit.OccupiedGridIndices)
-        {
-            Vector2Int start = gridManager.IndexToCoord(startIndex);
-            for (int x = minX; x <= maxX; x++)
-                for (int y = minY; y <= maxY; y++)
-                {
-                    Vector2Int cell = start + new Vector2Int(x, y);
-                    if (gridManager.IsValidCoord(cell))
-                        indices.Add(gridManager.CoordToIndex(cell));
-                }
-        }
-        return indices;
     }
 
     private int ResolveMonsterActionSlot(

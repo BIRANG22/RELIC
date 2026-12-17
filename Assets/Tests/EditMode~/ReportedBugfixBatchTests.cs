@@ -142,7 +142,7 @@ public sealed class ReportedBugfixBatchTests
     }
 
     [Test]
-    public void CharacterChange_CancelsOnlyUnmergedFacingFlips()
+    public void CharacterChange_PreservesStandaloneFacingFlips()
     {
         string source = System.IO.File.ReadAllText(
             "Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/TimeLine/BattleTimelineController.cs");
@@ -155,9 +155,7 @@ public sealed class ReportedBugfixBatchTests
             System.StringComparison.Ordinal);
         string block = source.Substring(method, next - method);
 
-        StringAssert.Contains("bool characterIdChanged", block);
-        StringAssert.Contains("if (characterIdChanged)", block);
-        StringAssert.Contains("CancelUnmergedFacingFlips();", block);
+        StringAssert.DoesNotContain("CancelUnmergedFacingFlips", source);
         StringAssert.DoesNotContain("ClearAllPlayerReservations", block);
 
         int clearMethod = source.IndexOf(
@@ -168,7 +166,46 @@ public sealed class ReportedBugfixBatchTests
             clearMethod,
             System.StringComparison.Ordinal);
         string clearBlock = source.Substring(clearMethod, clearNext - clearMethod);
-        StringAssert.Contains("CancelUnmergedFacingFlips();", clearBlock);
+        StringAssert.DoesNotContain("ClearAllPlayerReservations", clearBlock);
+    }
+
+    [Test]
+    public void StandaloneFacingFlip_MarksOnlyTheNextActionByItsOwner()
+    {
+        var pending = new System.Collections.Generic.HashSet<string>();
+        var first = new Relic.Gameplay.Data.CharacterRuntimeData { CharacterId = "first" };
+        var second = new Relic.Gameplay.Data.CharacterRuntimeData { CharacterId = "second" };
+        var skill = new Relic.Gameplay.Data.SkillMasterData();
+        var flip = new PlayerReservedCommand(first, skill);
+        flip.SetFacingFlipCommand();
+        var firstAction = new PlayerReservedCommand(first, skill);
+        var secondAction = new PlayerReservedCommand(second, skill);
+
+        Assert.That(BattleTimelineBarUI.TrackPriorFacingFlip(pending, flip), Is.False);
+        Assert.That(BattleTimelineBarUI.TrackPriorFacingFlip(pending, secondAction), Is.False);
+        bool mark = BattleTimelineBarUI.TrackPriorFacingFlip(pending, firstAction);
+        Assert.That(BattleTimelinePreviewEntry.CreatePlayer(1, 0, firstAction, 0, mark).HasMergedFacingFlip, Is.True);
+        Assert.That(firstAction.FlipBeforeAction, Is.False);
+        Assert.That(BattleTimelineBarUI.TrackPriorFacingFlip(pending, firstAction), Is.False);
+    }
+
+    [Test]
+    public void TurnExecution_AppliesStandaloneFacingFlipWithoutMoving()
+    {
+        string root = "Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/";
+        string executor = System.IO.File.ReadAllText(root + "BattleTurnExecutor.cs");
+        StringAssert.DoesNotContain("CancelUnmergedFacingFlips", executor);
+
+        string runner = System.IO.File.ReadAllText(root + "Actionrunner/BattleActionRunner.cs");
+        int start = runner.IndexOf("if (command.IsFacingFlipCommand)", System.StringComparison.Ordinal);
+        int move = runner.IndexOf("if (command.ReservedMoveGridIndex >= 0)", start, System.StringComparison.Ordinal);
+        StringAssert.Contains(
+            "ExecutePlayerCommandAndNotify(command, timelineSlotIndex, null)",
+            runner.Substring(start, move - start));
+
+        int flip = runner.IndexOf("if (command.IsFacingFlipCommand)", move, System.StringComparison.Ordinal);
+        int action = runner.IndexOf("ApplyFlipBeforePlayerAction(command)", flip, System.StringComparison.Ordinal);
+        StringAssert.Contains("ApplyPlayerFacingDirection(command, command.Direction)", runner.Substring(flip, action - flip));
     }
 
     [Test]

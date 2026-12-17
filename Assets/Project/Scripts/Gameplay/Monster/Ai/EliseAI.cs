@@ -274,20 +274,10 @@ namespace Relic.Gameplay.Monster
         private BattleCharacter FindFarthestPlayer(
             MonsterUnit unit, BattleCharacter[] players, GridManager gridManager)
         {
-            if (unit.MainGridIndex < 0 || players == null) return null;
-            Vector2Int origin = gridManager.IndexToCoord(unit.MainGridIndex);
-            BattleCharacter farthest = null;
-            int best = int.MinValue;
-            foreach (BattleCharacter player in players)
-            {
-                if (!IsAlivePlayer(player) || player.CurrentGridIndex < 0) continue;
-                Vector2Int pos = gridManager.IndexToCoord(player.CurrentGridIndex);
-                int distance = Mathf.Abs(origin.x - pos.x) + Mathf.Abs(origin.y - pos.y);
-                if (distance <= best) continue;
-                best = distance;
-                farthest = player;
-            }
-            return farthest;
+            return SelectTargetByDistance(
+                unit.MainGridIndex, players, gridManager, default(BattleCharacter),
+                player => IsAlivePlayer(player) ? player.CurrentGridIndex : -1,
+                farthest: true, useCardinalDistance: true);
         }
 
         private void AddSpiderSpawnAction(

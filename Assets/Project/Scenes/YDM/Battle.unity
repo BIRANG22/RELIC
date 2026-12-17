@@ -116689,7 +116689,8 @@ MonoBehaviour:
     m_RotationOrder: 4
   zoomOffset: {x: 0, y: 0.35}
   usePositionZZoom: 1
-  zoomZOffset: 5
+  zoomZOffset: 3.5
+  meleeZoomRowStep: 0.5
   useOrthographicSizeZoom: 0
   battleEffectReturnLeadTime: 0.05
   enableActionDirectionYaw: 0
@@ -116698,12 +116699,12 @@ MonoBehaviour:
   compensateActionYawFrame: 1
   actionFramePadding: 0.2
   actionFrameMinHalfHeight: 1.1
-  rangedCasterScreenEdgePadding: 0.15
   useCombatEdgeFraming: 1
   leftEdgeCameraInset: 3
   rightEdgeCameraInset: 3
   bottomEdgeCameraInset: 1.4
-  rangedExecutionZoomZOffset: 0
+  rangedExecutionZoomZOffset: 1
+  statusExecutionZoomZOffset: 0
   rangedExecutionZoomDuration: 0.3
   combatTargetFocusDuration: 0.38
   combatTargetFocusMaxDistance: 0

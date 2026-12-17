@@ -129,6 +129,11 @@ public class BattleGridEffectController : MonoBehaviour
         return service.IsBlocked(state, gridIndex);
     }
 
+    public bool CanAffectMonster(int gridIndex, MonsterRuntimeData monster)
+    {
+        return EnsureDependencies() && service.CanAffectMonster(state, gridIndex, monster);
+    }
+
     public bool HasEffect(int gridIndex)
     {
         return state.TryGetEffectId(gridIndex, out _);
@@ -621,12 +626,6 @@ public class BattleGridEffectController : MonoBehaviour
             return BattleGridEffectApplyResult.None;
 
         if (!EnsureDependencies())
-            return BattleGridEffectApplyResult.None;
-
-        // 베스파는 공중 유닛이므로 통과 가능한 지상 그리드 효과를 받지 않습니다.
-        // 통과 불가 지형은 기존 이동 및 돌진 경로 검사에서 계속 차단합니다.
-        if (string.Equals(monster.RuntimeData.MonsterId, "Mon_05", System.StringComparison.OrdinalIgnoreCase) &&
-            !service.IsBlocked(state, gridIndex))
             return BattleGridEffectApplyResult.None;
 
         int hpBefore = monster.RuntimeData.CurrentHP;

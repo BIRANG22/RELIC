@@ -325,6 +325,9 @@ public class BattleActionBatchBuilder
         if (character != null && character.CurrentGridIndex >= 0)
             info.CurrentCells.Add(character.CurrentGridIndex);
 
+        if (command.IsFacingFlipCommand)
+            return info;
+
         if (command.ReservedMoveGridIndex >= 0)
         {
             info.IsMove = true;

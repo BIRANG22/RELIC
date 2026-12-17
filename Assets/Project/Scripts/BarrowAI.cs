@@ -652,48 +652,9 @@ namespace Relic.Gameplay.Monster
                 gridManager);
         }
 
-        private BattleCharacter FindFarthestPlayerFromGrid(
-            int originGridIndex,
-            GridManager gridManager)
+        private BattleCharacter FindFarthestPlayerFromGrid(int originGridIndex, GridManager gridManager)
         {
-            if (originGridIndex < 0 || gridManager == null)
-                return null;
-
-            BattleCharacter[] players = FindPlayers();
-            Vector2Int origin = gridManager.IndexToCoord(originGridIndex);
-
-            BattleCharacter farthest = null;
-            int tiedCount = 0;
-            for (int i = 0; i < players.Length; i++)
-            {
-                BattleCharacter player = players[i];
-
-                if (!IsAlivePlayer(player) || player.CurrentGridIndex < 0)
-                    continue;
-
-                Vector2Int playerCoord = gridManager.IndexToCoord(player.CurrentGridIndex);
-                if (farthest != null)
-                {
-                    int comparison = CompareTargetDistance(origin, playerCoord,
-                        gridManager.IndexToCoord(farthest.CurrentGridIndex));
-                    if (comparison < 0)
-                        continue;
-                    if (comparison == 0)
-                    {
-                        tiedCount++;
-                        if (BattleRandom.Range(0, tiedCount) != 0)
-                            continue;
-                    }
-                    else
-                        tiedCount = 1;
-                }
-                else
-                    tiedCount = 1;
-
-                farthest = player;
-            }
-
-            return farthest;
+            return FindPlayerByDistance(originGridIndex, gridManager, farthest: true);
         }
 
         private static List<int> BuildArcShotRange(

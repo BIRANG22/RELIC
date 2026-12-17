@@ -61,7 +61,7 @@ namespace Relic.Gameplay.Data
             public bool Available;
             public string AreaMapId;
             public GameObject AreaBackground;
-            [Tooltip("Use the standard seven-layer exploration generation rules.")]
+            [Tooltip("Generate empty middle layers. Layers with rooms use their configured maps and slots.")]
             public bool GenerateMiddleLayers;
             public string ShopMapId;
             public string RestMapId;
@@ -179,25 +179,31 @@ namespace Relic.Gameplay.Data
                 CreateNode(stage, stage.StartLayer, "Start", area, stage.AreaBackground ?? PickBackground(stage, stage.StartLayer))
             });
 
-            if (stage.GenerateMiddleLayers)
+            var fixedRoomsByLayer = new Dictionary<int, List<GeneratedMapNodeData>>();
+            foreach (AuthoredLayer definition in stage.MiddleLayers)
             {
-                if (!TryBuildGeneratedMiddleLayers(stage, pool, removeRest, removeShop, layers))
+                if (definition == null || definition.Rooms == null || definition.Rooms.Count == 0)
+                    continue;
+
+                int layer = definition.Layer;
+                if (layer <= stage.StartLayer || layer >= stage.BossLayer ||
+                    fixedRoomsByLayer.ContainsKey(layer) ||
+                    !TryBuildAuthoredLayer(stage, definition, pool, out var rooms))
                     return false;
+
+                fixedRoomsByLayer.Add(layer, rooms);
+                authoredLayers.Add(layer);
             }
-            else
+
+            if (authoredLayers.Count == stage.BossLayer - stage.StartLayer - 1)
             {
                 for (int layer = stage.StartLayer + 1; layer < stage.BossLayer; layer++)
-                {
-                    AuthoredLayer definition = stage.MiddleLayers.Find(candidate => candidate != null && candidate.Layer == layer);
-                    if (!TryBuildAuthoredLayer(stage, definition, pool, out var rooms))
-                        return false;
-
-                    layers.Add(rooms);
-                    authoredLayers.Add(layer);
-                }
-
-                if (stage.MiddleLayers.Count != stage.BossLayer - stage.StartLayer - 1)
-                    return false;
+                    layers.Add(fixedRoomsByLayer[layer]);
+            }
+            else if (!stage.GenerateMiddleLayers ||
+                     !TryBuildGeneratedMiddleLayers(stage, pool, removeRest, removeShop, fixedRoomsByLayer, layers))
+            {
+                return false;
             }
 
             layers.Add(new List<GeneratedMapNodeData>
@@ -239,18 +245,34 @@ namespace Relic.Gameplay.Data
 
         private static bool TryBuildGeneratedMiddleLayers(
             StageDefinition stage, IReadOnlyList<MapData> pool, bool removeRest, bool removeShop,
+            Dictionary<int, List<GeneratedMapNodeData>> fixedRoomsByLayer,
             List<List<GeneratedMapNodeData>> layers)
         {
             const int bossOffset = 8;
             if (stage.BossLayer - stage.StartLayer != bossOffset)
                 return false;
 
-            MapData shop = FindMap(pool, stage.StageId, stage.ShopMapId);
-            MapData rest = FindMap(pool, stage.StageId, stage.RestMapId);
-            if ((!removeShop && shop?.Type != "Shop") || (!removeRest && rest?.Type != "Rest"))
-                return false;
+            bool fixedShop = false;
+            bool fixedRest = false;
+            foreach (List<GeneratedMapNodeData> fixedRooms in fixedRoomsByLayer.Values)
+            {
+                fixedShop |= fixedRooms.Exists(room => room.Type == "Shop");
+                fixedRest |= fixedRooms.Exists(room => room.Type == "Rest");
+            }
 
             int shopOffset = BattleRandom.Range(4, 6);
+            if (fixedRoomsByLayer.ContainsKey(stage.StartLayer + shopOffset))
+                shopOffset = 9 - shopOffset;
+
+            bool addShop = !removeShop && !fixedShop &&
+                           !fixedRoomsByLayer.ContainsKey(stage.StartLayer + shopOffset);
+            bool addRest = !removeRest && !fixedRest &&
+                           !fixedRoomsByLayer.ContainsKey(stage.StartLayer + 7);
+            MapData shop = addShop ? FindMap(pool, stage.StageId, stage.ShopMapId) : null;
+            MapData rest = addRest ? FindMap(pool, stage.StageId, stage.RestMapId) : null;
+            if ((addShop && shop?.Type != "Shop") || (addRest && rest?.Type != "Rest"))
+                return false;
+
             var sizes = new int[bossOffset];
             for (int offset = 1; offset < bossOffset; offset++)
                 sizes[offset] = BattleRandom.Range(2, 4);
@@ -263,14 +285,46 @@ namespace Relic.Gameplay.Data
             if (elite5 + elite6 + elite7 == 0)
                 elite5 = 1;
 
+            bool fixed5 = fixedRoomsByLayer.TryGetValue(stage.StartLayer + 5, out var rooms5);
+            bool fixed6 = fixedRoomsByLayer.TryGetValue(stage.StartLayer + 6, out var rooms6);
+            bool fixed7 = fixedRoomsByLayer.TryGetValue(stage.StartLayer + 7, out var rooms7);
+            if (fixed5 || fixed6 || fixed7)
+            {
+                if (fixed5)
+                    elite5 = rooms5.FindAll(room => room.Type == "Elite").Count;
+                if (fixed6)
+                    elite6 = rooms6.FindAll(room => room.Type == "Elite").Count;
+                if (fixed7)
+                    elite7 = rooms7.FindAll(room => room.Type == "Elite").Count;
+
+                if (!fixed6 && elite5 >= 2)
+                    elite6 = 0;
+                if (!fixed5 && elite6 >= 2)
+                    elite5 = Math.Min(elite5, 1);
+                if (!fixed7 && elite5 >= 2)
+                    elite7 = Math.Min(elite7, 1);
+                if (elite5 + elite6 + elite7 == 0)
+                {
+                    if (!fixed5) elite5 = 1;
+                    else if (!fixed6) elite6 = 1;
+                    else if (!fixed7 && sizes[7] > (addRest ? restCount : 0)) elite7 = 1;
+                }
+            }
+
             bool nextExtraIsBattle = BattleRandom.Range(0, 2) == 0;
             for (int offset = 1; offset < bossOffset; offset++)
             {
                 int layer = stage.StartLayer + offset;
+                if (fixedRoomsByLayer.TryGetValue(layer, out var fixedRooms))
+                {
+                    layers.Add(fixedRooms);
+                    continue;
+                }
+
                 var rooms = new List<GeneratedMapNodeData>();
-                if (offset == shopOffset && !removeShop)
+                if (offset == shopOffset && addShop)
                     rooms.Add(CreateNode(stage, layer, "Shop", shop, PickBackground(stage, layer)));
-                if (offset == 7 && !removeRest)
+                if (offset == 7 && addRest)
                     for (int i = 0; i < restCount; i++)
                         rooms.Add(CreateNode(stage, layer, "Rest", rest, stage.RestBackground));
 
