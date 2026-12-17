@@ -379,11 +379,13 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         returnTarget = scope.selected;
         scope.regionIndex = ConsumableRegion;
         scope.selected = regionTargets[0];
+        if (consumables != null) consumables.SetGamepadSelectionActive(true);
         return true;
     }
 
     internal void ExitConsumableSelection()
     {
+        if (consumables != null) consumables.SetGamepadSelectionActive(false);
         if (!IsSelectingConsumable) return;
         scope.regionIndex = returnRegion;
         scope.selected = returnTarget;

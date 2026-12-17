@@ -28,11 +28,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private Image cachedRarityColorImage;
     private Color originalRarityImageColor;
 
-    [Header("Rarity Indicator VFX (item/Background)")]
-    [Tooltip("One shared VFX prefab spawned beneath item/Background and tinted by the reward relic rarity.")]
-    [SerializeField] private GameObject rarityIndicatorVfxPrefab;
-    [SerializeField] private Vector3 rarityIndicatorVfxOffset = Vector3.zero;
-    [SerializeField] private Vector3 rarityIndicatorVfxScale = Vector3.one;
     private GameObject activeRarityIndicatorVfx;
 
     [Header("Rarity Indicator VFX (item/Itemimage - above Icon)")]
@@ -84,10 +79,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private CanvasGroup tooltipCanvasGroup;
     private Coroutine tooltipFadeCoroutine;
     private Vector2Int lastTooltipScreenSize;
-
-    [Header("Equipped Relic Slot Lines")]
-    [SerializeField] private Color equippedRelicLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-    [SerializeField] private Color emptyRelicLineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
 
     [Serializable]
     private sealed class CharacterReferences
@@ -816,20 +807,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         if (current == null) return;
 
         Color color = GetCurrentRelicRarityColor();
-        if (rarityIndicatorVfxPrefab != null)
-        {
-            Transform background = transform.Find("item/Background");
-            if (background != null)
-            {
-                activeRarityIndicatorVfx = CreateRarityIndicatorVfx(
-                    rarityIndicatorVfxPrefab, background, rarityIndicatorVfxOffset,
-                    rarityIndicatorVfxScale, "_RarityIndicatorVFX", color);
-                activeRarityIndicatorVfx.transform.SetAsLastSibling();
-            }
-            else
-                Debug.LogWarning("[BattleRewardRelicPanelUI] item/Background not found for rarity indicator VFX.", this);
-        }
-
         if (itemIconRarityVfxPrefab != null)
         {
             Transform itemImage = transform.Find("item/Itemimage");
@@ -1137,21 +1114,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         if (rewardName != null) rewardName.text = relic != null ? GameDataLocalization.RelicName(relic) : current.RewardId;
         if (rewardRarity != null) rewardRarity.text = relic != null ? GameDataLocalization.RelicRarity(relic) : string.Empty;
         RelicDescriptionPresenter.Set(rewardEffect, relic != null ? GameDataLocalization.RelicEffectDescription(relic) : string.Empty);
-        if (rarityLine != null && relic != null)
-        {
-            Color color = commonColor;
-            if (!RecordPanelUI.TryGetCachedRarityDisplayColor(relic.Rarity, out color))
-            {
-                switch (RelicRarityUtility.GetRevealRank(ParseRarity(relic.Rarity)))
-                {
-                    case 2: color = rareColor; break;
-                    case 3: color = epicColor; break;
-                    case 4: color = uniqueColor; break;
-                    default: color = commonColor; break;
-                }
-            }
-            rarityLine.color = color;
-        }
         ApplyRarityColorImage(relic);
         RefreshCharacterNames();
         for (int i = 0; i < entries.Length; i++)
@@ -1179,7 +1141,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
                     Sprite equippedIcon = null;
                     DataManager.Instance.RelicIconDatabase?.TryGetIcon(id, out equippedIcon);
                     SetIcon(e.relics[visible], equippedIcon);
-                    SetRelicLine(e, visible, true);
                     e.tooltipHovers[visible]?.SetRelicId(id);
                     visible++;
                 }
@@ -1187,7 +1148,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
             while (visible < 6)
             {
                 SetIcon(e.relics[visible], null);
-                SetRelicLine(e, visible, false);
                 e.tooltipHovers[visible]?.SetRelicId(null);
                 visible++;
             }
@@ -1367,28 +1327,9 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         EquipTo(characterIndex);
     }
 
+    // 유물 슬롯 Line 색은 바꾸지 않습니다. (씬에 설정된 색을 그대로 씁니다.)
     internal void SetGamepadRelicSlotHighlight(int characterIndex, int slotIndex, bool focused)
     {
-        CharacterEntry entry = entries[characterIndex];
-        Image line = entry?.relicLines[slotIndex];
-        if (line != null)
-        {
-            Color color = equippedRelicLineColor;
-            if (focused)
-                line.color = new Color(1f, 1f, 1f, color.a);
-            else
-                SetRelicLine(entry, slotIndex, entry.tooltipHovers[slotIndex]?.HasRelic == true);
-        }
-    }
-
-    private void SetRelicLine(CharacterEntry entry, int slotIndex, bool occupied)
-    {
-        if (entry == null || slotIndex < 0 || slotIndex >= entry.relicLines.Length)
-            return;
-
-        Image line = entry.relicLines[slotIndex];
-        if (line != null)
-            line.color = occupied ? equippedRelicLineColor : emptyRelicLineColor;
     }
 
     internal void ShowEquippedRelicTooltip(RectTransform slot, string relicId)
@@ -1406,23 +1347,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         SetTooltipText("Name", relicName);
         SetTooltipText("Rarity", GameDataLocalization.RelicRarity(relic));
         SetTooltipText("Detail", relicEffect);
-        Transform rarityLineRoot = FindTooltipChild(tooltipUI, "Line");
-        Image tooltipRarityLine = rarityLineRoot != null ? rarityLineRoot.GetComponent<Image>() : null;
-        if (tooltipRarityLine != null)
-        {
-            Color color = commonColor;
-            if (!RecordPanelUI.TryGetCachedRarityDisplayColor(relic.Rarity, out color))
-            {
-                switch (RelicRarityUtility.GetRevealRank(ParseRarity(relic.Rarity)))
-                {
-                    case 2: color = rareColor; break;
-                    case 3: color = epicColor; break;
-                    case 4: color = uniqueColor; break;
-                    default: color = commonColor; break;
-                }
-            }
-            tooltipRarityLine.color = color;
-        }
         SetTooltipText("Effect", relicEffect);
         Sprite sprite = null;
         DataManager.Instance.RelicIconDatabase?.TryGetIcon(relicId, out sprite);
