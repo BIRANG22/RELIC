@@ -12,7 +12,7 @@ using UnityEngine.Serialization;
 public sealed class LobbyRelicShopPresenter : MonoBehaviour
 {
     private const int RelicDescriptionSlotCount = 3;
-    [Tooltip("선택(호버/패드 포커스)된 유물의 Backline 색입니다. 알파는 Line의 현재 값을 유지합니다.")]
+    [Tooltip("패드 포커스가 있는 유물의 Backline 색입니다. 알파는 Backline의 현재 값을 유지합니다.")]
     [SerializeField] private Color focusedBacklineColor = new Color32(0xDD, 0xDD, 0xDD, 0xFF);
 
     [SerializeField] private Transform[] worldAnchors = new Transform[3];
@@ -1063,7 +1063,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         if (purchased && relicSlotRoots[slotIndex] != null)
             relicSlotRoots[slotIndex].localScale = Vector3.one;
 
-        SetOfferBacklineColor(slotIndex, !purchased && IsOfferHighlighted(slotIndex));
+        SetOfferBacklineColor(slotIndex, !purchased && IsOfferGamepadFocused(slotIndex));
     }
 
     private void UpdateOfferBacklineColors(bool allowFocus)
@@ -1072,19 +1072,17 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         {
             GameObject completed = relicCompletedRoots[i];
             bool purchased = completed != null && completed.activeSelf;
-            SetOfferBacklineColor(i, allowFocus && !purchased && IsOfferHighlighted(i));
+            SetOfferBacklineColor(i, allowFocus && !purchased && IsOfferGamepadFocused(i));
         }
     }
 
-    private bool IsOfferHighlighted(int slotIndex)
+    private bool IsOfferGamepadFocused(int slotIndex)
     {
         GameObject offer = relicOfferRoots[slotIndex];
         if (offer == null || !offer.activeInHierarchy)
             return false;
 
-        return GamepadNavigationRouter.UsingGamepad
-            ? GamepadNavigationRouter.IsGamepadFocused(offer.transform)
-            : GetOfferButton(slotIndex)?.IsHovered == true;
+        return GamepadNavigationRouter.IsGamepadFocused(offer.transform);
     }
 
     private void SetOfferBacklineColor(int slotIndex, bool focused)
