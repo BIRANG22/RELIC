@@ -3324,7 +3324,8 @@ public class BattleSceneController : MonoBehaviour
             return;
 
         InventoryPanelSelectionResetter.ResetAllSelectionsExcept(null);
-        CloseBagPanelsImmediate();
+        // 가방은 이제 BattleHUDCanvas의 bag 탭 안에 고정되어 있어, 예전 메뉴식 '닫힌 위치'로 옮기지 않습니다.
+        // CloseBagPanelsImmediate();
     }
 
     private void CloseBagPanelsImmediate()
