@@ -111,7 +111,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     internal const int ReadyCharacterRegion = 0;
     internal const int ReadyRelicRegion = 1;
     internal const int ReadyCompoundRegion = 2;
-    [SerializeField, Tooltip("Focus lines in Ready region order: CharacterSelect, Relic, Compound.")]
+    [SerializeField, Tooltip("Focus lines in Ready navigation order: Relic, Compound, CharacterSelect, Bag.")]
     private Graphic[] readyRegionLines = System.Array.Empty<Graphic>();
     private Color[] readyRegionOriginalColors;
     public ErosionDifficultyCatalogUI erosionCatalog;
@@ -188,7 +188,9 @@ public sealed class GamepadNavigationScope : MonoBehaviour
 
         bool captureOriginals = readyRegionOriginalColors == null;
         readyRegionOriginalColors ??= new Color[readyRegionLines.Length];
-        Transform focus = visible && selected != null && selected.activeInHierarchy ? selected.transform : null;
+        int focusedRow = visible && selected != null && selected.activeInHierarchy
+            ? GetReadyRowIndex(selected.transform)
+            : -1;
         for (int i = 0; i < readyRegionLines.Length; i++)
         {
             Graphic line = readyRegionLines[i];
@@ -198,7 +200,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             if (captureOriginals)
                 readyRegionOriginalColors[i] = line.color;
 
-            bool focused = focus != null && i < regions.Length && regions[i] != null && focus.IsChildOf(regions[i]);
+            bool focused = i == focusedRow;
             Color color = focused ? readyRegionFocusColor : readyRegionOriginalColors[i];
             color.a = line.color.a;
             if (line.color != color)
