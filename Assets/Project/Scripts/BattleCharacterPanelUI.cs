@@ -1264,38 +1264,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
             if (cancel != null) cancelButton = EnsureButton(cancel);
         }
         if (flip != null) flipButton = EnsureButton(flip);
-        if (flipButton != null)
-        {
-            Image flipBack = FindChildImage(flipButton.transform, "Back");
-            if (flipBack != null)
-            {
-                flipButton.targetGraphic = flipBack;
-                flipButton.transition = Selectable.Transition.ColorTint;
-                ColorBlock colors = flipButton.colors;
-                if (moveButton != null && moveButton.transition == Selectable.Transition.ColorTint)
-                    colors.highlightedColor = moveButton.colors.highlightedColor;
-                colors.pressedColor = colors.highlightedColor;
-                colors.selectedColor = colors.normalColor;
-                flipButton.colors = colors;
-            }
-        }
+        // Flip/EndButton도 다른 버튼처럼 Line을 호버 색 대상으로 둡니다. (Back은 거의 검은색이라 틴트가 보이지 않음)
         Transform end = FindDirectChild(active, "EndButton");
         if (end != null) endButton = EnsureButton(end);
-        if (endButton != null)
-        {
-            Image endBack = FindChildImage(endButton.transform, "Back");
-            if (endBack != null)
-            {
-                endButton.targetGraphic = endBack;
-                endButton.transition = Selectable.Transition.ColorTint;
-                ColorBlock colors = endButton.colors;
-                if (moveButton != null && moveButton.transition == Selectable.Transition.ColorTint)
-                    colors.highlightedColor = moveButton.colors.highlightedColor;
-                colors.pressedColor = colors.highlightedColor;
-                colors.selectedColor = colors.normalColor;
-                endButton.colors = colors;
-            }
-        }
         if (itemButton == null) itemButton = EnsureButton(compound);
         if (skill01Button == null) skill01Button = EnsureButton(skill01);
         if (skill02Button == null) skill02Button = EnsureButton(skill02);

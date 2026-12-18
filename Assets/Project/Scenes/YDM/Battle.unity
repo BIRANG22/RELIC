@@ -7482,7 +7482,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 424317862}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -13045,7 +13045,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 2116025480}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -18491,7 +18491,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 517066691}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -20564,7 +20564,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1060210781}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -24409,7 +24409,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 792947468}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -25809,7 +25809,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 988414055}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -32795,7 +32795,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 733495611}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -33161,7 +33161,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 356426148}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -34988,7 +34988,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 916081309}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -36535,7 +36535,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1800784456}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -38466,7 +38466,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1391587054}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -39225,7 +39225,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 2077868106}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -39908,7 +39908,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 2075238333}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -43861,7 +43861,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1038597451}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -53869,7 +53869,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1133457495}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -55502,7 +55502,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1997798486}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -66364,7 +66364,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 299628408}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -67968,7 +67968,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1026535624}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -68459,7 +68459,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 40467457}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -74662,7 +74662,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 283778162}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -76348,7 +76348,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 709503759}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -83932,7 +83932,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1939856363}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -85629,7 +85629,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 609608354}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -89858,7 +89858,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1411185948}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -94964,7 +94964,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 826322897}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -95317,7 +95317,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1900820045}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -103700,7 +103700,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1603424906}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -106708,7 +106708,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1117127706}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -108192,7 +108192,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 573729122}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -118258,7 +118258,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1810579810}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -122611,7 +122611,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 120951928}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -126085,10 +126085,11 @@ MonoBehaviour:
   moveHoverCostSortingOrder: 12
   nocturnPortalIndicatorOffset: {x: 0, y: 0, z: 0}
   nocturnPortalIndicatorSortingOrder: 13
-  moveHighlightColor: {r: 0.9254902, g: 0.9254902, b: 0.9254902, a: 1}
-  powerHighlightColor: {r: 0.243, g: 0.318, b: 0.698, a: 1}
-  attackHighlightColor: {r: 0.698, g: 0.243, b: 0.271, a: 1}
-  skillHighlightColor: {r: 0.69803923, g: 0.24313724, b: 0.38854674, a: 1}
+  moveHighlightColor: {r: 0.41568628, g: 0.41568628, b: 0.41568628, a: 0.69803923}
+  powerHighlightColor: {r: 0.25882354, g: 0.29411766, b: 0.47058824, a: 0.69803923}
+  attackHighlightColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
+  skillHighlightColor: {r: 0.69803923, g: 0.24313724, b: 0.38854674, a: 0.69803923}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
 --- !u!114 &1832433055
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126117,6 +126118,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gridManager: {fileID: 124704205}
+  useSpreadAnimation: 1
+  spreadStepDelay: 0.04
+  spreadCellDuration: 0.18
 --- !u!4 &1832433057
 Transform:
   m_ObjectHideFlags: 0
@@ -127262,7 +127266,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 636116459}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -146522,7 +146526,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1855323797}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -147546,7 +147550,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 324089391}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000
@@ -147695,7 +147699,7 @@ MonoBehaviour:
   highlightRenderer: {fileID: 1492980583}
   previewColor: {r: 0, g: 1, b: 1, a: 1}
   selectedColor: {r: 0, g: 1, b: 0, a: 1}
-  rangePreviewColor: {r: 1, g: 0, b: 0, a: 1}
+  rangePreviewColor: {r: 0.50980395, g: 0.27058825, b: 0.28627452, a: 0.69803923}
   forceBackSorting: 1
   backSortingLayerName: Empty
   backSortingOrder: -1000

@@ -126,6 +126,10 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     private GameObject registeredPlayerOwnerIconImageObject;
     private GameObject registeredPlayerOwnerIconRootObject;
 
+    [Header("Owner Icon Click")]
+    [Tooltip("타임라인 몬스터 아이콘을 클릭했을 때 몬스터 정보 선택을 실행할지 정합니다. 끄면 클릭해도 캐릭터 선택이 유지되고 BattleCharacterPanel이 내려가지 않습니다.")]
+    [SerializeField] private bool enableEnemyOwnerIconClickInfo = false;
+
     [Header("Owner Icon Hover Scale")]
     [SerializeField] private float ownerIconHoverScaleMultiplier = 1.1f;
     [SerializeField] private float ownerIconHoverScaleDuration = 0.12f;
@@ -798,6 +802,10 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
     private void SelectEnemyOwnerIcon()
     {
+        // 몬스터 정보 화면을 쓰지 않는 동안에는 아이콘 클릭으로 몬스터 정보 선택(캐릭터 선택 해제, 패널 내림)을 하지 않습니다.
+        if (!enableEnemyOwnerIconClickInfo)
+            return;
+
         MonsterUnit monster = FindEnemyOwnerIconMonster();
 
         if (monster != null)

@@ -786,6 +786,7 @@ namespace Relic.Gameplay.Monster
             if (rangeIndices.Count <= 0)
                 return;
 
+            hoverRangePreview.SetSpreadOrigin(MainGridIndex);
             hoverRangePreview.ShowRangeCells(rangeIndices);
             isAttackRangePreviewVisible = true;
         }

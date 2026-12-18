@@ -508,7 +508,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -790,6 +790,7 @@ GameObject:
   - component: {fileID: 141494597}
   - component: {fileID: 141494598}
   - component: {fileID: 141494599}
+  - component: {fileID: 141494600}
   m_Layer: 5
   m_Name: StartButton
   m_TagString: Untagged
@@ -983,12 +984,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 0}
   - {fileID: 587197017}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -1018,6 +1021,36 @@ MonoBehaviour:
   playDisableSoundOnRejectedPress: 0
   disableSoundId: ui.normal.click
   disableVolume: 1
+--- !u!114 &141494600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 141494590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &154908816
 GameObject:
   m_ObjectHideFlags: 0
@@ -1161,6 +1194,7 @@ GameObject:
   - component: {fileID: 202248587}
   - component: {fileID: 202248588}
   - component: {fileID: 202248589}
+  - component: {fileID: 202248590}
   m_Layer: 5
   m_Name: AbandonBattleButton
   m_TagString: Untagged
@@ -1353,12 +1387,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 0}
   - {fileID: 1910015949}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -1388,6 +1424,36 @@ MonoBehaviour:
   playDisableSoundOnRejectedPress: 0
   disableSoundId: ui.normal.click
   disableVolume: 1
+--- !u!114 &202248590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 202248581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &240281081
 GameObject:
   m_ObjectHideFlags: 0
@@ -1642,7 +1708,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2382,7 +2448,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2535,7 +2601,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.98039216, g: 0.98039216, b: 0.98039216, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2979,7 +3045,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.98039216, g: 0.98039216, b: 0.98039216, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -3245,7 +3311,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -3516,7 +3582,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.98039216, g: 0.98039216, b: 0.98039216, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -4120,6 +4186,7 @@ GameObject:
   - component: {fileID: 949028749}
   - component: {fileID: 949028750}
   - component: {fileID: 949028751}
+  - component: {fileID: 949028752}
   m_Layer: 5
   m_Name: QuitButton
   m_TagString: Untagged
@@ -4298,12 +4365,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 0}
   - {fileID: 453270546}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -4333,6 +4402,36 @@ MonoBehaviour:
   playDisableSoundOnRejectedPress: 0
   disableSoundId: ui.normal.click
   disableVolume: 1
+--- !u!114 &949028752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 949028743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &954782213
 GameObject:
   m_ObjectHideFlags: 0
@@ -4410,6 +4509,7 @@ GameObject:
   - component: {fileID: 990578816}
   - component: {fileID: 990578820}
   - component: {fileID: 990578821}
+  - component: {fileID: 990578822}
   m_Layer: 5
   m_Name: SettingButton
   m_TagString: Untagged
@@ -4564,12 +4664,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 0}
   - {fileID: 1692320999}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -4599,6 +4701,36 @@ MonoBehaviour:
   playDisableSoundOnRejectedPress: 0
   disableSoundId: ui.normal.click
   disableVolume: 1
+--- !u!114 &990578822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990578814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &1006167055
 GameObject:
   m_ObjectHideFlags: 0
@@ -6358,6 +6490,23 @@ MonoBehaviour:
     m_Extent: {x: 2.7862663, y: 6.105796, z: 0}
   m_AlwaysUpdate: 1
   m_AutoRebind: 0
+--- !u!114 &1494604180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139877485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc96cd7f59fd6f9478fb17be57de983d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  arrowName: arrow_L
+  moveDuration: 0.12
+  fadeDuration: 0.08
+  hoverSlideOffset: {x: -20, y: 0}
+  slideDuration: 0.2
 --- !u!1 &1501006973
 GameObject:
   m_ObjectHideFlags: 0
@@ -6706,6 +6855,7 @@ GameObject:
   - component: {fileID: 1550108842}
   - component: {fileID: 1550108847}
   - component: {fileID: 1550108848}
+  - component: {fileID: 1550108849}
   m_Layer: 5
   m_Name: RecodeButton
   m_TagString: Untagged
@@ -6860,12 +7010,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 0}
   - {fileID: 1568923810}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -6895,6 +7047,36 @@ MonoBehaviour:
   playDisableSoundOnRejectedPress: 0
   disableSoundId: ui.normal.click
   disableVolume: 1
+--- !u!114 &1550108849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1550108840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &1568528810
 GameObject:
   m_ObjectHideFlags: 0
@@ -7036,7 +7218,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.98039216, g: 0.98039216, b: 0.98039216, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -7249,7 +7431,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.98039216, g: 0.98039216, b: 0.98039216, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -7428,6 +7610,7 @@ GameObject:
   - component: {fileID: 1796815595}
   - component: {fileID: 1796815596}
   - component: {fileID: 1796815597}
+  - component: {fileID: 1796815598}
   m_Layer: 5
   m_Name: ContinueButton
   m_TagString: Untagged
@@ -7621,12 +7804,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 0}
   - {fileID: 813928643}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -7656,6 +7841,36 @@ MonoBehaviour:
   playDisableSoundOnRejectedPress: 0
   disableSoundId: ui.normal.click
   disableVolume: 1
+--- !u!114 &1796815598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1796815589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &1807564949
 GameObject:
   m_ObjectHideFlags: 0
@@ -7912,7 +8127,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -8175,7 +8390,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.98039216, g: 0.98039216, b: 0.98039216, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -8888,7 +9103,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -9135,6 +9350,7 @@ GameObject:
   - component: {fileID: 2139877486}
   - component: {fileID: 2139877487}
   - component: {fileID: 880123400000000001}
+  - component: {fileID: 1494604180}
   m_Layer: 5
   m_Name: ButtonGroup
   m_TagString: Untagged
@@ -9236,9 +9452,12 @@ MonoBehaviour:
   showHorizontalDpadHint: 0
   showVerticalDpadHint: 0
   confirmLabel: 
+  confirmUsesMainAction: 0
+  disableCancel: 0
   selectOnMove: 0
   allowShortcuts: 0
   hidePrompt: 1
+  confirmOnly: 0
   directConfirmation: 0
   yesButton: {fileID: 0}
   secondaryButton: {fileID: 0}
@@ -9246,14 +9465,22 @@ MonoBehaviour:
   secondaryHint: {fileID: 0}
   confirmSecondary: 0
   primaryUsesCancel: 0
+  useWestForSkip: 0
+  useWestForPrimary: 0
   cancelInnerOnTab: 0
   requireTargets: 0
   eventChoiceRoot: {fileID: 0}
   eventRoom: {fileID: 0}
+  eventShop: {fileID: 0}
+  explorationResult: {fileID: 0}
   eventChoicePriority: 46
+  rewardPanel: {fileID: 0}
+  restRoom: {fileID: 0}
+  relicRewardPanel: {fileID: 0}
   yesHint: {fileID: 0}
   noHint: {fileID: 0}
   mapScroll: {fileID: 0}
+  mapErosionList: {fileID: 0}
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
@@ -9270,6 +9497,9 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 1, g: 1, b: 1, a: 1}
+  regionLineInactiveColor: {r: 0.6392157, g: 0.6627451, b: 0.7019608, a: 1}
+  readyRegionFocusColor: {r: 0.8666667, g: 0.8666667, b: 0.8666667, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}
@@ -9567,6 +9797,10 @@ MonoBehaviour:
   lobbyHomeScope: {fileID: 0}
   characterButton: {fileID: 0}
   bagButton: {fileID: 0}
+  battleMenuHint: {fileID: 0}
+  battleErosionGauge: {fileID: 0}
+  battleScene: {fileID: 0}
+  battleMenuTargets: []
   focusFrame: {fileID: 880123400000000006}
   prompt: {fileID: 880123400000000012}
   overlay: {fileID: 880123400000000004}

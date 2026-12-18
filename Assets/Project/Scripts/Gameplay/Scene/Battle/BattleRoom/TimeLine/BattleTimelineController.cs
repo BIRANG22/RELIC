@@ -337,6 +337,8 @@ public class BattleTimelineController : MonoBehaviour
             return;
         if (!IsPlayerReservationInputActive) return;
         if (BattleMonsterInfoCanvasUI.TryHandleRightClickIfOpen()) return;
+        // 스킬(이동 포함)을 고르는 중이면 선택만 취소하고, 예약 되돌리기는 다음 우클릭에서 합니다.
+        if (CancelPendingActionSelection()) return;
         CancelLatestPlayerReservation();
     }
 
