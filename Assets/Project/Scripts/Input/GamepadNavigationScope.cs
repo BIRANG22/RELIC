@@ -19,6 +19,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     [Tooltip("Additional lists navigated together with region 1, without adding a tab stop.")]
     public Transform[] secondRegionAdditionalRoots = System.Array.Empty<Transform>();
     public GameObject[] explicitTargets = System.Array.Empty<GameObject>();
+    [Tooltip("이 범위 밖에 있어도 함께 이동 대상에 넣을 루트입니다. (예: 가방 탭의 소모품 칸)")]
+    public Transform[] alwaysIncludeRoots = System.Array.Empty<Transform>();
     public Transform placementRoot;
     [System.NonSerialized] public GameObject returnSelection;
     public GameObject firstSelection;
@@ -358,11 +360,24 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             return;
         }
         CollectRoot(root, targets, optionsPrimary, optionsSave);
+        CollectAlwaysIncludedRoots(targets);
         int regionWithAdditionalRoots = readyPanel != null ? ReadyCompoundRegion : 1;
         if (regionIndex == regionWithAdditionalRoots && !(placement != null && placement.GamepadHasSelection))
         {
             foreach (var additionalRoot in secondRegionAdditionalRoots)
                 if (additionalRoot != null && additionalRoot != root) CollectRoot(additionalRoot, targets, optionsPrimary, optionsSave);
+        }
+    }
+    // alwaysIncludeRoots 아래의 사용 가능한 버튼을 이동 대상에 더합니다.
+    void CollectAlwaysIncludedRoots(List<GameObject> targets)
+    {
+        if (alwaysIncludeRoots == null) return;
+        foreach (var extraRoot in alwaysIncludeRoots)
+        {
+            if (extraRoot == null || !extraRoot.gameObject.activeInHierarchy) continue;
+            foreach (var selectable in extraRoot.GetComponentsInChildren<Selectable>(false))
+                if (!targets.Contains(selectable.gameObject) && IsUsable(selectable.gameObject))
+                    targets.Add(selectable.gameObject);
         }
     }
     void CollectRoot(Transform root, List<GameObject> targets, GameObject optionsPrimary, GameObject optionsSave)
@@ -386,7 +401,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 !component.TryGetComponent<BattleBagItemSlotUI>(out _)) continue;
             if (component.gameObject == optionsPrimary || component.gameObject == optionsSave ||
                 (rewardPanel != null && component.gameObject == rewardPanel.SharedNextButton?.gameObject) ||
-                (useWestForPrimary && component.gameObject == primaryButton?.gameObject) ||
+                // 배틀 가방은 X가 HUD 탭 전환이라, 버리기 버튼을 이동 대상(A로 누름)으로 둡니다.
+                (useWestForPrimary && GetComponent<BattleBagPanelUI>() == null && component.gameObject == primaryButton?.gameObject) ||
                 (characterPreviousHint != null && component.transform == characterPreviousHint.transform.parent) ||
                 (characterNextHint != null && component.transform == characterNextHint.transform.parent) ||
                 (previousTabButton != null && component.gameObject == previousTabButton.gameObject) ||

@@ -163,8 +163,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        RefreshGamepadHint(GamepadNavigationRouter.UsingGamepad &&
-            (turnExecutor == null || turnExecutor.CanAcceptPlayerInput));
+        // LT 홀드 소모품 선택이 없어져 LT 힌트는 표시하지 않습니다. (가방 탭에서 십자패드로 선택)
+        RefreshGamepadHint(false);
         foreach (var view in slots)
             if (view != null) ApplyFeedback(view);
     }

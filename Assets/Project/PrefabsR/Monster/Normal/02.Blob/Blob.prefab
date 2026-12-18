@@ -334,6 +334,7 @@ MonoBehaviour:
   fallbackColliderSize: {x: 1, y: 1}
   timelineHoverHighlightObject: {fileID: 8343663252781661587}
   showAttackRangeOnHover: 1
+  showAttackRangeOnPointerHover: 0
   dimMonsterDuringMoveTargetSelection: 1
   reservationAlpha: 0.45
   disableInteractionDuringReservationVisual: 1
@@ -384,7 +385,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 6, y: 4}
+  m_Size: {x: 7, y: 5.42}
   m_EdgeRadius: 0
 --- !u!114 &3144784035700789830
 MonoBehaviour:

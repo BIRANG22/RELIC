@@ -169,6 +169,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
         public Vector3 ScaleTarget;
         public float ScaleTransitionStartedAt;
         public Image CharacterIcon;
+        public Image PortraitLine;
+        public bool PortraitHovered;
+        public bool PortraitSelected;
         public TMP_Text ChoiceStatus;
         public Image ChoiceLine;
         public RectTransform CharacterMask;
@@ -213,6 +216,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [SerializeField, Min(0f)] private float partySlotScaleTransitionDuration = 0.18f;
     [Tooltip("대기 중인(선택되지 않은) 캐릭터의 CharHUD 아이콘(Char0N/Icon/Mask/Image) 밝기(HSV의 V, 0~1)입니다. 0.5 = V 50. 색상·채도·알파는 원래 값을 유지합니다.")]
     [SerializeField, Range(0f, 1f)] private float unselectedPortraitBrightness = 0.5f;
+
+    [Header("CharHUD Portrait Line")]
+    [Tooltip("CharHUD/Char0N의 얼굴 라인 이미지(Line, 없으면 Image (1)) 기본 색입니다.")]
+    [SerializeField] private Color portraitLineNormalColor = new Color32(0x4C, 0x4C, 0x4C, 0xFF);
+    [Tooltip("선택되지 않은 캐릭터 얼굴에 마우스를 올렸을 때의 라인 색입니다.")]
+    [SerializeField] private Color portraitLineHoverColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+    [Tooltip("선택(조작 중)된 캐릭터의 라인 색입니다.")]
+    [SerializeField] private Color portraitLineSelectedColor = new Color32(0x91, 0x86, 0x60, 0xFF);
 
     [Header("CharHUD Resource Fill Animation")]
     [Tooltip("HP와 Cost의 Fill 및 FillBefore가 목표 값으로 부드럽게 이동하는 시간입니다.")]
@@ -982,6 +993,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void HandleMonsterInfoSelectionChanged(MonsterUnit monster)
     {
+        // 몬스터 클릭 상태는 HUD의 monster 탭으로 보여 주므로, 몬스터 선택으로 HUD 위치를 바꾸지 않습니다.
+        isMonsterInfoSelectionActive = false;
+        restoreHudAfterMonsterInfoClosed = false;
+        return;
+#pragma warning disable CS0162 // 예전 몬스터 정보 HUD 이동 코드는 참고용으로 남겨 둡니다.
         isMonsterInfoSelectionActive = monster != null;
         StopSelectionPanelPositionRefresh();
 
@@ -995,6 +1011,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         restoreHudAfterMonsterInfoClosed = true;
         ScheduleSelectionPanelPositionRefresh();
     }
+#pragma warning restore CS0162
 
     private void StopSelectionPanelPositionRefresh()
     {
@@ -1343,6 +1360,17 @@ public class BattleCharacterPanelUI : MonoBehaviour
         RefreshPartySelectPortraits(battleTimelineController != null ? battleTimelineController.SelectedCharacter : null);
     }
 
+    // 패드 LT / RT 대상 선택에서 씁니다. CharHUD 클릭과 같은 선택 경로(SelectPartyIndex)를 거칩니다.
+    internal bool SelectPartyCharacter(CharacterRuntimeData runtime)
+    {
+        if (runtime == null || runtime.IsDead ||
+            !SteamBattleStateSynchronizer.CanLocalPlayerControlCharacter(runtime.CharacterId))
+            return false;
+        int index = Array.FindIndex(partyRuntimes, candidate =>
+            candidate != null && candidate.CharacterId == runtime.CharacterId);
+        return index >= 0 && SelectPartyIndex(index);
+    }
+
     internal void SelectNextPartyCharacter(CharacterRuntimeData selected)
     {
         int currentIndex = Array.FindIndex(partyRuntimes, runtime =>
@@ -1499,6 +1527,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         };
         view.CharacterIcon = GetImage(FindPath(root, "Icon/Mask/Image"));
         view.CharacterMask = FindPath(root, "Icon/Mask") as RectTransform;
+        view.PortraitLine = GetImage(FindDirectChild(root, "Line")) ?? GetImage(FindDirectChild(root, "Image (1)"));
         view.PassiveIcon = GetImage(FindPath(root, "Passive/Icon"));
         view.HpFill = GetImage(FindPath(root, "Resources/Hp/Fill"));
         view.HpFillBefore = GetImage(FindPath(root, "Resources/Hp/FillBefore"));
@@ -1507,7 +1536,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
         view.CostFill = GetImage(FindPath(root, "Resources/Cost/Fill"));
         view.CostFillBefore = GetImage(FindPath(root, "Resources/Cost/FillBefore"));
         view.CostValue = FindPath(root, "Resources/Cost/Value")?.GetComponent<TMP_Text>();
-        view.NameText = FindPath(root, "Resources/Name/Nametext")?.GetComponent<TMP_Text>()
+        // Name이 Resources 밖(Char0N/Name)으로 옮겨진 구조를 먼저 찾고, 예전 경로도 계속 지원합니다.
+        view.NameText = FindPath(root, "Name/Nametext")?.GetComponent<TMP_Text>()
+            ?? FindPath(root, "Name/NameText")?.GetComponent<TMP_Text>()
+            ?? FindPath(root, "Resources/Name/Nametext")?.GetComponent<TMP_Text>()
             ?? FindPath(root, "Resources/Name/NameText")?.GetComponent<TMP_Text>();
         view.StatusContent = FindPath(root, "Resources/StatusEffect/Content");
         view.StatusBack = FindDirectChild(root, "Back") as RectTransform;
@@ -2233,6 +2265,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
             UpdateSelectedRuneVisual(i, runtime != null);
             // CharHUD/Char0N/Icon/Mask/Image: 대기 중인 캐릭터는 어둡게, 조작 중인 캐릭터는 원래 색으로 표시합니다.
             ApplyPartySelectPortraitBrightness(i, slot?.CharacterIcon, selected);
+            if (slot != null)
+            {
+                slot.PortraitSelected = selected && runtime != null;
+                ApplyPartyPortraitLineColor(slot);
+            }
 
             partySelectTargets[i]?.SetAvailable(runtime != null);
             partySelectTargets[i]?.SetSelected(selected);
@@ -2285,6 +2322,28 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Color dimmed = Color.HSVToRGB(hue, saturation, Mathf.Clamp01(unselectedPortraitBrightness));
         dimmed.a = original.a;
         iconImage.color = dimmed;
+    }
+
+    // CharHUD 얼굴에 마우스가 올라가거나 빠질 때 BattlePartyHudClickTarget이 알려 줍니다.
+    internal void SetPartyPortraitHovered(int index, bool hovered)
+    {
+        if (index < 0 || index >= partySlots.Length)
+            return;
+        PartySlotView slot = partySlots[index];
+        if (slot == null)
+            return;
+        slot.PortraitHovered = hovered;
+        ApplyPartyPortraitLineColor(slot);
+    }
+
+    // 얼굴 라인 색: 선택 > 호버 > 기본
+    private void ApplyPartyPortraitLineColor(PartySlotView slot)
+    {
+        if (slot == null || slot.PortraitLine == null)
+            return;
+        slot.PortraitLine.color = slot.PortraitSelected
+            ? portraitLineSelectedColor
+            : (slot.PortraitHovered && slot.Runtime != null ? portraitLineHoverColor : portraitLineNormalColor);
     }
 
     // 각 Char01~03을 기준으로 생성하고, 항상 해당 Char의 첫 번째 자식에 배치합니다.
@@ -7490,11 +7549,20 @@ public sealed class BattlePartyHudClickTarget : MonoBehaviour,
     {
         if (hoverImage != null)
             hoverImage.color = HoverColor;
+        owner?.SetPartyPortraitHovered(partyIndex, true);
     }
 
-    public void OnPointerExit(PointerEventData eventData) => RestoreColor();
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        RestoreColor();
+        owner?.SetPartyPortraitHovered(partyIndex, false);
+    }
 
-    private void OnDisable() => RestoreColor();
+    private void OnDisable()
+    {
+        RestoreColor();
+        owner?.SetPartyPortraitHovered(partyIndex, false);
+    }
 
     public void OnPointerClick(PointerEventData eventData)
     {
