@@ -50,61 +50,30 @@ namespace Relic.Gameplay.Monster
             if (monsterUnit.MainGridIndex < 0)
                 return plan;
 
-            Vector2Int startCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
-
             // 예약 1회마다 반복해서 씬을 탐색하지 않도록 필요한 정보를 한 번만 수집합니다.
             BattleGridEffectController gridEffectController =
                 Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
             BattleCharacter[] characters = FindPlayers();
-            MonsterUnit[] monsters = Object.FindObjectsByType<MonsterUnit>(
-                FindObjectsInactive.Exclude,
-                FindObjectsSortMode.None);
+            List<int> targetGridIndices = BuildAliveTargetSnapshot(characters, gridEffectController);
+            List<Vector2Int> steps = FindHorizontalChargeApproach(
+                monsterUnit, gridManager, gridEffectController, characters,
+                GetSkillRangeOffsets(monsterUnit, MoveSkillId), targetGridIndices, int.MaxValue,
+                out int attackTargetIndex, out Vector2Int attackOrigin);
 
-            HashSet<int> occupiedIndices = BuildOccupancySnapshot(
-                monsterUnit,
-                characters,
-                monsters);
-            HashSet<int> blockedGridEffectIndices = BuildBlockedGridEffectSnapshot(
-                gridManager,
-                gridEffectController);
-            List<int> targetGridIndices = BuildAliveTargetSnapshot(
-                characters,
-                gridEffectController);
-
-            if (targetGridIndices.Count <= 0)
-                return plan;
-
-            List<Vector2Int> shapeOffsets = BuildMonsterShapeOffsets(monsterUnit, gridManager, startCoord);
-            List<Vector2Int> moveOffsets = GetSkillRangeOffsets(monsterUnit, MoveSkillId);
-            List<ReachableState> reachableStates = BuildReachableStates(
-                gridManager,
-                startCoord,
-                shapeOffsets,
-                occupiedIndices,
-                blockedGridEffectIndices,
-                moveOffsets);
-
-            AttackCandidate attackCandidate = FindBestImmediateAttackCandidate(
-                gridManager,
-                reachableStates,
-                targetGridIndices,
-                occupiedIndices,
-                blockedGridEffectIndices);
-
-            if (attackCandidate != null)
+            if (attackTargetIndex >= 0)
             {
-                Vector2Int targetCoord = gridManager.IndexToCoord(attackCandidate.TargetGridIndex);
+                Vector2Int targetCoord = gridManager.IndexToCoord(attackTargetIndex);
                 BattleDirection attackDirection = GetHorizontalAttackDirection(
-                    attackCandidate.State.Coord,
+                    attackOrigin,
                     targetCoord,
                     monsterUnit.RuntimeData.Direction);
 
                 // 수직 이동부터 시작한다면 돌진 방향을 미리 바라보도록 합니다.
-                AddMoveActions(plan, attackCandidate.State.Steps, monsterUnit, attackDirection);
-                int projectedGridIndex = gridManager.CoordToIndex(attackCandidate.State.Coord);
+                AddMoveActions(plan, steps, monsterUnit, attackDirection);
+                int projectedGridIndex = gridManager.CoordToIndex(attackOrigin);
 
                 // When the charge is the first action, face its travel direction now.
-                if (attackCandidate.State.Steps.Count == 0)
+                if (steps.Count == 0)
                 {
                     BattleUnitFacing facing = monsterUnit.GetComponentInChildren<BattleUnitFacing>(true);
                     if (facing != null)
@@ -115,11 +84,11 @@ namespace Relic.Gameplay.Monster
                 plan.Add(new MonsterAIAction(
                     AttackSkillId,
                     Vector2Int.zero,
-                    attackCandidate.State.Steps.Count > 0
+                    steps.Count > 0
                         ? MonsterAISlotPreference.NextSlot
                         : MonsterAISlotPreference.Front,
                     1,
-                    attackCandidate.State.Steps.Count,
+                    steps.Count,
                     projectedGridIndex,
                     true,
                     attackDirection));
@@ -127,26 +96,47 @@ namespace Relic.Gameplay.Monster
                 return plan;
             }
 
-            // 이번 턴 공격이 불가능하면 모든 살아 있는 타겟의 좌/우 진입 공간을 목표로 삼습니다.
-            // 전투불능 캐릭터는 타겟에서는 빠지지만 occupiedIndices에는 남아 장애물로 유지됩니다.
-            List<Vector2Int> futureAttackOrigins = BuildFutureAttackOrigins(
-                gridManager,
-                targetGridIndices,
-                occupiedIndices,
-                blockedGridEffectIndices);
-
-            ReachableState fallbackState = FindBestFallbackState(
-                gridManager,
-                reachableStates,
-                futureAttackOrigins,
-                targetGridIndices,
-                occupiedIndices,
-                blockedGridEffectIndices);
-
-            if (fallbackState != null)
-                AddMoveActions(plan, fallbackState.Steps, monsterUnit);
-
+            AddMoveActions(plan, steps, monsterUnit);
             return plan;
+        }
+
+        internal static List<Vector2Int> FindHorizontalChargeApproach(
+            MonsterUnit monsterUnit, GridManager gridManager, BattleGridEffectController gridEffects,
+            BattleCharacter[] characters, List<Vector2Int> moveOffsets, List<int> targetGridIndices,
+            int maxChargeDistance, out int attackTargetIndex, out Vector2Int attackOrigin)
+        {
+            Vector2Int start = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
+            attackTargetIndex = -1;
+            attackOrigin = start;
+            if (targetGridIndices.Count == 0)
+                return new List<Vector2Int>();
+
+            MonsterUnit[] monsters = Object.FindObjectsByType<MonsterUnit>(
+                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            HashSet<int> occupiedIndices = BuildOccupancySnapshot(monsterUnit, characters, monsters);
+            HashSet<int> blockedGridEffectIndices = BuildBlockedGridEffectSnapshot(gridManager, gridEffects);
+            List<ReachableState> reachableStates = BuildReachableStates(
+                gridManager, start, BuildMonsterShapeOffsets(monsterUnit, gridManager, start),
+                occupiedIndices, blockedGridEffectIndices, moveOffsets);
+            AttackCandidate attack = FindBestImmediateAttackCandidate(
+                gridManager, reachableStates, targetGridIndices, occupiedIndices, blockedGridEffectIndices,
+                maxChargeDistance);
+            if (attack != null)
+            {
+                attackTargetIndex = attack.TargetGridIndex;
+                attackOrigin = attack.State.Coord;
+                return attack.State.Steps;
+            }
+
+            List<Vector2Int> futureAttackOrigins = BuildFutureAttackOrigins(
+                gridManager, targetGridIndices, occupiedIndices, blockedGridEffectIndices, maxChargeDistance);
+            ReachableState fallback = FindBestFallbackState(
+                gridManager, reachableStates, futureAttackOrigins, targetGridIndices, occupiedIndices,
+                blockedGridEffectIndices);
+            if (fallback != null)
+                attackOrigin = fallback.Coord;
+
+            return fallback?.Steps ?? new List<Vector2Int>();
         }
 
         private static HashSet<int> BuildOccupancySnapshot(
@@ -401,7 +391,8 @@ namespace Relic.Gameplay.Monster
             List<ReachableState> reachableStates,
             List<int> targetGridIndices,
             HashSet<int> occupiedIndices,
-            HashSet<int> blockedGridEffectIndices)
+            HashSet<int> blockedGridEffectIndices,
+            int maxChargeDistance)
         {
             AttackCandidate best = null;
 
@@ -431,6 +422,9 @@ namespace Relic.Gameplay.Monster
 
                     int attackDistance = Mathf.Abs(targetCoord.x - state.Coord.x);
 
+                    if (attackDistance > maxChargeDistance)
+                        continue;
+
                     if (best == null ||
                         state.Steps.Count < best.State.Steps.Count ||
                         (state.Steps.Count == best.State.Steps.Count && attackDistance < best.AttackDistance))
@@ -452,7 +446,8 @@ namespace Relic.Gameplay.Monster
             GridManager gridManager,
             List<int> targetGridIndices,
             HashSet<int> occupiedIndices,
-            HashSet<int> blockedGridEffectIndices)
+            HashSet<int> blockedGridEffectIndices,
+            int maxChargeDistance)
         {
             List<Vector2Int> origins = new();
             HashSet<Vector2Int> unique = new();
@@ -468,7 +463,7 @@ namespace Relic.Gameplay.Monster
 
                 for (int x = 0; x < gridManager.Width; x++)
                 {
-                    if (x == targetCoord.x)
+                    if (x == targetCoord.x || Mathf.Abs(x - targetCoord.x) > maxChargeDistance)
                         continue;
 
                     Vector2Int originCoord = new(x, targetCoord.y);

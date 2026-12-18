@@ -31,6 +31,8 @@ public static class ArabellaPhaseTransition
     private static bool presentationActive;
 
     public static bool HasPendingTransition => pendingMonster != null && pendingPhaseTwo != null;
+    public static bool WaitsForTurnEnd =>
+        HasPendingTransition && pendingPhaseTwo.MonsterId == LycanPhaseTwoMonsterId;
     public static string PendingMonsterRuntimeId =>
         pendingMonster != null && pendingMonster.RuntimeData != null
             ? pendingMonster.RuntimeData.RuntimeId
@@ -123,6 +125,7 @@ public static class ArabellaPhaseTransition
         if (phaseTwo.MonsterId == LycanPhaseTwoMonsterId)
         {
             monster.Initialize(phaseTwo);
+            monster.GetComponent<BattleUnitAnimator>()?.PlayIdle();
             monster.BeginPhaseTransitionHUDPresentation();
             monster.ShowPhaseTransitionHPFill(0f);
             monster.EndPhaseTransitionHUDPresentation();
@@ -337,6 +340,8 @@ public static class ArabellaPhaseTransition
                     });
             }
         }
+
+        phaseTwo.EnsureArabellaInnateTraits();
         return true;
     }
 

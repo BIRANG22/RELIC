@@ -6424,7 +6424,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671108
-    m_Localized: "\u524D\u9032{ValueRate1}\u683C\uFF0C\u5411\u524D\u65B9\u9020\u6210{ValueRate2}\u9EDE{E_Strike}\uFF0C\u4E26\u65BD\u52A0{ValueRate3}\u9EDE{E_Bleed}\u3002"
+    m_Localized: "\u5C0D\u7BC4\u570D\u5167\u7684\u76EE\u6A19\u9020\u6210{ValueRate1}\u9EDE{E_Strike}\uFF0C\u4E26\u65BD\u52A0{ValueRate2}\u9EDE{E_Bleed}\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671109

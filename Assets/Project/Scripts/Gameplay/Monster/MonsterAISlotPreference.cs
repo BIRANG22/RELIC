@@ -68,17 +68,19 @@ namespace Relic.Gameplay.Monster
         public readonly MonsterAIAction AttackAction;
         public readonly System.Func<System.Predicate<Vector2Int>, Vector2Int> SelectOffset;
         public readonly System.Action OnMoveReserved;
+        public readonly bool RequireFullMove;
 
         public MonsterAILinkedMove(
             string attackSkillId, string moveSkillId,
             System.Func<System.Predicate<Vector2Int>, Vector2Int> selectOffset,
-            System.Action onMoveReserved, MonsterAIAction attackAction = null)
+            System.Action onMoveReserved, MonsterAIAction attackAction = null, bool requireFullMove = false)
         {
             AttackSkillId = attackSkillId;
             AttackAction = attackAction;
             MoveSkillId = moveSkillId;
             SelectOffset = selectOffset;
             OnMoveReserved = onMoveReserved;
+            RequireFullMove = requireFullMove;
         }
     }
 

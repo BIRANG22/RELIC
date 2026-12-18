@@ -41,7 +41,7 @@ namespace Relic.Gameplay.Monster
 
                 case "Mon_12_1":
                 case "Mon_12_2":
-                    return new EliseAI();
+                    return new ArabellaAI();
 
                 case "Mon_13_1":
                 case "Mon_13_2":

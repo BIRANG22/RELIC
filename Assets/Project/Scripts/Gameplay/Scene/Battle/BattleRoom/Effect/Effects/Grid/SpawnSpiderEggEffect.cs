@@ -10,6 +10,9 @@ public class SpawnSpiderEggEffect : BattleEffectBase
 
     protected override void Apply(BattleEffectContext context)
     {
+        if (context?.MonsterCommand?.HasFinalPlacementGridIndex == true)
+            return;
+
         int requestedGridIndex = ResolveTargetGridIndex(context);
         BattleGridEffectController controller =
             Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
@@ -17,32 +20,19 @@ public class SpawnSpiderEggEffect : BattleEffectBase
         if (requestedGridIndex < 0 || controller == null || context?.GridManager == null)
             return;
 
-        // ���� ���� ��ġ�� �ٲ���ٸ� ��ֹ��̳� ������ �о�� �ʰ�
-        // �ƶ󺧶� �ֺ��� ��� �ִ� �ٸ� �׸��带 ã�� ��ġ�� �����մϴ�.
-        int placementIndex = context.MonsterCommand != null &&
-            context.MonsterCommand.HasFinalPlacementGridIndex
-                ? context.MonsterCommand.FinalPlacementGridIndex
-                : FindAvailableEggGrid(context, controller, requestedGridIndex);
-        context.MonsterCommand?.SetFinalPlacementGridIndex(placementIndex);
-        if (placementIndex >= 0)
-            controller.TryPlaceEffect(
-                placementIndex,
-                SpiderEggGridEffectId,
-                context.MonsterCaster?.RuntimeData?.RuntimeId,
-                context.MonsterCaster?.RuntimeData?.MonsterId);
-    }
-
-    public static int ResolveFinalPlacementGrid(BattleEffectContext context)
-    {
-        int requestedGridIndex = ResolveTargetGridIndex(context);
-        BattleGridEffectController controller =
-            Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
-        if (requestedGridIndex < 0 || controller == null || context?.GridManager == null)
-            return -1;
-
         int placementIndex = FindAvailableEggGrid(context, controller, requestedGridIndex);
-        context.MonsterCommand?.SetFinalPlacementGridIndex(placementIndex);
-        return placementIndex;
+        if (placementIndex < 0 || !controller.TryPlaceEffect(
+                placementIndex, SpiderEggGridEffectId,
+                context.MonsterCaster?.RuntimeData?.RuntimeId,
+                context.MonsterCaster?.RuntimeData?.MonsterId))
+            return;
+
+        if (context.MonsterCommand != null)
+        {
+            context.MonsterCommand.SetFinalPlacementGridIndex(placementIndex);
+            var placementCells = new System.Collections.Generic.List<int> { placementIndex };
+            context.MonsterCommand.SetRangeResult(placementCells, placementCells);
+        }
     }
 
     private static int FindAvailableEggGrid(
@@ -51,11 +41,8 @@ public class SpawnSpiderEggEffect : BattleEffectBase
         int requestedGridIndex)
     {
         GridManager grid = context.GridManager;
-        if (IsFreeEggGrid(requestedGridIndex, grid, controller))
-            return requestedGridIndex;
-
         if (context.MonsterCaster == null || context.MonsterCaster.OccupiedGridIndices == null)
-            return -1;
+            return IsFreeEggGrid(requestedGridIndex, grid, controller) ? requestedGridIndex : -1;
 
         Vector2Int requestedCoord = grid.IndexToCoord(requestedGridIndex);
         int bestGridIndex = -1;
@@ -85,7 +72,7 @@ public class SpawnSpiderEggEffect : BattleEffectBase
 
                     int distance = Mathf.Abs(candidate.x - requestedCoord.x) +
                                    Mathf.Abs(candidate.y - requestedCoord.y);
-                    if (distance < bestDistance)
+                    if (distance < bestDistance || (distance == bestDistance && index < bestGridIndex))
                     {
                         bestDistance = distance;
                         bestGridIndex = index;

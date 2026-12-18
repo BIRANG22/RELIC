@@ -2521,6 +2521,8 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
             if (monster == null)
                 continue;
 
+            bool enteredLycanPhaseTwo = snapshot.runtime.MonsterId == ArabellaPhaseTransition.LycanPhaseTwoMonsterId &&
+                monster.RuntimeData?.MonsterId != snapshot.runtime.MonsterId;
             if (monster.RuntimeData != null)
                 JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(snapshot.runtime), monster.RuntimeData);
             else
@@ -2528,6 +2530,8 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
 
             monster.SetOccupiedCells(ToList(snapshot.occupiedGridIndices));
             monster.RefreshRuntimeDisplayName();
+            if (enteredLycanPhaseTwo && !monster.RuntimeData.IsDead)
+                monster.GetComponent<BattleUnitAnimator>()?.PlayIdle();
             monster.RefreshHUD();
         }
     }

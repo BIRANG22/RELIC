@@ -49,7 +49,7 @@ namespace Relic.Gameplay.Monster
 
             int[] followupHits = new int[blocked.Length];
             RangeDatabase ranges = DataManager.Instance?.RangeDatabase;
-            string rangeId = DataManager.Instance?.MonsterSkillDatabase?.Get("S_Monster_35")?.RangeId;
+            string rangeId = DataManager.Instance?.MonsterSkillDatabase?.Get(ArabellaAI.MeleeAttackSkillId)?.RangeId;
             if (ranges != null && !string.IsNullOrWhiteSpace(rangeId))
             {
                 for (int i = 0; i < blocked.Length; i++)

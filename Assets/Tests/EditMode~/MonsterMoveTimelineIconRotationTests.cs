@@ -45,6 +45,18 @@ public sealed class MonsterMoveTimelineIconRotationTests
         Assert.That(entry.SkillIconRotationZ, Is.Zero);
     }
 
+    [TestCase(-4, 0)]
+    [TestCase(1, 3)]
+    public void MonsterPortalMoveEntry_KeepsDefaultIconRotation(int moveX, int moveY)
+    {
+        BattleTimelinePreviewEntry entry = CreateMonsterEntry(
+            TimelineActionType.Move,
+            new Vector2Int(moveX, moveY));
+        entry.MonsterCommand.SetPortalMove(true);
+
+        Assert.That(entry.SkillIconRotationZ, Is.Zero);
+    }
+
     private static BattleTimelinePreviewEntry CreateMonsterEntry(
         TimelineActionType actionType,
         Vector2Int moveOffset)

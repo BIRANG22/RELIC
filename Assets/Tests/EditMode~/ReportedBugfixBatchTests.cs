@@ -259,7 +259,7 @@ public sealed class ReportedBugfixBatchTests
             "private static IEnumerator PlayArabellaWebCreationRoutine",
             System.StringComparison.Ordinal);
         int animation = source.IndexOf(
-            "animator.PlayMonsterActionPresentation(ArabellaWebActionIndex)",
+            "animator.TryPlayMonsterSkillAnimationOnly(ArabellaAI.SpawnEggSkillId)",
             method,
             System.StringComparison.Ordinal);
         int wait = source.LastIndexOf(
@@ -267,8 +267,18 @@ public sealed class ReportedBugfixBatchTests
             animation,
             System.StringComparison.Ordinal);
 
+        int placement = source.IndexOf(
+            "gridEffects.TryPlaceEffect(chosen, ArabellaWebGridEffectId)", method,
+            System.StringComparison.Ordinal);
+        int animationWait = source.IndexOf(
+            "yield return new WaitForSeconds(ArabellaWebPresentationDelay);", animation,
+            System.StringComparison.Ordinal);
+
         Assert.That(wait, Is.GreaterThan(method));
-        Assert.That(wait, Is.LessThan(animation));
+        Assert.That(placement, Is.GreaterThan(wait));
+        Assert.That(animation, Is.GreaterThan(placement));
+        StringAssert.DoesNotContain("yield return", source.Substring(placement, animation - placement));
+        Assert.That(animationWait, Is.GreaterThan(animation));
     }
 
     [Test]

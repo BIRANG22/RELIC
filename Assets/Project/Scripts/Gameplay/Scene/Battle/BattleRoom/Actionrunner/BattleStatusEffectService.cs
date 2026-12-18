@@ -42,21 +42,21 @@ public class BattleStatusEffectService
         yield return PlayNocturnPortalPresentationsRoutine(monsters);
     }
 
-    public static void ApplyLycanTurnStartTrace(IEnumerable<MonsterUnit> monsters, System.Action<MonsterUnit> onDefeated = null)
+    public static IEnumerator ApplyLycanTurnStartTraceRoutine(IEnumerable<MonsterUnit> monsters, System.Action<MonsterUnit> onDefeated = null)
     {
         foreach (MonsterUnit monster in new List<MonsterUnit>(monsters))
-            ApplyLycanTrace(monster, onDefeated);
+            yield return ApplyLycanTraceRoutine(monster, onDefeated);
     }
 
-    private static void ApplyLycanTrace(MonsterUnit monster, System.Action<MonsterUnit> onDefeated)
+    private static IEnumerator ApplyLycanTraceRoutine(MonsterUnit monster, System.Action<MonsterUnit> onDefeated)
     {
         if (monster?.RuntimeData == null || monster.RuntimeData.IsDead || monster.MainGridIndex < 0 ||
             !monster.RuntimeData.StatusEffects.Exists(status => status != null && status.EffectId == "E_Trace"))
-            return;
+            yield break;
 
         GridManager grid = Object.FindFirstObjectByType<GridManager>(FindObjectsInactive.Include);
         if (grid == null)
-            return;
+            yield break;
 
         Vector2Int origin = grid.IndexToCoord(monster.MainGridIndex);
         BattleCharacter closest = null;
@@ -78,20 +78,20 @@ public class BattleStatusEffectService
             closestDistance = distance;
         }
         if (closest == null)
-            return;
+            yield break;
 
         var effects = Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
         Vector2Int target = grid.IndexToCoord(closest.CurrentGridIndex);
         int landing = -1;
         int landingDistance = int.MaxValue;
         for (int x = -1; x <= 1; x++)
-        for (int y = -1; y <= 1; y++)
         {
-            Vector2Int cell = target + new Vector2Int(x, y);
-            if ((x == 0 && y == 0) || !grid.IsValidCoord(cell))
+            Vector2Int cell = target + new Vector2Int(x, 0);
+            if (x == 0 || !grid.IsValidCoord(cell))
                 continue;
             int index = grid.CoordToIndex(cell);
-            if (BattleOccupancyService.IsOccupiedByAnyUnit(index, null, monster) ||
+            if (grid.GetCellByIndex(index) == null ||
+                BattleOccupancyService.IsOccupiedByAnyUnit(index, null, monster) ||
                 effects?.IsBlocked(index) == true)
                 continue;
             Vector2Int delta = cell - origin;
@@ -104,19 +104,66 @@ public class BattleStatusEffectService
 
         if (landing < 0 || landing == monster.MainGridIndex ||
             TryBlockGridMovement(monster.RuntimeData.StatusEffects, target: monster.transform))
-            return;
-        monster.MoveOccupiedCells(grid.IndexToCoord(landing) - origin, grid);
-        monster.transform.position = grid.GetWorldPositionByIndex(landing);
+            yield break;
+        Vector2Int moveOffset = grid.IndexToCoord(landing) - origin;
+        monster.MoveOccupiedCells(moveOffset, grid);
+        if (monster.MainGridIndex != landing)
+            yield break;
+
+        yield return PlayLycanTraceMovementRoutine(monster, grid.GetWorldPositionByIndex(landing));
+        if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
+            yield break;
         BattleEffectUtility.ApplyMovementBleed(monster);
-        if (monster.RuntimeData.IsDead) { onDefeated?.Invoke(monster); return; }
+        if (monster.RuntimeData.IsDead)
+        {
+            onDefeated?.Invoke(monster);
+            yield break;
+        }
         effects?.ApplyToMonster(landing, monster);
         if (monster.RuntimeData.IsDead) onDefeated?.Invoke(monster);
+    }
+
+    private static IEnumerator PlayLycanTraceMovementRoutine(MonsterUnit monster, Vector3 destination)
+    {
+        const float arcHeight = 0.85f;
+        const float baseDuration = 0.24f;
+        Transform root = monster.transform;
+        Vector3 start = root.position;
+        var animator = monster.GetComponent<BattleUnitAnimator>();
+        animator?.PlayMove();
+        float duration = BattlePresentationSpeedSettings.ScaleDuration(baseDuration);
+        try
+        {
+            float elapsed = 0f;
+            while (elapsed < duration && root != null)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                root.position = Vector3.Lerp(start, destination, t) + Vector3.up * (4f * arcHeight * t * (1f - t));
+                yield return null;
+            }
+        }
+        finally
+        {
+            if (root != null)
+                root.position = destination;
+            if (animator != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead)
+                animator.PlayIdle();
+        }
     }
 
     private const string ArabellaWebTraitId = "E_WebCreation";
     private const string ArabellaWebGridEffectId = "GR_spider_web";
     private const float ArabellaWebPresentationDelay = 0.65f;
-    private const int ArabellaWebActionIndex = 4;
+
+    private static bool CanCreateArabellaWeb(MonsterUnit monster)
+    {
+        MonsterRuntimeData runtime = monster != null ? monster.RuntimeData : null;
+        return runtime != null && !runtime.IsDead &&
+               runtime.MonsterId == ArabellaPhaseTransition.PhaseOneMonsterId &&
+               runtime.StatusEffects?.Exists(status =>
+                   status != null && status.EffectId == ArabellaWebTraitId && status.Stack > 0) == true;
+    }
 
     private static IEnumerator PlayArabellaWebCreationRoutine(MonsterUnit[] monsters)
     {
@@ -130,12 +177,7 @@ public class BattleStatusEffectService
 
         foreach (MonsterUnit monster in monsters)
         {
-            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
-                continue;
-
-            string id = monster.RuntimeData.MonsterId;
-            if (id != ArabellaPhaseTransition.PhaseOneMonsterId &&
-                id != ArabellaPhaseTransition.PhaseTwoMonsterId)
+            if (!CanCreateArabellaWeb(monster))
                 continue;
 
             // 사냥실은 대상 캐릭터에서 아라벨라 쪽으로 접근하는 경로의 인접 칸을 우선합니다.
@@ -231,22 +273,9 @@ public class BattleStatusEffectService
             if (cameraController != null)
                 yield return cameraController.WaitForCurrentMotionComplete();
 
-            BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
-            if (animator != null)
-            {
-                animator.PlayMonsterActionPresentation(ArabellaWebActionIndex);
-                yield return new WaitForSeconds(ArabellaWebPresentationDelay);
-                if (monster != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead)
-                    animator.PlayIdle();
-            }
-
-            // Idle 애니메이터가 스프라이트를 갱신할 프레임을 지난 뒤 방향을 적용합니다.
-            yield return null;
-
-            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
+            if (!CanCreateArabellaWeb(monster))
                 continue;
 
-            // 애니메이션 중 위치가 바뀌어도 선정한 접근 경로의 인접 칸에 배치합니다.
             if (gridEffects.HasEffect(chosen) ||
                 BattleOccupancyService.IsOccupiedByMonster(chosen) ||
                 BattleOccupancyService.TryGetCharacterAtGrid(chosen, out _))
@@ -258,13 +287,22 @@ public class BattleStatusEffectService
                 continue;
             }
 
+            BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
+            bool playedAnimation = animator != null &&
+                animator.TryPlayMonsterSkillAnimationOnly(ArabellaAI.SpawnEggSkillId);
+
             if (BattleOccupancyService.TryGetCharacterAtGrid(chosen, out BattleCharacter affected))
                 gridEffects.ApplyToPlayer(chosen, affected);
 
+            if (playedAnimation)
+            {
+                yield return new WaitForSeconds(ArabellaWebPresentationDelay);
+                if (CanCreateArabellaWeb(monster) && animator != null)
+                    animator.PlayIdle();
+            }
         }
     }
 
-    private const string NocturnPortalPresentationSkillId = "S_Monster_28";
     private const float NocturnPortalPresentationDelay = 0.65f;
 
     private static IEnumerator PlayNocturnPortalPresentationsRoutine(MonsterUnit[] monsters)
@@ -280,21 +318,14 @@ public class BattleStatusEffectService
                 continue;
 
             string runtimeId = monster.RuntimeData.RuntimeId;
-            if (!planner.HasNocturnPortalReservation(runtimeId))
+            if (!planner.ApplyNocturnPortalPresentationFacing(monster))
                 continue;
-
-            BattleDirection directionBeforePresentation = monster.RuntimeData.Direction;
-
-            // 포털 설치 연출 중에는 이동할 포털을 바라봅니다.
-            // 연출 후에는 일반 예약 방향을 미리 적용하지 않고 연출 전 방향으로 복원합니다.
-            planner.ApplyNocturnPortalPresentationFacing(monster);
-            BattleDirection presentationDirection = monster.RuntimeData.Direction;
 
             BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
             if (animator != null)
             {
                 int actionIndex = monster.RuntimeData.GetPresentationActionIndexForSkill(
-                    NocturnPortalPresentationSkillId);
+                    NocturnAI.PullSkillId);
                 if (actionIndex > 0)
                 {
                     animator.PlayMonsterActionAnimationOnly(actionIndex);
@@ -304,10 +335,6 @@ public class BattleStatusEffectService
                     if (monster != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead)
                     {
                         animator.PlayIdle();
-                        planner.RestoreSpecialPresentationFacing(
-                            monster,
-                            directionBeforePresentation,
-                            presentationDirection);
                     }
                     continue;
                 }
@@ -317,10 +344,6 @@ public class BattleStatusEffectService
             if (monster != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead)
             {
                 planner.ShowNocturnPortalIndicatorsForRuntime(runtimeId);
-                planner.RestoreSpecialPresentationFacing(
-                    monster,
-                    directionBeforePresentation,
-                    presentationDirection);
             }
         }
     }

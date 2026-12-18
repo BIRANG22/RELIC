@@ -83,6 +83,9 @@ public class ArabellaPhaseTransitionTests
         Assert.That(phaseTwo.CurrentShield, Is.EqualTo(95));
         Assert.That(phaseTwo.Direction, Is.EqualTo(BattleDirection.Right));
         Assert.That(phaseTwo.IsDeathHandled, Is.False);
+        Assert.That(phaseOne.StatusEffects.Exists(effect => effect.EffectId == "E_WebCreation"), Is.True);
+        Assert.That(phaseTwo.StatusEffects.Exists(effect => effect.EffectId == "E_WebCreation"), Is.False);
+        Assert.That(phaseTwo.StatusEffects.Exists(effect => effect.EffectId == "E_Raid"), Is.True);
         Assert.That(phaseTwo.StatusEffects.Exists(effect => effect.EffectId == "E_Entanglement"), Is.True);
     }
 

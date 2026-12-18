@@ -1478,7 +1478,7 @@ public class BattleRoomLoader : MonoBehaviour
             {
                 // showBattleStart=true인 초기 예약은 BattleMonsterTurnPlanner 내부에서
                 // "행동 예약" 안내가 완전히 끝날 때까지 직접 기다립니다.
-                BattleStatusEffectService.ApplyLycanTurnStartTrace(spawnedMonsterUnits,
+                yield return BattleStatusEffectService.ApplyLycanTurnStartTraceRoutine(spawnedMonsterUnits,
                     new BattleDeathService(FindFirstObjectByType<GridManager>(FindObjectsInactive.Include), monsterSpawner, this).HandleMonsterDead);
                 yield return monsterTurnPlanner.PlanMonsterTurnsAndWait(spawnedMonsterUnits, true);
                 CaptureResolvedBattleRoomEntryState();
@@ -1933,8 +1933,8 @@ public class BattleRoomLoader : MonoBehaviour
         if (necromancyGrid != null)
             MortNecromancyTracker.RespawnAtTurnStart(spawnedMonsterUnits, necromancyGrid);
 
-        BattleStatusEffectService.ApplyLycanTurnStartTrace(spawnedMonsterUnits,
-                    new BattleDeathService(FindFirstObjectByType<GridManager>(FindObjectsInactive.Include), monsterSpawner, this).HandleMonsterDead);
+        yield return BattleStatusEffectService.ApplyLycanTurnStartTraceRoutine(spawnedMonsterUnits,
+            new BattleDeathService(FindFirstObjectByType<GridManager>(FindObjectsInactive.Include), monsterSpawner, this).HandleMonsterDead);
         yield return monsterTurnPlanner.PlanMonsterTurnsAndWait(spawnedMonsterUnits);
 
         // Each following round: play the trait before opening player reservation.

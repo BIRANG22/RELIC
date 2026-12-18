@@ -58,7 +58,8 @@ public partial class BattleMonsterTurnPlanner
         {
             LinkedMoveRequest request = requests[placement.RequestIndex];
             ReserveAttack(request, placement.Slot);
-            plans.Add(new MonsterReservedCommandPlan(placement.Slot, request.BuildMove(placement.Offset)));
+            plans.Add(new MonsterReservedCommandPlan(
+                placement.Slot, request.BuildMove(placement.Offset), followsLinkedAttack: request.Attack != null));
             request.Plan.OnMoveReserved?.Invoke();
             reserved.Add(placement.RequestIndex);
         }
@@ -95,10 +96,22 @@ public partial class BattleMonsterTurnPlanner
                     placement.Slot, requests[placement.RequestIndex].BuildMove(placement.Offset)));
 
             Dictionary<MonsterUnit, Vector2Int> departures = occupancy.ProjectBeforeSlot(slot, projectedPlans);
-            return request.Plan.SelectOffset(offset => isNewCandidate(offset) &&
-                !occupancy.WouldCollide(request.Unit, offset, slot, projectedPlans, departures,
-                    checkPlayerCells: true) &&
-                occupancy.Trace(request.Unit, offset, departures) != Vector2Int.zero);
+            // A linked attack and move occupy both monster command positions in a slot.
+            MonsterReservedCommand attack = request.Attack != null
+                ? new MonsterReservedCommand(request.Unit.RuntimeData, request.Attack) : null;
+            if (attack != null && projectedPlans.Exists(planned => planned.SlotIndex == slot))
+                return Vector2Int.zero;
+
+            return request.Plan.SelectOffset(offset =>
+            {
+                if (!isNewCandidate(offset) ||
+                    (attack != null && !timelineController.CanMonsterUseSlot(slot, attack, request.BuildMove(offset))) ||
+                    occupancy.WouldCollide(request.Unit, offset, slot, projectedPlans, departures, checkPlayerCells: true))
+                    return false;
+
+                Vector2Int reachable = occupancy.Trace(request.Unit, offset, departures);
+                return reachable != Vector2Int.zero && (!request.Plan.RequireFullMove || reachable == offset);
+            });
         }
 
         void ReserveAttack(LinkedMoveRequest request, int slot)

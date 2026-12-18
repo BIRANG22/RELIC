@@ -193,6 +193,13 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         popup.ShowAfterDelay(target, damage, PopupType.Damage);
     }
 
+    internal static void ShowDamageWithArmorLoss(Transform target, int hpDamage, int armorLoss, bool showPopup = true)
+    {
+        ShowArmorLoss(target, armorLoss, playDamageFeedback: hpDamage == 0);
+        if (hpDamage > 0 || armorLoss == 0)
+            Show(target, hpDamage, showPopup);
+    }
+
     public static void ShowCostRecovery(Transform target, int value)
     {
         ShowTyped(target, value, PopupType.CostRecovery);

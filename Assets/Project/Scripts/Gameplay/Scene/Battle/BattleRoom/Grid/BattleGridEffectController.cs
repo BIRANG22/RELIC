@@ -594,23 +594,23 @@ public class BattleGridEffectController : MonoBehaviour
 
         int hpDamage = Mathf.Max(0, hpBefore - character.RuntimeData.CurrentHP);
         int shieldDamage = Mathf.Max(0, shieldBefore - character.RuntimeData.CurrentShield);
-        int shownDamage = hpDamage + shieldDamage;
+        int appliedDamage = hpDamage + shieldDamage;
 
         // 그리드 효과 피해는 스킬 피해와 합산하지 않고 별도의 피해 숫자로 표시합니다.
-        if (shownDamage > 0)
+        if (appliedDamage > 0)
         {
             BattleDamageTextPopupUI.PrepareTargetHud(character.transform);
             BattleRunStatisticsRecorder.RecordDamageTaken(
                 character.RuntimeData.CharacterId,
-                shownDamage,
+                appliedDamage,
                 hpBefore > 0 && character.RuntimeData.CurrentHP <= 0);
         }
 
         BattlePlayerIncapacitationService.Resolve(character.RuntimeData, hpBefore);
 
-        if (shownDamage > 0)
+        if (appliedDamage > 0)
         {
-            BattleDamageTextPopupUI.Show(character.transform, shownDamage);
+            BattleDamageTextPopupUI.ShowDamageWithArmorLoss(character.transform, hpDamage, shieldDamage);
             BattleEffectUtility.OnPlayerDamaged?.Invoke(character);
             BattleEffectUtility.OnPlayerHudRefreshRequested?.Invoke(character);
         }
@@ -635,13 +635,12 @@ public class BattleGridEffectController : MonoBehaviour
 
         int hpDamage = Mathf.Max(0, hpBefore - monster.RuntimeData.CurrentHP);
         int shieldDamage = Mathf.Max(0, shieldBefore - monster.RuntimeData.CurrentShield);
-        int shownDamage = hpDamage + shieldDamage;
 
         // 그리드 효과로 받은 몬스터 피해도 일반 피해와 같은 팝업으로 표시합니다.
-        if (shownDamage > 0)
+        if (hpDamage > 0 || shieldDamage > 0)
         {
             BattleDamageTextPopupUI.PrepareTargetHud(monster.transform);
-            BattleDamageTextPopupUI.Show(monster.transform, shownDamage);
+            BattleDamageTextPopupUI.ShowDamageWithArmorLoss(monster.transform, hpDamage, shieldDamage);
         }
 
         PresentAppliedEffects(monster, result, monster.RuntimeData.CurrentHP > hpBefore);

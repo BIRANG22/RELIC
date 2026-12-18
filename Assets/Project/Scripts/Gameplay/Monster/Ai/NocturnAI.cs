@@ -13,10 +13,10 @@ namespace Relic.Gameplay.Monster
     public class NocturnAI : MonsterAIBase
     {
         private const string MoveSkillId = "S_Monster_25";
-        private const string PortalSkillId = "S_Monster_25";
-        private const string ThrustSkillId = "S_Monster_26";
-        private const string SlashSkillId = "S_Monster_27";
-        private const string PullSkillId = "S_Monster_28";
+        private const string PortalSkillId = "S_Monster_26";
+        internal const string ThrustSkillId = "S_Monster_27";
+        internal const string SlashSkillId = "S_Monster_28";
+        internal const string PullSkillId = "S_Monster_29";
 
         /// <summary>
         /// 녹턴의 두 번째 행동은 가까운 슬롯을 우선하되 3칸 뒤까지 선택합니다.
@@ -36,9 +36,9 @@ namespace Relic.Gameplay.Monster
         }
 
         /// <summary>
-        /// 첫 턴: 25-26 / 28-27 고정.
-        /// 이후 주변에 공격할 캐릭터가 있으면 일반 공격 2회 / 25-26,
-        /// 주변에 없으면 28-27 / 25-26을 시도합니다.
+        /// 첫 턴: 26-27 / 29-28 고정.
+        /// 이후 주변에 공격할 캐릭터가 있으면 일반 공격 2회 / 26-27,
+        /// 주변에 없으면 29-28 / 26-27을 시도합니다.
         /// 모든 패턴은 서로 다른 두 슬롯에 행동 두 개씩 예약합니다.
         /// </summary>
         public override MonsterAIPlan CreatePlan(
@@ -50,15 +50,19 @@ namespace Relic.Gameplay.Monster
                 gridManager == null || monsterUnit.MainGridIndex < 0)
                 return new MonsterAIPlan();
 
+            if (monsterUnit.RuntimeData.NocturnPortalBlockedByOccupant &&
+                TryBuildPortalRecoveryPlan(monsterUnit, gridManager, out MonsterAIPlan recoveryPlan))
+                return recoveryPlan;
+
             bool firstTurn = IsFirstTurn(monsterUnit.RuntimeData);
             bool nearby = GetBestHitCount(SlashSkillId, monsterUnit.MainGridIndex,
                 gridManager, out _) > 0 ||
                 GetBestHitCount(ThrustSkillId, monsterUnit.MainGridIndex,
                 gridManager, out _) > 0;
 
-            // 일반 공격이 가능하더라도 끌어당긴 후 27의 예상 적중 수가
-            // 현재 26/27 단일 공격의 최대 적중 수보다 많으면 당기기 연계를 우선합니다.
-            // 첫 턴의 25-26 / 28-27 고정 규칙은 변경하지 않습니다.
+            // 일반 공격이 가능하더라도 끌어당긴 후 28의 예상 적중 수가
+            // 현재 27/28 단일 공격의 최대 적중 수보다 많으면 당기기 연계를 우선합니다.
+            // 첫 턴의 26-27 / 29-28 고정 규칙은 변경하지 않습니다.
             bool preferPull = !firstTurn && ShouldPreferPullAttack(monsterUnit, gridManager);
             int[] order = firstTurn ? new[] { 0 } :
                 (!nearby || preferPull ? new[] { 2, 1, 0 } : new[] { 1, 2, 0 });
@@ -88,7 +92,7 @@ namespace Relic.Gameplay.Monster
         }
 
         /// <summary>
-        /// 당기기 후 27이 현재 위치에서의 일반 공격보다 더 많은 대상을
+        /// 당기기 후 28이 현재 위치에서의 일반 공격보다 더 많은 대상을
         /// 적중시킬 수 있으면 당기기 패턴을 우선합니다.
         /// 두 번째 슬롯의 이동 가능 여부는 실제 패턴 생성 단계에서 검증합니다.
         /// </summary>
@@ -107,6 +111,26 @@ namespace Relic.Gameplay.Monster
             int pulledHits = CountPredictedHitsInDirection(
                 SlashSkillId, origin, gridManager, pullDirection, pulledPositions);
             return pulledHits > immediateHits;
+        }
+
+        private bool TryBuildPortalRecoveryPlan(
+            MonsterUnit monsterUnit, GridManager gridManager, out MonsterAIPlan plan)
+        {
+            plan = new MonsterAIPlan();
+            if (!TryAddRegularMoveCombo(plan, monsterUnit, gridManager,
+                    out Vector2Int step, out int walkDestination))
+                return false;
+
+            List<BattleCharacter> candidates = FindPlayersInSkillRange(
+                PortalSkillId, walkDestination, gridManager);
+            if (TryFindPortalTarget(monsterUnit, candidates, gridManager,
+                    out _, out Vector2Int portalOffset, out int portalDestination,
+                    out BattleDirection attackDirection, out _, walkDestination))
+            {
+                AddPortalCombo(plan, portalOffset - step, portalDestination, attackDirection, 1, 0);
+            }
+
+            return true;
         }
 
         private bool TryBuildMoveAttackThenPullAttack(
@@ -148,7 +172,7 @@ namespace Relic.Gameplay.Monster
             MonsterAIPlan plan, MonsterUnit monsterUnit,
             GridManager gridManager, int nextOffset)
         {
-            // 일반 공격 연속 사용 조합: 27-27, 26-27, 27-26.
+            // 일반 공격 연속 사용 조합: 28-28, 27-28, 28-27.
             string[][] combinations =
             {
                 new[] { SlashSkillId, SlashSkillId },
@@ -343,7 +367,7 @@ namespace Relic.Gameplay.Monster
             // 끌려온 캐릭터가 포털을 막을 수 있으므로 위험한 포털 이동을 제외합니다.
             if (!hasPull)
             {
-                Vector2Int step = GetOneTileMoveTowardNearestPlayer(monsterUnit, gridManager);
+                Vector2Int step = GetBestFallbackMoveTowardNearestPlayer(monsterUnit, gridManager, MoveSkillId);
                 if (step != Vector2Int.zero)
                 {
                     int destination = GetDestinationGridIndex(monsterUnit, step, gridManager);
@@ -386,7 +410,7 @@ namespace Relic.Gameplay.Monster
                 return CompleteSoloAttackSlots(plan);
 
             int followingOffset = lastOffset + 1;
-            // 포털 이동이 먼저 실행된 경우에는 다음 슬롯에 26/27 단독 공격을
+            // 포털 이동이 먼저 실행된 경우에는 다음 슬롯에 27/28 단독 공격을
             // 보충하지 않습니다. 캐릭터가 이동했을 가능성이 있기 때문입니다.
             bool movedInEarlierSlot = false;
             foreach (MonsterAIAction action in plan.Actions)
@@ -428,7 +452,7 @@ namespace Relic.Gameplay.Monster
         }
 
         /// <summary>
-        /// 26/27 공격만 단독으로 예약된 슬롯은 동일 공격을 한 번 더 사용합니다.
+        /// 27/28 공격만 단독으로 예약된 슬롯은 동일 공격을 한 번 더 사용합니다.
         /// 이동/당기기/다른 공격과 같은 슬롯에 있는 경우에는 추가하지 않습니다.
         /// </summary>
         private static MonsterAIPlan CompleteSoloAttackSlots(MonsterAIPlan plan)
@@ -491,58 +515,28 @@ namespace Relic.Gameplay.Monster
         }
 
         private bool TryAddRegularMoveCombo(
-            MonsterAIPlan plan,
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
+            MonsterAIPlan plan, MonsterUnit monsterUnit, GridManager gridManager,
+            out Vector2Int moveOffset, out int destinationGridIndex)
         {
-            if (plan == null || monsterUnit == null || gridManager == null)
-                return false;
-
-            Vector2Int moveOffset = GetOneTileMoveTowardNearestPlayer(
-                monsterUnit,
-                gridManager);
-
-            if (moveOffset == Vector2Int.zero)
-                return false;
-
-            int destinationGridIndex = GetDestinationGridIndex(
-                monsterUnit,
-                moveOffset,
-                gridManager);
-
-            if (destinationGridIndex < 0)
+            moveOffset = GetBestFallbackMoveTowardNearestPlayer(monsterUnit, gridManager, MoveSkillId);
+            destinationGridIndex = GetDestinationGridIndex(monsterUnit, moveOffset, gridManager);
+            if (moveOffset == Vector2Int.zero || destinationGridIndex < 0)
                 return false;
 
             const int moveGroup = 60;
+            plan.Add(new MonsterAIAction(MoveSkillId, moveOffset,
+                MonsterAISlotPreference.Front, moveGroup, 0));
 
-            plan.Add(new MonsterAIAction(
-                MoveSkillId,
-                moveOffset,
-                MonsterAISlotPreference.Front,
-                moveGroup,
-                0,
-                destinationGridIndex, false, BattleDirection.Right, true));
-
-            // 이동 방향을 공격 방향으로 재사용하지 않습니다.
-            // 이동 완료 위치에서 실제로 맞힐 수 있는 대상을 다시 찾고, 그 대상이 있는 방향으로만 공격합니다.
-            if (TryPickAttackFromOrigin(
-                    destinationGridIndex,
-                    gridManager,
-                    out string movedAttackSkillId,
-                    out BattleDirection movedAttackDirection))
+            if (!TryPickAttackFromOrigin(destinationGridIndex, gridManager,
+                    out string skillId, out BattleDirection direction))
             {
-                plan.Add(new MonsterAIAction(
-                    movedAttackSkillId,
-                    Vector2Int.zero,
-                    MonsterAISlotPreference.SameSlot,
-                    moveGroup,
-                    1,
-                    destinationGridIndex,
-                    true,
-                    movedAttackDirection));
-
+                skillId = ThrustSkillId;
+                direction = GetDirectionTowardNearestPlayer(destinationGridIndex, gridManager);
             }
 
+            plan.Add(new MonsterAIAction(skillId, Vector2Int.zero,
+                MonsterAISlotPreference.SameSlot, moveGroup, 1,
+                destinationGridIndex, true, direction));
             return true;
         }
 
@@ -722,7 +716,7 @@ namespace Relic.Gameplay.Monster
                 true,
                 slotOffset));
 
-            // 포탈 이동 후에는 26으로 공격하며 후방 대상을 향하도록 고정합니다.
+            // 포탈 이동 후에는 27으로 공격하며 후방 대상을 향하도록 고정합니다.
             // 다른 캐릭터가 옆에 있더라도 공격 방향을 반대로 바꾸지 않습니다.
             string portalAttackSkill = ThrustSkillId;
             BattleDirection finalPortalDirection = attackDirection;
@@ -758,10 +752,10 @@ namespace Relic.Gameplay.Monster
                 pullGroup, priorityBase, originGridIndex, true,
                 pullDirection, false, slotOffset));
 
-            // 28 이후 이동한 캐릭터의 예상 좌표를 고려하여 27을 연계합니다.
+            // 29 이후 이동한 캐릭터의 예상 좌표를 고려하여 28을 연계합니다.
             // 다음 공격은 당기기와 같은 슬롯에 항상 예약합니다.
             // 당기기 이후 예상 적중이 0이어도 캐릭터가 이전 슬롯에서 이동할 수 있으므로
-            // 27을 생략하지 않고 해당 방향의 공격으로 연계합니다.
+            // 28을 생략하지 않고 해당 방향의 공격으로 연계합니다.
             string attackSkill = SlashSkillId;
             plan.Add(new MonsterAIAction(
                 attackSkill, Vector2Int.zero, MonsterAISlotPreference.SameSlot,
@@ -777,8 +771,8 @@ namespace Relic.Gameplay.Monster
             // 이동 후에도 당기기를 독립적인 위치 제어 후보로 평가합니다.
             // 후속 공격이 지금 적중하지 않더라도, 캐릭터의 이동을 제한할 수 있습니다.
             // 이동 후 후속 슬롯에는 일반 공격 연속 2회를 사용하지 않습니다.
-            // 유효한 끌어당기기 대상이 있으면 28을 우선 예약하고,
-            // 당긴 뒤의 예상 위치에서 적중 가능한 경우에만 26/27을 이어서 예약합니다.
+            // 유효한 끌어당기기 대상이 있으면 29을 우선 예약하고,
+            // 당긴 뒤의 예상 위치에서 적중 가능한 경우에만 27/28을 이어서 예약합니다.
             if (TryFindSafePullTarget(monsterUnit, originGridIndex, gridManager,
                     out _, out BattleDirection pullDirection))
             {
@@ -786,7 +780,7 @@ namespace Relic.Gameplay.Monster
                 plan.Add(new MonsterAIAction(
                     PullSkillId, Vector2Int.zero, MonsterAISlotPreference.Front,
                     group, 0, originGridIndex, true, pullDirection, false, slotOffset));
-                // 이동 후 후속 슬롯에서도 28 다음에는 26/27을 반드시 예약합니다.
+                // 이동 후 후속 슬롯에서도 29 다음에는 27/28을 반드시 예약합니다.
                 string skill = PickAttackAfterPullOrFallback(
                     monsterUnit, originGridIndex, gridManager, pullDirection);
                 plan.Add(new MonsterAIAction(
@@ -797,7 +791,7 @@ namespace Relic.Gameplay.Monster
 
             // 이동 후 다음 슬롯에서 당기기가 불가능하다면 추가 일반 공격을 예약하지 않습니다.
             // 캐릭터는 이동할 수 있으므로 이동 시점의 위치만으로
-            // 후속 슬롯에 26/27 연속 공격을 확정하지 않습니다.
+            // 후속 슬롯에 27/28 연속 공격을 확정하지 않습니다.
         }
 
         /// <summary>
@@ -1432,124 +1426,6 @@ namespace Relic.Gameplay.Monster
             return result;
         }
 
-        private Vector2Int GetOneTileMoveTowardNearestPlayer(
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
-        {
-            BattleCharacter nearest = FindNearestPlayer(monsterUnit, gridManager);
-
-            if (nearest == null || monsterUnit.MainGridIndex < 0 || nearest.CurrentGridIndex < 0)
-                return Vector2Int.zero;
-
-            Vector2Int startCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
-            Vector2Int targetCoord = gridManager.IndexToCoord(nearest.CurrentGridIndex);
-
-            Vector2Int[] directions =
-            {
-                Vector2Int.left,
-                Vector2Int.right,
-                Vector2Int.up,
-                Vector2Int.down
-            };
-
-            // 바로 가까워지는 칸이 막혀 있어도 멈추지 않도록,
-            // 현재 점유 상태를 기준으로 장애물을 피해 갈 수 있는 경로를 탐색합니다.
-            Queue<Vector2Int> open = new();
-            Dictionary<Vector2Int, Vector2Int> firstSteps = new();
-            Dictionary<Vector2Int, int> pathLengths = new();
-
-            open.Enqueue(Vector2Int.zero);
-            firstSteps[Vector2Int.zero] = Vector2Int.zero;
-            pathLengths[Vector2Int.zero] = 0;
-
-            Vector2Int bestOffset = Vector2Int.zero;
-            int bestDistance = int.MaxValue;
-            int bestPathLength = int.MaxValue;
-            List<Vector2Int> bestFirstSteps = new();
-
-            while (open.Count > 0)
-            {
-                Vector2Int offset = open.Dequeue();
-                int pathLength = pathLengths[offset];
-
-                if (offset != Vector2Int.zero)
-                {
-                    Vector2Int coord = startCoord + offset;
-                    int distance = Mathf.Abs(targetCoord.x - coord.x) +
-                                   Mathf.Abs(targetCoord.y - coord.y);
-
-                    if (distance < bestDistance ||
-                        (distance == bestDistance && pathLength < bestPathLength))
-                    {
-                        bestDistance = distance;
-                        bestPathLength = pathLength;
-                        bestOffset = offset;
-                        bestFirstSteps.Clear();
-                        bestFirstSteps.Add(firstSteps[offset]);
-                    }
-                    else if (distance == bestDistance && pathLength == bestPathLength)
-                    {
-                        Vector2Int firstStep = firstSteps[offset];
-                        if (!bestFirstSteps.Contains(firstStep))
-                            bestFirstSteps.Add(firstStep);
-                    }
-                }
-
-                for (int i = 0; i < directions.Length; i++)
-                {
-                    Vector2Int nextOffset = offset + directions[i];
-
-                    if (pathLengths.ContainsKey(nextOffset))
-                        continue;
-
-                    if (!CanOccupyTranslatedPosition(monsterUnit, gridManager, nextOffset))
-                        continue;
-
-                    pathLengths[nextOffset] = pathLength + 1;
-                    firstSteps[nextOffset] = offset == Vector2Int.zero
-                        ? directions[i]
-                        : firstSteps[offset];
-                    open.Enqueue(nextOffset);
-                }
-            }
-
-            if (bestOffset == Vector2Int.zero || bestFirstSteps.Count <= 0)
-                return Vector2Int.zero;
-
-            return bestFirstSteps[BattleRandom.Range(0, bestFirstSteps.Count)];
-        }
-
-        private bool CanOccupyTranslatedPosition(
-            MonsterUnit monsterUnit,
-            GridManager gridManager,
-            Vector2Int totalOffset)
-        {
-            if (monsterUnit == null || gridManager == null)
-                return false;
-
-            BattleGridEffectController gridEffectController =
-                Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
-
-            for (int i = 0; i < monsterUnit.OccupiedGridIndices.Count; i++)
-            {
-                Vector2Int originalCoord = gridManager.IndexToCoord(monsterUnit.OccupiedGridIndices[i]);
-                Vector2Int translatedCoord = originalCoord + totalOffset;
-
-                if (!gridManager.IsValidCoord(translatedCoord))
-                    return false;
-
-                int translatedIndex = gridManager.CoordToIndex(translatedCoord);
-
-                if (BattleOccupancyService.IsOccupiedByAnyUnit(translatedIndex, null, monsterUnit))
-                    return false;
-
-                if (gridEffectController != null && gridEffectController.IsBlocked(translatedIndex))
-                    return false;
-            }
-
-            return true;
-        }
-
         private bool TryFindPortalTargetAfterPull(
             MonsterUnit monsterUnit,
             BattleCharacter pullTarget,
@@ -1654,7 +1530,8 @@ namespace Relic.Gameplay.Monster
             out Vector2Int moveOffset,
             out int destinationGridIndex,
             out BattleDirection attackDirection,
-            out bool useRegularMove)
+            out bool useRegularMove,
+            int excludedDestination = -1)
         {
             selectedTarget = null;
             moveOffset = Vector2Int.zero;
@@ -1677,7 +1554,8 @@ namespace Relic.Gameplay.Monster
 
                 Vector2Int targetCoord = gridManager.IndexToCoord(candidate.CurrentGridIndex);
                 if (!TryGetPortalLanding(monsterUnit, targetCoord, candidate.RuntimeData.Direction,
-                        gridManager, null, out Vector2Int landing, out BattleDirection direction))
+                        gridManager, null, out Vector2Int landing, out BattleDirection direction,
+                        excludedDestination))
                     continue;
 
                 int distance = Mathf.Abs(targetCoord.x - monsterCoord.x) +
@@ -1707,13 +1585,19 @@ namespace Relic.Gameplay.Monster
         private bool TryGetPortalLanding(
             MonsterUnit monsterUnit, Vector2Int targetCoord, BattleDirection targetDirection,
             GridManager gridManager, Dictionary<int, int> predictedPositions,
-            out Vector2Int landing, out BattleDirection attackDirection)
+            out Vector2Int landing, out BattleDirection attackDirection, int excludedDestination = -1)
         {
             return NocturnPortalLandingPolicy.TrySelect(
                 targetCoord, targetDirection,
-                coord => gridManager.IsValidCoord(coord) &&
-                         IsPortalDestinationAvailable(monsterUnit, gridManager.CoordToIndex(coord),
-                             predictedPositions),
+                coord =>
+                {
+                    if (!gridManager.IsValidCoord(coord))
+                        return false;
+
+                    int gridIndex = gridManager.CoordToIndex(coord);
+                    return gridIndex != excludedDestination &&
+                           IsPortalDestinationAvailable(monsterUnit, gridIndex, predictedPositions);
+                },
                 out landing, out attackDirection);
         }
 

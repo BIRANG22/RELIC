@@ -204,7 +204,8 @@ public class MonsterSkillEffectService
 
             for (int hit = 0; hit < repetitions; hit++)
             {
-                int damage = ResolveEffectValue(command, effectId, effectIndex);
+                int damage = ResolveEffectValue(command, effectId, effectIndex) +
+                    BattleDamageModifierUtility.GetWildDamageBonus(command.UserRuntime);
 
                 if (damage <= 0)
                     continue;
@@ -450,6 +451,8 @@ public class MonsterSkillEffectService
                 status != null && status.EffectId == "E_Frenzy"))
             BattleEffectUtility.HealMonster(caster, 2);
         wild.Stack++;
+        BattleDamageTextPopupUI.ShowStatusChange(caster.transform, wild.EffectId, 1);
+        caster.RefreshHUD();
     }
 
     private int ResolveEffectValue(MonsterReservedCommand command, string effectId, int index)
