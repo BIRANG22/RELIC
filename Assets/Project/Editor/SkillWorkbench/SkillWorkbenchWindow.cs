@@ -283,8 +283,8 @@ namespace Relic.Editor.SkillWorkbench
             var monsterDb = context != null ? context.MonsterSkillIconDatabase : AssetDatabase.LoadAssetAtPath<MonsterSkillIconDatabase>("Assets/DB/MonsterSkillIconDatabase.asset");
             if (monsterDb == null) return null;
             using var edit = new SerializedObject(workspace.Current(monsterDb));
-            var sprite = SkillEditorProperties.Find(edit.FindProperty("skillOverrides"), "skillId", skill.Id)?.FindPropertyRelative("sprite")?.objectReferenceValue as Sprite;
-            return sprite != null ? sprite : SkillEditorProperties.Find(edit.FindProperty("entries"), "iconId", skill.IconKey)?.FindPropertyRelative("sprite")?.objectReferenceValue as Sprite;
+            // 몬스터 스킬 전용 아이콘(skillOverrides)은 툴에서 다루지 않고, 공유 키 아이콘만 표시합니다.
+            return SkillEditorProperties.Find(edit.FindProperty("entries"), "iconId", skill.IconKey)?.FindPropertyRelative("sprite")?.objectReferenceValue as Sprite;
         }
 
         void DrawList()
@@ -529,7 +529,7 @@ namespace Relic.Editor.SkillWorkbench
                 if (GUILayout.Button("애니메이션 ▶ " + clip.name)) { preview.Load(resolver, clip); preview.Playing = true; }
             foreach (var vfx in resolver.Vfx.Distinct())
                 if (GUILayout.Button("VFX ▶ " + vfx.name)) { preview.Load(resolver, null, vfx); preview.Playing = true; }
-            EditorGUILayout.LabelField("음원 미리 듣기는 원본 클립입니다. 큐의 피치·볼륨·공간 설정은 게임 재생에서 적용됩니다.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("스킬 미리보기 재생은 사운드 항목의 볼륨·피치·랜덤 피치·반복이 적용됩니다(공간감 제외). 아래 버튼은 원본 클립 확인용입니다. 값을 바꾼 뒤에는 미리보기를 다시 불러오세요.", EditorStyles.wordWrappedMiniLabel);
             foreach (var clip in resolver.Audio.Distinct())
                 if (GUILayout.Button("사운드 ▶ " + clip.name) && !SkillEditorPreview.PlayAudio(clip)) error = "이 Unity 버전에서 오디오 미리보기를 사용할 수 없습니다.";
             if (GUILayout.Button("사운드 정지")) SkillEditorPreview.StopAudio();
@@ -611,9 +611,7 @@ namespace Relic.Editor.SkillWorkbench
                         {
                             scan.Resolve();
                             foreach (string issue in scan.Issues) audit.Add(skill.Key + " / " + actor + ": " + issue);
-                            var icon = scan.Sections.FirstOrDefault(s => s.Title == "스킬 아이콘" ||
-                                s.Title == "몬스터 스킬 전용 아이콘" && s.PropertyPath != null &&
-                                s.Serialized.FindProperty(s.PropertyPath).FindPropertyRelative("sprite").objectReferenceValue != null)
+                            var icon = scan.Sections.FirstOrDefault(s => s.Title == "스킬 아이콘")
                                 ?? scan.Sections.FirstOrDefault(s => s.Title == "몬스터 아이콘 (공유 키)");
                             if (icon == null || icon.PropertyPath == null) audit.Add(skill.Key + ": 아이콘 미설정");
                         }

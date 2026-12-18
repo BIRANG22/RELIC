@@ -34,6 +34,7 @@ namespace Relic.Editor.SkillWorkbench
         public readonly List<Sprite> Sprites = new();
         public readonly List<AudioClip> Audio = new();
         public readonly List<VfxSoundCue> SoundCues = new();
+        public float SkillLoopDuration = 2f;
         public GameObject PreviewPrefab;
         public AnimationClip ActionClip;
         public AnimationClip PrepareClip;
@@ -112,7 +113,7 @@ namespace Relic.Editor.SkillWorkbench
         public void Resolve()
         {
             Sections.Clear(); Issues.Clear(); Trace.Clear(); Vfx.Clear(); Clips.Clear(); Sprites.Clear(); Audio.Clear();
-            SoundCues.Clear(); PrepareVfx.Clear(); ActionVfx.Clear(); ActionClip = null; PrepareClip = null; PrepareDuration = 0;
+            SoundCues.Clear(); SkillLoopDuration = 2f; PrepareVfx.Clear(); ActionVfx.Clear(); ActionClip = null; PrepareClip = null; PrepareDuration = 0;
             if (Record == null) return;
             if (Record.SourceMissing) Issues.Add("원본 ID 없음: 기존 DB 설정은 보존됩니다.");
             if (Record.Kind == SkillKind.Character)
@@ -120,10 +121,9 @@ namespace Relic.Editor.SkillWorkbench
             else
             {
                 var iconDb = Db<MonsterSkillIconDatabase>("monsterSkillIconDatabase", "Assets/DB/MonsterSkillIconDatabase.asset");
-                ArraySection("몬스터 스킬 전용 아이콘", iconDb, "skillOverrides", "skillId", Record.Id);
                 if (!string.IsNullOrWhiteSpace(Record.IconKey))
                     ArraySection("몬스터 아이콘 (공유 키)", iconDb, "entries", "iconId", Record.IconKey, true);
-                Trace.Add("몬스터 아이콘: 스킬 전용 이미지 > 엑셀 공유 키 > UI 기본 이미지. 엑셀 키는 수정하지 않습니다.");
+                Trace.Add("몬스터 아이콘: 엑셀 공유 키 > UI 기본 이미지. 엑셀 키는 수정하지 않습니다.");
             }
 
             PreviewPrefab = FindPrefab(Owner, Record.Kind);
@@ -437,13 +437,12 @@ namespace Relic.Editor.SkillWorkbench
             if (direct?.PropertyPath != null)
             {
                 var entry = direct.Serialized.FindProperty(direct.PropertyPath);
+                SkillLoopDuration = entry.FindPropertyRelative("loopDuration").floatValue;
                 var cues = entry.FindPropertyRelative("cues");
                 for (int i = 0; i < cues.arraySize; i++)
                 {
                     var cue = cues.GetArrayElementAtIndex(i);
-                    SoundCues.Add(new VfxSoundCue { clip = cue.FindPropertyRelative("clip").objectReferenceValue as AudioClip,
-                        delay = cue.FindPropertyRelative("delay").floatValue + PrepareDuration,
-                        volume = cue.FindPropertyRelative("volume").floatValue, pitch = cue.FindPropertyRelative("pitch").floatValue });
+                    SoundCues.Add(ReadCue(cue, PrepareDuration));
                 }
             }
             Trace.Add("스킬 독립 사운드는 기존 VFX 사운드에 추가 재생됩니다. 동일 음원의 중복 연결을 확인하세요.");
@@ -466,15 +465,26 @@ namespace Relic.Editor.SkillWorkbench
                     {
                         var cue = cues.GetArrayElementAtIndex(i);
                         if (ActionVfx.Contains(prefab) || PrepareVfx.Contains(prefab))
-                            SoundCues.Add(new VfxSoundCue { clip = cue.FindPropertyRelative("clip").objectReferenceValue as AudioClip,
-                                delay = cue.FindPropertyRelative("delay").floatValue + (PrepareVfx.Contains(prefab) ? 0 : PrepareDuration),
-                                volume = cue.FindPropertyRelative("volume").floatValue,
-                                pitch = cue.FindPropertyRelative("pitch").floatValue, loop = cue.FindPropertyRelative("loop").boolValue });
+                            SoundCues.Add(ReadCue(cue, PrepareVfx.Contains(prefab) ? 0 : PrepareDuration));
                     }
                 }
 
             }
         }
+
+        // 미리보기에서 게임과 같은 설정으로 재생할 수 있도록 큐 설정을 모두 읽습니다.
+        static VfxSoundCue ReadCue(SerializedProperty cue, float delayOffset) => new VfxSoundCue
+        {
+            clip = cue.FindPropertyRelative("clip").objectReferenceValue as AudioClip,
+            delay = cue.FindPropertyRelative("delay").floatValue + delayOffset,
+            volume = cue.FindPropertyRelative("volume").floatValue,
+            pitch = cue.FindPropertyRelative("pitch").floatValue,
+            loop = cue.FindPropertyRelative("loop").boolValue,
+            playOncePerAction = cue.FindPropertyRelative("playOncePerAction").boolValue,
+            useRandomPitch = cue.FindPropertyRelative("useRandomPitch").boolValue,
+            randomPitchMin = cue.FindPropertyRelative("randomPitchMin").floatValue,
+            randomPitchMax = cue.FindPropertyRelative("randomPitchMax").floatValue
+        };
 
         public List<string> Validate()
         {

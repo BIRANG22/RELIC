@@ -60475,6 +60475,7 @@ MonoBehaviour:
   gridNamePrefix: Grid_
   spawnPointName: Point
   unitSpawnZOffset: -0.2
+  useMonsterNameSuffix: 0
 --- !u!4 &834641893
 Transform:
   m_ObjectHideFlags: 0

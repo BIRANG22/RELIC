@@ -240,6 +240,9 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private readonly System.Collections.Generic.List<bool> introOtherOriginalInteractables = new System.Collections.Generic.List<bool>();
     private readonly System.Collections.Generic.List<bool> introOtherOriginalRaycasts = new System.Collections.Generic.List<bool>();
     private GameObject activeItemImageIntroVfx;
+    // 인트로 동안 item 안에서 Itemimage를 뺀 나머지(Background, Name, Effect 등)를 숨겼다가 이동 후 페이드인합니다.
+    private readonly System.Collections.Generic.List<CanvasGroup> introItemPartGroups = new System.Collections.Generic.List<CanvasGroup>();
+    private readonly System.Collections.Generic.List<float> introItemPartAlphas = new System.Collections.Generic.List<float>();
     private Coroutine itemIntroCoroutine;
     private RectTransform introItemRect;
     private Vector3 introItemOriginalWorldPosition;
@@ -612,6 +615,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         introItemCanvasGroup.interactable = false;
         introItemCanvasGroup.blocksRaycasts = false;
         introItemRect.position = centerWorld;
+        HideIntroItemParts();
         SpawnItemImageIntroVfx();
         panelCanvasGroup.interactable = false;
         // Keep the opening reward panel as an input shield. Disabling raycast
@@ -750,9 +754,39 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
             for (int i = 0; i < introOtherCanvasGroups.Count; i++)
                 if (introOtherCanvasGroups[i] != null)
                     introOtherCanvasGroups[i].alpha = introOtherOriginalAlphas[i] * t;
+            for (int i = 0; i < introItemPartGroups.Count; i++)
+                if (introItemPartGroups[i] != null)
+                    introItemPartGroups[i].alpha = introItemPartAlphas[i] * t;
             yield return null;
         }
         RestoreOtherIntroAlpha();
+        RestoreIntroItemParts();
+    }
+
+    // 가운데 등장과 이동 중에는 item 안에서 Itemimage만 보이도록 나머지 자식을 투명하게 둡니다.
+    private void HideIntroItemParts()
+    {
+        RestoreIntroItemParts();
+        if (introItemRect == null) return;
+        for (int i = 0; i < introItemRect.childCount; i++)
+        {
+            Transform part = introItemRect.GetChild(i);
+            if (part.name == "Itemimage" || !part.gameObject.activeSelf) continue;
+            CanvasGroup group = part.GetComponent<CanvasGroup>();
+            if (group == null) group = part.gameObject.AddComponent<CanvasGroup>();
+            introItemPartGroups.Add(group);
+            introItemPartAlphas.Add(group.alpha);
+            group.alpha = 0f;
+        }
+    }
+
+    private void RestoreIntroItemParts()
+    {
+        for (int i = 0; i < introItemPartGroups.Count; i++)
+            if (introItemPartGroups[i] != null)
+                introItemPartGroups[i].alpha = introItemPartAlphas[i];
+        introItemPartGroups.Clear();
+        introItemPartAlphas.Clear();
     }
 
     private void RestoreOtherIntroAlpha()
@@ -932,6 +966,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
     private void RestoreIntroItemCanvasGroup()
     {
+        RestoreIntroItemParts();
         if (introItemCanvasGroup == null) return;
         introItemCanvasGroup.alpha = introItemOriginalAlpha;
         introItemCanvasGroup.interactable = introItemOriginalInteractable;
