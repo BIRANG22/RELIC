@@ -75,7 +75,12 @@ public class StatusEffectIcon : MonoBehaviour,
             typeIconImage.gameObject.SetActive(false);
 
         if (valueText != null)
-            LocaleTMPFontGuard.SetText(valueText, (data.IsMonsterInnateTrait && data.IsPassive) ? "∞" : (data.Stack > 0 ? data.Stack.ToString() : string.Empty));
+        {
+            string value = data.EffectId == "E_Wild"
+                ? Mathf.Max(0, data.Stack).ToString()
+                : (data.IsMonsterInnateTrait && data.IsPassive) ? "∞" : data.Stack > 0 ? data.Stack.ToString() : string.Empty;
+            LocaleTMPFontGuard.SetText(valueText, value);
+        }
 
         // 이미 마우스가 올라가 있는 상태에서 스택/턴만 갱신되면 내용만 새로 반영합니다.
         if (pointerInside)

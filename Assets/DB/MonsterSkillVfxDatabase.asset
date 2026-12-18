@@ -1761,7 +1761,7 @@ MonoBehaviour:
       proxySortingOrderOffset: 0
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
-    spawnVfxOnEachTargetGrid: 0
+    spawnVfxOnEachTargetGrid: 1
     projectileVfx:
       missilePrefab: {fileID: 0}
       impactPrefab: {fileID: 0}

@@ -27,12 +27,14 @@ public sealed class CombatAiPresentationFixPolicyTests
         Assert.That(command.HasFinalPlacementGridIndex, Is.True);
     }
 
-    [Test]
-    public void ArabellaPhaseOneEscape_MinimumSafeDistanceWinsBeforeExtraDistance()
+    [TestCase(1, true)]
+    [TestCase(2, false)]
+    public void ArabellaPhaseOneEscape_PrefersPlannedDistanceWhenBothAreSafe(int preferredDistance, bool oneCellWins)
     {
         Assert.That(ArabellaPhaseOneEscapePolicy.IsBetterCandidate(
             candidateMoveDistance: 1, candidateThreatDistance: 3, candidateSpaceScore: 2,
-            bestMoveDistance: 2, bestThreatDistance: 4, bestSpaceScore: 99), Is.True);
+            bestMoveDistance: 2, bestThreatDistance: 4, bestSpaceScore: 99,
+            preferredMoveDistance: preferredDistance), Is.EqualTo(oneCellWins));
     }
 
     [Test]

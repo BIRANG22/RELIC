@@ -133,6 +133,9 @@ public sealed class MonsterInfoStatusItemUI : MonoBehaviour
         int stack,
         bool isPassive)
     {
+        if (effectId == "E_Wild")
+            return $"{effectName} {Mathf.Max(0, stack)}";
+
         return isPassive
             ? $"{effectName} ∞"
             : stack > 0 ? $"{effectName} {stack}" : effectName;

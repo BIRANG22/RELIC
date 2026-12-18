@@ -9,28 +9,28 @@ namespace Relic.Gameplay.Monster
     {
         public static bool IsBetterCandidate(
             int candidateMoveDistance, int candidateThreatDistance, int candidateSpaceScore,
-            int bestMoveDistance, int bestThreatDistance, int bestSpaceScore)
+            int bestMoveDistance, int bestThreatDistance, int bestSpaceScore, int preferredMoveDistance)
         {
-            if (candidateMoveDistance != bestMoveDistance)
-                return candidateMoveDistance < bestMoveDistance;
+            int candidateDistanceGap = System.Math.Abs(candidateMoveDistance - preferredMoveDistance);
+            int bestDistanceGap = System.Math.Abs(bestMoveDistance - preferredMoveDistance);
+            if (candidateDistanceGap != bestDistanceGap)
+                return candidateDistanceGap < bestDistanceGap;
             if (candidateThreatDistance != bestThreatDistance)
                 return candidateThreatDistance > bestThreatDistance;
             return candidateSpaceScore > bestSpaceScore;
         }
     }
 
-    public class EliseAI : MonsterAIBase
+    public class ArabellaAI : MonsterAIBase
     {
-        private const string MoveSkillId = "S_Monster_33";
-        // First phase flees only when a player is sufficiently close (Manhattan distance).
-        private const int PhaseOneEscapeThreatDistance = 2;
-        private const string PhaseTwoMoveSkillId = "S_Monster_38";
-        private const string PositionPressureSkillId = "S_Monster_34";
-        private const string MeleeAttackSkillId = "S_Monster_35";
-        private const string BarrierSkillId = "S_Monster_36";
-        private const string SpawnEggSkillId = "S_Monster_37";
-        private const string PhaseTwoAttackSkillId01 = "S_Monster_39";
-        private const string PhaseTwoAttackSkillId02 = "S_Monster_40";
+        internal const string MoveSkillId = "S_Monster_34";
+        internal const string PhaseTwoMoveSkillId = "S_Monster_39";
+        internal const string PositionPressureSkillId = "S_Monster_35";
+        internal const string MeleeAttackSkillId = "S_Monster_36";
+        internal const string BarrierSkillId = "S_Monster_37";
+        internal const string SpawnEggSkillId = "S_Monster_38";
+        internal const string LeapSkillId = "S_Monster_40";
+        internal const string PoisonVolleySkillId = "S_Monster_41";
 
         private const string BarrierEffectId = "E_Barrier";
         private const string SpiderEggGridEffectId = "GR_spider_egg";
@@ -95,7 +95,8 @@ namespace Relic.Gameplay.Monster
                     MonsterAISlotPreference.Earliest, -1, priority++));
             }
 
-            bool nearby = HasPlayerInAttackRange(unit, players, gridManager);
+            MonsterAIAction melee = null;
+            bool nearby = HasAdjacentPlayer(unit.MainGridIndex, players, gridManager);
             if (nearby)
             {
                 // ù �ൿ�� ��� ����� �ڿ� ����� �̵� ������ ������ �ʽ��ϴ�.
@@ -108,36 +109,38 @@ namespace Relic.Gameplay.Monster
                 bool attackRight = hasAttackDirection &&
                     gridManager.IndexToCoord(attackTarget.CurrentGridIndex).x >
                     gridManager.IndexToCoord(unit.MainGridIndex).x;
-                plan.Add(new MonsterAIAction(
+                melee = new MonsterAIAction(
                     MeleeAttackSkillId, Vector2Int.zero,
                     MonsterAISlotPreference.Front, -1, priority++, -1,
                     hasForcedDirection: hasAttackDirection,
-                    forcedDirection: attackRight ? BattleDirection.Right : BattleDirection.Left));
+                    forcedDirection: attackRight ? BattleDirection.Right : BattleDirection.Left);
             }
 
-            // Do not flee automatically at the beginning of a turn.
-            // Only retreat in response to a nearby player; other planned skills remain available.
-            Vector2Int escape = Vector2Int.zero;
-            if (unit.MainGridIndex >= 0)
+            MonsterRuntimeData runtime = unit.RuntimeData;
+            if (runtime.ArabellaRetreatDamagePending)
             {
-                Vector2Int origin = gridManager.IndexToCoord(unit.MainGridIndex);
-                int nearestDistance = GetNearestPlayerDistance(origin, players, gridManager);
-                if (nearestDistance <= PhaseOneEscapeThreatDistance)
-                    escape = ResolveEscapeMove(unit, players, gridManager);
+                runtime.ArabellaRetreatDamagePending = false;
+                runtime.ArabellaRetreatDamageTurn = turn;
             }
-            if (escape != Vector2Int.zero)
+
+            if (melee != null)
             {
-                // �̵� ����� ������ ���� ������ ����ϵ��� �¿� ������ �����մϴ�.
-                bool hasMoveDirection = escape.x != 0;
-                BattleDirection moveDirection = hasMoveDirection
-                    ? (escape.x > 0 ? BattleDirection.Right : BattleDirection.Left)
-                    : unit.RuntimeData.Direction;
-                plan.Add(new MonsterAIAction(
-                    MoveSkillId, escape,
-                    nearby ? MonsterAISlotPreference.NextSlot : MonsterAISlotPreference.Front,
-                    -1, priority++, -1,
-                    hasForcedDirection: hasMoveDirection,
-                    forcedDirection: moveDirection));
+                int preferredDistance = BattleRandom.Range(1, 3);
+                plan.LinkedMove = new MonsterAILinkedMove(
+                    melee.SkillId, MoveSkillId,
+                    canUseOffset => ResolveEscapeMove(unit, players, gridManager, preferredDistance, canUseOffset),
+                    onMoveReserved: null, attackAction: melee, requireFullMove: true);
+            }
+            else if (runtime.ArabellaRetreatDamageTurn == turn)
+            {
+                Vector2Int escape = ResolveEscapeMove(unit, players, gridManager, BattleRandom.Range(1, 3));
+                if (escape != Vector2Int.zero)
+                {
+                    plan.Add(new MonsterAIAction(
+                        MoveSkillId, escape, MonsterAISlotPreference.Front, -1, priority++, -1,
+                        hasForcedDirection: escape.x != 0,
+                        forcedDirection: escape.x > 0 ? BattleDirection.Right : BattleDirection.Left));
+                }
             }
 
             if (turn % 2 != 0)
@@ -178,41 +181,101 @@ namespace Relic.Gameplay.Monster
                 Vector2Int to = gridManager.IndexToCoord(leapGrid);
                 bool hasDirection = from.x != to.x;
                 plan.Add(new MonsterAIAction(
-                    PhaseTwoAttackSkillId01, Vector2Int.zero,
+                    LeapSkillId, Vector2Int.zero,
                     MonsterAISlotPreference.FirstTwo, -1, priority++, leapGrid,
                     hasForcedDirection: hasDirection,
                     forcedDirection: to.x > from.x ? BattleDirection.Right : BattleDirection.Left));
             }
 
-            // Move then melee in the same slot (orders 1 and 2).
+            const int moveAttackGroup = 1202;
             int projectedOrigin = leapGrid >= 0 ? leapGrid : unit.MainGridIndex;
             Vector2Int approach = ResolveApproachMove(unit, players, gridManager, projectedOrigin);
-            if (approach != Vector2Int.zero)
+            bool followKnockback = false;
+            if (approach == Vector2Int.zero && leapGrid >= 0)
             {
-                const int moveAttackGroup = 1202;
+                approach = FindLeapKnockbackFollowUp(unit, players, gridManager, leapGrid);
+                followKnockback = approach != Vector2Int.zero;
+            }
+
+            bool willApproach = approach != Vector2Int.zero;
+            int attackOrigin = projectedOrigin;
+            if (willApproach)
+            {
                 plan.Add(new MonsterAIAction(
                     PhaseTwoMoveSkillId, approach,
                     MonsterAISlotPreference.NextSlot, moveAttackGroup, priority++));
+                attackOrigin = gridManager.CoordToIndex(gridManager.IndexToCoord(projectedOrigin) + approach);
+            }
 
-                if (HasPlayerInAttackRangeAfterMove(unit, players, gridManager, approach, projectedOrigin))
-                {
-                    Vector2Int projectedCoord = gridManager.IndexToCoord(projectedOrigin) + approach;
-                    int attackOrigin = gridManager.CoordToIndex(projectedCoord);
-                    plan.Add(new MonsterAIAction(
-                        MeleeAttackSkillId, Vector2Int.zero,
-                        MonsterAISlotPreference.SameSlot, moveAttackGroup, priority++,
-                        attackOrigin, approach.x != 0,
-                        approach.x >= 0 ? BattleDirection.Right : BattleDirection.Left));
-                }
+            if (followKnockback || HasAdjacentPlayer(attackOrigin, players, gridManager))
+            {
+                plan.Add(new MonsterAIAction(
+                    MeleeAttackSkillId, Vector2Int.zero,
+                    willApproach ? MonsterAISlotPreference.SameSlot : MonsterAISlotPreference.Front,
+                    willApproach ? moveAttackGroup : -1, priority++,
+                    attackOrigin, approach.x != 0,
+                    approach.x > 0 ? BattleDirection.Right : BattleDirection.Left));
             }
 
             // The poison volley uses the caster position as the range origin.
             // Do not lock its range to a selected player grid.
             plan.Add(new MonsterAIAction(
-                PhaseTwoAttackSkillId02, Vector2Int.zero,
+                PoisonVolleySkillId, Vector2Int.zero,
                 MonsterAISlotPreference.Center, -1, priority++, -1));
 
             AddPositionPressureActions(plan, players, priority);
+        }
+
+        private Vector2Int FindLeapKnockbackFollowUp(
+            MonsterUnit unit, BattleCharacter[] players, GridManager gridManager, int landing)
+        {
+            SkillEffectEntry knockback = DataManager.Instance?.MonsterSkillDatabase?.Get(LeapSkillId)
+                ?.EffectEntries?.Find(effect => effect?.EffectId == "E_Knockback");
+            if (knockback == null || knockback.ValueAmount != 1)
+                return Vector2Int.zero;
+
+            Vector2Int origin = gridManager.IndexToCoord(landing);
+            List<Vector2Int> allowedMoves = GetSkillRangeOffsets(unit, PhaseTwoMoveSkillId);
+            BattleGridEffectController effects = Object.FindFirstObjectByType<BattleGridEffectController>(
+                FindObjectsInactive.Include);
+            int closestCandidate = int.MaxValue;
+            Vector2Int followUp = Vector2Int.zero;
+            foreach (BattleCharacter player in players)
+            {
+                if (!IsAlivePlayer(player) || player.CurrentGridIndex < 0 ||
+                    player.CurrentGridIndex >= closestCandidate ||
+                    BattleEquipmentEffectService.IsForcedMoveImmune(player.RuntimeData))
+                    continue;
+
+                Vector2Int target = gridManager.IndexToCoord(player.CurrentGridIndex);
+                Vector2Int approach = target - origin;
+                if (!allowedMoves.Contains(approach) || effects != null && effects.IsBlocked(player.CurrentGridIndex))
+                    continue;
+
+                BattleDirection direction = GetLeapKnockbackDirection(origin, target, player.RuntimeData.Direction);
+                Vector2Int pushed = target + (direction == BattleDirection.Right ? Vector2Int.right : Vector2Int.left);
+                if (!gridManager.IsValidCoord(pushed))
+                    continue;
+
+                int pushedIndex = gridManager.CoordToIndex(pushed);
+                if (pushedIndex == landing || BattleOccupancyService.IsOccupiedByAnyUnit(pushedIndex, null, unit) ||
+                    effects != null && effects.IsBlocked(pushedIndex))
+                    continue;
+
+                closestCandidate = player.CurrentGridIndex;
+                followUp = approach;
+            }
+
+            return followUp;
+        }
+
+        internal static BattleDirection GetLeapKnockbackDirection(
+            Vector2Int landing, Vector2Int target, BattleDirection targetFacing)
+        {
+            if (target.x != landing.x)
+                return target.x > landing.x ? BattleDirection.Right : BattleDirection.Left;
+
+            return targetFacing == BattleDirection.Right ? BattleDirection.Left : BattleDirection.Right;
         }
 
         private Vector2Int ResolveApproachMove(
@@ -246,29 +309,6 @@ namespace Relic.Gameplay.Monster
                 best = offset;
             }
             return best;
-        }
-
-        private bool HasPlayerInAttackRangeAfterMove(
-            MonsterUnit unit, BattleCharacter[] players, GridManager gridManager,
-            Vector2Int offset, int originIndex = -1)
-        {
-            if (unit.MainGridIndex < 0 || players == null) return false;
-            RangeDatabase ranges = DataManager.Instance?.RangeDatabase;
-            if (ranges == null) return false;
-            Vector2Int destination = gridManager.IndexToCoord(
-                originIndex >= 0 ? originIndex : unit.MainGridIndex) + offset;
-            if (!gridManager.IsValidCoord(destination)) return false;
-            int gridIndex = gridManager.CoordToIndex(destination);
-            bool facingRight = offset.x != 0
-                ? offset.x > 0
-                : unit.RuntimeData.Direction == BattleDirection.Right;
-            List<int> indices = MonsterSkillRangeService.BuildRangeGridIndices(
-                unit, GetSkillRangeId(MeleeAttackSkillId), gridManager, facingRight, gridIndex, ranges);
-            if (indices == null) return false;
-            foreach (BattleCharacter player in players)
-                if (IsAlivePlayer(player) && indices.Contains(player.CurrentGridIndex))
-                    return true;
-            return false;
         }
 
         private BattleCharacter FindFarthestPlayer(
@@ -436,7 +476,9 @@ namespace Relic.Gameplay.Monster
         private Vector2Int ResolveEscapeMove(
             MonsterUnit monsterUnit,
             BattleCharacter[] players,
-            GridManager gridManager)
+            GridManager gridManager,
+            int preferredMoveDistance,
+            System.Predicate<Vector2Int> canUseOffset = null)
         {
             if (monsterUnit.MainGridIndex < 0)
                 return Vector2Int.zero;
@@ -458,7 +500,9 @@ namespace Relic.Gameplay.Monster
                 Vector2Int offset = moveOffsets[i];
 
                 // 1ĭ�� 2ĭ �̵��� ��� �ĺ��� �ΰ�, ���� �̵� ������ ��θ� ���մϴ�.
-                if (!CanMonsterMove(monsterUnit, gridManager, offset))
+                if (canUseOffset != null
+                    ? !canUseOffset(offset)
+                    : !CanMonsterMove(monsterUnit, gridManager, offset))
                     continue;
 
                 Vector2Int movedCoord = currentCoord + offset;
@@ -471,13 +515,12 @@ namespace Relic.Gameplay.Monster
 
                 int spaceScore = GetEscapeSpaceScore(movedCoord, monsterUnit, gridManager);
 
-                // ���� ������� ��ǥ�κ��� �־����� ������ �ֿ켱���� ���մϴ�.
-                // ���� ������ ���� �Ÿ������� ���� �Ǵܿ� ����մϴ�.
+                // Prefer the planned distance, then compare separation and open space.
                 int moveDistance = Mathf.Abs(offset.x) + Mathf.Abs(offset.y);
                 if (bestOffset != Vector2Int.zero &&
                     !ArabellaPhaseOneEscapePolicy.IsBetterCandidate(
                         moveDistance, threatDistance, spaceScore,
-                        bestMoveDistance, bestThreatDistance, bestSpaceScore))
+                        bestMoveDistance, bestThreatDistance, bestSpaceScore, preferredMoveDistance))
                     continue;
 
                 bestMoveDistance = moveDistance;
@@ -489,50 +532,17 @@ namespace Relic.Gameplay.Monster
             return bestOffset;
         }
 
-        private bool HasPlayerInAttackRange(
-            MonsterUnit monsterUnit,
-            BattleCharacter[] players,
-            GridManager gridManager)
+        internal static bool HasAdjacentPlayer(int originGridIndex, BattleCharacter[] players, GridManager gridManager)
         {
-            if (monsterUnit == null ||
-                monsterUnit.RuntimeData == null ||
-                monsterUnit.MainGridIndex < 0 ||
-                players == null ||
-                gridManager == null)
+            if (originGridIndex < 0 || players == null || gridManager == null ||
+                gridManager.GetCellByIndex(originGridIndex) == null)
+                return false;
+
+            Vector2Int origin = gridManager.IndexToCoord(originGridIndex);
+            foreach (BattleCharacter player in players)
             {
-                return false;
-            }
-
-            string attackRangeId = monsterUnit.RuntimeData.AttackRangeId;
-
-            if (string.IsNullOrWhiteSpace(attackRangeId))
-                return false;
-
-            RangeDatabase rangeDatabase = DataManager.Instance?.RangeDatabase;
-
-            if (rangeDatabase == null)
-                return false;
-
-            bool facingRight = monsterUnit.RuntimeData.Direction == BattleDirection.Right;
-            List<int> rangeGridIndices = MonsterSkillRangeService.BuildRangeGridIndices(
-                monsterUnit,
-                attackRangeId,
-                gridManager,
-                facingRight,
-                monsterUnit.MainGridIndex,
-                rangeDatabase);
-
-            if (rangeGridIndices == null || rangeGridIndices.Count <= 0)
-                return false;
-
-            for (int i = 0; i < players.Length; i++)
-            {
-                BattleCharacter player = players[i];
-
-                if (!IsAlivePlayer(player) || player.CurrentGridIndex < 0)
-                    continue;
-
-                if (rangeGridIndices.Contains(player.CurrentGridIndex))
+                if (player != null && player.RuntimeData != null && !player.RuntimeData.IsDead && player.CurrentGridIndex >= 0 &&
+                    TargetGridDistance(origin, gridManager.IndexToCoord(player.CurrentGridIndex)) == 1)
                     return true;
             }
 
@@ -955,9 +965,9 @@ namespace Relic.Gameplay.Monster
         }
     }
 
-    public static class EliseSlotLockService
+    public static class ArabellaSlotLockService
     {
-        public const string EliseMonsterId = "Mon_12_2";
+
 
         public static int RollLockedSlotIndex(
             IReadOnlyList<MonsterUnit> monsterUnits,
@@ -966,13 +976,13 @@ namespace Relic.Gameplay.Monster
             if (slotCount <= 0)
                 return -1;
 
-            if (!HasAliveElise(monsterUnits))
+            if (!HasAliveArabella(monsterUnits))
                 return -1;
 
             return BattleRandom.Range(0, slotCount);
         }
 
-        private static bool HasAliveElise(IReadOnlyList<MonsterUnit> monsterUnits)
+        private static bool HasAliveArabella(IReadOnlyList<MonsterUnit> monsterUnits)
         {
             if (monsterUnits == null)
                 return false;
@@ -985,7 +995,7 @@ namespace Relic.Gameplay.Monster
                 if (runtime == null || runtime.IsDead)
                     continue;
 
-                if (runtime.MonsterId == EliseMonsterId)
+                if (runtime.MonsterId == ArabellaPhaseTransition.PhaseTwoMonsterId)
                     return true;
             }
 

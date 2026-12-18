@@ -1395,7 +1395,7 @@ MonoBehaviour:
       impactLifeTime: 2
       launchOffset: {x: 0, y: 0, z: 0}
       impactOffset: {x: 0, y: 0, z: 0}
-  - monsterSkillId: S_Monster_39
+  - monsterSkillId: S_Monster_40
     prepareStateName: AttackAction5_b_1
     prepareDuration: 0.5
     prepareVfx:
@@ -1441,7 +1441,7 @@ MonoBehaviour:
       impactLifeTime: 2
       launchOffset: {x: 0, y: 0, z: 0}
       impactOffset: {x: 0, y: 0, z: 0}
-  - monsterSkillId: S_Monster_40
+  - monsterSkillId: S_Monster_41
     prepareStateName: AttackAction4_b
     prepareDuration: 0.1
     prepareVfx:

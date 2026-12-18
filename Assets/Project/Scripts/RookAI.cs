@@ -132,7 +132,7 @@ namespace Relic.Gameplay.Monster
                 {
                     // Chase only. Do not reserve a bash with no valid target.
                     Vector2Int chase = GetBestFallbackMoveTowardNearestPlayer(
-                        monsterUnit, gridManager);
+                        monsterUnit, gridManager, MoveSkillId);
                     if (chase != Vector2Int.zero)
                     {
                         plan.Add(new MonsterAIAction(
@@ -431,7 +431,7 @@ namespace Relic.Gameplay.Monster
             if (plan == null || monsterUnit == null || gridManager == null)
                 return;
 
-            Vector2Int moveOffset = GetBestFallbackMoveTowardNearestPlayer(monsterUnit, gridManager);
+            Vector2Int moveOffset = GetBestFallbackMoveTowardNearestPlayer(monsterUnit, gridManager, MoveSkillId);
             int projectedGridIndex = monsterUnit.MainGridIndex;
 
             if (moveOffset != Vector2Int.zero)
@@ -528,57 +528,6 @@ namespace Relic.Gameplay.Monster
             }
 
             return projectedGridIndex >= 0;
-        }
-
-        private Vector2Int GetBestFallbackMoveTowardNearestPlayer(
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
-        {
-            if (monsterUnit == null || gridManager == null)
-                return Vector2Int.zero;
-
-            int targetGridIndex = FindNearestCharacterTargetGridIndex(monsterUnit, gridManager);
-
-            if (targetGridIndex < 0)
-                return Vector2Int.zero;
-
-            BattleGridEffectController gridEffectController =
-                Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
-
-            Vector2Int targetCoord = gridManager.IndexToCoord(targetGridIndex);
-            Vector2Int currentCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
-            Vector2Int bestOffset = Vector2Int.zero;
-            int bestRiskRank = int.MaxValue;
-            int bestDistance = int.MaxValue;
-
-            List<Vector2Int> moveOffsets = GetSkillRangeOffsets(monsterUnit, MoveSkillId);
-            for (int i = 0; i < moveOffsets.Count; i++)
-            {
-                Vector2Int candidateOffset = moveOffsets[i];
-
-                if (!CanMonsterMove(monsterUnit, gridManager, candidateOffset))
-                    continue;
-
-                int candidateGridIndex = GetProjectedMainGridIndex(monsterUnit, gridManager, candidateOffset);
-                bool isRisky = IsRiskyGroundEffect(monsterUnit, candidateGridIndex, gridEffectController);
-                int riskRank = isRisky ? 1 : 0;
-                Vector2Int candidateCoord = currentCoord + candidateOffset;
-                int distance =
-                    Mathf.Abs(targetCoord.x - candidateCoord.x) +
-                    Mathf.Abs(targetCoord.y - candidateCoord.y);
-
-                if (riskRank > bestRiskRank)
-                    continue;
-
-                if (riskRank == bestRiskRank && distance >= bestDistance)
-                    continue;
-
-                bestRiskRank = riskRank;
-                bestDistance = distance;
-                bestOffset = candidateOffset;
-            }
-
-            return bestOffset;
         }
 
         private static int GetNearestTargetDistance(

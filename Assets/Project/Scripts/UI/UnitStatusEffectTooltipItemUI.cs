@@ -216,29 +216,47 @@ public static class MonsterInnateEffectDescriptionFormatter
 
         List<Reference> references = BuildReferences(
             currentEffectId, effectDatabase, gridEffectDatabase);
-        if (references.Count == 0)
-            return SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(source));
-
         Dictionary<string, Reference> byName = references.ToDictionary(
             value => value.Name, StringComparer.Ordinal);
         string names = string.Join("|", references.Select(value => Regex.Escape(value.Name)));
-        string pattern = @"<link\b[^>]*>.*?</link>|<[^>]+>|\{[^{}]*\}|(?<name>" + names + ")";
+        string pattern = @"<link\b[^>]*>.*?</link>|<[^>]+>|\{(?<token>E_[A-Za-z0-9_]+)\}|\{[^{}]*\}";
+        if (names.Length > 0)
+            pattern += "|(?<name>" + names + ")";
         string linked = Regex.Replace(
             source,
             pattern,
             match =>
             {
-                if (!match.Groups["name"].Success)
-                    return match.Value;
+                if (match.Groups["name"].Success)
+                    return FormatReference(byName[match.Value]);
 
-                Reference reference = byName[match.Value];
-                return reference.IsEffect
-                    ? $"<link=\"effecticon:{reference.Id}\"><u>{reference.Name}</u></link>"
-                    : $"<link=\"gridicon:{reference.Id}\"><u>{reference.Name}</u></link>";
+                string token = match.Groups["token"].Value;
+                if (token.Length > 0 && !string.Equals(token, "E_MissingHPStrike", StringComparison.OrdinalIgnoreCase) &&
+                    IsEffectReference(token, currentEffectId) &&
+                    effectDatabase != null && effectDatabase.TryGet(token, out EffectMasterData effect) &&
+                    effect != null)
+                {
+                    string name = GameDataLocalization.EffectName(effect)?.Trim();
+                    if (!string.IsNullOrEmpty(name))
+                        return FormatReference(new Reference(effect.EffectId, name, true));
+                }
+
+                return match.Value;
             },
             RegexOptions.CultureInvariant | RegexOptions.Singleline);
         return SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(linked));
     }
+
+    private static string FormatReference(Reference reference)
+    {
+        string linkType = reference.IsEffect ? "effecticon" : "gridicon";
+        return $"<link=\"{linkType}:{reference.Id}\"><u>{reference.Name}</u></link>";
+    }
+
+    private static bool IsEffectReference(string id, string currentEffectId) =>
+        !string.Equals(id, currentEffectId, StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(id, "E_Strike", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(id, "E_Move", StringComparison.OrdinalIgnoreCase);
 
     private static List<Reference> BuildReferences(
         string currentEffectId,
@@ -254,9 +272,7 @@ public static class MonsterInnateEffectDescriptionFormatter
                 .ThenBy(value => value.EffectId, StringComparer.Ordinal);
             foreach (EffectMasterData effect in effects)
             {
-                if (string.Equals(effect.EffectId, currentEffectId, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(effect.EffectId, "E_Strike", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(effect.EffectId, "E_Move", StringComparison.OrdinalIgnoreCase))
+                if (!IsEffectReference(effect.EffectId, currentEffectId))
                     continue;
                 string name = GameDataLocalization.EffectName(effect)?.Trim();
                 if (!string.IsNullOrEmpty(name) && !byName.ContainsKey(name))

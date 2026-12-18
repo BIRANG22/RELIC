@@ -79,6 +79,7 @@ public class BattleTimelinePreviewEntry
             if (!IsMonster ||
                 MonsterCommand == null ||
                 MonsterSkillData == null ||
+                MonsterCommand.IsPortalMove ||
                 MonsterSkillData.TimelineNotation != TimelineActionType.Move)
             {
                 return 0f;

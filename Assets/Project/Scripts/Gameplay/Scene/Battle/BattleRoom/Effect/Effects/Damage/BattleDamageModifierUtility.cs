@@ -190,6 +190,9 @@ public static class BattleDamageModifierUtility
         return value;
     }
 
+    internal static int GetWildDamageBonus(MonsterRuntimeData runtime) =>
+        Mathf.Max(0, GetStatusStack(runtime?.StatusEffects, "E_Wild"));
+
     private static float ApplyMonsterAttackerModifiers(
         float damage,
         MonsterRuntimeData runtime)
@@ -198,7 +201,7 @@ public static class BattleDamageModifierUtility
             return damage;
 
         damage += GetStatusStack(runtime.StatusEffects, "E_Boost");
-        damage += GetStatusStack(runtime.StatusEffects, "E_Wild");
+        damage += GetWildDamageBonus(runtime);
 
         if (GetStatusStack(runtime.StatusEffects, "E_Resistance") > 0)
         {

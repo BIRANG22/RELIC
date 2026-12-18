@@ -6755,8 +6755,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671108
-    m_Localized: Avanza {ValueRate1} casillas, inflige {ValueRate2} de {E_Strike}
-      al frente y aplica {ValueRate3} de {E_Bleed}.
+    m_Localized: Inflige {ValueRate1} de {E_Strike} a los objetivos dentro del alcance
+      y aplica {ValueRate2} de {E_Bleed}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671109

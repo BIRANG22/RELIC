@@ -5568,12 +5568,35 @@ public class BattleTimelineController : MonoBehaviour
         }
 
         monsterCommandsBySlot[resolvedSlotIndex].Add(command);
+        RefreshAfterMonsterReservation(resolvedSlotIndex, refreshOnlyChangedSlot);
+    }
+
+    internal bool TryAddLinkedMonsterCommands(
+        int preferredSlotIndex, MonsterReservedCommand attack, MonsterReservedCommand move, bool refreshOnlyChangedSlot)
+    {
+        InitializeMonsterCommandSlots();
+        if (attack == null || move == null || attack.RuntimeId != move.RuntimeId)
+            return false;
+
+        int slotIndex = ResolveMonsterSlotIndex(preferredSlotIndex, attack, move);
+        if (slotIndex < 0)
+            return false;
+
+        // Register the pair before refreshing so capacity cannot separate its commands.
+        monsterCommandsBySlot[slotIndex].Add(attack);
+        monsterCommandsBySlot[slotIndex].Add(move);
+        RefreshAfterMonsterReservation(slotIndex, refreshOnlyChangedSlot);
+        return true;
+    }
+
+    private void RefreshAfterMonsterReservation(int slotIndex, bool refreshOnlyChangedSlot)
+    {
         reservationVersion++;
 
         // The planner clears the timeline before registering commands, so only this slot changed.
         BattleTimelineBarUI activeBar = refreshOnlyChangedSlot ? GetActiveTimelineBarUI() : null;
         if (activeBar != null)
-            activeBar.Refresh(reserveSlots, monsterCommandsBySlot, resolvedSlotIndex);
+            activeBar.Refresh(reserveSlots, monsterCommandsBySlot, slotIndex);
         else
             RefreshTimeline();
     }
@@ -5583,7 +5606,8 @@ public class BattleTimelineController : MonoBehaviour
         RefreshTimeline();
     }
 
-    private int ResolveMonsterSlotIndex(int preferredSlotIndex, MonsterReservedCommand command)
+    private int ResolveMonsterSlotIndex(int preferredSlotIndex, MonsterReservedCommand command,
+        MonsterReservedCommand followingCommand = null)
     {
         if (command == null)
             return -1;
@@ -5599,25 +5623,26 @@ public class BattleTimelineController : MonoBehaviour
         if (preferredSlotIndex >= monsterSlotCount)
             preferredSlotIndex = monsterSlotCount - 1;
 
-        if (CanMonsterUseSlot(preferredSlotIndex, command))
+        if (CanMonsterUseSlot(preferredSlotIndex, command, followingCommand))
             return preferredSlotIndex;
 
         for (int i = preferredSlotIndex + 1; i < monsterSlotCount; i++)
         {
-            if (CanMonsterUseSlot(i, command))
+            if (CanMonsterUseSlot(i, command, followingCommand))
                 return i;
         }
 
         for (int i = preferredSlotIndex - 1; i >= 0; i--)
         {
-            if (CanMonsterUseSlot(i, command))
+            if (CanMonsterUseSlot(i, command, followingCommand))
                 return i;
         }
 
         return -1;
     }
 
-    private bool CanMonsterUseSlot(int slotIndex, MonsterReservedCommand requestedCommand)
+    internal bool CanMonsterUseSlot(int slotIndex, MonsterReservedCommand requestedCommand,
+        MonsterReservedCommand followingCommand = null)
     {
         if (slotIndex < 0 || slotIndex >= GetMonsterReservationSlotCount())
             return false;
@@ -5625,10 +5650,14 @@ public class BattleTimelineController : MonoBehaviour
         if (requestedCommand == null || string.IsNullOrWhiteSpace(requestedCommand.RuntimeId))
             return false;
 
+        if (!LycanAI.IsSkillAllowedInSlot(requestedCommand.SkillId, slotIndex) ||
+            !LycanAI.IsSkillAllowedInSlot(followingCommand?.SkillId, slotIndex))
+            return false;
+
         if (!BattleTimelineCapacityPolicy.CanFit(
                 ReserveTurnSlotUI.MaxCommandCount,
                 GetCombinedOccupiedOrderCount(slotIndex),
-                requestedCommand.TimelineEntryCost))
+                requestedCommand.TimelineEntryCost + (followingCommand?.TimelineEntryCost ?? 0)))
             return false;
 
         List<MonsterReservedCommand> commands = monsterCommandsBySlot[slotIndex];
@@ -5636,7 +5665,8 @@ public class BattleTimelineController : MonoBehaviour
         if (commands == null || commands.Count <= 0)
             return true;
 
-        if (commands.Count >= MaxMonsterCommandsPerSlot)
+        int newCommandCount = followingCommand != null ? 2 : 1;
+        if (commands.Count + newCommandCount > MaxMonsterCommandsPerSlot)
             return false;
 
         for (int i = 0; i < commands.Count; i++)

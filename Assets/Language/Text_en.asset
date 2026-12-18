@@ -6679,8 +6679,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671108
-    m_Localized: Move forward {ValueRate1} tiles, deal {ValueRate2} {E_Strike} to
-      targets ahead, and apply {ValueRate3} {E_Bleed}.
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in range and apply {ValueRate2}
+      {E_Bleed}.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671109

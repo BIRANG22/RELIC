@@ -257,7 +257,7 @@ MonoBehaviour:
     SkillId: S_Monster_43
     prepareStateName: 
     prepareDuration: 0.15
-    stateName: 
+    stateName: AttackAction1_b
   - MonsterId: Mon_13_2
     SkillId: S_Monster_47
     prepareStateName: 

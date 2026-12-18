@@ -199,9 +199,9 @@ public class BattleDamageService
             return false;
 
         MonsterUnit caster = FindMonsterUnit(command.RuntimeId);
-        additiveDamage = caster != null && caster.RuntimeData != null
-            ? GetStatusStackValue(caster.RuntimeData.StatusEffects, "E_Grudge")
-            : 0;
+        MonsterRuntimeData runtime = caster?.RuntimeData ?? command.UserRuntime;
+        additiveDamage = GetStatusStackValue(runtime?.StatusEffects, "E_Grudge") +
+            BattleDamageModifierUtility.GetWildDamageBonus(runtime);
 
         additiveDamage = Mathf.Max(0, additiveDamage);
         return true;

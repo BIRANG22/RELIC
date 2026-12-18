@@ -107,25 +107,16 @@ public class BattleActionRunner
     private const string RookBashSkillId = "S_Monster_23";
     private const string RookEarthquakeSkillId = "S_Monster_24";
     private const string NocturnMonsterId = "Mon_10";
-    private const string NocturnMoveSkillId = "S_Monster_25";
-    private const string MortMonsterId = "Mon_11";
-    private const string MortMoveSkillId = "S_Monster_29";
-    private const string MortWraithRushSkillId = "S_Monster_30";
-    private const string ArabellaMoveSkillId = "S_Monster_33";
     private static readonly HashSet<string> RangedMonsterAttackSkillIds = new(StringComparer.Ordinal)
     {
         "S_Monster_02",
         "S_Monster_22",
-        "S_Monster_30",
-        "S_Monster_31",
-        "S_Monster_35",
-        "S_Monster_38",
-        "S_Monster_39",
-        "S_Monster_40"
+        MortAI.WraithRushSkillId,
+        MortAI.SpiritExplosionSkillId,
+        ArabellaAI.PositionPressureSkillId,
+        ArabellaAI.LeapSkillId,
+        ArabellaAI.PoisonVolleySkillId
     };
-    private const string NocturnThrustSkillId = "S_Monster_26";
-    private const string NocturnSlashSkillId = "S_Monster_27";
-    private const string NocturnPullSkillId = "S_Monster_28";
     private const string ResidueGridEffectId = "GR_Residue";
     // Keep short moves snappy while giving the camera enough time to follow long moves.
     public const float MoveAnimationDuration = 0.15f;
@@ -421,6 +412,9 @@ public class BattleActionRunner
     private void ApplyFlipBeforeMonsterAction(MonsterReservedCommand command)
     {
         if (command == null || !command.FlipBeforeAction || command.UserRuntime == null)
+            return;
+
+        if (LycanAI.IsLycan(command.MonsterId) && command.SkillData?.TimelineNotation != TimelineActionType.Move)
             return;
 
         BattleDirection flippedDirection = command.UserRuntime.Direction == BattleDirection.Right
@@ -4123,8 +4117,9 @@ public class BattleActionRunner
         if (command == null || command.SkillData == null || IsDeadMonsterCommand(command))
             yield break;
 
+
         // 아라벨라의 사냥 강습은 피해와 넉백에 더해 실제 착지 이동을 처리합니다.
-        if (command.MonsterId == "Mon_12_2" && command.SkillId == "S_Monster_39")
+        if (command.MonsterId == ArabellaPhaseTransition.PhaseTwoMonsterId && command.SkillId == ArabellaAI.LeapSkillId)
         {
             yield return ExecuteArabellaLeap(command);
             yield break;
@@ -4276,117 +4271,134 @@ public class BattleActionRunner
         if (monster.RuntimeData.IsDead) { monster.transform.position = pos; yield break; }
         if (monster.MainGridIndex != destinationIndex)
             yield break;
-        if (animator != null)
+        HashSet<int> attackCells = new();
+        for (int y = -1; y <= 1; y++)
         {
-            animator.PlayMonsterSkillPrepare(command);
-            animator.SuspendPersistentIdleVfx();
+            for (int x = -1; x <= 1; x++)
+            {
+                Vector2Int attackCoord = to + new Vector2Int(x, y);
+                if (gridManager.IsValidCoord(attackCoord))
+                    attackCells.Add(gridManager.CoordToIndex(attackCoord));
+            }
         }
+
         try
         {
-            // Hunting leap bypasses ExecuteMonsterSkill: focus before the leap animation.
-            if (ShouldEnterCameraForActiveAction() && BattleCameraController.Instance != null)
+            ShowExecutionRange(attackCells, BattleExecutionRangeType.AttackOrDebuff);
+            if (animator != null)
             {
-                Vector3 impactWorldPosition = gridManager.GetWorldPositionByIndex(destinationIndex);
-                yield return BattleCameraController.Instance.ZoomForActionTargets(
-                    monster.transform, null, false, false, impactWorldPosition);
+                animator.PlayMonsterSkillPrepare(command);
+                animator.SuspendPersistentIdleVfx();
+            }
+            try
+            {
+                // Hunting leap bypasses ExecuteMonsterSkill: focus before the leap animation.
+                if (ShouldEnterCameraForActiveAction() && BattleCameraController.Instance != null)
+                {
+                    Vector3 impactWorldPosition = gridManager.GetWorldPositionByIndex(destinationIndex);
+                    yield return BattleCameraController.Instance.ZoomForActionTargets(
+                        monster.transform, null, false, false, impactWorldPosition);
+                }
+
+                yield return AnimateArabellaHuntingLeap(
+                    monster,
+                    pos,
+                    () => animator?.PlayMonsterSkillActionStatePhase(command));
+            }
+            finally
+            {
+                if (monster != null)
+                    monster.transform.position = pos;
+                if (leapSpriteRoot != null)
+                    leapSpriteRoot.localPosition = spriteRootDefaultLocalPosition;
+                if (animator != null)
+                    animator.ResumePersistentIdleVfx();
+            }
+            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
+                yield break;
+            if (monster != null && monster.RuntimeData != null && monster.MainGridIndex >= 0)
+                ApplyGridEffectsToMonster(new List<int> { monster.MainGridIndex }, monster);
+
+            if (MonsterActionDeathPolicy.ShouldStopAfterStateChange(
+                    monster?.RuntimeData?.MonsterId,
+                    monster?.RuntimeData?.IsDead == true))
+                yield break;
+
+            // 착지 위치가 확정된 뒤 Action VFX만 생성합니다. 하강 상태는 상공에서 이미 시작했습니다.
+            if (animator != null)
+                animator.PlayMonsterSkillActionVfxPhase(command);
+
+            // 착지점을 중심으로 주변 8칸과 중심 칸에 피해/넉백을 1회씩 적용합니다.
+            // 예약 시의 공격 범위가 아니라 실제 착지 목적지를 사용합니다.
+            List<BattleCharacter> hitTargets = new();
+            BattleCharacter[] characters = Object.FindObjectsByType<BattleCharacter>(
+                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < characters.Length; i++)
+            {
+                BattleCharacter target = characters[i];
+                if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead ||
+                    target.CurrentGridIndex < 0)
+                    continue;
+                if (attackCells.Contains(target.CurrentGridIndex))
+                    hitTargets.Add(target);
             }
 
-            yield return AnimateArabellaHuntingLeap(
-                monster,
-                pos,
-                () => animator?.PlayMonsterSkillActionStatePhase(command));
+            hitTargets.Sort((left, right) => string.CompareOrdinal(left.CharacterId, right.CharacterId));
+
+            int damageValue = TryGetMonsterSkillEffectValue(command.SkillData, "E_Strike", out int strike)
+                ? strike : 0;
+            int knockbackValue = TryGetMonsterSkillEffectValue(command.SkillData, "E_Knockback", out int knockback)
+                ? knockback : 0;
+            for (int i = 0; i < hitTargets.Count; i++)
+            {
+                BattleCharacter target = hitTargets[i];
+                if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
+                    continue;
+                Vector2Int targetCoord = gridManager.IndexToCoord(target.CurrentGridIndex);
+                BattleDirection pushDirection = ArabellaAI.GetLeapKnockbackDirection(
+                    to, targetCoord, target.RuntimeData.Direction);
+                if (damageValue > 0)
+                    new StrikeEffect().Execute(new BattleEffectContext
+                    {
+                        MonsterCaster = monster,
+                        PlayerTarget = target,
+                        MonsterCommand = command,
+                        MonsterSkillData = command.SkillData,
+                        GridManager = gridManager,
+                    MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
+                        Direction = pushDirection,
+                        EffectId = "E_Strike",
+                        Value = damageValue,
+                        Count = 1
+                    });
+                if (knockbackValue > 0 && !target.RuntimeData.IsDead)
+                    new KnockbackEffect().Execute(new BattleEffectContext
+                    {
+                        MonsterCaster = monster,
+                        PlayerTarget = target,
+                        MonsterCommand = command,
+                        MonsterSkillData = command.SkillData,
+                        GridManager = gridManager,
+                    MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
+                        Direction = pushDirection,
+                        EffectId = "E_Knockback",
+                        Value = knockbackValue,
+                        Count = 1
+                    });
+            }
+            hudService.RefreshHUDs();
+            yield return new WaitForSeconds(GetActiveActionBeatDelay());
+            if (MonsterActionDeathPolicy.ShouldStopAfterStateChange(
+                    monster?.RuntimeData?.MonsterId,
+                    monster?.RuntimeData?.IsDead == true))
+                yield break;
+            if (animator != null)
+                animator.PlayIdle();
         }
         finally
         {
-            if (monster != null)
-                monster.transform.position = pos;
-            if (leapSpriteRoot != null)
-                leapSpriteRoot.localPosition = spriteRootDefaultLocalPosition;
-            if (animator != null)
-                animator.ResumePersistentIdleVfx();
+            ClearExecutionRange();
         }
-        if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
-            yield break;
-        if (monster != null && monster.RuntimeData != null && monster.MainGridIndex >= 0)
-            ApplyGridEffectsToMonster(new List<int> { monster.MainGridIndex }, monster);
-
-        if (MonsterActionDeathPolicy.ShouldStopAfterStateChange(
-                monster?.RuntimeData?.MonsterId,
-                monster?.RuntimeData?.IsDead == true))
-            yield break;
-
-        // 착지 위치가 확정된 뒤 Action VFX만 생성합니다. 하강 상태는 상공에서 이미 시작했습니다.
-        if (animator != null)
-            animator.PlayMonsterSkillActionVfxPhase(command);
-
-        // 착지점을 중심으로 주변 8칸과 중심 칸에 피해/넉백을 1회씩 적용합니다.
-        // 예약 시의 공격 범위가 아니라 실제 착지 목적지를 사용합니다.
-        List<BattleCharacter> hitTargets = new();
-        BattleCharacter[] characters = Object.FindObjectsByType<BattleCharacter>(
-            FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        for (int i = 0; i < characters.Length; i++)
-        {
-            BattleCharacter target = characters[i];
-            if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead ||
-                target.CurrentGridIndex < 0)
-                continue;
-            Vector2Int coord = gridManager.IndexToCoord(target.CurrentGridIndex);
-            if (Mathf.Abs(coord.x - to.x) <= 1 && Mathf.Abs(coord.y - to.y) <= 1)
-                hitTargets.Add(target);
-        }
-
-        hitTargets.Sort((left, right) => string.CompareOrdinal(left.CharacterId, right.CharacterId));
-
-        int damageValue = TryGetMonsterSkillEffectValue(command.SkillData, "E_Strike", out int strike)
-            ? strike : 0;
-        int knockbackValue = TryGetMonsterSkillEffectValue(command.SkillData, "E_Knockback", out int knockback)
-            ? knockback : 0;
-        for (int i = 0; i < hitTargets.Count; i++)
-        {
-            BattleCharacter target = hitTargets[i];
-            if (target == null || target.RuntimeData == null || target.RuntimeData.IsDead)
-                continue;
-            Vector2Int targetCoord = gridManager.IndexToCoord(target.CurrentGridIndex);
-            BattleDirection pushDirection = targetCoord.x > to.x ? BattleDirection.Right :
-                targetCoord.x < to.x ? BattleDirection.Left :
-                (target.RuntimeData.Direction == BattleDirection.Right ? BattleDirection.Left : BattleDirection.Right);
-            if (damageValue > 0)
-                new StrikeEffect().Execute(new BattleEffectContext
-                {
-                    MonsterCaster = monster,
-                    PlayerTarget = target,
-                    MonsterCommand = command,
-                    MonsterSkillData = command.SkillData,
-                    GridManager = gridManager,
-                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
-                    Direction = pushDirection,
-                    EffectId = "E_Strike",
-                    Value = damageValue,
-                    Count = 1
-                });
-            if (knockbackValue > 0 && !target.RuntimeData.IsDead)
-                new KnockbackEffect().Execute(new BattleEffectContext
-                {
-                    MonsterCaster = monster,
-                    PlayerTarget = target,
-                    MonsterCommand = command,
-                    MonsterSkillData = command.SkillData,
-                    GridManager = gridManager,
-                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
-                    Direction = pushDirection,
-                    EffectId = "E_Knockback",
-                    Value = knockbackValue,
-                    Count = 1
-                });
-        }
-        hudService.RefreshHUDs();
-        yield return new WaitForSeconds(GetActiveActionBeatDelay());
-        if (MonsterActionDeathPolicy.ShouldStopAfterStateChange(
-                monster?.RuntimeData?.MonsterId,
-                monster?.RuntimeData?.IsDead == true))
-            yield break;
-        if (animator != null)
-            animator.PlayIdle();
     }
 
     private IEnumerator ExecuteMonsterMove(MonsterReservedCommand command)
@@ -4639,6 +4651,7 @@ public class BattleActionRunner
         // 캐릭터나 다른 몬스터가 해당 칸을 차지했다면 그림자걸음의 위치 이동만 취소합니다.
         if (BattleOccupancyService.IsOccupiedByAnyUnit(destinationGridIndex, null, monster))
         {
+            monster.RuntimeData.NocturnPortalBlockedByOccupant = true;
             MarkNocturnPortalFailed(command);
             HideNocturnPortalDestinationIndicator(command);
             yield break;
@@ -4676,6 +4689,7 @@ public class BattleActionRunner
         // 논리 그리드와 화면 위치를 함께 갱신해 실제 점유 위치를 전방 칸으로 이동시킵니다.
         monster.MoveOccupiedCells(moveOffset, gridManager);
         monster.transform.position = destinationPosition;
+        monster.RuntimeData.NocturnPortalBlockedByOccupant = false;
 
         if (animator != null)
         {
@@ -5192,9 +5206,10 @@ public class BattleActionRunner
                 monsterExecutionDirection = command.ForcedDirection;
         }
 
-        if (string.Equals(command.SkillId, VespaAttackSkillId, System.StringComparison.Ordinal))
-            monsterExecutionDirection = ResolveVespaExecutionDirection(
-                monster, command, monsterExecutionDirection);
+        if (LycanAI.IsLycan(command.MonsterId))
+            monsterExecutionDirection = ResolveLycanExecutionDirection(monster, command, liveMonsterDirection);
+        else if (command.SkillId == VespaAttackSkillId)
+            monsterExecutionDirection = ResolveVespaExecutionDirection(monster, command, monsterExecutionDirection);
 
         if (facing == null)
             facing = monster.GetComponentInChildren<BattleUnitFacing>(true);
@@ -5223,45 +5238,13 @@ public class BattleActionRunner
             command.ClearForcedDirection();
         }
 
-        if (command.HasForcedDirection &&
-            (command.MonsterId == "Mon_13_1" || command.MonsterId == "Mon_13_2"))
-        {
-            monsterExecutionDirection = command.ForcedDirection;
-            facing?.FaceRight(monsterExecutionDirection == BattleDirection.Right);
-            monster.RuntimeData.Direction = monsterExecutionDirection;
-        }
-
-        if (command.SkillId == LycanAI.ClawSkill)
-        {
-            if (BattleStatusEffectService.TryBlockGridMovement(monster.RuntimeData.StatusEffects, target: monster.transform))
-                yield break;
-
-            int distance = 1;
-            string values = command.SkillData.ValueRate;
-            if (!string.IsNullOrWhiteSpace(values) &&
-                int.TryParse(values.Split(';')[0], out int configuredDistance))
-                distance = Mathf.Max(0, configuredDistance);
-
-            Vector2Int forward = monsterExecutionDirection == BattleDirection.Right
-                ? Vector2Int.right : Vector2Int.left;
-            MonsterMoveResolution step = ResolveMonsterMove(monster, forward * distance);
-            if (step.ActualOffset != Vector2Int.zero)
-            {
-                yield return MoveMonsterBySteps(monster, step.ActualOffset);
-                if (monster.RuntimeData.IsDead)
-                    yield break;
-            }
-            command.SetRangeOriginGridIndex(monster.MainGridIndex);
-            command.SetRangeOriginCasterGridIndex(monster.MainGridIndex);
-        }
-
         if (command.SkillData.SkillId == "S_Monster_12" ||
             command.SkillData.SkillId == "S_Monster_22" ||
             command.SkillId == LycanAI.ChargeSkill)
         {
             // 베스파 돌진은 실행 순간의 실제 위치를 범위 원점으로 사용합니다.
             // 선행 이동이 충돌로 실패하거나 일부만 성공해도 예약 당시 예상 위치를 표시하지 않습니다.
-            if (command.SkillData.SkillId == VespaAttackSkillId)
+            if (command.SkillId == VespaAttackSkillId || command.SkillId == LycanAI.ChargeSkill)
             {
                 AlignRelativeRangeOriginToActualPosition(monster, command);
                 RecalculateMonsterSkillRangeAtExecution(monster, command);
@@ -5287,17 +5270,12 @@ public class BattleActionRunner
 
         RecalculateMonsterSkillRangeAtExecution(monster, command);
 
-        if (string.Equals(command.SkillId, "S_Monster_37", System.StringComparison.Ordinal))
+        bool isEggPlacement = command.SkillId == ArabellaAI.SpawnEggSkillId;
+        if (isEggPlacement)
         {
-            SpawnSpiderEggEffect.ResolveFinalPlacementGrid(new BattleEffectContext
-            {
-                MonsterCaster = monster,
-                MonsterCommand = command,
-                MonsterSkillData = command.SkillData,
-                GridManager = gridManager,
-                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
-                EffectId = "E_Spawn_Spider_Egg"
-            });
+            monsterSkillEffectService.ApplyMonsterSkill(monster, command);
+            if (!command.HasFinalPlacementGridIndex)
+                yield break;
         }
 
         BattleCharacter firstPlayerTarget = FindFirstPlayerTarget(command);
@@ -5390,7 +5368,8 @@ public class BattleActionRunner
 
                 yield return PlayMonsterProjectileVfxIfNeeded(monster, command, monsterAnimator);
 
-                monsterSkillEffectService.ApplyMonsterSkill(monster, command);
+                if (!isEggPlacement)
+                    monsterSkillEffectService.ApplyMonsterSkill(monster, command);
 
                 if (firstPlayerTarget != null)
                     yield return new WaitForSeconds(HitCameraDelay / GetActivePresentationSpeed());
@@ -5414,11 +5393,11 @@ public class BattleActionRunner
                 deathService.HandleMonsterDeadWithoutReward(monster);
             }
 
-            // 녹턴의 26/27 공격 모션 완료 후 Idle로 돌아와 다음 행동을 시작합니다.
+            // 녹턴의 27/28 공격 모션 완료 후 Idle로 돌아와 다음 행동을 시작합니다.
             if (monsterAnimator != null &&
                 string.Equals(command.MonsterId, "Mon_10", System.StringComparison.Ordinal) &&
-                (string.Equals(command.SkillId, "S_Monster_26", System.StringComparison.Ordinal) ||
-                 string.Equals(command.SkillId, "S_Monster_27", System.StringComparison.Ordinal)))
+                (string.Equals(command.SkillId, NocturnAI.ThrustSkillId, System.StringComparison.Ordinal) ||
+                 string.Equals(command.SkillId, NocturnAI.SlashSkillId, System.StringComparison.Ordinal)))
             {
                 yield return monsterAnimator.WaitForAttackReturnToIdle();
             }
@@ -5567,6 +5546,34 @@ public class BattleActionRunner
                 command.RangeOriginGridIndex));
     }
 
+    private BattleDirection ResolveLycanExecutionDirection(
+        MonsterUnit monster, MonsterReservedCommand command, BattleDirection liveDirection)
+    {
+        if (gridManager == null || monster.MainGridIndex < 0)
+            return liveDirection;
+
+        int column = gridManager.IndexToCoord(monster.MainGridIndex).x;
+        bool hasPlayerLeft = false;
+        bool hasPlayerRight = false;
+        foreach (BattleCharacter character in Object.FindObjectsByType<BattleCharacter>(
+                     FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (character.RuntimeData == null || character.RuntimeData.IsDead || character.CurrentGridIndex < 0)
+                continue;
+
+            int targetColumn = gridManager.IndexToCoord(character.CurrentGridIndex).x;
+            hasPlayerLeft |= targetColumn < column;
+            hasPlayerRight |= targetColumn > column;
+        }
+
+        BattleDirection preferredDirection = command.HasForcedDirection ? command.ForcedDirection : liveDirection;
+        if (hasPlayerLeft && hasPlayerRight)
+            preferredDirection = ResolveVespaExecutionDirection(monster, command, preferredDirection);
+
+        return LycanAI.ResolveAttackDirection(column, gridManager.Width, hasPlayerLeft, hasPlayerRight,
+            preferredDirection, liveDirection);
+    }
+
     private BattleDirection ResolveVespaExecutionDirection(
         MonsterUnit monster,
         MonsterReservedCommand command,
@@ -5695,9 +5702,9 @@ public class BattleActionRunner
             return false;
         }
 
-        return string.Equals(command.SkillId, NocturnThrustSkillId, System.StringComparison.Ordinal) ||
-               string.Equals(command.SkillId, NocturnSlashSkillId, System.StringComparison.Ordinal) ||
-               string.Equals(command.SkillId, NocturnPullSkillId, System.StringComparison.Ordinal);
+        return string.Equals(command.SkillId, NocturnAI.ThrustSkillId, System.StringComparison.Ordinal) ||
+               string.Equals(command.SkillId, NocturnAI.SlashSkillId, System.StringComparison.Ordinal) ||
+               string.Equals(command.SkillId, NocturnAI.PullSkillId, System.StringComparison.Ordinal);
     }
 
     private bool IsNearestPlayerToRight(int originGridIndex)
@@ -6857,7 +6864,8 @@ public class BattleActionRunner
             return;
         }
 
-        int damage = Mathf.Max(0, damageService.GetMonsterDamage(command));
+        int damage = Mathf.Max(0, damageService.GetMonsterDamage(command)) +
+            BattleDamageModifierUtility.GetWildDamageBonus(command.UserRuntime);
 
         if (damage > 0)
             controller.TryDamageEffect(gridIndex, damage, out _);

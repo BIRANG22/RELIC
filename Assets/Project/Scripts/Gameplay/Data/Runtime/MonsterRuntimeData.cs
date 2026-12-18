@@ -42,12 +42,15 @@ namespace Relic.Gameplay.Data
 
         // 플레이어의 효과를 받은 뒤 다음 행동 계획에서 도주하도록 기록합니다.
         public bool PendingPlayerEffectEscape;
-        public bool MortHasPlanSnapshot;
-        public int MortLastPlanHP;
+        public bool NocturnPortalBlockedByOccupant;
+        public bool ArabellaRetreatDamagePending;
+        public int ArabellaRetreatDamageTurn;
+        public bool MortTookDamageSincePlan;
         public int MortLastPlanTurn;
         public bool MortWasDamaged;
-        public int MortPreviousGridIndex = -1;
-        public List<MonsterApproachPosition> MortPreviousPlayerPositions = new();
+        public int MortSpellRotationStartTurn;
+        public bool MortStartsWithBloodCurse;
+        public int LycanPhaseTwoStartTurn;
 
         public BattleDirection Direction = BattleDirection.Left;
 
@@ -87,6 +90,7 @@ namespace Relic.Gameplay.Data
             TurnCount = 0;
             InitializePossibleSkills(masterData);
             InitializeMonsterTraits(masterData);
+            EnsureArabellaInnateTraits();
         }
 
         public string GetDisplayName()
@@ -150,6 +154,14 @@ namespace Relic.Gameplay.Data
         {
             if (damage <= 0)
                 return;
+
+            if (CurrentHP > 0)
+            {
+                if (string.Equals(MonsterId, "Mon_11", StringComparison.Ordinal))
+                    MortTookDamageSincePlan = true;
+                else if (string.Equals(MonsterId, "Mon_12_1", StringComparison.Ordinal))
+                    ArabellaRetreatDamagePending = true;
+            }
 
             CurrentHP -= damage;
 
@@ -365,46 +377,37 @@ namespace Relic.Gameplay.Data
                 return;
 
             StatusEffects ??= new List<StatusEffectRuntimeData>();
-            bool hasWeb = false;
-            bool hasEntanglement = false;
+            EnsureArabellaTrait("E_WebCreation", phaseOne);
+            EnsureArabellaTrait("E_Raid", phaseTwo);
+            EnsureArabellaTrait("E_Entanglement", phaseTwo);
+        }
+
+        private void EnsureArabellaTrait(string effectId, bool activeInPhase)
+        {
+            StatusEffectRuntimeData retained = null;
             for (int i = StatusEffects.Count - 1; i >= 0; i--)
             {
                 StatusEffectRuntimeData status = StatusEffects[i];
-                if (status == null || !status.IsMonsterInnateTrait)
+                if (status == null || !string.Equals(status.EffectId, effectId, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                bool web = string.Equals(status.EffectId, "E_WebCreation", StringComparison.OrdinalIgnoreCase);
-                bool entanglement = string.Equals(status.EffectId, "E_Entanglement", StringComparison.OrdinalIgnoreCase);
-                if (entanglement && (!phaseTwo || hasEntanglement) || web && hasWeb)
-                {
+                if (!activeInPhase || retained != null)
                     StatusEffects.RemoveAt(i);
-                    continue;
-                }
-
-                if (web) hasWeb = true;
-                if (entanglement) hasEntanglement = true;
+                else
+                    retained = status;
             }
 
-            if (!hasWeb)
-                StatusEffects.Add(new StatusEffectRuntimeData("E_WebCreation", 1)
-                {
-                    IsPassive = true,
-                    IsMonsterInnateTrait = true
-                });
+            if (!activeInPhase)
+                return;
 
-            if (phaseTwo && !StatusEffects.Exists(status => status != null && status.EffectId == "E_Raid"))
-                StatusEffects.Add(new StatusEffectRuntimeData("E_Raid", 1)
-                {
-                    IsPassive = true,
-                    IsMonsterInnateTrait = true
-                });
+            if (retained == null)
+            {
+                retained = new StatusEffectRuntimeData(effectId, 1);
+                StatusEffects.Add(retained);
+            }
 
-            if (phaseTwo && !hasEntanglement)
-                StatusEffects.Add(new StatusEffectRuntimeData("E_Entanglement", 1)
-                {
-                    IsPassive = true,
-                    IsMonsterInnateTrait = true
-                });
+            retained.IsPassive = true;
+            retained.IsMonsterInnateTrait = true;
         }
 
         private void InitializePossibleSkills(MonsterMasterData masterData)

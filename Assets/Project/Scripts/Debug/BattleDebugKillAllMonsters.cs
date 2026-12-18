@@ -39,31 +39,26 @@ public class BattleDebugKillAllMonsters : MonoBehaviour
         // until after death handling lets CoroutineHost attacks keep running.
         // A phase-one defeat is not a room clear. Do not stop the turn executor:
         // ForceStopBattleExecutionForRoomEnd() clears next-turn input readiness.
-        bool isArabellaPhaseOnePresent = false;
+        bool isPhaseOneBossPresent = false;
         MonsterUnit[] phaseCandidates = Object.FindObjectsByType<MonsterUnit>(
             FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         foreach (MonsterUnit candidate in phaseCandidates)
         {
             if (candidate?.RuntimeData != null &&
-                candidate.RuntimeData.MonsterId == ArabellaPhaseTransition.PhaseOneMonsterId &&
+                ArabellaPhaseTransition.IsPhaseOneBoss(candidate.RuntimeData.MonsterId) &&
                 !candidate.RuntimeData.IsDead)
             {
-                isArabellaPhaseOnePresent = true;
+                isPhaseOneBossPresent = true;
                 break;
             }
         }
-        if (!isArabellaPhaseOnePresent)
+        if (!isPhaseOneBossPresent && !ArabellaPhaseTransition.HasPendingTransition)
             PrepareBattleStateForDebugWin();
 
         BattleDeathService deathService = new(null, null, null);
-        MonsterUnit[] monsters = Object.FindObjectsByType<MonsterUnit>(
-            FindObjectsInactive.Exclude,
-            FindObjectsSortMode.None
-        );
-
-        for (int i = 0; i < monsters.Length; i++)
+        foreach (MonsterUnit monster in phaseCandidates)
         {
-            MonsterUnit monster = monsters[i];
+
 
             if (monster == null || monster.RuntimeData == null)
                 continue;
@@ -85,7 +80,12 @@ public class BattleDebugKillAllMonsters : MonoBehaviour
             // An executing turn will perform the phase transition and turn rollover itself.
             if (executor != null && executor.IsExecuting)
                 return;
-            StartCoroutine(CompleteDebugArabellaPhaseTransition());
+            if (ArabellaPhaseTransition.WaitsForTurnEnd && executor != null && executor.CanAcceptPlayerInput)
+            {
+                executor.ExecuteTurn();
+                return;
+            }
+            StartCoroutine(CompleteDebugBossPhaseTransition());
             return;
         }
 
@@ -93,7 +93,7 @@ public class BattleDebugKillAllMonsters : MonoBehaviour
             BattleResultChecker.Instance.CheckBattleEnd();
     }
 
-    private IEnumerator CompleteDebugArabellaPhaseTransition()
+    private IEnumerator CompleteDebugBossPhaseTransition()
     {
         yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
         new BattleHUDService().RefreshHUDs();

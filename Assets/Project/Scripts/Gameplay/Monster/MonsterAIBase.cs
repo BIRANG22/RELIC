@@ -533,6 +533,58 @@ namespace Relic.Gameplay.Monster
             return false;
         }
 
+        protected Vector2Int GetBestFallbackMoveTowardNearestPlayer(
+            MonsterUnit monsterUnit,
+            GridManager gridManager, string moveSkillId, int targetGridIndex = -1)
+        {
+            if (monsterUnit == null || gridManager == null)
+                return Vector2Int.zero;
+
+            if (targetGridIndex < 0)
+                targetGridIndex = FindNearestCharacterTargetGridIndex(monsterUnit, gridManager);
+
+            if (targetGridIndex < 0)
+                return Vector2Int.zero;
+
+            BattleGridEffectController gridEffectController =
+                Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
+
+            Vector2Int targetCoord = gridManager.IndexToCoord(targetGridIndex);
+            Vector2Int currentCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
+            Vector2Int bestOffset = Vector2Int.zero;
+            int bestRiskRank = int.MaxValue;
+            int bestDistance = int.MaxValue;
+
+            List<Vector2Int> moveOffsets = GetSkillRangeOffsets(monsterUnit, moveSkillId);
+            for (int i = 0; i < moveOffsets.Count; i++)
+            {
+                Vector2Int candidateOffset = moveOffsets[i];
+
+                if (!CanMonsterMove(monsterUnit, gridManager, candidateOffset))
+                    continue;
+
+                int candidateGridIndex = GetProjectedMainGridIndex(monsterUnit, gridManager, candidateOffset);
+                bool isRisky = IsRiskyGroundEffect(monsterUnit, candidateGridIndex, gridEffectController);
+                int riskRank = isRisky ? 1 : 0;
+                Vector2Int candidateCoord = currentCoord + candidateOffset;
+                int distance =
+                    Mathf.Abs(targetCoord.x - candidateCoord.x) +
+                    Mathf.Abs(targetCoord.y - candidateCoord.y);
+
+                if (riskRank > bestRiskRank)
+                    continue;
+
+                if (riskRank == bestRiskRank && distance >= bestDistance)
+                    continue;
+
+                bestRiskRank = riskRank;
+                bestDistance = distance;
+                bestOffset = candidateOffset;
+            }
+
+            return bestOffset;
+        }
+
         protected Vector2Int GetBestMoveTowardNearestPlayer(
     MonsterUnit monsterUnit,
     GridManager gridManager,

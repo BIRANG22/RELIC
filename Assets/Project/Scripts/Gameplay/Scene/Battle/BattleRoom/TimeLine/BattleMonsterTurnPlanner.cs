@@ -58,12 +58,11 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
         BattleCharacter[] players = Object.FindObjectsByType<BattleCharacter>(
             FindObjectsSortMode.None);
-        return EliseAI.IsStrictEscapePath(origin, moveOffset, players, gridManager);
+        return ArabellaAI.IsStrictEscapePath(origin, moveOffset, players, gridManager);
     }
 
     private readonly Dictionary<string, GameObject> arabellaStigmaPreviews = new();
     private const string BattleStartIntroKey = "battle.intro.battle_start";
-    private const string ArabellaLeapSkillId = "S_Monster_39";
     private const string ArabellaStigmaGridEffectId = "GR_Stigma";
 
     public void PlanMonsterTurns(List<MonsterUnit> monsterUnits)
@@ -339,8 +338,8 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 continue;
 
             Stopwatch registerWatch = logReservationPerformance ? Stopwatch.StartNew() : null;
-            timelineController.AddMonsterCommand(plans[i].SlotIndex, plans[i].Command, refreshOnlyChangedSlot: true);
-            ShowArabellaStigmaPreview(plans[i].Command);
+            MonsterReservedCommandPlan entry = plans[i];
+            RegisterPlannedMonsterCommand(plans, ref i);
             // 포털은 턴 시작 행동 애니메이션과 동시에 표시합니다.
             if (registerWatch != null)
             {
@@ -350,7 +349,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 registerMaxMs = System.Math.Max(registerMaxMs, elapsed);
                 registeredCount++;
                 if (elapsed >= slowMonsterThresholdMs)
-                    UnityEngine.Debug.Log($"[MonsterReservationPerf] Register Slot:{plans[i].SlotIndex + 1} Skill:{plans[i].Command.SkillData?.SkillId} Time:{elapsed:F2}ms", this);
+                    UnityEngine.Debug.Log($"[MonsterReservationPerf] Register Slot:{entry.SlotIndex + 1} Skill:{entry.Command.SkillData?.SkillId} Time:{elapsed:F2}ms", this);
             }
 
             if (monsterCommandInterval > 0f && i < plans.Count - 1)
@@ -410,8 +409,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
             if (plans[i].SlotIndex < 0 || plans[i].SlotIndex >= timelineController.SlotCount)
                 continue;
 
-            timelineController.AddMonsterCommand(plans[i].SlotIndex, plans[i].Command, refreshOnlyChangedSlot: true);
-            ShowArabellaStigmaPreview(plans[i].Command);
+            RegisterPlannedMonsterCommand(plans, ref i);
             // 포털은 턴 시작 행동 애니메이션과 동시에 표시합니다.
         }
 
@@ -422,70 +420,30 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
     }
 
 
-    /// <summary>
-    /// 포털 생성 연출 중에는 첫 번째 포털의 목적지를 바라봅니다.
-    /// 연출이 끝나면 첫 예약 행동의 방향을 다시 적용합니다.
-    /// </summary>
-    public void ApplyNocturnPortalPresentationFacing(MonsterUnit monster)
+    private void RegisterPlannedMonsterCommand(List<MonsterReservedCommandPlan> plans, ref int index)
+    {
+        MonsterReservedCommandPlan entry = plans[index];
+        if (index + 1 < plans.Count && plans[index + 1].FollowsLinkedAttack)
+        {
+            MonsterReservedCommand move = plans[++index].Command;
+            if (timelineController.TryAddLinkedMonsterCommands(
+                    entry.SlotIndex, entry.Command, move, refreshOnlyChangedSlot: true))
+                return;
+        }
+
+        timelineController.AddMonsterCommand(entry.SlotIndex, entry.Command, refreshOnlyChangedSlot: true);
+        ShowArabellaStigmaPreview(entry.Command);
+    }
+
+    public bool ApplyNocturnPortalPresentationFacing(MonsterUnit monster)
     {
         if (monster == null || monster.RuntimeData == null || gridManager == null ||
-            timelineController == null || monster.MainGridIndex < 0 ||
-            !string.Equals(monster.RuntimeData.MonsterId, "Mon_10", System.StringComparison.OrdinalIgnoreCase))
-            return;
-
-        string runtimeId = monster.RuntimeData.RuntimeId;
-        Vector2Int current = gridManager.IndexToCoord(monster.MainGridIndex);
-        for (int slot = 0; slot < timelineController.SlotCount; slot++)
-        {
-            IReadOnlyList<MonsterReservedCommand> commands = timelineController.GetMonsterCommands(slot);
-            if (commands == null)
-                continue;
-
-            foreach (MonsterReservedCommand command in commands)
-            {
-                if (command == null || command.RuntimeId != runtimeId ||
-                    !command.IsPortalMove || command.RangeOriginGridIndex < 0)
-                    continue;
-
-                Vector2Int destination = gridManager.IndexToCoord(command.RangeOriginGridIndex);
-                if (destination.x == current.x)
-                    return; // 같은 열의 포털이면 좌우 방향을 유지합니다.
-
-                BattleDirection direction = destination.x > current.x
-                    ? BattleDirection.Right : BattleDirection.Left;
-                BattleUnitFacing facing = monster.GetComponentInChildren<BattleUnitFacing>(true);
-                if (facing != null)
-                    facing.FaceRight(direction == BattleDirection.Right);
-                monster.RuntimeData.Direction = direction;
-                return;
-            }
-        }
-    }
-
-    public void RestoreSpecialPresentationFacing(
-        MonsterUnit monster,
-        BattleDirection directionBeforePresentation,
-        BattleDirection presentationDirection)
-    {
-        if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
-            return;
-
-        BattleDirection restored = MonsterSpecialPresentationFacingPolicy.ResolveRestoredDirection(
-            directionBeforePresentation,
-            presentationDirection);
-        monster.RuntimeData.Direction = restored;
-        BattleUnitFacing facing = monster.GetComponentInChildren<BattleUnitFacing>(true);
-        facing?.FaceRight(restored == BattleDirection.Right);
-    }
-
-    /// <summary>
-    /// 지정한 몬스터에게 유효한 포털 이동 예약이 있는지 확인합니다.
-    /// </summary>
-    public bool HasNocturnPortalReservation(string runtimeId)
-    {
-        if (timelineController == null || string.IsNullOrEmpty(runtimeId))
+            timelineController == null || monster.MainGridIndex < 0)
             return false;
 
+        MonsterRuntimeData runtime = monster.RuntimeData;
+        List<MonsterReservedCommand> reservations = new();
+        MonsterReservedCommand portal = null;
         for (int slot = 0; slot < timelineController.SlotCount; slot++)
         {
             IReadOnlyList<MonsterReservedCommand> commands = timelineController.GetMonsterCommands(slot);
@@ -494,14 +452,35 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
             foreach (MonsterReservedCommand command in commands)
             {
-                if (command != null && command.IsPortalMove &&
-                    command.RangeOriginGridIndex >= 0 &&
-                    string.Equals(command.RuntimeId, runtimeId, System.StringComparison.Ordinal))
-                    return true;
+                if (command == null || command.RuntimeId != runtime.RuntimeId)
+                    continue;
+
+                reservations.Add(command);
+                if (portal == null && command.IsPortalMove && command.RangeOriginGridIndex >= 0)
+                    portal = command;
             }
         }
 
-        return false;
+        if (portal == null)
+            return false;
+
+        int currentX = gridManager.IndexToCoord(monster.MainGridIndex).x;
+        int portalX = gridManager.IndexToCoord(portal.RangeOriginGridIndex).x;
+        if (portalX == currentX)
+            return true;
+
+        BattleDirection direction = portalX > currentX ? BattleDirection.Right : BattleDirection.Left;
+        if (runtime.Direction == direction)
+            return true;
+
+        runtime.Direction = direction;
+        monster.GetComponentInChildren<BattleUnitFacing>(true)?.FaceRight(direction == BattleDirection.Right);
+
+        foreach (MonsterReservedCommand command in reservations)
+            direction = ApplyMonsterCommandFacingProjection(command, direction);
+
+        timelineController.RefreshMonsterCommandPresentation();
+        return true;
     }
 
     /// <summary>
@@ -549,8 +528,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
     private void ShowArabellaStigmaPreview(MonsterReservedCommand command)
     {
-        if (command == null || command.SkillId != ArabellaLeapSkillId ||
-            command.RangeOriginGridIndex < 0)
+        if (command == null || command.SkillId != ArabellaAI.LeapSkillId || command.RangeOriginGridIndex < 0)
             return;
 
         string key = GetArabellaStigmaKey(command);
@@ -561,10 +539,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
             FindObjectsInactive.Include);
         if (controller == null || !controller.TryCreatePlacementPreview(
                 command.RangeOriginGridIndex, ArabellaStigmaGridEffectId, 1f, out GameObject preview))
-        {
-            UnityEngine.Debug.LogWarning("[Arabella] GR_Stigma preview could not be created.");
             return;
-        }
 
         preview.name = "Arabella Stigma " + key;
         GridEffectHoverTarget.Attach(preview, ArabellaStigmaGridEffectId, new Vector2(1f, 1f));
@@ -573,11 +548,13 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
     public void HideArabellaStigmaPreview(MonsterReservedCommand command)
     {
-        if (command == null || command.SkillId != ArabellaLeapSkillId)
+        if (command == null || command.SkillId != ArabellaAI.LeapSkillId)
             return;
+
         string key = GetArabellaStigmaKey(command);
         if (!arabellaStigmaPreviews.TryGetValue(key, out GameObject preview))
             return;
+
         arabellaStigmaPreviews.Remove(key);
         if (preview != null)
             Destroy(preview);
@@ -619,7 +596,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         if (timelineController == null)
             return;
 
-        int lockedSlotIndex = EliseSlotLockService.RollLockedSlotIndex(
+        int lockedSlotIndex = ArabellaSlotLockService.RollLockedSlotIndex(
             monsterUnits,
             timelineController.SlotCount);
         timelineController.SetPlayerLockedSlot(lockedSlotIndex);
@@ -743,6 +720,8 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
             // Keep linked actions in the same resolved slot even when the first
             // action explicitly requests the earliest available slot.
             Dictionary<int, int> resolvedGroupSlots = new Dictionary<int, int>();
+            bool isLycan = LycanAI.IsLycan(runtime.MonsterId);
+            int lastLycanSlotIndex = 0;
 
             for (int actionIndex = 0; actionIndex < plan.Actions.Count; actionIndex++)
             {
@@ -766,7 +745,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 if (string.Equals(runtime.MonsterId,
                         ArabellaPhaseTransition.PhaseOneMonsterId,
                         System.StringComparison.Ordinal) &&
-                    string.Equals(action.SkillId, "S_Monster_33",
+                    string.Equals(action.SkillId, ArabellaAI.MoveSkillId,
                         System.StringComparison.Ordinal) &&
                     !IsValidArabellaPhaseOneMoveReservation(monsterUnit, action.MoveOffset))
                 {
@@ -779,7 +758,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
                 MonsterReservedCommand command = BuildMonsterCommand(monsterUnit, skillData, action);
 
-                int slotIndex = ResolveMonsterActionSlot(baseSlotIndex, action, plans, runtime);
+                int slotIndex = ResolveMonsterActionSlot(baseSlotIndex, action, plans, runtime, lastLycanSlotIndex);
                 if (action.SameSlotGroup >= 0 &&
                     action.SlotPreference == MonsterAISlotPreference.SameSlot &&
                     resolvedGroupSlots.TryGetValue(action.SameSlotGroup, out int groupedSlot))
@@ -885,6 +864,8 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 }
 
                 plans.Add(new MonsterReservedCommandPlan(slotIndex, command));
+                if (isLycan)
+                    lastLycanSlotIndex = slotIndex;
                 if (action.SameSlotGroup >= 0 && !resolvedGroupSlots.ContainsKey(action.SameSlotGroup))
                     resolvedGroupSlots.Add(action.SameSlotGroup, slotIndex);
             }
@@ -914,25 +895,23 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 if (!projectedDirections.TryGetValue(command.RuntimeId, out BattleDirection projectedDirection))
                     projectedDirection = command.UserRuntime.Direction;
 
-                BattleDirection directionBeforeAction = projectedDirection;
-
-                projectedDirection = MonsterFlipBeforeActionPolicy.ResolveProjectedDirection(
-                    projectedDirection,
-                    IsMoveSkill(command.SkillData),
-                    command.MoveOffset,
-                    command.HasForcedDirection,
-                    command.ForcedDirection,
-                    out bool flipBeforeAction);
-
-                command.SetFlipBeforeAction(flipBeforeAction);
-                command.SetShowMovementFacingTransition(
-                    IsMoveSkill(command.SkillData) &&
-                    MonsterMovementFacingPresentationPolicy.ShouldShowOnMove(
-                        directionBeforeAction,
-                        command.MoveOffset));
-                projectedDirections[command.RuntimeId] = projectedDirection;
+                projectedDirections[command.RuntimeId] = ApplyMonsterCommandFacingProjection(
+                    command, projectedDirection);
             }
         }
+    }
+
+    private BattleDirection ApplyMonsterCommandFacingProjection(
+        MonsterReservedCommand command, BattleDirection directionBeforeAction)
+    {
+        bool isMove = IsMoveSkill(command.SkillData);
+        BattleDirection projectedDirection = MonsterFlipBeforeActionPolicy.ResolveProjectedDirection(
+            directionBeforeAction, isMove, command.MoveOffset, command.HasForcedDirection,
+            command.ForcedDirection, out bool flipBeforeAction);
+        command.SetFlipBeforeAction(flipBeforeAction);
+        command.SetShowMovementFacingTransition(isMove &&
+            MonsterMovementFacingPresentationPolicy.ShouldShowOnMove(directionBeforeAction, command.MoveOffset));
+        return projectedDirection;
     }
 
     private static void RestoreMonsterPlanningDirection(
@@ -1120,10 +1099,17 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         int baseSlotIndex,
         MonsterAIAction action,
         List<MonsterReservedCommandPlan> pendingPlans,
-        MonsterRuntimeData runtime)
+        MonsterRuntimeData runtime,
+        int earliestSlotIndex)
     {
         if (action == null)
             return baseSlotIndex;
+
+        if (action.SkillId == LycanAI.BiteSkill)
+        {
+            return FindEarliestSlot(runtime, pendingPlans,
+                Mathf.Max(earliestSlotIndex, LycanAI.FirstBiteSlotIndex), LycanAI.LastBiteSlotIndex);
+        }
 
         // 아라벨라 전용 슬롯: 사냥 표식은 5, 고치 심기는 3,
         // 사냥 강습은 1, 이동과 사방 찢기는 2, 맹독 세례는 3입니다.
@@ -1131,22 +1117,22 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         {
             switch (action.SkillId)
             {
-                case "S_Monster_36": return 0;
-                case "S_Monster_35": return 0;
-                case "S_Monster_33": return 1;
-                case "S_Monster_37": return 2;
-                case "S_Monster_34": return 4;
+                case ArabellaAI.BarrierSkillId: return 0;
+                case ArabellaAI.MeleeAttackSkillId: return 0;
+                case ArabellaAI.MoveSkillId: return 1;
+                case ArabellaAI.SpawnEggSkillId: return 2;
+                case ArabellaAI.PositionPressureSkillId: return 4;
             }
         }
         if (runtime != null && runtime.MonsterId == "Mon_12_2")
         {
             switch (action.SkillId)
             {
-                case "S_Monster_39": return 0;
-                case "S_Monster_38": return 1;
-                case "S_Monster_35": return 1;
-                case "S_Monster_40": return 2;
-                case "S_Monster_34": return 4;
+                case ArabellaAI.LeapSkillId: return 0;
+                case ArabellaAI.PhaseTwoMoveSkillId: return 1;
+                case ArabellaAI.MeleeAttackSkillId: return 1;
+                case ArabellaAI.PoisonVolleySkillId: return 2;
+                case ArabellaAI.PositionPressureSkillId: return 4;
             }
         }
 
@@ -1186,7 +1172,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         switch (action.SlotPreference)
         {
             case MonsterAISlotPreference.Earliest:
-                return FindEarliestSlot(runtime, pendingPlans);
+                return FindEarliestSlot(runtime, pendingPlans, earliestSlotIndex);
 
             case MonsterAISlotPreference.FirstTwo:
                 return FindFirstTwoSlot(runtime, pendingPlans);
@@ -1293,23 +1279,26 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
     private int FindEarliestSlot(
         MonsterRuntimeData runtime,
-        List<MonsterReservedCommandPlan> pendingPlans)
+        List<MonsterReservedCommandPlan> pendingPlans,
+        int firstSlotIndex = 0,
+        int lastSlotIndex = int.MaxValue)
     {
         if (timelineController == null || runtime == null)
             return -1;
 
-        int minimumSlotIndex = GetMonsterMinimumSlotIndex();
+        int minimumSlotIndex = Mathf.Max(firstSlotIndex, GetMonsterMinimumSlotIndex());
+        int maximumSlotIndex = Mathf.Min(lastSlotIndex, timelineController.SlotCount - 1);
 
         // 일반 전투는 1~5번 슬롯, 튜토리얼 전투 2/3은 3~5번 슬롯만 앞에서부터 확인합니다.
         // 가능하면 다른 행동과 겹치지 않는 가장 빠른 빈 슬롯을 우선 사용합니다.
-        for (int i = minimumSlotIndex; i < timelineController.SlotCount; i++)
+        for (int i = minimumSlotIndex; i <= maximumSlotIndex; i++)
         {
             if (IsSlotCompletelyEmpty(i, pendingPlans))
                 return i;
         }
 
         // 빈 슬롯이 없다면 같은 몬스터 행동과 공유 가능한 가장 빠른 슬롯을 사용합니다.
-        for (int i = minimumSlotIndex; i < timelineController.SlotCount; i++)
+        for (int i = minimumSlotIndex; i <= maximumSlotIndex; i++)
         {
             if (IsSlotAvailableForMonster(runtime, i, pendingPlans))
                 return i;
@@ -1865,11 +1854,13 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
     {
         public readonly int SlotIndex;
         public readonly MonsterReservedCommand Command;
+        public readonly bool FollowsLinkedAttack;
 
-        public MonsterReservedCommandPlan(int slotIndex, MonsterReservedCommand command)
+        public MonsterReservedCommandPlan(int slotIndex, MonsterReservedCommand command, bool followsLinkedAttack = false)
         {
             SlotIndex = slotIndex;
             Command = command;
+            FollowsLinkedAttack = followsLinkedAttack;
         }
     }
 }

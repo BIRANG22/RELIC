@@ -322,7 +322,6 @@ public static class BattleEffectUtility
 
         int shieldDamage = Mathf.Min(target.RuntimeData.CurrentShield, damage);
         target.RuntimeData.CurrentShield -= shieldDamage;
-        BattleDamageTextPopupUI.ShowArmorLoss(target.transform, shieldDamage);
         damage -= shieldDamage;
 
         if (damage > 0)
@@ -332,13 +331,13 @@ public static class BattleEffectUtility
         }
 
         int hpDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
-        int shownDamage = shieldDamage + hpDamage;
+        int appliedDamage = shieldDamage + hpDamage;
         BattleRunStatisticsRecorder.RecordDamageTaken(
             target.RuntimeData.CharacterId,
-            shownDamage,
+            appliedDamage,
             hpBefore > 0 && target.RuntimeData.CurrentHP <= 0);
 
-        if (shownDamage > 0)
+        if (appliedDamage > 0)
         {
             BattleEquipmentEffectService.MarkPlayerDamagedThisTurn(target.RuntimeData);
 
@@ -348,7 +347,7 @@ public static class BattleEffectUtility
 
         if (target.RuntimeData.CurrentHP < hpBefore) target.RuntimeData.RelicLostHP = true;
         BattlePlayerIncapacitationService.Resolve(target.RuntimeData, hpBefore);
-        BattleDamageTextPopupUI.Show(target.transform, shownDamage);
+        BattleDamageTextPopupUI.ShowDamageWithArmorLoss(target.transform, hpDamage, shieldDamage);
 
         OnPlayerDamaged?.Invoke(target);
 
@@ -385,7 +384,6 @@ public static class BattleEffectUtility
         int hpBefore = target.RuntimeData.CurrentHP;
 
         int shieldDamage = target.RuntimeData.AbsorbShieldDamage(damage);
-        BattleDamageTextPopupUI.ShowArmorLoss(target.transform, shieldDamage);
         damage -= shieldDamage;
 
         if (damage > 0)
@@ -394,8 +392,7 @@ public static class BattleEffectUtility
         ArabellaPhaseTransition.TryQueueIfDefeated(target);
 
         int hpDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
-        int shownDamage = shieldDamage + hpDamage;
-        BattleDamageTextPopupUI.Show(target.transform, shownDamage, showDamagePopup);
+        BattleDamageTextPopupUI.ShowDamageWithArmorLoss(target.transform, hpDamage, shieldDamage, showDamagePopup);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
 
@@ -416,7 +413,7 @@ public static class BattleEffectUtility
         }
 
         target.ShowTemporaryHUDForEffect();
-        return shownDamage;
+        return shieldDamage + hpDamage;
     }
 
     public static void PierceDamagePlayer(BattleCharacter target, int damage, bool countDirectMonsterHit = false)

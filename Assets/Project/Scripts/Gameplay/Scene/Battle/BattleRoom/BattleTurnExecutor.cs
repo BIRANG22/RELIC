@@ -681,9 +681,7 @@ public class BattleTurnExecutor : MonoBehaviour
                     phaseVersion = ArabellaPhaseTransition.TurnInterruptVersion;
                     orderAnimation = null;
 
-                    // Finish the phase transition before executing the next batch.
-                    // Otherwise subsequent attacks can hit phase one at zero HP.
-                    if (ArabellaPhaseTransition.HasPendingTransition)
+                    if (ArabellaPhaseTransition.HasPendingTransition && !ArabellaPhaseTransition.WaitsForTurnEnd)
                     {
                         RestoreIdleAnimationsBeforeArabellaTransition();
                         yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
@@ -788,7 +786,7 @@ public class BattleTurnExecutor : MonoBehaviour
             // BattleEffect planes remain in battle positions between turns.
             // Only the completed-battle sequence may restore them.
 
-            if (ArabellaPhaseTransition.HasPendingTransition)
+            if (ArabellaPhaseTransition.HasPendingTransition && !ArabellaPhaseTransition.WaitsForTurnEnd)
             {
                 RestoreIdleAnimationsBeforeArabellaTransition();
                 yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
@@ -803,7 +801,8 @@ public class BattleTurnExecutor : MonoBehaviour
 
             // 중독처럼 턴 종료 효과로 HP가 0이 된 경우에도 전환을 완료합니다.
             // 이 시점에는 예약 타임라인이 이미 마지막까지 진행되었습니다.
-            if (ArabellaPhaseTransition.TurnInterruptVersion != phaseVersionBeforeEndEffects)
+            if (ArabellaPhaseTransition.TurnInterruptVersion != phaseVersionBeforeEndEffects &&
+                !ArabellaPhaseTransition.WaitsForTurnEnd)
             {
                 RestoreIdleAnimationsBeforeArabellaTransition();
                 yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
@@ -811,7 +810,8 @@ public class BattleTurnExecutor : MonoBehaviour
 
             int phaseVersionBeforeGridEffects = ArabellaPhaseTransition.TurnInterruptVersion;
             ResolveTurnEndGridEffects();
-            if (ArabellaPhaseTransition.TurnInterruptVersion != phaseVersionBeforeGridEffects)
+            if (ArabellaPhaseTransition.TurnInterruptVersion != phaseVersionBeforeGridEffects &&
+                !ArabellaPhaseTransition.WaitsForTurnEnd)
             {
                 RestoreIdleAnimationsBeforeArabellaTransition();
                 yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
@@ -832,6 +832,12 @@ public class BattleTurnExecutor : MonoBehaviour
             uniqueResourceService.RecoverAllAlivePlayersAtTurnEnd(
                 TurnEndKarmaPolicy.FromExecutedCommands(executedPlayerCommands));
             RefreshBattleHUDs();
+
+            if (ArabellaPhaseTransition.WaitsForTurnEnd)
+            {
+                RestoreIdleAnimationsBeforeArabellaTransition();
+                yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+            }
 
             ClearTimeline();
             RefreshBattleHUDs();
@@ -1074,9 +1080,7 @@ public class BattleTurnExecutor : MonoBehaviour
                     phaseVersion = ArabellaPhaseTransition.TurnInterruptVersion;
                     orderAnimation = null;
 
-                    // Finish the phase transition before executing the next batch.
-                    // Otherwise subsequent attacks can hit phase one at zero HP.
-                    if (ArabellaPhaseTransition.HasPendingTransition)
+                    if (ArabellaPhaseTransition.HasPendingTransition && !ArabellaPhaseTransition.WaitsForTurnEnd)
                     {
                         RestoreIdleAnimationsBeforeArabellaTransition();
                         yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();

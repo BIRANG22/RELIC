@@ -311,11 +311,12 @@ public class BattleUnitAnimator : MonoBehaviour
             unit.animator == null || !unit.animator.isActiveAndEnabled)
             return;
 
-        if (!unit.TryResolveAnimatorStateName(unit.idleStateName, out string idleState))
+        string runtimeIdleState = unit.ResolveRuntimeStateName(unit.idleStateName);
+        if (!unit.TryResolveAnimatorStateName(runtimeIdleState, out string idleState))
             return;
 
         AnimatorStateInfo current = unit.animator.GetCurrentAnimatorStateInfo(unit.animatorLayer);
-        if (current.IsName(unit.idleStateName) || current.IsName(idleState))
+        if (current.shortNameHash == Animator.StringToHash(runtimeIdleState) || current.IsName(idleState))
             return;
 
         // CrossFadeInFixedTime은 Animator.speed의 영향을 받으므로 Idle 기본 속도로 복원합니다.
@@ -1272,6 +1273,19 @@ public class BattleUnitAnimator : MonoBehaviour
 
         ApplyPresentationPlaybackSpeed();
         PlayState(presentation.stateName);
+    }
+
+    internal bool TryPlayMonsterSkillAnimationOnly(string skillId)
+    {
+        MonsterRuntimeData runtime = ResolvePersistentIdleOwnerMonster()?.RuntimeData;
+        if (runtime == null ||
+            !TryResolveMonsterDatabase(runtime.MonsterId, skillId, null, out BattleUnitActionPresentation presentation) ||
+            presentation == null || !CanPlayOptionalState(presentation.stateName))
+            return false;
+
+        ApplyPresentationPlaybackSpeed();
+        PlayState(presentation.stateName);
+        return true;
     }
 
     private BattleUnitActionPresentation GetMonsterActionPresentation(int actionIndex)
@@ -2957,12 +2971,9 @@ public class BattleUnitAnimator : MonoBehaviour
 
     private string ResolveRuntimeStateName(string stateName)
     {
-        MonsterUnit monster = GetComponent<MonsterUnit>();
-        if (monster?.RuntimeData == null ||
-            !string.Equals(
-                monster.RuntimeData.MonsterId,
-                ArabellaPhaseTransition.PhaseTwoMonsterId,
-                System.StringComparison.Ordinal))
+        string monsterId = GetComponent<MonsterUnit>()?.RuntimeData?.MonsterId;
+        if (monsterId != ArabellaPhaseTransition.PhaseTwoMonsterId &&
+            monsterId != ArabellaPhaseTransition.LycanPhaseTwoMonsterId)
         {
             return stateName;
         }
