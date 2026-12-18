@@ -24,6 +24,9 @@ namespace Relic.Editor.SkillWorkbench
         readonly List<(GameObject instance, float delay)> effects = new();
         readonly List<VfxSoundCue> cues = new();
         readonly HashSet<int> playedCues = new();
+        float cueLoopDuration = 2f;
+        // 사운드 항목(큐)을 볼륨·피치·반복 설정 그대로 재생하기 위한 숨김 오디오 소스입니다.
+        static readonly List<(AudioSource source, double stopAt)> cueSources = new();
         Camera camera;
         readonly List<Light> lights = new();
         RenderTexture target;
@@ -34,7 +37,9 @@ namespace Relic.Editor.SkillWorkbench
         AnimationClip prepare;
         float prepareTime;
         public float Time;
-        public float Duration = 3;
+        // 미리보기 길이는 스킬/VFX 모두 2초로 고정합니다. 더 긴 연출은 2초에서 잘리고 처음으로 돌아갑니다.
+        public const float PreviewFixedDuration = 2f;
+        public float Duration = PreviewFixedDuration;
         public float Speed = 1;
         public float Zoom = 5;
         public bool Playing;
@@ -157,7 +162,7 @@ namespace Relic.Editor.SkillWorkbench
             if (vfx != null)
             {
                 effects.Add((Spawn(resolver.Workspace.Current(vfx) as GameObject ?? vfx, vfxSpawnPoint), 0));
-                Duration = 5; Label = vfx.name; return;
+                Duration = PreviewFixedDuration; Label = vfx.name; return;
             }
             action = clip != null ? clip : resolver.ActionClip;
             prepare = clip != null ? null : resolver.PrepareClip;
@@ -165,10 +170,11 @@ namespace Relic.Editor.SkillWorkbench
             if (clip == null)
             {
                 cues.AddRange(resolver.SoundCues);
+                cueLoopDuration = Mathf.Max(.01f, resolver.SkillLoopDuration);
                 foreach (var prefab in resolver.PrepareVfx.Distinct()) effects.Add((Spawn(resolver.Workspace.Current(prefab) as GameObject ?? prefab, vfxSpawnPoint), 0));
                 foreach (var prefab in resolver.ActionVfx.Distinct()) effects.Add((Spawn(resolver.Workspace.Current(prefab) as GameObject ?? prefab, vfxSpawnPoint), prepareTime));
             }
-            Duration = Mathf.Max(prepareTime + (action != null ? action.length : 2), 1);
+            Duration = PreviewFixedDuration;
             Label = clip != null ? clip.name : resolver.Record?.Id + " / 준비·행동 연출";
             Sample();
         }
@@ -186,8 +192,9 @@ namespace Relic.Editor.SkillWorkbench
                 }
                 for (int i = 0; i < cues.Count; i++)
                     if (Time >= cues[i].delay && playedCues.Add(i) && cues[i].clip != null)
-                        PlayAudio(cues[i].clip);
+                        PlayCue(cues[i], cueLoopDuration);
             }
+            CleanupCueSources(now);
             lastUpdate = now;
         }
 
@@ -264,7 +271,43 @@ namespace Relic.Editor.SkillWorkbench
             method.Invoke(null, new object[] { clip, 0, false });
             return true;
         }
-        public static void StopAudio() => typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.AudioUtil")?
-            .GetMethod("StopAllPreviewClips", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?.Invoke(null, null);
+        public static void StopAudio()
+        {
+            typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.AudioUtil")?
+                .GetMethod("StopAllPreviewClips", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?.Invoke(null, null);
+            foreach (var entry in cueSources)
+                if (entry.source != null) Object.DestroyImmediate(entry.source.gameObject);
+            cueSources.Clear();
+        }
+
+        // 게임(AudioManager.PlayVfxSfxCue)과 같은 볼륨·피치(랜덤 피치 포함)·반복 설정으로 재생합니다. 공간감은 미리보기에서 쓰지 않습니다.
+        public static bool PlayCue(VfxSoundCue cue, float loopDuration)
+        {
+            if (cue == null || cue.clip == null) return false;
+            var go = new GameObject("SkillWorkbenchPreviewAudio") { hideFlags = HideFlags.HideAndDontSave };
+            var source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.clip = cue.clip;
+            source.volume = Mathf.Clamp01(cue.volume);
+            source.pitch = cue.GetPlaybackPitch();
+            source.loop = cue.loop;
+            source.Play();
+            float pitch = Mathf.Max(.01f, Mathf.Abs(source.pitch));
+            double length = cue.loop ? Mathf.Max(.01f, loopDuration) : cue.clip.length / pitch + .1f;
+            cueSources.Add((source, EditorApplication.timeSinceStartup + length));
+            return true;
+        }
+
+        static void CleanupCueSources(double now)
+        {
+            for (int i = cueSources.Count - 1; i >= 0; i--)
+            {
+                var entry = cueSources[i];
+                if (entry.source != null && now < entry.stopAt) continue;
+                if (entry.source != null) Object.DestroyImmediate(entry.source.gameObject);
+                cueSources.RemoveAt(i);
+            }
+        }
     }
 }

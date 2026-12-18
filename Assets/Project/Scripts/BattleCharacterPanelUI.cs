@@ -4544,10 +4544,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void EnsureTimelineSkillDragSources()
     {
-        ConfigureTimelineSkillDragSource(moveButton, moveIconImage, -1);
-        ConfigureTimelineFacingFlipDragSource(
-            flipButton,
-            flipButton != null ? FindIconImage(flipButton.transform) : null);
+        // 이동과 전환은 드래그로 등록하지 않습니다. (클릭/단축키 등록은 그대로) 스킬만 드래그 소스를 붙입니다.
         ConfigureTimelineSkillDragSource(skill01Button, skill01IconImage, 0);
         ConfigureTimelineSkillDragSource(skill02Button, skill02IconImage, 1);
         ConfigureTimelineSkillDragSource(skill03Button, skill03IconImage, 2);

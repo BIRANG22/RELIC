@@ -1923,7 +1923,7 @@ MonoBehaviour:
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
     vfx:
-      prefab: {fileID: 4145361429921181282, guid: f94cfdb990d214a48adce8f4af3baa01, type: 3}
+      prefab: {fileID: 4145361429921181282, guid: c178c681a98fca94bacb00693d7927a1, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 0
