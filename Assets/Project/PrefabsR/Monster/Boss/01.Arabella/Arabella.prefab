@@ -1211,7 +1211,7 @@ MonoBehaviour:
   monsterSkillVfxDatabase: {fileID: 11400000, guid: 739d0eb83332a3321431a2a289832848, type: 2}
   gridManager: {fileID: 0}
   monsterActionPresentations:
-  - monsterSkillId: S_Monster_34
+  - monsterSkillId: S_Monster_35
     prepareStateName: AttackAction2
     prepareDuration: 0.15
     prepareVfx:
@@ -1257,7 +1257,7 @@ MonoBehaviour:
       impactLifeTime: 2
       launchOffset: {x: 0, y: 0, z: 0}
       impactOffset: {x: 0, y: 0, z: 0}
-  - monsterSkillId: S_Monster_35
+  - monsterSkillId: S_Monster_36
     prepareStateName: 
     prepareDuration: 0.15
     prepareVfx:
@@ -1303,7 +1303,7 @@ MonoBehaviour:
       impactLifeTime: 2
       launchOffset: {x: 0, y: 0, z: 0}
       impactOffset: {x: 0, y: 0, z: 0}
-  - monsterSkillId: S_Monster_36
+  - monsterSkillId: S_Monster_37
     prepareStateName: 
     prepareDuration: 0.15
     prepareVfx:
@@ -1349,7 +1349,7 @@ MonoBehaviour:
       impactLifeTime: 2
       launchOffset: {x: 0, y: 0, z: 0}
       impactOffset: {x: 0, y: 0, z: 0}
-  - monsterSkillId: S_Monster_37
+  - monsterSkillId: S_Monster_38
     prepareStateName: 
     prepareDuration: 0.15
     prepareVfx:
