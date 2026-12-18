@@ -1232,7 +1232,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Transform undoRoot = FindDirectChild(transform, "CancelButton");
         if (undoRoot != null) cancelButton = EnsureButton(undoRoot);
 
-        Transform active = FindDirectChild(transform, "Active");
+        Transform active = FindActiveRoot();
         if (active == null)
             return;
 
@@ -1428,6 +1428,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 if (choiceImage == null)
                     choiceImage = slot.Root.Find("Choice/Image")?.GetComponent<Image>();
                 BindPartySelectionClick(slot.Root.Find("Back")?.GetComponent<Image>(), i, choiceImage);
+                // CharHUD 캐릭터 이미지(Icon/Mask/Image)를 눌러도 캐릭터를 선택합니다. 초상화가 덮이지 않게 호버 색은 쓰지 않습니다.
+                BindPartySelectionClick(slot.CharacterIcon, i, null);
                 if (choiceImage != null)
                 {
                     Transform choice = choiceImage.transform;
@@ -1678,7 +1680,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (DataManager.Instance != null && DataManager.Instance.CharacterDatabase != null)
             DataManager.Instance.CharacterDatabase.TryGet(runtime.CharacterId, out master);
 
-        Sprite characterIcon = master != null ? master.Icon : null;
+        // CharHUD 캐릭터 이미지는 CharacterIconDatabase의 Side Image를 우선 사용합니다.
+        // Side Image가 없으면 기존처럼 마스터 Icon → DB Icon 순서로 대체합니다.
+        Sprite characterIcon = null;
+        if (DataManager.Instance?.CharacterIconDatabase != null)
+            DataManager.Instance.CharacterIconDatabase.TryGetSideImage(runtime.CharacterId, out characterIcon);
+        if (characterIcon == null && master != null)
+            characterIcon = master.Icon;
         if (characterIcon == null && DataManager.Instance?.CharacterIconDatabase != null)
             DataManager.Instance.CharacterIconDatabase.TryGetIcon(runtime.CharacterId, out characterIcon);
         ApplyPartySprite(slot.CharacterIcon, characterIcon);
@@ -2205,7 +2213,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
             PartySlotView slot = partySlots[i];
             if (slot?.Root != null)
             {
-                Vector3 targetScale = selected ? slot.NormalScale * selectedPartySlotScale : slot.NormalScale;
+                // 캐릭터 슬롯은 선택과 관계없이 원래 크기를 유지합니다. (선택 확대 제거)
+                Vector3 targetScale = slot.NormalScale;
                 if (!slot.ScaleTarget.Equals(targetScale))
                 {
                     slot.ScaleStart = slot.Root.localScale;
@@ -2218,8 +2227,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
             if (slot?.ChoiceLine != null)
                 slot.ChoiceLine.color = selected ? PartyKarmaOnColor : PartyKarmaOffColor;
 
-            UpdateSelectedCharacterVfx(i, selected);
-            UpdateSelectedRuneVisual(i, selected);
+            // 선택 VFX는 사용하지 않습니다. (false로 호출해 이미 생성된 VFX도 꺼 둡니다.)
+            UpdateSelectedCharacterVfx(i, false);
+            // 룬 슬롯은 캐릭터가 있으면 선택과 관계없이 항상 표시합니다.
+            UpdateSelectedRuneVisual(i, runtime != null);
             // CharHUD/Char0N/Icon/Mask/Image: 대기 중인 캐릭터는 어둡게, 조작 중인 캐릭터는 원래 색으로 표시합니다.
             ApplyPartySelectPortraitBrightness(i, slot?.CharacterIcon, selected);
 
@@ -2407,7 +2418,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (firstUpdate)
             SetRuneVisualImmediate(slot, false);
 
-        if ((firstUpdate && !selected) || !isActiveAndEnabled || selectedRuneSlideDuration <= 0f)
+        // 처음 표시될 때는 슬라이드 없이 바로 제자리에 둡니다.
+        if (firstUpdate || !isActiveAndEnabled || selectedRuneSlideDuration <= 0f)
         {
             SetRuneVisualImmediate(slot, selected);
             return;
@@ -2849,6 +2861,17 @@ public class BattleCharacterPanelUI : MonoBehaviour
     public void SelectMonsterSkillFromTimeline(MonsterUnit monster, string skillId)
     {
         // 몬스터 정보 패널은 현재 제거된 상태입니다. 새 몬스터 UI 작업 전까지 아무 동작도 하지 않습니다.
+    }
+
+    // Active는 예전엔 패널 바로 아래에 있었고, 지금은 battle 탭 그룹(battle/Active) 안에 있습니다.
+    private Transform FindActiveRoot()
+    {
+        Transform active = FindDirectChild(transform, "Active");
+        if (active != null)
+            return active;
+
+        Transform battleGroup = FindDirectChild(transform, "battle");
+        return battleGroup != null ? FindDirectChild(battleGroup, "Active") : null;
     }
 
     private static Transform FindDirectChild(Transform root, string objectName)
@@ -6189,7 +6212,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             : null;
 
         if (skillTooltipActiveAnchor == null)
-            skillTooltipActiveAnchor = FindDirectChild(transform, "Active") as RectTransform;
+            skillTooltipActiveAnchor = FindActiveRoot() as RectTransform;
 
         RectTransform sourceAnchor = isPassiveSkillTooltip
             ? (skillTooltipAnchor?.parent as RectTransform ?? skillTooltipAnchor)
