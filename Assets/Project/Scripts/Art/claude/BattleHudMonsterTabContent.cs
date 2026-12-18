@@ -1,0 +1,361 @@
+using System;
+using System.Collections.Generic;
+using Relic.Gameplay.Data;
+using Relic.Gameplay.Monster;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.UI;
+
+// HUD monster 탭 창의 내용을 채웁니다. (몬스터 이름, 스킬 아이콘 줄, 상태이상 아이콘 줄)
+// 예전 MonsterInfoPanel / BattleMonsterInfoCanvasUI와는 연결되어 있지 않은 독립 스크립트입니다.
+// 언제 표시할지는 BattleHudMonsterTabController가 Bind / Clear로 알려 줍니다.
+[DisallowMultipleComponent]
+public class BattleHudMonsterTabContent : MonoBehaviour
+{
+    [Header("Name")]
+    [SerializeField] private TMP_Text monsterNameText;
+
+    [Header("Skill Icons")]
+    [Tooltip("스킬 아이콘이 가로로 놓일 부모 (HorizontalLayoutGroup 권장)")]
+    [SerializeField] private RectTransform skillIconContainer;
+    [Tooltip("비워 두면 Image만 있는 기본 아이콘을 만듭니다.")]
+    [SerializeField] private BattleHudMonsterSkillIcon skillIconPrefab;
+    [SerializeField] private Vector2 skillIconSize = new Vector2(64f, 64f);
+    [SerializeField] private BattleHudMonsterSkillTooltip skillTooltip;
+
+    [Header("Status Effect Icons")]
+    [SerializeField] private RectTransform statusIconContainer;
+    [Tooltip("캐릭터 HUD와 같은 HUD_Prefab/StatusEffectIcon 프리팹")]
+    [SerializeField] private StatusEffectIcon statusIconPrefab;
+
+    private readonly List<BattleHudMonsterSkillIcon> skillIcons = new();
+    private readonly List<StatusEffectIcon> statusIcons = new();
+    private MonsterUnit boundMonster;
+    private int lastStatusSignature = int.MinValue;
+
+    public MonsterUnit BoundMonster => boundMonster;
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        if (boundMonster != null)
+            RefreshAll();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+        if (skillTooltip != null)
+            skillTooltip.HideImmediate();
+    }
+
+    public void Bind(MonsterUnit monster)
+    {
+        if (boundMonster != monster && skillTooltip != null)
+            skillTooltip.HideImmediate();
+        boundMonster = monster;
+        RefreshAll();
+    }
+
+    public void Clear()
+    {
+        boundMonster = null;
+        lastStatusSignature = int.MinValue;
+        SetName(string.Empty);
+        if (skillTooltip != null)
+            skillTooltip.HideImmediate();
+        SetActiveCount(skillIcons, 0);
+        ClearStatusIcons();
+    }
+
+    private void Update()
+    {
+        if (boundMonster == null)
+            return;
+
+        MonsterRuntimeData runtime = boundMonster.RuntimeData;
+        if (runtime == null || runtime.IsDead)
+        {
+            // 표시 중인 몬스터가 사라지거나 죽으면 몬스터 클릭 상태를 끝냅니다.
+            if (MonsterUnit.CurrentInfoSelectedMonster == boundMonster)
+                MonsterUnit.ClearMonsterInfoSelection();
+            Clear();
+            return;
+        }
+
+        RefreshName(runtime);
+
+        int signature = CalculateStatusSignature(runtime.StatusEffects, runtime.CurrentShield);
+        if (signature != lastStatusSignature)
+        {
+            RebuildStatusEffects(runtime);
+            lastStatusSignature = signature;
+        }
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        if (boundMonster != null)
+            RefreshAll();
+    }
+
+    private void RefreshAll()
+    {
+        MonsterRuntimeData runtime = boundMonster != null ? boundMonster.RuntimeData : null;
+        if (runtime == null)
+        {
+            Clear();
+            return;
+        }
+
+        RefreshName(runtime);
+        RebuildSkills(runtime);
+        RebuildStatusEffects(runtime);
+        lastStatusSignature = CalculateStatusSignature(runtime.StatusEffects, runtime.CurrentShield);
+    }
+
+    private void RefreshName(MonsterRuntimeData runtime)
+    {
+        string displayName = runtime.GetDisplayName();
+        if (string.IsNullOrWhiteSpace(displayName))
+            displayName = !string.IsNullOrWhiteSpace(runtime.Name) ? runtime.Name : runtime.MonsterId;
+        SetName(displayName ?? string.Empty);
+    }
+
+    private void SetName(string value)
+    {
+        if (monsterNameText == null || monsterNameText.text == value)
+            return;
+        LocaleTMPFontGuard.SetText(monsterNameText, value);
+    }
+
+    private void RebuildSkills(MonsterRuntimeData runtime)
+    {
+        if (skillIconContainer == null)
+        {
+            SetActiveCount(skillIcons, 0);
+            return;
+        }
+
+        List<string> ids = GetOrderedSkillIds(runtime);
+        DataManager dataManager = DataManager.Instance;
+        List<MonsterSkillData> skills = new();
+        for (int i = 0; i < ids.Count; i++)
+        {
+            if (dataManager == null || dataManager.MonsterSkillDatabase == null)
+                break;
+            MonsterSkillData data = dataManager.MonsterSkillDatabase.Get(ids[i]);
+            if (data != null)
+                skills.Add(data);
+        }
+
+        for (int i = 0; i < skills.Count; i++)
+        {
+            if (i >= skillIcons.Count)
+                skillIcons.Add(CreateSkillIcon());
+            else if (skillIcons[i] == null)
+                skillIcons[i] = CreateSkillIcon();
+
+            BattleHudMonsterSkillIcon icon = skillIcons[i];
+            icon.gameObject.SetActive(true);
+            icon.gameObject.name = "MonsterSkillIcon_" + skills[i].SkillId;
+            icon.Bind(skills[i], skillTooltip);
+        }
+        SetActiveCount(skillIcons, skills.Count);
+    }
+
+    private BattleHudMonsterSkillIcon CreateSkillIcon()
+    {
+        if (skillIconPrefab != null)
+            return Instantiate(skillIconPrefab, skillIconContainer, false);
+
+        GameObject go = new GameObject("MonsterSkillIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.layer = skillIconContainer.gameObject.layer;
+        RectTransform rt = (RectTransform)go.transform;
+        rt.SetParent(skillIconContainer, false);
+        rt.sizeDelta = skillIconSize;
+        LayoutElement layout = go.AddComponent<LayoutElement>();
+        layout.preferredWidth = skillIconSize.x;
+        layout.preferredHeight = skillIconSize.y;
+        return go.AddComponent<BattleHudMonsterSkillIcon>();
+    }
+
+    // 캐릭터 HUD 상태 아이콘과 같은 방식: 같은 EffectId 아이콘은 재사용해서 툴팁이 깜빡이지 않게 합니다.
+    private void RebuildStatusEffects(MonsterRuntimeData runtime)
+    {
+        if (statusIconContainer == null || statusIconPrefab == null)
+        {
+            ClearStatusIcons();
+            return;
+        }
+
+        List<StatusEffectRuntimeData> statuses = BuildDisplayStatuses(runtime.StatusEffects, runtime.CurrentShield);
+        statuses.RemoveAll(status => status == null || !status.IsValid());
+
+        Dictionary<string, StatusEffectIcon> existing = new(StringComparer.OrdinalIgnoreCase);
+        for (int i = statusIcons.Count - 1; i >= 0; i--)
+        {
+            StatusEffectIcon icon = statusIcons[i];
+            if (icon == null)
+            {
+                statusIcons.RemoveAt(i);
+                continue;
+            }
+
+            string effectId = GetIconEffectId(icon);
+            if (string.IsNullOrEmpty(effectId) || existing.ContainsKey(effectId))
+            {
+                statusIcons.RemoveAt(i);
+                Destroy(icon.gameObject);
+                continue;
+            }
+            existing.Add(effectId, icon);
+        }
+
+        statusIcons.Clear();
+        for (int i = 0; i < statuses.Count; i++)
+        {
+            StatusEffectRuntimeData effect = statuses[i];
+            if (!existing.TryGetValue(effect.EffectId, out StatusEffectIcon icon) || icon == null)
+            {
+                icon = Instantiate(statusIconPrefab, statusIconContainer, false);
+                icon.gameObject.name = StatusIconPrefix + effect.EffectId;
+                icon.SetTooltipAnchor(icon.transform as RectTransform);
+            }
+            else
+            {
+                existing.Remove(effect.EffectId);
+            }
+
+            icon.Set(effect);
+            icon.transform.SetSiblingIndex(i);
+            statusIcons.Add(icon);
+        }
+
+        foreach (StatusEffectIcon unused in existing.Values)
+            if (unused != null)
+                Destroy(unused.gameObject);
+    }
+
+    private const string StatusIconPrefix = "StatusEffect_";
+
+    private static string GetIconEffectId(StatusEffectIcon icon)
+    {
+        string objectName = icon.gameObject.name;
+        return objectName.StartsWith(StatusIconPrefix, StringComparison.Ordinal)
+            ? objectName.Substring(StatusIconPrefix.Length)
+            : string.Empty;
+    }
+
+    private void ClearStatusIcons()
+    {
+        for (int i = 0; i < statusIcons.Count; i++)
+            if (statusIcons[i] != null)
+                Destroy(statusIcons[i].gameObject);
+        statusIcons.Clear();
+    }
+
+    private static void SetActiveCount<T>(List<T> items, int count) where T : Component
+    {
+        for (int i = count; i < items.Count; i++)
+            if (items[i] != null)
+                items[i].gameObject.SetActive(false);
+    }
+
+    // 예전 몬스터 정보창과 같은 규칙으로 스킬 ID를 모읍니다. (행동별 후보 → 보유 스킬, 중복/0 제외)
+    private static List<string> GetOrderedSkillIds(MonsterRuntimeData runtime)
+    {
+        List<string> result = new();
+        HashSet<string> added = new(StringComparer.OrdinalIgnoreCase);
+        if (runtime == null)
+            return result;
+
+        if (runtime.PossibleSkillIdsByActionIndex != null)
+            for (int i = 0; i < runtime.PossibleSkillIdsByActionIndex.Length; i++)
+                AddSkillId(runtime.PossibleSkillIdsByActionIndex[i], result, added);
+
+        if (runtime.PossSkillIds != null)
+            for (int i = 0; i < runtime.PossSkillIds.Count; i++)
+                AddSkillId(runtime.PossSkillIds[i], result, added);
+
+        return result;
+    }
+
+    private static void AddSkillId(string skillId, List<string> result, HashSet<string> added)
+    {
+        if (string.IsNullOrWhiteSpace(skillId))
+            return;
+        string id = skillId.Trim();
+        if (id == "0" || !added.Add(id))
+            return;
+        result.Add(id);
+    }
+
+    // 보호막은 표시용 E_Armor 상태로 합쳐서 보여 줍니다. (실제 데이터는 바꾸지 않음)
+    private static List<StatusEffectRuntimeData> BuildDisplayStatuses(List<StatusEffectRuntimeData> statuses, int currentShield)
+    {
+        List<StatusEffectRuntimeData> result = new();
+        Dictionary<string, StatusEffectRuntimeData> merged = new(StringComparer.OrdinalIgnoreCase);
+        if (statuses != null)
+        {
+            for (int i = 0; i < statuses.Count; i++)
+            {
+                StatusEffectRuntimeData status = statuses[i];
+                if (status == null || !status.IsValid() || string.IsNullOrWhiteSpace(status.EffectId))
+                    continue;
+
+                string effectId = status.EffectId.Trim();
+                if (string.Equals(effectId, "E_Armor", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                if (merged.TryGetValue(effectId, out StatusEffectRuntimeData existing))
+                {
+                    existing.Stack += status.Stack;
+                    existing.TurnCount = Mathf.Max(existing.TurnCount, status.TurnCount);
+                    existing.IsPassive |= status.IsPassive;
+                    continue;
+                }
+
+                StatusEffectRuntimeData copy = new StatusEffectRuntimeData(effectId, status.Stack, status.TurnCount)
+                {
+                    IsPassive = status.IsPassive,
+                    SourceSkillId = status.SourceSkillId
+                };
+                merged.Add(effectId, copy);
+                result.Add(copy);
+            }
+        }
+
+        if (currentShield > 0)
+            result.Add(new StatusEffectRuntimeData("E_Armor", currentShield, 1));
+        return result;
+    }
+
+    private static int CalculateStatusSignature(List<StatusEffectRuntimeData> statuses, int currentShield)
+    {
+        unchecked
+        {
+            int hash = 17 * 31 + currentShield;
+            if (statuses == null)
+                return hash;
+            hash = hash * 31 + statuses.Count;
+            for (int i = 0; i < statuses.Count; i++)
+            {
+                StatusEffectRuntimeData status = statuses[i];
+                if (status == null)
+                {
+                    hash *= 31;
+                    continue;
+                }
+                hash = hash * 31 + (status.EffectId != null ? status.EffectId.GetHashCode() : 0);
+                hash = hash * 31 + status.Stack;
+                hash = hash * 31 + status.TurnCount;
+                hash = hash * 31 + (status.IsPassive ? 1 : 0);
+            }
+            return hash;
+        }
+    }
+}

@@ -411,7 +411,7 @@ public partial class OptionPanelUI
                 "Acción secundaria · Mostrar u ocultar efectos / Estados (mantener)"),
             LocalizedOptionText("일부 메뉴 단축키 (홀드)", "Menu shortcuts (hold)", "一部メニューのショートカット (長押し)", "部分菜单快捷键（按住）", "部分選單快捷鍵（按住）", "Atajos de menú (mantener)"),
             LocalizedOptionText("슬롯 / 행동 전환", "Switch timeline / actions", "スロット / 行動切替", "切换时间轴 / 行动", "切換時間軸 / 行動", "Cambiar ranuras / acciones"),
-            LocalizedOptionText("일시정지 / 설정", "Pause / Settings", "一時停止 / 設定", "暂停 / 设置", "暫停 / 設定", "Pausa / Ajustes") };
+            LocalizedOptionText("메뉴", "Menu", "メニュー", "菜单", "選單", "Menú") };
         Gamepad pad = Gamepad.current;
         for (int i = 0; shortcutRows != null && i < Mathf.Min(bindingLabels.Length, shortcutRows.Length); i++)
         {
@@ -428,21 +428,23 @@ public partial class OptionPanelUI
             LocalizedOptionText("커서 이동 / 클릭(R3)", "Move cursor / Click (R3)", "カーソル移動 / クリック(R3)", "移动光标 / 点击(R3)", "移動游標 / 點擊(R3)", "Mover cursor / Clic (R3)"),
             TimelineChangeLabel(),
 
-            LocalizedOptionText("소모품 슬롯 조작(홀드)", "Consumable slots (hold)", "消耗品枠の操作 (長押し)", "操作消耗品栏位（按住）", "操作消耗品欄位（按住）", "Ranuras de consumibles (mantener)") };
+            LocalizedOptionText("전투 탭 전환 (배틀 / 가방 / 몬스터)", "Switch battle tabs (Battle / Bag / Monster)", "戦闘タブ切替 (バトル / バッグ / モンスター)", "切换战斗标签（战斗 / 背包 / 怪物）", "切換戰鬥分頁（戰鬥 / 背包 / 怪物）", "Cambiar pestañas (Combate / Bolsa / Monstruo)"),
+            LocalizedOptionText("캐릭터 / 몬스터 선택 (그리드 왼쪽 ↔ 오른쪽)", "Select character / monster (grid left ↔ right)", "キャラ / モンスター選択 (グリッド左 ↔ 右)", "选择角色 / 怪物（网格左 ↔ 右）", "選擇角色 / 怪物（網格左 ↔ 右）", "Elegir personaje / monstruo (cuadrícula izq. ↔ der.)") };
         string[] guideInputs = {
             directions,
             directions,
             gamepadProfile.Icons(pad) != null ? "<sprite name=\"R_2D\">" : "RS",
             gamepadProfile.Icon(GamepadButton.LeftShoulder, pad) + " / " + gamepadProfile.Icon(GamepadButton.RightShoulder, pad),
 
-            gamepadProfile.Icon(GamepadButton.LeftTrigger, pad) };
+            gamepadProfile.Icon(gamepadProfile.MainAction, pad),
+            gamepadProfile.Icon(GamepadButton.LeftTrigger, pad) + " / " + gamepadProfile.Icon(GamepadButton.RightTrigger, pad) };
         for (int i = 0; shortcutRows != null && i < guideLabels.Length && i + PadBindingRowCount < shortcutRows.Length; i++)
             SetControlGuideRow(shortcutRows[i + PadBindingRowCount], guideLabels[i], guideInputs[i]);
 
         SetControlGuideRow(confirmOrMenuGuide,
-            LocalizedOptionText("세팅 / 가방 / 메뉴 선택(홀드)", "Settings / Bag / Menu (hold)", "設定 / バッグ / メニュー (長押し)",
-                "设置 / 背包 / 菜单（按住）", "設定 / 背包 / 選單（按住）", "Ajustes / Bolsa / Menú (mantener)"),
-            gamepadProfile.Icon(GamepadButton.RightTrigger, pad));
+            LocalizedOptionText("세팅 열기 (전투)", "Open settings (battle)", "設定を開く (戦闘)",
+                "打开设置（战斗）", "開啟設定（戰鬥）", "Abrir ajustes (combate)"),
+            gamepadProfile.Icon(GamepadButton.Select, pad));
         if (panelActionGuide?.nameText != null)
             panelActionGuide.nameText.transform.parent.gameObject.SetActive(false);
         if (shortcutRows != null)

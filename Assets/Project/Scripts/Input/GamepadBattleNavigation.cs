@@ -123,7 +123,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     internal bool ToggleTimelineOrderFocus(Gamepad pad)
     {
         if (!pad.leftStickButton.wasPressedThisFrame || !IsReservationInputActive ||
-            Targeting || IsSelectingConsumable || pad.leftTrigger.isPressed)
+            Targeting || IsSelectingConsumable)
             return false;
 
         if (IsInspectingTimelineOrders)
@@ -185,7 +185,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
 
     public bool Handle(Gamepad pad, GamepadControlProfile profile, Vector2Int direction)
     {
-        if (!CanUseBattleShortcuts || Targeting || IsSelectingConsumable || pad.leftTrigger.isPressed)
+        if (!CanUseBattleShortcuts || Targeting || IsSelectingConsumable)
             ResetEndTurnHold();
         if (!IsReservationInputActive)
         {
@@ -248,7 +248,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             return true;
         }
         wasTargeting = false;
-        if (IsSelectingConsumable || pad.leftTrigger.isPressed)
+        if (IsSelectingConsumable)
             return HandleConsumableSelection(pad, profile, direction.x);
         if (IsInspectingTimelineOrders && (profile.Pressed(pad, profile.Confirm) || profile.Pressed(pad, profile.Cancel)))
         {
@@ -291,8 +291,12 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             ResetEndTurnHold();
             if (endTurn)
                 scope.primaryButton.onClick.Invoke();
-            else if (released && elapsed < duration && characters != null)
-                characters.SelectNextPartyCharacter(timeline.SelectedCharacter);
+            else if (released && elapsed < duration)
+            {
+                // X 짧게: HUD 탭 전환 (배틀 → 가방 → 몬스터). 캐릭터 선택은 LT / RT로 옮겼습니다.
+                BattleHudTabGroup hudTabs = BattleHudTabGroup.Current;
+                if (hudTabs != null) hudTabs.ShowNextClickable();
+            }
             return true;
         }
 
@@ -305,6 +309,69 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             scope.primaryButton.onClick.Invoke();
         }
         return true;
+    }
+
+    // 라우터가 X(주 동작)를 이 스크립트에 맡길지 판단할 때 씁니다. (배틀 탭 예약 입력 중)
+    internal bool HandlesMainAction => CanUseBattleShortcuts && !Targeting && !IsSelectingConsumable;
+
+    private struct GridUnitEntry
+    {
+        public BattleCharacter Character;
+        public Relic.Gameplay.Monster.MonsterUnit Monster;
+        public int GridIndex;
+    }
+    private readonly List<GridUnitEntry> gridUnitBuffer = new List<GridUnitEntry>();
+
+    // LT / RT: 살아 있는 캐릭터와 몬스터를 현재 그리드 위치 기준 왼쪽→오른쪽(같은 열은 위→아래)으로 줄 세워
+    // 지금 선택된 대상의 이전/다음 대상을 선택합니다. 끝에서는 반대쪽 끝으로 넘어갑니다.
+    internal void CycleGridUnitSelection(int step)
+    {
+        if (grid == null || step == 0) return;
+        gridUnitBuffer.Clear();
+        foreach (BattleCharacter character in FindObjectsByType<BattleCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            if (character != null && character.RuntimeData != null && !character.RuntimeData.IsDead && character.CurrentGridIndex >= 0)
+                gridUnitBuffer.Add(new GridUnitEntry { Character = character, GridIndex = character.CurrentGridIndex });
+        foreach (Relic.Gameplay.Monster.MonsterUnit monster in FindObjectsByType<Relic.Gameplay.Monster.MonsterUnit>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            if (monster != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead && monster.MainGridIndex >= 0)
+                gridUnitBuffer.Add(new GridUnitEntry { Monster = monster, GridIndex = monster.MainGridIndex });
+        int count = gridUnitBuffer.Count;
+        if (count == 0) return;
+
+        gridUnitBuffer.Sort((a, b) =>
+        {
+            Vector2Int ca = grid.IndexToCoord(a.GridIndex);
+            Vector2Int cb = grid.IndexToCoord(b.GridIndex);
+            int compare = ca.x.CompareTo(cb.x);
+            return compare != 0 ? compare : ca.y.CompareTo(cb.y);
+        });
+
+        Relic.Gameplay.Monster.MonsterUnit selectedMonster = Relic.Gameplay.Monster.MonsterUnit.CurrentInfoSelectedMonster;
+        Relic.Gameplay.Data.CharacterRuntimeData selectedCharacter = timeline != null ? timeline.SelectedCharacter : null;
+        int current = -1;
+        for (int i = 0; i < count; i++)
+        {
+            GridUnitEntry entry = gridUnitBuffer[i];
+            bool isCurrent = selectedMonster != null
+                ? entry.Monster == selectedMonster
+                : entry.Character != null && selectedCharacter != null && entry.Character.CharacterId == selectedCharacter.CharacterId;
+            if (isCurrent) { current = i; break; }
+        }
+
+        // 선택할 수 없는 캐릭터(조작 권한 없음 등)는 건너뛰고 다음 대상을 찾습니다.
+        int index = current;
+        for (int attempt = 0; attempt < count; attempt++)
+        {
+            index = index < 0 ? (step > 0 ? 0 : count - 1) : ((index + step) % count + count) % count;
+            if (index == current) return;
+            GridUnitEntry target = gridUnitBuffer[index];
+            if (target.Monster != null)
+            {
+                target.Monster.SelectForInfoFromTimeline();
+                return;
+            }
+            if (target.Character != null && characters != null && characters.SelectPartyCharacter(target.Character.RuntimeData))
+                return;
+        }
     }
 
     internal void ResetEndTurnHold()

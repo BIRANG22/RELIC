@@ -6964,6 +6964,7 @@ MonoBehaviour:
   cancelledOrderFadeDuration: 0.2
   orderValuePulseScale: 1.1
   orderValuePulseDuration: 0.24
+  enableEnemyOwnerIconClickInfo: 1
   ownerIconHoverScaleMultiplier: 1.1
   ownerIconHoverScaleDuration: 0.12
 --- !u!1 &7003608438981970786

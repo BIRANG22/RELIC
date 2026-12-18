@@ -22,6 +22,8 @@ namespace Relic.Gameplay.Monster
 
         [Header("Mouse Hover Attack Range")]
         [SerializeField] private bool showAttackRangeOnHover = true;
+        [Tooltip("켜면 마우스 호버(월드/타임라인 아이콘)만으로도 공격범위를 보여 줍니다. 끄면 클릭 선택했을 때만 보여 줍니다.")]
+        [SerializeField] private bool showAttackRangeOnPointerHover = false;
 
         [Header("Reservation Visual")]
         [SerializeField] private bool dimMonsterDuringMoveTargetSelection = true;
@@ -512,8 +514,7 @@ namespace Relic.Gameplay.Monster
 
         private void OnMouseDown()
         {
-            // 몬스터 상세 정보는 기록서에서 확인하므로 월드 클릭은 처리하지 않습니다.
-            return;
+            // 월드 몬스터 클릭 → 몬스터 클릭 상태(HUD의 monster 탭 표시). 캐릭터 선택은 유지합니다.
 #pragma warning disable CS0162
             if (TutorialGuideController.IsModalOpen || BattleBossCinematicInputGate.IsBlocked) return;
             if (!BattleWorldClickGate.CanProcessWorldClick()) return;
@@ -563,6 +564,11 @@ namespace Relic.Gameplay.Monster
                 return;
             }
 
+            // 스킬 대상 선택 중에는 몬스터 클릭 상태로 들어가지 않습니다.
+            FindHoverRangeReferences();
+            if (reservationController != null && reservationController.IsSkillSelectionActive())
+                return;
+
             if (RuntimeData == null || RuntimeData.IsDead)
             {
                 if (diagnoseWorldClick) Debug.LogWarning("[T03CLICK] BLOCK runtime missing/dead", this);
@@ -590,6 +596,7 @@ namespace Relic.Gameplay.Monster
             infoSelectedMonster = this;
             // Hide the currently hovered status item immediately, even if the pointer stays on this monster.
             HideStatusHoverTooltip();
+            // 몬스터를 선택하면 캐릭터 선택을 풉니다. (카메라는 BattleHudMonsterTabController가 몬스터로 이동)
             BattleTimelineController.ClearCurrentCharacterSelection();
 
             // 몬스터 정보 선택 시 기존 캐릭터 선택용 카메라 포커스를 실행하지 않습니다.
@@ -686,7 +693,8 @@ namespace Relic.Gameplay.Monster
                 if (hud != null)
                     hud.Show();
 
-                ShowAttackRangePreview();
+                if (showAttackRangeOnPointerHover)
+                    ShowAttackRangePreview();
                 ShowStatusHoverTooltip();
                 return;
             }
@@ -701,7 +709,11 @@ namespace Relic.Gameplay.Monster
                 hud.Show();
             }
 
-            ShowAttackRangePreview();
+            // 공격범위는 클릭 선택한 몬스터만 보여 줍니다. (showAttackRangeOnPointerHover로 예전 동작 복구 가능)
+            if (showAttackRangeOnPointerHover)
+                ShowAttackRangePreview();
+            else if (infoSelectedMonster == this)
+                ShowAttackRangePreviewIfHidden();
             ShowStatusHoverTooltip();
         }
 
@@ -729,7 +741,7 @@ namespace Relic.Gameplay.Monster
             if (infoSelectedMonster == this)
             {
                 SetSelected(true);
-                ShowAttackRangePreview();
+                ShowAttackRangePreviewIfHidden();
                 return;
             }
 
@@ -742,7 +754,7 @@ namespace Relic.Gameplay.Monster
 
                 // 다른 몬스터를 잠깐 호버했다면 클릭 선택된 몬스터의 범위를 다시 표시합니다.
                 infoSelectedMonster.SetSelected(true);
-                infoSelectedMonster.ShowAttackRangePreview();
+                infoSelectedMonster.ShowAttackRangePreviewIfHidden();
                 return;
             }
 
@@ -752,6 +764,13 @@ namespace Relic.Gameplay.Monster
             DeselectCurrentMonster();
         }
 
+
+        // 이미 범위가 보이는 중이면 다시 그리지 않습니다. (호버 출입 때마다 퍼짐 애니메이션이 재생되지 않게)
+        private void ShowAttackRangePreviewIfHidden()
+        {
+            if (!isAttackRangePreviewVisible)
+                ShowAttackRangePreview();
+        }
 
         private void ShowAttackRangePreview()
         {
@@ -885,6 +904,8 @@ namespace Relic.Gameplay.Monster
 
         public void ShowAttackRangePreviewFromTimeline()
         {
+            if (!showAttackRangeOnPointerHover && infoSelectedMonster != this)
+                return;
             ShowAttackRangePreview();
         }
 
@@ -936,6 +957,7 @@ namespace Relic.Gameplay.Monster
             }
 
             infoSelectedMonster = this;
+            // 몬스터를 선택하면 캐릭터 선택을 풉니다. (카메라는 BattleHudMonsterTabController가 몬스터로 이동)
             BattleTimelineController.ClearCurrentCharacterSelection();
 
             // 몬스터 정보 선택 시 기존 캐릭터 선택용 카메라 포커스를 실행하지 않습니다.
