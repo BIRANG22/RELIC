@@ -75,6 +75,10 @@ public class PlayerSkillReservationController : MonoBehaviour
     [SerializeField] private Color powerHighlightColor = new Color(0.243f, 0.318f, 0.698f, 1f);
     [SerializeField] private Color attackHighlightColor = new Color(0.698f, 0.243f, 0.271f, 1f);
     [SerializeField] private Color skillHighlightColor = new Color(0.686f, 0.243f, 0.698f, 1f);
+    [Tooltip("색을 따로 지정하지 않는 범위(예: 몬스터 호버 공격 범위)에 쓰는 색입니다. RangePreview가 이 값을 참조합니다.")]
+    [SerializeField] private Color rangePreviewColor = new Color(1f, 0f, 0f, 1f);
+
+    public Color RangePreviewColor => rangePreviewColor;
 
     private CharacterRuntimeData currentUserRuntime;
     private SkillMasterData currentSkillData;
@@ -323,6 +327,11 @@ public class PlayerSkillReservationController : MonoBehaviour
         SkillMasterData skillData,
         int slotIndex)
     {
+        // 이동 스킬은 호버만으로는 범위를 보여주지 않고, 선택했을 때만(PreviewMoveSelectableCells) 표시한다.
+        // 이미 떠 있는 선택 범위도 지우지 않도록 아무것도 하지 않고 끝낸다.
+        if (skillData != null && IsMoveSkill(skillData))
+            return;
+
         // 호버 프리뷰는 현재 선택 중인 프리뷰를 잠시 완전히 덮어쓴다.
         // Selection/Direction이 서로 다른 Highlight 머테리얼을 사용하므로
         // 기존 방향 셀까지 모두 지운 뒤 호버한 스킬의 머테리얼로 다시 표시해야 한다.
@@ -399,6 +408,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             if (rangeIndices.Count <= 0)
                 return;
 
+            rangePreview.SetSpreadOrigin(casterGridIndex);
             rangePreview.ShowDirectionCells(
                 rangeIndices,
                 moveHighlightColor,
@@ -438,6 +448,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             if (rangeIndices.Count <= 0)
                 rangeIndices.Add(casterGridIndex);
 
+            rangePreview.SetSpreadOrigin(casterGridIndex);
             rangePreview.ShowRangeCells(rangeIndices, GetHighlightColor(skillData));
             return;
         }
@@ -461,6 +472,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         if (rangeIndices.Count <= 0)
             return;
 
+        rangePreview.SetSpreadOrigin(casterGridIndex);
         rangePreview.ShowRangeCells(rangeIndices, GetHighlightColor(skillData));
     }
 
@@ -854,10 +866,13 @@ public class PlayerSkillReservationController : MonoBehaviour
         if (currentMoveReservationCapacity <= 0)
         {
             if (currentMoveSelectableIndices.Count > 0 && rangePreview != null)
+            {
+                rangePreview.SetSpreadOrigin(currentCasterGridIndex);
                 rangePreview.ShowDirectionCells(
                     currentMoveSelectableIndices,
                     GetHighlightColor(currentSkillData),
                     moveHighlightMaterial);
+            }
 
             if (currentMoveSelectableIndices.Count > 0)
                 return;
@@ -901,10 +916,13 @@ public class PlayerSkillReservationController : MonoBehaviour
             ShowBattleWarning(GameLocalization.Get(LocalizationKeys.Warning.NoSelectableGrid));
 
         if (rangePreview != null)
+        {
+            rangePreview.SetSpreadOrigin(currentCasterGridIndex);
             rangePreview.ShowDirectionCells(
                 currentMoveSelectableIndices,
                 GetHighlightColor(currentSkillData),
                 moveHighlightMaterial);
+        }
     }
 
     private void AddCurrentCasterSelfFlipCandidate(ISet<int> blockedDestinationGridIndices)
@@ -1493,7 +1511,10 @@ public class PlayerSkillReservationController : MonoBehaviour
         );
 
         if (rangePreview != null)
+        {
+            rangePreview.SetSpreadOrigin(currentCasterGridIndex);
             rangePreview.ShowRangeCells(rangeIndices, GetHighlightColor(currentSkillData));
+        }
     }
 
     private void HandleCellClicked(GridCell cell)

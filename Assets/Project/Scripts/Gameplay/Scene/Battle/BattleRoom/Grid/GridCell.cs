@@ -11,6 +11,7 @@ public class GridCell : MonoBehaviour
 
     private GridManager owner;
     public GridManager Owner => owner;
+    public GameObject HighlightObject => highlightObject;
 
     [Header("Highlight Object")]
     [SerializeField] private GameObject highlightObject;
@@ -19,6 +20,7 @@ public class GridCell : MonoBehaviour
     [Header("Highlight Colors")]
     [SerializeField] private Color previewColor = Color.cyan;
     [SerializeField] private Color selectedColor = Color.green;
+    [Tooltip("예비 값입니다. 보통은 BattleReservationSystem의 PlayerSkillReservationController > Range Preview Color가 쓰이고, 그걸 못 찾을 때만 이 색을 씁니다.")]
     [SerializeField] private Color rangePreviewColor = Color.red;
 
     [Header("Sorting")]
@@ -325,7 +327,7 @@ public class GridCell : MonoBehaviour
             return;
 
         ApplyBackSorting(highlightRenderer);
-        color.a = 1f;
+        // 하이라이트 알파는 넘겨받은 색(예: Move Highlight Color)의 알파를 그대로 씁니다.
 
         if (highlightPropertyBlock == null)
             highlightPropertyBlock = new MaterialPropertyBlock();

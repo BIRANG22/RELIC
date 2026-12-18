@@ -19,6 +19,12 @@ public class BattleMonsterSpawner : MonoBehaviour
     [SerializeField] private string spawnPointName = "Point";
     [SerializeField] private float unitSpawnZOffset = 0.01f;
 
+    [Header("Display Name Suffix")]
+    [Tooltip("같은 몬스터가 여러 마리일 때 이름 뒤에 _A, _B를 붙일지 정합니다. BattleRoomLoader의 이름 정리도 이 값을 따릅니다.")]
+    [SerializeField] private bool useMonsterNameSuffix = false;
+
+    public bool UseMonsterNameSuffix => useMonsterNameSuffix;
+
     public SpawnedMonsterResult Spawn(BattleMapData spawnData)
     {
         if (spawnData == null)
@@ -228,6 +234,13 @@ public class BattleMonsterSpawner : MonoBehaviour
     {
         if (runtimeData == null || string.IsNullOrWhiteSpace(runtimeData.MonsterId))
             return;
+
+        // 꺼져 있으면 _A, _B 없이 원래 이름만 씁니다.
+        if (!useMonsterNameSuffix)
+        {
+            runtimeData.SetDisplaySuffix(string.Empty);
+            return;
+        }
 
         string monsterId = runtimeData.MonsterId.Trim();
         displayNameSuffixCounters.TryGetValue(monsterId, out int currentCount);

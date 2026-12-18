@@ -2155,7 +2155,9 @@ public class BattleRoomLoader : MonoBehaviour
             if (sameMonsters == null)
                 continue;
 
-            bool useSuffix = sameMonsters.Count > 1;
+            // BattleMonsterSpawner의 Use Monster Name Suffix가 꺼져 있으면 _A, _B를 붙이지 않습니다.
+            bool useSuffix = sameMonsters.Count > 1 &&
+                             monsterSpawner != null && monsterSpawner.UseMonsterNameSuffix;
             for (int i = 0; i < sameMonsters.Count; i++)
             {
                 MonsterUnit monsterUnit = sameMonsters[i];
