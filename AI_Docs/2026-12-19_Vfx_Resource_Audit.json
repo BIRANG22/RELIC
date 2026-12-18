@@ -1,0 +1,428 @@
+{
+  "result": "PASS",
+  "monsterEntries": 51,
+  "animationStates": 54,
+  "resourceAudit": {
+    "prefabs": 215,
+    "affectedPrefabs": 28,
+    "unresolvedGuids": 13,
+    "missing": [
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_111_r.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 78442
+          },
+          {
+            "guid": "88eb560d72e36c247839310ddb6ec8a0",
+            "line": 132318
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_112.prefab",
+        "references": [
+          {
+            "guid": "a74852cc915d2c94b9c31b3d7dbf6bcc",
+            "line": 34320
+          },
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 63600
+          },
+          {
+            "guid": "af4db6e27782b1847b84597aaa4b449d",
+            "line": 117658
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_206.prefab",
+        "references": [
+          {
+            "guid": "bff7ab2fe4380bd42a01139527cae948",
+            "line": 4885
+          },
+          {
+            "guid": "bff7ab2fe4380bd42a01139527cae948",
+            "line": 34250
+          },
+          {
+            "guid": "bff7ab2fe4380bd42a01139527cae948",
+            "line": 39150
+          },
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 53785
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_207.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 43851
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_209_r.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 107532
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_210_r.prefab",
+        "references": [
+          {
+            "guid": "a74852cc915d2c94b9c31b3d7dbf6bcc",
+            "line": 48966
+          },
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 73484
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_211_r.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 44005
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_304.prefab",
+        "references": [
+          {
+            "guid": "706af6d77d1978a41b8da0f9a4aa34a2",
+            "line": 68939
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_305.prefab",
+        "references": [
+          {
+            "guid": "706af6d77d1978a41b8da0f9a4aa34a2",
+            "line": 69080
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_306_r.prefab",
+        "references": [
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 4894
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 9794
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 24503
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 29403
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 34303
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 64136
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 73939
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 78839
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 83739
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 93488
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 103264
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 113046
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 122909
+          },
+          {
+            "guid": "146d16561e5bd2f439376943b6761dfc",
+            "line": 127765
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 127809
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 132781
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_310.prefab",
+        "references": [
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 9796
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 19494
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_311.prefab",
+        "references": [
+          {
+            "guid": "fc959ad14261447e99d6db49ac90fea2",
+            "line": 14645
+          },
+          {
+            "guid": "31a7a4819d534df8807770cb6fe5cee5",
+            "line": 14646
+          },
+          {
+            "guid": "b0baea2be672420686ad4cea7cc84e3f",
+            "line": 31508
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_312.prefab",
+        "references": [
+          {
+            "guid": "706af6d77d1978a41b8da0f9a4aa34a2",
+            "line": 29400
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_408.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 73373
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_core_410_r.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 156823
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_S_Ability_103.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 78322
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_S_Unique_102_r.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 19606
+          },
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 83395
+          },
+          {
+            "guid": "a74852cc915d2c94b9c31b3d7dbf6bcc",
+            "line": 152197
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_S_Unique_302.prefab",
+        "references": [
+          {
+            "guid": "706af6d77d1978a41b8da0f9a4aa34a2",
+            "line": 79509
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Cha/Vfx_S_Unique_402_r.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 4849
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Event/Vfx_event8.prefab",
+        "references": [
+          {
+            "guid": "7a8bc068d3732074e959d31376ec3791",
+            "line": 4841
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Map/Vfx_Sparkles_01.prefab",
+        "references": [
+          {
+            "guid": "75395c9ef6ccd3540aad9e6ad45c6bcf",
+            "line": 4854
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Mon/Vfx_Mon_B_01_2phase.prefab",
+        "references": [
+          {
+            "guid": "706af6d77d1978a41b8da0f9a4aa34a2",
+            "line": 39447
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Mon/Vfx_S_Monster_04.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 4849
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Mon/Vfx_S_Monster_17.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 39086
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Mon/Vfx_S_Monster_22.prefab",
+        "references": [
+          {
+            "guid": "88eb560d72e36c247839310ddb6ec8a0",
+            "line": 44205
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Mon/Vfx_S_Monster_35_pre.prefab",
+        "references": [
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 4885
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 9709
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 14609
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 19509
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 24391
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 29233
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 34133
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 39033
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 48730
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 53702
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 58602
+          },
+          {
+            "guid": "638a2b7ec95c05549882d5e1e69eda7d",
+            "line": 68420
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Mon/Vfx_S_Monster_43.prefab",
+        "references": [
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 54029
+          },
+          {
+            "guid": "af4db6e27782b1847b84597aaa4b449d",
+            "line": 58984
+          },
+          {
+            "guid": "d524642b0cd640444a8c3d0e05d36119",
+            "line": 68849
+          },
+          {
+            "guid": "a74852cc915d2c94b9c31b3d7dbf6bcc",
+            "line": 88422
+          }
+        ]
+      },
+      {
+        "path": "Assets/Project/Art/VFX/Mon/Vfx_S_Monster_47.prefab",
+        "references": [
+          {
+            "guid": "88eb560d72e36c247839310ddb6ec8a0",
+            "line": 48843
+          }
+        ]
+      }
+    ]
+  }
+}

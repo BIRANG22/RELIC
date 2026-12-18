@@ -2313,30 +2313,13 @@ public class BattleUnitAnimator : MonoBehaviour
             entry.impactPrefab,
             entry.impactFlipType);
 
-        if (TrySpawnDetachedWorldVfx(
-                impactEntry,
-                impactPosition,
-                Mathf.Max(0.01f, entry.impactLifeTime),
-                out _))
-        {
-            return;
-        }
-
-        Transform spawn = GetVfxSpawnTransform();
-        GameObject impact = Instantiate(entry.impactPrefab, spawn, false);
-        impact.transform.localPosition = Vector3.zero;
-
-        ConfigureVfxInstance(impact, impactEntry);
-        ApplyDirectWorldVfxSorting(impact, impactEntry, GetUnitVfxSortingReferenceY());
-        impact.transform.SetParent(null, true);
-        impact.transform.position = impactPosition;
-
-        Destroy(
-            impact,
-            Mathf.Max(
-                0.01f,
-                BattleConsecutiveActionPresentationContext.ScaleDuration(
-                    entry.impactLifeTime)));
+        // World-space particles can emit during Instantiate/OnEnable. Create the
+        // impact at its destination, rather than moving it away from the caster.
+        SpawnDetachedVfx(
+            impactEntry,
+            impactPosition,
+            Mathf.Max(0.01f, entry.impactLifeTime),
+            applyFacingFlip: true);
     }
 
     private bool TrySpawnWorldVfx(
