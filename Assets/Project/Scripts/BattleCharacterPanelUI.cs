@@ -225,6 +225,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Tooltip("선택(조작 중)된 캐릭터의 라인 색입니다.")]
     [SerializeField] private Color portraitLineSelectedColor = new Color32(0x91, 0x86, 0x60, 0xFF);
 
+    [Header("CharHUD Hp Back")]
+    [Tooltip("방어도가 없을 때 CharHUD/Char0N/Resources/Hp/Back 색입니다.")]
+    [SerializeField] private Color hpBackNormalColor = new Color32(0x14, 0x14, 0x14, 0xFF);
+    [Tooltip("방어도가 있을 때 CharHUD/Char0N/Resources/Hp/Back 색입니다.")]
+    [SerializeField] private Color hpBackShieldColor = new Color32(0xFF, 0xFF, 0xFF, 0xFF);
+
     [Header("CharHUD Resource Fill Animation")]
     [Tooltip("HP와 Cost의 Fill 및 FillBefore가 목표 값으로 부드럽게 이동하는 시간입니다.")]
     [SerializeField, Min(0f)] private float partyResourceFillSmoothTime = 0.2f;
@@ -896,6 +902,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         for (int i = 0; i < PartySlotCount && i < partyChoiceImages.Length; i++)
             BindShortcutKeyLabel(partyChoiceImages[i]?.transform, BattleKeyboardShortcutBindings.GetCharacterAction(i));
+
+        // CharHUD/Char0N/Choice 바로 아래로 옮겨진 Key/KeyText도 캐릭터 단축키(1~3) 표시에 연결합니다.
+        for (int i = 0; i < PartySlotCount; i++)
+            BindShortcutKeyLabel(FindPath(transform, $"CharHUD/Char0{i + 1}/Choice"), BattleKeyboardShortcutBindings.GetCharacterAction(i));
     }
 
     private void BindShortcutKeyLabel(Transform root, BattleShortcutAction action)
@@ -1455,9 +1465,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 choiceImage = i < partyChoiceImages.Length ? partyChoiceImages[i] : null;
                 if (choiceImage == null)
                     choiceImage = slot.Root.Find("Choice/Image")?.GetComponent<Image>();
-                BindPartySelectionClick(slot.Root.Find("Back")?.GetComponent<Image>(), i, choiceImage);
-                // CharHUD 캐릭터 이미지(Icon/Mask/Image)를 눌러도 캐릭터를 선택합니다. 초상화가 덮이지 않게 호버 색은 쓰지 않습니다.
-                BindPartySelectionClick(slot.CharacterIcon, i, null);
+                // 선택 영역: Char0N 카드 전체. background/Back이 카드 영역을 덮어 클릭·호버를 받고,
+                // 그 위의 HP·코스트 막대, 이름, 패시브 등을 눌러도 Char0N으로 전달되어 캐릭터를 선택합니다. (툴팁은 그대로 동작)
+                Transform selectionAreaRoot = FindPath(slot.Root, "background/Back") ?? FindPath(slot.Root, "Background/Back") ?? FindDirectChild(slot.Root, "Back");
+                Image selectionArea = GetImage(selectionAreaRoot);
+                if (selectionArea != null)
+                    selectionArea.raycastTarget = true;
+                BindPartySelectionRoot(slot.Root, i, choiceImage);
                 if (choiceImage != null)
                 {
                     Transform choice = choiceImage.transform;
@@ -1507,6 +1521,18 @@ public class BattleCharacterPanelUI : MonoBehaviour
         target.Configure(this, index, hoverImage);
     }
 
+    // 카드 루트(Char0N)에 클릭·호버 처리를 둡니다. 자식 그래픽에서 받은 포인터 이벤트가 루트까지 올라옵니다.
+    private void BindPartySelectionRoot(Transform root, int index, Image hoverImage)
+    {
+        if (root == null)
+            return;
+
+        BattlePartyHudClickTarget target = root.GetComponent<BattlePartyHudClickTarget>();
+        if (target == null)
+            target = root.gameObject.AddComponent<BattlePartyHudClickTarget>();
+        target.Configure(this, index, hoverImage);
+    }
+
     private void ResolvePartyControllers()
     {
         if (partyRoomLoader == null)
@@ -1527,7 +1553,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
         };
         view.CharacterIcon = GetImage(FindPath(root, "Icon/Mask/Image"));
         view.CharacterMask = FindPath(root, "Icon/Mask") as RectTransform;
-        view.PortraitLine = GetImage(FindDirectChild(root, "Line")) ?? GetImage(FindDirectChild(root, "Image (1)"));
+        // 얼굴 라인(호버/선택 색): background/Back을 먼저 쓰고, 없으면 예전 Line / Image (1)을 씁니다.
+        view.PortraitLine = GetImage(FindPath(root, "background/Back"))
+            ?? GetImage(FindPath(root, "Background/Back"))
+            ?? GetImage(FindDirectChild(root, "Line"))
+            ?? GetImage(FindDirectChild(root, "Image (1)"));
         view.PassiveIcon = GetImage(FindPath(root, "Passive/Icon"));
         view.HpFill = GetImage(FindPath(root, "Resources/Hp/Fill"));
         view.HpFillBefore = GetImage(FindPath(root, "Resources/Hp/FillBefore"));
@@ -1601,7 +1631,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     // 방어도가 소멸한 즉시 +0 표시를 제거하고 HP 배경색을 원래대로 돌립니다.
     // 다른 HUD 값의 변경 여부와 무관하게 실제 방어도 수치를 확인합니다.
-    private static void UpdatePartyHpShieldVisual(PartySlotView slot, CharacterRuntimeData runtime)
+    private void UpdatePartyHpShieldVisual(PartySlotView slot, CharacterRuntimeData runtime)
     {
         if (slot == null || runtime == null)
             return;
@@ -1609,9 +1639,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         int maxHp = ResolvePartyMaxHP(runtime);
         int currentHp = maxHp > 0 ? Mathf.Clamp(runtime.PreviewHP, 0, maxHp) : 0;
         int shield = Mathf.Max(0, runtime.PreviewShield);
-        Color targetBackColor = shield > 0
-            ? new Color32(0xFF, 0xFF, 0xFF, 0xFF)
-            : new Color32(0x14, 0x14, 0x14, 0xFF);
+        Color targetBackColor = shield > 0 ? hpBackShieldColor : hpBackNormalColor;
         string targetHpText = shield > 0
             ? $"{currentHp}/{maxHp} +{shield}"
             : $"{currentHp}/{maxHp}";
@@ -2261,8 +2289,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
             // 선택 VFX는 사용하지 않습니다. (false로 호출해 이미 생성된 VFX도 꺼 둡니다.)
             UpdateSelectedCharacterVfx(i, false);
-            // 룬 슬롯은 캐릭터가 있으면 선택과 관계없이 항상 표시합니다.
-            UpdateSelectedRuneVisual(i, runtime != null);
+            // 룬 슬롯(Rune)의 표시 여부는 코드에서 바꾸지 않고 씬 설정을 따릅니다. (강제 표시 제거)
             // CharHUD/Char0N/Icon/Mask/Image: 대기 중인 캐릭터는 어둡게, 조작 중인 캐릭터는 원래 색으로 표시합니다.
             ApplyPartySelectPortraitBrightness(i, slot?.CharacterIcon, selected);
             if (slot != null)
