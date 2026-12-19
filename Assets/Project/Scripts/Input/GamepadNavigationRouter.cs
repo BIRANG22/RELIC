@@ -1275,10 +1275,10 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     private bool CanShowBattleHudTabHint =>
         BattleHudTabGroup.Current != null && BattleHudTabGroup.Current.isActiveAndEnabled &&
         pendingConfirmation == null && CanUseBattleHudShortcuts &&
-        (scope == null || scope.battle != null || scope.GetComponent<BattleBagPanelUI>() != null);
+        IsBattleHudScope(scope);
 
     // 배틀 HUD 패드 단축키
-    // - X(주 동작) 짧게: HUD 탭 전환 (배틀 → 가방 → 몬스터, Clickable이 꺼진 탭은 건너뜀)
+    // - L3(왼쪽 스틱 누르기): HUD 탭 전환 (배틀 → 가방 → 몬스터, Clickable이 꺼진 탭은 건너뜀)
     // - LT / RT: 그리드 왼쪽→오른쪽 순서로 캐릭터·몬스터 선택
     // - Select(View/Share): 세팅 버튼
     bool HandleBattleHudShortcuts(Gamepad pad)
@@ -1286,13 +1286,18 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         BattleHudTabGroup hudTabs = BattleHudTabGroup.Current;
         if (pad == null || hudTabs == null || !hudTabs.isActiveAndEnabled) return false;
         if (pendingConfirmation != null || !CanUseBattleHudShortcuts) return false;
-        bool battleHudScope = scope == null || scope.battle != null || scope.GetComponent<BattleBagPanelUI>() != null;
+        bool battleHudScope = IsBattleHudScope(scope);
         if (!battleHudScope) return false;
 
         if (cachedBattleNavigation == null)
             cachedBattleNavigation = FindFirstObjectByType<GamepadBattleNavigation>();
         GamepadBattleNavigation battleNav = cachedBattleNavigation;
         bool targeting = battleNav != null && battleNav.Targeting;
+
+        // X 길게: 가방 / 몬스터 탭에서도 턴 종료 홀드 (배틀 탭에서는 GamepadBattleNavigation이 직접 처리)
+        if (scope != null && scope.battle == null && battleNav != null && !targeting &&
+            battleNav.HandleEndTurnHoldFromHudTab(pad[profile.MainAction]))
+            return true;
 
         // LT / RT: 그리드 왼쪽→오른쪽 순서로 캐릭터·몬스터를 선택합니다.
         int unitStep = pad.rightTrigger.wasPressedThisFrame ? 1 : pad.leftTrigger.wasPressedThisFrame ? -1 : 0;
@@ -1304,10 +1309,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             return true;
         }
 
-        // X(주 동작) 짧게: HUD 탭 전환.
-        // 배틀 탭 예약 입력 중에는 GamepadBattleNavigation이 짧게(탭 전환) / 길게(턴 종료)를 처리합니다.
-        if (profile.Pressed(pad, profile.MainAction) && !targeting &&
-            !(scope != null && scope.battle != null && scope.battle.HandlesMainAction))
+        // L3(왼쪽 스틱 누르기): HUD 탭 전환 (배틀 → 가방 → 몬스터)
+        if (pad.leftStickButton.wasPressedThisFrame && !targeting)
         {
             if (!hudTabs.ShowNextClickable()) return false;
             if (battleNav != null) battleNav.ExitConsumableSelection();
@@ -1315,6 +1318,10 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             SetHover(null);
             return true;
         }
+
+        // 가방 탭에서는 X로 버리지 않습니다. (버리기는 버리기 버튼으로만)
+        if (scope != null && scope.GetComponent<BattleBagPanelUI>() != null && profile.Pressed(pad, profile.MainAction))
+            return true;
 
         if (pad.selectButton.wasPressedThisFrame && settingButton != null &&
             GamepadNavigationScope.IsUsable(settingButton.gameObject))
@@ -1327,14 +1334,21 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         return false;
     }
 
-    // GamepadPrompt에 붙는 배틀 HUD 단축키 안내 (X 탭 전환 / LT·RT 대상 선택 / Select 세팅)
-    string BattleHudShortcutPromptText(Gamepad pad)
+    // 배틀 HUD 범위: 배틀 탭(BattleHUDCanvas), 가방 탭(BagPanel), 몬스터 탭(MonsterContent)
+    static bool IsBattleHudScope(GamepadNavigationScope target) =>
+        target == null || target.battle != null || target.GetComponent<BattleBagPanelUI>() != null ||
+        target.GetComponent<BattleHudMonsterTabContent>() != null;
+
+    // GamepadPrompt에 붙는 배틀 HUD 단축키 안내 (L3 탭 전환 / LT·RT 대상 선택 / Select 세팅 / X 홀드 턴 종료)
+    string BattleHudShortcutPromptText(Gamepad pad, bool includeEndTurnHold = false)
     {
         if (BattleHudTabGroup.Current == null) return string.Empty;
-        string text = "   " + profile.Icon(profile.MainAction, pad) + " 탭 전환" +
+        string text = "   " + profile.Icon(GamepadButton.LeftStick, pad) + " 탭 전환" +
             "   " + profile.Icon(GamepadButton.LeftTrigger, pad) + "/" + profile.Icon(GamepadButton.RightTrigger, pad) + " 대상 선택";
         if (settingButton != null && GamepadNavigationScope.IsUsable(settingButton.gameObject))
             text += "   " + profile.Icon(GamepadButton.Select, pad) + " 세팅";
+        if (includeEndTurnHold && cachedBattleNavigation != null && cachedBattleNavigation.CanHoldEndTurn)
+            text += "   " + profile.Icon(profile.MainAction, pad) + " 홀드 턴 종료";
         return text;
     }
 
@@ -1470,7 +1484,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             : CanShowBattleHudTabHint;
         string battleMenuIcon = enableRightTriggerBattleMenu
             ? profile.Icon(GamepadButton.RightTrigger, pad)
-            : profile.Icon(profile.MainAction, pad);
+            : profile.Icon(GamepadButton.LeftStick, pad);
         SetHint(battleMenuHint, visible, battleMenuIcon, pad, allowFade: false);
     }
 
@@ -2884,6 +2898,10 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (scope.battle != null)
             SetGroupedIconHint(scope.battle.EndTurnHoldHint, profile.MainAction, pad,
                 !IsInBattleMenu && pendingConfirmation == null && scope.battle.CanHoldEndTurn);
+        else if (cachedBattleNavigation != null)
+            // 가방 / 몬스터 탭에서도 X 홀드 턴 종료 표시를 유지하고, 그 밖의 화면에서는 숨깁니다.
+            SetGroupedIconHint(cachedBattleNavigation.EndTurnHoldHint, profile.MainAction, pad,
+                IsBattleHudScope(scope) && !IsInBattleMenu && pendingConfirmation == null && cachedBattleNavigation.CanHoldEndTurn);
         if (scope.readyPanel != null)
         {
             SetGroupedIconHint(scope.primaryHint, profile.MainAction, pad, ShowReadyHoldHint(scope.primaryButton));
@@ -2997,6 +3015,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             scope.TryGetComponent(out BattleRewardSkillPanelUI rewardSkills);
             bool replacingSkill = rewardSkills != null && rewardSkills.IsSelectingReplacementSlot;
             bool isBattleBag = bag != null && scope.useWestForPrimary;
+            bool isMonsterTab = scope.GetComponent<BattleHudMonsterTabContent>() != null;
             string bagSelectionLabel = isBattleBag ? bag.GetGamepadSelectionLabel(scope.selected) : null;
             if (isBattleBag && bagSelectionLabel == null && GamepadNavigationScope.IsUsable(scope.selected))
             {
@@ -3026,7 +3045,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                     text += profile.Icon(profile.MainAction, pad) + " 확인";
             }
             else if (pendingConfirmation != null ||
-                (options == null && hasConfirmTarget && !IsEquippedRelicFocus &&
+                (options == null && hasConfirmTarget && !isMonsterTab && !IsEquippedRelicFocus &&
                  recordCanConfirm && cultureTankCanConfirm &&
                  (!inErosionRegion || scope.selected != null)) || controlTab)
             {
@@ -3129,8 +3148,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             if (pendingConfirmation == null && isBattleBag)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
                     (bag.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
-            if (pendingConfirmation == null && isBattleBag)
-                text += BattleHudShortcutPromptText(pad);
+            if (pendingConfirmation == null && (isBattleBag || isMonsterTab))
+                text += BattleHudShortcutPromptText(pad, includeEndTurnHold: true);
             if (pendingConfirmation == null && scope.relicRewardPanel != null)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
                     (scope.relicRewardPanel.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
@@ -3151,8 +3170,6 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 else if (scope.battle.IsInspectingTimelineOrders)
                     text = horizontalMovement + " 슬롯 이동   " +
                         profile.Icon(GamepadButton.LeftStick, pad) + " 영역 전환   " + profile.Icon(profile.Cancel, pad) + " 돌아가기";
-                else if (!scope.battle.Targeting)
-                    text += "   " + profile.Icon(GamepadButton.LeftStick, pad) + " 영역 전환";
                 if (!scope.battle.IsSelectingConsumable && !scope.battle.Targeting)
                     text += BattleHudShortcutPromptText(pad);
                 text += "   " + profile.Icon(profile.EffectAction, pad) +

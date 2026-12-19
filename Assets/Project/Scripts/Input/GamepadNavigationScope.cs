@@ -21,6 +21,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public GameObject[] explicitTargets = System.Array.Empty<GameObject>();
     [Tooltip("이 범위 밖에 있어도 함께 이동 대상에 넣을 루트입니다. (예: 가방 탭의 소모품 칸)")]
     public Transform[] alwaysIncludeRoots = System.Array.Empty<Transform>();
+    [Tooltip("켜면 클릭 버튼이 아니어도 호버를 받는 오브젝트(예: 상태이상 아이콘)를 이동 대상에 포함합니다.")]
+    public bool includeHoverTargets;
     public Transform placementRoot;
     [System.NonSerialized] public GameObject returnSelection;
     public GameObject firstSelection;
@@ -193,16 +195,19 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         int focusedRow = visible && selected != null && selected.activeInHierarchy
             ? GetReadyRowIndex(selected.transform)
             : -1;
+        // 같은 라인을 여러 영역이 함께 쓸 수 있으므로, 포커스된 영역의 라인인지로 판단합니다.
+        Graphic focusedLine = focusedRow >= 0 && focusedRow < readyRegionLines.Length ? readyRegionLines[focusedRow] : null;
+        // 원래 색은 색을 바꾸기 전에 한 번에 저장합니다. (같은 라인이 여러 번 들어 있어도 원래 색을 지킵니다)
+        if (captureOriginals)
+            for (int i = 0; i < readyRegionLines.Length; i++)
+                if (readyRegionLines[i] != null) readyRegionOriginalColors[i] = readyRegionLines[i].color;
         for (int i = 0; i < readyRegionLines.Length; i++)
         {
             Graphic line = readyRegionLines[i];
             if (line == null)
                 continue;
 
-            if (captureOriginals)
-                readyRegionOriginalColors[i] = line.color;
-
-            bool focused = i == focusedRow;
+            bool focused = focusedLine != null && line == focusedLine;
             Color color = focused ? readyRegionFocusColor : readyRegionOriginalColors[i];
             color.a = line.color.a;
             if (line.color != color)
@@ -391,7 +396,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             // Real buttons/slot handlers on the same object are collected separately.
             if (component is DBAudioSource || (readyPanel != null && component is Scrollbar)) continue;
             if (!(component is Selectable) && !(component is IPointerClickHandler) &&
-                !(component is CompoundRecipeMaterialInteraction)) continue;
+                !(component is CompoundRecipeMaterialInteraction) &&
+                !(includeHoverTargets && component is IPointerEnterHandler)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
             if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
             // Ready 패널: 캐릭터가 장착한 유물 칸(CharBtn/Relic 아래)은 이동 대상에서 뺍니다. (빈 유물 칸은 포함)

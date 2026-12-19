@@ -12,10 +12,16 @@ public sealed class LobbyQuestPanel : MonoBehaviour
     [SerializeField, Min(0f)] private float screenEdgePadding = 16f;
     [SerializeField, Min(1f)] private float minimumPanelWidth = 100f;
 
+    [Header("Stretch With Text")]
+    [Tooltip("패널이 텍스트에 맞춰 늘어나거나 줄어든 만큼 함께 가로 길이를 바꿀 이미지입니다. (처음 크기 기준, 피벗 쪽은 고정)")]
+    [SerializeField] private RectTransform[] stretchWithText = new RectTransform[0];
+
     private RectTransform panelRect;
     private RectTransform textRect;
     private RectTransform canvasRect;
     private bool initialized;
+    private float basePanelWidth;
+    private float[] baseStretchWidths;
 
     private void Awake()
     {
@@ -43,6 +49,12 @@ public sealed class LobbyQuestPanel : MonoBehaviour
         textRect = questText.rectTransform;
         if (panelRect == null || textRect == null)
             return;
+
+        // 처음(텍스트 적용 전) 크기를 기준으로 함께 늘릴 이미지의 폭 차이를 유지합니다.
+        basePanelWidth = panelRect.rect.width;
+        baseStretchWidths = new float[stretchWithText != null ? stretchWithText.Length : 0];
+        for (int i = 0; i < baseStretchWidths.Length; i++)
+            baseStretchWidths[i] = stretchWithText[i] != null ? stretchWithText[i].rect.width : 0f;
 
         Canvas canvas = GetComponentInParent<Canvas>();
         if (canvas != null)
@@ -104,6 +116,14 @@ public sealed class LobbyQuestPanel : MonoBehaviour
         // Existing top-left anchors and pivots expand only to the right.
         panelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, targetWidth);
         textRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, targetTextWidth);
+
+        // 패널 폭이 바뀐 만큼 연결된 이미지의 폭도 같이 바꿉니다.
+        float widthDelta = targetWidth - basePanelWidth;
+        for (int i = 0; stretchWithText != null && baseStretchWidths != null && i < stretchWithText.Length && i < baseStretchWidths.Length; i++)
+        {
+            if (stretchWithText[i] != null)
+                stretchWithText[i].SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(0f, baseStretchWidths[i] + widthDelta));
+        }
     }
 
     public void Apply(LobbyQuestState state)
