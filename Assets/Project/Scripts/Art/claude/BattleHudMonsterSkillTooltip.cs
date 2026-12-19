@@ -112,7 +112,12 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
         if (visible)
         {
             bool sourceGone = source == null || !source.gameObject.activeInHierarchy;
-            if (sourceGone || (!IsPointerOver(source) && !IsPointerOver(GetBackRect())))
+            // 패드 십자패드 이동 중에는 포커스가 그 아이콘에 있는 동안 유지합니다.
+            bool padFocus = GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
+            bool keep = padFocus
+                ? GamepadNavigationRouter.IsGamepadFocused(source)
+                : IsPointerOver(source) || IsPointerOver(GetBackRect());
+            if (sourceGone || !keep)
             {
                 outsideTime += Time.unscaledDeltaTime;
                 if (sourceGone || outsideTime >= hideDelay)

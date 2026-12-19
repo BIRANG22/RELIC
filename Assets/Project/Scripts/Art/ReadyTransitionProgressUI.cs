@@ -83,6 +83,8 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
     [SerializeField] private GameObject lobbyIconRoot;
     [Tooltip("Fade duration for Lobby_Icon when the Ready panel opens or closes.")]
     [SerializeField, Min(0f)] private float lobbyIconFadeDuration = 0.2f;
+    [Tooltip("켜면 Ready 패널이 열릴 때 Lobby_Icon을 페이드아웃 후 숨깁니다. 끄면 숨기지 않고 Ready 패널이 위로 덮습니다.")]
+    [SerializeField] private bool hideLobbyIconDuringReady = true;
     private CanvasGroup lobbyIconCanvasGroup;
 
     [Header("Ready UI Particle")]
@@ -332,7 +334,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
 
     private void FinishLobbyIconFade(bool opening)
     {
-        if (lobbyIconRoot == null) return;
+        if (lobbyIconRoot == null || !hideLobbyIconDuringReady) return;
         SetLobbyIconAlpha(opening ? 0f : 1f);
         if (opening)
             lobbyIconRoot.SetActive(false);
@@ -520,7 +522,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
                 SetReadyBackButtonAlpha(Mathf.LerpUnclamped(backButtonFrom, backButtonTo, eased), false);
             }
 
-            if (lobbyIconRoot != null && elapsed >= iconFadeStart)
+            if (hideLobbyIconDuringReady && lobbyIconRoot != null && elapsed >= iconFadeStart)
             {
                 if (!opening && !lobbyIconRoot.activeSelf)
                 {

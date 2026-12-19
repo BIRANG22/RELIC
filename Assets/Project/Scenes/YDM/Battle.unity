@@ -22019,6 +22019,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1054750118}
+  - {fileID: 1141610038}
   - {fileID: 1827591378}
   - {fileID: 700182310}
   - {fileID: 963127273}
@@ -50443,7 +50444,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 886, y: 477}
+  m_AnchoredPosition: {x: 913, y: 489}
   m_SizeDelta: {x: 40, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &642912112
@@ -75031,7 +75032,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &963127273
 RectTransform:
   m_ObjectHideFlags: 0
@@ -80333,7 +80334,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1054750118
 RectTransform:
   m_ObjectHideFlags: 0
@@ -81113,7 +81114,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 787.4, y: 477}
+  m_AnchoredPosition: {x: 814.4, y: 489}
   m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1059888444
@@ -87240,6 +87241,81 @@ MonoBehaviour:
   playTransitionSound: 1
   transitionSfx: scene.transition
   transitionSfxVolumeMultiplier: 1
+--- !u!1 &1141610037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1141610038}
+  - component: {fileID: 1141610040}
+  - component: {fileID: 1141610039}
+  m_Layer: 5
+  m_Name: Black (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1141610038
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1141610037}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 295194145}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -269, y: 14.800049}
+  m_SizeDelta: {x: 608.2, y: 80.8}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1141610039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1141610037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.4627451, g: 0.4627451, b: 0.4627451, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 0
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 57ba280009067d04284bf514bb16b986, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 0.6
+--- !u!222 &1141610040
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1141610037}
+  m_CullTransparentMesh: 1
 --- !u!1 &1143016917
 GameObject:
   m_ObjectHideFlags: 0
@@ -108463,6 +108539,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1475982724}
   - component: {fileID: 1475982725}
+  - component: {fileID: 1475982726}
   m_Layer: 0
   m_Name: MonsterContent
   m_TagString: Untagged
@@ -108514,6 +108591,102 @@ MonoBehaviour:
   skillTooltip: {fileID: 924248059}
   statusIconContainer: {fileID: 1133002600}
   statusIconPrefab: {fileID: 2588654849037534649, guid: d35e4bff57f02274580c209f460926d7, type: 3}
+--- !u!114 &1475982726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1475982723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52933519b96f45faa4e512b177859ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 80
+  visibilityRoot: {fileID: 0}
+  additionalVisibilityRoots: []
+  regions: []
+  switchRegionsWithLeftStick: 0
+  secondRegionAdditionalRoots: []
+  explicitTargets: []
+  alwaysIncludeRoots: []
+  includeHoverTargets: 1
+  placementRoot: {fileID: 0}
+  firstSelection: {fileID: 0}
+  cancelButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  primaryButton: {fileID: 0}
+  primaryLabel: 
+  primaryHint: {fileID: 0}
+  confirmPrimary: 0
+  confirmCancel: 0
+  tabs: []
+  tabsSelectImmediately: 1
+  lobbyIconBar: {fileID: 0}
+  lobbyPanelIcon: {fileID: 0}
+  previousTabButton: {fileID: 0}
+  nextTabButton: {fileID: 0}
+  previousTabHint: {fileID: 0}
+  nextTabHint: {fileID: 0}
+  horizontalList: 0
+  verticalList: 0
+  showHorizontalDpadHint: 0
+  showVerticalDpadHint: 0
+  confirmLabel: 
+  confirmUsesMainAction: 0
+  disableCancel: 1
+  selectOnMove: 0
+  allowShortcuts: 0
+  hidePrompt: 0
+  confirmOnly: 0
+  directConfirmation: 0
+  yesButton: {fileID: 0}
+  secondaryButton: {fileID: 0}
+  secondaryLabel: 
+  secondaryHint: {fileID: 0}
+  confirmSecondary: 0
+  primaryUsesCancel: 0
+  useWestForSkip: 0
+  useWestForPrimary: 0
+  cancelInnerOnTab: 0
+  requireTargets: 0
+  eventChoiceRoot: {fileID: 0}
+  eventRoom: {fileID: 0}
+  eventShop: {fileID: 0}
+  explorationResult: {fileID: 0}
+  eventChoicePriority: 46
+  rewardPanel: {fileID: 0}
+  restRoom: {fileID: 0}
+  relicRewardPanel: {fileID: 0}
+  yesHint: {fileID: 0}
+  noHint: {fileID: 0}
+  mapScroll: {fileID: 0}
+  mapErosionList: {fileID: 0}
+  battle: {fileID: 0}
+  placement: {fileID: 0}
+  readyPanel: {fileID: 0}
+  readyUnequipButton: {fileID: 0}
+  readyUnequipHint: {fileID: 0}
+  readyUnequipHoldFill: {fileID: 0}
+  readyActionHoldDuration: 0.5
+  readyPlayHoldFill: {fileID: 0}
+  readyRegionLines: []
+  erosionCatalog: {fileID: 0}
+  relicShop: {fileID: 0}
+  slidingPanelButton: {fileID: 0}
+  equipmentSelection: {fileID: 0}
+  characterSetting: {fileID: 0}
+  skillRegionLine: {fileID: 0}
+  runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 1, g: 1, b: 1, a: 1}
+  regionLineInactiveColor: {r: 0.6392157, g: 0.6627451, b: 0.7019608, a: 1}
+  readyRegionFocusColor: {r: 0.8666667, g: 0.8666667, b: 0.8666667, a: 1}
+  characterPreviousHint: {fileID: 0}
+  characterNextHint: {fileID: 0}
+  battleSetting: {fileID: 0}
 --- !u!1 &1476175407
 GameObject:
   m_ObjectHideFlags: 0
@@ -133531,7 +133704,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1827591378
 RectTransform:
   m_ObjectHideFlags: 0
@@ -135489,7 +135662,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 626.4, y: 477}
+  m_AnchoredPosition: {x: 626.4, y: 489}
   m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1855287309
@@ -173136,6 +173309,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -173231,6 +173405,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -173326,6 +173501,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -173421,6 +173597,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -173519,6 +173696,7 @@ MonoBehaviour:
   - {fileID: 690788402}
   - {fileID: 78257335}
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 1618098821}
@@ -173614,6 +173792,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -173710,6 +173889,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -173806,6 +173986,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -173902,6 +174083,7 @@ MonoBehaviour:
   explicitTargets: []
   alwaysIncludeRoots:
   - {fileID: 579337434}
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 1051714635}
@@ -173997,6 +174179,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 716595269}
@@ -174092,6 +174275,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 930499999940891805}
@@ -174187,6 +174371,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -174282,6 +174467,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -174375,6 +174561,7 @@ MonoBehaviour:
   grid: {fileID: 124704205}
   scope: {fileID: 880123400000000016}
   consumables: {fileID: 579337435}
+  leftStickTimelineFocus: 0
   endTurnHoldHint: {fileID: 880120261212020019}
   endTurnHoldFill: {fileID: 880120261212020010}
   endTurnHoldDuration: 0.5
@@ -174402,6 +174589,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 145599313}
   cancelButton: {fileID: 0}
@@ -178317,6 +178505,7 @@ MonoBehaviour:
   secondRegionAdditionalRoots: []
   explicitTargets: []
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -178894,6 +179083,7 @@ MonoBehaviour:
   - {fileID: 708137309}
   - {fileID: 1692983499}
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 708137309}
   cancelButton: {fileID: 0}
@@ -178992,6 +179182,7 @@ MonoBehaviour:
   - {fileID: 1698955604}
   - {fileID: 844089598}
   alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 1698955604}
   cancelButton: {fileID: 0}

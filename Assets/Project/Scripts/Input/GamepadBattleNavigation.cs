@@ -30,6 +30,8 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     private bool reservationFocusPending = true;
     private bool reservationInputWasActive;
 
+    [Tooltip("켜면 예전처럼 L3로 타임라인 슬롯 영역에 들어갑니다. 끄면 L3는 HUD 탭 전환에 씁니다.")]
+    [SerializeField] private bool leftStickTimelineFocus = false;
     [SerializeField] private TMP_Text endTurnHoldHint;
     [SerializeField] private Image endTurnHoldFill;
     [SerializeField, Min(0.1f)] private float endTurnHoldDuration = 0.5f;
@@ -122,7 +124,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
 
     internal bool ToggleTimelineOrderFocus(Gamepad pad)
     {
-        if (!pad.leftStickButton.wasPressedThisFrame || !IsReservationInputActive ||
+        if (!leftStickTimelineFocus || !pad.leftStickButton.wasPressedThisFrame || !IsReservationInputActive ||
             Targeting || IsSelectingConsumable)
             return false;
 
@@ -291,12 +293,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             ResetEndTurnHold();
             if (endTurn)
                 scope.primaryButton.onClick.Invoke();
-            else if (released && elapsed < duration)
-            {
-                // X 짧게: HUD 탭 전환 (배틀 → 가방 → 몬스터). 캐릭터 선택은 LT / RT로 옮겼습니다.
-                BattleHudTabGroup hudTabs = BattleHudTabGroup.Current;
-                if (hudTabs != null) hudTabs.ShowNextClickable();
-            }
+            // X 짧게 누르기는 동작하지 않습니다. (탭 전환은 L3, 캐릭터 선택은 LT / RT)
             return true;
         }
 
@@ -313,6 +310,10 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
 
     // 라우터가 X(주 동작)를 이 스크립트에 맡길지 판단할 때 씁니다. (배틀 탭 예약 입력 중)
     internal bool HandlesMainAction => CanUseBattleShortcuts && !Targeting && !IsSelectingConsumable;
+
+    // 가방 / 몬스터 탭이 앞에 있을 때 라우터가 X 홀드 턴 종료를 맡깁니다. (짧게 누르기는 동작 없음)
+    internal bool HandleEndTurnHoldFromHudTab(UnityEngine.InputSystem.Controls.ButtonControl button) =>
+        !Targeting && !IsSelectingConsumable && HandleMainAction(button);
 
     // 턴 종료 홀드 진행도 (0~1). 홀드 중이 아니면 0입니다. (EndButton 회전 연출 ButtonHoverRotate에서 사용)
     internal float EndTurnHoldProgress => endTurnHoldStartedAt < 0f || !endTurnHoldCanComplete ? 0f

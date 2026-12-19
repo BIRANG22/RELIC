@@ -436,7 +436,7 @@ public partial class OptionPanelUI
             gamepadProfile.Icons(pad) != null ? "<sprite name=\"R_2D\">" : "RS",
             gamepadProfile.Icon(GamepadButton.LeftShoulder, pad) + " / " + gamepadProfile.Icon(GamepadButton.RightShoulder, pad),
 
-            gamepadProfile.Icon(gamepadProfile.MainAction, pad),
+            gamepadProfile.Icon(GamepadButton.LeftStick, pad),
             gamepadProfile.Icon(GamepadButton.LeftTrigger, pad) + " / " + gamepadProfile.Icon(GamepadButton.RightTrigger, pad) };
         for (int i = 0; shortcutRows != null && i < guideLabels.Length && i + PadBindingRowCount < shortcutRows.Length; i++)
             SetControlGuideRow(shortcutRows[i + PadBindingRowCount], guideLabels[i], guideInputs[i]);
