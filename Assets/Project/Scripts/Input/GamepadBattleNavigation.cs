@@ -314,6 +314,10 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     // 라우터가 X(주 동작)를 이 스크립트에 맡길지 판단할 때 씁니다. (배틀 탭 예약 입력 중)
     internal bool HandlesMainAction => CanUseBattleShortcuts && !Targeting && !IsSelectingConsumable;
 
+    // 턴 종료 홀드 진행도 (0~1). 홀드 중이 아니면 0입니다. (EndButton 회전 연출 ButtonHoverRotate에서 사용)
+    internal float EndTurnHoldProgress => endTurnHoldStartedAt < 0f || !endTurnHoldCanComplete ? 0f
+        : Mathf.Clamp01((Time.unscaledTime - endTurnHoldStartedAt) / Mathf.Max(0.1f, endTurnHoldDuration));
+
     private struct GridUnitEntry
     {
         public BattleCharacter Character;
