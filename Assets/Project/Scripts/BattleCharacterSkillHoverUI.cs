@@ -60,6 +60,14 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
 
     private Vector3 normalScale = Vector3.one;
     private bool scaleCaptured;
+    internal bool AllowDisabledHover { get; set; }
+    internal bool ResourceUnavailable { get; set; }
+    private bool disabledHoverTintApplied;
+    private RectTransform entrySlot;
+    private float entryBaseY;
+    private RectTransform keySlot;
+    private Vector2 keyBasePosition;
+    private (Transform child, Vector3 baseline)[] skillScaleTargets;
     private bool isPointerOver;
     private bool isGamepadFocused;
     internal bool HasGamepadFocusIndicator => gamepadFocusIndicator != null;
@@ -93,7 +101,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
 
     private void Update()
     {
-        if (isPointerOver && !IsInteractable()) ResetVisual(true);
+        if (isPointerOver && !AllowDisabledHover && !IsInteractable()) ResetVisual(true);
         RefreshSelectedState();
         ApplyHighlightVisual();
         ApplySelectionLineVisual();
@@ -107,11 +115,14 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
     {
         ApplyBackColor();
         if (isGamepadFocused) ApplyGamepadBackTint(true);
+        if (AllowDisabledHover)
+            ApplyDisabledHoverTint(isPointerOver);
     }
 
     private void OnDisable()
     {
         SetGamepadFocus(false);
+        disabledHoverTintApplied = false;
         directionClickFeedbackUntil = -1f;
         skillLineClickFeedbackUntil = -1f;
         if (tooltipClickFeedbackRoutine != null)
@@ -283,7 +294,8 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (GamepadNavigationRouter.Dispatching) SetGamepadFocus(true);
-        if (!IsInteractable())
+        bool canInteract = IsInteractable();
+        if (!canInteract && !AllowDisabledHover)
             return;
 
         isPointerOver = true;
@@ -293,6 +305,9 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         ApplyHighlightVisual();
         ApplySelectionLineVisual();
         ApplyScale(false);
+        if (!canInteract)
+            return;
+
         ShowSkillRangePreview();
         suppressHoveredTooltip = GamepadNavigationRouter.SuppressBattleFocusTooltip;
         if (!suppressHoveredTooltip) skillInfoHandler?.Invoke(skillData);
@@ -318,6 +333,28 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         isGamepadFocused = focused;
         gamepadFocusIndicator.SetActive(focused);
         ApplyGamepadBackTint(focused);
+    }
+
+    private void ApplyDisabledHoverTint(bool hovered)
+    {
+        if (!TryGetComponent(out Button button) || button.targetGraphic == null ||
+            button.transition != Selectable.Transition.ColorTint)
+            return;
+
+        // 활성 상태의 전환은 Unity Button이 처리합니다.
+        if (button.IsInteractable())
+        {
+            disabledHoverTintApplied = false;
+            return;
+        }
+
+        if (disabledHoverTintApplied == hovered)
+            return;
+
+        disabledHoverTintApplied = hovered;
+        ColorBlock colors = button.colors;
+        Color tint = hovered ? colors.highlightedColor : colors.disabledColor;
+        button.targetGraphic.CrossFadeColor(tint * colors.colorMultiplier, colors.fadeDuration, true, true);
     }
 
     private void ApplyGamepadBackTint(bool focused)
@@ -382,25 +419,63 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         hoverBackgroundImage.color = color;
     }
 
+    // 자원 표시는 버튼 좌표계에 고정하고 나머지 직계 자식만 확대합니다.
+    internal void ConfigureSkillScale(Transform root, Transform back, Transform icon, Transform amount, RectTransform entry)
+    {
+        if (skillScaleTargets != null)
+            return;
+
+        var targets = new System.Collections.Generic.List<(Transform, Vector3)>(root.childCount);
+        foreach (Transform child in root)
+        {
+            if (child != back && child != icon && child != amount)
+                targets.Add((child, child.localScale));
+        }
+        skillScaleTargets = targets.ToArray();
+        keySlot = root.Find("Key") as RectTransform;
+        if (keySlot != null)
+            keyBasePosition = keySlot.anchoredPosition;
+
+        entrySlot = entry;
+        if (entrySlot != null)
+            entryBaseY = entrySlot.anchoredPosition.y;
+    }
+
     private void ApplyScale(bool instant)
     {
         if (scaleTarget == null)
             return;
 
-        CaptureNormalScale();
+        float factor = isPointerOver ? hoverScale : 1f;
+        float t = instant || scaleLerpSpeed <= 0f
+            ? 1f
+            : 1f - Mathf.Exp(-scaleLerpSpeed * Time.unscaledDeltaTime);
 
-        Vector3 targetScale = normalScale * (isPointerOver ? hoverScale : 1f);
-
-        if (instant || scaleLerpSpeed <= 0f)
+        if (skillScaleTargets != null)
         {
-            scaleTarget.localScale = targetScale;
+            // 하단 라인과 같은 비율로 슬롯 중심도 이동합니다.
+            if (entrySlot != null)
+            {
+                Vector2 position = entrySlot.anchoredPosition;
+                position.y = Mathf.Lerp(position.y, entryBaseY * factor, t);
+                entrySlot.anchoredPosition = position;
+            }
+
+            // Key도 버튼 중심을 기준으로 좌상단 테두리를 따라 이동합니다.
+            if (keySlot != null)
+                keySlot.anchoredPosition = Vector2.Lerp(keySlot.anchoredPosition, keyBasePosition * factor, t);
+
+            foreach (var (child, baseline) in skillScaleTargets)
+            {
+                if (child != null)
+                    child.localScale = Vector3.Lerp(child.localScale, baseline * factor, t);
+            }
             return;
         }
 
-        float t = 1f - Mathf.Exp(-scaleLerpSpeed * Time.unscaledDeltaTime);
-        scaleTarget.localScale = Vector3.Lerp(scaleTarget.localScale, targetScale, t);
+        CaptureNormalScale();
+        scaleTarget.localScale = Vector3.Lerp(scaleTarget.localScale, normalScale * factor, t);
     }
-
 
     private void RefreshSelectedState()
     {
@@ -463,10 +538,19 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         if (lineImage == null)
             return;
 
-        // 데이터가 없거나 사용할 수 없는 슬롯의 Line 색은
-        // BattleCharacterPanelUI가 777777 / A9B1BE 규칙에 맞게 관리합니다.
-        if (!IsInteractable())
+        // ColorTint는 Line 원색에 곱해지므로 호버 중에는 자원 부족 음영을 제거합니다.
+        if (ResourceUnavailable || !IsInteractable())
+        {
+            if (AllowDisabledHover)
+            {
+                Color baseColor = ResourceUnavailable && !isPointerOver
+                    ? new Color32(0x77, 0x77, 0x77, 0xFF)
+                    : Color.white;
+                baseColor.a = lineImage.color.a;
+                lineImage.color = baseColor;
+            }
             return;
+        }
 
         if (lineFeedbackMode == BattleCharacterSkillLineFeedbackMode.AutoSkill && skillData == null)
             return;
@@ -594,7 +678,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         if (target == null)
             return;
 
-        Color color = IsInteractable() || isGamepadFocused ? interactableBackColor : nonInteractableBackColor;
+        Color color = AllowDisabledHover || IsInteractable() || isGamepadFocused ? interactableBackColor : nonInteractableBackColor;
         if (target.color != color)
             target.color = color;
     }

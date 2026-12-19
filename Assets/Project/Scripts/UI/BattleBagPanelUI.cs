@@ -395,12 +395,9 @@ public class BattleBagPanelUI : MonoBehaviour
             IReadOnlyList<string> displayedIds = GetDisplayedIds(context);
             List<BagItemStack> stacks = BagItemStackUtility.BuildStacks(displayedIds);
 
-            if (storageContentRoot != null && storageSlotPrefab != null)
+            if (context != null && context.IsLobby && storageContentRoot != null && storageSlotPrefab != null)
             {
-                if (context != null && context.IsLobby)
-                    RefreshLobbyStorageSlots(stacks);
-                else
-                    RefreshBattleDynamicSlots(stacks);
+                RefreshLobbyStorageSlots(stacks);
             }
             else
             {
@@ -439,7 +436,6 @@ public class BattleBagPanelUI : MonoBehaviour
                 continue;
 
             slot.AllowEmptyInteraction = true;
-            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
             slot.gameObject.SetActive(true);
 
             if (i < visibleStackCount)
@@ -452,40 +448,6 @@ public class BattleBagPanelUI : MonoBehaviour
                 slot.Clear(OnFocusSlot, OnExitSlot, OnClickSlot);
             }
         }
-    }
-
-    private void RefreshBattleDynamicSlots(List<BagItemStack> stacks)
-    {
-        ClearLobbyStorageSlots();
-
-        // 배틀 가방은 서로 다른 재료 8종류까지 보관할 수 있습니다.
-        // 보유 종류가 8개보다 적더라도 항상 8개의 슬롯 공간을 유지합니다.
-        int stackCount = Mathf.Min(stacks != null ? stacks.Count : 0, MaxBagItemCount);
-        int visibleSlotCount = MaxBagItemCount;
-
-        for (int i = 0; i < visibleSlotCount; i++)
-        {
-            BattleBagItemSlotUI slot = Instantiate(storageSlotPrefab, storageContentRoot, false);
-            slot.name = $"{storageSlotPrefab.name}_{i}";
-            slot.AllowEmptyInteraction = true;
-            slot.SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
-            slot.gameObject.SetActive(true);
-
-            if (i < stackCount)
-            {
-                BagItemStack stack = stacks[i];
-                slot.Setup(stack.ItemId, stack.Count, OnFocusSlot, OnExitSlot, OnClickSlot);
-            }
-            else
-            {
-                slot.Clear(OnFocusSlot, OnExitSlot, OnClickSlot);
-            }
-
-            storageSlots.Add(slot);
-        }
-
-        if (storageContentRoot is RectTransform contentRect)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
     }
 
     private void RefreshLobbyStorageSlots(List<BagItemStack> stacks)
@@ -1432,27 +1394,37 @@ public class BattleBagPanelUI : MonoBehaviour
 // Keeps the discard button's own line and hover scale independent from Unity's Button Color Tint.
 // The Button.onClick remains owned by BattleBagPanelUI.
 public sealed class BattleBagDiscardButtonVisual : MonoBehaviour,
-    IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
+    IPointerEnterHandler, IPointerExitHandler
 {
-    private static readonly Color NormalLine = new Color32(0x77, 0x77, 0x77, 0xFF);
-    private static readonly Color HighlightLine = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-    private Button button;
     private Image line;
+    private TMP_Text label;
+    private static readonly Color SelectedLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
+    private Color normalLineColor;
+    private Color selectedTextColor;
     private Vector3 originalScale;
+    private bool configured;
     private bool hovered;
-    private bool pressed;
     private bool itemSelected;
-
-    private void Awake()
-    {
-        originalScale = transform.localScale;
-    }
 
     public void Configure(Button owner)
     {
-        button = owner;
-        Transform lineTransform = transform.Find("Line");
-        line = lineTransform != null ? lineTransform.GetComponent<Image>() : null;
+        if (configured || owner == null) return;
+
+        originalScale = transform.localScale;
+        line = transform.Find("Line")?.GetComponent<Image>();
+        label = transform.Find("Text (TMP)")?.GetComponent<TMP_Text>();
+        if (line != null)
+        {
+            normalLineColor = line.color;
+            // Button의 ColorTint가 흰색 호버 테두리를 다시 어둡게 하지 않도록 합니다.
+            if (owner.targetGraphic == line && owner.transition == Selectable.Transition.ColorTint)
+            {
+                owner.transition = Selectable.Transition.None;
+                line.CrossFadeColor(Color.white, 0f, true, true);
+            }
+        }
+        if (label != null) selectedTextColor = label.color;
+        configured = true;
         RefreshState();
     }
 
@@ -1462,29 +1434,41 @@ public sealed class BattleBagDiscardButtonVisual : MonoBehaviour,
         RefreshState();
     }
 
-    public void RefreshState()
+    private void RefreshState()
     {
-        if (button == null) return;
-        bool highlighted = button.interactable && (itemSelected || hovered || pressed);
-        if (line != null) line.color = highlighted ? HighlightLine : NormalLine;
-        transform.localScale = originalScale * (button.interactable && hovered ? 1.1f : 1f);
+        if (line != null) line.color = hovered ? Color.white : itemSelected ? SelectedLineColor : normalLineColor;
+        if (label != null)
+            label.color = itemSelected ? selectedTextColor : selectedTextColor * new Color(0.5f, 0.5f, 0.5f, 1f);
     }
 
-    public void OnPointerEnter(PointerEventData eventData) { hovered = true; RefreshState(); }
-    public void OnPointerExit(PointerEventData eventData) { hovered = false; pressed = false; RefreshState(); }
-    public void OnPointerDown(PointerEventData eventData)
+    private void Update()
     {
-        if (eventData.button != PointerEventData.InputButton.Left || button == null || !button.interactable) return;
-        pressed = true;
+        if (!configured) return;
+        Vector3 target = hovered ? originalScale * 1.05f : originalScale;
+        if (transform.localScale.Equals(target)) return;
+        float t = 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime);
+        Vector3 next = Vector3.Lerp(transform.localScale, target, t);
+        transform.localScale = next == target ? target : next;
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        hovered = true;
         RefreshState();
     }
-    public void OnPointerUp(PointerEventData eventData) { pressed = false; RefreshState(); }
-    private void OnDisable()
+
+    public void OnPointerExit(PointerEventData eventData)
     {
         hovered = false;
-        pressed = false;
+        RefreshState();
+    }
+
+    private void OnDisable()
+    {
+        if (!configured) return;
+        hovered = false;
         itemSelected = false;
         transform.localScale = originalScale;
-        if (line != null) line.color = NormalLine;
+        RefreshState();
     }
 }

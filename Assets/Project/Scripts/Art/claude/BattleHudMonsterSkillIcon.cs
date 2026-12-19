@@ -17,7 +17,7 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
     [Tooltip("비워 두면 자식 Line 이미지를 찾습니다.")]
     [SerializeField] private Image lineImage;
     [SerializeField] private bool changeLineColorOnHover = true;
-    [SerializeField] private Color hoverLineColor = Color.white;
+    [SerializeField] private Color hoverLineColor = new Color32(0x44, 0x68, 0x9F, 0xFF);
     [SerializeField, Min(1f)] private float hoverScale = 1.05f;
     [SerializeField, Min(0f)] private float scaleLerpSpeed = 14f;
 

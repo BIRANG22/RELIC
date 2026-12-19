@@ -233,6 +233,8 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
             if (quantityText != null)
             {
+                if (AllowEmptyInteraction)
+                    quantityText.gameObject.SetActive(false);
                 quantityText.text = "";
                 LocaleTMPFontGuard.Prepare(quantityText);
                 quantityText.ForceMeshUpdate();
