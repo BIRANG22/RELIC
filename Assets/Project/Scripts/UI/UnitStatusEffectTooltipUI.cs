@@ -1202,7 +1202,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         for (int i = 0; i < statusEffects.Count; i++)
         {
             StatusEffectRuntimeData data = statusEffects[i];
-            if (data != null && data.IsValid() && !IsBasicStrikeTooltipEffect(data))
+            if (StatusEffectIcon.CanDisplay(data) && !IsBasicStrikeTooltipEffect(data))
                 result.Add(data);
         }
 
@@ -1218,7 +1218,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         for (int i = 0; i < statusEffects.Count; i++)
         {
             StatusEffectRuntimeData data = statusEffects[i];
-            if (data != null && data.IsValid() && !IsBasicStrikeTooltipEffect(data))
+            if (StatusEffectIcon.CanDisplay(data) && !IsBasicStrikeTooltipEffect(data))
                 return data;
         }
 

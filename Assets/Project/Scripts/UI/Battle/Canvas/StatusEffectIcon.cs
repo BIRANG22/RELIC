@@ -27,6 +27,25 @@ public class StatusEffectIcon : MonoBehaviour,
     private StatusEffectRuntimeData currentData;
     private bool pointerInside;
     private RectTransform tooltipAnchor;
+    private Vector3 normalScale;
+    private float hoverScale;
+    private bool hovered;
+
+    internal void EnableHoverScale(float factor)
+    {
+        normalScale = transform.localScale;
+        hoverScale = factor;
+    }
+
+    private void Update()
+    {
+        if (hoverScale <= 1f) return;
+        Vector3 target = hovered ? normalScale * hoverScale : normalScale;
+        if (transform.localScale.Equals(target)) return;
+        float t = 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime);
+        Vector3 next = Vector3.Lerp(transform.localScale, target, t);
+        transform.localScale = next == target ? target : next;
+    }
 
     public void SetTooltipAnchor(RectTransform anchor) => tooltipAnchor = anchor;
 
@@ -39,6 +58,12 @@ public class StatusEffectIcon : MonoBehaviour,
             pointerInside = false;
             HideTooltip();
         }
+    }
+
+    internal static bool CanDisplay(StatusEffectRuntimeData data)
+    {
+        return data != null && (data.IsValid() ||
+            (data.IsMonsterInnateTrait && data.EffectId == "E_Wild" && data.Stack == 0 && data.TurnCount > 0));
     }
 
     public void Set(StatusEffectRuntimeData data)
@@ -89,6 +114,7 @@ public class StatusEffectIcon : MonoBehaviour,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        hovered = true;
         pointerInside = !GamepadNavigationRouter.SuppressBattleFocusTooltip;
         if (pointerInside) ShowTooltip();
     }
@@ -110,12 +136,15 @@ public class StatusEffectIcon : MonoBehaviour,
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        hovered = false;
         pointerInside = false;
         HideTooltip();
     }
 
     private void OnDisable()
     {
+        hovered = false;
+        if (hoverScale > 1f) transform.localScale = normalScale;
         pointerInside = false;
         HideTooltip();
     }
@@ -127,7 +156,7 @@ public class StatusEffectIcon : MonoBehaviour,
 
     private void ShowTooltip()
     {
-        if (!showTooltipOnHover || currentData == null || !currentData.IsValid())
+        if (!showTooltipOnHover || !CanDisplay(currentData))
             return;
 
         if (statusTooltipUI == null)

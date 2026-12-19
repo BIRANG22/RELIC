@@ -19,7 +19,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         public Image Back;
         public Image Line;
         public GameObject Select;
-        [NonSerialized] public Color NormalBack, NormalLine;
+        [NonSerialized] public Color NormalLine;
         [NonSerialized] public bool FeedbackBound, Hovered, GamepadFocused, HasConsumable;
         [NonSerialized] public float FlashUntil = -1f;
         [NonSerialized] public EventTrigger Trigger;
@@ -35,7 +35,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     [SerializeField] private TMP_Text gamepadHint;
 
     [Header("Slot Feedback")]
-    [SerializeField] private Color hoverBackColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
+    [SerializeField] private Color hoverLineColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
     [SerializeField] private Color availableLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     [SerializeField] private Color clickLineColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
     [SerializeField, Min(0f)] private float clickHighlightDuration = 0.15f;
@@ -191,9 +191,11 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         bool focused = isActiveAndEnabled && view.GamepadFocused &&
             GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
         bool hovered = view.Hovered && view.Button != null && view.Button.IsInteractable();
-        if (view.Back != null) view.Back.color = focused || hovered ? hoverBackColor : view.NormalBack;
         if (view.Select != null && view.Select.activeSelf != focused) view.Select.SetActive(focused);
-        if (view.Line != null) view.Line.color = Time.unscaledTime < view.FlashUntil ? clickLineColor : (view.HasConsumable ? availableLineColor : view.NormalLine);
+        if (view.Line != null)
+            view.Line.color = Time.unscaledTime < view.FlashUntil ? clickLineColor
+                : focused || hovered ? hoverLineColor
+                : view.HasConsumable ? availableLineColor : view.NormalLine;
     }
 
     private void SetSlotHovered(SlotView view, bool hovered)
@@ -436,11 +438,9 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
                 {
                     if (view.Back == null) view.Back = root.Find("Back")?.GetComponent<Image>();
                     if (view.Line == null) view.Line = root.Find("Line")?.GetComponent<Image>();
-                    if (view.Back != null) view.NormalBack = view.Back.color;
                     if (view.Line != null) view.NormalLine = view.Line.color;
                     var oldHover = root.GetComponent<BattleCharacterSkillHoverUI>();
                     if (oldHover != null) oldHover.enabled = false;
-                    if (view.Back != null) view.Back.color = view.NormalBack;
                     if (view.Line != null) view.Line.color = view.NormalLine;
                     view.Trigger = root.GetComponent<EventTrigger>() ?? root.gameObject.AddComponent<EventTrigger>();
                     view.Enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };

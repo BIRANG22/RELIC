@@ -212,7 +212,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private bool showingPartyStatusPreview;
 
     [Header("CharHUD Selection")]
-    [SerializeField, Min(1f)] private float selectedPartySlotScale = 1.1f;
     [SerializeField, Min(0f)] private float partySlotScaleTransitionDuration = 0.18f;
     [Tooltip("대기 중인(선택되지 않은) 캐릭터의 CharHUD 아이콘(Char0N/Icon/Mask/Image) 밝기(HSV의 V, 0~1)입니다. 0.5 = V 50. 색상·채도·알파는 원래 값을 유지합니다.")]
     [SerializeField, Range(0f, 1f)] private float unselectedPortraitBrightness = 0.5f;
@@ -316,6 +315,18 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Header("Cost Recovery")]
     private Image recoveryIconImage;
     private TMP_Text recoveryValueText;
+
+    [System.Serializable]
+    private class ActiveSkillDetail
+    {
+        public GameObject back;
+        public Image icon;
+        public TMP_Text amount;
+        public GameObject entry01, entry02, entry03;
+    }
+
+    [SerializeField, Tooltip("Skill01, Skill02, Skill03, Ultimate 순서")]
+    private ActiveSkillDetail[] activeSkillDetails = new ActiveSkillDetail[4];
 
     [Header("Skill List")]
     private Button skill01Button;
@@ -4624,6 +4635,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             isCompound ? (Action)HideEquipmentTooltip : null
         );
 
+        hover.AllowDisabledHover = button == cancelButton || button == moveButton || button == flipButton;
         hover.SetLineFeedbackMode(lineFeedbackMode, persistentSelectionProvider);
     }
 
@@ -4776,6 +4788,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         if (hoverBackgroundTransform != null)
             hoverBackground = hoverBackgroundTransform.GetComponent<Image>();
+
+        ActiveSkillDetail detail = GetActiveSkillDetail(button);
+        if (detail != null)
+            hover.ConfigureSkillScale(button.transform, detail.back?.transform, detail.icon?.transform,
+                detail.amount?.transform, detail.entry01?.transform.parent as RectTransform);
 
         hover.Configure(
             normalBackground,
@@ -5258,6 +5275,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
             if (hover != null)
             {
+                hover.SetExternalLineFeedback(!hasSkill);
+                hover.AllowDisabledHover = hasSkill;
+                hover.ResourceUnavailable = isResourceUnavailable;
                 hover.SetSkillRangePreview(skillData);
                 hover.SetPreviewCharacter(boundRuntime);
                 hover.SetSkillInfoHandler(data => ShowHoveredActiveSkillTooltip(button, data), HideSkillTooltip);
@@ -5308,7 +5328,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Image lineImage = FindChildImage(button.transform, "Line");
         if (lineImage != null)
         {
-            if (hasSkill)
+            if (!hasSkill)
+                SetImageRgbPreserveAlpha(lineImage, 0x90, 0x90, 0x90);
+            else if (!isResourceUnavailable)
                 SetImageRgbPreserveAlpha(lineImage, 0xA9, 0xB1, 0xBE);
             else
                 SetImageRgbPreserveAlpha(lineImage, 0x77, 0x77, 0x77);
@@ -5323,6 +5345,52 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
     }
 
+    private ActiveSkillDetail GetActiveSkillDetail(Button button)
+    {
+        int index = button == skill01Button ? 0 : button == skill02Button ? 1 :
+            button == skill03Button ? 2 : button == skill04Button ? 3 : -1;
+        if (index < 0 || activeSkillDetails == null || index >= activeSkillDetails.Length)
+            return null;
+
+        return activeSkillDetails[index];
+    }
+
+    private void RefreshActiveSkillDetail(Button button, SkillMasterData data)
+    {
+        ActiveSkillDetail detail = GetActiveSkillDetail(button);
+        if (detail == null)
+            return;
+
+        int count = data?.Entry ?? 0;
+        if (detail.entry01 != null) detail.entry01.SetActive(count >= 1);
+        if (detail.entry02 != null) detail.entry02.SetActive(count >= 2);
+        if (detail.entry03 != null) detail.entry03.SetActive(count >= 3);
+
+        if (detail.back != null) detail.back.SetActive(data != null);
+        if (detail.amount != null)
+        {
+            detail.amount.text = GetSkillCostDisplayText(data);
+            detail.amount.gameObject.SetActive(data != null);
+        }
+
+        Image icon = detail.icon;
+        if (icon == null)
+            return;
+
+        icon.sprite = data != null ? GetResourceIcon(data.ReferenceResource) : null;
+        icon.gameObject.SetActive(icon.sprite != null);
+        if (icon.sprite == null)
+            return;
+
+        SetImageColorPreserveAlpha(icon, GetSkillResourceColor(data.ReferenceResource));
+        icon.rectTransform.sizeDelta = data.ReferenceResource switch
+        {
+            ReferenceResource.Cost => new Vector2(30, 30),
+            ReferenceResource.UniqueResource => new Vector2(25, 30),
+            _ => new Vector2(25, 25)
+        };
+    }
+
     private void RefreshSkillSlotChildren(
         Button button,
         bool hasSkill,
@@ -5334,6 +5402,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (button == null)
             return;
 
+        RefreshActiveSkillDetail(button, skillData);
         Image backgroundImage = FindChildImage(button.transform, "Skill_Background");
         Image hoverBackgroundImage = FindChildImage(button.transform, "Skill_Background2");
         TMP_Text noneText = FindChildComponent<TMP_Text>(button.transform, "Skill_None");
@@ -6381,14 +6450,17 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (skillTooltipResourceIconImage == null)
             return;
 
-        Color targetColor = resource switch
+        SetImageColorPreserveAlpha(skillTooltipResourceIconImage, GetSkillResourceColor(resource));
+    }
+
+    private Color GetSkillResourceColor(ReferenceResource resource)
+    {
+        return resource switch
         {
             ReferenceResource.HP => skillTooltipHpResourceColor,
             ReferenceResource.Cost => skillTooltipManaResourceColor,
             _ => skillTooltipDefaultResourceColor
         };
-
-        SetImageColorPreserveAlpha(skillTooltipResourceIconImage, targetColor);
     }
 
     private void ApplySkillTooltipRarityLineColor(SkillMasterData skillData)

@@ -25,6 +25,11 @@ public class BattleHudMonsterTabContent : MonoBehaviour
     [SerializeField] private Vector2 skillIconSize = new Vector2(64f, 64f);
     [SerializeField] private BattleHudMonsterSkillTooltip skillTooltip;
 
+    [Header("Monster Traits")]
+    [SerializeField] private RectTransform specialIconContainer;
+    [SerializeField] private StatusEffectIcon specialIconPrefab;
+    private readonly List<StatusEffectIcon> specialIcons = new();
+
     [Header("Status Effect Icons")]
     [SerializeField] private RectTransform statusIconContainer;
     [Tooltip("캐릭터 HUD와 같은 HUD_Prefab/StatusEffectIcon 프리팹")]
@@ -68,7 +73,8 @@ public class BattleHudMonsterTabContent : MonoBehaviour
         if (skillTooltip != null)
             skillTooltip.HideImmediate();
         SetActiveCount(skillIcons, 0);
-        ClearStatusIcons();
+        ClearStatusIcons(statusIcons);
+        ClearStatusIcons(specialIcons);
     }
 
     private void Update()
@@ -88,7 +94,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
 
         RefreshName(runtime);
 
-        int signature = CalculateStatusSignature(runtime.StatusEffects, runtime.CurrentShield);
+        int signature = CalculateStatusSignature(runtime.StatusEffects);
         if (signature != lastStatusSignature)
         {
             RebuildStatusEffects(runtime);
@@ -114,7 +120,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
         RefreshName(runtime);
         RebuildSkills(runtime);
         RebuildStatusEffects(runtime);
-        lastStatusSignature = CalculateStatusSignature(runtime.StatusEffects, runtime.CurrentShield);
+        lastStatusSignature = CalculateStatusSignature(runtime.StatusEffects);
     }
 
     private void RefreshName(MonsterRuntimeData runtime)
@@ -186,43 +192,50 @@ public class BattleHudMonsterTabContent : MonoBehaviour
     // 캐릭터 HUD 상태 아이콘과 같은 방식: 같은 EffectId 아이콘은 재사용해서 툴팁이 깜빡이지 않게 합니다.
     private void RebuildStatusEffects(MonsterRuntimeData runtime)
     {
-        if (statusIconContainer == null || statusIconPrefab == null)
+        RefreshIconRow(specialIcons, specialIconContainer, specialIconPrefab,
+            BuildDisplayStatuses(runtime.StatusEffects, true));
+        RefreshIconRow(statusIcons, statusIconContainer, statusIconPrefab,
+            BuildDisplayStatuses(runtime.StatusEffects, false));
+    }
+
+    private static void RefreshIconRow(List<StatusEffectIcon> icons, RectTransform container,
+        StatusEffectIcon prefab, List<StatusEffectRuntimeData> statuses)
+    {
+        if (container == null || prefab == null)
         {
-            ClearStatusIcons();
+            ClearStatusIcons(icons);
             return;
         }
 
-        List<StatusEffectRuntimeData> statuses = BuildDisplayStatuses(runtime.StatusEffects, runtime.CurrentShield);
-        statuses.RemoveAll(status => status == null || !status.IsValid());
-
         Dictionary<string, StatusEffectIcon> existing = new(StringComparer.OrdinalIgnoreCase);
-        for (int i = statusIcons.Count - 1; i >= 0; i--)
+        for (int i = icons.Count - 1; i >= 0; i--)
         {
-            StatusEffectIcon icon = statusIcons[i];
+            StatusEffectIcon icon = icons[i];
             if (icon == null)
             {
-                statusIcons.RemoveAt(i);
+                icons.RemoveAt(i);
                 continue;
             }
 
             string effectId = GetIconEffectId(icon);
             if (string.IsNullOrEmpty(effectId) || existing.ContainsKey(effectId))
             {
-                statusIcons.RemoveAt(i);
+                icons.RemoveAt(i);
                 Destroy(icon.gameObject);
                 continue;
             }
             existing.Add(effectId, icon);
         }
 
-        statusIcons.Clear();
+        icons.Clear();
         for (int i = 0; i < statuses.Count; i++)
         {
             StatusEffectRuntimeData effect = statuses[i];
             if (!existing.TryGetValue(effect.EffectId, out StatusEffectIcon icon) || icon == null)
             {
-                icon = Instantiate(statusIconPrefab, statusIconContainer, false);
+                icon = Instantiate(prefab, container, false);
                 icon.gameObject.name = StatusIconPrefix + effect.EffectId;
+                icon.EnableHoverScale(1.05f);
                 icon.SetTooltipAnchor(icon.transform as RectTransform);
             }
             else
@@ -232,7 +245,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
 
             icon.Set(effect);
             icon.transform.SetSiblingIndex(i);
-            statusIcons.Add(icon);
+            icons.Add(icon);
         }
 
         foreach (StatusEffectIcon unused in existing.Values)
@@ -250,7 +263,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
             : string.Empty;
     }
 
-    private void ClearStatusIcons()
+    private static void ClearStatusIcons(List<StatusEffectIcon> statusIcons)
     {
         for (int i = 0; i < statusIcons.Count; i++)
             if (statusIcons[i] != null)
@@ -295,7 +308,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
     }
 
     // 보호막은 표시용 E_Armor 상태로 합쳐서 보여 줍니다. (실제 데이터는 바꾸지 않음)
-    private static List<StatusEffectRuntimeData> BuildDisplayStatuses(List<StatusEffectRuntimeData> statuses, int currentShield)
+    private static List<StatusEffectRuntimeData> BuildDisplayStatuses(List<StatusEffectRuntimeData> statuses, bool innateTraits)
     {
         List<StatusEffectRuntimeData> result = new();
         Dictionary<string, StatusEffectRuntimeData> merged = new(StringComparer.OrdinalIgnoreCase);
@@ -304,7 +317,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
             for (int i = 0; i < statuses.Count; i++)
             {
                 StatusEffectRuntimeData status = statuses[i];
-                if (status == null || !status.IsValid() || string.IsNullOrWhiteSpace(status.EffectId))
+                if (!StatusEffectIcon.CanDisplay(status) || status.IsMonsterInnateTrait != innateTraits)
                     continue;
 
                 string effectId = status.EffectId.Trim();
@@ -321,6 +334,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
 
                 StatusEffectRuntimeData copy = new StatusEffectRuntimeData(effectId, status.Stack, status.TurnCount)
                 {
+                    IsMonsterInnateTrait = status.IsMonsterInnateTrait,
                     IsPassive = status.IsPassive,
                     SourceSkillId = status.SourceSkillId
                 };
@@ -329,16 +343,14 @@ public class BattleHudMonsterTabContent : MonoBehaviour
             }
         }
 
-        if (currentShield > 0)
-            result.Add(new StatusEffectRuntimeData("E_Armor", currentShield, 1));
         return result;
     }
 
-    private static int CalculateStatusSignature(List<StatusEffectRuntimeData> statuses, int currentShield)
+    private static int CalculateStatusSignature(List<StatusEffectRuntimeData> statuses)
     {
         unchecked
         {
-            int hash = 17 * 31 + currentShield;
+            int hash = 17;
             if (statuses == null)
                 return hash;
             hash = hash * 31 + statuses.Count;
@@ -353,6 +365,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
                 hash = hash * 31 + (status.EffectId != null ? status.EffectId.GetHashCode() : 0);
                 hash = hash * 31 + status.Stack;
                 hash = hash * 31 + status.TurnCount;
+                hash = hash * 31 + (status.IsMonsterInnateTrait ? 1 : 0);
                 hash = hash * 31 + (status.IsPassive ? 1 : 0);
             }
             return hash;
