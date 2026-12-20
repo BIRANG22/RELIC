@@ -44,6 +44,9 @@ public sealed class LobbyCompoundReferenceUI : MonoBehaviour
     [Min(0.05f)]
     [SerializeField] private float refreshInterval = 0.25f;
 
+    [Tooltip("켜면 재료를 발견하지 않은 레시피까지 모든 레시피를 미리 표시합니다. 끄면 재료를 하나라도 발견한 레시피만 표시합니다.")]
+    [SerializeField] private bool showAllRecipes = true;
+
     private readonly List<CompoundRecipeSlotUI> spawnedSlots = new();
     private string lastStateKey = string.Empty;
     private float nextRefreshAt;
@@ -99,7 +102,7 @@ public sealed class LobbyCompoundReferenceUI : MonoBehaviour
 
         List<CompoundData> visibleRecipes = dataManager.CompoundDatabase.GetAll()
             .Where(compound => compound != null)
-            .Where(compound => HasAnyDiscoveredMaterial(dataManager, compound))
+            .Where(compound => showAllRecipes || HasAnyDiscoveredMaterial(dataManager, compound))
             .OrderBy(compound => GetTrailingNumber(compound.CompoundId))
             .ThenBy(compound => compound.CompoundId, StringComparer.OrdinalIgnoreCase)
             .ToList();

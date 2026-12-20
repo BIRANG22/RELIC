@@ -122,6 +122,10 @@ public class StageBackgroundController : MonoBehaviour
             ? timedObjectRevealSequence
             : null;
 
+    // Scene boss introduce sequence (St1), regardless of the current background.
+    // Boss prefabs with their own introduce UI borrow its camera shake and finish objects.
+    public TimedObjectRevealSequence BossIntroduceSceneSequence => timedObjectRevealSequence;
+
     /// <summary>
     /// ���� ���̾ �ش��ϴ� ����� �����մϴ�.
     /// layerIndex�� 0���� �����ϹǷ� �� ��ȣ�� 1�� ���մϴ�.

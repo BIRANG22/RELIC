@@ -479,6 +479,28 @@ public class TimedObjectRevealSequence : MonoBehaviour, IBattleRoomIntroSequence
         MarkCompleted();
     }
 
+    // Copies scene-only references (camera shake, finish objects) from the scene sequence
+    // into a sequence spawned at runtime from a prefab (e.g. a boss introduce UI).
+    public void CopySceneBindingsFrom(TimedObjectRevealSequence source)
+    {
+        if (source == null || source == this)
+            return;
+
+        if (cameraShakeController == null)
+            cameraShakeController = source.cameraShakeController;
+
+        if (source.objectsToActivateAfterFinish == null)
+            return;
+
+        objectsToActivateAfterFinish ??= new List<GameObject>();
+        for (int i = 0; i < source.objectsToActivateAfterFinish.Count; i++)
+        {
+            GameObject target = source.objectsToActivateAfterFinish[i];
+            if (target != null && !objectsToActivateAfterFinish.Contains(target))
+                objectsToActivateAfterFinish.Add(target);
+        }
+    }
+
     public void HideFinishObjectsImmediately()
     {
         SetFinishObjectsActive(false);

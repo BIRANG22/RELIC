@@ -53634,7 +53634,7 @@ MonoBehaviour:
   contentRoot: {fileID: 0}
   emptyText: {fileID: 0}
   storageContentRoot: {fileID: 1090186499}
-  storageSlotPrefab: {fileID: 2047153763679250045, guid: fb218433a2e18e64ab90cc75eea796b3, type: 3}
+  storageSlotPrefab: {fileID: 2047153763679250045, guid: c09def7062adae44a923d094a3be6293, type: 3}
   storageScrollRect: {fileID: 1081451263}
   storageVerticalScrollbar: {fileID: 2062277834}
   referenceRegionLines:
@@ -68861,6 +68861,7 @@ MonoBehaviour:
   forceClampedMovement: 1
   nameTooltip: {fileID: 2035586565}
   refreshInterval: 0.25
+  showAllRecipes: 1
 --- !u!1 &1090186498
 GameObject:
   m_ObjectHideFlags: 0

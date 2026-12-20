@@ -71,21 +71,21 @@ public class StrikeEffect : BattleEffectBase
                 context.MonsterTarget.MainGridIndex,
                 dealtDamage,
                 wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
-                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId),
+                    !BossPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId),
                 context.MonsterTarget.RuntimeData.StatusEffects);
 
             BattleEquipmentEffectService.ApplyPlayerDamageDealtEffects(
                 context,
                 dealtDamage,
                 wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
-                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId));
+                    !BossPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId));
 
             BattleEquipmentEffectService.ApplyPlayerLifesteal(
                 context,
                 dealtDamage);
 
             bool killedTarget = wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
-                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId);
+                    !BossPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId);
 
             if (dealtDamage > 0 && context.PlayerCaster != null)
             {

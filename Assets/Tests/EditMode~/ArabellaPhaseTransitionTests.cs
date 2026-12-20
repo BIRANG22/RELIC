@@ -15,21 +15,21 @@ public class ArabellaPhaseTransitionTests
         int completed = 0;
         System.Action startedHandler = () => started++;
         System.Action completedHandler = () => completed++;
-        ArabellaPhaseTransition.PhaseTwoPresentationStarted += startedHandler;
-        ArabellaPhaseTransition.PhaseTwoPresentationCompleted += completedHandler;
+        BossPhaseTransition.PhaseTwoPresentationStarted += startedHandler;
+        BossPhaseTransition.PhaseTwoPresentationCompleted += completedHandler;
         try
         {
-            ArabellaPhaseTransition.NotifyPhaseTwoPresentationStarted();
+            BossPhaseTransition.NotifyPhaseTwoPresentationStarted();
             Assert.That(started, Is.EqualTo(1));
             Assert.That(completed, Is.Zero);
 
-            ArabellaPhaseTransition.NotifyPhaseTwoPresentationCompleted();
+            BossPhaseTransition.NotifyPhaseTwoPresentationCompleted();
             Assert.That(completed, Is.EqualTo(1));
         }
         finally
         {
-            ArabellaPhaseTransition.PhaseTwoPresentationStarted -= startedHandler;
-            ArabellaPhaseTransition.PhaseTwoPresentationCompleted -= completedHandler;
+            BossPhaseTransition.PhaseTwoPresentationStarted -= startedHandler;
+            BossPhaseTransition.PhaseTwoPresentationCompleted -= completedHandler;
         }
     }
 
@@ -38,14 +38,14 @@ public class ArabellaPhaseTransitionTests
     {
         int raised = 0;
         System.Action handler = () => raised++;
-        ArabellaPhaseTransition.PhaseTwoApplied += handler;
+        BossPhaseTransition.PhaseTwoApplied += handler;
         try
         {
-            ArabellaPhaseTransition.NotifyPhaseTwoApplied();
+            BossPhaseTransition.NotifyPhaseTwoApplied();
         }
         finally
         {
-            ArabellaPhaseTransition.PhaseTwoApplied -= handler;
+            BossPhaseTransition.PhaseTwoApplied -= handler;
         }
 
         Assert.That(raised, Is.EqualTo(1));
@@ -57,7 +57,7 @@ public class ArabellaPhaseTransitionTests
     [TestCase("Mon_11", false)]
     public void IsArabellaMonsterId_RecognizesBothCurrentPhaseIds(string monsterId, bool expected)
     {
-        Assert.That(ArabellaPhaseTransition.IsArabellaMonsterId(monsterId), Is.EqualTo(expected));
+        Assert.That(BossPhaseTransition.IsArabellaMonsterId(monsterId), Is.EqualTo(expected));
     }
 
     [Test]
@@ -69,7 +69,7 @@ public class ArabellaPhaseTransitionTests
         phaseOne.Direction = BattleDirection.Right;
         phaseOne.CurrentHP = 0;
 
-        bool transitioned = ArabellaPhaseTransition.TryCreatePhaseTwo(
+        bool transitioned = BossPhaseTransition.TryCreatePhaseTwo(
             phaseOne,
             CreateMaster("Mon_12_2", 2, 80, 95),
             out MonsterRuntimeData phaseTwo);
@@ -97,7 +97,7 @@ public class ArabellaPhaseTransitionTests
             CreateMaster("Mon_12_2", 2, 80, 95));
         phaseTwo.CurrentHP = 0;
 
-        bool transitioned = ArabellaPhaseTransition.TryCreatePhaseTwo(
+        bool transitioned = BossPhaseTransition.TryCreatePhaseTwo(
             phaseTwo,
             CreateMaster("Mon_12_2", 2, 80, 95),
             out MonsterRuntimeData next);
@@ -115,7 +115,7 @@ public class ArabellaPhaseTransitionTests
     public void ResolvePhaseTwoAnimationState_UsesAwakenedState(string original, string expected)
     {
         Assert.That(
-            ArabellaPhaseTransition.ResolvePhaseTwoAnimationState(original),
+            BossPhaseTransition.ResolvePhaseTwoAnimationState(original),
             Is.EqualTo(expected));
     }
 
@@ -160,7 +160,7 @@ public class ArabellaPhaseTransitionTests
         master.PossSkillId05 = "S_Monster_40";
         MonsterRuntimeData runtime = new MonsterRuntimeData("runtime-arabella", master);
 
-        List<string> filtered = ArabellaPhaseTransition.FilterOwnedSkills(
+        List<string> filtered = BossPhaseTransition.FilterOwnedSkills(
             runtime,
             new[]
             {
@@ -213,7 +213,7 @@ public class ArabellaPhaseTransitionTests
             laterBatch
         };
 
-        int removed = ArabellaPhaseTransition.RemoveCommandsAfterTimelineSlot(
+        int removed = BossPhaseTransition.RemoveCommandsAfterTimelineSlot(
             batches,
             1,
             arabella.RuntimeId);
@@ -229,7 +229,7 @@ public class ArabellaPhaseTransitionTests
     public void PhaseOneDefeatedAnimationState_IsDedicatedArtistReplaceableState()
     {
         Assert.That(
-            ArabellaPhaseTransition.PhaseOneDefeatedAnimationState,
+            BossPhaseTransition.PhaseOneDefeatedAnimationState,
             Is.EqualTo("PhaseOneDefeated"));
     }
 

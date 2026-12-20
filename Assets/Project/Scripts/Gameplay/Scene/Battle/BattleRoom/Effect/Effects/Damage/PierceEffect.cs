@@ -45,7 +45,7 @@ public class PierceEffect : BattleEffectBase
             if (!context.RearAttackQualifiedAtActionStart.HasValue)
                 ConfiguredDamageRules.ConsumeRearHit(context, dealtDamage);
             bool killedByPierce = wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
-                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId);
+                    !BossPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId);
             if (context.ExecutionResult != null)
             {
                 context.ExecutionResult.RecordImpact(new SkillImpactResult
@@ -63,14 +63,14 @@ public class PierceEffect : BattleEffectBase
                 context,
                 dealtDamage,
                 wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
-                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId));
+                    !BossPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId));
 
             BattleEquipmentEffectService.ApplyPlayerLifesteal(
                 context,
                 dealtDamage);
 
             bool killedTarget = wasAlive && context.MonsterTarget.RuntimeData.IsDead &&
-                    !ArabellaPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId);
+                    !BossPhaseTransition.IsPhaseOneBoss(context.MonsterTarget.RuntimeData.MonsterId);
 
             if (dealtDamage > 0 && context.PlayerCaster != null)
             {

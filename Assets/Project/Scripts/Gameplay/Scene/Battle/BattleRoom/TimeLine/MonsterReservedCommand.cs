@@ -151,7 +151,7 @@ public static class MonsterActionDeathPolicy
 {
     public static bool ShouldStopAfterStateChange(string monsterId, bool isDead)
     {
-        return isDead && !ArabellaPhaseTransition.IsPhaseOneBoss(monsterId);
+        return isDead && !BossPhaseTransition.IsPhaseOneBoss(monsterId);
     }
 }
 

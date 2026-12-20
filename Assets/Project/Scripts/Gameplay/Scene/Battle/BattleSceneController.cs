@@ -3117,11 +3117,18 @@ public class BattleSceneController : MonoBehaviour
         }
 
         AutoFindSharedRoomPresentationIfNeeded();
-        bool revealStarted = sharedBackgroundController != null &&
-            sharedBackgroundController.PlayCurrentBossReveal();
-        IBattleRoomIntroSequence revealSequence = revealStarted
-            ? ResolveBattleRoomIntroSequence()
+        // A boss prefab can provide its own introduce UI; otherwise the scene UI (St1) is used.
+        IBattleRoomIntroSequence revealSequence = presenter != null && presenter.HasIntroduceUi && sharedBackgroundController != null
+            ? presenter.PlayIntroduceUi(sharedBackgroundController.BossIntroduceSceneSequence)
             : null;
+        if (revealSequence == null)
+        {
+            bool revealStarted = sharedBackgroundController != null &&
+                sharedBackgroundController.PlayCurrentBossReveal();
+            revealSequence = revealStarted
+                ? ResolveBattleRoomIntroSequence()
+                : null;
+        }
         activeBossRevealSequence = revealSequence as TimedObjectRevealSequence;
 
         while (!bossPresentationCompleted ||

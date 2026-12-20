@@ -74,7 +74,7 @@ namespace Relic.Gameplay.Monster
             BattleCharacter[] players = FindPlayers();
             int turn = Mathf.Max(1, context != null ? context.CurrentTurn : runtime.TurnCount + 1);
 
-            if (runtime.MonsterId == ArabellaPhaseTransition.PhaseTwoMonsterId)
+            if (runtime.MonsterId == BossPhaseTransition.PhaseTwoMonsterId)
                 CreatePhaseTwoPlan(plan, monsterUnit, players, gridManager);
             else
                 CreatePhaseOnePlan(plan, monsterUnit, players, gridManager, turn);
@@ -359,7 +359,7 @@ namespace Relic.Gameplay.Monster
             }
 
             HashSet<string> ownedSkillIds = new(
-                ArabellaPhaseTransition.FilterOwnedSkills(runtime, candidateSkillIds));
+                BossPhaseTransition.FilterOwnedSkills(runtime, candidateSkillIds));
 
             plan.Actions.RemoveAll(action =>
                 action == null || !ownedSkillIds.Contains(action.SkillId));
@@ -995,7 +995,7 @@ namespace Relic.Gameplay.Monster
                 if (runtime == null || runtime.IsDead)
                     continue;
 
-                if (runtime.MonsterId == ArabellaPhaseTransition.PhaseTwoMonsterId)
+                if (runtime.MonsterId == BossPhaseTransition.PhaseTwoMonsterId)
                     return true;
             }
 

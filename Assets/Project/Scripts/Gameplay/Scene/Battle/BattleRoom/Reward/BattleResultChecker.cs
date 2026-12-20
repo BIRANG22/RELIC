@@ -127,7 +127,7 @@ public class BattleResultChecker : MonoBehaviour
     private IEnumerator CompleteStandaloneArabellaTransition()
     {
         resolvingStandaloneArabellaTransition = true;
-        yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+        yield return BossPhaseTransition.CompletePendingTransitionRoutine();
         resolvingStandaloneArabellaTransition = false;
         CheckBattleEnd();
     }
@@ -154,10 +154,10 @@ public class BattleResultChecker : MonoBehaviour
         MonsterUnit[] unitsForPhaseCheck = Object.FindObjectsByType<MonsterUnit>(
             FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         for (int i = 0; i < unitsForPhaseCheck.Length; i++)
-            ArabellaPhaseTransition.TryQueueIfDefeated(unitsForPhaseCheck[i]);
+            BossPhaseTransition.TryQueueIfDefeated(unitsForPhaseCheck[i]);
 
         // Never award victory while a phase transition is waiting for the action to finish.
-        if (ArabellaPhaseTransition.HasPendingTransition)
+        if (BossPhaseTransition.HasPendingTransition)
         {
             BattleTurnExecutor executor = Object.FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
             if ((executor == null || !executor.IsExecuting) && !resolvingStandaloneArabellaTransition)
@@ -176,8 +176,8 @@ public class BattleResultChecker : MonoBehaviour
             bool arabellaPhaseTwoDefeated = IsCurrentNodeBoss() &&
                 System.Array.Exists(unitsForPhaseCheck, unit =>
                     unit != null && unit.RuntimeData != null &&
-                    (unit.RuntimeData.MonsterId == ArabellaPhaseTransition.PhaseTwoMonsterId ||
-                     unit.RuntimeData.MonsterId == ArabellaPhaseTransition.LycanPhaseTwoMonsterId) &&
+                    (unit.RuntimeData.MonsterId == BossPhaseTransition.PhaseTwoMonsterId ||
+                     unit.RuntimeData.MonsterId == BossPhaseTransition.LycanPhaseTwoMonsterId) &&
                     unit.RuntimeData.CurrentHP <= 0);
             if (arabellaPhaseTwoDefeated)
                 BossVictoryStarted?.Invoke();

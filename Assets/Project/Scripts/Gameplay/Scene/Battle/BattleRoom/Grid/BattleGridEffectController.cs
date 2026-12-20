@@ -1090,7 +1090,7 @@ public class BattleGridEffectController : MonoBehaviour
                runtimeData.IsDead &&
                !string.Equals(
                    runtimeData.MonsterId,
-                   ArabellaPhaseTransition.PhaseOneMonsterId,
+                   BossPhaseTransition.PhaseOneMonsterId,
                    System.StringComparison.Ordinal);
     }
 

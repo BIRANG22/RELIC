@@ -45,14 +45,14 @@ public class BattleDebugKillAllMonsters : MonoBehaviour
         foreach (MonsterUnit candidate in phaseCandidates)
         {
             if (candidate?.RuntimeData != null &&
-                ArabellaPhaseTransition.IsPhaseOneBoss(candidate.RuntimeData.MonsterId) &&
+                BossPhaseTransition.IsPhaseOneBoss(candidate.RuntimeData.MonsterId) &&
                 !candidate.RuntimeData.IsDead)
             {
                 isPhaseOneBossPresent = true;
                 break;
             }
         }
-        if (!isPhaseOneBossPresent && !ArabellaPhaseTransition.HasPendingTransition)
+        if (!isPhaseOneBossPresent && !BossPhaseTransition.HasPendingTransition)
             PrepareBattleStateForDebugWin();
 
         BattleDeathService deathService = new(null, null, null);
@@ -73,14 +73,14 @@ public class BattleDebugKillAllMonsters : MonoBehaviour
         }
 
         // K 키도 보스의 1페이즈를 일반 사망으로 처리하지 않습니다.
-        if (ArabellaPhaseTransition.HasPendingTransition)
+        if (BossPhaseTransition.HasPendingTransition)
         {
             BattleTurnExecutor executor = Object.FindFirstObjectByType<BattleTurnExecutor>(
                 FindObjectsInactive.Include);
             // An executing turn will perform the phase transition and turn rollover itself.
             if (executor != null && executor.IsExecuting)
                 return;
-            if (ArabellaPhaseTransition.WaitsForTurnEnd && executor != null && executor.CanAcceptPlayerInput)
+            if (BossPhaseTransition.WaitsForTurnEnd && executor != null && executor.CanAcceptPlayerInput)
             {
                 executor.ExecuteTurn();
                 return;
@@ -95,7 +95,7 @@ public class BattleDebugKillAllMonsters : MonoBehaviour
 
     private IEnumerator CompleteDebugBossPhaseTransition()
     {
-        yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+        yield return BossPhaseTransition.CompletePendingTransitionRoutine();
         new BattleHUDService().RefreshHUDs();
         if (BattleResultChecker.Instance?.CheckBattleEnd() == true)
             yield break;

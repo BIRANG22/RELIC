@@ -71,7 +71,7 @@ public class BattleUnitAnimator : MonoBehaviour
     [SerializeField] private string deadStateName = "Dead";
     [SerializeField]
     private string arabellaPhaseOneDefeatedStateName =
-        ArabellaPhaseTransition.PhaseOneDefeatedAnimationState;
+        BossPhaseTransition.PhaseOneDefeatedAnimationState;
 
     [Header("Hit Flash")]
     [Tooltip("Hit/Guard 상태에서 Hit Flash 값을 적용할 SpriteRenderer입니다. 비어 있으면 자식 SpriteRenderer를 자동으로 찾습니다.")]
@@ -1511,7 +1511,7 @@ public class BattleUnitAnimator : MonoBehaviour
         MonsterUnit monster = ResolvePersistentIdleOwnerMonster();
         return monster != null && monster.RuntimeData != null &&
             string.Equals(monster.RuntimeData.MonsterId,
-                ArabellaPhaseTransition.PhaseTwoMonsterId, System.StringComparison.Ordinal);
+                BossPhaseTransition.PhaseTwoMonsterId, System.StringComparison.Ordinal);
     }
 
     private MonsterUnit ResolvePersistentIdleOwnerMonster()
@@ -2955,14 +2955,14 @@ public class BattleUnitAnimator : MonoBehaviour
     private string ResolveRuntimeStateName(string stateName)
     {
         string monsterId = GetComponent<MonsterUnit>()?.RuntimeData?.MonsterId;
-        if (monsterId != ArabellaPhaseTransition.PhaseTwoMonsterId &&
-            monsterId != ArabellaPhaseTransition.LycanPhaseTwoMonsterId)
+        if (monsterId != BossPhaseTransition.PhaseTwoMonsterId &&
+            monsterId != BossPhaseTransition.LycanPhaseTwoMonsterId)
         {
             return stateName;
         }
 
         string phaseTwoStateName =
-            ArabellaPhaseTransition.ResolvePhaseTwoAnimationState(stateName);
+            BossPhaseTransition.ResolvePhaseTwoAnimationState(stateName);
 
         return TryResolveAnimatorStateName(phaseTwoStateName, out _)
             ? phaseTwoStateName

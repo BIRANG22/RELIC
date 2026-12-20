@@ -1733,7 +1733,7 @@ public class BattleRoomLoader : MonoBehaviour
         {
             MonsterUnit monsterUnit = spawnedMonsterUnits[i];
             if (monsterUnit == null || monsterUnit.RuntimeData == null ||
-                !ArabellaPhaseTransition.IsArabellaMonsterId(monsterUnit.RuntimeData.MonsterId))
+                !BossPhaseTransition.IsPhaseOneBoss(monsterUnit.RuntimeData.MonsterId))
             {
                 continue;
             }

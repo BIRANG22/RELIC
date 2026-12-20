@@ -741,7 +741,6 @@ GameObject:
   - component: {fileID: 5887722895184829982}
   - component: {fileID: 7122032290357765688}
   - component: {fileID: 3732112551474447646}
-  - component: {fileID: 6502157358933865458}
   m_Layer: 0
   m_Name: Raikan
   m_TagString: Untagged
@@ -800,6 +799,7 @@ MonoBehaviour:
   fallbackColliderSize: {x: 1, y: 1}
   timelineHoverHighlightObject: {fileID: 1406436411425870436}
   showAttackRangeOnHover: 1
+  showAttackRangeOnPointerHover: 0
   dimMonsterDuringMoveTargetSelection: 1
   reservationAlpha: 0.45
   disableInteractionDuringReservationVisual: 1
@@ -1035,7 +1035,7 @@ MonoBehaviour:
     proxySortingWorldYOffset: 0
     proxyYMultiplier: 100
   phaseTransitionVfx:
-    prefab: {fileID: 2547616679218057379, guid: 1999063fa3efea9489b5462971f5ead7, type: 3}
+    prefab: {fileID: 2547616679218057379, guid: e303a75f90edfd24eac238e80151732e, type: 3}
     flipType: 0
     renderMode: 2
     proxyBlendMode: 0
@@ -2009,7 +2009,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8177398228897028080}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 05cd55f43ce51304eb373d0f397cab2c, type: 3}
   m_Name: 
@@ -2022,10 +2022,10 @@ MonoBehaviour:
     sfxVolume: 1
     overrideLightIntensity: 1
     lightIntensity: 0.1
-    offset: {x: 0, y: 0.35}
-    zPosition: -13
+    offset: {x: -1.29, y: 1.1672}
+    zPosition: -5.3307
     orthographicSize: 3.7
-    duration: 2
+    duration: 1.5
     curve:
       serializedVersion: 2
       m_Curve:
@@ -2054,14 +2054,14 @@ MonoBehaviour:
     shakeDuration: 0.15
     shakeStrength: 0.1
     shakeFrequency: 20
-    holdDuration: 1
+    holdDuration: 0
   - enabled: 1
     sfxId: 
     sfxVolume: 1
     overrideLightIntensity: 0
     lightIntensity: 0.8
-    offset: {x: 0, y: 0.35}
-    zPosition: -13
+    offset: {x: -1.29, y: 1.1672}
+    zPosition: -5.3307
     orthographicSize: 3.7
     duration: 0
     curve:
@@ -2092,14 +2092,14 @@ MonoBehaviour:
     shakeDuration: 0.15
     shakeStrength: 0.1
     shakeFrequency: 20
-    holdDuration: 1
+    holdDuration: 2
   - enabled: 1
     sfxId: 
     sfxVolume: 1
     overrideLightIntensity: 0
     lightIntensity: 0.8
-    offset: {x: 0, y: 0.35}
-    zPosition: -13
+    offset: {x: -1.29, y: 1.1672}
+    zPosition: -5.3307
     orthographicSize: 3.7
     duration: 0
     curve:
@@ -2130,14 +2130,14 @@ MonoBehaviour:
     shakeDuration: 0.15
     shakeStrength: 0.2
     shakeFrequency: 20
-    holdDuration: 2
+    holdDuration: 1.5
   - enabled: 1
     sfxId: 
     sfxVolume: 1
     overrideLightIntensity: 1
     lightIntensity: 0.8
-    offset: {x: 0, y: 0.35}
-    zPosition: -13
+    offset: {x: -1.29, y: 1.1672}
+    zPosition: -5.3307
     orthographicSize: 3.7
     duration: 0
     curve:
@@ -2195,7 +2195,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  phaseAnimator: {fileID: 0}
+  phaseAnimator: {fileID: 839153496598125332}
   phaseStateName: 2phase
   phaseAnimatorLayer: 0
   phaseStateEnterTimeout: 1
@@ -2217,7 +2217,7 @@ MonoBehaviour:
   unitAnimator: {fileID: 5887722895184829982}
   animationSteps:
   - stateName: appear01
-    startDelay: 3
+    startDelay: 1
     speed: 1
     duration: 2
   firstAnimationStateName: Appear01
@@ -2241,16 +2241,19 @@ MonoBehaviour:
     sfxId: boss_text
     sfxVolume: 1
   - localizationKey: 
-    fallbackText: "\uC0B4\uC544 \uB098\uAC08 \uC0DD\uAC01\uC744 \uB9C8\uB77C. \uC0AC\uB0E5\uC744
+    fallbackText: "\uC0B4\uC544 \uB098\uAC08 \uC0DD\uAC01\uC740 \uB9C8\uB77C. \uC0AC\uB0E5\uC744
       \uC2DC\uC791\uD558\uC9C0."
     displayDuration: 2
     sfxId: boss_text
     sfxVolume: 1
   objectRevealStartDelay: 8
+  hideUntilAppearance: 1
+  hiddenUntilAppearance: []
+  introduceUiPrefab: {fileID: 7691515314187541557, guid: 712f67888048299479f41a0cbc762435, type: 3}
   sequenceSteps:
   - label: move
     action: 0
-    overrideLightIntensity: 1
+    overrideLightIntensity: 0
     lightIntensity: 0.2
     lightCurve:
       serializedVersion: 2
@@ -2278,7 +2281,7 @@ MonoBehaviour:
       m_RotationOrder: 4
     startDelay: 1
     duration: 2
-    targetOffset: {x: 1.2, y: 1.2, z: -13}
+    targetOffset: {x: 1.755, y: 1.0835948, z: -8.16534}
     shakeStrength: 0
     shakeFrequency: 0
     fadeOutShake: 0
@@ -2336,7 +2339,7 @@ MonoBehaviour:
     destroyVfxOnPresentationEnd: 1
   - label: light on
     action: 10
-    overrideLightIntensity: 1
+    overrideLightIntensity: 0
     lightIntensity: 0.8
     lightCurve:
       serializedVersion: 2
@@ -2370,7 +2373,7 @@ MonoBehaviour:
     fadeOutShake: 0
     sfxId: 
     sfxVolume: 1
-    vfxPrefab: {fileID: 6877144895907850899, guid: 4ccd41b6d4991b542af33e60bb08345c, type: 3}
+    vfxPrefab: {fileID: 7630273092054404276, guid: 113ac670aecfe9443a0379ae181f2224, type: 3}
     vfxOrigin: {fileID: 0}
     vfxLocalOffset: {x: 0, y: 0, z: 0}
     vfxLocalEulerAngles: {x: 0, y: 0, z: 0}
@@ -2406,8 +2409,94 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
     startDelay: 0
-    duration: 3.6
+    duration: 2.45
     targetOffset: {x: 1.2, y: 1.2, z: -13}
+    shakeStrength: 0
+    shakeFrequency: 0
+    fadeOutShake: 0
+    sfxId: 
+    sfxVolume: 1
+    vfxPrefab: {fileID: 0}
+    vfxOrigin: {fileID: 0}
+    vfxLocalOffset: {x: 0, y: 0, z: 0}
+    vfxLocalEulerAngles: {x: 0, y: 0, z: 0}
+    parentVfxToOrigin: 0
+    vfxLifetime: 0
+    destroyVfxOnPresentationEnd: 1
+  - label: introduce pull
+    action: 0
+    overrideLightIntensity: 0
+    lightIntensity: 0.8
+    lightCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    startDelay: 0
+    duration: 0.1
+    targetOffset: {x: 2.31, y: 1.1671897, z: -5.330682}
+    shakeStrength: 0
+    shakeFrequency: 0
+    fadeOutShake: 0
+    sfxId: 
+    sfxVolume: 1
+    vfxPrefab: {fileID: 0}
+    vfxOrigin: {fileID: 0}
+    vfxLocalOffset: {x: 0, y: 0, z: 0}
+    vfxLocalEulerAngles: {x: 0, y: 0, z: 0}
+    parentVfxToOrigin: 0
+    vfxLifetime: 0
+    destroyVfxOnPresentationEnd: 1
+  - label: introduce hold
+    action: 10
+    overrideLightIntensity: 0
+    lightIntensity: 0.8
+    lightCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    startDelay: 0
+    duration: 3.1
+    targetOffset: {x: 2.31, y: 1.1671897, z: -5.330682}
     shakeStrength: 0
     shakeFrequency: 0
     fadeOutShake: 0
@@ -2423,42 +2512,3 @@ MonoBehaviour:
   restoreCameraOnPresentationEnd: 1
   useBattleEffectSlide: 1
   battleEffectSlideController: {fileID: 0}
---- !u!114 &6502157358933865458
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8177398228897028080}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46a3b90ac864fa341b003dc84fd7d7f6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  targetAnimator: {fileID: 0}
-  targetFacing: {fileID: 0}
-  debugBindings:
-  - key: 49
-    action: 2
-    flipBeforeAction: 1
-  - key: 50
-    action: 3
-    flipBeforeAction: 1
-  - key: 51
-    action: 4
-    flipBeforeAction: 1
-  - key: 52
-    action: 10
-    flipBeforeAction: 1
-  - key: 53
-    action: 11
-    flipBeforeAction: 1
-  - key: 54
-    action: 12
-    flipBeforeAction: 1
-  - key: 55
-    action: 13
-    flipBeforeAction: 1
-  - key: 56
-    action: 14
-    flipBeforeAction: 1

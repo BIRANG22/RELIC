@@ -102,7 +102,6 @@ GameObject:
   - component: {fileID: 416019540681479323}
   - component: {fileID: 3336246533455826411}
   - component: {fileID: 8020941402780159688}
-  - component: {fileID: 5745507067164070965}
   m_Layer: 0
   m_Name: Blight
   m_TagString: Untagged
@@ -160,6 +159,7 @@ MonoBehaviour:
   fallbackColliderSize: {x: 1, y: 1}
   timelineHoverHighlightObject: {fileID: 40438737329707744}
   showAttackRangeOnHover: 1
+  showAttackRangeOnPointerHover: 0
   dimMonsterDuringMoveTargetSelection: 1
   reservationAlpha: 0.45
   disableInteractionDuringReservationVisual: 1
@@ -1363,42 +1363,6 @@ MonoBehaviour:
   forceAnimatorUpdate: 1
   autoFindAnimatorInChildren: 1
   vfxLayerName: VFX
---- !u!114 &5745507067164070965
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2714778586373151725}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46a3b90ac864fa341b003dc84fd7d7f6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  targetAnimator: {fileID: 0}
-  targetFacing: {fileID: 0}
-  debugBindings:
-  - key: 49
-    action: 2
-    flipBeforeAction: 1
-  - key: 50
-    action: 3
-    flipBeforeAction: 1
-  - key: 51
-    action: 4
-    flipBeforeAction: 1
-  - key: 52
-    action: 10
-    flipBeforeAction: 1
-  - key: 53
-    action: 11
-    flipBeforeAction: 1
-  - key: 54
-    action: 9
-    flipBeforeAction: 1
-  - key: 122
-    action: 20
-    flipBeforeAction: 0
 --- !u!1 &8225023077757793885
 GameObject:
   m_ObjectHideFlags: 0

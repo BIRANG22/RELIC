@@ -47,6 +47,10 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
     [SerializeField] private Color materialGamepadFocusBackColor = UIHoverColor.LobbyBackHighlight;
     [Tooltip("클릭 확정 직후 0.16초 동안 섞이는 깜빡임 색입니다. (최대 60%)")]
     [SerializeField] private Color materialConfirmFlashColor = Color.white;
+    [Header("미발견 재료")]
+    [Tooltip("켜면 발견하지 못한 재료 칸에 '?'를 띄우지 않고 빈칸으로 둡니다. (결과물 칸은 그대로 '?' 표시)")]
+    [SerializeField] private bool hideUndiscoveredMaterialQuestion = true;
+
     private LobbyCultureTankPanelPresenter cultureTankPresenter;
     internal string CompoundId { get; private set; }
 
@@ -76,6 +80,14 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
         bool material1Discovered = ApplyMaterial(dataManager, compound.MaterialId1, material1Icon, material1Question, tooltip);
         bool material2Discovered = ApplyMaterial(dataManager, compound.MaterialId2, material2Icon, material2Question, tooltip);
         bool material3Discovered = ApplyMaterial(dataManager, compound.MaterialId3, material3Icon, material3Question, tooltip);
+
+        // 발견하지 못한 재료는 '?' 없이 빈칸으로 둡니다.
+        if (hideUndiscoveredMaterialQuestion)
+        {
+            if (!material1Discovered && material1Question != null) material1Question.SetActive(false);
+            if (!material2Discovered && material2Question != null) material2Question.SetActive(false);
+            if (!material3Discovered && material3Question != null) material3Question.SetActive(false);
+        }
 
         Transform compoundRoot = transform.Find("Compound");
         ConfigureCompoundInteraction(compoundRoot, compound, compoundDiscovered, tooltip);
