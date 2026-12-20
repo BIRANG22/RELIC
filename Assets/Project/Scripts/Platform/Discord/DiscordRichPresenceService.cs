@@ -76,7 +76,7 @@ public sealed class DiscordRichPresenceService : MonoBehaviour
             client = new Client();
             client.SetApplicationId(ApplicationId);
             Status = DiscordPresenceStatus.Initializing;
-            Debug.Log($"[DiscordPresence] SDK initialized. ApplicationId:{ApplicationId}");
+            RelicTrace.Log($"[DiscordPresence] SDK initialized. ApplicationId:{ApplicationId}");
         }
         catch (Exception exception)
         {
@@ -158,7 +158,7 @@ public sealed class DiscordRichPresenceService : MonoBehaviour
         if (successful)
         {
             if (previous != DiscordPresenceStatus.Ready)
-                Debug.Log("[DiscordPresence] Ready - Rich Presence is active.");
+                RelicTrace.Log("[DiscordPresence] Ready - Rich Presence is active.");
             return;
         }
 

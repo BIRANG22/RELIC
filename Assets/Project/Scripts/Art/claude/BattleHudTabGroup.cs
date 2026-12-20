@@ -117,6 +117,8 @@ public class BattleHudTabGroup : MonoBehaviour
 
         CacheGroups();
         currentIndex = index;
+        if (index == 0)
+            GetComponent<BattleCharacterPanelUI>()?.PreviewRewardSkills();
 
         // 탭 그룹끼리만 순서를 바꿔, 툴팁 등 다른 형제 UI보다 위로 올라가지 않게 합니다.
         int topSibling = -1;

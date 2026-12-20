@@ -37,7 +37,7 @@ namespace Relic.Gameplay.Battle
 
             AddAction(action);
 
-            Debug.Log(
+            RelicTrace.Log(
                 $"[Timeline] Monster Action Add: {monster.RuntimeData.Name} / {skillId} / {actionType}"
             );
         }
@@ -60,7 +60,7 @@ namespace Relic.Gameplay.Battle
 
             AddAction(action);
 
-            Debug.Log(
+            RelicTrace.Log(
                 $"[Timeline] Player Action Add: {playerRuntimeId} / {skillId} / {actionType}"
             );
         }
@@ -72,7 +72,7 @@ namespace Relic.Gameplay.Battle
 
             queue.AddAction(action);
 
-            Debug.Log(
+            RelicTrace.Log(
                 $"[Timeline] Action Add: {action.ActorType} / {action.ActorRuntimeId} / {action.SkillId} / {action.ActionType}"
             );
         }

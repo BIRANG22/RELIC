@@ -35,6 +35,7 @@ public static partial class BattleEquipmentEffectService
 
     public static void PublishCommandRelicResults(PlayerReservedCommand command, bool costs = false)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (command == null) return;
         var results = costs ? command.CostRelicResults : command.PendingRelicResults;
         foreach (var result in results)
@@ -302,6 +303,7 @@ public static partial class BattleEquipmentEffectService
 
     public static void HandleRelicMemoryExecuted(PlayerReservedCommand command)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (!IsRelicMemory(command) || command.UserRuntime == null || command.RelicExecutionRecorded) return;
         command.RelicExecutionRecorded = true;
         int repeats = RelicEffectRepeatCount(command) - 1;
@@ -330,6 +332,7 @@ public static partial class BattleEquipmentEffectService
     public static void HandleRelicMemoryCost(PlayerReservedCommand command, int hpPaid, int manaPaid,
         int resourceInternalPaid, int shieldPaid, System.Action<Relic.Gameplay.Monster.MonsterUnit> onKilled = null)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (command?.UserRuntime == null) return;
         PublishCommandRelicResults(command, true);
         if (!IsRelicMemory(command)) return;
@@ -449,6 +452,7 @@ public static partial class BattleEquipmentEffectService
 
     private static void AwardAllPartySlotArmor(IReadOnlyList<CharacterRuntimeData> party, int slot)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (!AllLivingAlliesUsedSlot(party, slot)) return;
         foreach (var owner in party)
         {
@@ -542,6 +546,7 @@ public static partial class BattleEquipmentEffectService
     public static void HandleRelicHealing(CharacterRuntimeData owner, CharacterRuntimeData target, int hpBefore,
         int baseHeal = 0, bool memory = false)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (owner == null || target == null || owner.IsDead || target.CurrentHP <= hpBefore) return;
         HandleSelfHealing(owner, target, hpBefore, target.CurrentHP - hpBefore);
         int bonus = Mathf.Max(0, target.CurrentHP - hpBefore - baseHeal);
@@ -568,6 +573,7 @@ public static partial class BattleEquipmentEffectService
 
     public static void HandleRelicForcedMove(BattleEffectContext context)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         var owner = context?.PlayerCaster?.RuntimeData;
         var enemy = context?.MonsterTarget;
         if (owner == null || owner.IsDead || enemy?.RuntimeData == null || enemy.RuntimeData.IsDead) return;
@@ -590,6 +596,7 @@ public static partial class BattleEquipmentEffectService
     public static bool HandleRelicKill(CharacterRuntimeData owner, MonsterRuntimeData victim,
         IReadOnlyList<MonsterRuntimeData> enemies, bool wasBleeding = false)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (!TryRecordRelicKill(owner, victim)) return false;
         owner.RelicDealtDamage = true;
         RecoverUniqueResource(owner, Mathf.Max(0, SumConfiguredEffectValues(owner, RuneKillUniqueResourceEffectId)));

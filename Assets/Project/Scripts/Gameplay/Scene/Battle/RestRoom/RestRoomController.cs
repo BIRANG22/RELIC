@@ -9,10 +9,10 @@ using Relic.Gameplay.Data;
 public class RestRoomController : MonoBehaviour
 {
     [Header("Ally Spawn")]
+    [UnityEngine.Serialization.FormerlySerializedAs("characterSpawnRoot")]
+    [SerializeField] private GameObject restSpawnRoot;
     [SerializeField] private Transform[] allySpawnPoints;
     [SerializeField] private float allySpawnScale = 0.7f;
-    [Tooltip("휴식방 캐릭터 호버 시 표시할 Character Resources UI입니다. 비워두면 씬에서 자동으로 찾습니다.")]
-    [SerializeField] private BattleCharacterResourcesUI characterResourcesUI;
 
     [Header("Upgrade")]
     [SerializeField] private EventSkillAwakenSelectionPanelUI skillAwakenSelectionPanel;
@@ -98,6 +98,7 @@ public class RestRoomController : MonoBehaviour
 
     private void OnEnable()
     {
+        if (restSpawnRoot != null) restSpawnRoot.SetActive(true);
         // A RestRoom instance may be reused after abandoning an exploration.
         // Restart its scene animators so entry visuals do not stay at their previous end states.
         ResetRestRoomSceneAnimations();
@@ -120,9 +121,7 @@ public class RestRoomController : MonoBehaviour
         EnsureSkillAwakenSelectionPanel();
         EnsurePlayerHudReferences();
         // Previous visit may have hidden or reparented the shared resource UI.
-        ResolveCharacterResourcesUI();
-        if (characterResourcesUI != null && characterResourcesUI.gameObject.activeInHierarchy)
-            characterResourcesUI.HideAll();
+
         SetHealTextVisibleImmediate(false);
         SetMeditationTextVisible(false);
         UpdateRestDescription();
@@ -138,7 +137,14 @@ public class RestRoomController : MonoBehaviour
 
     private void ResetRestRoomSceneAnimations()
     {
-        Animator[] animators = GetComponentsInChildren<Animator>(true);
+        ResetRoomAnimators(transform);
+        if (restSpawnRoot != null && !restSpawnRoot.transform.IsChildOf(transform))
+            ResetRoomAnimators(restSpawnRoot.transform);
+    }
+
+    private static void ResetRoomAnimators(Transform root)
+    {
+        Animator[] animators = root.GetComponentsInChildren<Animator>(true);
         for (int i = 0; i < animators.Length; i++)
         {
             Animator actor = animators[i];
@@ -177,7 +183,7 @@ public class RestRoomController : MonoBehaviour
         hasPendingSkillAwakenResult = false;
         pendingSkillAwakenResultTarget = default;
         ClearPlayerHUDs();
-        RestoreRestResourceCanvasParent();
+        if (restSpawnRoot != null) restSpawnRoot.SetActive(false);
     }
 
     public void OnRestButtonClicked()
@@ -359,7 +365,7 @@ public class RestRoomController : MonoBehaviour
             runtimeData.CurrentHP = Mathf.Clamp(runtimeData.CurrentHP + healAmount, 0, maxHp);
         }
 
-        Debug.Log($"[RestRoomController] 모든 파티원 HP {Mathf.RoundToInt(safeRatio * 100f)}% 회복 완료");
+        RelicTrace.Log($"[RestRoomController] 모든 파티원 HP {Mathf.RoundToInt(safeRatio * 100f)}% 회복 완료");
     }
 
     private void SpawnPartyAllies()
@@ -412,81 +418,10 @@ public class RestRoomController : MonoBehaviour
             if (prefabDatabase.TryGetBattlePrefab(characterId, out GameObject battlePrefab))
                 marker.ConfigureTransitionAnimator(battlePrefab);
 
-            ConfigureCharacterResourceHover(
-                ally,
-                i,
-                MapRoomController.ResolveMovingCharacterAnchor(ally, point));
             spawnedAllyAnimators[i] = ally.GetComponentInChildren<BattleUnitAnimator>(true);
         }
     }
 
-
-    private void ConfigureCharacterResourceHover(GameObject ally, int partySlotIndex, Transform worldAnchor)
-    {
-        if (ally == null)
-            return;
-
-        ResolveCharacterResourcesUI();
-        if (characterResourcesUI == null)
-            return;
-
-        bool configured = false;
-
-        Collider2D[] colliders2D = ally.GetComponentsInChildren<Collider2D>(true);
-        for (int i = 0; i < colliders2D.Length; i++)
-        {
-            Collider2D collider = colliders2D[i];
-            if (collider == null)
-                continue;
-
-            BattleMapCharacterResourceHover hover =
-                collider.GetComponent<BattleMapCharacterResourceHover>();
-            if (hover == null)
-                hover = collider.gameObject.AddComponent<BattleMapCharacterResourceHover>();
-
-            hover.Configure(
-                characterResourcesUI,
-                partySlotIndex,
-                worldAnchor != null ? worldAnchor : ally.transform,
-                BattleCharacterResourcesUI.AnchorMode.Rest);
-            configured = true;
-        }
-
-        Collider[] colliders = ally.GetComponentsInChildren<Collider>(true);
-        for (int i = 0; i < colliders.Length; i++)
-        {
-            Collider collider = colliders[i];
-            if (collider == null)
-                continue;
-
-            BattleMapCharacterResourceHover hover =
-                collider.GetComponent<BattleMapCharacterResourceHover>();
-            if (hover == null)
-                hover = collider.gameObject.AddComponent<BattleMapCharacterResourceHover>();
-
-            hover.Configure(
-                characterResourcesUI,
-                partySlotIndex,
-                worldAnchor != null ? worldAnchor : ally.transform,
-                BattleCharacterResourcesUI.AnchorMode.Rest);
-            configured = true;
-        }
-
-        if (!configured)
-        {
-            Debug.LogWarning(
-                $"[RestRoomController] 휴식방 캐릭터에 Collider/Collider2D가 없어 자원 UI 호버를 연결할 수 없습니다: {ally.name}",
-                ally);
-        }
-    }
-
-    private void ResolveCharacterResourcesUI()
-    {
-        if (characterResourcesUI != null)
-            return;
-
-        characterResourcesUI = Object.FindFirstObjectByType<BattleCharacterResourcesUI>(FindObjectsInactive.Include);
-    }
 
     private void PlayHealVfxOnSpawnedAllies()
     {
@@ -1078,11 +1013,7 @@ public class RestRoomController : MonoBehaviour
             return;
 
         Transform[] anchors = new Transform[3];
-        ResolveCharacterResourcesUI();
-        EnsureRestResourceCanvasActive();
-        Canvas canvas = characterResourcesUI != null
-            ? characterResourcesUI.GetComponentInParent<Canvas>(true)
-            : GetComponentInParent<Canvas>(true);
+        Canvas canvas = GetComponentInParent<Canvas>(true);
         for (int i = 0; i < before.Length; i++)
         {
             string id = manager.PartyRuntimeStore.GetCharacterId(i);
@@ -1113,66 +1044,6 @@ public class RestRoomController : MonoBehaviour
             }
         }
 
-        // Display party HUD even if every member is at full health.
-        // Zero-value popup text remains suppressed by the earlier restored check.
-        if (characterResourcesUI != null && characterResourcesUI.gameObject.activeInHierarchy)
-            characterResourcesUI.ShowEventHealthChangeAll(anchors, before, useRestPositions: true);
-    }
-
-    // Character Resources may live under an inactive MenuRoot. Activating only
-    // the child is not sufficient; place it directly beneath the active UI viewport
-    // so rest-room recovery can display without opening the menu itself.
-    // Keep the scene hierarchy stable across repeated RestRoom entries.
-    private Transform restResourceOriginalParent;
-    private int restResourceOriginalSiblingIndex = -1;
-    private bool restResourceMovedByRest;
-
-    private void RestoreRestResourceCanvasParent()
-    {
-        if (!restResourceMovedByRest)
-            return;
-        restResourceMovedByRest = false;
-        if (characterResourcesUI == null || restResourceOriginalParent == null)
-            return;
-        Transform resource = characterResourcesUI.transform;
-        resource.SetParent(restResourceOriginalParent, false);
-        if (restResourceOriginalSiblingIndex >= 0)
-            resource.SetSiblingIndex(Mathf.Min(restResourceOriginalSiblingIndex, resource.parent.childCount - 1));
-        restResourceOriginalParent = null;
-        restResourceOriginalSiblingIndex = -1;
-        // The UI controller hides its own child panels after each recovery.
-        characterResourcesUI.HideAll();
-    }
-
-    private void EnsureRestResourceCanvasActive()
-    {
-        if (characterResourcesUI == null)
-            return;
-
-        Transform resource = characterResourcesUI.transform;
-        if (!characterResourcesUI.gameObject.activeInHierarchy)
-        {
-            Canvas canvas = resource.GetComponentInParent<Canvas>(true);
-            Transform activeParent = canvas != null ? canvas.transform : null;
-            if (canvas != null)
-            {
-                Transform viewport = canvas.transform.Find("Resolution Viewport");
-                if (viewport != null && viewport.gameObject.activeInHierarchy)
-                    activeParent = viewport;
-            }
-            if (activeParent != null && activeParent.gameObject.activeInHierarchy && resource.parent != activeParent)
-            {
-                if (!restResourceMovedByRest)
-                {
-                    restResourceOriginalParent = resource.parent;
-                    restResourceOriginalSiblingIndex = resource.GetSiblingIndex();
-                }
-                restResourceMovedByRest = true;
-                resource.SetParent(activeParent, false);
-            }
-        }
-        if (!characterResourcesUI.gameObject.activeSelf)
-            characterResourcesUI.gameObject.SetActive(true);
     }
 
     private void EnsureHealButtonReferences()
@@ -2010,7 +1881,7 @@ public class RestRoomController : MonoBehaviour
         SaveSystem.Instance?.ClearBattleRoomResumeState();
         SaveSystem.Instance?.SaveCheckpoint();
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[RestRoomController] Complete Node / Node:{runtime.CurrentNodeIndex} / Map:{runtime.CurrentMapId}"
         );
     }

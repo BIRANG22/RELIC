@@ -246,7 +246,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         if (terminalEndingPanel != null)
             terminalEndingPanel.SetActive(false);
 
-        gameObject.SetActive(true);
+        BattleUiGroups.Show(gameObject);
 
         if (HasStructuredBindings())
             ApplyStructuredResult(
@@ -1773,7 +1773,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         bool claimFirstTutorialExperience = tutorialFirstClearBonus > 0;
 
         if (DataManager.Instance.BattleRuntimeStore?.Get()?.IsTutorialBattle == true)
-            Debug.Log($"[TutorialExperience] FirstCompletionAlreadyClaimed={TutorialSettings.HasClaimedFirstCompletionExperience}, BonusRequested={GetTutorialExperienceOverride() ?? 0}, Participants={result.CharacterStatistics?.Count ?? 0}");
+            RelicTrace.Log($"[TutorialExperience] FirstCompletionAlreadyClaimed={TutorialSettings.HasClaimedFirstCompletionExperience}, BonusRequested={GetTutorialExperienceOverride() ?? 0}, Participants={result.CharacterStatistics?.Count ?? 0}");
         ApplyStageClearExperienceOnce();
 
         bool isTutorial = DataManager.Instance.BattleRuntimeStore?.Get()?.IsTutorialBattle == true;
@@ -1877,7 +1877,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         stageClearExperienceApplied = true;
         tutorialFirstClearBonusApplied = tutorialFirstClearBonus > 0;
         if (tutorialFirstClearBonusApplied)
-            Debug.Log($"[TutorialExperience] First completion: +{tutorialFirstClearBonus} EXP per participating character, in addition to play EXP. Characters={applied.Count}");
+            RelicTrace.Log($"[TutorialExperience] First completion: +{tutorialFirstClearBonus} EXP per participating character, in addition to play EXP. Characters={applied.Count}");
     }
 
     private void BringResultPanelToFront()

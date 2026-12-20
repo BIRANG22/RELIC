@@ -43,7 +43,7 @@ public class BattleUniqueResourceService
         if (gainedInternal <= 0) return 0;
         RefreshPlayerHUDs();
         ShowUniqueResourcePopup(runtime, master, gainedInternal / 2f);
-        Debug.Log(
+        RelicTrace.Log(
             $"[Karma] TurnEnd / {runtime.CharacterId} +{gainedInternal / 2f:0.#} / " +
             $"{KarmaFixedPoint.GetDisplayValue(runtime, true):0.#}/{master.MaxResource}");
         return gainedInternal;

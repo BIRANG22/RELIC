@@ -30,7 +30,7 @@ public class BattleMapController : MonoBehaviour
             return;
         }
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[BattleMapController] OpenMap / CurrentNode:{runtime.CurrentNodeIndex} / CurrentMap:{runtime.CurrentMapId}"
         );
 
@@ -55,7 +55,7 @@ public class BattleMapController : MonoBehaviour
 
         DataManager.Instance.MapRuntimeStore.Set(runtime);
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[BattleMapController] Node Click / Node:{node.NodeIndex} / Map:{node.MapId} / Type:{node.Type}"
         );
 
@@ -64,7 +64,7 @@ public class BattleMapController : MonoBehaviour
 
         OpenRoomByNodeType(node.Type);
 
-        Debug.Log(
+        RelicTrace.Log(
     $"SAVE TEST / Node:{runtime.CurrentNodeIndex}"
 );
     }
@@ -83,7 +83,7 @@ public class BattleMapController : MonoBehaviour
 
         DataManager.Instance.MapRuntimeStore.Set(runtime);
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[BattleMapController] Complete Node / Node:{runtime.CurrentNodeIndex} / Map:{runtime.CurrentMapId}"
         );
     }

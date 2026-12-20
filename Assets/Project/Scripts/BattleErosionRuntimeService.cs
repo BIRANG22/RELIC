@@ -40,7 +40,7 @@ public static class BattleErosionRuntimeService
         ValueChanged?.Invoke(before, after);
 
         if (!string.IsNullOrWhiteSpace(reason))
-            Debug.Log($"[BattleErosion] {before} -> {after} ({reason})");
+            RelicTrace.Log($"[BattleErosion] {before} -> {after} ({reason})");
 
     }
 
@@ -61,7 +61,7 @@ public static class BattleErosionRuntimeService
         ValueChanged?.Invoke(before, after);
 
         if (!string.IsNullOrWhiteSpace(reason))
-            Debug.Log($"[BattleErosion] {before} -> {after} ({reason})");
+            RelicTrace.Log($"[BattleErosion] {before} -> {after} ({reason})");
 
     }
 
@@ -157,6 +157,6 @@ public static class BattleErosionRuntimeService
             BattleEffectInfoFeed.ShowErosionDamage();
 
         if (healthChanged)
-            Debug.Log("[BattleErosion] Max erosion: -10 HP to each living party member at turn start.");
+            RelicTrace.Log("[BattleErosion] Max erosion: -10 HP to each living party member at turn start.");
     }
 }

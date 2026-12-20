@@ -12,7 +12,7 @@ public class Bootstrap : MonoBehaviour
 
     private IEnumerator Start()
     {
-        Debug.Log("[Bootstrap] Startup: begin");
+        RelicTrace.Log("[Bootstrap] Startup: begin");
         RunStep("Bootstrap.Resolution", ResolutionManager.EnsureInitialized);
         RunStep("Bootstrap.Blur", () => UIBlurBackgroundManager.Instance.name = "SharedBlurRoot");
         RunStep("Bootstrap.Settings", () => { Settings.Instance.Load(); GameBrightnessManager.ApplySavedBrightness(); });
@@ -48,7 +48,7 @@ public class Bootstrap : MonoBehaviour
             yield break;
         }
 
-        Debug.Log($"[Bootstrap] Startup: first state entered ({firstState})");
+        RelicTrace.Log($"[Bootstrap] Startup: first state entered ({firstState})");
         StartupDiagnostics.Complete($"state={firstState} scene={UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}");
     }
 

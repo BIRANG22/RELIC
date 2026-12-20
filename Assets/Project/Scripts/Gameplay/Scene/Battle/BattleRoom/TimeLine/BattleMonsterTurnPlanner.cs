@@ -209,7 +209,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         else
             ShowActionReserveIntroText();
 
-        Debug.Log($"[BattleMonsterTurnPlanner] 저장된 1턴 몬스터 예약 {restoredCount}개를 복원했습니다.", this);
+        RelicTrace.Log($"[BattleMonsterTurnPlanner] 저장된 1턴 몬스터 예약 {restoredCount}개를 복원했습니다.", this);
     }
 
     private static MonsterRuntimeData ResolveSavedMonsterRuntime(

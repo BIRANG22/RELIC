@@ -10,9 +10,11 @@ using UnityEngine.Serialization;
 public class BattleRoomLoader : MonoBehaviour
 {
     private const string BattleHudCanvasObjectName = "BattleHUDCanvas";
-    private const string BattleCharacterPanelObjectName = "BattleCharacterPanel";
+    private const string BattleCharacterPanelObjectName = "MainPanel";
 
     [Header("Spawner")]
+    [SerializeField] private GameObject battleView;
+    internal GameObject BattleView => battleView;
     [SerializeField] private BattleUnitSpawner unitSpawner;
     [SerializeField] private BattleMonsterSpawner monsterSpawner;
     [SerializeField] private BattleRoomPartyTransitionPresenter partyTransitionPresenter;
@@ -126,7 +128,8 @@ public class BattleRoomLoader : MonoBehaviour
         RefreshPlayerHUDs();
         EnsureBattleCharacterPanel();
         BattleConsumablePanelUI.EnsureForCanvas(
-            FindChildRecursive(transform, BattleHudCanvasObjectName), battleCharacterPanel);
+            battleCharacterPanel != null ? battleCharacterPanel.transform : FindChildRecursive(transform, BattleHudCanvasObjectName),
+            battleCharacterPanel);
 
         if (battleCharacterPanel != null)
             battleCharacterPanel.Refresh();
@@ -145,6 +148,7 @@ public class BattleRoomLoader : MonoBehaviour
 
     private void OnEnable()
     {
+        if (battleView != null) battleView.SetActive(true);
         BattleTimelineController.CharacterSelectionChanged -= HandleTimelineCharacterSelectionChanged;
         BattleTimelineController.CharacterSelectionChanged += HandleTimelineCharacterSelectionChanged;
 
@@ -229,17 +233,8 @@ public class BattleRoomLoader : MonoBehaviour
 
     private void EnsureBattleCharacterPanel()
     {
-        BattleCharacterPanelUI roomPanel = FindOwnBattleCharacterPanel();
-        if (roomPanel != null)
-        {
-            battleCharacterPanel = roomPanel;
-            EnsureBattleCharacterPanelHierarchy();
-            return;
-        }
-
-        battleCharacterPanel = FindSceneBattleCharacterPanel();
-
-        EnsureBattleCharacterPanelHierarchy();
+        if (battleCharacterPanel == null)
+            battleCharacterPanel = FindOwnBattleCharacterPanel() ?? FindSceneBattleCharacterPanel();
     }
 
     private BattleCharacterPanelUI FindOwnBattleCharacterPanel()
@@ -276,22 +271,6 @@ public class BattleRoomLoader : MonoBehaviour
         }
 
         return null;
-    }
-
-    private void EnsureBattleCharacterPanelHierarchy()
-    {
-        if (battleCharacterPanel == null)
-            return;
-
-        Transform battleHudCanvas = FindChildRecursive(transform, BattleHudCanvasObjectName);
-        if (battleHudCanvas == null)
-            return;
-
-        Transform panelTransform = battleCharacterPanel.transform;
-        if (panelTransform.parent != battleHudCanvas)
-            panelTransform.SetParent(battleHudCanvas, false);
-
-        panelTransform.SetAsLastSibling();
     }
 
     private static Transform FindChildRecursive(Transform root, string targetName)
@@ -445,6 +424,7 @@ public class BattleRoomLoader : MonoBehaviour
 
     private void OnDisable()
     {
+        if (battleView != null) battleView.SetActive(false);
         BattleTimelineController.CharacterSelectionChanged -= HandleTimelineCharacterSelectionChanged;
 
         if (loadRoutine != null)
@@ -1484,7 +1464,7 @@ public class BattleRoomLoader : MonoBehaviour
                 CaptureResolvedBattleRoomEntryState();
             }
 
-            Debug.Log("[BattleTutorial] Initial monster reservation finished", this);
+            RelicTrace.Log("[BattleTutorial] Initial monster reservation finished", this);
         }
         else
         {
@@ -1574,7 +1554,7 @@ public class BattleRoomLoader : MonoBehaviour
             // 일반 전투와 튜토리얼 종료 후 모두 같은 선택 캐릭터로 카메라를 복원합니다.
             EnsureTimelineController();
             timelineController?.RefocusCurrentSelectedCharacterWhenInputReady();
-            Debug.Log("[BattleRoomLoader] Battle input ready true after initial monster plan");
+            RelicTrace.Log("[BattleRoomLoader] Battle input ready true after initial monster plan");
         }
 
         if (restoringResolvedBattleRoomEntryState)
@@ -1664,10 +1644,10 @@ public class BattleRoomLoader : MonoBehaviour
             Debug.LogError("[TutorialPartyEntry] Prepared tutorial entry was missing.", this);
             return System.Threading.Tasks.Task.CompletedTask;
         }
-        Debug.Log($"[TutorialEntryTrace] LOADER selected={tutorialPartyTransitionPresenter.name} id={tutorialPartyTransitionPresenter.GetInstanceID()} actors={tutorialPartyTransitionPresenter.PreparedActorCount} root={root.name}", this);
+        RelicTrace.Log($"[TutorialEntryTrace] LOADER selected={tutorialPartyTransitionPresenter.name} id={tutorialPartyTransitionPresenter.GetInstanceID()} actors={tutorialPartyTransitionPresenter.PreparedActorCount} root={root.name}", this);
         partyEntryPrepared = false;
         partyEntryPlaybackRequested = true;
-        Debug.Log($"[TutorialPartyEntry] Playing on {tutorialPartyTransitionPresenter.gameObject.name} with PlayerRoot={root.name}.", this);
+        RelicTrace.Log($"[TutorialPartyEntry] Playing on {tutorialPartyTransitionPresenter.gameObject.name} with PlayerRoot={root.name}.", this);
         return tutorialPartyTransitionPresenter.PlayPreparedEntryAfterTitleTransitionAsync();
     }
 
@@ -1804,7 +1784,7 @@ public class BattleRoomLoader : MonoBehaviour
         EnsureGridEffectController();
         gridEffectController?.RestoreEffects(gridEffects);
         restoredInitialMonsterCommands = monsterCommands;
-        Debug.Log($"[BattleRoomLoader] 저장된 전투방 초기 그리드 효과 {gridEffects?.Count ?? 0}개를 복원했습니다.", this);
+        RelicTrace.Log($"[BattleRoomLoader] 저장된 전투방 초기 그리드 효과 {gridEffects?.Count ?? 0}개를 복원했습니다.", this);
         return true;
     }
 
@@ -1902,7 +1882,7 @@ public class BattleRoomLoader : MonoBehaviour
         }
 
         SaveSystem.Instance.UpdateBattleRoomEntryCheckpointResolvedState(gridEffects, monsterCommands);
-        Debug.Log($"[BattleRoomLoader] 전투방 1턴 시작 상태 저장: Grid={gridEffects.Count}, MonsterCommand={monsterCommands.Count}", this);
+        RelicTrace.Log($"[BattleRoomLoader] 전투방 1턴 시작 상태 저장: Grid={gridEffects.Count}, MonsterCommand={monsterCommands.Count}", this);
     }
 
     public void PlanNextMonsterTurns()

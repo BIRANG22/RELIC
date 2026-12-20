@@ -246,7 +246,15 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Tooltip("선택 VFX가 투명도 0에서 1로 나타나는 시간(초)입니다.")]
     [SerializeField, Min(0f)] private float selectedCharacterVfxFadeInDuration = 0.25f;
 
-    private readonly PartySlotView[] partySlots = new PartySlotView[PartySlotCount];
+    [SerializeField] private Transform battleHudRoot;
+    [SerializeField] private Transform mapHudRoot;
+    [SerializeField] private Transform restHudRoot;
+    private Transform boundHudRoot;
+    private readonly PartySlotView[] battleHudSlots = new PartySlotView[PartySlotCount];
+    private readonly PartySlotView[] mapHudSlots = new PartySlotView[PartySlotCount];
+    private readonly PartySlotView[] restHudSlots = new PartySlotView[PartySlotCount];
+    private PartySlotView[] partySlots = new PartySlotView[PartySlotCount];
+    private bool partyHudDirty;
     private readonly CharacterRuntimeData[] partyRuntimes = new CharacterRuntimeData[PartySlotCount];
     private readonly BattleCharacterSelectTarget[] partySelectTargets = new BattleCharacterSelectTarget[PartySlotCount];
     private readonly Image[] partySelectIcons = new Image[PartySlotCount];
@@ -562,10 +570,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     [Header("Panel Position Animation")]
     [Tooltip("전투 진행 중 패널이 내려가 있을 Y 위치입니다.")]
-    [SerializeField] private float executionPositionY = 150f;
+    [SerializeField] private float executionPositionY = BattleSceneController.HiddenPanelY;
 
     [Tooltip("플레이어가 행동을 예약할 때 패널이 올라올 Y 위치입니다.")]
-    [SerializeField] private float reservationPositionY = 540f;
+    [SerializeField] private float reservationPositionY = BattleSceneController.VisiblePanelY;
 
     [Header("Battle Slot Position Animation")]
     [Tooltip("BattleSlot 오브젝트의 RectTransform입니다.")]
@@ -665,6 +673,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private bool isMonsterInfoSelectionActive;
     private bool restoreHudAfterMonsterInfoClosed;
     private RectTransform panelRectTransform;
+    [SerializeField] private RectTransform battleSectionRect;
     private bool hasDisplayedStats;
     private int displayedHp;
     private int displayedCost;
@@ -705,7 +714,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         get
         {
             if (panelRectTransform == null)
-                panelRectTransform = GetComponent<RectTransform>();
+                panelRectTransform = battleSectionRect;
 
             if (panelRectTransform == null)
                 return false;
@@ -725,7 +734,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         get
         {
             if (panelRectTransform == null)
-                panelRectTransform = GetComponent<RectTransform>();
+                panelRectTransform = battleSectionRect;
 
             if (panelRectTransform == null || panelMoveCoroutine != null)
                 return false;
@@ -742,7 +751,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void Awake()
     {
-        panelRectTransform = GetComponent<RectTransform>();
+        // Keep the shared MainPanel fixed. Battle owns the combat movement.
+        if (battleSectionRect == null)
+            battleSectionRect = transform.Find("Battle") as RectTransform;
+        if (battleHudRoot == null) battleHudRoot = transform.Find("Battle/CharHUD") ?? transform.Find("CharHUD");
+        if (mapHudRoot == null) mapHudRoot = transform.Find("Map/CharHUD");
+        if (restHudRoot == null) restHudRoot = transform.Find("Rest/CharHUD");
+        panelRectTransform = battleSectionRect;
         ResolveSelectionContentReferences();
         ResolvePartyReferences();
         RefreshPartyFromRuntimeStore();
@@ -916,7 +931,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         // CharHUD/Char0N/Choice 바로 아래로 옮겨진 Key/KeyText도 캐릭터 단축키(1~3) 표시에 연결합니다.
         for (int i = 0; i < PartySlotCount; i++)
-            BindShortcutKeyLabel(FindPath(transform, $"CharHUD/Char0{i + 1}/Choice"), BattleKeyboardShortcutBindings.GetCharacterAction(i));
+            BindShortcutKeyLabel(FindPath(partySlots[i]?.Root, "Choice"), BattleKeyboardShortcutBindings.GetCharacterAction(i));
     }
 
     private void BindShortcutKeyLabel(Transform root, BattleShortcutAction action)
@@ -988,6 +1003,53 @@ public class BattleCharacterPanelUI : MonoBehaviour
         MoveBattleSlotToDefaultThenReservation();
     }
 
+    private bool showingRewardBag;
+    private bool endButtonWasActive;
+    private CharacterRuntimeData rewardPreview;
+    internal bool IsShowingRewardBag => showingRewardBag;
+
+    internal void PreviewRewardSkills()
+    {
+        if (!showingRewardBag) return;
+        RefreshPartyFromRuntimeStore();
+        if (rewardPreview == null)
+            rewardPreview = Array.Find(partyRuntimes, member => member != null && !member.IsDead)
+                ?? Array.Find(partyRuntimes, member => member != null);
+        Bind(rewardPreview);
+        RefreshPartySelectPortraits(rewardPreview);
+    }
+
+    internal void SetRewardBagVisible(bool visible)
+    {
+        if (showingRewardBag == visible) return;
+        showingRewardBag = visible;
+        rewardPreview = null;
+        if (endButton != null)
+        {
+            if (visible) endButtonWasActive = endButton.gameObject.activeSelf;
+            endButton.gameObject.SetActive(!visible && endButtonWasActive);
+        }
+        StopSelectionPanelPositionRefresh();
+        StopPanelMoveCoroutine();
+        isBattleExecutionInProgress = false;
+        if (visible)
+        {
+            EnsureBattleTimelineController();
+            battleTimelineController?.ClearCharacterSelection();
+            RefreshPartySelectPortraits(null);
+        }
+
+        BattleHudTabGroup tabs = GetComponent<BattleHudTabGroup>();
+        if (tabs != null)
+        {
+            // The battle HUD uses the same tab order as the gamepad controls.
+            if (visible) tabs.SetTabVisible(1, true);
+            tabs.Show(visible ? 1 : 0);
+        }
+        if (visible)
+            BattleBagPanelUI.RefreshAll();
+    }
+
     private void HandleBattleFinished()
     {
         isBattleExecutionInProgress = false;
@@ -1045,6 +1107,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void ScheduleSelectionPanelPositionRefresh()
     {
+        if (showingRewardBag) return;
         if (!isActiveAndEnabled)
             return;
 
@@ -1303,7 +1366,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
         if (flip != null) flipButton = EnsureButton(flip);
         // Flip/EndButton도 다른 버튼처럼 Line을 호버 색 대상으로 둡니다. (Back은 거의 검은색이라 틴트가 보이지 않음)
-        Transform end = FindDirectChild(active, "EndButton");
+        Transform end = battleSectionRect?.Find("EndButton") ?? FindDirectChild(active, "EndButton");
         if (end != null) endButton = EnsureButton(end);
         if (itemButton == null) itemButton = EnsureButton(compound);
         if (skill01Button == null) skill01Button = EnsureButton(skill01);
@@ -1414,9 +1477,25 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     public bool SelectPartyIndex(int index)
     {
+        if (battleSectionRect != null && !battleSectionRect.gameObject.activeInHierarchy)
+            return false;
         if (UIPanelButton.IsMenuPanelOpen || TutorialGuideController.IsModalOpen ||
             UIManager.Instance?.IsConfirmDialogOpen == true || BattleBossCinematicInputGate.IsBlocked)
             return false;
+
+        // Inspecting a reward character must not select a unit on the timeline.
+        if (showingRewardBag)
+        {
+            CharacterRuntimeData preview = GetPartyRuntime(index);
+            if (preview == null) return false;
+            rewardPreview = preview;
+            BattleHudTabGroup tabs = GetComponent<BattleHudTabGroup>();
+            if (tabs != null && tabs.CurrentIndex != 0)
+                tabs.Show(0);
+            else
+                PreviewRewardSkills();
+            return true;
+        }
 
         // 행동 실행 중에는 캐릭터 선택을 막습니다.
         BattleTurnExecutor activeExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
@@ -1449,16 +1528,30 @@ public class BattleCharacterPanelUI : MonoBehaviour
         return true;
     }
 
+    private Transform ActivePartyHud()
+    {
+        if (mapHudRoot != null && mapHudRoot.gameObject.activeInHierarchy) return mapHudRoot;
+        if (restHudRoot != null && restHudRoot.gameObject.activeInHierarchy) return restHudRoot;
+        return battleHudRoot;
+    }
+
     private void ResolvePartyReferences()
     {
-        Transform charHudRoot = FindDirectChild(transform, "CharHUD");
+        Transform charHudRoot = ActivePartyHud();
+        if (boundHudRoot != charHudRoot)
+        {
+            boundHudRoot = charHudRoot;
+            partySlots = charHudRoot == battleHudRoot ? battleHudSlots :
+                charHudRoot == mapHudRoot ? mapHudSlots : restHudSlots;
+            partyHudDirty = true;
+            foreach (PartySlotView view in partySlots)
+                if (view != null) view.HasFillTargets = false;
+        }
 
         for (int i = 0; i < PartySlotCount; i++)
         {
             if (partySlots[i] == null)
             {
-                // 현재 구조: BattleCharacterPanel/CharHUD/Char01~03
-                // 이전 구조도 호환할 수 있도록 BattleCharacterPanel/Char01~03을 fallback으로 유지합니다.
                 Transform slotRoot = charHudRoot != null
                     ? FindDirectChild(charHudRoot, $"Char0{i + 1}")
                     : null;
@@ -1473,9 +1566,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
             if (slot?.Root != null)
             {
                 slot.Root.GetComponent<DBAudioSource>()?.SetClickSoundEnabled(false);
-                choiceImage = i < partyChoiceImages.Length ? partyChoiceImages[i] : null;
-                if (choiceImage == null)
-                    choiceImage = slot.Root.Find("Choice/Image")?.GetComponent<Image>();
+                choiceImage = slot.Root.Find("Choice/Image")?.GetComponent<Image>();
+                if (choiceImage == null && boundHudRoot == battleHudRoot && i < partyChoiceImages.Length)
+                    choiceImage = partyChoiceImages[i];
                 // 선택 영역: Char0N 카드 전체. background/Back이 카드 영역을 덮어 클릭·호버를 받고,
                 // 그 위의 HP·코스트 막대, 이름, 패시브 등을 눌러도 Char0N으로 전달되어 캐릭터를 선택합니다. (툴팁은 그대로 동작)
                 Transform selectionAreaRoot = FindPath(slot.Root, "background/Back") ?? FindPath(slot.Root, "Background/Back") ?? FindDirectChild(slot.Root, "Back");
@@ -1600,7 +1693,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
         for (int i = 0; i < view.Runes.Length; i++)
             view.Runes[i] = GetImage(FindPath(root, $"Rune/Rune0{i + 1}/Icon"));
         for (int i = 0; i < view.Artifacts.Length; i++)
-            view.Artifacts[i] = GetImage(FindPath(root, $"Artifact/Artifact0{i + 1}/Icon"));
+            view.Artifacts[i] = GetImage(FindPath(root, $"Artifact/Content/Artifact0{i + 1}/Icon"))
+                ?? GetImage(FindPath(root, $"Artifact/Artifact0{i + 1}/Icon"));
 
         return view;
     }
@@ -1614,7 +1708,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (partyStore == null || DataManager.Instance.CharacterRuntimeStore == null)
             return;
 
-        bool changed = false;
+        bool changed = partyHudDirty;
+        partyHudDirty = false;
         for (int i = 0; i < PartySlotCount; i++)
         {
             CharacterRuntimeData runtime = null;
@@ -1829,6 +1924,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 icon = lockedRelicSlotSprite;
             else if (!string.IsNullOrWhiteSpace(id) && DataManager.Instance?.RelicIconDatabase != null)
                 DataManager.Instance.RelicIconDatabase.TryGetIcon(id, out icon);
+            if (slot.Artifacts[i] != null)
+                slot.Artifacts[i].gameObject.SetActive(icon != null);
             ApplyPartySprite(slot.Artifacts[i], icon);
             if (slot.Artifacts[i] != null)
                 slot.Artifacts[i].color = isLocked ? lockedRelicSlotColor : Color.white;
@@ -2270,6 +2367,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void RefreshPartySelectPortraits(CharacterRuntimeData selectedRuntime)
     {
         CharacterIconDatabase iconDatabase = DataManager.Instance?.CharacterIconDatabase;
+        if (showingRewardBag) selectedRuntime = rewardPreview;
+        if (boundHudRoot != battleHudRoot) selectedRuntime = null;
         string selectedCharacterId = selectedRuntime != null ? selectedRuntime.CharacterId : null;
         bool isTutorialBattle = IsTutorialBattleRun();
 
@@ -2302,7 +2401,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
             UpdateSelectedCharacterVfx(i, false);
             // 룬 슬롯(Rune)의 표시 여부는 코드에서 바꾸지 않고 씬 설정을 따릅니다. (강제 표시 제거)
             // CharHUD/Char0N/Icon/Mask/Image: 대기 중인 캐릭터는 어둡게, 조작 중인 캐릭터는 원래 색으로 표시합니다.
-            ApplyPartySelectPortraitBrightness(i, slot?.CharacterIcon, selected);
+            if (boundHudRoot == battleHudRoot)
+                ApplyPartySelectPortraitBrightness(i, slot?.CharacterIcon, selected);
             if (slot != null)
             {
                 slot.PortraitSelected = selected && runtime != null;
@@ -2967,7 +3067,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (active != null)
             return active;
 
-        Transform battleGroup = FindDirectChild(transform, "battle");
+        Transform battleGroup = battleSectionRect?.Find("Battle") ?? FindDirectChild(transform, "battle");
         return battleGroup != null ? FindDirectChild(battleGroup, "Active") : null;
     }
 
@@ -3010,8 +3110,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void MovePanelAndBattleSlotToDefault(bool returnCameraToDefault = true)
     {
+        if (showingRewardBag) return;
         if (panelRectTransform == null)
-            panelRectTransform = GetComponent<RectTransform>();
+            panelRectTransform = battleSectionRect;
 
         StopPanelMoveCoroutine();
         if (returnCameraToDefault)
@@ -3040,8 +3141,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void MoveBattleSlotToDefaultThenReservation()
     {
+        if (showingRewardBag) return;
         if (panelRectTransform == null)
-            panelRectTransform = GetComponent<RectTransform>();
+            panelRectTransform = battleSectionRect;
 
         StopPanelMoveCoroutine();
 
@@ -3144,6 +3246,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void ApplyCurrentBattlePhasePositionImmediate()
     {
+        if (showingRewardBag) return;
         EnsureTurnExecutor();
 
         EnsureBattleTimelineController();
@@ -3181,8 +3284,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void MovePanelToY(float targetY)
     {
+        if (showingRewardBag) return;
         if (panelRectTransform == null)
-            panelRectTransform = GetComponent<RectTransform>();
+            panelRectTransform = battleSectionRect;
 
         if (panelRectTransform == null)
             return;
@@ -3323,7 +3427,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             ReturnCameraToDefaultForPanelDown();
 
         if (panelRectTransform == null)
-            panelRectTransform = GetComponent<RectTransform>();
+            panelRectTransform = battleSectionRect;
 
         if (panelRectTransform == null)
             return;
@@ -3343,13 +3447,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void SetPanelAndBattleSlotDefaultImmediate(bool returnCameraToDefault = true)
     {
+        if (showingRewardBag) return;
         StopPanelMoveCoroutine();
         SetTimelineArrowVisibility(0f, false);
         if (returnCameraToDefault)
             ReturnCameraToDefaultForPanelDown();
 
         if (panelRectTransform == null)
-            panelRectTransform = GetComponent<RectTransform>();
+            panelRectTransform = battleSectionRect;
 
         if (panelRectTransform != null)
         {
@@ -3457,7 +3562,22 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private bool gamepadHintsSuppressed;
     private UnityEngine.InputSystem.Gamepad hintGamepad;
 
-    private void Update() => HandleBattleKeyboardShortcuts();
+    private void Update()
+    {
+        if (battleSectionRect == null || !battleSectionRect.gameObject.activeInHierarchy) return;
+        if (!showingRewardBag)
+        {
+            HandleBattleKeyboardShortcuts();
+            return;
+        }
+        if (IsTypingInputFieldSelected() || TutorialBattleSequence.IsPresentationRunning) return;
+        for (int i = 0; i < PartySlotCount; i++)
+        {
+            KeyCode key = BattleKeyboardShortcutBindings.GetCharacterKey(i);
+            if (Input.GetKeyDown(key) || (key == KeyCode.Alpha1 + i && Input.GetKeyDown(KeyCode.Keypad1 + i)))
+                SelectPartyIndex(i);
+        }
+    }
 
     private void RefreshShortcutHintsIfChanged()
     {
@@ -3633,6 +3753,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (boundHudRoot != ActivePartyHud())
+        {
+            ResolvePartyReferences();
+            ResolveShortcutKeyLabels();
+            RefreshShortcutKeyLabels();
+        }
         RefreshShortcutHintsIfChanged();
         UpdateSkillTooltipHoverRetention();
         if (isSkillTooltipVisible)
@@ -4701,6 +4827,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Image icon,
         PointerEventData eventData)
     {
+        if (showingRewardBag) return false;
         if (boundRuntime == null || TimelineReservationDragContext.Active != null)
             return false;
 
@@ -4744,6 +4871,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Image icon,
         PointerEventData eventData)
     {
+        if (showingRewardBag) return false;
         if (boundRuntime == null || boundRuntime.IsDead ||
             TimelineReservationDragContext.Active != null)
         {
@@ -4880,6 +5008,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void OnMoveButtonClicked()
     {
+        if (showingRewardBag) return;
         if (!BattleFirstTutorialController.CanSelectMove)
             return;
 
@@ -4895,6 +5024,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void OnFlipButtonClicked()
     {
+        if (showingRewardBag) return;
         if (boundRuntime == null)
         {
             ShowBattleWarning(GameLocalization.Get(LocalizationKeys.Warning.CharacterNotSelected));
@@ -4929,6 +5059,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void OnCancelButtonClicked()
     {
+        if (showingRewardBag) return;
         if (!CanUseReservationHistoryButtons(
                 UIPanelButton.IsMenuPanelOpen,
                 TutorialBattleSequence.IsPresentationRunning))
@@ -5022,6 +5153,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void OnItemButtonClicked()
     {
+        if (showingRewardBag) return;
         itemButton?.GetComponent<BattleCharacterSkillHoverUI>()?.ShowClickSelectionFeedback();
         UseActiveRelicDirectly();
     }
@@ -5033,6 +5165,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void UseSkillSlot(int displaySlotIndex, Button sourceButton)
     {
+        if (showingRewardBag) return;
         if (BattleFirstTutorialController.IsInputRestricted)
         {
             if (displaySlotIndex != 0 || !BattleFirstTutorialController.CanSelectSkill01)

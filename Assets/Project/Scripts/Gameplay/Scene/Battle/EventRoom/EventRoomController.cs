@@ -31,8 +31,7 @@ public class EventRoomController : MonoBehaviour
 
     [Header("Event Choice Entrance")]
     [SerializeField] private RectTransform eventChoiceScrollView;
-    [SerializeField] private float eventChoiceScrollStartY = -400f;
-    [SerializeField] private float eventChoiceScrollEndY = -100f;
+    private const float eventPanelStartY = BattleSceneController.HiddenPanelY;
     [SerializeField] private RectTransform eventChoiceGradation;
     [SerializeField] private float eventChoiceGradationStartY = -600f;
     [SerializeField] private float eventChoiceGradationEndY = -250f;
@@ -140,6 +139,8 @@ public class EventRoomController : MonoBehaviour
     private bool isRelicClaimed;
     private Button nextButton;
     private bool showingEventContinue;
+    [SerializeField, Min(0f)] private float resultReadSeconds = 1.5f;
+    private Coroutine autoReturnRoutine;
     private Coroutine relicAcquireRoutine;
     private bool hasRelicFlyRootOriginalState;
     private Vector2 relicFlyRootOriginalAnchoredPosition;
@@ -265,16 +266,16 @@ public class EventRoomController : MonoBehaviour
     internal Button GamepadContinueButton => showingEventContinue && isActiveAndEnabled && nextButton != null &&
         GamepadNavigationScope.IsUsable(nextButton.gameObject) ? nextButton : null;
 
-    public bool GamepadChoicesAvailable => isDataEventActive && !isEventResolved && !waitForEventEntranceReveal &&
+    public bool GamepadChoicesAvailable => eventChoiceScrollMoveRoutine == null &&
+        eventEntranceTitleRoutine == null && chainedEventRevealRoutine == null &&
+        isDataEventActive && !isEventResolved && !waitForEventEntranceReveal &&
         !isEventRewardPanelOpen && !isSelectingEquippedRelicCost && !isSelectingSkillAwaken &&
         !waitingForEvent06ShopClose && !pendingEvent06ShopOpen;
 
     private void Update()
     {
         // Choice shortcuts only apply while the regular event choices are available.
-        if (!isDataEventActive || isEventResolved || waitForEventEntranceReveal ||
-            isEventRewardPanelOpen || isSelectingEquippedRelicCost || isSelectingSkillAwaken ||
-            waitingForEvent06ShopClose || pendingEvent06ShopOpen)
+        if (!GamepadChoicesAvailable)
             return;
 
         EnsureChoiceSlots();
@@ -382,6 +383,9 @@ public class EventRoomController : MonoBehaviour
 
     private void OnDisable()
     {
+        SetEventPanelY(eventPanelStartY);
+        chainedEventRevealRoutine = null;
+        CancelAutoReturn();
         showingEventContinue = false;
         LocalizationSettings.SelectedLocaleChanged -= OnEventLocaleChanged;
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnEventLocaleChanged;
@@ -457,9 +461,12 @@ public class EventRoomController : MonoBehaviour
 
     public void OnNextButtonClicked()
     {
-        // Event continuation is handled by this button's onClick event.
-        // Battle reward pointer tracking must not block event continuation.
-        if (nextButton == null || !nextButton.interactable) return;
+        if (!showingEventContinue || nextButton == null || !nextButton.interactable) return;
+        FinishEvent();
+    }
+
+    private void FinishEvent()
+    {
         if (SteamBattleStateSynchronizer.TryBlockSharedBattleStateEdit())
             return;
 
@@ -741,7 +748,7 @@ public class EventRoomController : MonoBehaviour
             return false;
         }
 
-        Debug.Log($"[EventRoomController] Bound room event: {definition.EventId} (requested {pendingEventId}, map {DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId})", this);
+        RelicTrace.Log($"[EventRoomController] Bound room event: {definition.EventId} (requested {pendingEventId}, map {DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId})", this);
         SetChestRootVisible(false);
         EnsureDataEventReferences();
         LoadEventDefinition(definition, string.Empty);
@@ -764,7 +771,7 @@ public class EventRoomController : MonoBehaviour
             return false;
         }
 
-        Debug.Log($"[EventResume] Restore phase:{resume.Phase} event:{resume.EventId} current:{currentEventDefinition?.EventId} choice:{resume.SelectedChoiceId}", this);
+        RelicTrace.Log($"[EventResume] Restore phase:{resume.Phase} event:{resume.EventId} current:{currentEventDefinition?.EventId} choice:{resume.SelectedChoiceId}", this);
 
         // EventEntry는 LoadEventDefinition이 이미 정상 입력 화면을 구성했다.
         // 복원 중 autosave만 막고, 이후 사용자의 선택/Dice checkpoint는 저장 가능해야 한다.
@@ -804,7 +811,7 @@ public class EventRoomController : MonoBehaviour
                 resume.DiceFaces,
                 BuildDiceDetailText(choice, SumDiceFaces(resume.DiceFaces)),
                 () => ExecuteEventChoice(choice, forcedDiceFaces: resume.DiceFaces));
-            Debug.Log($"[EventResume] Dice restored: presenterActive:{diceRollPresenter.gameObject.activeInHierarchy} faces:{string.Join(",", resume.DiceFaces)}.", this);
+            RelicTrace.Log($"[EventResume] Dice restored: presenterActive:{diceRollPresenter.gameObject.activeInHierarchy} faces:{string.Join(",", resume.DiceFaces)}.", this);
             SaveSystem.Instance.ClearPendingResumeData();
             // 복원 자체는 저장하지 않되, 이후 사용자의 Roll/확인 입력은 새 checkpoint를 만들 수 있어야 한다.
             SaveSystem.Instance.CompleteCheckpointAutosaveRestore();
@@ -1551,23 +1558,9 @@ public class EventRoomController : MonoBehaviour
     }
 
     // One HP snapshot and presentation path for every data-driven event.
-    private readonly int[] eventPartyHpBefore = new int[3];
     private int eventSelectedSlotBefore = -1;
     [Header("Event HP Presentation")]
     [SerializeField, Min(0f)] private float eventHpRewardWaitDuration = 1.9f;
-
-    private void CaptureEventHpBefore()
-    {
-        DataManager dm = DataManager.Instance;
-        eventSelectedSlotBefore = eventChoiceSessionState.SelectedPartySlot - 1;
-        for (int slot = 0; slot < eventPartyHpBefore.Length; slot++)
-        {
-            string characterId = dm?.PartyRuntimeStore?.GetCharacterId(slot);
-            CharacterRuntimeData runtime = !string.IsNullOrWhiteSpace(characterId)
-                ? dm?.CharacterRuntimeStore?.Get(characterId) : null;
-            eventPartyHpBefore[slot] = runtime != null ? runtime.CurrentHP : 0;
-        }
-    }
 
     private static bool IsPartyTarget(string target) =>
         SameToken(target, "PartyAll") || SameToken(target, "Party");
@@ -1621,7 +1614,7 @@ public class EventRoomController : MonoBehaviour
             return false;
 
         int slot = singleTarget ? eventSelectedSlotBefore : 1;
-        if (slot < 0 || slot >= eventPartyHpBefore.Length)
+        if (slot < 0 || slot >= 3)
             return false;
 
         Transform popupAnchor = FindActiveEventAllyPoint(slot);
@@ -1638,22 +1631,6 @@ public class EventRoomController : MonoBehaviour
                 BattleDamageTextPopupUI.ShowEventHealthLoss(popupAnchor, -amount, popupCanvas, eventStatPopupFontSize);
         }
 
-        BattleCharacterResourcesUI resources = FindFirstObjectByType<BattleCharacterResourcesUI>(FindObjectsInactive.Include);
-        if (resources != null)
-        {
-            if (!resources.gameObject.activeSelf)
-                resources.gameObject.SetActive(true);
-            if (resources.gameObject.activeInHierarchy)
-            {
-                Transform[] anchors = new Transform[eventPartyHpBefore.Length];
-                for (int i = 0; i < anchors.Length; i++)
-                    anchors[i] = FindActiveEventAllyPoint(i);
-                if (singleTarget)
-                    resources.ShowEventRecoveryForSlot(slot, anchors[slot], eventPartyHpBefore[slot]);
-                else
-                    resources.ShowEventHealthChangeAll(anchors, eventPartyHpBefore);
-            }
-        }
         return true;
     }
 
@@ -1666,7 +1643,7 @@ public class EventRoomController : MonoBehaviour
         SetChoiceSlotsInteractable(false);
 
         int accumulatedRemnantBeforeChoice = eventChoiceSessionState.AccumulatedRemnant;
-        CaptureEventHpBefore();
+        eventSelectedSlotBefore = eventChoiceSessionState.SelectedPartySlot - 1;
 
         EventChoiceExecutionResult result;
         activeRewardChoice = choice;
@@ -5761,7 +5738,7 @@ public class EventRoomController : MonoBehaviour
             if (reward.Type == BattleRewardType.Relic || reward.Type == BattleRewardType.Skill)
             {
                 bool resolved = false;
-                Debug.Log($"[EventRoomController] Opening event equipment panel: {reward.Type} / {reward.RewardId}", this);
+                RelicTrace.Log($"[EventRoomController] Opening event equipment panel: {reward.Type} / {reward.RewardId}", this);
                 bool opened = reward.Type == BattleRewardType.Relic
                     ? BattleRewardRelicPanelUI.TryOpenRelicReward(reward.RewardId, () => resolved = true)
                     : BattleRewardSkillPanelUI.TryOpenSkillReward(reward, () => resolved = true);
@@ -6497,18 +6474,27 @@ public class EventRoomController : MonoBehaviour
             eventChoiceGradation = gradationTransform as RectTransform;
     }
 
+    private static void SetLocalY(RectTransform target, float y)
+    {
+        if (target == null) return;
+        Vector2 position = target.anchoredPosition;
+        position.y = y;
+        target.anchoredPosition = position;
+    }
+
+    private void SetEventPanelY(float y)
+    {
+        SetLocalY(transform as RectTransform, y);
+    }
+
     private void ResetEventChoiceScrollViewPosition()
     {
         EnsureEventChoiceScrollViewReference();
         EnsureEventChoiceGradationReference();
         StopEventChoiceScrollViewAnimation();
 
-        if (eventChoiceScrollView != null)
-        {
-            Vector2 position = eventChoiceScrollView.anchoredPosition;
-            position.y = eventChoiceScrollStartY;
-            eventChoiceScrollView.anchoredPosition = position;
-        }
+        SetEventPanelY(eventPanelStartY);
+        SetLocalY(eventChoiceScrollView, 0f);
 
         if (eventChoiceGradation != null)
         {
@@ -6573,6 +6559,7 @@ public class EventRoomController : MonoBehaviour
             eventChoiceGradationCanvasGroup.alpha = 0f;
         SetChoiceSlotsInteractable(false);
         eventEntranceTitleRoutine = StartCoroutine(PlayEventEntranceTitleRoutine());
+        StartEventChoiceScrollViewAnimation(enteringRoom: true);
     }
 
     private void StartChainedEventReveal(bool hasChoices)
@@ -6601,24 +6588,43 @@ public class EventRoomController : MonoBehaviour
         {
             eventTitleText.gameObject.SetActive(true);
             if (eventTitleCanvasGroup != null) eventTitleCanvasGroup.alpha = 1f;
-            LocaleTMPFontGuard.Prepare(eventTitleText);
-            eventTitleText.ForceMeshUpdate();
             eventTitleText.maxVisibleCharacters = 0;
             if (chainedTitlePause > 0f) yield return new WaitForSecondsRealtime(chainedTitlePause);
-            // 언어가 변경되더라도 현재 문장 길이를 기준으로 타이핑을 계속합니다.
-            for (int i = 1; ; i++)
-            {
-                LocaleTMPFontGuard.Prepare(eventTitleText);
-                eventTitleText.ForceMeshUpdate(true, true);
-                if (i > eventTitleText.textInfo.characterCount) break;
-                eventTitleText.maxVisibleCharacters = i;
-                yield return new WaitForSecondsRealtime(Mathf.Max(0.001f, eventTitleCharacterInterval));
-            }
-            eventTitleText.maxVisibleCharacters = int.MaxValue;
+            yield return RevealTitle(eventTitleText, eventTitleCharacterInterval);
         }
         chainedEventRevealRoutine = null;
         if (hasChoices && isActiveAndEnabled && isDataEventActive && !isEventResolved)
             StartEventChoiceScrollViewAnimation();
+    }
+
+    // Use elapsed time so a slow frame does not add a full frame per character.
+    internal static IEnumerator RevealTitle(TMP_Text title, float interval)
+    {
+        if (title == null) yield break;
+        int first = Mathf.Max(1, title.maxVisibleCharacters);
+        double seconds = Mathf.Max(0.001f, interval);
+        double start = Time.realtimeSinceStartupAsDouble;
+        string measured = null;
+        int count = 0;
+        while (title != null && title.gameObject.activeInHierarchy)
+        {
+            if (measured != title.text)
+            {
+                LocaleTMPFontGuard.Prepare(title);
+                title.ForceMeshUpdate();
+                measured = title.text;
+                count = title.textInfo.characterCount;
+            }
+
+            double visible = first + Math.Floor((Time.realtimeSinceStartupAsDouble - start) / seconds);
+            if (visible >= count)
+            {
+                title.maxVisibleCharacters = int.MaxValue;
+                yield break;
+            }
+            title.maxVisibleCharacters = (int)visible;
+            yield return null;
+        }
     }
 
     private IEnumerator PlayEventEntranceTitleRoutine()
@@ -6626,20 +6632,8 @@ public class EventRoomController : MonoBehaviour
         if (eventTitleText != null)
         {
             eventTitleText.gameObject.SetActive(true);
-            LocaleTMPFontGuard.Prepare(eventTitleText);
-            eventTitleText.ForceMeshUpdate();
             eventTitleText.maxVisibleCharacters = 0;
-            float interval = Mathf.Max(0.001f, eventTitleCharacterInterval);
-            // 타이핑 중 언어 전환 시에도 변경된 텍스트의 글자 수를 사용합니다.
-            for (int i = 1; ; i++)
-            {
-                LocaleTMPFontGuard.Prepare(eventTitleText);
-                eventTitleText.ForceMeshUpdate(true, true);
-                if (i > eventTitleText.textInfo.characterCount) break;
-                eventTitleText.maxVisibleCharacters = i;
-                yield return new WaitForSecondsRealtime(interval);
-            }
-            eventTitleText.maxVisibleCharacters = int.MaxValue;
+            yield return RevealTitle(eventTitleText, eventTitleCharacterInterval);
         }
 
         // 선택지는 방 입장 인트로와 제목 출력이 모두 끝난 뒤 표시합니다.
@@ -6691,8 +6685,6 @@ public class EventRoomController : MonoBehaviour
         }
 
         eventEntranceTitleRoutine = null;
-        if (isActiveAndEnabled && isDataEventActive && !isEventResolved)
-            StartEventChoiceScrollViewAnimation();
     }
 
     private void StopEventEntranceTitleRoutine()
@@ -6706,7 +6698,7 @@ public class EventRoomController : MonoBehaviour
             eventTitleText.maxVisibleCharacters = int.MaxValue;
     }
 
-    private void StartEventChoiceScrollViewAnimation()
+    private void StartEventChoiceScrollViewAnimation(bool enteringRoom = false)
     {
         EnsureEventChoiceScrollViewReference();
         EnsureEventChoiceGradationReference();
@@ -6715,7 +6707,7 @@ public class EventRoomController : MonoBehaviour
         if (eventChoiceScrollView == null || !isActiveAndEnabled)
             return;
 
-        eventChoiceScrollMoveRoutine = StartCoroutine(MoveEventChoiceScrollViewRoutine());
+        eventChoiceScrollMoveRoutine = StartCoroutine(MoveEventChoiceScrollViewRoutine(enteringRoom));
     }
 
     private void StopEventChoiceScrollViewAnimation()
@@ -6727,14 +6719,15 @@ public class EventRoomController : MonoBehaviour
         eventChoiceScrollMoveRoutine = null;
     }
 
-    private IEnumerator MoveEventChoiceScrollViewRoutine()
+    private IEnumerator MoveEventChoiceScrollViewRoutine(bool enteringRoom)
     {
         EnsureEventChoiceScrollCanvasGroup();
         EnsureEventChoiceGradationCanvasGroup();
 
-        eventChoiceScrollView.gameObject.SetActive(true);
+        bool showChoices = !isEventResolved && !isEventRewardPanelOpen && !waitingForEvent06ShopClose;
+        eventChoiceScrollView.gameObject.SetActive(showChoices);
         if (eventChoiceGradation != null)
-            eventChoiceGradation.gameObject.SetActive(true);
+            eventChoiceGradation.gameObject.SetActive(showChoices);
 
         if (eventChoiceScrollCanvasGroup != null)
         {
@@ -6750,9 +6743,7 @@ public class EventRoomController : MonoBehaviour
             eventChoiceGradationCanvasGroup.blocksRaycasts = false;
         }
 
-        Vector2 position = eventChoiceScrollView.anchoredPosition;
-        position.y = eventChoiceScrollStartY;
-        eventChoiceScrollView.anchoredPosition = position;
+        SetLocalY(eventChoiceScrollView, 0f);
 
         if (eventChoiceGradation != null)
         {
@@ -6761,7 +6752,6 @@ public class EventRoomController : MonoBehaviour
             eventChoiceGradation.anchoredPosition = gradationPosition;
         }
 
-        Canvas.ForceUpdateCanvases();
         yield return null;
 
         float duration = Mathf.Max(0.01f, eventChoiceScrollMoveDuration);
@@ -6773,9 +6763,8 @@ public class EventRoomController : MonoBehaviour
             float t = Mathf.Clamp01(elapsed / duration);
             float easedT = Mathf.SmoothStep(0f, 1f, t);
 
-            position = eventChoiceScrollView.anchoredPosition;
-            position.y = Mathf.Lerp(eventChoiceScrollStartY, eventChoiceScrollEndY, easedT);
-            eventChoiceScrollView.anchoredPosition = position;
+            if (enteringRoom)
+                SetEventPanelY(Mathf.Lerp(eventPanelStartY, BattleSceneController.VisiblePanelY, easedT));
 
             if (eventChoiceGradation != null)
             {
@@ -6792,9 +6781,8 @@ public class EventRoomController : MonoBehaviour
             yield return null;
         }
 
-        position = eventChoiceScrollView.anchoredPosition;
-        position.y = eventChoiceScrollEndY;
-        eventChoiceScrollView.anchoredPosition = position;
+        if (enteringRoom)
+            SetEventPanelY(BattleSceneController.VisiblePanelY);
 
         if (eventChoiceGradation != null)
         {
@@ -6807,6 +6795,16 @@ public class EventRoomController : MonoBehaviour
             eventChoiceScrollCanvasGroup.alpha = 1f;
         if (eventChoiceGradationCanvasGroup != null)
             eventChoiceGradationCanvasGroup.alpha = 1f;
+
+        // The title, room intro and tutorial dialogue can outlast the panel movement.
+        while (enteringRoom && eventEntranceTitleRoutine != null)
+            yield return null;
+
+        if (!showChoices)
+        {
+            eventChoiceScrollMoveRoutine = null;
+            yield break;
+        }
 
         // Show the tutorial guide only after the choices have finished sliding up.
         // Keep the choices non-interactable until the modal guide closes.
@@ -6901,8 +6899,76 @@ public class EventRoomController : MonoBehaviour
         nextButton.onClick.AddListener(OnNextButtonClicked);
     }
 
+    private void CancelAutoReturn()
+    {
+        if (autoReturnRoutine != null)
+            StopCoroutine(autoReturnRoutine);
+        autoReturnRoutine = null;
+    }
+
+    private bool carryResultTitle;
+
+    internal void PrepareResultTitleOnMap(BattleMapPanel map)
+    {
+        if (carryResultTitle && eventTitleText != null)
+            map.PrepareResultTitle(eventTitleText, eventTitleCharacterInterval, resultReadSeconds);
+    }
+
+    private IEnumerator ReturnAfterResult()
+    {
+        // LoadEventDefinition schedules the title reveal after binding the result.
+        yield return null;
+        BattleSceneController scene = Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
+        float elapsed = 0f;
+        while (isDataEventActive && isEventResolved)
+        {
+            bool showWithMap = scene != null && pendingEventRewards.Count == 0 &&
+                !IsEvent05CommitTerminal(currentEventDefinition?.EventId) &&
+                DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle != true &&
+                !MapRuntimeProgressUtility.IsExpeditionEnd(DataManager.Instance?.MapRuntimeStore?.Get()) &&
+                eventTitleText != null && eventTitleText.gameObject.activeInHierarchy &&
+                eventTitleText.maxVisibleCharacters > 0;
+            if (isEventRewardPanelOpen || waitingForEvent06ShopClose || pendingEvent06ShopOpen ||
+                isSelectingEquippedRelicCost || isSelectingSkillAwaken || waitForEventEntranceReveal ||
+                eventEntranceTitleRoutine != null || (!showWithMap && chainedEventRevealRoutine != null) ||
+                terminalChoiceFadeRoutine != null || event04ResultTitleFadeRoutine != null ||
+                event06ResultUiRoutine != null || coinResultWaitingForVisual ||
+                TutorialGuideController.IsModalOpen ||
+                (scene != null && (scene.IsRoomChangePending || scene.IsRoomTransitionCoverPlaying)))
+            {
+                elapsed = 0f;
+            }
+            else if (showWithMap || (elapsed += Time.unscaledDeltaTime) >= resultReadSeconds)
+            {
+                autoReturnRoutine = null;
+                carryResultTitle = showWithMap;
+                try { FinishEvent(); }
+                finally { carryResultTitle = false; }
+                yield break;
+            }
+            yield return null;
+        }
+        autoReturnRoutine = null;
+    }
+
     private void SetNextButtonVisible(bool visible)
     {
+        CancelAutoReturn();
+        if (isDataEventActive)
+        {
+            showingEventContinue = false;
+            if (nextButton != null)
+                nextButton.onClick.RemoveListener(OnNextButtonClicked);
+            if (nextButtonRoot != null && !isEventRewardPanelOpen)
+                nextButtonRoot.SetActive(false);
+            if (visible && isEventResolved && isActiveAndEnabled)
+            {
+                HideEventChoiceGradationImmediate();
+                autoReturnRoutine = StartCoroutine(ReturnAfterResult());
+            }
+            return;
+        }
+
         EnsureNextButtonRoot();
         showingEventContinue = visible;
 
@@ -6958,7 +7024,8 @@ public class EventRoomController : MonoBehaviour
 
     private void SetDataEventRootVisible(bool visible)
     {
-        if (dataEventRoot != null)
+        // Rotation/Event now hosts the controller as well as the UI.
+        if (dataEventRoot != null && dataEventRoot != gameObject)
             dataEventRoot.SetActive(visible);
     }
 
@@ -7204,7 +7271,7 @@ public class EventRoomController : MonoBehaviour
         SaveSystem.Instance?.ClearBattleRoomResumeState();
         SaveSystem.Instance?.SaveCheckpoint();
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[EventRoomController] Complete Node / Node:{runtime.CurrentNodeIndex} / Map:{runtime.CurrentMapId}"
         );
     }

@@ -52,7 +52,7 @@ public class SaveSystem : Singleton<SaveSystem>
             !CanContinueBattle(existing))
             return false;
 
-        Debug.Log("[SaveSystem] Preserved unconfirmed exploration result checkpoint.");
+        RelicTrace.Log("[SaveSystem] Preserved unconfirmed exploration result checkpoint.");
         return true;
     }
 
@@ -189,7 +189,7 @@ public class SaveSystem : Singleton<SaveSystem>
 
         if (suppressCheckpointAutosave)
         {
-            Debug.Log("[SaveSystem] Checkpoint autosave suppressed while Continue is restoring.");
+            RelicTrace.Log("[SaveSystem] Checkpoint autosave suppressed while Continue is restoring.");
             return false;
         }
 
@@ -873,7 +873,7 @@ public class SaveSystem : Singleton<SaveSystem>
             if (!TryWriteJsonAtomically(SaveFilePath, json, out Exception writeError))
                 throw writeError ?? new IOException("Atomic save failed.");
 
-            Debug.Log($"[SaveSystem] Progress saved: {SaveFilePath}");
+            RelicTrace.Log($"[SaveSystem] Progress saved: {SaveFilePath}");
             return true;
         }
         catch (Exception ex)
@@ -1052,7 +1052,7 @@ public class SaveSystem : Singleton<SaveSystem>
             GameManager.Instance.Context.SelectedGameMode = saveData.SelectedGameMode;
 
         RecordDiscoveryService.BackfillFromCurrentState(dataManager);
-        Debug.Log($"[SaveSystem] Progress loaded: {SaveFilePath}");
+        RelicTrace.Log($"[SaveSystem] Progress loaded: {SaveFilePath}");
     }
 
     private void EnsureSaveDirectory()

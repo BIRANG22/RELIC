@@ -41,7 +41,7 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
 
         if (CurrentScene == sceneName)
         {
-            Debug.Log($"[SceneFlowManager] Scene already loaded: {sceneName}");
+            RelicTrace.Log($"[SceneFlowManager] Scene already loaded: {sceneName}");
             transitionAlreadyClosedForNextLoad = false;
             hasLoadedSceneOnce = true;
             return;
@@ -52,12 +52,12 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
         try
         {
             StartupDiagnostics.Begin($"Scene.Load target={sceneName} current={CurrentScene}");
-            Debug.Log($"[SceneFlowManager] Loading scene: {sceneName}");
+            RelicTrace.Log($"[SceneFlowManager] Loading scene: {sceneName}");
             SceneManager.LoadScene(sceneName);
             transitionAlreadyClosedForNextLoad = false;
             hasLoadedSceneOnce = true;
             StartupDiagnostics.Success($"Scene.Load target={sceneName} active={CurrentScene}");
-            Debug.Log($"[SceneFlowManager] Loaded scene: {sceneName}");
+            RelicTrace.Log($"[SceneFlowManager] Loaded scene: {sceneName}");
         }
         catch (System.Exception exception)
         {
@@ -86,7 +86,7 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
 
         if (CurrentScene == sceneName)
         {
-            Debug.Log($"[SceneFlowManager] Scene already loaded: {sceneName}");
+            RelicTrace.Log($"[SceneFlowManager] Scene already loaded: {sceneName}");
             if (transitionAlreadyClosedForNextLoad)
             {
                 transitionAlreadyClosedForNextLoad = false;
@@ -134,7 +134,7 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
             }
 
             loadOperation.allowSceneActivation = true;
-            Debug.Log($"[SceneFlowManager] Async operation started: {sceneName}");
+            RelicTrace.Log($"[SceneFlowManager] Async operation started: {sceneName}");
 
             while (!loadOperation.isDone)
             {
@@ -152,7 +152,7 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
                 StartupDiagnostics.Success($"Scene.Transition.Open target={sceneName}");
             }
 
-            Debug.Log($"[SceneFlowManager] Loaded scene: {sceneName}");
+            RelicTrace.Log($"[SceneFlowManager] Loaded scene: {sceneName}");
         }
         catch (System.Exception exception)
         {

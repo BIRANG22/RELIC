@@ -38,7 +38,7 @@ public class BattleRewardCollector : MonoBehaviour
 
         collectedMonsters.Add(monsterData);
 
-        Debug.Log($"[BattleRewardCollector] Collect / MonsterKey:{monsterKey} / MonsterId:{monsterData.MonsterId}");
+        RelicTrace.Log($"[BattleRewardCollector] Collect / MonsterKey:{monsterKey} / MonsterId:{monsterData.MonsterId}");
     }
 
     private string GetMonsterKey(MonsterRuntimeData monsterData)

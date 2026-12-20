@@ -220,13 +220,27 @@ public class MovePathPreview : MonoBehaviour
         gridManager = targetGridManager;
     }
 
+    private GameObject ownedSpawnRoot;
+
+    private void OnDestroy()
+    {
+        if (ownedSpawnRoot == null) return;
+        if (Application.isPlaying) Destroy(ownedSpawnRoot);
+        else DestroyImmediate(ownedSpawnRoot);
+    }
+
     private void EnsureSpawnRoot()
     {
         if (spawnRoot != null)
             return;
 
         GameObject rootObject = new("Move Path Preview Root");
-        rootObject.transform.SetParent(transform, false);
+        Transform parent = gridManager != null && gridManager.UsesPlaneBoard
+            ? gridManager.BoardPresentation.BoardRoot
+            : transform;
+        rootObject.transform.SetParent(parent, false);
+        if (parent != transform)
+            ownedSpawnRoot = rootObject;
         spawnRoot = rootObject.transform;
     }
 

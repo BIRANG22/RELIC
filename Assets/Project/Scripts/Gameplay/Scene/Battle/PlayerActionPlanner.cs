@@ -71,7 +71,7 @@ namespace Relic.Gameplay.Battle
 
             if (!SkillCostCalculator.TryGetPreviewPayAmount(actorRuntimeData, skillData, out int previewCost))
             {
-                Debug.Log($"[CostCheck] Skill:{skillData.SkillId} / Preview 자원 부족");
+                RelicTrace.Log($"[CostCheck] Skill:{skillData.SkillId} / Preview 자원 부족");
                 return;
             }
 
@@ -212,7 +212,7 @@ namespace Relic.Gameplay.Battle
             {
                 if (!SkillCostCalculator.TryGetPreviewPayAmount(actorRuntimeData, currentSkillData, out previewCost))
                 {
-                    Debug.Log($"[CostCheck Confirm] Skill:{currentSkillData.SkillId} / Preview 자원 부족");
+                    RelicTrace.Log($"[CostCheck Confirm] Skill:{currentSkillData.SkillId} / Preview 자원 부족");
                     return;
                 }
             }

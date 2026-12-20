@@ -4,10 +4,20 @@ using UnityEngine;
 
 public class BattleRoomCleaner : MonoBehaviour
 {
-    public void PrepareForMapSelection()
+    public void FinishBattleKeepingActors()
     {
         ClearPartyBattleRoomTemporaryStatusEffects();
         StopBattleExecution();
+    }
+
+    public void PrepareForMapSelection()
+    {
+        FinishBattleKeepingActors();
+        RemoveCompletedBattleActors();
+    }
+
+    public void RemoveCompletedBattleActors()
+    {
         ResetBattleRoomLoaders();
         ClearBattleUnits();
     }

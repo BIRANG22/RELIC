@@ -11,7 +11,7 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private Button button;
-    [SerializeField] private Image back;
+    [SerializeField] private Image line;
     [SerializeField] private GameObject select;
     [Header("Character Memory Mark")]
     [SerializeField] private GameObject markRoot;
@@ -28,8 +28,8 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
     private Action<BattleRewardSlotUI> onExit;
     private bool pointerDownOnSlot;
     private bool mouseHovered;
-    private Color backNormalColor;
-    private Color backHoverColor;
+    private Color lineNormalColor;
+    private Color lineHoverColor;
     private int validClickFrame = -1;
 
     public BattleRewardData Reward => reward;
@@ -38,11 +38,11 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     private void Awake()
     {
-        if (back != null)
+        if (line != null)
         {
-            backNormalColor = back.color;
-            backHoverColor = UIHoverColor.LobbyBackHighlight;
-            backHoverColor.a = backNormalColor.a;
+            lineNormalColor = line.color;
+            lineHoverColor = new Color32(0x44, 0x68, 0x9F, 0xFF);
+            lineHoverColor.a = lineNormalColor.a;
         }
 
         // Prefab hierarchy: RewardSlot / Icon, Text.
@@ -99,11 +99,11 @@ public class BattleRewardSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
         UpdateHighlight(false, false);
     }
 
-    private void UpdateHighlight(bool highlightBack, bool showSelect)
+    private void UpdateHighlight(bool highlightLine, bool showSelect)
     {
-        Color color = highlightBack ? backHoverColor : backNormalColor;
-        if (back != null && back.color != color)
-            back.color = color;
+        Color color = highlightLine ? lineHoverColor : lineNormalColor;
+        if (line != null && line.color != color)
+            line.color = color;
         if (select != null && select.activeSelf != showSelect)
             select.SetActive(showSelect);
     }

@@ -59,7 +59,7 @@ public static class StartupDiagnostics
     {
         string checkpoint = FormatCheckpoint(++sequence, status, detail);
         LastCheckpoint = checkpoint;
-        Debug.Log(checkpoint);
+        RelicTrace.Log(checkpoint);
     }
 
     private static void WriteError(string status, string detail)

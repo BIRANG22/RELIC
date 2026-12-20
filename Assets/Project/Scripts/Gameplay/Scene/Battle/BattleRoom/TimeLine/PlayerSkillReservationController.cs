@@ -1046,6 +1046,17 @@ public class PlayerSkillReservationController : MonoBehaviour
             rangePreview.ClearRangeOnly();
     }
 
+    // Keep world-space feedback independent of the HUD CanvasScaler.
+    private Transform MoveHoverParent => gridManager != null && gridManager.UsesPlaneBoard
+        ? gridManager.BoardPresentation.BoardRoot
+        : transform;
+
+    private void OnDestroy()
+    {
+        if (moveHoverCostImagesRoot != null)
+            Destroy(moveHoverCostImagesRoot);
+    }
+
     private void ShowMoveHoverPing(int gridIndex, int explicitMoveCost = -1)
     {
         if (gridManager == null || (explicitMoveCost < 0 && !currentMoveSelectableIndices.Contains(gridIndex)))
@@ -1067,7 +1078,7 @@ public class PlayerSkillReservationController : MonoBehaviour
                 moveHoverPingVfxPrefab,
                 gridWorldPosition + moveHoverPingVfxOffset,
                 moveHoverPingVfxPrefab.transform.rotation,
-                transform);
+                MoveHoverParent);
             moveHoverPingVfxInstance.name = "Move Hover Ping VFX";
             moveHoverPingVfxInstance.transform.localScale =
                 moveHoverPingVfxPrefab.transform.localScale * Mathf.Max(0f, moveHoverPingVfxScale);
@@ -1164,7 +1175,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
 
         moveHoverCostImagesRoot = new GameObject("Move Hover Cost Display");
-        moveHoverCostImagesRoot.transform.SetParent(transform, false);
+        moveHoverCostImagesRoot.transform.SetParent(MoveHoverParent, false);
 
         GameObject backgroundObject = new GameObject("Cost Icon Background");
         backgroundObject.transform.SetParent(moveHoverCostImagesRoot.transform, false);

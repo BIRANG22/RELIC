@@ -50,14 +50,10 @@ public class BattleNextNodeChoiceButton : MonoBehaviour, IPointerEnterHandler, I
         }
     }
 
-    private void OnEnable()
-    {
-        TryPlayPendingClip();
-    }
-
     private void Update()
     {
-        if (pendingClip != null)
+        // The parent button can be enabled before the child Animator has awakened.
+        if (pendingClip != null && animator != null && animator.isActiveAndEnabled && animator.isInitialized)
             TryPlayPendingClip();
     }
 
@@ -102,8 +98,6 @@ public class BattleNextNodeChoiceButton : MonoBehaviour, IPointerEnterHandler, I
 
         overrideController = null;
         originalClip = null;
-
-        TryPlayPendingClip();
     }
 
     public void Bind(
@@ -129,7 +123,6 @@ public class BattleNextNodeChoiceButton : MonoBehaviour, IPointerEnterHandler, I
         }
 
         pendingClip = GetNodeAnimationClip(node);
-        TryPlayPendingClip();
     }
 
     private AnimationClip GetNodeAnimationClip(

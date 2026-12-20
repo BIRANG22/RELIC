@@ -402,7 +402,7 @@ public class BattleCharacter : MonoBehaviour
         BattleTimelineController timeline = FindFirstObjectByType<BattleTimelineController>(FindObjectsInactive.Include);
         bool selected = timeline != null && timeline.SelectedCharacter != null &&
             string.Equals(timeline.SelectedCharacter.CharacterId, RuntimeData.CharacterId, System.StringComparison.Ordinal);
-        Debug.Log($"[T03CLICK] Step10 selection result: selected={selected} timeline={timeline?.SelectedCharacter?.CharacterId ?? "null"} target={RuntimeData.CharacterId}", this);
+        RelicTrace.Log($"[T03CLICK] Step10 selection result: selected={selected} timeline={timeline?.SelectedCharacter?.CharacterId ?? "null"} target={RuntimeData.CharacterId}", this);
         if (selected)
             TutorialBattleSequence.NotifyFinalTutorialWorldCharacterClicked(RuntimeData.CharacterId);
     }

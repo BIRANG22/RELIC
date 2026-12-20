@@ -50,11 +50,11 @@ public class GameStateMachine
 
         if (CurrentStateType == newStateType)
         {
-            Debug.Log($"[GameStateMachine] Already in state: {newStateType}");
+            RelicTrace.Log($"[GameStateMachine] Already in state: {newStateType}");
             return;
         }
 
-        Debug.Log($"[GameStateMachine] ChangeState Start: {CurrentStateType} -> {newStateType}");
+        RelicTrace.Log($"[GameStateMachine] ChangeState Start: {CurrentStateType} -> {newStateType}");
 
         isChangingState = true;
         GameStateType previousStateType = CurrentStateType;
@@ -80,6 +80,6 @@ public class GameStateMachine
             isChangingState = false;
         }
 
-        Debug.Log($"[GameStateMachine] ChangeState Complete: {CurrentStateType}");
+        RelicTrace.Log($"[GameStateMachine] ChangeState Complete: {CurrentStateType}");
     }
 }

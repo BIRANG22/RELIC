@@ -1032,7 +1032,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     {
         CollectEyeBlinkIntroGroups();
         SetEyeBlinkIntroGroups(hideContent ? 0f : 1f, !hideContent);
-        gameObject.SetActive(true);
+        BattleUiGroups.Show(gameObject);
         transform.SetAsLastSibling();
     }
 

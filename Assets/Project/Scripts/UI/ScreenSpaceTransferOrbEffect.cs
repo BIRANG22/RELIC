@@ -134,6 +134,16 @@ public sealed class ScreenSpaceTransferOrbEffect : MonoBehaviour
     }
 
     /// <summary>Always tint the moving particles using the explicitly supplied reward color.</summary>
+    private RectTransform movingSlot;
+    private Camera movingSlotCamera;
+
+    public void PlayToSlot(Vector2 startScreen, RectTransform slot, Camera camera, Color color)
+    {
+        movingSlot = slot;
+        movingSlotCamera = camera;
+        PlayDetachedForcedColor(startScreen, GetRectScreenCenter(slot, camera), color);
+    }
+
     public void PlayDetachedForcedColor(Vector2 startScreen, Vector2 endScreen, Color color)
     {
         if (!started && isActiveAndEnabled)
@@ -527,10 +537,17 @@ public sealed class ScreenSpaceTransferOrbEffect : MonoBehaviour
             + Vector2.up * (suckCurveLift * arcMultiplier)
             + perpendicular * (Random.Range(-lateralRandomness, lateralRandomness) * 0.35f);
 
-        // Then accelerate along a quadratic Bezier path into the target.
+        // The bag can still be rising when the first item is claimed.
+        Vector2 Destination()
+        {
+            if (movingSlot != null && movingSlot.gameObject.activeInHierarchy)
+                endScreen = RectTransformUtility.WorldToScreenPoint(movingSlotCamera,
+                    movingSlot.TransformPoint(movingSlot.rect.center));
+            return endScreen;
+        }
         yield return AnimateSegment(suckDuration,
-            t => EvaluateQuadraticBezier(kickPoint, control, endScreen, EaseInCubic(t)));
-        MoveToScreenPosition(endScreen);
+            t => EvaluateQuadraticBezier(kickPoint, control, Destination(), EaseInCubic(t)));
+        MoveToScreenPosition(Destination());
         ReachedDestination?.Invoke();
 
         yield return FinishParticlesAndDestroy();

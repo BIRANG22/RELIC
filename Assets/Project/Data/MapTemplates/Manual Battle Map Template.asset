@@ -273,10 +273,7 @@ MonoBehaviour:
       RestBackground: {fileID: 5645404833994028523, guid: e74dfb5d9c1a2d54cb0af60bd9f05ea0, type: 3}
       MiddleLayers:
       - Layer: 1
-        Rooms:
-        - Slot: 1
-          MapId: Map_120
-          Background: {fileID: 0}
+        Rooms: []
       - Layer: 2
         Rooms: []
       - Layer: 3

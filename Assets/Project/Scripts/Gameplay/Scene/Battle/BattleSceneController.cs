@@ -102,6 +102,9 @@ public class BattleSceneController : MonoBehaviour
     internal bool IsDemoEndingConfirmationVisible =>
         demoEndingConfirmButton != null && demoEndingConfirmButton.gameObject.activeInHierarchy;
     private bool isOpeningMapFromController;
+    private bool keepingRoomPresentation;
+    private bool keepingBattleActors;
+    private GameObject hiddenBattleHud;
     private bool isStarted;
     private bool wasAnyRoomActiveLastFrame;
     private GameObject lastActiveRoomLastFrame;
@@ -126,6 +129,16 @@ public class BattleSceneController : MonoBehaviour
 
     private BossCinematicUiRaycastBlocker bossCinematicUiBlocker;
 
+    internal const float HiddenPanelY = -750f;
+    internal const float VisiblePanelY = -375f;
+    [SerializeField] private RectTransform panelBackground;
+    private Coroutine sectionEntrance;
+    [SerializeField] private GameObject battleSection;
+    [SerializeField] private GameObject shopSection;
+    [SerializeField] private GameObject characterHud;
+
+    internal bool IsRoomChangePending => isChangingRoom;
+
     private void Awake()
     {
         bossCinematicUiBlocker = gameObject.AddComponent<BossCinematicUiRaycastBlocker>();
@@ -133,6 +146,7 @@ public class BattleSceneController : MonoBehaviour
         AutoFindRoomRootIfNeeded();
         AutoFindSharedRoomPresentationIfNeeded();
         AutoFindBattleMapIntroTextIfNeeded();
+        battleMapPanel?.Close();
         InstallMapPanelAutoReturnWatcher();
         AutoFindErosionSelectIfNeeded();
         AutoFindBack2NameIfNeeded();
@@ -409,7 +423,10 @@ public class BattleSceneController : MonoBehaviour
         SetSharedPartyPresentationVisible(false);
 
         if (battleMapPanel != null)
+        {
             battleMapPanel.Prepare(mapRuntime);
+            battleMapPanel.WarmUpViews(this);
+        }
 
         if (!TryRestoreExplorationResultOnStart() &&
             !TryRestoreBattleRewardOnStart() &&
@@ -479,7 +496,7 @@ public class BattleSceneController : MonoBehaviour
         BattleRuntimeData battleRuntime = DataManager.Instance?.BattleRuntimeStore?.Get();
         if (!TutorialGuideEntryPolicy.ShouldSpawn(battleRuntime))
         {
-            Debug.Log(
+            RelicTrace.Log(
                 $"[BattleSceneController] Tutorial entry guide skipped. " +
                 $"RuntimeMissing:{battleRuntime == null}, IsDemoBattle:{battleRuntime?.IsDemoBattle == true}",
                 this);
@@ -500,7 +517,7 @@ public class BattleSceneController : MonoBehaviour
 
         TutorialPanelController panel = Instantiate(tutorialPanelPrefab, tutorialPanelParent, false);
         panel.transform.SetAsLastSibling();
-        Debug.Log("[BattleSceneController] Tutorial entry guide spawned.", panel);
+        RelicTrace.Log("[BattleSceneController] Tutorial entry guide spawned.", panel);
     }
 
     private void RefreshErosionScoreDisplay()
@@ -730,8 +747,7 @@ public class BattleSceneController : MonoBehaviour
         }
 
         PrepareBattleRewardResumePresentation(rewardPanel);
-        BattleResultChecker checker = Object.FindFirstObjectByType<BattleResultChecker>(FindObjectsInactive.Include);
-        rewardPanel.SetContinueWithGainButton(checker == null || !checker.IsBossRewardNodeForPresentation());
+        rewardPanel.SetContinueWithGainButton(false);
         bool memoryOffersUpdated = rewardPanel.OpenSavedRewards(resume, RestoreBattleRewardCompletionPresentation);
         SaveSystem.Instance.ClearPendingResumeData();
         SaveSystem.Instance.CompleteCheckpointAutosaveRestore();
@@ -766,6 +782,7 @@ public class BattleSceneController : MonoBehaviour
         }
 
         rewardPanel?.PrepareForResumePresentation();
+        ShowBattleRewardBag();
     }
 
     private void RestoreBattleRewardCompletionPresentation()
@@ -797,6 +814,7 @@ public class BattleSceneController : MonoBehaviour
 
     private void LateUpdate()
     {
+        SyncPanelBackground();
         KeepExternalReturnRoomVisibleIfNeeded();
         UpdateRoomPanelAutoCloseState();
 
@@ -979,7 +997,65 @@ public class BattleSceneController : MonoBehaviour
         watcher.Initialize(this);
     }
 
-    private void OpenMapPanelImmediate()
+    private static void SetSectionY(RectTransform section, float y)
+    {
+        if (section == null) return;
+        Vector2 position = section.anchoredPosition;
+        if (Mathf.Approximately(position.y, y)) return;
+        position.y = y;
+        section.anchoredPosition = position;
+    }
+
+    private void SyncPanelBackground()
+    {
+        RectTransform active = null;
+        if (battleMapPanel != null && battleMapPanel.isActiveAndEnabled)
+            active = battleMapPanel.transform as RectTransform;
+        else if (IsActiveSelf(eventRoom))
+            active = eventRoom.transform as RectTransform;
+        else if (IsActiveSelf(restRoom))
+            active = restRoom.transform as RectTransform;
+        else if (IsActiveSelf(battleSection))
+            active = battleSection.transform as RectTransform;
+        SetSectionY(panelBackground, active != null ? active.anchoredPosition.y : HiddenPanelY);
+    }
+
+    private void StopSectionEntrance()
+    {
+        if (sectionEntrance != null) StopCoroutine(sectionEntrance);
+        sectionEntrance = null;
+    }
+
+    private void RaiseSection(RectTransform section)
+    {
+        StopSectionEntrance();
+        if (section != null && section.gameObject.activeInHierarchy)
+            sectionEntrance = StartCoroutine(RaiseSectionRoutine(section));
+    }
+
+    private IEnumerator RaiseSectionRoutine(RectTransform section)
+    {
+        const float duration = 0.4f;
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            if (section == null || !section.gameObject.activeInHierarchy)
+                yield break;
+            SetSectionY(section, Mathf.SmoothStep(HiddenPanelY, VisiblePanelY, elapsed / duration));
+            yield return null;
+        }
+        SetSectionY(section, VisiblePanelY);
+        sectionEntrance = null;
+    }
+
+    private void RevealMapChoices()
+    {
+        if (battleMapPanel == null || !battleMapPanel.isActiveAndEnabled) return;
+        if (!keepingRoomPresentation)
+            RaiseSection(battleMapPanel.transform as RectTransform);
+        battleMapPanel.RevealChoices();
+    }
+
+    private void OpenMapPanelImmediate(bool waitForReveal = false)
     {
         SaveSystem.Instance?.CompleteCheckpointAutosaveRestore();
         if (battleMapPanel == null)
@@ -992,16 +1068,83 @@ public class BattleSceneController : MonoBehaviour
             Object.FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
         turnExecutor?.RestoreBattleExecutionUiAfterRoomEnd();
 
+        keepingRoomPresentation = false;
         ActivateMapRoomForMap();
         ResetCameraForMap();
         RefreshBack2LocationName(MapRuntimeProgressUtility.FindCurrentNode(mapRuntime));
 
-        isOpeningMapFromController = true;
-        battleMapPanel.Open(mapRuntime);
-        SetErosionSelectVisible(true);
-        isOpeningMapFromController = false;
+        SetActiveIfNotNull(characterHud, true);
+        ShowMapUi(waitForReveal);
         sharedRoomPresentationController?.RefreshForMapSelection(
             MapRuntimeProgressUtility.FindCurrentNode(mapRuntime)?.MapId);
+    }
+
+    private void ShowMapUi(bool waitForReveal)
+    {
+        isOpeningMapFromController = true;
+        try
+        {
+            RectTransform map = (RectTransform)battleMapPanel.transform;
+            SetSectionY(map, keepingRoomPresentation || !waitForReveal ? VisiblePanelY : HiddenPanelY);
+            battleMapPanel.Open(mapRuntime, waitForReveal);
+            SetErosionSelectVisible(true);
+        }
+        finally
+        {
+            isOpeningMapFromController = false;
+        }
+    }
+
+    internal void ShowBattleRewardBag()
+    {
+        if (battleSection == null) return;
+        SetActiveIfNotNull(characterHud, true);
+        battleSection.SetActive(true);
+        battleSection.GetComponentInParent<BattleCharacterPanelUI>(true)?.SetRewardBagVisible(true);
+        RaiseSection(battleSection.transform as RectTransform);
+    }
+
+    private void HideBattleForMap()
+    {
+        StopSectionEntrance();
+        BattleRoomCleaner cleaner = Object.FindFirstObjectByType<BattleRoomCleaner>(FindObjectsInactive.Include);
+        cleaner?.FinishBattleKeepingActors();
+        SetActiveIfNotNull(battleSection, false);
+        // Disabling BattleRoom would also disable BattleView and its characters.
+        Transform hud = battleRoom.transform.Find("BattleHUDCanvas");
+        if (hud != null && hud.gameObject.activeSelf)
+        {
+            hiddenBattleHud = hud.gameObject;
+            hiddenBattleHud.SetActive(false);
+        }
+        keepingBattleActors = true;
+    }
+
+    private void ShowMapInPlace(System.Action onCompleted, bool fromBattle)
+    {
+        isChangingRoom = true;
+        try
+        {
+            onCompleted?.Invoke();
+            SaveSystem.Instance?.CompleteCheckpointAutosaveRestore();
+            SetActiveIfNotNull(shopSection, false);
+            if (fromBattle)
+                HideBattleForMap();
+            else
+            {
+                eventRoom.GetComponentInChildren<EventRoomController>(true)?.PrepareResultTitleOnMap(battleMapPanel);
+                eventRoom.SetActive(false);
+            }
+            keepingRoomPresentation = true;
+            sharedRoomPresentationController?.KeepCurrentPresentationForMap();
+            ShowMapUi(waitForReveal: true);
+            RevealMapChoices();
+        }
+        finally
+        {
+            isChangingRoom = false;
+            UpdateLastActiveRoomState();
+        }
     }
 
     private static void ResetCameraForMap()
@@ -1105,26 +1248,7 @@ public class BattleSceneController : MonoBehaviour
 
     private void ActivateMapRoomForMap()
     {
-        // 지도에서는 직전에 사용한 Battle/Event/Rest/Shop 등의 룸을 남겨두지 않는다.
-        // RoomRoot 아래에서는 MapRoom만 활성 상태로 유지한다.
-        if (roomRoot != null)
-        {
-            for (int i = 0; i < roomRoot.childCount; i++)
-            {
-                GameObject roomObject = roomRoot.GetChild(i).gameObject;
-                if (roomObject == sharedRoomRoot)
-                    continue;
-
-                if (roomObject.activeSelf)
-                    roomObject.SetActive(false);
-            }
-        }
-        else
-        {
-            SetActiveIfNotNull(battleRoom, false);
-            SetActiveIfNotNull(eventRoom, false);
-            SetActiveIfNotNull(restRoom, false);
-        }
+        HideRoomObjects();
 
         SetBattleRoomIntroPlaying(false);
 
@@ -1196,7 +1320,7 @@ public class BattleSceneController : MonoBehaviour
         mapRuntimeStore.Set(mapRuntime);
         CaptureRoomEntrySaveCheckpoint();
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[BattleSceneController] Restore uncleared map node: " +
             $"{currentNode.MapId} / Node:{currentNode.NodeIndex} / {currentNode.Type}"
         );
@@ -1245,7 +1369,7 @@ public class BattleSceneController : MonoBehaviour
             StartSharedPartyEntryTransitionIfNeeded();
             CountPresentedRoomEntry(currentNode);
             PlayPendingRoomIntroText();
-            PlayEventRoomEntranceAnimationIfNeeded();
+            PlayRoomPanelEntranceIfNeeded();
         }
         return true;
     }
@@ -1303,7 +1427,7 @@ public class BattleSceneController : MonoBehaviour
         loader.BeginDeferredTutorialSequence();
         CountPresentedRoomEntry(node);
         PlayPendingRoomIntroText();
-        PlayEventRoomEntranceAnimationIfNeeded();
+        PlayRoomPanelEntranceIfNeeded();
     }
 
     private bool TryOpenLayerZeroNodeOnNewRun()
@@ -1454,7 +1578,7 @@ public class BattleSceneController : MonoBehaviour
         if (positionNameText != null)
             positionNameText.text = stageName;
 
-        positionPanel.SetActive(true);
+        BattleUiGroups.Show(positionPanel);
 
         if (positionPanelCanvasGroup == null)
             positionPanelCanvasGroup = positionPanel.GetComponent<CanvasGroup>();
@@ -1485,7 +1609,7 @@ public class BattleSceneController : MonoBehaviour
         CanvasMaterialSceneTransition sceneTransition = CanvasMaterialSceneTransition.Instance;
         SceneFlowManager sceneFlow = SceneFlowManager.Instance;
 
-        // 씬 전환이 화면을 가리고 있는 동안 Position_Panel은 이미 활성화되어 있다.
+        // 씬 전환이 화면을 가리고 있는 동안 Position_Intro는 이미 활성화되어 있다.
         // BattleScene의 Start가 호출된 직후에는 PlayOpenAsync가 아직 시작되지 않았을 수 있으므로
         // 최소 한 프레임 기다린 뒤, 씬 로드와 열림 전환이 모두 끝난 시점부터 표시 시간을 계산한다.
         yield return null;
@@ -1531,7 +1655,7 @@ public class BattleSceneController : MonoBehaviour
             deferBattlePartyEntryUntilUncover = false;
             CountPresentedRoomEntry(entryNode);
             PlayPendingRoomIntroText();
-            PlayEventRoomEntranceAnimationIfNeeded();
+            PlayRoomPanelEntranceIfNeeded();
             yield break;
         }
 
@@ -1631,7 +1755,7 @@ public class BattleSceneController : MonoBehaviour
 
         CountPresentedRoomEntry(entryNode);
         PlayPendingRoomIntroText();
-        PlayEventRoomEntranceAnimationIfNeeded();
+        PlayRoomPanelEntranceIfNeeded();
     }
 
 
@@ -1757,7 +1881,8 @@ public class BattleSceneController : MonoBehaviour
     {
         if (positionPanel == null)
         {
-            Transform found = FindSceneTransformByName("Position_Panel")
+            Transform found = FindSceneTransformByName("Position_Intro")
+                              ?? FindSceneTransformByName("Position_Panel")
                               ?? FindSceneTransformByName("PositionPanel");
             if (found != null)
                 positionPanel = found.gameObject;
@@ -1863,7 +1988,7 @@ public class BattleSceneController : MonoBehaviour
         mapRuntimeStore.Set(mapRuntime);
         CaptureRoomEntrySaveCheckpoint();
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[BattleSceneController] Map Selected: " +
             $"{nodeData.MapId} / Node:{nodeData.NodeIndex} / {nodeData.Type}"
         );
@@ -1889,7 +2014,7 @@ public class BattleSceneController : MonoBehaviour
             });
 
         CountPresentedRoomEntry(nodeData);
-        PlayEventRoomEntranceAnimationIfNeeded();
+        PlayRoomPanelEntranceIfNeeded();
     }
 
     public void OnMapNodeSelectedByIndex(int nodeIndex)
@@ -1975,7 +2100,7 @@ public class BattleSceneController : MonoBehaviour
         CaptureRoomEntrySaveCheckpoint();
         HideMapPanelImmediate();
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[BattleSceneController] Tutorial direct room: {nextNode.MapId} / Node:{nextNode.NodeIndex} / {nextNode.Type}");
 
         // Use the same deferred walking entrance as a normal map-to-battle transition.
@@ -2007,7 +2132,7 @@ public class BattleSceneController : MonoBehaviour
 
         CountPresentedRoomEntry(nextNode);
         PlayPendingRoomIntroText();
-        PlayEventRoomEntranceAnimationIfNeeded();
+        PlayRoomPanelEntranceIfNeeded();
         UpdateLastActiveRoomState();
     }
 
@@ -2030,12 +2155,23 @@ public class BattleSceneController : MonoBehaviour
         ReturnToMap(null);
     }
 
-    public async void ReturnToMap(System.Action onCovered)
+    public void ReturnToMap(System.Action onCovered) => ReturnToMap(onCovered, false);
+
+    public async void ReturnToMap(System.Action onCovered, bool fromBattleReward)
     {
         if (isChangingRoom)
             return;
 
         GameObject roomToKeepVisible = FindActiveRoomObject();
+        bool battleToMap = fromBattleReward && battleRoom != null && roomToKeepVisible == battleRoom;
+        if ((battleToMap || (eventRoom != null && roomToKeepVisible == eventRoom)) && battleMapPanel != null &&
+            !(MapRuntimeProgressUtility.IsExpeditionEnd(mapRuntime) &&
+              MapRuntimeProgressUtility.IsCurrentNodeCleared(mapRuntime)) &&
+            !DemoBattleEndingPolicy.ShouldShow(DataManager.Instance?.BattleRuntimeStore?.Get(), mapRuntime))
+        {
+            ShowMapInPlace(onCovered, battleToMap);
+            return;
+        }
 
         await PlayRoomToMapTransitionAsync(() =>
         {
@@ -2061,7 +2197,7 @@ public class BattleSceneController : MonoBehaviour
                         demoEndingConfirmButton.interactable = true;
                         demoEndingConfirmButton.gameObject.SetActive(true);
                     }
-                    demoEndingPanel.SetActive(true);
+                    BattleUiGroups.Show(demoEndingPanel);
                     demoEndingPanel.transform.SetAsLastSibling();
                 }
                 else
@@ -2073,7 +2209,7 @@ public class BattleSceneController : MonoBehaviour
             }
 
             PrepareRoomForMapSelection(roomToKeepVisible);
-            OpenMapPanelImmediate();
+            OpenMapPanelImmediate(waitForReveal: true);
         });
 
         UpdateLastActiveRoomState();
@@ -2187,7 +2323,7 @@ public class BattleSceneController : MonoBehaviour
             isAutoReturningToMap = false;
             autoReturnRoomToKeepVisible = null;
             PrepareRoomForMapSelection(roomToKeepVisible);
-            OpenMapPanelImmediate();
+            OpenMapPanelImmediate(waitForReveal: true);
         });
 
         isAutoReturningToMap = false;
@@ -2219,7 +2355,7 @@ public class BattleSceneController : MonoBehaviour
         {
             GameObject roomToKeepVisible = FindActiveRoomObject() ?? lastActiveRoomLastFrame;
             PrepareRoomForMapSelection(roomToKeepVisible);
-            OpenMapPanelImmediate();
+            OpenMapPanelImmediate(waitForReveal: true);
         });
 
         UpdateLastActiveRoomState();
@@ -2232,7 +2368,7 @@ public class BattleSceneController : MonoBehaviour
         isChangingRoom = true;
         try
         {
-            Task mapPartyExitTask = PlaySharedPartyExitAsync();
+            Task mapPartyExitTask = keepingBattleActors ? PlayActiveRoomPartyExitAsync() : PlaySharedPartyExitAsync();
 
             if (battleTransition == null)
             {
@@ -2266,11 +2402,12 @@ public class BattleSceneController : MonoBehaviour
             {
                 await partyExitTask;
                 onCovered?.Invoke();
+                RevealMapChoices();
                 return;
             }
 
             await Task.WhenAll(
-                battleTransition.PlayRoomToMapAsync(onCovered),
+                battleTransition.PlayRoomToMapAsync(onCovered, RevealMapChoices),
                 partyExitTask);
         }
         finally
@@ -2298,6 +2435,15 @@ public class BattleSceneController : MonoBehaviour
                string.Equals(firstMapId, currentMapId, StringComparison.OrdinalIgnoreCase);
     }
 
+    private Transform GetRoomActorRoot(GameObject room)
+    {
+        if (room == null)
+            return null;
+        if (room == battleRoom && room.TryGetComponent(out BattleRoomLoader loader) && loader.BattleView != null)
+            return loader.BattleView.transform;
+        return room.transform;
+    }
+
     private Task PlayActiveRoomPartyExitAsync()
     {
         // Rest rooms change scenes without the party walking off screen.
@@ -2312,16 +2458,30 @@ public class BattleSceneController : MonoBehaviour
             TutorialPartyTransitionPresenter tutorialPresenter =
                 Object.FindFirstObjectByType<TutorialPartyTransitionPresenter>(FindObjectsInactive.Include);
             return tutorialPresenter != null
-                ? tutorialPresenter.PlayExitAsync(battleRoom.transform)
+                ? tutorialPresenter.PlayExitAsync(GetRoomActorRoot(battleRoom))
                 : Task.CompletedTask;
         }
 
         BattleRoomPartyTransitionPresenter battlePresenter =
             ResolveActiveBattleRoomPartyTransitionPresenter();
         if (battlePresenter != null)
-            return battlePresenter.PlayExitAsync(battleRoom.transform);
+            return battlePresenter.PlayExitAsync(GetRoomActorRoot(battleRoom));
 
         return PlaySharedPartyExitAsync();
+    }
+
+    private Transform[] GetPartyTransitionRoots()
+    {
+        var roots = new List<Transform>(4);
+        if (sharedPartyPresentationRoot != null && sharedPartyPresentationRoot.activeInHierarchy)
+            roots.Add(sharedPartyPresentationRoot.transform);
+        else if (sharedPartyPresentationRoot == null)
+            sharedRoomPresentationController?.AddActivePartyRoots(roots);
+
+        Transform room = GetRoomActorRoot(FindActiveRoomObject());
+        if (room != null && room.gameObject.activeInHierarchy)
+            roots.Add(room);
+        return roots.ToArray();
     }
 
     private Task PlaySharedPartyExitAsync()
@@ -2339,16 +2499,11 @@ public class BattleSceneController : MonoBehaviour
             return Task.CompletedTask;
         }
 
-        Transform activeRoomRoot = FindActiveRoomObject()?.transform;
-        bool hasSharedParty = sharedPartyPresentationRoot != null &&
-                              sharedPartyPresentationRoot.activeInHierarchy;
-        bool hasRoomParty = activeRoomRoot != null && activeRoomRoot.gameObject.activeInHierarchy;
-        if (!hasSharedParty && !hasRoomParty)
+        Transform[] roots = GetPartyTransitionRoots();
+        if (roots.Length == 0)
             return Task.CompletedTask;
 
-        return sharedPartyTransitionPresenter.PlayExitAsync(
-            hasSharedParty ? sharedPartyPresentationRoot.transform : null,
-            hasRoomParty ? activeRoomRoot : null);
+        return sharedPartyTransitionPresenter.PlayExitAsync(roots);
     }
 
     private void StartSharedPartyEntryTransitionIfNeeded()
@@ -2441,16 +2596,11 @@ public class BattleSceneController : MonoBehaviour
             return;
         }
 
-        Transform activeRoomRoot = FindActiveRoomObject()?.transform;
-        bool hasSharedParty = sharedPartyPresentationRoot != null &&
-                              sharedPartyPresentationRoot.activeInHierarchy;
-        bool hasRoomParty = activeRoomRoot != null && activeRoomRoot.gameObject.activeInHierarchy;
-        if (!hasSharedParty && !hasRoomParty)
+        Transform[] roots = GetPartyTransitionRoots();
+        if (roots.Length == 0)
             return;
 
-        sharedPartyTransitionPresenter.PrepareEntry(
-            hasSharedParty ? sharedPartyPresentationRoot.transform : null,
-            hasRoomParty ? activeRoomRoot : null);
+        sharedPartyTransitionPresenter.PrepareEntry(roots);
         sharedPartyEntryPrepared = true;
     }
 
@@ -2462,10 +2612,11 @@ public class BattleSceneController : MonoBehaviour
             if (battleTransition == null)
             {
                 onCovered?.Invoke();
+                RevealMapChoices();
                 return;
             }
 
-            await battleTransition.PlayRoomToMapAlreadyCoveredAsync(onCovered);
+            await battleTransition.PlayRoomToMapAlreadyCoveredAsync(onCovered, RevealMapChoices);
         }
         finally
         {
@@ -2501,12 +2652,13 @@ public class BattleSceneController : MonoBehaviour
             {
                 forceNextBattleRoomLoad = IsBattleNode(currentNode);
                 CaptureRoomEntrySaveCheckpoint();
+                if (keepingBattleActors) CleanupCompletedBattleRoom();
                 HideMapPanelImmediate();
                 HandleSelectedMap(currentNode);
                 StartSharedPartyEntryTransitionIfNeeded();
                 CountPresentedRoomEntry(currentNode);
                 PlayPendingRoomIntroText();
-                PlayEventRoomEntranceAnimationIfNeeded();
+                PlayRoomPanelEntranceIfNeeded();
                 UpdateLastActiveRoomState();
                 return;
             }
@@ -2639,7 +2791,7 @@ public class BattleSceneController : MonoBehaviour
 
     private void OpenBattleMap(GeneratedMapNodeData nodeData)
     {
-        Debug.Log($"[BattleSceneController] Battle room start: {nodeData.MapId}");
+        RelicTrace.Log($"[BattleSceneController] Battle room start: {nodeData.MapId}");
         pendingBattleRoomUsesBossIntro = false;
         pendingRoomIntroMessage = playBattleRoomIntroFromSceneController
             ? "battle.intro.battle_start"
@@ -2652,7 +2804,7 @@ public class BattleSceneController : MonoBehaviour
 
     private void OpenBossBattle(GeneratedMapNodeData nodeData)
     {
-        Debug.Log($"[BattleSceneController] Boss battle start: {nodeData.MapId}");
+        RelicTrace.Log($"[BattleSceneController] Boss battle start: {nodeData.MapId}");
         bool alreadyIntroduced = SaveSystem.Instance != null &&
             SaveSystem.Instance.WasBossIntroStartedForNode(nodeData.NodeIndex, nodeData.MapId);
 
@@ -2678,7 +2830,7 @@ public class BattleSceneController : MonoBehaviour
 
     private void OpenRestEvent(GeneratedMapNodeData nodeData)
     {
-        Debug.Log($"[BattleSceneController] Rest event start: {nodeData.MapId}");
+        RelicTrace.Log($"[BattleSceneController] Rest event start: {nodeData.MapId}");
         pendingBattleRoomUsesBossIntro = false;
         pendingRoomIntroMessage = GameLocalization.Get("battle.intro.rest_area", "휴식 구역");
         ShowRoomBackground(restRoom, nodeData);
@@ -2706,7 +2858,7 @@ public class BattleSceneController : MonoBehaviour
             }
         }
 
-        Debug.Log($"[BattleSceneController] Special event start: {nodeData.MapId} / Event:{eventId}");
+        RelicTrace.Log($"[BattleSceneController] Special event start: {nodeData.MapId} / Event:{eventId}");
         pendingBattleRoomUsesBossIntro = false;
 
         pendingRoomIntroMessage = ResolveEventRoomIntroMessage(nodeData, eventId);
@@ -2869,8 +3021,13 @@ public class BattleSceneController : MonoBehaviour
         battleMapIntroText.Play(translated);
     }
 
-    private void PlayEventRoomEntranceAnimationIfNeeded()
+    private void PlayRoomPanelEntranceIfNeeded()
     {
+        if (restRoom != null && restRoom.activeInHierarchy)
+        {
+            RaiseSection(restRoom.transform as RectTransform);
+            return;
+        }
         if (eventRoom == null || !eventRoom.activeInHierarchy)
             return;
 
@@ -2919,6 +3076,8 @@ public class BattleSceneController : MonoBehaviour
             sharedPartyEntryPrepared = false;
         }
 
+        SetActiveIfNotNull(characterHud, isBattleRoom || isRestRoom);
+        SetActiveIfNotNull(battleSection, isBattleRoom);
         roomObject.SetActive(true);
 
         if (isBattleRoom)
@@ -2935,9 +3094,22 @@ public class BattleSceneController : MonoBehaviour
 
     private void CleanupCompletedBattleRoom()
     {
+        if (keepingRoomPresentation)
+        {
+            sharedMapVisualController?.ClearVisuals();
+            keepingRoomPresentation = false;
+        }
         BattleRoomCleaner cleaner =
             Object.FindFirstObjectByType<BattleRoomCleaner>(FindObjectsInactive.Include);
-        cleaner?.Clean();
+        if (keepingBattleActors)
+        {
+            cleaner?.RemoveCompletedBattleActors();
+            keepingBattleActors = false;
+        }
+        else
+        {
+            cleaner?.Clean();
+        }
     }
 
     private void RequestBattleRoomLoadOnce()
@@ -2979,6 +3151,9 @@ public class BattleSceneController : MonoBehaviour
     {
         IBattleRoomIntroSequence introSequence =
             BattleRoomIntroSequenceUtility.FindFirst(battleRoom);
+        Transform actorRoot = GetRoomActorRoot(battleRoom);
+        if (introSequence == null && actorRoot != null && actorRoot.gameObject != battleRoom)
+            introSequence = BattleRoomIntroSequenceUtility.FindFirst(actorRoot.gameObject);
 
         if (introSequence != null)
             return introSequence;
@@ -3270,24 +3445,25 @@ public class BattleSceneController : MonoBehaviour
         SetBattleRoomIntroPlaying(false);
         CloseInventoryAndBagPanelsImmediate();
 
-        if (roomRoot != null)
-        {
-            for (int i = 0; i < roomRoot.childCount; i++)
-            {
-                GameObject roomObject = roomRoot.GetChild(i).gameObject;
-                if (roomObject == sharedRoomRoot)
-                    continue;
+        HideRoomObjects();
+    }
 
-                roomObject.SetActive(false);
-            }
-
-            if (sharedRoomRoot != null && !sharedRoomRoot.activeSelf)
-                sharedRoomRoot.SetActive(true);
-
-            return;
-        }
-
+    private void HideRoomObjects()
+    {
+        // Direct room changes can bypass the normal covered transition callback.
+        if (keepingBattleActors) CleanupCompletedBattleRoom();
+        StopSectionEntrance();
+        if (restRoom != null) SetSectionY(restRoom.transform as RectTransform, HiddenPanelY);
+        if (battleMapPanel != null) SetSectionY(battleMapPanel.transform as RectTransform, HiddenPanelY);
+        SetActiveIfNotNull(sharedRoomRoot, true);
         SetActiveIfNotNull(battleRoom, false);
+        SetActiveIfNotNull(battleSection, false);
+        if (battleSection != null)
+            battleSection.GetComponentInParent<BattleCharacterPanelUI>(true)?.SetRewardBagVisible(false);
+        SetActiveIfNotNull(hiddenBattleHud, true);
+        hiddenBattleHud = null;
+        SetActiveIfNotNull(shopSection, false);
+        SetActiveIfNotNull(characterHud, false);
         SetActiveIfNotNull(eventRoom, false);
         SetActiveIfNotNull(restRoom, false);
     }
@@ -3482,21 +3658,6 @@ public class BattleSceneController : MonoBehaviour
 
     private GameObject FindActiveRoomObject()
     {
-        if (roomRoot != null)
-        {
-            for (int i = 0; i < roomRoot.childCount; i++)
-            {
-                GameObject roomObject = roomRoot.GetChild(i).gameObject;
-                if (roomObject == sharedRoomRoot)
-                    continue;
-
-                if (roomObject.activeSelf)
-                    return roomObject;
-            }
-
-            return null;
-        }
-
         if (IsActiveSelf(battleRoom))
             return battleRoom;
         if (IsActiveSelf(eventRoom))
@@ -3512,21 +3673,6 @@ public class BattleSceneController : MonoBehaviour
     {
         if (target == null)
             return false;
-
-        if (roomRoot != null)
-        {
-            for (int i = 0; i < roomRoot.childCount; i++)
-            {
-                GameObject roomObject = roomRoot.GetChild(i).gameObject;
-                if (roomObject == sharedRoomRoot)
-                    continue;
-
-                if (roomObject == target)
-                    return true;
-            }
-
-            return false;
-        }
 
         return target == battleRoom ||
                target == eventRoom ||
@@ -3553,11 +3699,10 @@ public class BattleSceneController : MonoBehaviour
     {
         AutoFindSharedRoomPresentationIfNeeded();
 
-        if (sharedPartyPresentationRoot != null &&
-            sharedPartyPresentationRoot.activeSelf != visible)
-        {
+        if (sharedPartyPresentationRoot == null)
+            sharedRoomPresentationController?.SetAllyRootActive(visible);
+        else if (sharedPartyPresentationRoot.activeSelf != visible)
             sharedPartyPresentationRoot.SetActive(visible);
-        }
     }
 
     private static Transform FindChildRecursive(Transform root, string targetName)

@@ -886,7 +886,7 @@ public class UIPanelButton : MonoBehaviour
             if (!isMenuPanelTarget)
                 TitleManager.CloseTitleModePanelsExceptInScene(panelToOpen);
 
-            panelToOpen.SetActive(true);
+            BattleUiGroups.Show(panelToOpen);
 
             TitleModePanelSpreadAnimator titleModeAnimator =
                 panelToOpen.GetComponent<TitleModePanelSpreadAnimator>();

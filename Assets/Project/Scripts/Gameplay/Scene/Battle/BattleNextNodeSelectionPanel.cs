@@ -93,6 +93,13 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
     [Tooltip("생성된 NextNodeChoice에 마우스를 올렸을 때 기본 스케일에 곱해지는 값입니다. 예: 1.1은 10% 확대됩니다.")]
     [SerializeField] private Vector3 hoverScaleMultiplier = new(1.1f, 1.1f, 1.1f);
 
+    [Header("Map entrance")]
+    [SerializeField] private float hiddenX = 1600f;
+    [SerializeField] private float visibleX = 850f;
+    [SerializeField, Min(0f)] private float entranceDuration = 0.35f;
+    private Coroutine entranceRoutine;
+    private bool waitingForReveal;
+
     private readonly List<int> visibleNodeIndices = new();
     private Coroutine layoutApplyRoutine;
     private Action<int, bool> onNodeHoverChanged;
@@ -110,6 +117,7 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
 
     private void OnDisable()
     {
+        ResetEntrance();
         if (layoutApplyRoutine != null)
         {
             StopCoroutine(layoutApplyRoutine);
@@ -118,9 +126,13 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
         ClearChoiceHover();
     }
 
-    public void Open(MapRuntimeData runtime, Action<int> onSelected, Action<int, bool> hoverCallback = null)
+    public void Open(MapRuntimeData runtime, Action<int> onSelected, Action<int, bool> hoverCallback = null,
+        bool waitForReveal = false)
     {
-        SetInputLocked(false);
+        ResetEntrance();
+        waitingForReveal = waitForReveal;
+        SetInputLocked(waitForReveal);
+        if (!waitForReveal) SetPanelX(visibleX);
         ClearChoiceHover();
         onNodeHoverChanged = hoverCallback;
         ResolveChoices();
@@ -158,12 +170,52 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
         // Unity UI 레이아웃 갱신이 위치를 다시 덮어쓸 수 있으므로 먼저 패널을 엽니다.
         gameObject.SetActive(true);
 
-        ApplyLayoutImmediately(visibleChoiceCount);
+        ApplyChoiceTransforms(visibleChoiceCount);
 
         if (layoutApplyRoutine != null)
             StopCoroutine(layoutApplyRoutine);
 
         layoutApplyRoutine = StartCoroutine(ReapplyLayoutAfterUiUpdate(visibleChoiceCount));
+    }
+
+    private void SetPanelX(float x)
+    {
+        RectTransform rect = (RectTransform)transform;
+        Vector2 position = rect.anchoredPosition;
+        position.x = x;
+        rect.anchoredPosition = position;
+    }
+
+    private void ResetEntrance()
+    {
+        if (entranceRoutine != null)
+            StopCoroutine(entranceRoutine);
+        entranceRoutine = null;
+        waitingForReveal = false;
+        SetPanelX(hiddenX);
+    }
+
+    internal void Reveal()
+    {
+        if (!waitingForReveal || !isActiveAndEnabled)
+            return;
+
+        waitingForReveal = false;
+        entranceRoutine = StartCoroutine(SlideIn());
+    }
+
+    private IEnumerator SlideIn()
+    {
+        float duration = entranceDuration;
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            float remaining = 1f - elapsed / duration;
+            SetPanelX(Mathf.Lerp(visibleX, hiddenX, remaining * remaining * remaining));
+            yield return null;
+        }
+        SetPanelX(visibleX);
+        entranceRoutine = null;
+        SetInputLocked(false);
     }
 
     private void OnChoiceNodeHoverChanged(int nodeIndex, bool highlighted)
@@ -207,6 +259,7 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
 
     public void Close()
     {
+        ResetEntrance();
         ClearChoiceHover();
         if (layoutApplyRoutine != null)
         {
@@ -242,21 +295,6 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
         choices = resolved.ToArray();
     }
 
-    private void ApplyLayoutImmediately(int visibleChoiceCount)
-    {
-        if (visibleChoiceCount <= 0)
-            return;
-
-        // 현재 프레임의 레이아웃 계산을 먼저 끝낸 뒤 Inspector 값을 최종 적용합니다.
-        Canvas.ForceUpdateCanvases();
-
-        RectTransform panelRect = transform as RectTransform;
-        if (panelRect != null)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(panelRect);
-
-        ApplyChoiceTransforms(visibleChoiceCount);
-    }
-
     private IEnumerator ReapplyLayoutAfterUiUpdate(int visibleChoiceCount)
     {
         // SetActive/Bind 이후 같은 프레임의 LayoutGroup 계산이 끝난 뒤 다시 적용합니다.
@@ -268,13 +306,7 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
             yield break;
         }
 
-        ApplyLayoutImmediately(visibleChoiceCount);
-
-        // Canvas의 실제 렌더 직전 단계에서도 한 번 더 보장합니다.
-        yield return new WaitForEndOfFrame();
-
-        if (gameObject.activeInHierarchy)
-            ApplyChoiceTransforms(visibleChoiceCount);
+        ApplyChoiceTransforms(visibleChoiceCount);
 
         layoutApplyRoutine = null;
     }

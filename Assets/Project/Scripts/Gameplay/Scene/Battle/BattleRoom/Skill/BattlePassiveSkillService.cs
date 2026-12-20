@@ -141,7 +141,7 @@ public class BattlePassiveSkillService
             {
                 int beforeHp = runtime.CurrentHP;
                 runtime.CurrentHP = Mathf.Max(1, beforeHp - appliedValue);
-                Debug.Log($"[Passive] HP cost / Character:{runtime.CharacterId} / Skill:{passiveSkill.SkillId} / HP:{beforeHp}->{runtime.CurrentHP}");
+                RelicTrace.Log($"[Passive] HP cost / Character:{runtime.CharacterId} / Skill:{passiveSkill.SkillId} / HP:{beforeHp}->{runtime.CurrentHP}");
             }
             return;
         }
@@ -206,7 +206,7 @@ public class BattlePassiveSkillService
         runtime.StatusEffects.Add(status);
         BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, false, false, false);
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[Passive] Status / Character:{runtime.CharacterId} / " +
             $"Skill:{passiveSkill.SkillId} / Effect:{effectId} / " +
             $"Stack:{finalStack} / Turn:1"
@@ -244,7 +244,7 @@ public class BattlePassiveSkillService
             BattleEffectUtility.AddStatusToMonster(monster, effectId, finalStack, 1, ownerRuntime);
             appliedCount++;
 
-            Debug.Log(
+            RelicTrace.Log(
                 $"[Passive] EnemyParty / Owner:{ownerRuntime.CharacterId} / " +
                 $"Target:{monster.RuntimeData.RuntimeId} / Skill:{passiveSkill.SkillId} / " +
                 $"Effect:{effectId} / Stack:{finalStack}");
@@ -326,7 +326,7 @@ public class BattlePassiveSkillService
         finalValue = Relic.Gameplay.Battle.BattleGainRules.AddShield(targetRuntime, finalValue);
         BattleDamageTextPopupUI.ShowArmorGain(targetRuntime.CharacterId, finalValue);
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[Passive] Armor / Owner:{ownerRuntime.CharacterId} / Target:{targetRuntime.CharacterId} / " +
             $"Skill:{passiveSkill.SkillId} / Shield:+{finalValue} / CurrentShield:{targetRuntime.CurrentShield}");
     }

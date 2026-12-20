@@ -424,6 +424,19 @@ public class BattleBagPanelUI : MonoBehaviour
             RefreshLobbyStorageSlots(relicContentRoot, relicStorageSlots, relicStacks, RelicMinimumSlotCount, 1.5f, false);
     }
 
+    internal RectTransform FindRewardSlot(string itemId)
+    {
+        if (!isActiveAndEnabled || string.IsNullOrWhiteSpace(itemId)) return null;
+        string id = itemId.Trim();
+        foreach (BattleBagItemSlotUI slot in slots)
+        {
+            if (slot != null && slot.gameObject.activeInHierarchy &&
+                string.Equals(slot.ItemId, id, System.StringComparison.OrdinalIgnoreCase))
+                return slot.TooltipAnchor;
+        }
+        return null;
+    }
+
     private void RefreshBattleSlots(List<BagItemStack> stacks)
     {
         int visibleStackCount = Mathf.Min(stacks != null ? stacks.Count : 0, MaxBagItemCount);

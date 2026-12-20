@@ -141,8 +141,7 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
             return;
         }
 
-        if (!gameObject.activeSelf)
-            gameObject.SetActive(true);
+        BattleUiGroups.Show(gameObject);
 
         BringToFront();
 
@@ -233,7 +232,7 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
         if (itemRoot == null)
             itemRoot = panelRect;
 
-        rootCanvas = GetComponentInParent<Canvas>()?.rootCanvas;
+        rootCanvas = GetComponentInParent<Canvas>(true)?.rootCanvas;
 
         popupCanvas = GetComponent<Canvas>();
 

@@ -13,6 +13,9 @@ public class EventChoiceSlotUI : MonoBehaviour
     [SerializeField] private Button button;
     [SerializeField] private ButtonAnimationCoroutine buttonAnimation;
     [SerializeField] private GameObject disabledRoot;
+    [SerializeField] private Color unavailableBackgroundColor = new Color32(0x15, 0x15, 0x15, 0xFF);
+    private Image background;
+    private Color normalBackgroundColor;
     [SerializeField] private TMP_Text choiceNameText;
     [SerializeField] private TMP_Text choiceDescText;
     [SerializeField] private TMP_Text unavailableReasonText;
@@ -66,6 +69,12 @@ public class EventChoiceSlotUI : MonoBehaviour
             Clear();
             return;
         }
+
+        // A temporary input lock during the reveal does not change choice eligibility.
+        if (background == null && button != null && button.TryGetComponent(out background))
+            normalBackgroundColor = background.color;
+        if (background != null && background != button.targetGraphic)
+            background.color = selectable ? normalBackgroundColor : unavailableBackgroundColor;
 
         boundSelectable = selectable;
         boundChoice = choice;

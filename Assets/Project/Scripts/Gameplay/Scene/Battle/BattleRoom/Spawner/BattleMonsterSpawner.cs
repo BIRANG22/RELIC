@@ -281,7 +281,7 @@ public class BattleMonsterSpawner : MonoBehaviour
         facing.InitializeIfNeeded();
         facing.FaceRight(false);
 
-        Debug.Log($"[BattleMonsterSpawner] Spawn Facing Left / {monster.name} / IsFacingRight:{facing.IsFacingRight}");
+        RelicTrace.Log($"[BattleMonsterSpawner] Spawn Facing Left / {monster.name} / IsFacingRight:{facing.IsFacingRight}");
     }
 }
 

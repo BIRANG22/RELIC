@@ -90,17 +90,17 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
         await PlayAsync(TransitionDirection.MapToRoom, onCovered, onUncoverStarted);
     }
 
-    public async Task PlayRoomToMapAsync(Action onCovered)
+    public async Task PlayRoomToMapAsync(Action onCovered, Action onUncoverStarted = null)
     {
-        await PlayAsync(TransitionDirection.RoomToMap, onCovered);
+        await PlayAsync(TransitionDirection.RoomToMap, onCovered, onUncoverStarted);
     }
 
-    public async Task PlayRoomToMapAlreadyCoveredAsync(Action onCovered)
+    public async Task PlayRoomToMapAlreadyCoveredAsync(Action onCovered, Action onUncoverStarted = null)
     {
-        await PlayAlreadyCoveredAsync(TransitionDirection.RoomToMap, onCovered);
+        await PlayAlreadyCoveredAsync(TransitionDirection.RoomToMap, onCovered, onUncoverStarted);
     }
 
-    public async Task PlayAlreadyCoveredAsync(TransitionDirection direction, Action onCovered)
+    public async Task PlayAlreadyCoveredAsync(TransitionDirection direction, Action onCovered, Action onUncoverStarted = null)
     {
         InitializeIfNeeded();
 
@@ -122,6 +122,8 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
 
             if (coveredHoldDuration > 0f)
                 await WaitUnscaledAsync(coveredHoldDuration);
+
+            onUncoverStarted?.Invoke();
 
             await AnimateProgressAsync(
                 coveredProgress,
@@ -324,7 +326,7 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
         }
         transitionMaterial = runtimeTransitionMaterial;
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[BattleDiagonalSceneTransition] Material property resolved - " +
             $"Progress: '{resolvedProgressProperty}', Direction: '{resolvedDirectionProperty}'",
             this);

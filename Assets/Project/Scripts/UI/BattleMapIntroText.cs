@@ -175,6 +175,7 @@ public class BattleMapIntroText : MonoBehaviour
     {
         CancelDelayedBattleEndSfx();
         if (!playBattleEndSfx || string.IsNullOrWhiteSpace(battleEndSfxId)) return;
+        if (battleEndSfxDelay > 0f && !EnsureRootActiveForPlay()) return;
         if (battleEndSfxDelay <= 0f)
             PlayConfiguredBattleEndSfx();
         else
@@ -207,6 +208,7 @@ public class BattleMapIntroText : MonoBehaviour
     {
         CancelDelayedRoomSfx();
         if (!playRoomIntroSfx || string.IsNullOrWhiteSpace(roomIntroSfxId)) return;
+        if (roomIntroSfxDelay > 0f && !EnsureRootActiveForPlay()) return;
         if (roomIntroSfxDelay <= 0f)
             PlayConfiguredRoomIntroSfx();
         else
@@ -243,7 +245,7 @@ public class BattleMapIntroText : MonoBehaviour
     {
         // Do not resolve the default message before the locale table is loaded.
         // During scene entry, a synchronous lookup may return "Untranslated".
-        EnsureRootActiveForPlay();
+        if (!EnsureRootActiveForPlay()) return;
         StartCoroutine(PlayDefaultMessageWhenReady());
     }
 
@@ -291,7 +293,7 @@ public class BattleMapIntroText : MonoBehaviour
 
     public void Play(string text)
     {
-        EnsureRootActiveForPlay();
+        if (!EnsureRootActiveForPlay()) return;
         InitializeReferencesIfNeeded();
 
         if (introText == null)
@@ -318,7 +320,7 @@ public class BattleMapIntroText : MonoBehaviour
 
     public IEnumerator PlayAndWait(string text)
     {
-        EnsureRootActiveForPlay();
+        if (!EnsureRootActiveForPlay()) yield break;
         InitializeReferencesIfNeeded();
 
         if (introText == null)
@@ -555,13 +557,14 @@ public class BattleMapIntroText : MonoBehaviour
         isInitialized = true;
     }
 
-    private void EnsureRootActiveForPlay()
+    private bool EnsureRootActiveForPlay()
     {
-        if (!gameObject.activeSelf)
-            gameObject.SetActive(true);
+        BattleUiGroups.Show(gameObject);
+        if (!isActiveAndEnabled) return false;
 
         if (instance == null)
             instance = this;
+        return true;
     }
 
     private void BindIntroImageIfNeeded()
