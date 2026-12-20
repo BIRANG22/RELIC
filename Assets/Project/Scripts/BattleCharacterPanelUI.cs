@@ -355,9 +355,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [SerializeField] private BattleTimelineController battleTimelineController;
 
     [Header("Keyboard Skill Range Preview")]
-    [Tooltip("Q/W/E/R 단축키로 스킬을 사용할 때 범위를 먼저 보여주는 시간입니다.")]
-    [SerializeField, Min(0f)] private float keyboardSkillRangePreviewDuration = 0.08f;
-    private Coroutine keyboardSkillRangePreviewCoroutine;
+    [Tooltip("단축키로 즉시 예약한 스킬의 확정 범위를 표시하는 시간입니다.")]
+    [SerializeField, Min(0f)] private float keyboardSkillRangePreviewDuration = 0.25f;
 
     [Tooltip("액티브 유물의 대상 선택을 처리하는 컨트롤러입니다.")]
     [SerializeField] private ActiveRelicTargetingController activeRelicTargetingController;
@@ -582,13 +581,16 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private float timelineArrowAlpha;
 
     [Tooltip("전투방에 처음 입장했을 때 BattleSlot이 대기하는 Y 위치입니다.")]
-    [SerializeField] private float battleSlotDefaultPositionY = 190f;
+    [SerializeField] private float battleSlotDefaultPositionY = 75f;
 
     [Tooltip("전투 진행 중 BattleSlot이 표시되는 Y 위치입니다.")]
-    [SerializeField] private float battleSlotExecutionPositionY = 250f;
+    [SerializeField] private float battleSlotExecutionPositionY = 75f;
 
     [Tooltip("플레이어가 행동을 예약할 때 BattleSlot이 올라올 Y 위치입니다.")]
-    [SerializeField] private float battleSlotReservationPositionY = 425f;
+    [SerializeField] private float battleSlotReservationPositionY = 450f;
+
+    [Tooltip("이벤트, 상점, 휴식, 지도, 보상에서 장식으로 표시되는 BattleSlot의 Y 위치입니다.")]
+    [SerializeField] private float battleSlotDecorationPositionY = 425f;
 
     [Tooltip("전투방 입장 및 예약 단계에서 사용하는 BattleSlot 크기입니다.")]
     [SerializeField, Min(0f)] private float battleSlotNormalScale = 1f;
@@ -752,6 +754,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void Awake()
     {
         // Keep the shared MainPanel fixed. Battle owns the combat movement.
+        if (battleSlotRectTransform == null)
+            battleSlotRectTransform = transform.Find("BattleSlot") as RectTransform;
         if (battleSectionRect == null)
             battleSectionRect = transform.Find("Battle") as RectTransform;
         if (battleHudRoot == null) battleHudRoot = transform.Find("Battle/CharHUD") ?? transform.Find("CharHUD");
@@ -880,14 +884,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         {
             StopCoroutine(selectionPanelRefreshCoroutine);
             selectionPanelRefreshCoroutine = null;
-        }
-
-        if (keyboardSkillRangePreviewCoroutine != null)
-        {
-            StopCoroutine(keyboardSkillRangePreviewCoroutine);
-            keyboardSkillRangePreviewCoroutine = null;
-            EnsureBattleTimelineController();
-            battleTimelineController?.ClearSkillHoverRangePreview();
         }
 
         BattleTurnExecutor.BattleExecutionStarted -= HandleBattleExecutionStarted;
@@ -2465,6 +2461,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
     // CharHUD 얼굴에 마우스가 올라가거나 빠질 때 BattlePartyHudClickTarget이 알려 줍니다.
     internal void SetPartyPortraitHovered(int index, bool hovered)
     {
+        // Rest와 Map은 선택 표시만 유지하고 Back의 호버 색상은 변경하지 않습니다.
+        if (partySlots == restHudSlots || partySlots == mapHudSlots)
+            return;
+
         if (index < 0 || index >= partySlots.Length)
             return;
         PartySlotView slot = partySlots[index];
@@ -3670,16 +3670,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
         CollectPressedSkill(BattleKeyboardShortcutBindings.Skill02, 1, skill02Button, pressedSkillSlots, pressedSkillButtons);
         CollectPressedSkill(BattleKeyboardShortcutBindings.Skill03, 2, skill03Button, pressedSkillSlots, pressedSkillButtons);
         CollectPressedSkill(BattleKeyboardShortcutBindings.Skill04, 3, skill04Button, pressedSkillSlots, pressedSkillButtons);
-        if (pressedSkillSlots.Count > 0)
-            StartKeyboardSkillsWithRangePreview(pressedSkillSlots.ToArray(), pressedSkillButtons.ToArray());
-
+        for (int i = 0; i < pressedSkillSlots.Count; i++)
+            StartKeyboardSkillWithRangePreview(pressedSkillSlots[i], pressedSkillButtons[i]);
     }
 
     private void StartKeyboardSkillWithRangePreview(int displaySlotIndex, Button sourceButton)
     {
-        StartKeyboardSkillsWithRangePreview(
-            new[] { displaySlotIndex },
-            new[] { sourceButton });
+        UseSkillSlot(displaySlotIndex, sourceButton, keyboardSkillRangePreviewDuration);
     }
 
     private static void CollectPressedSkill(
@@ -3692,51 +3689,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (!Input.GetKeyDown(key)) return;
         slots.Add(displaySlotIndex);
         buttons.Add(sourceButton);
-    }
-
-    private void StartKeyboardSkillsWithRangePreview(int[] displaySlotIndices, Button[] sourceButtons)
-    {
-        if (keyboardSkillRangePreviewCoroutine != null)
-        {
-            StopCoroutine(keyboardSkillRangePreviewCoroutine);
-            keyboardSkillRangePreviewCoroutine = null;
-            EnsureBattleTimelineController();
-            battleTimelineController?.ClearSkillHoverRangePreview();
-        }
-
-        keyboardSkillRangePreviewCoroutine = StartCoroutine(
-            PlayKeyboardSkillRangePreviewAndUse(displaySlotIndices, sourceButtons));
-    }
-
-    private IEnumerator PlayKeyboardSkillRangePreviewAndUse(int[] displaySlotIndices, Button[] sourceButtons)
-    {
-        for (int i = 0; i < displaySlotIndices.Length; i++)
-        {
-            int displaySlotIndex = displaySlotIndices[i];
-            Button sourceButton = i < sourceButtons.Length ? sourceButtons[i] : null;
-            string skillId = GetSkillIdForDisplaySlot(displaySlotIndex);
-            SkillMasterData skillData = ResolveSkillData(skillId);
-
-            EnsureBattleTimelineController();
-
-            if (boundRuntime != null && skillData != null && battleTimelineController != null)
-            {
-                battleTimelineController.ShowSkillHoverRangePreview(boundRuntime, skillData);
-
-                float duration = Mathf.Max(0f, keyboardSkillRangePreviewDuration);
-                if (duration > 0f)
-                    yield return new WaitForSecondsRealtime(duration);
-                else
-                    yield return null;
-            }
-
-            UseSkillSlot(displaySlotIndex, sourceButton);
-
-            // Selection 타입 스킬은 ClearSkillHoverRangePreview 내부에서 실제 선택 범위를 복원합니다.
-            // Direction/Direct 타입은 등록이 끝났으므로 키보드용 임시 범위만 사라집니다.
-            battleTimelineController?.ClearSkillHoverRangePreview();
-        }
-        keyboardSkillRangePreviewCoroutine = null;
     }
 
     private static bool IsTypingInputFieldSelected()
@@ -3775,7 +3727,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         // 다른 UI 갱신이나 레이아웃 처리로 BattleSlot의 위치만 되돌아가는 경우를 막습니다.
         // 전투 진행 중에는 이동 애니메이션이 끝난 뒤 Y 위치만 고정하고 BattleSlot 크기는 기본 크기를 유지합니다.
-        if (isBattleExecutionInProgress && panelMoveCoroutine == null)
+        if (isBattleExecutionInProgress && panelMoveCoroutine == null && !showingRewardBag &&
+            battleSectionRect != null && battleSectionRect.gameObject.activeInHierarchy)
             EnforceBattleSlotExecutionState();
 
         if (boundRuntime == null)
@@ -3817,6 +3770,21 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         if (HasRuntimeDisplayChanged())
             Refresh();
+    }
+
+    internal void SyncBattleSlotWithBackground(float backgroundY, bool battleSectionVisible)
+    {
+        if (battleSlotRectTransform == null) return;
+        Vector2 position = battleSlotRectTransform.anchoredPosition;
+        float progress = Mathf.InverseLerp(BattleSceneController.HiddenPanelY,
+            BattleSceneController.VisiblePanelY, backgroundY);
+        float targetY = battleSectionVisible && !showingRewardBag
+            ? battleSlotReservationPositionY
+            : battleSlotDecorationPositionY;
+        float y = Mathf.Lerp(battleSlotDefaultPositionY, targetY, progress);
+        if (Mathf.Approximately(position.y, y)) return;
+        position.y = y;
+        battleSlotRectTransform.anchoredPosition = position;
     }
 
     private void EnforceBattleSlotExecutionState()
@@ -5163,7 +5131,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void OnSkill03Clicked() => UseSkillSlot(2, skill03Button);
     private void OnSkill04Clicked() => UseSkillSlot(3, skill04Button);
 
-    private void UseSkillSlot(int displaySlotIndex, Button sourceButton)
+    private void UseSkillSlot(int displaySlotIndex, Button sourceButton, float previewSeconds = 0f)
     {
         if (showingRewardBag) return;
         if (BattleFirstTutorialController.IsInputRestricted)
@@ -5172,13 +5140,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 return;
         }
 
-        SelectSkillDirectly(GetSkillIdForDisplaySlot(displaySlotIndex), sourceButton);
+        SelectSkillDirectly(GetSkillIdForDisplaySlot(displaySlotIndex), sourceButton, previewSeconds: previewSeconds);
     }
 
     private void SelectSkillDirectly(
         string skillId,
         Button sourceButton = null,
-        bool toggleMoveSelection = false)
+        bool toggleMoveSelection = false,
+        float previewSeconds = 0f)
     {
         if (boundRuntime == null)
         {
@@ -5229,7 +5198,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         else
         {
             battleTimelineController.SelectCharacter(boundRuntime);
-            battleTimelineController.SelectSkill(skillData);
+            battleTimelineController.SelectSkill(skillData, previewSeconds);
         }
 
         // BattleCharacterPanel의 스킬 버튼을 눌러도 현재 선택 캐릭터의

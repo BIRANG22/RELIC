@@ -143,6 +143,23 @@ public class TimedObjectRevealSequence : MonoBehaviour, IBattleRoomIntroSequence
         }
     }
 
+    internal bool TryPlayBossIntro()
+    {
+        // Both the scene sequence and per-boss clones live under Intro/BossIntroduceUI.
+        Transform container = transform.parent;
+        if (container != null && container.name == "BossIntroduceUI")
+            BattleUiGroups.Show(container.gameObject);
+        BattleUiGroups.Show(gameObject);
+        if (!isActiveAndEnabled)
+        {
+            SkipToCompletedState();
+            return false;
+        }
+        if (!IsPlaying || IsCompleted)
+            Play();
+        return true;
+    }
+
     public void Play()
     {
         suppressAutoplayOnResume = false;

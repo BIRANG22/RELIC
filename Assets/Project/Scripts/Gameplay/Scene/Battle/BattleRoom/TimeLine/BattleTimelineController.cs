@@ -1034,10 +1034,12 @@ public class BattleTimelineController : MonoBehaviour
         return null;
     }
 
-    public void SelectSkill(SkillMasterData skillData)
+    public void SelectSkill(SkillMasterData skillData) => SelectSkill(skillData, 0f);
+
+    internal void SelectSkill(SkillMasterData skillData, float previewSeconds)
     {
         selectedSkill = skillData;
-        TryStartSkillReservation();
+        TryStartSkillReservation(previewSeconds);
     }
 
     public void SetPendingPlayerInsertion(int slotIndex, int playerIndex)
@@ -3540,7 +3542,7 @@ public class BattleTimelineController : MonoBehaviour
         ClearPendingPlayerInsertion();
     }
 
-    private void TryStartSkillReservation()
+    private void TryStartSkillReservation(float previewSeconds = 0f)
     {
         if (activeSlotIndex < 0)
         {
@@ -3639,7 +3641,8 @@ public class BattleTimelineController : MonoBehaviour
             casterGridIndex,
             activeSlotIndex,
             casterDirection,
-            GetSelectedCharacterSprite()
+            GetSelectedCharacterSprite(),
+            previewSeconds
         );
     }
 

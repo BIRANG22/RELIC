@@ -557,15 +557,15 @@ public sealed class BossSpawnPresentation : MonoBehaviour
         TimedObjectRevealSequence instance = Instantiate(introduceUiPrefab, parent, false);
         instance.name = introduceUiPrefab.name;
         instance.CopySceneBindingsFrom(sceneSequence);
-        instance.gameObject.SetActive(true);
         instance.Completed += () =>
         {
             if (instance != null)
                 Destroy(instance.gameObject);
         };
         introduceUiInstance = instance;
-        instance.Play();
-        return instance;
+        if (instance.TryPlayBossIntro()) return instance;
+        DestroyIntroduceUi();
+        return null;
     }
 
     private void DestroyIntroduceUi()
