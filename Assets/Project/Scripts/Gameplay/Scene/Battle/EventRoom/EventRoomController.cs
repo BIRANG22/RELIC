@@ -31,11 +31,14 @@ public class EventRoomController : MonoBehaviour
 
     [Header("Event Choice Entrance")]
     [SerializeField] private RectTransform eventChoiceScrollView;
-    private const float eventPanelStartY = BattleSceneController.HiddenPanelY;
+    // 이벤트 패널은 아래로 내려가지 않고 항상 올라온 위치(VisiblePanelY)에 있습니다.
+    private const float eventPanelStartY = BattleSceneController.VisiblePanelY;
     [SerializeField] private RectTransform eventChoiceGradation;
     [SerializeField] private float eventChoiceGradationStartY = -600f;
     [SerializeField] private float eventChoiceGradationEndY = -250f;
     [SerializeField, Min(0.01f)] private float eventChoiceScrollMoveDuration = 0.4f;
+    [Tooltip("방에 들어올 때 선택지 스크롤이 올라오기 시작하는 로컬 Y 오프셋입니다. (0 = 제자리)")]
+    [SerializeField] private float eventChoiceEnterOffsetY = -375f;
     [Header("Event Entrance Title Typing")]
     [Tooltip("방 입장 인트로와 동시에 이벤트 제목을 한 글자씩 표시하는 간격(초)입니다.")]
     [SerializeField, Min(0.001f)] private float eventTitleCharacterInterval = 0.035f;
@@ -140,6 +143,8 @@ public class EventRoomController : MonoBehaviour
     private Button nextButton;
     private bool showingEventContinue;
     [SerializeField, Min(0f)] private float resultReadSeconds = 1.5f;
+    [Tooltip("선택 결과 텍스트를 다 읽은 뒤 사라지는 시간(초)입니다. 텍스트가 사라진 다음 지도 패널로 전환합니다.")]
+    [SerializeField, Min(0f)] private float resultTitleFadeOutSeconds = 0.3f;
     private Coroutine autoReturnRoutine;
     private Coroutine relicAcquireRoutine;
     private bool hasRelicFlyRootOriginalState;
@@ -369,6 +374,7 @@ public class EventRoomController : MonoBehaviour
         pendingTutorialEventGuide = false;
         pendingTutorialEventGuideIndex = null;
         ResetEventChoiceScrollViewPosition();
+        HideEventChoicesUntilEntrance();
         ResetTerminalChoiceVisuals();
 
         if (TryStartDataEventMode())
@@ -6504,6 +6510,21 @@ public class EventRoomController : MonoBehaviour
         }
     }
 
+    // 입장 연출 전에 이전 방문의 선택지가 보이지 않도록 선택지/그라데이션을 숨깁니다.
+    private void HideEventChoicesUntilEntrance()
+    {
+        EnsureEventChoiceScrollCanvasGroup();
+        EnsureEventChoiceGradationCanvasGroup();
+        if (eventChoiceScrollCanvasGroup != null)
+        {
+            eventChoiceScrollCanvasGroup.alpha = 0f;
+            eventChoiceScrollCanvasGroup.interactable = false;
+            eventChoiceScrollCanvasGroup.blocksRaycasts = false;
+        }
+        if (eventChoiceGradationCanvasGroup != null)
+            eventChoiceGradationCanvasGroup.alpha = 0f;
+    }
+
     private void ResetEventChoiceScrollViewVisualState()
     {
         EnsureEventChoiceScrollViewReference();
@@ -6520,13 +6541,16 @@ public class EventRoomController : MonoBehaviour
         if (eventChoiceScrollCanvasGroup == null)
             return;
 
-        eventChoiceScrollCanvasGroup.alpha = 1f;
-        eventChoiceScrollCanvasGroup.interactable = true;
-        eventChoiceScrollCanvasGroup.blocksRaycasts = true;
+        // 입장 연출을 기다리는 동안에는 선택지를 숨겨 둡니다.
+        // (패널이 항상 올라와 있으므로, 여기서 보이게 하면 입장 연출이 다시 0부터 나타나며 깜빡여 보입니다.)
+        bool hideUntilEntrance = waitForEventEntranceReveal;
+        eventChoiceScrollCanvasGroup.alpha = hideUntilEntrance ? 0f : 1f;
+        eventChoiceScrollCanvasGroup.interactable = !hideUntilEntrance;
+        eventChoiceScrollCanvasGroup.blocksRaycasts = !hideUntilEntrance;
 
         if (eventChoiceGradationCanvasGroup != null)
         {
-            eventChoiceGradationCanvasGroup.alpha = 1f;
+            eventChoiceGradationCanvasGroup.alpha = hideUntilEntrance ? 0f : 1f;
             eventChoiceGradationCanvasGroup.interactable = false;
             eventChoiceGradationCanvasGroup.blocksRaycasts = false;
         }
@@ -6743,7 +6767,8 @@ public class EventRoomController : MonoBehaviour
             eventChoiceGradationCanvasGroup.blocksRaycasts = false;
         }
 
-        SetLocalY(eventChoiceScrollView, 0f);
+        // 방에 들어올 때는 선택지가 아래에서 올라옵니다.
+        SetLocalY(eventChoiceScrollView, enteringRoom ? eventChoiceEnterOffsetY : 0f);
 
         if (eventChoiceGradation != null)
         {
@@ -6764,7 +6789,10 @@ public class EventRoomController : MonoBehaviour
             float easedT = Mathf.SmoothStep(0f, 1f, t);
 
             if (enteringRoom)
+            {
                 SetEventPanelY(Mathf.Lerp(eventPanelStartY, BattleSceneController.VisiblePanelY, easedT));
+                SetLocalY(eventChoiceScrollView, Mathf.Lerp(eventChoiceEnterOffsetY, 0f, easedT));
+            }
 
             if (eventChoiceGradation != null)
             {
@@ -6782,7 +6810,10 @@ public class EventRoomController : MonoBehaviour
         }
 
         if (enteringRoom)
+        {
             SetEventPanelY(BattleSceneController.VisiblePanelY);
+            SetLocalY(eventChoiceScrollView, 0f);
+        }
 
         if (eventChoiceGradation != null)
         {
@@ -6922,15 +6953,9 @@ public class EventRoomController : MonoBehaviour
         float elapsed = 0f;
         while (isDataEventActive && isEventResolved)
         {
-            bool showWithMap = scene != null && pendingEventRewards.Count == 0 &&
-                !IsEvent05CommitTerminal(currentEventDefinition?.EventId) &&
-                DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle != true &&
-                !MapRuntimeProgressUtility.IsExpeditionEnd(DataManager.Instance?.MapRuntimeStore?.Get()) &&
-                eventTitleText != null && eventTitleText.gameObject.activeInHierarchy &&
-                eventTitleText.maxVisibleCharacters > 0;
             if (isEventRewardPanelOpen || waitingForEvent06ShopClose || pendingEvent06ShopOpen ||
                 isSelectingEquippedRelicCost || isSelectingSkillAwaken || waitForEventEntranceReveal ||
-                eventEntranceTitleRoutine != null || (!showWithMap && chainedEventRevealRoutine != null) ||
+                eventEntranceTitleRoutine != null || chainedEventRevealRoutine != null ||
                 terminalChoiceFadeRoutine != null || event04ResultTitleFadeRoutine != null ||
                 event06ResultUiRoutine != null || coinResultWaitingForVisual ||
                 TutorialGuideController.IsModalOpen ||
@@ -6938,17 +6963,37 @@ public class EventRoomController : MonoBehaviour
             {
                 elapsed = 0f;
             }
-            else if (showWithMap || (elapsed += Time.unscaledDeltaTime) >= resultReadSeconds)
+            else if ((elapsed += Time.unscaledDeltaTime) >= resultReadSeconds)
             {
+                // 선택 결과 텍스트를 다 보여주고 사라진 뒤에 지도 패널로 전환합니다.
+                yield return FadeOutResultTitleBeforeReturn();
                 autoReturnRoutine = null;
-                carryResultTitle = showWithMap;
-                try { FinishEvent(); }
-                finally { carryResultTitle = false; }
+                carryResultTitle = false;
+                FinishEvent();
                 yield break;
             }
             yield return null;
         }
         autoReturnRoutine = null;
+    }
+
+    private IEnumerator FadeOutResultTitleBeforeReturn()
+    {
+        EnsureEventTitleCanvasGroup();
+        if (eventTitleCanvasGroup == null || resultTitleFadeOutSeconds <= 0f)
+            yield break;
+
+        float startAlpha = eventTitleCanvasGroup.alpha;
+        float elapsed = 0f;
+        while (elapsed < resultTitleFadeOutSeconds && eventTitleCanvasGroup != null)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            eventTitleCanvasGroup.alpha = Mathf.Lerp(startAlpha, 0f, Mathf.Clamp01(elapsed / resultTitleFadeOutSeconds));
+            yield return null;
+        }
+
+        if (eventTitleCanvasGroup != null)
+            eventTitleCanvasGroup.alpha = 0f;
     }
 
     private void SetNextButtonVisible(bool visible)
