@@ -334,8 +334,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
         if (isCompound && consumablePanel != null)
         {
-            if (consumablePanel.TryEquipFirstEmpty(itemId))
-                UpdateGamepadEffects(slot.gameObject);
+            consumablePanel.TryEquipFirstEmpty(itemId);
             return;
         }
 
@@ -652,7 +651,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         HideTooltipImmediate();
     }
 
-    private void HideTooltipImmediate()
+    internal void HideTooltipImmediate()
     {
         BindTooltipIfNeeded();
         tooltipOwnerKey = null;

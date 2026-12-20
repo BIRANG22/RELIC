@@ -59,6 +59,7 @@ public class BattleRewardPanelUI : MonoBehaviour
     [SerializeField] private Color itemTransferEffectColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     [Tooltip("보상 이동 효과가 도착할 MenuRoot/BagButton입니다.")]
     [SerializeField] private RectTransform rewardTransferTarget;
+    [SerializeField] private BattleBagPanelUI rewardBag;
     [Tooltip("레드 더스티움 보상 이동 효과가 도착할 별도 타겟입니다. 미설정 시 기존 Reward Transfer Target을 사용합니다.")]
     [SerializeField] private RectTransform remnantTransferTarget;
 
@@ -100,6 +101,8 @@ public class BattleRewardPanelUI : MonoBehaviour
     private int dismissingSlotCount;
     // Only the reward flow may control the shared NextButton visibility.
     private bool rewardFlowActive;
+    private readonly List<ScreenSpaceTransferOrbEffect> pendingTransfers = new();
+    private bool finishAfterTransfers;
 
     // The event and battle reward screens share a single NextButton.
     // Keep the Button's Inspector transition (ColorTint / SpriteSwap / Animation)
@@ -267,6 +270,8 @@ public class BattleRewardPanelUI : MonoBehaviour
     private void OnDisable()
     {
         tutorialRewardIntroPending = false;
+        pendingTransfers.Clear();
+        finishAfterTransfers = false;
         rewardFlowActive = false;
         StopRewardSpawn();
         StopAutoGain();
@@ -355,6 +360,8 @@ public class BattleRewardPanelUI : MonoBehaviour
     public void Open(List<BattleRewardData> rewards, Action completedCallback, ResumeData resumeData)
     {
         UnlockNextButtonVisual(gainButton);
+        pendingTransfers.Clear();
+        finishAfterTransfers = false;
         rewardFlowActive = true;
         resultArrivalCallback = null;
         StopAutoGain();
@@ -768,9 +775,16 @@ public class BattleRewardPanelUI : MonoBehaviour
 
     private bool TryStartRewardTransfer(BattleRewardSlotUI slot, BattleRewardData reward)
     {
-        RectTransform transferTarget = reward != null && reward.Type == BattleRewardType.Remnant && remnantTransferTarget != null
-            ? remnantTransferTarget
-            : rewardTransferTarget;
+        bool isItem = reward != null && reward.Type == BattleRewardType.Item;
+        if (isItem && rewardBag != null && rewardBag.isActiveAndEnabled)
+        {
+            BattleHudTabGroup tabs = rewardBag.GetComponentInParent<BattleHudTabGroup>();
+            if (tabs != null && tabs.CurrentIndex != 1)
+                tabs.Show(1);
+        }
+        RectTransform transferTarget = isItem
+            ? rewardBag?.FindRewardSlot(reward.RewardId)
+            : remnantTransferTarget != null ? remnantTransferTarget : rewardTransferTarget;
 
         if (!ShouldPlayTransferEffect(reward) ||
             slot == null ||
@@ -803,7 +817,15 @@ public class BattleRewardPanelUI : MonoBehaviour
         // 획득 연출은 보상 처리와 완전히 분리합니다.
         // 연출이 재생되는 동안에도 다른 보상을 즉시 선택하거나 다음 행동을 진행할 수 있습니다.
         ScreenSpaceTransferOrbEffect effect = Instantiate(screenSpaceTransferEffectPrefab);
-        effect.PlayDetachedForcedColor(startScreenPosition, endScreenPosition, transferEffectColor);
+        if (!continueWithGainButton && effect.isActiveAndEnabled)
+        {
+            pendingTransfers.Add(effect);
+            effect.ReachedDestination += () => pendingTransfers.Remove(effect);
+        }
+        if (isItem)
+            effect.PlayToSlot(startScreenPosition, transferTarget, targetCamera, transferEffectColor);
+        else
+            effect.PlayDetachedForcedColor(startScreenPosition, endScreenPosition, transferEffectColor);
 
         CompleteRewardSlot(slot, reward);
         return true;
@@ -1359,8 +1381,31 @@ public class BattleRewardPanelUI : MonoBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        if (!finishAfterTransfers)
+            return;
+
+        // 도착 전에 제거되거나 비활성화된 연출은 기다리지 않습니다.
+        pendingTransfers.RemoveAll(effect => effect == null || !effect.isActiveAndEnabled);
+        if (pendingTransfers.Count == 0)
+        {
+            finishAfterTransfers = false;
+            FinishRewardFlow();
+        }
+    }
+
     private void FinishRewardFlow()
     {
+        if (!rewardFlowActive)
+            return;
+
+        if (pendingTransfers.Count > 0)
+        {
+            finishAfterTransfers = true;
+            return;
+        }
+
         if (continueWithGainButton && !awaitingContinue)
         {
             StopAutoGain();

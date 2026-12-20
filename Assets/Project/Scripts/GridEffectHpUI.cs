@@ -43,7 +43,7 @@ public class GridEffectHpUI : MonoBehaviour
         gridIndex = targetGridIndex;
         targetCollider = collider;
         targetCanvas = canvas;
-        canvasRect = targetCanvas != null ? targetCanvas.transform as RectTransform : null;
+        canvasRect = transform.parent as RectTransform;
         worldYOffset = yOffset;
 
         if (rootRect == null)

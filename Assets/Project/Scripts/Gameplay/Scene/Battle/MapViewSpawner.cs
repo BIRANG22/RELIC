@@ -25,6 +25,63 @@ public class MapViewSpawner : MonoBehaviour
 
     private readonly Dictionary<int, MapNodeView> spawnedNodes = new();
 
+    private readonly List<MapNodeView> nodePool = new();
+    private readonly List<MapLineView> linePool = new();
+    private readonly Dictionary<int, GeneratedMapNodeData> nodesByIndex = new();
+    private readonly List<(Vector2 From, Vector2 To)> linePositions = new();
+    private MapCategoryHighlightController categoryHighlightController;
+    private int usedNodes, usedLines;
+    private bool hasSpawned;
+
+    internal System.Collections.IEnumerator WarmUp(MapRuntimeData runtime)
+    {
+        yield return null;
+        if (hasSpawned || runtime?.GeneratedNodes == null || !nodePrefab || !linePrefab || !nodeRoot || !lineRoot)
+            yield break;
+
+        int nodeCount = 0, lineCount = 0;
+        foreach (var node in runtime.GeneratedNodes)
+        {
+            if (!IsNodeVisible(runtime, node)) continue;
+            nodeCount++;
+            lineCount += node.NextNodeIndices?.Count ?? 0;
+        }
+
+        while (!hasSpawned && !gameObject.activeInHierarchy &&
+               (nodePool.Count < nodeCount || linePool.Count < lineCount))
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                if (nodePool.Count < nodeCount)
+                    AddView(nodePool, nodePrefab, nodeRoot).gameObject.SetActive(false);
+                else if (linePool.Count < lineCount)
+                    AddView(linePool, linePrefab, lineRoot).gameObject.SetActive(false);
+                else break;
+            }
+            yield return null;
+        }
+    }
+
+    private static T AddView<T>(List<T> pool, T prefab, Transform parent) where T : Component
+    {
+        T view = Instantiate(prefab, parent);
+        pool.Add(view);
+        return view;
+    }
+
+    private static T Acquire<T>(List<T> pool, T prefab, Transform parent, int index) where T : Component
+    {
+        T view = index < pool.Count ? pool[index] : AddView(pool, prefab, parent);
+        if (!view.gameObject.activeSelf) view.gameObject.SetActive(true);
+        return view;
+    }
+
+    private static void HideUnused<T>(List<T> pool, int used) where T : Component
+    {
+        for (int i = used; i < pool.Count && pool[i].gameObject.activeSelf; i++)
+            pool[i].gameObject.SetActive(false);
+    }
+
     private bool hasCapturedMapBasePosition;
     private Vector2 mapBaseAnchoredPosition;
 
@@ -48,7 +105,7 @@ public class MapViewSpawner : MonoBehaviour
         Transform current = nodeRoot != null ? nodeRoot : transform;
         while (current != null)
         {
-            if (current.name == "MapPanel")
+            if (current.GetComponent<BattleMapPanel>() != null)
             {
                 Transform fog = current.Find("Fog");
                 return fog != null ? fog.gameObject : null;
@@ -70,6 +127,11 @@ public class MapViewSpawner : MonoBehaviour
         Action<GeneratedMapNodeData, Sprite> onNodeHovered,
         Action onNodeHoverExited)
     {
+        hasSpawned = true;
+        nodesByIndex.Clear();
+        if (nodes != null)
+            foreach (var node in nodes)
+                if (node != null) nodesByIndex[node.NodeIndex] = node;
         lastNodes = nodes;
         lastOnNodeClicked = onNodeClicked;
         lastOnNodeHovered = onNodeHovered;
@@ -81,14 +143,19 @@ public class MapViewSpawner : MonoBehaviour
         ApplyMapProgressOffset(nodes, runtime);
 
         // 방 클리어 후 맵으로 돌아왔을 때 이전 카테고리 버튼 색상이 남지 않도록 초기화합니다.
-        MapCategoryHighlightController categoryHighlightController =
-            FindFirstObjectByType<MapCategoryHighlightController>();
+        if (categoryHighlightController == null)
+            categoryHighlightController = FindFirstObjectByType<MapCategoryHighlightController>();
 
         if (categoryHighlightController != null)
             categoryHighlightController.ResetHighlightForMapRefresh();
 
-        Clear();
-
+        spawnedNodes.Clear();
+        usedNodes = usedLines = 0;
+        if (nodes == null || nodes.Count == 0 || !nodePrefab || !linePrefab || !nodeRoot || !lineRoot)
+        {
+            HideUnused(nodePool, 0);
+            HideUnused(linePool, 0);
+        }
         if (nodes == null || nodes.Count == 0)
             return;
 
@@ -114,7 +181,7 @@ public class MapViewSpawner : MonoBehaviour
             if (!IsNodeVisible(runtime, data))
                 continue;
 
-            MapNodeView node = Instantiate(nodePrefab, nodeRoot);
+            MapNodeView node = Acquire(nodePool, nodePrefab, nodeRoot, usedNodes++);
 
             RectTransform rect = node.GetComponent<RectTransform>();
 
@@ -148,7 +215,7 @@ public class MapViewSpawner : MonoBehaviour
             {
                 int toIndex = from.NextNodeIndices[j];
 
-                GeneratedMapNodeData to = GetNodeData(nodes, toIndex);
+                GeneratedMapNodeData to = GetNodeData(toIndex);
 
                 if (to == null ||
                     (!IsNodeVisible(runtime, to) && !IsExpeditionBoundaryLink(runtime, from, to)))
@@ -161,6 +228,8 @@ public class MapViewSpawner : MonoBehaviour
                     IsTraversedLine(runtime, from, to));
             }
         }
+        HideUnused(nodePool, usedNodes);
+        HideUnused(linePool, usedLines);
     }
 
 
@@ -200,7 +269,7 @@ public class MapViewSpawner : MonoBehaviour
 
         float targetX = mapBaseAnchoredPosition.x;
 
-        GeneratedMapNodeData currentNode = GetNodeData(nodes, runtime != null ? runtime.CurrentNodeIndex : -1);
+        GeneratedMapNodeData currentNode = GetNodeData(runtime != null ? runtime.CurrentNodeIndex : -1);
         if (currentNode != null && IsCleared(runtime, currentNode))
         {
             float sourceGapX = Mathf.Max(0.0001f, BattleMapLayoutUtility.LayerGap);
@@ -238,16 +307,8 @@ public class MapViewSpawner : MonoBehaviour
         );
     }
 
-    private GeneratedMapNodeData GetNodeData(List<GeneratedMapNodeData> nodes, int nodeIndex)
-    {
-        for (int i = 0; i < nodes.Count; i++)
-        {
-            if (nodes[i].NodeIndex == nodeIndex)
-                return nodes[i];
-        }
-
-        return null;
-    }
+    private GeneratedMapNodeData GetNodeData(int index) =>
+        nodesByIndex.TryGetValue(index, out var node) ? node : null;
 
     private static bool IsCurrentlyAvailable(MapRuntimeData runtime, GeneratedMapNodeData node)
     {
@@ -301,26 +362,20 @@ public class MapViewSpawner : MonoBehaviour
 
     private void CreateLine(Vector2 from, Vector2 to, bool available, bool traversed)
     {
-        MapLineView line = Instantiate(linePrefab, lineRoot);
-        line.Setup(from, to);
+        int index = usedLines++;
+        MapLineView line = Acquire(linePool, linePrefab, lineRoot, index);
+        // Progress changes more often than the route geometry.
+        if (index == linePositions.Count)
+        {
+            line.Setup(from, to);
+            linePositions.Add((from, to));
+        }
+        else if (linePositions[index].From != from || linePositions[index].To != to)
+        {
+            line.Setup(from, to);
+            linePositions[index] = (from, to);
+        }
         line.SetProgressVisual(available, traversed);
-    }
-
-    private void Clear()
-    {
-        spawnedNodes.Clear();
-
-        if (nodeRoot != null)
-        {
-            for (int i = nodeRoot.childCount - 1; i >= 0; i--)
-                Destroy(nodeRoot.GetChild(i).gameObject);
-        }
-
-        if (lineRoot != null)
-        {
-            for (int i = lineRoot.childCount - 1; i >= 0; i--)
-                Destroy(lineRoot.GetChild(i).gameObject);
-        }
     }
 
     public void HighlightCategory(string nodeType)
@@ -335,7 +390,7 @@ public class MapViewSpawner : MonoBehaviour
             if (nodeView == null)
                 continue;
 
-            GeneratedMapNodeData data = GetNodeData(lastNodes, pair.Key);
+            GeneratedMapNodeData data = GetNodeData(pair.Key);
             string displayType = MapNodeView.GetDisplayType(data);
             bool isMatch = data != null &&
                            string.Equals(displayType, nodeType, StringComparison.OrdinalIgnoreCase);

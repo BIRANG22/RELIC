@@ -9,7 +9,7 @@ public class BootstrapState : BaseGameState
 
     public override async Task Enter(GameStateContext context)
     {
-        Debug.Log("[BootstrapState] Enter");
+        RelicTrace.Log("[BootstrapState] Enter");
 
         await sceneFlow.LoadSceneAsync(SceneName.Bootstrap);
 
@@ -26,7 +26,7 @@ public class BootstrapState : BaseGameState
 
     public override Task Exit()
     {
-        Debug.Log("[BootstrapState] Exit");
+        RelicTrace.Log("[BootstrapState] Exit");
         return Task.CompletedTask;
     }
 }

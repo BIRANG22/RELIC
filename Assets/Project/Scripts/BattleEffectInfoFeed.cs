@@ -228,18 +228,20 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             }
             if (target != null) BattleSkillTextPopupUI.Show(target, label);
         };
+        if (!BattleRelicEffectEvents.TryQueuePresentation(this, result, showWorld, out var play))
+            return;
         if (deferInitialEffects)
         {
             pendingInitialEffects.Add(System.Tuple.Create(label, icon, result.Enemy));
             pendingInitialPriorities.Add(1);
-            pendingInitialActions.Add(showWorld);
+            pendingInitialActions.Add(play);
         }
         else if (damageRelic)
         {
-            showWorld();
+            play();
             Spawn(label, icon, result.Enemy, false, 1);
         }
-        else SpawnWithCallback(label, icon, result.Enemy, 1, showWorld);
+        else SpawnWithCallback(label, icon, result.Enemy, 1, play);
     }
 
     private static bool IsDamageRelic(string effectId) =>

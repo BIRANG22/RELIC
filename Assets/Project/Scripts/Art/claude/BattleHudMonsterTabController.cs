@@ -117,6 +117,8 @@ public class BattleHudMonsterTabController : MonoBehaviour
 
     private void HandleBattleTabClicked()
     {
+        if (tabGroup != null && tabGroup.GetComponent<BattleCharacterPanelUI>()?.IsShowingRewardBag == true)
+            return;
         EnsureTimelineController();
         if (timelineController == null || timelineController.SelectedCharacter != null)
             return;

@@ -29,6 +29,58 @@ public static class BattleRelicEffectEvents
 {
     public static event Action<BattleRelicEffectResult> Applied;
 
+    // Synchronous presentation only. Nested triggers (e.g. a kill during damage)
+    // have their own scope, even when they occur in the same frame.
+    [ThreadStatic] private static Activation activation;
+
+    public static IDisposable BeginActivation() => new Activation();
+
+    private sealed class Activation : IDisposable
+    {
+        private readonly Activation parent = activation;
+        internal System.Collections.Generic.Dictionary<(object Feed, string Owner, string Relic), Presentation> Entries;
+        internal Activation() => activation = this;
+        public void Dispose() => activation = parent;
+    }
+
+    private sealed class Presentation
+    {
+        internal Action callbacks;
+        private bool played;
+        internal void Add(Action callback)
+        {
+            if (played) callback();
+            else callbacks += callback;
+        }
+        internal void Play()
+        {
+            played = true;
+            callbacks?.Invoke();
+            callbacks = null;
+        }
+    }
+
+    // Only the first result queues a row. Keep every target callback, including
+    // callbacks received after the feed has already displayed the first row.
+    public static bool TryQueuePresentation(object feed, BattleRelicEffectResult result,
+        Action callback, out Action play)
+    {
+        play = callback;
+        if (activation == null) return true;
+        var key = (feed, result.OwnerCharacterId, result.RelicId);
+        var entries = activation.Entries ??= new();
+        if (entries.TryGetValue(key, out var entry))
+        {
+            entry.Add(callback);
+            return false;
+        }
+        entry = new Presentation();
+        entry.Add(callback);
+        entries.Add(key, entry);
+        play = entry.Play;
+        return true;
+    }
+
     public static void Publish(BattleRelicEffectResult result)
     {
         if (string.IsNullOrWhiteSpace(result.RelicId) || result.Amount == 0) return;

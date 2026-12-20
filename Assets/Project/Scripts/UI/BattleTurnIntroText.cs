@@ -185,7 +185,7 @@ public class BattleTurnIntroText : MonoBehaviour
 
     private bool PreparePlay()
     {
-        if (!gameObject.activeSelf) gameObject.SetActive(true);
+        BattleUiGroups.Show(gameObject);
         InitializeReferences();
         if (introText == null || mask == null || canvasGroup == null)
         {

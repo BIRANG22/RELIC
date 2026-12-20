@@ -16,6 +16,7 @@ public class BattleGridEffectController : MonoBehaviour
     [Header("References")]
     [SerializeField] private GridManager gridManager;
     [SerializeField] private Transform effectRoot;
+    [SerializeField] private Transform effectRootParent;
 
     [Header("Grid Effect HP UI")]
     [Tooltip("체력이 있는 그리드 효과 위에 표시할 공용 HP UI 프리팹입니다.")]
@@ -23,6 +24,7 @@ public class BattleGridEffectController : MonoBehaviour
 
     [Tooltip("GridEffect HP UI가 생성될 Screen Space Canvas입니다.")]
     [SerializeField] private Canvas gridEffectHpCanvas;
+    [SerializeField] private RectTransform gridEffectHpRoot;
 
     [Tooltip("BoxCollider2D의 위쪽 끝에서 HP UI를 추가로 띄울 월드 Y 오프셋입니다.")]
     [SerializeField] private float gridEffectHpUiWorldYOffset = 0.12f;
@@ -672,16 +674,31 @@ public class BattleGridEffectController : MonoBehaviour
         return gridManager != null;
     }
 
+    private void OnEnable()
+    {
+        if (effectRootParent != null && effectRoot != null)
+            effectRoot.gameObject.SetActive(true);
+    }
+
+    private void OnDisable()
+    {
+        if (effectRootParent != null && effectRoot != null)
+            effectRoot.gameObject.SetActive(false);
+    }
+
     private Transform GetOrCreateEffectRoot()
     {
-        Transform existing = transform.Find("GridEffectRoot");
+        Transform parent = effectRootParent != null ? effectRootParent : transform;
+        Transform root = parent.Find("GridEffectRoot");
+        if (root == null)
+        {
+            root = new GameObject("GridEffectRoot").transform;
+            root.SetParent(parent, false);
+        }
 
-        if (existing != null)
-            return existing;
-
-        GameObject root = new("GridEffectRoot");
-        root.transform.SetParent(transform, false);
-        return root.transform;
+        if (effectRootParent != null)
+            root.gameObject.SetActive(isActiveAndEnabled);
+        return root;
     }
 
     private HashSet<int> CollectOccupiedGridIndices()
@@ -913,7 +930,8 @@ public class BattleGridEffectController : MonoBehaviour
             return;
         }
 
-        GridEffectHpUI hpUi = Instantiate(gridEffectHpUiPrefab, gridEffectHpCanvas.transform);
+        Transform parent = gridEffectHpRoot != null ? gridEffectHpRoot : gridEffectHpCanvas.transform;
+        GridEffectHpUI hpUi = Instantiate(gridEffectHpUiPrefab, parent, false);
         hpUi.name = $"GridEffectHpUI_{gridEffectId}_{gridIndex}";
         hpUi.gameObject.SetActive(true);
         hpUi.Bind(

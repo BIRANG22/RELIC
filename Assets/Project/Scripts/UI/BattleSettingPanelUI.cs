@@ -429,7 +429,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (panelRoot == null)
             return;
 
-        panelRoot.SetActive(true);
+        BattleUiGroups.Show(panelRoot);
         BringPanelToFront();
         ApplyPauseIfNeeded();
         ResolveViews();

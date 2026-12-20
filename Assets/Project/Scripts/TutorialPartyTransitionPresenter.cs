@@ -33,7 +33,7 @@ public sealed class TutorialPartyTransitionPresenter : MonoBehaviour
     {
         CancelAndRestore(true);
         CaptureActors(actorRoots, false);
-        Debug.Log($"[TutorialEntryTrace] PREPARE presenter={GetHierarchyPath(transform)} id={GetInstanceID()} actors={actors.Count} delay={entryDelay:F2} duration={entryDuration:F2} active={isActiveAndEnabled}", this);
+        RelicTrace.Log($"[TutorialEntryTrace] PREPARE presenter={GetHierarchyPath(transform)} id={GetInstanceID()} actors={actors.Count} delay={entryDelay:F2} duration={entryDuration:F2} active={isActiveAndEnabled}", this);
 
         for (int i = 0; i < actors.Count; i++)
         {
@@ -44,7 +44,7 @@ public sealed class TutorialPartyTransitionPresenter : MonoBehaviour
             actor.From = BattleRoomPartyTransitionMath.GetEntryStart(actor.FinalPosition, entryOffset);
             actor.To = actor.FinalPosition;
             actor.Transform.position = actor.From;
-            Debug.Log($"[TutorialEntryTrace] ACTOR {actor.Transform.name}: from={actor.From} to={actor.To}", actor.Transform);
+            RelicTrace.Log($"[TutorialEntryTrace] ACTOR {actor.Transform.name}: from={actor.From} to={actor.To}", actor.Transform);
             ApplyAlpha(actor, fadeCharacters ? 0f : 1f);
         }
     }
@@ -83,7 +83,7 @@ public sealed class TutorialPartyTransitionPresenter : MonoBehaviour
 
     public Task PlayPreparedEntryAsync()
     {
-        Debug.Log($"[TutorialEntryTrace] PLAY presenter={GetHierarchyPath(transform)} id={GetInstanceID()} actors={actors.Count} delay={entryDelay:F2} duration={entryDuration:F2} active={isActiveAndEnabled}", this);
+        RelicTrace.Log($"[TutorialEntryTrace] PLAY presenter={GetHierarchyPath(transform)} id={GetInstanceID()} actors={actors.Count} delay={entryDelay:F2} duration={entryDuration:F2} active={isActiveAndEnabled}", this);
         return PlayAsync(entryDuration, entryCurve, true);
     }
 
@@ -179,7 +179,7 @@ public sealed class TutorialPartyTransitionPresenter : MonoBehaviour
             }
         }
 
-        Debug.Log($"[TutorialEntryTrace] WALK START after delay={entryDelay:F2}s", this);
+        RelicTrace.Log($"[TutorialEntryTrace] WALK START after delay={entryDelay:F2}s", this);
         for (int i = 0; i < actors.Count; i++)
         {
             if (actors[i].Marker != null && actors[i].Marker.PlayTransitionWalk())
@@ -224,7 +224,7 @@ public sealed class TutorialPartyTransitionPresenter : MonoBehaviour
 
     private void Finish(bool entering)
     {
-        Debug.Log($"[TutorialEntryTrace] FINISH entering={entering} actors={actors.Count}", this);
+        RelicTrace.Log($"[TutorialEntryTrace] FINISH entering={entering} actors={actors.Count}", this);
         for (int i = 0; i < actors.Count; i++)
         {
             ActorState actor = actors[i];

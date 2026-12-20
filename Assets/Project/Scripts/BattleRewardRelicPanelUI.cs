@@ -554,7 +554,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         panelCanvasGroup.interactable = true;
         panelCanvasGroup.blocksRaycasts = true;
         BattleUIBlurRootCollector.ConfigureForPanel(gameObject);
-        gameObject.SetActive(true);
+        BattleUiGroups.Show(gameObject);
         // 활성화 후에도 새 하이어라키의 텍스트를 다시 연결하여 갱신합니다.
         Bind();
         BindRewardActionButtons();

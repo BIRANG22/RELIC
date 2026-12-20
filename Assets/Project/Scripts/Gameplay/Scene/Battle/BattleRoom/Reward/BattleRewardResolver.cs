@@ -11,7 +11,7 @@ public class BattleRewardResolver : MonoBehaviour
     {
         List<BattleRewardData> rewards = new();
 
-        Debug.Log($"[BattleRewardResolver] Resolve Start / MonsterCount:{monsters?.Count ?? 0}");
+        RelicTrace.Log($"[BattleRewardResolver] Resolve Start / MonsterCount:{monsters?.Count ?? 0}");
 
         // A tutorial reward belongs to the cleared battle map, even when the
         // monster collector has no surviving entries at the moment of resolution.
@@ -261,7 +261,7 @@ public class BattleRewardResolver : MonoBehaviour
         if (monster == null)
             return;
 
-        Debug.Log($"[BattleRewardResolver] Monster:{monster.MonsterId} / Key:{monsterKey} / Remnant:{monster.MinRemnant}-{monster.MaxRemnant} / Item:{monster.UniqueItemId}({monster.UniqueItemChance})");
+        RelicTrace.Log($"[BattleRewardResolver] Monster:{monster.MonsterId} / Key:{monsterKey} / Remnant:{monster.MinRemnant}-{monster.MaxRemnant} / Item:{monster.UniqueItemId}({monster.UniqueItemChance})");
 
         // Monster currency follows the normal reward rules in all battles.
         // Tutorial unique items are granted from the actual configured battle map below.
@@ -368,7 +368,7 @@ public class BattleRewardResolver : MonoBehaviour
             added++;
         }
 
-        Debug.Log($"[BattleRewardResolver] Tutorial guaranteed monster items / BattleMap:{map.BattleMapId} / SpawnCount:{spawns.Count} / Added:{added}");
+        RelicTrace.Log($"[BattleRewardResolver] Tutorial guaranteed monster items / BattleMap:{map.BattleMapId} / SpawnCount:{spawns.Count} / Added:{added}");
     }
 
     private void AddUniqueItem(
@@ -685,7 +685,7 @@ public class BattleRewardResolver : MonoBehaviour
             Description = BuildSkillRewardDescription(first),
             Value = 0
         });
-        Debug.Log($"[BattleRewardResolver] Tutorial_03 fixed Hilt memory offers: {string.Join(", ", SecondTutorialMemoryIds)}");
+        RelicTrace.Log($"[BattleRewardResolver] Tutorial_03 fixed Hilt memory offers: {string.Join(", ", SecondTutorialMemoryIds)}");
     }
 
     private BattleMapData GetCurrentBattleMapDropSettings()

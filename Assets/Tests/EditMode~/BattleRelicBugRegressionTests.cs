@@ -193,4 +193,41 @@ public sealed class BattleRelicBugRegressionTests
         string effectIds = row.Split(',')[2];
         Assert.That(effectIds, Is.EqualTo(BattleEquipmentEffectService.SoloFirstSlotDamage));
     }
+    [Test]
+    public void RelicFeedGroupsTargetsAndEffectsButKeepsSeparateTriggers()
+    {
+        object feed = new object();
+        var rows = new List<Action>();
+        int callbacks = 0;
+        void Report(string target, string status, string owner = "Char_01", string relic = "Relic_P_030")
+        {
+            var result = new BattleRelicEffectResult(relic, target, status, 1, true, owner);
+            if (BattleRelicEffectEvents.TryQueuePresentation(feed, result, () => callbacks++, out var play))
+                rows.Add(play);
+        }
+
+        using (BattleRelicEffectEvents.BeginActivation())
+        {
+            Report("A", "E_Poison");
+            Report("B", "E_Poison");
+            Report("A", "E_Bleed");
+            Report("B", "E_Bleed");
+            Assert.AreEqual(1, rows.Count);
+            rows[0]();
+            Assert.AreEqual(4, callbacks);
+            using (BattleRelicEffectEvents.BeginActivation())
+                Report("C", "E_Poison");
+            Report("D", "E_Poison");
+            Assert.AreEqual(2, rows.Count);
+            Assert.AreEqual(5, callbacks);
+            Report("A", "E_Poison", "Char_02");
+            Report("A", "E_Poison", relic: "Relic_P_031");
+            Assert.AreEqual(4, rows.Count);
+        }
+        using (BattleRelicEffectEvents.BeginActivation())
+            Report("A", "E_Poison");
+        Assert.AreEqual(5, rows.Count);
+        for (int i = 1; i < rows.Count; i++) rows[i]();
+        Assert.AreEqual(9, callbacks);
+    }
 }

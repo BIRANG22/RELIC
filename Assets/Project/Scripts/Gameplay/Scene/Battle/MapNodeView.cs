@@ -58,6 +58,8 @@ public class MapNodeView : MonoBehaviour
     private Color baseIconColor = Color.white;
     private bool hasCapturedBaseIconColor;
 
+    private Sprite defaultIcon;
+
     private void Awake()
     {
         rectTransform = transform as RectTransform;
@@ -66,6 +68,7 @@ public class MapNodeView : MonoBehaviour
         if (button == null)
             button = GetComponent<Button>();
 
+        defaultIcon = iconImage != null ? iconImage.sprite : null;
         CaptureBaseIconColor();
         CaptureBaseIconScale();
         EnsureCheckAnimationImage();
@@ -109,7 +112,6 @@ public class MapNodeView : MonoBehaviour
         typeIconHiddenByVision = false;
         typeIconHiddenByCheckAnimation = false;
         CaptureBaseScale();
-        CaptureBaseIconScale();
         ResetHoverScale();
         ResetCategoryIconScale();
 
@@ -131,6 +133,8 @@ public class MapNodeView : MonoBehaviour
         {
             iconImage.sprite = icon;
         }
+        else if (iconImage != null)
+            iconImage.sprite = defaultIcon;
 
         ApplyTypeIconVisibility();
         ApplyPersistentCheckSpriteFromRuntime();

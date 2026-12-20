@@ -99,7 +99,7 @@ public class BattleTurnExecutor : MonoBehaviour
             yield break;
         }
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[UniqueSkillCutscene] Request / Character:{command.CharacterId} / " +
             $"Skill:{command.SkillData.SkillId} / Category:{command.SkillData.Category}");
 
@@ -144,7 +144,7 @@ public class BattleTurnExecutor : MonoBehaviour
             {
                 Destroy(stagingRoot);
             }
-            Debug.Log("[UniqueSkillCutscene] Prefab instantiated inactive.");
+            RelicTrace.Log("[UniqueSkillCutscene] Prefab instantiated inactive.");
         }
 
         // Prepare the correct image while hidden, then focus the actual skill caster.
@@ -174,7 +174,7 @@ public class BattleTurnExecutor : MonoBehaviour
         if (camera != null)
             yield return camera.FocusForUltimateIntroduction(caster.transform);
 
-        Debug.Log("[UniqueSkillCutscene] Prefab activated.");
+        RelicTrace.Log("[UniqueSkillCutscene] Prefab activated.");
         yield return activeSkillCutscene.PlayAndWait(image);
     }
 
@@ -480,7 +480,7 @@ public class BattleTurnExecutor : MonoBehaviour
 
     private void ExecuteTurnInternal()
     {
-        Debug.Log(
+        RelicTrace.Log(
        $"[EndTurnCheck] isExecuting:{isExecuting} / " +
        $"MonsterReady:{isMonsterPlanReady} / " +
        $"PlayerReady:{isPlayerInputReady}"
@@ -1454,7 +1454,7 @@ public class BattleTurnExecutor : MonoBehaviour
         for (int i = 0; i < transforms.Length; i++)
         {
             Transform panel = transforms[i];
-            if (panel == null || panel.name != "BattleCharacterPanel")
+            if (panel == null || panel.name != "MainPanel")
                 continue;
 
             Transform endButton = FindChildRecursive(panel, "EndButton");

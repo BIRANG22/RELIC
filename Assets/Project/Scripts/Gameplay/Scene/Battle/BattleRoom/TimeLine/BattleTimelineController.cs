@@ -748,7 +748,7 @@ public class BattleTimelineController : MonoBehaviour
         RefreshPlayerHUDs();
         RefreshMoveGhostPreview();
 
-        Debug.Log($"[BattleTimelineController] 마지막 예약 다시 실행 / Slot:{entry.SlotIndex} / Order:{entry.OrderIndex}");
+        RelicTrace.Log($"[BattleTimelineController] 마지막 예약 다시 실행 / Slot:{entry.SlotIndex} / Order:{entry.OrderIndex}");
         NotifyPlayerReservationHistoryChanged(PlayerReservationHistoryAction.Redo);
         return true;
     }
@@ -4299,7 +4299,7 @@ public class BattleTimelineController : MonoBehaviour
 
         if (moved)
         {
-            Debug.Log(
+            RelicTrace.Log(
                 $"[BattleTimelineController] 예약 이동 {(undo ? "되돌리기" : "다시 실행")} / " +
                 $"From:{expectedSlotIndex}:{currentOrderIndex} / To:{targetSlotIndex}:{targetOrderIndex}");
         }
@@ -4506,7 +4506,7 @@ public class BattleTimelineController : MonoBehaviour
             RefreshMoveGhostPreview();
 
             if (showLog)
-                Debug.Log($"[BattleTimelineController] 마지막 예약 되돌리기 / Slot:{entry.SlotIndex} / Order:{i}");
+                RelicTrace.Log($"[BattleTimelineController] 마지막 예약 되돌리기 / Slot:{entry.SlotIndex} / Order:{i}");
 
             return true;
         }
@@ -6007,7 +6007,7 @@ public class BattleTimelineController : MonoBehaviour
         RefreshPlayerHUDs();
         RefreshMoveGhostPreview();
 
-        Debug.Log($"[BattleTimelineController] 위치 변경으로 이동/공격 예약 취소 / Character:{runtime.CharacterId} / Count:{removedCount}");
+        RelicTrace.Log($"[BattleTimelineController] 위치 변경으로 이동/공격 예약 취소 / Character:{runtime.CharacterId} / Count:{removedCount}");
         return removedCount;
     }
 
@@ -6060,7 +6060,7 @@ public class BattleTimelineController : MonoBehaviour
         RefreshPlayerHUDs();
         RefreshMoveGhostPreview();
 
-        Debug.Log($"[BattleTimelineController] 예약 취소 / Slot:{slotIndex} / Order:{orderIndex}");
+        RelicTrace.Log($"[BattleTimelineController] 예약 취소 / Slot:{slotIndex} / Order:{orderIndex}");
         PlayerReservationHistoryChanged?.Invoke();
         return true;
     }
@@ -6218,7 +6218,7 @@ public class BattleTimelineController : MonoBehaviour
                     continue;
 
                 totalRefund += refund;
-                Debug.Log(
+                RelicTrace.Log(
                     $"[BattleTimelineController] Move Cost refund / " +
                     $"Character:{command.CharacterId} / Refund:{refund}"
                 );

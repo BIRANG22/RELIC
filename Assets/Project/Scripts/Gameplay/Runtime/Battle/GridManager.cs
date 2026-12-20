@@ -53,7 +53,10 @@ public class GridManager : MonoBehaviour
     private void InitializeCells()
     {
         if (cellMap != null) return;
-        if (cells == null || cells.Length == 0)
+        // Plane cells under this manager must not be disabled as legacy cells.
+        if (UsesPlaneBoard && boardPresentation.BoardRoot == transform)
+            cells = Array.Empty<GridCell>();
+        else if (cells == null || cells.Length == 0)
             cells = GetComponentsInChildren<GridCell>(true);
 
         activeCells = boardPresentation != null
@@ -137,13 +140,10 @@ public class GridManager : MonoBehaviour
 
     private void ApplyGridVisibilityToCells()
     {
-        if (cells == null || cells.Length == 0)
-            cells = GetComponentsInChildren<GridCell>(true);
-
         if (activeCells == null)
             return;
 
-        for (int i = 0; i < cells.Length; i++)
+        for (int i = 0; i < activeCells.Length; i++)
         {
             GridCell cell = activeCells[i];
 

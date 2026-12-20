@@ -656,10 +656,11 @@ public class BattleDamageTextPopupUI : MonoBehaviour
         if (instance != null && instance.gameObject.activeInHierarchy)
             return instance;
 
-        instance = FindFirstObjectByType<BattleDamageTextPopupUI>(FindObjectsInactive.Exclude);
+        instance = FindFirstObjectByType<BattleDamageTextPopupUI>(FindObjectsInactive.Include);
 
         if (instance != null)
         {
+            BattleUiGroups.Show(instance.gameObject);
             instance.EnsureReferences();
             return instance;
         }
@@ -766,6 +767,10 @@ public class BattleDamageTextPopupUI : MonoBehaviour
 
     private Canvas FindBattleCanvas()
     {
+        Canvas owner = GetComponentInParent<Canvas>();
+        if (owner != null && owner.isActiveAndEnabled)
+            return owner.rootCanvas;
+
         Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
 
         for (int i = 0; i < canvases.Length; i++)

@@ -114,6 +114,8 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
         RelicEquipPanelUI.RefreshAll();
         SaveSystem.Instance?.SaveCurrentProgress();
         Refresh();
+        if (!string.IsNullOrWhiteSpace(itemId))
+            infoPanel?.HideTooltipImmediate();
         return true;
     }
 

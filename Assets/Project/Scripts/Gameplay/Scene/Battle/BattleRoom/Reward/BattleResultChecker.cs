@@ -104,7 +104,7 @@ public class BattleResultChecker : MonoBehaviour
         PrepareBattleFinishedPresentation();
         ResetBattleEffectOnFinish();
         BattleFinished?.Invoke();
-        Debug.Log("[BattleResultChecker] Exploration failed: Erosion reached 100.");
+        RelicTrace.Log("[BattleResultChecker] Exploration failed: Erosion reached 100.");
         StartCoroutine(ShowDefeatAfterCameraReturn(playPresentation: false));
     }
 
@@ -144,7 +144,7 @@ public class BattleResultChecker : MonoBehaviour
             PrepareBattleFinishedPresentation();
             ResetBattleEffectOnFinish();
             BattleFinished?.Invoke();
-            Debug.Log("[BattleResultChecker] Battle Lose");
+            RelicTrace.Log("[BattleResultChecker] Battle Lose");
             StartCoroutine(ShowDefeatAfterCameraReturn(playPresentation: true));
             return true;
         }
@@ -183,7 +183,7 @@ public class BattleResultChecker : MonoBehaviour
                 BossVictoryStarted?.Invoke();
             BattleEquipmentEffectService.ApplyBattleEndHealToParty();
             BattleFinished?.Invoke();
-            Debug.Log("[BattleResultChecker] Battle Win");
+            RelicTrace.Log("[BattleResultChecker] Battle Win");
 
             IReadOnlyList<MonsterRuntimeData> defeatedMonsters =
                 BattleRewardCollector.Instance != null
@@ -423,11 +423,11 @@ public class BattleResultChecker : MonoBehaviour
                 ? BattleRewardCollector.Instance.CollectedMonsters
                 : null;
 
-        Debug.Log($"[BattleResultChecker] RewardMonsterCount:{monsters?.Count ?? 0}");
+        RelicTrace.Log($"[BattleResultChecker] RewardMonsterCount:{monsters?.Count ?? 0}");
 
         List<BattleRewardData> rewards = rewardResolver.Resolve(monsters) ?? new List<BattleRewardData>();
 
-        Debug.Log($"[BattleResultChecker] ResolvedRewardCount:{rewards.Count}");
+        RelicTrace.Log($"[BattleResultChecker] ResolvedRewardCount:{rewards.Count}");
 
         foreach (BattleRewardData reward in rewards)
             BattleRewardSkillPanelUI.PrepareBattleSkillReward(reward);
@@ -438,8 +438,9 @@ public class BattleResultChecker : MonoBehaviour
             DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
             TutorialMapRoute.IsLastRoom(DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId);
         rewardPanel.SetTutorialArrivalLabel(isFinalTutorialBattle);
-        rewardPanel.SetContinueWithGainButton(onRewardFlowCompleted == null || requireContinueButton);
+        rewardPanel.SetContinueWithGainButton(requireContinueButton);
         SetNextButtonVisible(false);
+        Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include)?.ShowBattleRewardBag();
         rewardPanel.Open(rewards, () => OnBattleRewardPanelCompleted(onRewardFlowCompleted), resume);
         return true;
     }
@@ -508,9 +509,7 @@ public class BattleResultChecker : MonoBehaviour
         if (BattleRewardCollector.Instance != null)
             BattleRewardCollector.Instance.Clear();
 
-        // Do not hide the shared button before the transition covers the room.
-        // The GainButton already confirmed continuation for normal battles.
-        // Boss battles use their existing completion callback and choice buttons.
+        // The destination owns shared button dismissal, including in-place map return.
         CompletePendingBattleRewardFlow();
     }
 
@@ -528,7 +527,7 @@ public class BattleResultChecker : MonoBehaviour
         pendingRewardFlowCompletedCallback = null;
 
         // 보스전 등 별도 완료 콜백 경로는 기존처럼 즉시 버튼을 숨깁니다.
-        // 일반 전투의 지도 복귀는 전환 화면이 완전히 덮인 뒤 숨겨 깜빡임을 방지합니다.
+        // 일반 전투는 지도 UI를 여는 시점에 공유 버튼을 숨깁니다.
         if (completedCallback != null)
             SetNextButtonVisible(false);
 
@@ -560,10 +559,8 @@ public class BattleResultChecker : MonoBehaviour
             if (TryContinueTutorialRoute(sceneController))
                 return;
 
-            // 일반 전투의 지도 복귀에서는 캐릭터/몬스터를 여기서 먼저 정리하지 않습니다.
-            // BattleSceneController가 전환 화면으로 BattleRoom을 완전히 덮은 순간
-            // PrepareRoomForMapSelection()을 호출해 전투 유닛을 정리합니다.
-            sceneController.ReturnToMap(() => SetNextButtonVisible(false));
+            // Keep the battle actors until the player picks the next node.
+            sceneController.ReturnToMap(() => SetNextButtonVisible(false), fromBattleReward: true);
             return;
         }
 

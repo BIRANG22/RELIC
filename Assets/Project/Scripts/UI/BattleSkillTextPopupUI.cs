@@ -74,9 +74,10 @@ public sealed class BattleSkillTextPopupUI : MonoBehaviour
         if (instance != null && instance.gameObject.activeInHierarchy)
             return instance;
 
-        instance = FindFirstObjectByType<BattleSkillTextPopupUI>(FindObjectsInactive.Exclude);
+        instance = FindFirstObjectByType<BattleSkillTextPopupUI>(FindObjectsInactive.Include);
         if (instance != null)
         {
+            BattleUiGroups.Show(instance.gameObject);
             instance.EnsureReferences();
             return instance;
         }
@@ -270,8 +271,12 @@ public sealed class BattleSkillTextPopupUI : MonoBehaviour
             uiCamera = targetCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : targetCanvas.worldCamera;
     }
 
-    private static Canvas FindBattleCanvas()
+    private Canvas FindBattleCanvas()
     {
+        Canvas owner = GetComponentInParent<Canvas>();
+        if (owner != null && owner.isActiveAndEnabled)
+            return owner.rootCanvas;
+
         Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         for (int i = 0; i < canvases.Length; i++)
         {

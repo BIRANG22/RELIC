@@ -30,7 +30,7 @@ public class BattleMapPanel : MonoBehaviour
         EnsureNodeInfoPresenter();
     }
 
-    public void Open(MapRuntimeData mapRuntime)
+    public void Open(MapRuntimeData mapRuntime, bool waitForReveal = false)
     {
         isNextNodeSelectionProcessing = false;
         gameObject.SetActive(true);
@@ -40,9 +40,16 @@ public class BattleMapPanel : MonoBehaviour
         SpawnMapView();
         ShowCurrentNodeInfo();
         partyInfoPresenter?.RefreshFromRuntime();
+        if (resultTitle != null)
+            StartCoroutine(RevealResultTitle(resultTitle, resultInterval, resultDuration));
 
         if (nextNodeSelectionPanel != null)
-            nextNodeSelectionPanel.Open(runtime, OnNextNodeSelected, OnNextChoiceNodeHoverChanged);
+            nextNodeSelectionPanel.Open(runtime, OnNextNodeSelected, OnNextChoiceNodeHoverChanged, waitForReveal);
+    }
+
+    internal void WarmUpViews(MonoBehaviour host)
+    {
+        if (mapViewSpawner != null) host.StartCoroutine(mapViewSpawner.WarmUp(runtime));
     }
 
     public void Prepare(MapRuntimeData mapRuntime)
@@ -55,6 +62,57 @@ public class BattleMapPanel : MonoBehaviour
             BattleMapLayoutUtility.ApplyHorizontalLayout(runtime?.GeneratedNodes);
 
         runtimeStore?.Set(runtime);
+    }
+
+    internal void RevealChoices() => nextNodeSelectionPanel?.Reveal();
+
+    private bool SelectionBlocked => isNextNodeSelectionProcessing ||
+        (nextNodeSelectionPanel != null && nextNodeSelectionPanel.IsInputLocked) ||
+        (battleSceneController != null && battleSceneController.IsRoomChangePending);
+
+    private TMPro.TMP_Text resultTitle;
+
+    private float resultInterval;
+    private float resultDuration;
+
+    internal void PrepareResultTitle(TMPro.TMP_Text source, float interval, float readSeconds)
+    {
+        ClearResultTitle();
+        resultTitle = Instantiate(source, transform, false);
+        resultTitle.raycastTarget = false;
+        resultTitle.gameObject.SetActive(true);
+        if (resultTitle.TryGetComponent(out CanvasGroup group))
+        {
+            group.alpha = 1f;
+            group.blocksRaycasts = false;
+        }
+        resultTitle.maxVisibleCharacters = source.maxVisibleCharacters;
+        resultInterval = interval;
+        resultDuration = readSeconds;
+    }
+
+    private System.Collections.IEnumerator RevealResultTitle(TMPro.TMP_Text title, float interval, float readSeconds)
+    {
+        yield return EventRoomController.RevealTitle(title, interval);
+        if (title == null || title != resultTitle) yield break;
+        yield return new WaitForSecondsRealtime(readSeconds);
+        if (title == resultTitle)
+            ClearResultTitle();
+    }
+
+    private void ClearResultTitle()
+    {
+        if (resultTitle != null)
+            Destroy(resultTitle.gameObject);
+        resultTitle = null;
+    }
+
+    private void OnDisable()
+    {
+        ClearResultTitle();
+        // The choices are siblings of Map, so disabling Map alone cannot hide them.
+        if (nextNodeSelectionPanel != null && nextNodeSelectionPanel.gameObject.activeSelf)
+            nextNodeSelectionPanel.Close();
     }
 
     public void Close()
@@ -102,7 +160,7 @@ public class BattleMapPanel : MonoBehaviour
 
         List<MapData> mapPool = DataManager.Instance.MapDatabase.GetAll();
 
-        Debug.Log($"[BattleMapPanel] Stage: {runtime.CurrentStage}");
+        RelicTrace.Log($"[BattleMapPanel] Stage: {runtime.CurrentStage}");
 
         ExpeditionMapRules expedition = selectedMapTemplate?.ExpeditionRules;
         if (expedition?.Enabled == true)
@@ -186,8 +244,6 @@ public class BattleMapPanel : MonoBehaviour
 
         mapViewSpawner.Spawn(runtime.GeneratedNodes, OnNodeClicked, OnNodeHovered, OnNodeHoverExited);
 
-        Canvas.ForceUpdateCanvases();
-
         // Map의 가로 위치와 폭은 MapViewSpawner가 단독으로 관리합니다.
         // BattleMapPanel에서는 ScrollRect content 위치를 다시 계산하지 않습니다.
     }
@@ -232,7 +288,7 @@ public class BattleMapPanel : MonoBehaviour
     }
     private void OnNodeClicked(GeneratedMapNodeData nodeData)
     {
-        if (UIPanelButton.IsMenuPanelOpen)
+        if (SelectionBlocked || UIPanelButton.IsMenuPanelOpen)
             return;
 
         if (SteamBattleStateSynchronizer.TryBlockSharedBattleStateEdit())
@@ -254,7 +310,7 @@ public class BattleMapPanel : MonoBehaviour
 
     private void OnNextNodeSelected(int nodeIndex)
     {
-        if (isNextNodeSelectionProcessing)
+        if (SelectionBlocked)
             return;
 
         if (SteamBattleStateSynchronizer.TryBlockSharedBattleStateEdit())

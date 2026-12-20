@@ -263,7 +263,7 @@ MonoBehaviour:
     stages:
     - StageId: Stage1
       StartLayer: 0
-      BossLayer: 1
+      BossLayer: 8
       Available: 1
       AreaMapId: Map_201
       AreaBackground: {fileID: 0}
@@ -271,7 +271,21 @@ MonoBehaviour:
       ShopMapId: Map_202
       RestMapId: Map_211
       RestBackground: {fileID: 5645404833994028523, guid: e74dfb5d9c1a2d54cb0af60bd9f05ea0, type: 3}
-      MiddleLayers: []
+      MiddleLayers:
+      - Layer: 1
+        Rooms: []
+      - Layer: 2
+        Rooms: []
+      - Layer: 3
+        Rooms: []
+      - Layer: 4
+        Rooms: []
+      - Layer: 5
+        Rooms: []
+      - Layer: 6
+        Rooms: []
+      - Layer: 7
+        Rooms: []
       Bosses:
       - MapId: Map_118
         Weight: 50
@@ -297,6 +311,33 @@ MonoBehaviour:
         LastLayer: 7
         Choices:
         - {fileID: 5309385919657742520, guid: f764d6b38eea26a41b7a95f5596efbe3, type: 3}
+    - StageId: Stage2
+      StartLayer: 9
+      BossLayer: 17
+      Available: 0
+      AreaMapId: 
+      AreaBackground: {fileID: 0}
+      GenerateMiddleLayers: 0
+      ShopMapId: 
+      RestMapId: 
+      RestBackground: {fileID: 0}
+      MiddleLayers:
+      - Layer: 10
+        Rooms: []
+      - Layer: 11
+        Rooms: []
+      - Layer: 12
+        Rooms: []
+      - Layer: 13
+        Rooms: []
+      - Layer: 14
+        Rooms: []
+      - Layer: 15
+        Rooms: []
+      - Layer: 16
+        Rooms: []
+      Bosses: []
+      LayerBackgrounds: []
     recoveryItemId: Item_101
     firstRecoveryBoss:
       MapId: Map_119

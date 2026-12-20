@@ -123,7 +123,7 @@ public static class TutorialBattleEntrySetup
             }
         }
 
-        Debug.Log($"[TutorialBattleEntrySetup] Tutorial battle 2 party prepared: Hilt + Haze(Grid {HazeSpawnGridIndex}).");
+        RelicTrace.Log($"[TutorialBattleEntrySetup] Tutorial battle 2 party prepared: Hilt + Haze(Grid {HazeSpawnGridIndex}).");
         return true;
     }
 
@@ -169,7 +169,7 @@ public static class TutorialBattleEntrySetup
             return false;
         }
 
-        Debug.Log($"[TutorialBattleEntrySetup] Tutorial battle 3 party prepared: Hilt + Haze + Kaya(Grid {KayaSpawnGridIndex}).");
+        RelicTrace.Log($"[TutorialBattleEntrySetup] Tutorial battle 3 party prepared: Hilt + Haze + Kaya(Grid {KayaSpawnGridIndex}).");
         return true;
     }
 
@@ -241,7 +241,7 @@ public static class TutorialBattleEntrySetup
             }
         }
 
-        Debug.Log(
+        RelicTrace.Log(
             $"[TutorialBattleEntrySetup] Lobby party prepared after tutorial: " +
             $"{HiltCharacterId}(Grid {HiltSpawnGridIndex}), " +
             $"{HazeCharacterId}(Grid {HazeSpawnGridIndex}), " +

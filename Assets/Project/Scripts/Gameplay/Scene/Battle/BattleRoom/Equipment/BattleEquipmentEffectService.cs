@@ -170,6 +170,7 @@ public static partial class BattleEquipmentEffectService
         CharacterRuntimeData runtime,
         CharacterMasterData masterData)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (runtime == null)
             return;
 
@@ -451,6 +452,7 @@ public static partial class BattleEquipmentEffectService
         CharacterRuntimeData runtime,
         int playerTurnNumber)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (runtime == null)
             return;
 
@@ -1128,6 +1130,7 @@ public static partial class BattleEquipmentEffectService
         int emptySlotMask,
         int attackSkillCommandCount)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (runtime == null)
             return;
 
@@ -1198,6 +1201,7 @@ public static partial class BattleEquipmentEffectService
 
     public static void ApplyEndTurnTriggeredEffects(CharacterRuntimeData runtime)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (runtime == null)
             return;
 
@@ -2308,6 +2312,7 @@ public static partial class BattleEquipmentEffectService
         BattleCharacter caster,
         MonsterUnit target)
     {
+        using var relicActivation = BattleRelicEffectEvents.BeginActivation();
         if (runtime == null || caster == null || target?.RuntimeData == null)
             return;
 

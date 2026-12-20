@@ -116,7 +116,7 @@ public class BattleUnitSpawner : MonoBehaviour
         if (unit == null)
             return;
 
-        Debug.Log($"[BattleUnitSpawner] Spawn Single Slot {slotIndex}: {characterId} -> Grid_{gridIndex:00}");
+        RelicTrace.Log($"[BattleUnitSpawner] Spawn Single Slot {slotIndex}: {characterId} -> Grid_{gridIndex:00}");
     }
 
     private GameObject SpawnCharacterUnit(
