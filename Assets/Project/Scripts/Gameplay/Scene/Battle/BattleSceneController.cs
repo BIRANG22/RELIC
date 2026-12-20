@@ -132,6 +132,16 @@ public class BattleSceneController : MonoBehaviour
     internal const float HiddenPanelY = -750f;
     internal const float VisiblePanelY = -375f;
     [SerializeField] private RectTransform panelBackground;
+    [Tooltip("MainPanel/Background/Gear. 현재 패널 아이콘만 켜고 배경이 올라오는 만큼 기어를 회전합니다.")]
+    [SerializeField] private PanelBackgroundGearIcon panelBackgroundGearIcon;
+    [Tooltip("켜면 지도/휴식/보상 가방 패널이 아래에서 올라오는 연출 없이 항상 올라온 위치에 있습니다.")]
+    [SerializeField] private bool keepRoomPanelsRaised = true;
+    private float lastPanelBackgroundY = VisiblePanelY;
+    private BattleRewardSkillPanelUI cachedRewardSkillPanel;
+    private BattleRewardPanelUI cachedRewardPanel;
+    private bool rewardPanelsSearched;
+    private RectTransform panelGearSection;
+    private PanelBackgroundGearIcon.PanelKind panelGearKind = PanelBackgroundGearIcon.PanelKind.None;
     private BattleCharacterPanelUI mainPanel;
     private BattleTimelineBarUI sharedTimelineBar;
     private Coroutine sectionEntrance;
@@ -1015,21 +1025,96 @@ public class BattleSceneController : MonoBehaviour
         section.anchoredPosition = position;
     }
 
+    private RectTransform ResolveActivePanelSection()
+    {
+        if (battleMapPanel != null && battleMapPanel.isActiveAndEnabled)
+            return battleMapPanel.transform as RectTransform;
+        if (IsActiveSelf(eventRoom))
+            return eventRoom.transform as RectTransform;
+        if (IsActiveSelf(restRoom))
+            return restRoom.transform as RectTransform;
+        if (IsActiveSelf(battleSection))
+            return battleSection.transform as RectTransform;
+        return null;
+    }
+
     private void SyncPanelBackground()
     {
-        RectTransform active = null;
-        if (battleMapPanel != null && battleMapPanel.isActiveAndEnabled)
-            active = battleMapPanel.transform as RectTransform;
-        else if (IsActiveSelf(eventRoom))
-            active = eventRoom.transform as RectTransform;
-        else if (IsActiveSelf(restRoom))
-            active = restRoom.transform as RectTransform;
-        else if (IsActiveSelf(battleSection))
-            active = battleSection.transform as RectTransform;
-        float y = active != null ? active.anchoredPosition.y : HiddenPanelY;
+        RectTransform active = ResolveActivePanelSection();
+
+        // 켜진 패널이 잠깐 없을 때는 배경을 내리지 않고 마지막 위치를 유지합니다.
+        float y = active != null ? active.anchoredPosition.y : lastPanelBackgroundY;
+        // 보스 입장 연출 중 전투 패널이 아직 없으면 배경도 전투 실행 중처럼 내려 둡니다.
+        if (active == null && BattleBossCinematicInputGate.IsIntroPlaying)
+            y = HiddenPanelY;
+        lastPanelBackgroundY = y;
         SetSectionY(panelBackground, y);
         if (mainPanel != null)
             mainPanel.SyncBattleSlotWithBackground(y, active != null && active.gameObject == battleSection);
+
+        // 새 패널은 제자리에서 바로 나타나고, 기어만 반시계로 회전합니다.
+        // 전환/보상 연출로 화면이 가려진 동안에는 회전을 미뤘다가 연출이 끝난 뒤 재생합니다.
+        if (panelBackgroundGearIcon != null)
+            panelBackgroundGearIcon.Sync(ResolvePanelGearKind(active), Mathf.InverseLerp(HiddenPanelY, VisiblePanelY, y),
+                !IsScreenCoveredByTransition() && !IsRewardPresentationActive());
+    }
+
+    // 기억(스킬) 보상 연출이나 전투 보상 진행 중에는 패널 변경 연출을 미루고, 연출이 끝난 뒤 재생합니다.
+    private bool IsRewardPresentationActive()
+    {
+        if (!rewardPanelsSearched)
+        {
+            rewardPanelsSearched = true;
+            cachedRewardSkillPanel = Object.FindFirstObjectByType<BattleRewardSkillPanelUI>(FindObjectsInactive.Include);
+            cachedRewardPanel = Object.FindFirstObjectByType<BattleRewardPanelUI>(FindObjectsInactive.Include);
+        }
+
+        if (cachedRewardSkillPanel != null && cachedRewardSkillPanel.isActiveAndEnabled)
+            return true;
+        return cachedRewardPanel != null && cachedRewardPanel.IsGamepadRewardFlowActive;
+    }
+
+    // 방/지도 전환, 파티 전환, 씬 전환 연출로 화면이 가려져 있는 동안에는 기어 회전 연출을 생략합니다.
+    private bool IsScreenCoveredByTransition()
+    {
+        if (battleTransition != null && battleTransition.IsPlaying)
+            return true;
+        if (sharedPartyTransitionPresenter != null && sharedPartyTransitionPresenter.IsPlaying)
+            return true;
+        CanvasMaterialSceneTransition sceneTransition = CanvasMaterialSceneTransition.Instance;
+        if (sceneTransition != null && sceneTransition.IsPlaying)
+            return true;
+        SceneFlowManager flow = SceneFlowManager.Instance;
+        return flow != null && flow.IsLoading;
+    }
+
+    // 배경이 따라가는 패널이 바뀔 때만 종류를 다시 계산합니다 (상점은 현재 노드 타입으로 구분).
+    private PanelBackgroundGearIcon.PanelKind ResolvePanelGearKind(RectTransform active)
+    {
+        if (active == panelGearSection)
+            return panelGearKind;
+
+        panelGearSection = active;
+        panelGearKind = PanelBackgroundGearIcon.PanelKind.None;
+        if (active == null)
+            return panelGearKind;
+
+        GameObject section = active.gameObject;
+        if (battleMapPanel != null && section == battleMapPanel.gameObject)
+            panelGearKind = PanelBackgroundGearIcon.PanelKind.Map;
+        else if (section == eventRoom)
+        {
+            GeneratedMapNodeData node = MapRuntimeProgressUtility.FindCurrentNode(DataManager.Instance?.MapRuntimeStore?.Get());
+            panelGearKind = node != null && string.Equals(node.Type, "Shop", StringComparison.Ordinal)
+                ? PanelBackgroundGearIcon.PanelKind.Shop
+                : PanelBackgroundGearIcon.PanelKind.Event;
+        }
+        else if (section == restRoom)
+            panelGearKind = PanelBackgroundGearIcon.PanelKind.Rest;
+        else if (section == battleSection)
+            panelGearKind = PanelBackgroundGearIcon.PanelKind.Battle;
+
+        return panelGearKind;
     }
 
     private void StopSectionEntrance()
@@ -1041,6 +1126,12 @@ public class BattleSceneController : MonoBehaviour
     private void RaiseSection(RectTransform section)
     {
         StopSectionEntrance();
+        if (keepRoomPanelsRaised)
+        {
+            SetSectionY(section, VisiblePanelY);
+            return;
+        }
+
         if (section != null && section.gameObject.activeInHierarchy)
             sectionEntrance = StartCoroutine(RaiseSectionRoutine(section));
     }
@@ -1098,7 +1189,7 @@ public class BattleSceneController : MonoBehaviour
         try
         {
             RectTransform map = (RectTransform)battleMapPanel.transform;
-            SetSectionY(map, keepingRoomPresentation || !waitForReveal ? VisiblePanelY : HiddenPanelY);
+            SetSectionY(map, keepRoomPanelsRaised || keepingRoomPresentation || !waitForReveal ? VisiblePanelY : HiddenPanelY);
             battleMapPanel.Open(mapRuntime, waitForReveal);
             SetErosionSelectVisible(true);
         }
@@ -1134,7 +1225,7 @@ public class BattleSceneController : MonoBehaviour
         keepingBattleActors = true;
     }
 
-    private void ShowMapInPlace(System.Action onCompleted, bool fromBattle)
+    private void ShowMapInPlace(System.Action onCompleted, bool fromBattle, bool fromRest = false)
     {
         isChangingRoom = true;
         try
@@ -1144,6 +1235,11 @@ public class BattleSceneController : MonoBehaviour
             SetActiveIfNotNull(shopSection, false);
             if (fromBattle)
                 HideBattleForMap();
+            else if (fromRest)
+            {
+                restRoom.GetComponentInChildren<RestRoomController>(true)?.KeepSpawnRootForMap();
+                restRoom.SetActive(false);
+            }
             else
             {
                 eventRoom.GetComponentInChildren<EventRoomController>(true)?.PrepareResultTitleOnMap(battleMapPanel);
@@ -2178,12 +2274,14 @@ public class BattleSceneController : MonoBehaviour
 
         GameObject roomToKeepVisible = FindActiveRoomObject();
         bool battleToMap = fromBattleReward && battleRoom != null && roomToKeepVisible == battleRoom;
-        if ((battleToMap || (eventRoom != null && roomToKeepVisible == eventRoom)) && battleMapPanel != null &&
+        // 휴식방도 이벤트방처럼 전환 연출 없이 제자리에서 맵 선택을 엽니다.
+        bool restToMap = restRoom != null && roomToKeepVisible == restRoom;
+        if ((battleToMap || restToMap || (eventRoom != null && roomToKeepVisible == eventRoom)) && battleMapPanel != null &&
             !(MapRuntimeProgressUtility.IsExpeditionEnd(mapRuntime) &&
               MapRuntimeProgressUtility.IsCurrentNodeCleared(mapRuntime)) &&
             !DemoBattleEndingPolicy.ShouldShow(DataManager.Instance?.BattleRuntimeStore?.Get(), mapRuntime))
         {
-            ShowMapInPlace(onCovered, battleToMap);
+            ShowMapInPlace(onCovered, battleToMap, restToMap);
             return;
         }
 
@@ -3491,12 +3589,17 @@ public class BattleSceneController : MonoBehaviour
 
     private void HideRoomObjects()
     {
+        if (restRoom != null)
+            restRoom.GetComponentInChildren<RestRoomController>(true)?.ReleaseKeptSpawnRoot();
         sharedTimelineBar?.SetCombatSlotsVisible(false);
         // Direct room changes can bypass the normal covered transition callback.
         if (keepingBattleActors) CleanupCompletedBattleRoom();
         StopSectionEntrance();
-        if (restRoom != null) SetSectionY(restRoom.transform as RectTransform, HiddenPanelY);
-        if (battleMapPanel != null) SetSectionY(battleMapPanel.transform as RectTransform, HiddenPanelY);
+        if (!keepRoomPanelsRaised)
+        {
+            if (restRoom != null) SetSectionY(restRoom.transform as RectTransform, HiddenPanelY);
+            if (battleMapPanel != null) SetSectionY(battleMapPanel.transform as RectTransform, HiddenPanelY);
+        }
         SetActiveIfNotNull(sharedRoomRoot, true);
         SetActiveIfNotNull(battleRoom, false);
         SetActiveIfNotNull(battleSection, false);
@@ -3824,6 +3927,7 @@ public static class BattleBossCinematicInputGate
     private static bool introPlaying;
     private static bool phasePlaying;
     public static bool IsBlocked => introPlaying || phasePlaying;
+    public static bool IsIntroPlaying => introPlaying;
     public static void SetIntro(bool active) { introPlaying = active; }
     public static void SetPhase(bool active) { phasePlaying = active; }
 }

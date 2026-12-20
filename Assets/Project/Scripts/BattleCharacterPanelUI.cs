@@ -440,6 +440,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [SerializeField] private Sprite hpResourceIcon;
     [SerializeField] private Sprite uniqueResourceIcon;
     [SerializeField] private Sprite moveResourceIcon;
+    // 씬에 배치된 이동 버튼 기본 아이콘. 캐릭터가 선택되지 않았을 때 표시합니다.
+    private Sprite defaultMoveIcon;
 
     [Header("Skill Info Details")]
     private TMP_Text skillInfoTypeText;
@@ -573,6 +575,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     [Tooltip("플레이어가 행동을 예약할 때 패널이 올라올 Y 위치입니다.")]
     [SerializeField] private float reservationPositionY = BattleSceneController.VisiblePanelY;
+
+    [Tooltip("켜면 패널과 BattleSlot이 기본적으로 예약 위치(위)에 있고, 턴엔드로 전투가 실행될 때만 내려갑니다. 끄면 기존처럼 기본 위치가 아래입니다.")]
+    [SerializeField] private bool lowerOnlyDuringBattleExecution = true;
 
     [Header("Battle Slot Position Animation")]
     [Tooltip("BattleSlot 오브젝트의 RectTransform입니다.")]
@@ -791,6 +796,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         MonsterUnit.MonsterInfoSelectionChanged += HandleMonsterInfoSelectionChanged;
         BattleSceneController.BattleRoomIntroStarted -= HandleBattleRoomIntroStarted;
         BattleSceneController.BattleRoomIntroStarted += HandleBattleRoomIntroStarted;
+        BattleTimelineController.CharacterSelectionLocked = showingRewardBag;
         BattleSceneController.BattleRoomIntroCompleted -= HandleBattleRoomIntroCompleted;
         BattleSceneController.BattleRoomIntroCompleted += HandleBattleRoomIntroCompleted;
         BattleMapIntroText.IntroStarted -= HandleBattleMapIntroStarted;
@@ -893,6 +899,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         MonsterUnit.MonsterInfoSelectionChanged -= HandleMonsterInfoSelectionChanged;
         BattleSceneController.BattleRoomIntroStarted -= HandleBattleRoomIntroStarted;
         BattleSceneController.BattleRoomIntroCompleted -= HandleBattleRoomIntroCompleted;
+        BattleTimelineController.CharacterSelectionLocked = false;
         BattleMapIntroText.IntroStarted -= HandleBattleMapIntroStarted;
         BattleMapIntroText.IntroCompleted -= HandleBattleMapIntroCompleted;
         SkillDetailNumericLinkHandler.DetailedModeChanged -= HandleSkillDetailsDetailedModeChanged;
@@ -1020,6 +1027,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (showingRewardBag == visible) return;
         showingRewardBag = visible;
         rewardPreview = null;
+        BattleTimelineController.CharacterSelectionLocked = visible;
         if (endButton != null)
         {
             if (visible) endButtonWasActive = endButton.gameObject.activeSelf;
@@ -1039,8 +1047,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (tabs != null)
         {
             // The battle HUD uses the same tab order as the gamepad controls.
+            tabs.Locked = false;
             if (visible) tabs.SetTabVisible(1, true);
             tabs.Show(visible ? 1 : 0);
+            // 보상 중에는 가방 탭에 고정해 탭 전환을 막습니다.
+            tabs.Locked = visible;
         }
         if (visible)
             BattleBagPanelUI.RefreshAll();
@@ -1371,6 +1382,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (skill04Button == null) skill04Button = EnsureButton(ultimate);
 
         if (moveIconImage == null) moveIconImage = FindIconImage(move);
+        if (defaultMoveIcon == null && moveIconImage != null) defaultMoveIcon = moveIconImage.sprite;
         if (moveNameText == null) moveNameText = FindChildComponent<TMP_Text>(move, "Text");
         if (itemIconImage == null) itemIconImage = FindChildImage(compound, "Icon") ?? FindIconImage(compound);
         if (itemBackImage == null) itemBackImage = FindChildImage(compound, "Back");
@@ -1479,19 +1491,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
             UIManager.Instance?.IsConfirmDialogOpen == true || BattleBossCinematicInputGate.IsBlocked)
             return false;
 
-        // Inspecting a reward character must not select a unit on the timeline.
+        // 전투 보상 중에는 캐릭터 선택(미리보기 전환 포함)을 막습니다.
         if (showingRewardBag)
-        {
-            CharacterRuntimeData preview = GetPartyRuntime(index);
-            if (preview == null) return false;
-            rewardPreview = preview;
-            BattleHudTabGroup tabs = GetComponent<BattleHudTabGroup>();
-            if (tabs != null && tabs.CurrentIndex != 0)
-                tabs.Show(0);
-            else
-                PreviewRewardSkills();
-            return true;
-        }
+            return false;
 
         // 행동 실행 중에는 캐릭터 선택을 막습니다.
         BattleTurnExecutor activeExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
@@ -3111,6 +3113,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void MovePanelAndBattleSlotToDefault(bool returnCameraToDefault = true)
     {
         if (showingRewardBag) return;
+        // 보스 입장 연출 중에는 전투 실행 중처럼 패널을 내려 둡니다.
+        if (lowerOnlyDuringBattleExecution && !BattleBossCinematicInputGate.IsIntroPlaying)
+        {
+            // 기본 위치가 위이므로 내려가지 않고 예약 위치를 유지합니다.
+            MovePanelToY(reservationPositionY);
+            return;
+        }
+
         if (panelRectTransform == null)
             panelRectTransform = battleSectionRect;
 
@@ -3266,7 +3276,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         float targetY = canShowReservationPosition
             ? reservationPositionY
-            : executionPositionY;
+            : isBattleExecutionInProgress || !lowerOnlyDuringBattleExecution || BattleBossCinematicInputGate.IsIntroPlaying
+                ? executionPositionY
+                : reservationPositionY;
 
         SetPanelPositionYImmediate(targetY);
     }
@@ -3449,6 +3461,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         if (showingRewardBag) return;
         StopPanelMoveCoroutine();
+        if (lowerOnlyDuringBattleExecution && !BattleBossCinematicInputGate.IsIntroPlaying)
+        {
+            SetPanelPositionYImmediate(reservationPositionY);
+            return;
+        }
+
         SetTimelineArrowVisibility(0f, false);
         if (returnCameraToDefault)
             ReturnCameraToDefaultForPanelDown();
@@ -3703,8 +3721,28 @@ public class BattleCharacterPanelUI : MonoBehaviour
         return selectedObject.GetComponent<TMP_InputField>() != null;
     }
 
+    // 보스 입장 연출 동안에는 신호 순서와 상관없이 패널/BattleSlot을 전투 실행 중처럼 내려 둡니다.
+    // 카메라는 건드리지 않아 인트로 카메라와 충돌하지 않습니다. 인트로가 끝나면 기존 흐름대로 올라옵니다.
+    private void EnforceBossIntroPanelDown()
+    {
+        if (!lowerOnlyDuringBattleExecution || showingRewardBag || !BattleBossCinematicInputGate.IsIntroPlaying)
+            return;
+
+        if (panelRectTransform == null)
+            panelRectTransform = battleSectionRect;
+        if (panelRectTransform == null || !panelRectTransform.gameObject.activeInHierarchy)
+            return;
+
+        if (Mathf.Abs(panelRectTransform.anchoredPosition.y - executionPositionY) <= 0.01f)
+            return;
+
+        SetPanelAndBattleSlotDefaultImmediate(returnCameraToDefault: false);
+    }
+
     private void LateUpdate()
     {
+        EnforceBossIntroPanelDown();
+
         if (boundHudRoot != ActivePartyHud())
         {
             ResolvePartyReferences();
@@ -4483,14 +4521,29 @@ public class BattleCharacterPanelUI : MonoBehaviour
             .Trim();
     }
 
+    // 전환 버튼은 캐릭터가 선택되어 있을 때만 활성화합니다.
+    private void ApplyFlipButtonAvailability(bool available)
+    {
+        if (flipButton == null)
+            return;
+
+        flipButton.interactable = available;
+        ApplyActionGraphicAvailability(FindChildComponent<Image>(flipButton.transform, "Icon"), available);
+        Graphic label = FindChildComponent<TMP_Text>(flipButton.transform, "Text");
+        if (label == null) label = FindChildComponent<Text>(flipButton.transform, "Text");
+        ApplyActionGraphicAvailability(label, available);
+    }
+
     private void RefreshMoveButton()
     {
+        ApplyFlipButtonAvailability(boundRuntime != null);
         string moveSkillId = boundRuntime != null
             ? boundRuntime.MoveSkillId
             : string.Empty;
 
         SkillMasterData moveSkillData = ResolveSkillData(moveSkillId);
-        Sprite moveIcon = ResolveSkillIcon(moveSkillId, moveSkillData);
+        // 이동 버튼은 플립/취소처럼 캐릭터와 상관없이 고정 아이콘과 이름을 사용합니다.
+        Sprite moveIcon = defaultMoveIcon;
         bool hasMoveSkill = moveSkillData != null;
 
         if (moveButton != null)
@@ -4512,9 +4565,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         if (moveNameText != null)
         {
-            moveNameText.text = hasMoveSkill
-                ? (!string.IsNullOrWhiteSpace(moveSkillData.Name) ? GameDataLocalization.SkillName(moveSkillData) : moveSkillId)
-                : "이동 없음";
+            // 정적 번역기가 덮어쓰지 않도록 보호하고, 캐릭터가 없을 때는 공통 '이동' 번역을 표시합니다.
+            LocalizedTMPText.ProtectDynamicOwnership(moveNameText);
+            moveNameText.text = GameLocalization.Get("common.move", "이동");
         }
 
         ConfigureButtonHover(moveButton, "Background", "Background2", moveSkillData);
@@ -5784,19 +5837,25 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void ClearMoveAndItemButtons()
     {
+        ApplyFlipButtonAvailability(false);
         if (moveButton != null)
             moveButton.interactable = false;
         ApplyActionGraphicAvailability(moveIconImage, false);
         ApplyActionGraphicAvailability(moveNameText, false);
 
+        // 캐릭터가 선택되지 않았을 때도 기본 이동 아이콘과 공통 '이동' 번역을 표시합니다.
         if (moveIconImage != null)
         {
-            moveIconImage.sprite = null;
-            moveIconImage.enabled = false;
+            moveIconImage.sprite = defaultMoveIcon;
+            moveIconImage.enabled = defaultMoveIcon != null;
+            moveIconImage.preserveAspect = true;
         }
 
         if (moveNameText != null)
-            moveNameText.text = GameLocalization.Get("battle.no_move");
+        {
+            LocalizedTMPText.ProtectDynamicOwnership(moveNameText);
+            moveNameText.text = GameLocalization.Get("common.move", "이동");
+        }
 
         if (itemButton != null)
             itemButton.interactable = false;
@@ -6629,6 +6688,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void RefreshActionButtonLabels()
     {
+        ApplyActionButtonLabel(moveButton, "common.move", "이동");
         ApplyActionButtonLabel(flipButton, "battle.action.flip.name", "전환");
         ApplyActionButtonLabel(cancelButton, "common.cancel", "취소");
     }

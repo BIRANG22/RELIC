@@ -831,8 +831,13 @@ public class BattleTimelineController : MonoBehaviour
     {
     }
 
+    // 전투 보상 중 등 캐릭터 선택을 막아야 할 때 켭니다. (선택 해제는 허용)
+    public static bool CharacterSelectionLocked { get; set; }
+
     public void SelectCharacter(CharacterRuntimeData runtimeData)
     {
+        if (runtimeData != null && CharacterSelectionLocked)
+            return;
         if (runtimeData != null &&
             !TutorialBattleSequence.CanSelectTutorialCharacter(runtimeData.CharacterId))
             return;

@@ -11,6 +11,14 @@ public class RestRoomController : MonoBehaviour
     [Header("Ally Spawn")]
     [UnityEngine.Serialization.FormerlySerializedAs("characterSpawnRoot")]
     [SerializeField] private GameObject restSpawnRoot;
+
+    [Header("Auto Proceed")]
+    [Tooltip("켜면 선택을 마친 뒤 진행 버튼 없이 잠시 후 전환 연출 없이 맵 선택으로 넘어갑니다. 끄면 기존 진행 버튼 방식입니다.")]
+    [SerializeField] private bool autoProceedAfterChoice = true;
+    [Tooltip("선택(결과 연출 포함)을 마친 뒤 맵 선택으로 넘어가기 전 대기 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float autoProceedDelay = 0.8f;
+    private Coroutine autoProceedRoutine;
+    private bool keepSpawnRootOnDisable;
     [SerializeField] private Transform[] allySpawnPoints;
     [SerializeField] private float allySpawnScale = 0.7f;
 
@@ -98,6 +106,7 @@ public class RestRoomController : MonoBehaviour
 
     private void OnEnable()
     {
+        keepSpawnRootOnDisable = false;
         if (restSpawnRoot != null) restSpawnRoot.SetActive(true);
         // A RestRoom instance may be reused after abandoning an exploration.
         // Restart its scene animators so entry visuals do not stay at their previous end states.
@@ -160,6 +169,7 @@ public class RestRoomController : MonoBehaviour
 
     private void OnDisable()
     {
+        if (autoProceedRoutine != null) { StopCoroutine(autoProceedRoutine); autoProceedRoutine = null; }
         if (actionButtonFadeRoutine != null) { StopCoroutine(actionButtonFadeRoutine); actionButtonFadeRoutine = null; }
         restChoicePending = false;
         UnbindHealButton();
@@ -183,7 +193,8 @@ public class RestRoomController : MonoBehaviour
         hasPendingSkillAwakenResult = false;
         pendingSkillAwakenResultTarget = default;
         ClearPlayerHUDs();
-        if (restSpawnRoot != null) restSpawnRoot.SetActive(false);
+        // 맵 선택을 제자리에서 열 때는 휴식방 캐릭터를 그대로 남겨 둡니다.
+        if (restSpawnRoot != null && !keepSpawnRootOnDisable) restSpawnRoot.SetActive(false);
     }
 
     public void OnRestButtonClicked()
@@ -211,7 +222,7 @@ public class RestRoomController : MonoBehaviour
         PlayHealEffectRoot();
         // Heal_Text is a hover-only object; do not play a click-triggered fade.
         FadeOutRestActionButtons(false);
-        SetNextButtonVisible(true);
+        FinishRestChoice();
     }
 
     public void OnUpgradeButtonClicked()
@@ -290,6 +301,70 @@ public class RestRoomController : MonoBehaviour
 
     internal Button GamepadContinueButton => isActiveAndEnabled && isRestUsed && !nextTransitionStarted &&
         nextButton != null && GamepadNavigationScope.IsUsable(nextButton.gameObject) ? nextButton : null;
+
+    // 선택(결과 연출 포함)을 마쳤을 때: 자동 진행이면 잠시 후 맵 선택으로, 아니면 기존 진행 버튼을 보여줍니다.
+    private void FinishRestChoice()
+    {
+        if (!autoProceedAfterChoice)
+        {
+            SetNextButtonVisible(true);
+            return;
+        }
+
+        SetNextButtonVisible(false);
+        if (autoProceedRoutine != null)
+            StopCoroutine(autoProceedRoutine);
+        autoProceedRoutine = StartCoroutine(AutoProceedRoutine());
+    }
+
+    private IEnumerator AutoProceedRoutine()
+    {
+        if (autoProceedDelay > 0f)
+            yield return new WaitForSecondsRealtime(autoProceedDelay);
+        while (UIPanelButton.IsMenuPanelOpen)
+            yield return null;
+
+        autoProceedRoutine = null;
+        ProceedToMap();
+    }
+
+    private void ProceedToMap()
+    {
+        if (!isRestUsed || nextTransitionStarted)
+            return;
+
+        nextTransitionStarted = true;
+        if (nextButton != null) nextButton.interactable = false;
+        CompleteCurrentNode();
+
+        BattleSceneController sceneController =
+            Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
+        if (sceneController != null)
+            sceneController.ReturnToMap(() => SetNextButtonVisible(false));
+        else
+        {
+            nextTransitionStarted = false;
+            if (nextButton != null) nextButton.interactable = true;
+            Debug.LogWarning("[RestRoomController] BattleSceneController not found");
+        }
+    }
+
+    // 맵 선택을 제자리에서 열 때 휴식방 캐릭터(RestSpawnRoot)를 남겨 둡니다.
+    internal void KeepSpawnRootForMap()
+    {
+        keepSpawnRootOnDisable = true;
+    }
+
+    // 다음 방으로 넘어갈 때 남겨 둔 휴식방 캐릭터를 정리합니다.
+    internal void ReleaseKeptSpawnRoot()
+    {
+        if (!keepSpawnRootOnDisable)
+            return;
+
+        keepSpawnRootOnDisable = false;
+        if (!isActiveAndEnabled && restSpawnRoot != null)
+            restSpawnRoot.SetActive(false);
+    }
 
     public void OnNextButtonClicked()
     {
@@ -1391,7 +1466,7 @@ public class RestRoomController : MonoBehaviour
             isRestUsed = true;
             restChoicePending = false;
             ShowSelectedText(true);
-            SetNextButtonVisible(true);
+            FinishRestChoice();
         })) BattleWarningUI.ShowMessage(GameLocalization.Get(LocalizationKeys.Warning.MemorySelectionPanelUnavailable));
         else
         {
@@ -1531,7 +1606,7 @@ public class RestRoomController : MonoBehaviour
         pendingSkillAwakenResultTarget = default;
         skillAwakenResultRoutine = null;
         SetRestActionButtonsVisible(false);
-        SetNextButtonVisible(true);
+        FinishRestChoice();
     }
 
     private bool TryUpgradeSelectedSkill(

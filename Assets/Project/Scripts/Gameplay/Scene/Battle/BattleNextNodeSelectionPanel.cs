@@ -94,8 +94,11 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
     [SerializeField] private Vector3 hoverScaleMultiplier = new(1.1f, 1.1f, 1.1f);
 
     [Header("Map entrance")]
+    [Tooltip("선택지가 들어오기 전 시작 X 위치입니다 (화면 오른쪽 밖).")]
     [SerializeField] private float hiddenX = 1600f;
+    [Tooltip("선택지가 다 들어왔을 때의 X 위치입니다.")]
     [SerializeField] private float visibleX = 850f;
+    [Tooltip("선택지가 화면 밖에서 들어오는 시간(초)입니다. 작을수록 빠릅니다. 들어오기가 끝나야 선택할 수 있습니다.")]
     [SerializeField, Min(0f)] private float entranceDuration = 0.35f;
     private Coroutine entranceRoutine;
     private bool waitingForReveal;

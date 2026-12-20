@@ -53,6 +53,9 @@ public class BattleHudTabGroup : MonoBehaviour
 
     public int CurrentIndex => currentIndex;
 
+    // 잠기면 현재 탭 이외로 전환할 수 없습니다. (전투 보상 중 등)
+    public bool Locked { get; set; }
+
     // 지금 활성화된 탭 그룹 (패드 RT 탭 전환에서 사용)
     public static BattleHudTabGroup Current { get; private set; }
 
@@ -86,6 +89,9 @@ public class BattleHudTabGroup : MonoBehaviour
     // Clickable이 꺼졌거나 숨겨진 탭은 건너뛰고, 탭 버튼이 있으면 마우스 클릭과 같은 동작(onClick)을 실행합니다.
     public bool ShowNextClickable()
     {
+        if (Locked)
+            return false;
+
         if (tabs == null || tabs.Length == 0)
             return false;
 
@@ -113,6 +119,9 @@ public class BattleHudTabGroup : MonoBehaviour
     public void Show(int index)
     {
         if (tabs == null || index < 0 || index >= tabs.Length || tabs[index] == null || tabs[index].root == null)
+            return;
+
+        if (Locked && index != currentIndex)
             return;
 
         CacheGroups();
