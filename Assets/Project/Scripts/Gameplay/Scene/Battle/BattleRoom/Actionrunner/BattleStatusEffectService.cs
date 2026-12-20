@@ -160,7 +160,7 @@ public class BattleStatusEffectService
     {
         MonsterRuntimeData runtime = monster != null ? monster.RuntimeData : null;
         return runtime != null && !runtime.IsDead &&
-               runtime.MonsterId == ArabellaPhaseTransition.PhaseOneMonsterId &&
+               runtime.MonsterId == BossPhaseTransition.PhaseOneMonsterId &&
                runtime.StatusEffects?.Exists(status =>
                    status != null && status.EffectId == ArabellaWebTraitId && status.Stack > 0) == true;
     }

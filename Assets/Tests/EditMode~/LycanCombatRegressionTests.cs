@@ -12,12 +12,12 @@ public sealed class LycanCombatRegressionTests
         first.StatusEffects.Find(effect => effect.EffectId == "E_Wild").Stack = 4;
         first.StatusEffects.Add(new StatusEffectRuntimeData("E_Bleed", 3));
 
-        Assert.That(ArabellaPhaseTransition.TryCreatePhaseTwo(first,
+        Assert.That(BossPhaseTransition.TryCreatePhaseTwo(first,
             Master("Mon_13_2", 2, 75), out _), Is.False);
         first.CurrentHP = 0;
-        Assert.That(ArabellaPhaseTransition.TryCreatePhaseTwo(first,
+        Assert.That(BossPhaseTransition.TryCreatePhaseTwo(first,
             Master("Mon_12_2", 2, 86), out _), Is.False);
-        Assert.That(ArabellaPhaseTransition.TryCreatePhaseTwo(first,
+        Assert.That(BossPhaseTransition.TryCreatePhaseTwo(first,
             Master("Mon_13_2", 2, 75), out MonsterRuntimeData second), Is.True);
         Assert.That(second.RuntimeId, Is.EqualTo(first.RuntimeId));
         Assert.That(second.CurrentHP, Is.EqualTo(75));

@@ -743,7 +743,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 // reserved offset against the current player coordinates before
                 // committing the timeline command. Do not alter it at execution.
                 if (string.Equals(runtime.MonsterId,
-                        ArabellaPhaseTransition.PhaseOneMonsterId,
+                        BossPhaseTransition.PhaseOneMonsterId,
                         System.StringComparison.Ordinal) &&
                     string.Equals(action.SkillId, ArabellaAI.MoveSkillId,
                         System.StringComparison.Ordinal) &&

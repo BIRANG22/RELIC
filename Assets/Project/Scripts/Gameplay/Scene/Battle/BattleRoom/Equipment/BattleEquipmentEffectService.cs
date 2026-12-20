@@ -1000,7 +1000,7 @@ public static partial class BattleEquipmentEffectService
         if (damage <= 0) return;
         BattleEffectUtility.AddStatusToMonster(target, "E_Bleed",
             SumConfiguredEffectValues(owner, RunePierceHitBleedEffectId), 1, owner);
-        bool killed = target.RuntimeData.IsDead && !ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId);
+        bool killed = target.RuntimeData.IsDead && !BossPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId);
         context.ExecutionResult?.RecordImpact(new SkillImpactResult {
             TargetRuntimeId = target.RuntimeData.RuntimeId, TargetGridIndex = target.MainGridIndex,
             Attempted = true, Hit = true, DamageAmount = damage, Killed = killed });

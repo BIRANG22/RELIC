@@ -242,7 +242,7 @@ public class BattleDeathService
         if (monster.RuntimeData.IsDeathHandled)
             return false;
 
-        if (ArabellaPhaseTransition.TryQueueIfDefeated(monster))
+        if (BossPhaseTransition.TryQueueIfDefeated(monster))
             return false;
 
         monster.RuntimeData.IsDeathHandled = true;
@@ -378,10 +378,10 @@ public class BattleDeathService
         string monsterId = monster.RuntimeData.MonsterId;
         if (runtime?.ExpeditionRoute != null)
             return MapRuntimeProgressUtility.IsPendingExpeditionRecovery(runtime) &&
-                (monsterId == ArabellaPhaseTransition.LycanPhaseTwoMonsterId ||
-                 monsterId == ArabellaPhaseTransition.PhaseTwoMonsterId);
+                (monsterId == BossPhaseTransition.LycanPhaseTwoMonsterId ||
+                 monsterId == BossPhaseTransition.PhaseTwoMonsterId);
 
-        return monsterId == ArabellaPhaseTransition.PhaseTwoMonsterId &&
+        return monsterId == BossPhaseTransition.PhaseTwoMonsterId &&
                TrialUnlockProgress.Stage3ClearCount == 0 &&
                string.Equals(runtime?.CurrentStage, FirstStageId, StringComparison.OrdinalIgnoreCase);
     }

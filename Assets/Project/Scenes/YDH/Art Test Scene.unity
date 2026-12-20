@@ -29269,9 +29269,13 @@ MonoBehaviour:
   - {fileID: 1849709277}
   - {fileID: 1501910590}
   - {fileID: 1776895945}
-  selectedPartySlotScale: 1.1
   partySlotScaleTransitionDuration: 0.18
   unselectedPortraitBrightness: 0.5
+  portraitLineNormalColor: {r: 0.29803923, g: 0.29803923, b: 0.29803923, a: 1}
+  portraitLineHoverColor: {r: 0.6627451, g: 0.69411767, b: 0.74509805, a: 1}
+  portraitLineSelectedColor: {r: 0.5686275, g: 0.5254902, b: 0.3764706, a: 1}
+  hpBackNormalColor: {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
+  hpBackShieldColor: {r: 1, g: 1, b: 1, a: 1}
   partyResourceFillSmoothTime: 0.2
   selectedCharacterVfxPrefab: {fileID: 7177989535156768956, guid: 39fd953cf52f4b24a9b925b7dae30c6f, type: 3}
   selectedCharacterVfxOffset: {x: 60, y: 90}
@@ -29280,6 +29284,31 @@ MonoBehaviour:
   selectedCharacterVfxFadeInDuration: 0.25
   selectedRuneSlideDistance: 90
   selectedRuneSlideDuration: 0.25
+  activeSkillDetails:
+  - back: {fileID: 0}
+    icon: {fileID: 0}
+    amount: {fileID: 0}
+    entry01: {fileID: 0}
+    entry02: {fileID: 0}
+    entry03: {fileID: 0}
+  - back: {fileID: 0}
+    icon: {fileID: 0}
+    amount: {fileID: 0}
+    entry01: {fileID: 0}
+    entry02: {fileID: 0}
+    entry03: {fileID: 0}
+  - back: {fileID: 0}
+    icon: {fileID: 0}
+    amount: {fileID: 0}
+    entry01: {fileID: 0}
+    entry02: {fileID: 0}
+    entry03: {fileID: 0}
+  - back: {fileID: 0}
+    icon: {fileID: 0}
+    amount: {fileID: 0}
+    entry01: {fileID: 0}
+    entry02: {fileID: 0}
+    entry03: {fileID: 0}
   battleTimelineController: {fileID: 1390878610}
   keyboardSkillRangePreviewDuration: 0.08
   activeRelicTargetingController: {fileID: 0}
@@ -55276,6 +55305,7 @@ MonoBehaviour:
   gridNamePrefix: Grid_
   spawnPointName: Point
   unitSpawnZOffset: -0.2
+  useMonsterNameSuffix: 0
 --- !u!1001 &1095878816
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62855,7 +62885,7 @@ MonoBehaviour:
   slotRoot: {fileID: 0}
   turnExecutor: {fileID: 0}
   gamepadHint: {fileID: 1524799797}
-  hoverBackColor: {r: 0.09803922, g: 0.16862746, b: 0.27450982, a: 1}
+  hoverLineColor: {r: 0.30588236, g: 0.4, b: 0.8745098, a: 1}
   availableLineColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   clickLineColor: {r: 0.30588236, g: 0.4, b: 0.8745098, a: 1}
   clickHighlightDuration: 0.15
@@ -104449,6 +104479,7 @@ MonoBehaviour:
   grid: {fileID: 0}
   scope: {fileID: 2102657916}
   consumables: {fileID: 1301161100}
+  leftStickTimelineFocus: 0
   endTurnHoldHint: {fileID: 1188008569}
   endTurnHoldFill: {fileID: 820221080}
   endTurnHoldDuration: 0.5
@@ -104475,6 +104506,8 @@ MonoBehaviour:
   switchRegionsWithLeftStick: 0
   secondRegionAdditionalRoots: []
   explicitTargets: []
+  alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 1045407686}
   cancelButton: {fileID: 0}
@@ -1430160,19 +1430193,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5832586579843466900, guid: 4a14b9f43c48d404a9973c567b012243, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.04150412
+      value: -0.22584727
       objectReference: {fileID: 0}
     - target: {fileID: 5832586579843466900, guid: 4a14b9f43c48d404a9973c567b012243, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.00012447046
+      value: 0.023116434
       objectReference: {fileID: 0}
     - target: {fileID: 5832586579843466900, guid: 4a14b9f43c48d404a9973c567b012243, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9991338
+      value: 0.9688268
       objectReference: {fileID: 0}
     - target: {fileID: 5832586579843466900, guid: 4a14b9f43c48d404a9973c567b012243, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.0029963928
+      value: 0.09916357
       objectReference: {fileID: 0}
     - target: {fileID: 7630273092054404276, guid: 4a14b9f43c48d404a9973c567b012243, type: 3}
       propertyPath: m_Name

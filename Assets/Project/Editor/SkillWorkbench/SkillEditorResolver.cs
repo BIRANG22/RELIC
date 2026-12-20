@@ -403,7 +403,7 @@ namespace Relic.Editor.SkillWorkbench
             var states = controller.layers.SelectMany(l => States(l.stateMachine)).ToList();
             if (Owner == "Mon_12_2")
             {
-                string phase = ArabellaPhaseTransition.ResolvePhaseTwoAnimationState(state);
+                string phase = BossPhaseTransition.ResolvePhaseTwoAnimationState(state);
                 if (states.Any(s => s.name == phase)) { Trace.Add(state + " → 2페이즈 " + phase); state = phase; }
             }
             var resolved = states.FirstOrDefault(s => s.name == state);

@@ -137,7 +137,7 @@ public sealed class ArabellaSpawnPresentationTests
         Assert.That(gateRequest, Is.GreaterThan(bossReveal));
         Assert.That(release, Is.GreaterThan(gateRequest));
         StringAssert.Contains("FindDeferredBossSpawnPresentation()", loader);
-        StringAssert.Contains("ArabellaPhaseTransition.IsArabellaMonsterId", loader);
+        StringAssert.Contains("BossPhaseTransition.IsArabellaMonsterId", loader);
     }
 
     [Test]
