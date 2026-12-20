@@ -24,6 +24,25 @@ public class BattleTimelineBarUI : MonoBehaviour
 
     [SerializeField] private RangePreview rangePreview;
     [SerializeField] private GridManager gridManager;
+    private bool slotsVisible = true;
+
+    internal void SetCombatSlotsVisible(bool visible)
+    {
+        slotsVisible = visible;
+        SetGroupsVisible(timelineGroups, visible);
+        SetGroupsVisible(trailingTimelineGroups, visible);
+    }
+
+    private static void SetGroupsVisible(BattleTimelineGroupUI[] groups, bool visible)
+    {
+        if (groups == null) return;
+        foreach (BattleTimelineGroupUI group in groups)
+        {
+            if (group != null && group.gameObject.activeSelf != visible)
+                group.gameObject.SetActive(visible);
+        }
+    }
+
     private int activeSlotIndex = -1;
     private bool[] slotHasTimelineEntry;
 
@@ -590,6 +609,7 @@ public class BattleTimelineBarUI : MonoBehaviour
             groups.RemoveRange(expectedCount, groups.Count - expectedCount);
 
         timelineGroups = groups.ToArray();
+        if (!slotsVisible) SetGroupsVisible(timelineGroups, false);
         ApplyTimelineSlotPositions();
     }
 
@@ -668,6 +688,7 @@ public class BattleTimelineBarUI : MonoBehaviour
         }
 
         trailingTimelineGroups = groups.ToArray();
+        if (!slotsVisible) SetGroupsVisible(trailingTimelineGroups, false);
         ApplyTrailingTimelineSlotPositions();
     }
 
@@ -849,7 +870,7 @@ public class BattleTimelineBarUI : MonoBehaviour
 
     public void ClearEntryRangePreview()
     {
-        if (rangePreview != null)
+        if (rangePreview != null && !rangePreview.ShowingReservation)
             rangePreview.Clear();
     }
     private static Transform FindChildRecursive(Transform root, string childName)

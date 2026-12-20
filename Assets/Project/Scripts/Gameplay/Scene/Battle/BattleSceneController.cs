@@ -132,6 +132,8 @@ public class BattleSceneController : MonoBehaviour
     internal const float HiddenPanelY = -750f;
     internal const float VisiblePanelY = -375f;
     [SerializeField] private RectTransform panelBackground;
+    private BattleCharacterPanelUI mainPanel;
+    private BattleTimelineBarUI sharedTimelineBar;
     private Coroutine sectionEntrance;
     [SerializeField] private GameObject battleSection;
     [SerializeField] private GameObject shopSection;
@@ -141,6 +143,13 @@ public class BattleSceneController : MonoBehaviour
 
     private void Awake()
     {
+        if (panelBackground != null)
+            mainPanel = panelBackground.GetComponentInParent<BattleCharacterPanelUI>(true);
+        if (mainPanel != null)
+        {
+            sharedTimelineBar = mainPanel.GetComponentInChildren<BattleTimelineBarUI>(true);
+            sharedTimelineBar?.SetCombatSlotsVisible(false);
+        }
         bossCinematicUiBlocker = gameObject.AddComponent<BossCinematicUiRaycastBlocker>();
         HideSharedNextButtonOnSceneStart();
         AutoFindRoomRootIfNeeded();
@@ -1017,7 +1026,10 @@ public class BattleSceneController : MonoBehaviour
             active = restRoom.transform as RectTransform;
         else if (IsActiveSelf(battleSection))
             active = battleSection.transform as RectTransform;
-        SetSectionY(panelBackground, active != null ? active.anchoredPosition.y : HiddenPanelY);
+        float y = active != null ? active.anchoredPosition.y : HiddenPanelY;
+        SetSectionY(panelBackground, y);
+        if (mainPanel != null)
+            mainPanel.SyncBattleSlotWithBackground(y, active != null && active.gameObject == battleSection);
     }
 
     private void StopSectionEntrance()
@@ -1081,6 +1093,7 @@ public class BattleSceneController : MonoBehaviour
 
     private void ShowMapUi(bool waitForReveal)
     {
+        sharedTimelineBar?.SetCombatSlotsVisible(false);
         isOpeningMapFromController = true;
         try
         {
@@ -1097,6 +1110,7 @@ public class BattleSceneController : MonoBehaviour
 
     internal void ShowBattleRewardBag()
     {
+        sharedTimelineBar?.SetCombatSlotsVisible(false);
         if (battleSection == null) return;
         SetActiveIfNotNull(characterHud, true);
         battleSection.SetActive(true);
@@ -3077,6 +3091,7 @@ public class BattleSceneController : MonoBehaviour
         }
 
         SetActiveIfNotNull(characterHud, isBattleRoom || isRestRoom);
+        sharedTimelineBar?.SetCombatSlotsVisible(isBattleRoom);
         SetActiveIfNotNull(battleSection, isBattleRoom);
         roomObject.SetActive(true);
 
@@ -3194,6 +3209,7 @@ public class BattleSceneController : MonoBehaviour
     {
         BattleBossCinematicInputGate.SetIntro(false);
         battleRoomIntroLoadGate.Cancel();
+        if (pendingBattleRoomUsesBossIntro) CloseBossIntroduceUi();
 
         if (deferredBossIntroRoutine != null)
         {
@@ -3301,14 +3317,19 @@ public class BattleSceneController : MonoBehaviour
             bool revealStarted = sharedBackgroundController != null &&
                 sharedBackgroundController.PlayCurrentBossReveal();
             revealSequence = revealStarted
-                ? ResolveBattleRoomIntroSequence()
+                ? sharedBackgroundController.BossIntroduceSceneSequence
                 : null;
         }
         activeBossRevealSequence = revealSequence as TimedObjectRevealSequence;
 
         while (!bossPresentationCompleted ||
-               (revealSequence != null && !revealSequence.IsCompleted))
+               (activeBossRevealSequence != null && !activeBossRevealSequence.IsCompleted))
+        {
+            if (activeBossRevealSequence != null && !activeBossRevealSequence.IsCompleted &&
+                !activeBossRevealSequence.isActiveAndEnabled)
+                activeBossRevealSequence.SkipToCompletedState();
             yield return null;
+        }
 
         activeBossSpawnPresentationRoutine = null;
         activeBossRevealSequence = null;
@@ -3335,7 +3356,7 @@ public class BattleSceneController : MonoBehaviour
             return;
         }
 
-        IBattleRoomIntroSequence introSequence = ResolveBattleRoomIntroSequence();
+        IBattleRoomIntroSequence introSequence = sharedBackgroundController.BossIntroduceSceneSequence;
         if (introSequence == null || introSequence.IsCompleted)
         {
             FinalizeDeferredBossIntro();
@@ -3345,8 +3366,21 @@ public class BattleSceneController : MonoBehaviour
         battleRoomIntroLoadGate.Request(introSequence, FinalizeDeferredBossIntro);
     }
 
+    private void CloseBossIntroduceUi()
+    {
+        var sequence = sharedBackgroundController != null
+            ? sharedBackgroundController.BossIntroduceSceneSequence
+            : null;
+        Transform container = sequence != null ? sequence.transform.parent : null;
+        if (container == null || container.name != "BossIntroduceUI") return;
+        if (sequence.IsPlaying) sequence.StopSequence();
+        container.gameObject.SetActive(false);
+        sequence.gameObject.SetActive(false);
+    }
+
     private void FinalizeDeferredBossIntro()
     {
+        CloseBossIntroduceUi();
         BattleBossCinematicInputGate.SetIntro(false);
         deferredBossIntroRoutine = null;
 
@@ -3457,6 +3491,7 @@ public class BattleSceneController : MonoBehaviour
 
     private void HideRoomObjects()
     {
+        sharedTimelineBar?.SetCombatSlotsVisible(false);
         // Direct room changes can bypass the normal covered transition callback.
         if (keepingBattleActors) CleanupCompletedBattleRoom();
         StopSectionEntrance();

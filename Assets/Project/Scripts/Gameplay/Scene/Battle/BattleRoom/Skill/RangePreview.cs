@@ -206,8 +206,40 @@ public class RangePreview : MonoBehaviour
         }
     }
 
+    private Coroutine reservationFlash;
+    internal bool ShowingReservation => reservationFlash != null;
+
+    internal void ShowReservationCells(List<int> cells, Color color, float seconds)
+    {
+        if (!isActiveAndEnabled || cells == null || cells.Count == 0) return;
+        // Show even the farthest cells immediately during the short confirmation.
+        SetSpreadOrigin(-1);
+        ShowRangeCells(cells, color);
+        reservationFlash = StartCoroutine(EndReservationFlash(seconds));
+    }
+
+    private System.Collections.IEnumerator EndReservationFlash(float seconds)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
+        reservationFlash = null;
+        ClearRangeOnly();
+    }
+
+    private void CancelReservationFlash()
+    {
+        if (reservationFlash == null) return;
+        StopCoroutine(reservationFlash);
+        reservationFlash = null;
+    }
+
+    private void OnDisable()
+    {
+        if (ShowingReservation) ClearRangeOnly();
+    }
+
     public void ClearRangeOnly()
     {
+        CancelReservationFlash();
         foreach (GridCell cell in rangeCells)
         {
             if (cell != null)
@@ -230,6 +262,7 @@ public class RangePreview : MonoBehaviour
 
     public void ClearAll()
     {
+        CancelReservationFlash();
         foreach (GridCell cell in directionCells)
         {
             if (cell != null)

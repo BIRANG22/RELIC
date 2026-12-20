@@ -293,31 +293,10 @@ public class StageBackgroundController : MonoBehaviour
             return false;
         }
 
-        GameObject sequenceObject =
-            timedObjectRevealSequence.gameObject;
-
-        // ���� ��ũ��Ʈ�� ���� ������Ʈ�� ���� �ִٸ� Ȱ��ȭ
-        if (activateSequenceObject &&
-            !sequenceObject.activeSelf)
-        {
-            sequenceObject.SetActive(true);
-        }
-
-        // �θ� ������Ʈ�� ���� �ִ� ��쿡�� ���� �Ұ���
-        if (!sequenceObject.activeInHierarchy)
-        {
-            Debug.LogWarning(
-                "[StageBackgroundController] " +
-                "Timed Object Reveal Sequence ������Ʈ�� " +
-                "Hierarchy���� ��Ȱ��ȭ�Ǿ� �ֽ��ϴ�.",
-                this
-            );
-
+        if (!activateSequenceObject && !timedObjectRevealSequence.gameObject.activeSelf)
             return false;
-        }
 
-        timedObjectRevealSequence.Play();
-        return true;
+        return timedObjectRevealSequence.TryPlayBossIntro();
     }
 
     /// <summary>

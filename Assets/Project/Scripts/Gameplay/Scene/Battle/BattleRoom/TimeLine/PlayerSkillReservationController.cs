@@ -632,6 +632,7 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     public void ClearSkillHoverRangePreview()
     {
+        if (rangePreview != null && rangePreview.ShowingReservation) return;
         HideMovePathPreview();
 
         if (rangePreview == null)
@@ -698,7 +699,8 @@ public class PlayerSkillReservationController : MonoBehaviour
         int casterGridIndex,
         int slotIndex,
         BattleDirection casterDirection,
-        Sprite casterSprite = null)
+        Sprite casterSprite = null,
+        float previewSeconds = 0f)
     {
         ClearPreview();
 
@@ -731,14 +733,14 @@ public class PlayerSkillReservationController : MonoBehaviour
             IsAllRangeSkill(currentUserRuntime, currentSkillData))
         {
             SetGridTargetMonsterVisualActive(false);
-            ConfirmAllRangeReservation();
+            ConfirmAllRangeReservation(previewSeconds);
             return;
         }
 
         if (currentSkillData.RangeType == RangeType.Direction)
         {
             SetGridTargetMonsterVisualActive(false);
-            ConfirmDirectionReservation(currentCasterDirection);
+            ConfirmDirectionReservation(currentCasterDirection, previewSeconds);
             return;
         }
 
@@ -765,7 +767,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         }
 
         SetGridTargetMonsterVisualActive(false);
-        ConfirmDirectReservation();
+        ConfirmDirectReservation(previewSeconds);
     }
 
     private void ResolveTimelinePreviewCasterState(
@@ -1828,7 +1830,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         ShowSelectionRangeAt(selectedGridIndex);
     }
 
-    private void ConfirmAllRangeReservation()
+    private void ConfirmAllRangeReservation(float previewSeconds)
     {
         if (!CanConfirmReservation() || gridManager == null)
             return;
@@ -1853,8 +1855,7 @@ public class PlayerSkillReservationController : MonoBehaviour
             );
         }
 
-        ConfirmCommand(command);
-        ClearPreview();
+        ConfirmImmediateReservation(command, previewSeconds);
     }
 
     private static bool IsAllRangeSkill(
@@ -1868,7 +1869,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         return BattleRangeCalculator.IsAllRangeId(rangeId);
     }
 
-    private void ConfirmDirectionReservation(BattleDirection direction)
+    private void ConfirmDirectionReservation(BattleDirection direction, float previewSeconds)
     {
         if (!CanConfirmReservation())
             return;
@@ -1889,8 +1890,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         PlayerReservedCommand command = new PlayerReservedCommand(currentUserRuntime, currentSkillData);
         command.SetDirectionResult(direction, rangeIndices, rangeIndices);
 
-        ConfirmCommand(command);
-        ClearPreview();
+        ConfirmImmediateReservation(command, previewSeconds);
     }
 
     private int GetDirectionalAttackPreviewOriginGridIndex(
@@ -3552,15 +3552,14 @@ public class PlayerSkillReservationController : MonoBehaviour
             : BattleDirection.Right;
     }
 
-    private void ConfirmDirectReservation()
+    private void ConfirmDirectReservation(float previewSeconds)
     {
         if (!CanConfirmReservation())
             return;
 
         PlayerReservedCommand command = new PlayerReservedCommand(currentUserRuntime, currentSkillData);
 
-        ConfirmCommand(command);
-        ClearPreview();
+        ConfirmImmediateReservation(command, previewSeconds);
     }
 
 
@@ -3645,6 +3644,31 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
 
         ClearPreview();
+    }
+
+    private void ConfirmImmediateReservation(PlayerReservedCommand command, float previewSeconds)
+    {
+        int origin = currentCasterGridIndex;
+        int slot = currentSlotIndex;
+        bool confirmed = ConfirmCommand(command);
+        ClearPreview();
+        if (!confirmed || previewSeconds <= 0f || rangePreview == null) return;
+
+        var cells = command.RangeGridIndices;
+        if (cells == null || cells.Count == 0)
+        {
+            cells = command.TargetGridIndices;
+            if (cells == null || cells.Count == 0)
+            {
+                string rangeId = BattleEquipmentEffectService.GetEffectiveRangeId(command.UserRuntime, command.SkillData);
+                if (BattleRangeCalculator.IsPartyRangeId(rangeId))
+                    cells = timelineController.GetAlivePartyPreviewGridIndicesAtSlotEnd(slot);
+                else if (origin >= 0 && command.SkillData.Target == TargetType.Self &&
+                         command.SkillData.RangeType == RangeType.None)
+                    cells = new List<int> { origin };
+            }
+        }
+        rangePreview.ShowReservationCells(cells, GetHighlightColor(command.SkillData), previewSeconds);
     }
 
     private bool ConfirmCommand(PlayerReservedCommand command)
