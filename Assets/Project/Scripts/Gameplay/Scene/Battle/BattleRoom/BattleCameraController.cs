@@ -1993,6 +1993,10 @@ public class BattleCameraController : MonoBehaviour
             true);
     }
 
+    // Camera-frame neutral battle pose used by ForceReturnSceneStartPositionImmediate.
+    // Cinematics blend here first so the final snap does not jump.
+    public Vector3 NeutralBattleFramePosition => GetNeutralBattlePosition();
+
     private Vector3 GetNeutralBattlePosition()
     {
         // 전투 기본 위치 = Map Position(월드 좌표) 그대로입니다.

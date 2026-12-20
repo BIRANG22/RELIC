@@ -577,7 +577,7 @@ public class BattleTurnExecutor : MonoBehaviour
             // TimelineBar/TurnMark 이동과 행동/피격/VFX 연출은 모두 이 구간에 포함됩니다.
             BattleConsecutiveActionPresentationContext.BeginBattleExecution();
 
-            int phaseVersion = ArabellaPhaseTransition.TurnInterruptVersion;
+            int phaseVersion = BossPhaseTransition.TurnInterruptVersion;
             int slidThroughSlotIndex = -1;
             for (int i = 0; i < batches.Count; i++)
             {
@@ -662,14 +662,14 @@ public class BattleTurnExecutor : MonoBehaviour
                     yield return BattleCameraController.Instance.ReturnDefault();
                 }
 
-                if (ArabellaPhaseTransition.TurnInterruptVersion != phaseVersion)
+                if (BossPhaseTransition.TurnInterruptVersion != phaseVersion)
                 {
                     if (orderAnimation != null)
                         yield return orderAnimation;
 
-                    string arabellaRuntimeId = ArabellaPhaseTransition.PendingMonsterRuntimeId;
-                    ArabellaPhaseTransition.PlayPendingPhaseOneDefeatedPresentation();
-                    ArabellaPhaseTransition.RemoveCommandsAfterTimelineSlot(
+                    string arabellaRuntimeId = BossPhaseTransition.PendingMonsterRuntimeId;
+                    BossPhaseTransition.PlayPendingPhaseOneDefeatedPresentation();
+                    BossPhaseTransition.RemoveCommandsAfterTimelineSlot(
                         batches,
                         currentSlotIndex,
                         arabellaRuntimeId);
@@ -678,13 +678,13 @@ public class BattleTurnExecutor : MonoBehaviour
                         currentSlotIndex);
                     hasNextBatchInSameTimelineSlot =
                         HasNextExecutableBatchInSameTimelineSlot(batches, i + 1, currentSlotIndex);
-                    phaseVersion = ArabellaPhaseTransition.TurnInterruptVersion;
+                    phaseVersion = BossPhaseTransition.TurnInterruptVersion;
                     orderAnimation = null;
 
-                    if (ArabellaPhaseTransition.HasPendingTransition && !ArabellaPhaseTransition.WaitsForTurnEnd)
+                    if (BossPhaseTransition.HasPendingTransition && !BossPhaseTransition.WaitsForTurnEnd)
                     {
                         RestoreIdleAnimationsBeforeArabellaTransition();
-                        yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+                        yield return BossPhaseTransition.CompletePendingTransitionRoutine();
                         RefreshBattleHUDs();
                     }
                 }
@@ -786,35 +786,35 @@ public class BattleTurnExecutor : MonoBehaviour
             // BattleEffect planes remain in battle positions between turns.
             // Only the completed-battle sequence may restore them.
 
-            if (ArabellaPhaseTransition.HasPendingTransition && !ArabellaPhaseTransition.WaitsForTurnEnd)
+            if (BossPhaseTransition.HasPendingTransition && !BossPhaseTransition.WaitsForTurnEnd)
             {
                 RestoreIdleAnimationsBeforeArabellaTransition();
-                yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+                yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
 
             // 턴 종료 팝업은 실제 변화 순서대로 모아 재생합니다.
             BattleDamageTextPopupUI.BeginRecoveryPopupSequence();
 
             BattleEquipmentEffectService.CaptureRelicTurnEndMana();
-            int phaseVersionBeforeEndEffects = ArabellaPhaseTransition.TurnInterruptVersion;
+            int phaseVersionBeforeEndEffects = BossPhaseTransition.TurnInterruptVersion;
             yield return runner.ApplyTurnEndEffectsRoutine();
 
             // 중독처럼 턴 종료 효과로 HP가 0이 된 경우에도 전환을 완료합니다.
             // 이 시점에는 예약 타임라인이 이미 마지막까지 진행되었습니다.
-            if (ArabellaPhaseTransition.TurnInterruptVersion != phaseVersionBeforeEndEffects &&
-                !ArabellaPhaseTransition.WaitsForTurnEnd)
+            if (BossPhaseTransition.TurnInterruptVersion != phaseVersionBeforeEndEffects &&
+                !BossPhaseTransition.WaitsForTurnEnd)
             {
                 RestoreIdleAnimationsBeforeArabellaTransition();
-                yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+                yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
 
-            int phaseVersionBeforeGridEffects = ArabellaPhaseTransition.TurnInterruptVersion;
+            int phaseVersionBeforeGridEffects = BossPhaseTransition.TurnInterruptVersion;
             ResolveTurnEndGridEffects();
-            if (ArabellaPhaseTransition.TurnInterruptVersion != phaseVersionBeforeGridEffects &&
-                !ArabellaPhaseTransition.WaitsForTurnEnd)
+            if (BossPhaseTransition.TurnInterruptVersion != phaseVersionBeforeGridEffects &&
+                !BossPhaseTransition.WaitsForTurnEnd)
             {
                 RestoreIdleAnimationsBeforeArabellaTransition();
-                yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+                yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
             AdvanceGridEffectDurations();
             ClearAllShield();
@@ -833,10 +833,10 @@ public class BattleTurnExecutor : MonoBehaviour
                 TurnEndKarmaPolicy.FromExecutedCommands(executedPlayerCommands));
             RefreshBattleHUDs();
 
-            if (ArabellaPhaseTransition.WaitsForTurnEnd)
+            if (BossPhaseTransition.WaitsForTurnEnd)
             {
                 RestoreIdleAnimationsBeforeArabellaTransition();
-                yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+                yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
 
             ClearTimeline();
@@ -914,7 +914,7 @@ public class BattleTurnExecutor : MonoBehaviour
         }
         finally
         {
-            ArabellaPhaseTransition.CancelPresentationLock();
+            BossPhaseTransition.CancelPresentationLock();
             BattleConsecutiveActionPresentationContext.EndBattleExecution();
 
             // 중간 종료/예외가 발생해도 회복 팝업 대기 상태가 남지 않도록 해제합니다.
@@ -987,7 +987,7 @@ public class BattleTurnExecutor : MonoBehaviour
             // TimelineBar/TurnMark 이동과 행동/피격/VFX 연출은 모두 이 구간에 포함됩니다.
             BattleConsecutiveActionPresentationContext.BeginBattleExecution();
 
-            int phaseVersion = ArabellaPhaseTransition.TurnInterruptVersion;
+            int phaseVersion = BossPhaseTransition.TurnInterruptVersion;
             int slidThroughSlotIndex = -1;
             for (int i = 0; i < batches.Count; i++)
             {
@@ -1061,14 +1061,14 @@ public class BattleTurnExecutor : MonoBehaviour
                     yield return BattleCameraController.Instance.ReturnDefault();
                 }
 
-                if (ArabellaPhaseTransition.TurnInterruptVersion != phaseVersion)
+                if (BossPhaseTransition.TurnInterruptVersion != phaseVersion)
                 {
                     if (orderAnimation != null)
                         yield return orderAnimation;
 
-                    string arabellaRuntimeId = ArabellaPhaseTransition.PendingMonsterRuntimeId;
-                    ArabellaPhaseTransition.PlayPendingPhaseOneDefeatedPresentation();
-                    ArabellaPhaseTransition.RemoveCommandsAfterTimelineSlot(
+                    string arabellaRuntimeId = BossPhaseTransition.PendingMonsterRuntimeId;
+                    BossPhaseTransition.PlayPendingPhaseOneDefeatedPresentation();
+                    BossPhaseTransition.RemoveCommandsAfterTimelineSlot(
                         batches,
                         currentSlotIndex,
                         arabellaRuntimeId);
@@ -1077,13 +1077,13 @@ public class BattleTurnExecutor : MonoBehaviour
                         currentSlotIndex);
                     hasNextBatchInSameTimelineSlot =
                         HasNextExecutableBatchInSameTimelineSlot(batches, i + 1, currentSlotIndex);
-                    phaseVersion = ArabellaPhaseTransition.TurnInterruptVersion;
+                    phaseVersion = BossPhaseTransition.TurnInterruptVersion;
                     orderAnimation = null;
 
-                    if (ArabellaPhaseTransition.HasPendingTransition && !ArabellaPhaseTransition.WaitsForTurnEnd)
+                    if (BossPhaseTransition.HasPendingTransition && !BossPhaseTransition.WaitsForTurnEnd)
                     {
                         RestoreIdleAnimationsBeforeArabellaTransition();
-                        yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+                        yield return BossPhaseTransition.CompletePendingTransitionRoutine();
                         RefreshBattleHUDs();
                     }
                 }
@@ -1126,10 +1126,10 @@ public class BattleTurnExecutor : MonoBehaviour
             // BattleEffect planes remain in battle positions between turns.
             // Only the completed-battle sequence may restore them.
 
-            if (ArabellaPhaseTransition.HasPendingTransition)
+            if (BossPhaseTransition.HasPendingTransition)
             {
                 RestoreIdleAnimationsBeforeArabellaTransition();
-                yield return ArabellaPhaseTransition.CompletePendingTransitionRoutine();
+                yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
 
             // 네트워크 전투도 다음 턴 상태 복원 전에 Plane 복귀를 완료합니다.
@@ -1212,7 +1212,7 @@ public class BattleTurnExecutor : MonoBehaviour
         {
             if (monster == null || monster.RuntimeData == null ||
                 monster.RuntimeData.IsDead ||
-                ArabellaPhaseTransition.IsTransitionPending(monster))
+                BossPhaseTransition.IsTransitionPending(monster))
                 continue;
 
             BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();

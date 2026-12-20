@@ -26,7 +26,7 @@ namespace Relic.Gameplay.Monster
             if (monster?.RuntimeData == null || grid == null || monster.MainGridIndex < 0)
                 return plan;
 
-            if (monster.RuntimeData.MonsterId == ArabellaPhaseTransition.LycanPhaseTwoMonsterId)
+            if (monster.RuntimeData.MonsterId == BossPhaseTransition.LycanPhaseTwoMonsterId)
             {
                 AddPhaseTwoActions(plan, monster, grid, Mathf.Max(1, context?.CurrentTurn ?? 1));
                 return plan;
@@ -127,8 +127,8 @@ namespace Relic.Gameplay.Monster
             return targets.Exists(range.Contains);
         }
 
-        internal static bool IsLycan(string monsterId) => monsterId == ArabellaPhaseTransition.LycanPhaseOneMonsterId ||
-            monsterId == ArabellaPhaseTransition.LycanPhaseTwoMonsterId;
+        internal static bool IsLycan(string monsterId) => monsterId == BossPhaseTransition.LycanPhaseOneMonsterId ||
+            monsterId == BossPhaseTransition.LycanPhaseTwoMonsterId;
 
         internal static BattleDirection ResolveAttackDirection(int column, int width,
             bool hasPlayerLeft, bool hasPlayerRight, BattleDirection contestedDirection, BattleDirection liveDirection)

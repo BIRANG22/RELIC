@@ -197,6 +197,19 @@ public sealed class BossSpawnPresentation : MonoBehaviour
     [SerializeField, Min(0f)] private float objectRevealStartDelay = 0f;
     public float ObjectRevealStartDelay => Mathf.Max(0f, objectRevealStartDelay);
 
+    [Header("Hide Until Appearance")]
+    [Tooltip("켜면 등장 연출이 시작될 때 렌더러를 숨기고, 첫 등장 애니메이션 스텝이 시작될 때 다시 보이게 합니다. 걸어 들어오는 등장 애니에 사용합니다.")]
+    [SerializeField] private bool hideUntilAppearance = false;
+    [Tooltip("숨길 렌더러 목록. 비어 있으면 Animator가 붙은 SpriteRoot와 Shadow를 사용합니다.")]
+    [SerializeField] private List<Renderer> hiddenUntilAppearance = new List<Renderer>();
+    private readonly List<Renderer> appearanceHiddenRenderers = new List<Renderer>();
+
+    [Header("Boss Introduce UI")]
+    [Tooltip("보스 소개 UI 프리팹(TimedObjectRevealSequence). Battle 씬 Canvas/BossIntroduceUI 아래에 생성해 재생합니다. 비어 있으면 씬의 기존 보스 소개 UI(St1)를 재생합니다.")]
+    [SerializeField] private TimedObjectRevealSequence introduceUiPrefab;
+    private TimedObjectRevealSequence introduceUiInstance;
+    public bool HasIntroduceUi => introduceUiPrefab != null;
+
     [Header("Camera Sequence (비어 있으면 카메라 연출 없음)")]
     [Tooltip("카메라 동작만 순서대로 실행합니다. X/Y/Z는 월드 절대좌표이며, 애니메이션은 별도로 동시에 진행됩니다.")]
     [SerializeField] private PresentationStep[] sequenceSteps = new PresentationStep[0];
@@ -278,6 +291,8 @@ public sealed class BossSpawnPresentation : MonoBehaviour
             yield break;
         }
 
+        HideUntilAppearance();
+
         // Use the normal battle-effect slide during this independent cinematic.
         BeginIntroBattleEffectSlide();
 
@@ -343,10 +358,12 @@ public sealed class BossSpawnPresentation : MonoBehaviour
                 if (delay > 0f)
                     yield return WaitForDuration(delay);
 
+                RevealAfterAppearance();
                 PlayAnimatorState(step.stateName, step.speed);
                 yield return WaitForDuration(ResolvePresentationDuration(step.stateName, step.duration, step.speed));
             }
         }
+        RevealAfterAppearance();
         onComplete?.Invoke();
     }
 
@@ -528,12 +545,88 @@ public sealed class BossSpawnPresentation : MonoBehaviour
             slide.MoveToReservePosition();
     }
 
+    // Spawns this boss's introduce UI next to the scene sequence and plays it with the scene's
+    // camera shake and finish objects (Grid, HUD). Returns null to fall back to the scene UI.
+    public TimedObjectRevealSequence PlayIntroduceUi(TimedObjectRevealSequence sceneSequence)
+    {
+        if (introduceUiPrefab == null || sceneSequence == null)
+            return null;
+
+        DestroyIntroduceUi();
+        Transform parent = sceneSequence.transform.parent != null ? sceneSequence.transform.parent : sceneSequence.transform;
+        TimedObjectRevealSequence instance = Instantiate(introduceUiPrefab, parent, false);
+        instance.name = introduceUiPrefab.name;
+        instance.CopySceneBindingsFrom(sceneSequence);
+        instance.gameObject.SetActive(true);
+        instance.Completed += () =>
+        {
+            if (instance != null)
+                Destroy(instance.gameObject);
+        };
+        introduceUiInstance = instance;
+        instance.Play();
+        return instance;
+    }
+
+    private void DestroyIntroduceUi()
+    {
+        if (introduceUiInstance != null)
+            Destroy(introduceUiInstance.gameObject);
+
+        introduceUiInstance = null;
+    }
+
+    private void HideUntilAppearance()
+    {
+        RevealAfterAppearance();
+        if (!hideUntilAppearance)
+            return;
+
+        if (hiddenUntilAppearance != null)
+        {
+            for (int i = 0; i < hiddenUntilAppearance.Count; i++)
+                AddAppearanceHiddenRenderer(hiddenUntilAppearance[i]);
+        }
+
+        if (appearanceHiddenRenderers.Count > 0)
+            return;
+
+        if (animator != null)
+            AddAppearanceHiddenRenderer(animator.GetComponent<Renderer>());
+
+        Transform shadow = transform.Find("Shadow");
+        if (shadow != null)
+            AddAppearanceHiddenRenderer(shadow.GetComponent<Renderer>());
+    }
+
+    private void AddAppearanceHiddenRenderer(Renderer target)
+    {
+        if (target == null || !target.enabled || appearanceHiddenRenderers.Contains(target))
+            return;
+
+        target.enabled = false;
+        appearanceHiddenRenderers.Add(target);
+    }
+
+    private void RevealAfterAppearance()
+    {
+        for (int i = 0; i < appearanceHiddenRenderers.Count; i++)
+        {
+            if (appearanceHiddenRenderers[i] != null)
+                appearanceHiddenRenderers[i].enabled = true;
+        }
+
+        appearanceHiddenRenderers.Clear();
+    }
+
     public void CancelPresentation()
     {
         CancelIntroBattleEffectSlide();
         CleanupPresentationVfx();
         RestoreBossIntroLight();
         StopDialogueTimeline();
+        RevealAfterAppearance();
+        DestroyIntroduceUi();
         if (animator != null)
             animator.speed = 1f;
 
@@ -782,10 +875,13 @@ public sealed class BossSpawnPresentation : MonoBehaviour
 
         StopCameraBlend();
         Vector3 returnPosition = cameraRestorePosition;
-        // 보스 소개 텍스트 종료 시 포커스 아웃은 일반 전투 시작 구도(Y=1)로 복귀합니다.
+        // 연출 종료 시에는 전투 기본 위치(ForceReturnSceneStartPositionImmediate와 같은 위치)로 복귀해
+        // 이후 즉시 복귀 처리에서 카메라가 튀지 않게 합니다.
         // 시퀀스 중간의 RestoreCamera 스텝은 기존 복귀 위치를 유지합니다.
         if (isPresentationEnd)
-            returnPosition.y = 1f;
+            returnPosition = BattleCameraController.Instance != null
+                ? BattleCameraController.Instance.NeutralBattleFramePosition
+                : new Vector3(returnPosition.x, 1f, returnPosition.z);
         yield return BlendCameraRoutine(cameraBasePosition, returnPosition,
             cameraBaseSize, cameraRestoreOrthographicSize, duration);
 

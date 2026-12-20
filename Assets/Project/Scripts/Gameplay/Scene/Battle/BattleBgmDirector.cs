@@ -109,8 +109,8 @@ public class BattleBgmDirector : MonoBehaviour
         BattleResultChecker.BattleFinished += OnBattleFinished;
         BattleEffectUtility.OnPlayerDamaged += OnPlayerDamaged;
         BattleTurnExecutor.PlayerTurnReturned += Refresh;
-        ArabellaPhaseTransition.PhaseTwoPresentationStarted += OnArabellaPhaseTwoPresentationStarted;
-        ArabellaPhaseTransition.PhaseTwoPresentationCompleted += OnArabellaPhaseTwoPresentationCompleted;
+        BossPhaseTransition.PhaseTwoPresentationStarted += OnArabellaPhaseTwoPresentationStarted;
+        BossPhaseTransition.PhaseTwoPresentationCompleted += OnArabellaPhaseTwoPresentationCompleted;
     }
 
     private void OnDisable()
@@ -123,8 +123,8 @@ public class BattleBgmDirector : MonoBehaviour
         BattleResultChecker.BattleFinished -= OnBattleFinished;
         BattleEffectUtility.OnPlayerDamaged -= OnPlayerDamaged;
         BattleTurnExecutor.PlayerTurnReturned -= Refresh;
-        ArabellaPhaseTransition.PhaseTwoPresentationStarted -= OnArabellaPhaseTwoPresentationStarted;
-        ArabellaPhaseTransition.PhaseTwoPresentationCompleted -= OnArabellaPhaseTwoPresentationCompleted;
+        BossPhaseTransition.PhaseTwoPresentationStarted -= OnArabellaPhaseTwoPresentationStarted;
+        BossPhaseTransition.PhaseTwoPresentationCompleted -= OnArabellaPhaseTwoPresentationCompleted;
     }
 
     public void SetRoomType(string stage, string roomType, bool hasBattleMap)
@@ -196,11 +196,18 @@ public class BattleBgmDirector : MonoBehaviour
     private void OnPlayerDamaged(BattleCharacter _) => Refresh();
     private void OnArabellaPhaseTwoPresentationStarted()
     {
+        // 라이칸 2페이즈는 BGM을 바꾸지 않고 현재 곡을 유지합니다.
+        if (BossPhaseTransition.IsLycanPhaseTwoPresentation)
+            return;
+
         AudioManager.Instance?.FadeOutBgm(arabellaPhaseTwoFadeOutDuration);
     }
 
     private void OnArabellaPhaseTwoPresentationCompleted()
     {
+        if (BossPhaseTransition.IsLycanPhaseTwoPresentation)
+            return;
+
         arabellaPhaseTwoPlaying = true;
         Refresh(0f, arabellaPhaseTwoFadeInDuration);
     }

@@ -363,7 +363,6 @@ GameObject:
   - component: {fileID: 6817001310453254729}
   - component: {fileID: 1718523480768826163}
   - component: {fileID: 2423722508837748408}
-  - component: {fileID: 3235921873329881336}
   m_Layer: 0
   m_Name: Draugr
   m_TagString: Untagged
@@ -421,6 +420,7 @@ MonoBehaviour:
   fallbackColliderSize: {x: 1, y: 1}
   timelineHoverHighlightObject: {fileID: 4471203335917154570}
   showAttackRangeOnHover: 1
+  showAttackRangeOnPointerHover: 0
   dimMonsterDuringMoveTargetSelection: 1
   reservationAlpha: 0.45
   disableInteractionDuringReservationVisual: 1
@@ -1624,39 +1624,3 @@ MonoBehaviour:
   forceAnimatorUpdate: 1
   autoFindAnimatorInChildren: 1
   vfxLayerName: VFX
---- !u!114 &3235921873329881336
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5089267951778699808}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46a3b90ac864fa341b003dc84fd7d7f6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  targetAnimator: {fileID: 2423722508837748408}
-  targetFacing: {fileID: 1718523480768826163}
-  debugBindings:
-  - key: 49
-    action: 2
-    flipBeforeAction: 1
-  - key: 50
-    action: 3
-    flipBeforeAction: 1
-  - key: 51
-    action: 4
-    flipBeforeAction: 1
-  - key: 52
-    action: 10
-    flipBeforeAction: 1
-  - key: 53
-    action: 11
-    flipBeforeAction: 1
-  - key: 54
-    action: 9
-    flipBeforeAction: 1
-  - key: 122
-    action: 20
-    flipBeforeAction: 0

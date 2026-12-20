@@ -5,7 +5,7 @@ using UnityEngine;
 using Relic.Gameplay.Data;
 using Relic.Gameplay.Monster;
 
-public static class ArabellaPhaseTransition
+public static class BossPhaseTransition
 {
     public static event Action PhaseTwoApplied;
     public static event Action PhaseTwoPresentationStarted;
@@ -29,6 +29,11 @@ public static class ArabellaPhaseTransition
     private static MonsterUnit pendingMonster;
     private static MonsterRuntimeData pendingPhaseTwo;
     private static bool presentationActive;
+
+    // 마지막으로 시작한 2페이즈 연출의 몬스터 ID (BGM 등 보스별 분기용).
+    public static string PresentingPhaseTwoMonsterId { get; private set; } = "";
+    public static bool IsLycanPhaseTwoPresentation =>
+        string.Equals(PresentingPhaseTwoMonsterId, LycanPhaseTwoMonsterId, StringComparison.Ordinal);
 
     public static bool HasPendingTransition => pendingMonster != null && pendingPhaseTwo != null;
     public static bool WaitsForTurnEnd =>
@@ -81,7 +86,7 @@ public static class ArabellaPhaseTransition
                     ? LycanPhaseTwoMonsterId : PhaseTwoMonsterId);
         if (!TryCreatePhaseTwo(monster.RuntimeData, phaseTwoMaster, out MonsterRuntimeData phaseTwo))
         {
-            Debug.LogError("[ArabellaPhaseTransition] Failed to create phase two after phase-one HP reached zero.");
+            Debug.LogError("[BossPhaseTransition] Failed to create phase two after phase-one HP reached zero.");
             return false;
         }
 
@@ -122,15 +127,8 @@ public static class ArabellaPhaseTransition
         if (monster == null || phaseTwo == null)
             yield break;
 
-        if (phaseTwo.MonsterId == LycanPhaseTwoMonsterId)
-        {
-            monster.Initialize(phaseTwo);
-            monster.GetComponent<BattleUnitAnimator>()?.PlayIdle();
-            monster.BeginPhaseTransitionHUDPresentation();
-            monster.ShowPhaseTransitionHPFill(0f);
-            monster.EndPhaseTransitionHUDPresentation();
-            yield break;
-        }
+        // 아라벨라와 라이칸 모두 같은 2페이즈 연출(카메라, 2phase 애니메이션, HP 표시)을 사용합니다.
+        PresentingPhaseTwoMonsterId = phaseTwo.MonsterId ?? "";
 
         BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
         BattleCameraController cameraController = BattleCameraController.Instance;
@@ -228,7 +226,7 @@ public static class ArabellaPhaseTransition
         }
         if (!entered)
         {
-            Debug.LogWarning("[ArabellaPhaseTransition] 2phase Animator state was not entered.", monster);
+            Debug.LogWarning("[BossPhaseTransition] 2phase Animator state was not entered.", monster);
             yield break;
         }
 
@@ -241,7 +239,7 @@ public static class ArabellaPhaseTransition
                 !(phaseAnimator.IsInTransition(layer) &&
                   phaseAnimator.GetNextAnimatorStateInfo(layer).shortNameHash == hash))
             {
-                Debug.LogWarning("[ArabellaPhaseTransition] 2phase Animator state was interrupted.", monster);
+                Debug.LogWarning("[BossPhaseTransition] 2phase Animator state was interrupted.", monster);
                 yield break;
             }
             yield return null;

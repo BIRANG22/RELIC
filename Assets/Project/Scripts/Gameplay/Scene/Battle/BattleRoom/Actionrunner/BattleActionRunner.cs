@@ -2606,7 +2606,7 @@ public class BattleActionRunner
                 int dealtDamage = Mathf.Max(0, hpBefore - monster.RuntimeData.CurrentHP);
                 if (dealtDamage > 0)
                 {
-                    bool killed = monster.RuntimeData.IsDead && !ArabellaPhaseTransition.IsPhaseOneBoss(monster.RuntimeData.MonsterId);
+                    bool killed = monster.RuntimeData.IsDead && !BossPhaseTransition.IsPhaseOneBoss(monster.RuntimeData.MonsterId);
                     command.ExecutionResult?.RecordImpact(new SkillImpactResult { TargetRuntimeId = monster.RuntimeData.RuntimeId,
                         TargetGridIndex = monster.MainGridIndex, Attempted = true, Hit = true, DamageAmount = dealtDamage, Killed = killed });
                     if (killed) BattleEffectUtility.HandleRelicKill(caster.RuntimeData, monster, false, command);
@@ -4119,7 +4119,7 @@ public class BattleActionRunner
 
 
         // 아라벨라의 사냥 강습은 피해와 넉백에 더해 실제 착지 이동을 처리합니다.
-        if (command.MonsterId == ArabellaPhaseTransition.PhaseTwoMonsterId && command.SkillId == ArabellaAI.LeapSkillId)
+        if (command.MonsterId == BossPhaseTransition.PhaseTwoMonsterId && command.SkillId == ArabellaAI.LeapSkillId)
         {
             yield return ExecuteArabellaLeap(command);
             yield break;

@@ -164,18 +164,18 @@ public sealed class BattleReservationTutorialArabellaRegressionTests
     {
         int completedCount = 0;
         System.Action handler = () => completedCount++;
-        ArabellaPhaseTransition.PhaseTwoPresentationCompleted += handler;
+        BossPhaseTransition.PhaseTwoPresentationCompleted += handler;
         try
         {
-            ArabellaPhaseTransition.NotifyPhaseTwoPresentationStarted();
-            ArabellaPhaseTransition.CancelPresentationLock();
-            ArabellaPhaseTransition.CancelPresentationLock();
+            BossPhaseTransition.NotifyPhaseTwoPresentationStarted();
+            BossPhaseTransition.CancelPresentationLock();
+            BossPhaseTransition.CancelPresentationLock();
             Assert.That(completedCount, Is.EqualTo(1));
         }
         finally
         {
-            ArabellaPhaseTransition.PhaseTwoPresentationCompleted -= handler;
-            ArabellaPhaseTransition.CancelPresentationLock();
+            BossPhaseTransition.PhaseTwoPresentationCompleted -= handler;
+            BossPhaseTransition.CancelPresentationLock();
         }
     }
 

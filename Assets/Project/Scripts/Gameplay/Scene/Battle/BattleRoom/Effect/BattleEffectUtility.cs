@@ -389,7 +389,7 @@ public static class BattleEffectUtility
         if (damage > 0)
             target.RuntimeData.TakeDamage(damage);
 
-        ArabellaPhaseTransition.TryQueueIfDefeated(target);
+        BossPhaseTransition.TryQueueIfDefeated(target);
 
         int hpDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
         BattleDamageTextPopupUI.ShowDamageWithArmorLoss(target.transform, hpDamage, shieldDamage, showDamagePopup);
@@ -401,7 +401,7 @@ public static class BattleEffectUtility
             if (target.RuntimeData.IsDead)
             {
                 // 아라벨라 1페이즈는 사망 대신 현재 행동 종료 후 2페이즈로 전환합니다.
-                if (!ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
+                if (!BossPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
                     animator.PlayDead();
             }
             else if (hpDamage > 0)
@@ -507,7 +507,7 @@ public static class BattleEffectUtility
         int hpBefore = target.RuntimeData.CurrentHP;
 
         target.RuntimeData.TakeDamage(damage);
-        ArabellaPhaseTransition.TryQueueIfDefeated(target);
+        BossPhaseTransition.TryQueueIfDefeated(target);
 
         int shownDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
         BattleDamageTextPopupUI.Show(target.transform, shownDamage);
@@ -519,7 +519,7 @@ public static class BattleEffectUtility
             if (target.RuntimeData.IsDead)
             {
                 // 아라벨라 1페이즈는 사망 대신 현재 행동 종료 후 2페이즈로 전환합니다.
-                if (!ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
+                if (!BossPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
                     animator.PlayDead();
             }
             else
@@ -695,7 +695,7 @@ public static class BattleEffectUtility
         int hpBefore = target.RuntimeData.CurrentHP;
 
         target.RuntimeData.TakeDamage(damage);
-        ArabellaPhaseTransition.TryQueueIfDefeated(target);
+        BossPhaseTransition.TryQueueIfDefeated(target);
 
         int shownDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
         if (isPoison)
@@ -706,7 +706,7 @@ public static class BattleEffectUtility
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
 
         if (animator != null && target.RuntimeData.IsDead &&
-            !ArabellaPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
+            !BossPhaseTransition.IsPhaseOneBoss(target.RuntimeData.MonsterId))
             animator.PlayDead();
 
         target.ShowTemporaryHUDForEffect();

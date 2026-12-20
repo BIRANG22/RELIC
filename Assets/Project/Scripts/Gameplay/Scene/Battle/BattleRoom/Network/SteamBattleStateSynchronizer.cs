@@ -2521,7 +2521,7 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
             if (monster == null)
                 continue;
 
-            bool enteredLycanPhaseTwo = snapshot.runtime.MonsterId == ArabellaPhaseTransition.LycanPhaseTwoMonsterId &&
+            bool enteredLycanPhaseTwo = snapshot.runtime.MonsterId == BossPhaseTransition.LycanPhaseTwoMonsterId &&
                 monster.RuntimeData?.MonsterId != snapshot.runtime.MonsterId;
             if (monster.RuntimeData != null)
                 JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(snapshot.runtime), monster.RuntimeData);
