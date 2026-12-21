@@ -51,6 +51,51 @@ public class GoodsIconItem : MonoBehaviour
     private GameObject activeBackRarityVfx;
     private string activeRarityVfxKey;
 
+    // The shop particles were authored against the original 300x500 card and 150x150 icon.
+    private static readonly Vector2 CardReferenceSize = new Vector2(300f, 500f);
+    private static readonly Vector2 IconReferenceSize = new Vector2(150f, 150f);
+    private RarityFit cardFit, iconFit;
+
+    private struct RarityFit
+    {
+        private RectTransform target;
+        private Transform effect;
+        private Coffee.UIExtensions.UIParticle particles;
+        private Vector3 baseScale;
+        private Vector2 referenceSize;
+
+        public RarityFit(GameObject instance, RectTransform target, Vector2 referenceSize)
+        {
+            this.target = target;
+            this.referenceSize = referenceSize;
+            effect = instance.transform;
+            particles = instance.GetComponent<Coffee.UIExtensions.UIParticle>();
+            baseScale = particles != null ? particles.scale3D : effect.localScale;
+            Sync();
+        }
+
+        public void Sync()
+        {
+            if (target == null || effect == null) return;
+
+            Rect rect = target.rect;
+            Transform parent = effect.parent;
+            Vector3 center = parent.InverseTransformPoint(target.TransformPoint(rect.center));
+            if (effect.localPosition != center) effect.localPosition = center;
+
+            float width = parent.InverseTransformVector(target.TransformVector(Vector3.right * rect.width)).magnitude;
+            float height = parent.InverseTransformVector(target.TransformVector(Vector3.up * rect.height)).magnitude;
+            Vector3 scale = new Vector3(baseScale.x * width / referenceSize.x,
+                baseScale.y * height / referenceSize.y, baseScale.z);
+            // UIParticle Transform auto-scaling owns localScale.
+            if (particles != null)
+                particles.scale3D = scale;
+            else if (effect.localScale != scale)
+                effect.localScale = scale;
+        }
+    }
+
+
     [Header("Hover - Price Exclusion")]
     [Tooltip("Goods�� ȣ���� Ȯ��Ǿ Price ������ ũ��� ��� ��ġ�� �����մϴ�.")]
     [SerializeField] private bool excludePriceFromHoverScale = true;
@@ -153,6 +198,8 @@ public class GoodsIconItem : MonoBehaviour
 
     private void LateUpdate()
     {
+        cardFit.Sync();
+        iconFit.Sync();
         if (!excludePriceFromHoverScale)
             return;
 
@@ -484,6 +531,7 @@ public class GoodsIconItem : MonoBehaviour
                 "_GoodsRarityVFX", tint);
             // Preserve the original VFX at the final sibling position.
             activeRarityVfx.transform.SetAsLastSibling();
+            cardFit = new RarityFit(activeRarityVfx, transform.Find("Line") as RectTransform, CardReferenceSize);
         }
 
         if (backRarityVfxPrefab != null)
@@ -498,6 +546,8 @@ public class GoodsIconItem : MonoBehaviour
                     backRarityVfxPrefab, transform, backRarityVfxOffset,
                     backRarityVfxScale, "_BackRarityVFX", tint);
                 activeBackRarityVfx.transform.SetSiblingIndex(back.GetSiblingIndex() + 1);
+                RectTransform icon = goodsIcon != null ? goodsIcon.rectTransform : transform.Find("Icon") as RectTransform;
+                iconFit = new RarityFit(activeBackRarityVfx, icon, IconReferenceSize);
             }
             else
                 Debug.LogWarning("[GoodsIconItem] Back child was not found; Back rarity VFX was not spawned.", this);
@@ -559,6 +609,8 @@ public class GoodsIconItem : MonoBehaviour
     private void ClearRarityVfx()
     {
         activeRarityVfxKey = null;
+        cardFit = default;
+        iconFit = default;
         DestroyRarityVfx(ref activeRarityVfx);
         DestroyRarityVfx(ref activeBackRarityVfx);
     }

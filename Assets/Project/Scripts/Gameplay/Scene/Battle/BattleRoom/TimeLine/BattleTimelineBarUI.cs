@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Data;
+using Relic.Gameplay.Data;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,6 +29,9 @@ public class BattleTimelineBarUI : MonoBehaviour
     internal void SetCombatSlotsVisible(bool visible)
     {
         slotsVisible = visible;
+        Transform battleSlot = transform.parent;
+        battleSlot?.Find("Button_L")?.gameObject.SetActive(visible);
+        battleSlot?.Find("Button_R")?.gameObject.SetActive(visible);
         SetGroupsVisible(timelineGroups, visible);
         SetGroupsVisible(trailingTimelineGroups, visible);
     }
@@ -781,9 +784,9 @@ public class BattleTimelineBarUI : MonoBehaviour
         if (IsTimelineActionClickBlocked())
             return;
 
-        // 첫 전투 튜토리얼에서 등록된 행동을 안내하는 동안에는
-        // 사용자가 타임라인을 클릭해 예약된 행동을 취소하지 못하도록 합니다.
-        // 안내가 끝난 뒤에는 기존 클릭 취소 동작을 그대로 허용합니다.
+        // ? ?? ?????? ??? ??? ???? ????
+        // ???? ????? ??? ??? ??? ???? ???? ???.
+        // ??? ?? ??? ?? ?? ?? ??? ??? ?????.
         if (BattleFirstTutorialController.IsTimelineRegisteredSkillPreviewLocked)
             return;
 

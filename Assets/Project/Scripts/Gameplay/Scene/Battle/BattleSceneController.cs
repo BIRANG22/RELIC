@@ -1332,6 +1332,9 @@ public class BattleSceneController : MonoBehaviour
         if (erosionSelect == null)
             return;
 
+        if (erosionSelect.TryGetComponent(out BattleErosionSelectedLevelsUI list) && list.HasMapTabs)
+            return;
+
         // The root observes the Back rectangle directly; no Button is required.
         Transform back = erosionSelect.transform.Find("Back");
         if (back != null)

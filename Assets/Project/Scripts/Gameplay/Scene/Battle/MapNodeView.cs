@@ -90,6 +90,10 @@ public class MapNodeView : MonoBehaviour
             return;
         }
 
+        // Setup, SetClickable and the click routine already restore the resting scale.
+        if (!currentCanClick || isClickProcessing)
+            return;
+
         if (CanPlayHoverBreath())
             UpdateSelectableHoverBreath();
         else
@@ -350,9 +354,6 @@ public class MapNodeView : MonoBehaviour
 
     private void UpdateSelectableHoverBreath()
     {
-        if (!CanPlayHoverBreath())
-            return;
-
         float speed = Mathf.Max(0.01f, hoverBreathSpeed);
         float multiplier = Mathf.Max(1f, hoverBreathScaleMultiplier);
         float t = (Mathf.Sin(Time.unscaledTime * speed) + 1f) * 0.5f;
@@ -377,9 +378,6 @@ public class MapNodeView : MonoBehaviour
 
     private bool CanPlayHoverBreath()
     {
-        if (UIPanelButton.IsMenuPanelOpen)
-            return false;
-
         if (!useSelectableHoverBreath)
             return false;
 
@@ -389,12 +387,13 @@ public class MapNodeView : MonoBehaviour
         if (button != null && !button.interactable)
             return false;
 
-        return true;
+        return !UIPanelButton.IsMenuPanelOpen;
     }
 
     private void ResetHoverScale()
     {
-        transform.localScale = baseScale;
+        if (transform.localScale != baseScale)
+            transform.localScale = baseScale;
     }
 
     private void CaptureBaseIconScale()

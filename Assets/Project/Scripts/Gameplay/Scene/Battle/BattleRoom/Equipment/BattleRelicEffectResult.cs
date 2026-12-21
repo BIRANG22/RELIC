@@ -39,8 +39,17 @@ public static class BattleRelicEffectEvents
     {
         private readonly Activation parent = activation;
         internal System.Collections.Generic.Dictionary<(object Feed, string Owner, string Relic), Presentation> Entries;
+        internal System.Collections.Generic.HashSet<(object Feed, string Owner, string Relic, bool Enemy, string Target)> Labels;
         internal Activation() => activation = this;
         public void Dispose() => activation = parent;
+    }
+
+    // Claim at publish time: the popup callback can run after this activation has ended.
+    public static bool TryClaimTargetLabel(object feed, BattleRelicEffectResult result)
+    {
+        if (activation == null) return true;
+        var labels = activation.Labels ??= new();
+        return labels.Add((feed, result.OwnerCharacterId, result.RelicId, result.Enemy, result.TargetId));
     }
 
     private sealed class Presentation

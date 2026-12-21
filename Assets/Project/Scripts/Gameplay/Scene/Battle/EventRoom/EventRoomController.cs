@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -31,22 +31,22 @@ public class EventRoomController : MonoBehaviour
 
     [Header("Event Choice Entrance")]
     [SerializeField] private RectTransform eventChoiceScrollView;
-    // 이벤트 패널은 아래로 내려가지 않고 항상 올라온 위치(VisiblePanelY)에 있습니다.
+    // ??? ??? ??? ???? ?? ?? ??? ??(VisiblePanelY)? ????.
     private const float eventPanelStartY = BattleSceneController.VisiblePanelY;
     [SerializeField] private RectTransform eventChoiceGradation;
     [SerializeField] private float eventChoiceGradationStartY = -600f;
     [SerializeField] private float eventChoiceGradationEndY = -250f;
     [SerializeField, Min(0.01f)] private float eventChoiceScrollMoveDuration = 0.4f;
-    [Tooltip("방에 들어올 때 선택지 스크롤이 올라오기 시작하는 로컬 Y 오프셋입니다. (0 = 제자리)")]
+    [Tooltip("?? ??? ? ??? ???? ???? ???? ?? Y ??????. (0 = ???)")]
     [SerializeField] private float eventChoiceEnterOffsetY = -375f;
     [Header("Event Entrance Title Typing")]
-    [Tooltip("방 입장 인트로와 동시에 이벤트 제목을 한 글자씩 표시하는 간격(초)입니다.")]
+    [Tooltip("? ?? ???? ??? ??? ??? ? ??? ???? ??(?)???.")]
     [SerializeField, Min(0.001f)] private float eventTitleCharacterInterval = 0.035f;
 
     [Header("Choice Click Feedback")]
-    [Tooltip("선택한 슬롯이 위로 움직이는 거리(UI 단위).")]
+    [Tooltip("??? ??? ?? ???? ??(UI ??).")]
     [SerializeField, Min(0f)] private float selectedChoiceMoveUpDistance = 12f;
-    [Tooltip("선택한 슬롯이 시작 위치보다 아래로 내려가는 거리(UI 단위).")]
+    [Tooltip("??? ??? ?? ???? ??? ???? ??(UI ??).")]
     [SerializeField, Min(0f)] private float selectedChoiceMoveDownDistance = 28f;
     [SerializeField, Min(0.01f)] private float selectedChoiceMoveUpDuration = 0.16f;
     [SerializeField, Min(0.01f)] private float selectedChoiceMoveDownDuration = 0.32f;
@@ -65,15 +65,15 @@ public class EventRoomController : MonoBehaviour
     [SerializeField, Min(0f)] private float eventRewardPanelOpenDelay = 0.6f;
 
     [Header("Event Dustium Acquire")]
-    [Tooltip("이벤트에서 레드 더스티움을 획득할 때 표시할 Dustium UI입니다.")]
+    [Tooltip("????? ?? ????? ??? ? ??? Dustium UI???.")]
     [SerializeField] private RectTransform dustiumAcquireRoot;
     [SerializeField] private TMP_Text dustiumAcquireValueText;
-    [Tooltip("Dustium이 날아가 도착할 GoldHud 위치입니다.")]
+    [Tooltip("Dustium? ??? ??? GoldHud ?????.")]
     [SerializeField] private RectTransform goldHudTarget;
     [SerializeField] private Vector2 dustiumAppearOffset = new Vector2(90f, 190f);
     [SerializeField] private float dustiumAppearCurveHeight = 110f;
     [SerializeField, Min(0.01f)] private float dustiumAppearDuration = 0.25f;
-    [Tooltip("이벤트 오브젝트 성공 연출을 먼저 보여준 뒤 Dustium 획득 연출을 시작하기까지 기다리는 시간입니다.")]
+    [Tooltip("??? ???? ?? ??? ?? ??? ? Dustium ?? ??? ?????? ???? ?????.")]
     [SerializeField, Min(0f)] private float dustiumVisualActionWaitDuration = 0.6f;
     [SerializeField, Min(0f)] private float dustiumValueHoldDuration = 0.45f;
     [SerializeField, Min(0.01f)] private float dustiumFlyDuration = 0.55f;
@@ -82,9 +82,9 @@ public class EventRoomController : MonoBehaviour
 
     [Header("Shop")]
     [SerializeField] private RestRoomShopPanel shopPanel;
-    [Tooltip("Event_06의 오브젝트 연출을 먼저 보여준 뒤 상점 패널을 열기까지 기다리는 시간입니다.")]
+    [Tooltip("Event_06? ???? ??? ?? ??? ? ?? ??? ???? ???? ?????.")]
     [SerializeField, Min(0f)] private float event06ShopOpenDelay = 0.6f;
-    [Tooltip("Event_06 상점이 열리고 닫힐 때 EventRoom의 TITLE/선택지 UI가 페이드되는 시간입니다.")]
+    [Tooltip("Event_06 ??? ??? ?? ? EventRoom? TITLE/??? UI? ????? ?????.")]
     [SerializeField, Min(0.01f)] private float event06EventUiFadeDuration = 0.25f;
     private bool waitingForEvent06ShopClose;
     private bool pendingEvent06ShopOpen;
@@ -107,7 +107,7 @@ public class EventRoomController : MonoBehaviour
     [SerializeField, Min(0.01f)] private float diceUiFadeDuration = 0.25f;
 
     [Header("Event_01 Result")]
-    [Tooltip("주사위 스탯 팝업이 끝난 뒤 Event_01_A/B/C 결과 Title로 넘어가기까지 기다리는 시간입니다.")]
+    [Tooltip("??? ?? ??? ?? ? Event_01_A/B/C ?? Title? ?????? ???? ?????.")]
     [SerializeField, Min(0f)] private float event01StatResultDelay = 0.9f;
 
     [Header("Hover Info Panel")]
@@ -143,7 +143,7 @@ public class EventRoomController : MonoBehaviour
     private Button nextButton;
     private bool showingEventContinue;
     [SerializeField, Min(0f)] private float resultReadSeconds = 1.5f;
-    [Tooltip("선택 결과 텍스트를 다 읽은 뒤 사라지는 시간(초)입니다. 텍스트가 사라진 다음 지도 패널로 전환합니다.")]
+    [Tooltip("?? ?? ???? ? ?? ? ???? ??(?)???. ???? ??? ?? ?? ??? ?????.")]
     [SerializeField, Min(0f)] private float resultTitleFadeOutSeconds = 0.3f;
     private Coroutine autoReturnRoutine;
     private Coroutine relicAcquireRoutine;
@@ -172,7 +172,7 @@ public class EventRoomController : MonoBehaviour
     private bool? predictedCoinHeads;
 
     [Header("Coin Result Visual Timing")]
-    [Tooltip("코인 성공/실패 판정 후 월드 연출을 보여주면서 코인 패널을 유지할 시간입니다.")]
+    [Tooltip("?? ??/?? ?? ? ?? ??? ????? ?? ??? ??? ?????.")]
     [SerializeField, Min(0f)] private float coinResultVisualWaitDuration = 0.7f;
     private bool coinResultWaitingForVisual;
     private Coroutine coinResultVisualRoutine;
@@ -219,9 +219,9 @@ public class EventRoomController : MonoBehaviour
     private string pendingTutorialEventGuideIndex;
 
     /// <summary>
-    /// 현재 마우스 위치에서 실제 이벤트 UI가 월드 캐릭터를 가리고 있는지 확인합니다.
-    /// DataEventRoot가 활성화되어 있다는 이유만으로 전체 영역을 차단하지 않고,
-    /// 실제 UI Raycast에 잡히는 이벤트 패널 위에서만 Character Resources 호버를 막습니다.
+    /// ?? ??? ???? ?? ??? UI? ?? ???? ??? ??? ?????.
+    /// DataEventRoot? ????? ??? ????? ?? ??? ???? ??,
+    /// ?? UI Raycast? ??? ??? ?? ???? Character Resources ??? ????.
     /// </summary>
     public bool IsCharacterResourceHoverBlocked(Vector2 screenPosition)
     {
@@ -493,8 +493,8 @@ public class EventRoomController : MonoBehaviour
                 return;
             }
 
-            // Event_06_A는 상점 종료 후 표시되는 최종 결과 단계입니다.
-            // 상점 전용 코루틴 상태와 관계없이 Next를 누르면 즉시 현재 노드를 완료하고 지도로 복귀합니다.
+            // Event_06_A? ?? ?? ? ???? ?? ?? ?????.
+            // ?? ?? ??? ??? ???? Next? ??? ?? ?? ??? ???? ??? ?????.
             if (IsEvent06TitleOnlyTerminal(currentEventDefinition?.EventId))
             {
                 HideDiceRollPresenterImmediate();
@@ -527,7 +527,7 @@ public class EventRoomController : MonoBehaviour
             if (pendingEventRewards.Count > 0 && TryOpenPendingEventRewardPanel(false))
                 return;
 
-            // 종료 전환 이미지보다 이벤트 타이틀이 앞에 보이지 않도록 먼저 숨깁니다.
+            // ?? ?? ????? ??? ???? ?? ??? ??? ?? ????.
             SetEventTitleVisible(false);
 
             CompleteCurrentNode();
@@ -681,7 +681,7 @@ public class EventRoomController : MonoBehaviour
 
     private bool TryStartDataEventMode()
     {
-        // 같은 데이터 이벤트를 다시 조우해도 이전 연출 상태가 남지 않도록 먼저 초기화합니다.
+        // ?? ??? ???? ?? ???? ?? ?? ??? ?? ??? ?? ??????.
         StopEvent01RewardTransition();
         StopEvent02ChestTransition();
         StopEvent04ChoiceTransition();
@@ -720,8 +720,8 @@ public class EventRoomController : MonoBehaviour
         forcedCoinHeads = null;
         if (coinFlipPresenter != null) coinFlipPresenter.Hide();
 
-        // Choice 실행 후 다음 Event의 선택지를 표시하는 checkpoint는 Map node의 최초 EventId가 아니라
-        // Resume에 저장된 다음 EventId를 기준으로 definition을 먼저 구성해야 한다.
+        // Choice ?? ? ?? Event? ???? ???? checkpoint? Map node? ?? EventId? ???
+        // Resume? ??? ?? EventId? ???? definition? ?? ???? ??.
         if (SaveSystem.Instance != null &&
             SaveSystem.Instance.TryGetPendingResumeData(out ResumeData resume) &&
             resume != null &&
@@ -731,7 +731,7 @@ public class EventRoomController : MonoBehaviour
             !string.IsNullOrWhiteSpace(resume.EventId))
         {
             string resumeId = EventIdUtility.Normalize(resume.EventId);
-            // 다른 방에서 남은 재개 데이터는 현재 Map의 이벤트를 덮어쓰면 안 됩니다.
+            // ?? ??? ?? ?? ???? ?? Map? ???? ???? ? ???.
             if (IsSameEventFamily(pendingEventId, resumeId))
                 pendingEventId = resumeId;
             else
@@ -779,8 +779,8 @@ public class EventRoomController : MonoBehaviour
 
         RelicTrace.Log($"[EventResume] Restore phase:{resume.Phase} event:{resume.EventId} current:{currentEventDefinition?.EventId} choice:{resume.SelectedChoiceId}", this);
 
-        // EventEntry는 LoadEventDefinition이 이미 정상 입력 화면을 구성했다.
-        // 복원 중 autosave만 막고, 이후 사용자의 선택/Dice checkpoint는 저장 가능해야 한다.
+        // EventEntry? LoadEventDefinition? ?? ?? ?? ??? ????.
+        // ?? ? autosave? ??, ?? ???? ??/Dice checkpoint? ?? ???? ??.
         if (resume.Phase == ResumePhase.EventEntry)
         {
             SaveSystem.Instance.ClearPendingResumeData();
@@ -819,15 +819,15 @@ public class EventRoomController : MonoBehaviour
                 () => ExecuteEventChoice(choice, forcedDiceFaces: resume.DiceFaces));
             RelicTrace.Log($"[EventResume] Dice restored: presenterActive:{diceRollPresenter.gameObject.activeInHierarchy} faces:{string.Join(",", resume.DiceFaces)}.", this);
             SaveSystem.Instance.ClearPendingResumeData();
-            // 복원 자체는 저장하지 않되, 이후 사용자의 Roll/확인 입력은 새 checkpoint를 만들 수 있어야 한다.
+            // ?? ??? ???? ??, ?? ???? Roll/?? ??? ? checkpoint? ?? ? ??? ??.
             SaveSystem.Instance.CompleteCheckpointAutosaveRestore();
             return true;
         }
 
         if (resume.Phase == ResumePhase.EventChoice && resume.ChoiceResultApplied)
         {
-            // ChoiceList는 이미 다음 EventDefinition을 LoadEventDefinition에서 bind한 입력 화면이다.
-            // 결과 presentation baseline을 적용하면 choice scroll이 닫히므로 별도 복원한다.
+            // ChoiceList? ?? ?? EventDefinition? LoadEventDefinition?? bind? ?? ????.
+            // ?? presentation baseline? ???? choice scroll? ???? ?? ????.
             if (resume.Presentation == ResumePresentation.ChoiceList)
             {
                 isEventResolved = false;
@@ -862,6 +862,10 @@ public class EventRoomController : MonoBehaviour
                         break;
                     }
                 }
+                // Skip the pending room entrance so it cannot reveal the title over restored stock.
+                waitForEventEntranceReveal = false;
+                StopEventEntranceTitleRoutine();
+                SetEventTitleVisible(false);
                 restoredShop.OpenSavedStock(resume.ShopGoods);
                 SaveSystem.Instance.ClearPendingResumeData();
                 SaveSystem.Instance.CompleteCheckpointAutosaveRestore();
@@ -984,15 +988,20 @@ public class EventRoomController : MonoBehaviour
         if (eventNameText != null)
             eventNameText.text = GameDataLocalization.EventName(definition);
 
+        bool isResultOnly = definition.Choices == null || definition.Choices.Count == 0;
         if (eventTitleText != null)
+        {
+            RectTransform titleRect = eventTitleText.rectTransform;
+            titleRect.anchoredPosition = new Vector2(titleRect.anchoredPosition.x, isResultOnly ? 30f : 155f);
             eventTitleText.text = ResolveEventTitle(definition);
+        }
 
         if (eventResultText != null)
             eventResultText.text = resultMessage ?? string.Empty;
 
-        if (definition.Choices == null || definition.Choices.Count == 0)
+        if (isResultOnly)
         {
-            // 결과 Title만 보여주는 종료 상태입니다.
+            // ?? Title? ???? ?? ?????.
             BindChoiceSlots(null);
             isEventResolved = true;
             SetNextButtonVisible(true);
@@ -1078,13 +1087,13 @@ public class EventRoomController : MonoBehaviour
         if (!isActiveAndEnabled || !isDataEventActive || currentEventDefinition == null)
             return;
 
-        // 이벤트 문장은 정적 UI 키가 아니라 현재 EventId의 Detail 데이터로 갱신합니다.
-        // 타이핑 중에는 현재 표시된 글자 수를 유지해 연출을 중단하지 않습니다.
+        // ??? ??? ?? UI ?? ??? ?? EventId? Detail ???? ?????.
+        // ??? ??? ?? ??? ?? ?? ??? ??? ???? ????.
         if (eventNameText != null)
             eventNameText.text = GameDataLocalization.EventName(currentEventDefinition);
         if (eventTitleText != null)
         {
-            // 언어마다 글자 수와 TMP 문자 구성이 다르므로 메시를 갱신한 뒤 표시 범위를 보정합니다.
+            // ???? ?? ?? TMP ?? ??? ???? ??? ??? ? ?? ??? ?????.
             int visibleCharacters = eventTitleText.maxVisibleCharacters;
             eventTitleLocaleVersion++;
             eventTitleText.text = ResolveEventTitle(currentEventDefinition);
@@ -1101,8 +1110,8 @@ public class EventRoomController : MonoBehaviour
         if (definition == null)
             return string.Empty;
 
-        // ChoiceName/ChoiceDesc와 동일하게 EventId + 데이터 필드명으로 조회합니다.
-        // Detail은 모든 이벤트 및 후속 이벤트에서 동일한 규칙을 적용합니다.
+        // ChoiceName/ChoiceDesc? ???? EventId + ??? ????? ?????.
+        // Detail? ?? ??? ? ?? ????? ??? ??? ?????.
         string sourceDetail = !string.IsNullOrWhiteSpace(definition.Detail)
             ? definition.Detail
             : definition.Title ?? string.Empty;
@@ -1197,8 +1206,8 @@ public class EventRoomController : MonoBehaviour
             }
         }
 
-        // 선택한 슬롯을 먼저 살짝 올린 뒤, 아래로 이동하는 동안 페이드아웃합니다.
-        // 슬롯 자체의 위치는 마지막에 복원하여 다음 이벤트 선택지에 영향을 주지 않습니다.
+        // ??? ??? ?? ?? ?? ?, ??? ???? ?? ????????.
+        // ?? ??? ??? ???? ???? ?? ??? ???? ??? ?? ????.
         RectTransform selectedRect = selectedSlot != null ? selectedSlot.transform as RectTransform : null;
         Transform selectedTransform = selectedSlot != null ? selectedSlot.transform : null;
         Vector2 originalAnchoredPosition = selectedRect != null ? selectedRect.anchoredPosition : Vector2.zero;
@@ -1250,7 +1259,7 @@ public class EventRoomController : MonoBehaviour
                 eventTitleCanvasGroup.alpha = Mathf.Lerp(titleStartAlpha, 0f, fadeT);
             yield return null;
         }
-        // 페이드 시간이 이동 시간보다 길어도 완전히 투명해진 다음 다음 이벤트로 넘어갑니다.
+        // ??? ??? ?? ???? ??? ??? ???? ?? ?? ???? ?????.
         while (elapsed < selectedFadeDuration)
         {
             elapsed += Time.unscaledDeltaTime;
@@ -1415,7 +1424,7 @@ public class EventRoomController : MonoBehaviour
         return EventIdUtility.Normalize(choice.EventId) == "Event_02" &&
                choice.ChoiceOrder == 1 &&
                SameToken(choice.ResultType, "Gain") &&
-               SameToken(choice.ResultTarget, "레드 더스티움") &&
+               SameToken(choice.ResultTarget, "?? ????") &&
                EventIdUtility.Normalize(choice.NextEventId) == "Event_02_A";
     }
 
@@ -1485,8 +1494,8 @@ public class EventRoomController : MonoBehaviour
         if (eventChoiceGradation != null) eventChoiceGradation.gameObject.SetActive(false);
         if (eventTitleText != null) eventTitleText.gameObject.SetActive(false);
 
-        // 선택 결과에 레드 더스티움 연출이 포함되면 Event_02_A 로드는
-        // Dustium -> GoldHud 연출이 끝난 뒤 ContinueAfterExecutedChoiceCore에서 이루어집니다.
+        // ?? ??? ?? ???? ??? ???? Event_02_A ???
+        // Dustium -> GoldHud ??? ?? ? ContinueAfterExecutedChoiceCore?? ??????.
         ExecuteEventChoice(choice);
 
         if (dustiumAcquireRoutine != null)
@@ -1500,7 +1509,7 @@ public class EventRoomController : MonoBehaviour
             yield break;
         }
 
-        // Event_02_A는 종료 상태가 아니므로 NextButton을 띄우지 않습니다.
+        // Event_02_A? ?? ??? ???? NextButton? ??? ????.
         SetNextButtonVisible(false);
 
         EnsureEventChoiceScrollViewReference();
@@ -1704,8 +1713,8 @@ public class EventRoomController : MonoBehaviour
             return;
         }
 
-        // Execute가 성공한 시점에는 비용·확률·보상 후보가 Runtime에 확정되어 있다.
-        // checkpoint는 아래에서 실제 다음 presentation이 확정된 직후에만 만든다.
+        // Execute? ??? ???? ??�??�?? ??? Runtime? ???? ??.
+        // checkpoint? ???? ?? ?? presentation? ??? ???? ???.
         PersistEventRuntime();
 
         bool playSkillAwakenResult =
@@ -1735,16 +1744,16 @@ public class EventRoomController : MonoBehaviour
         EventChoiceExecutionResult result,
         int[] resolvedDiceFaces = null)
     {
-        // 이벤트 결과 오브젝트 연출을 항상 보상 UI보다 먼저 시작합니다.
+        // ??? ?? ???? ??? ?? ?? UI?? ?? ?????.
         bool playedEvent06OpenVisual = false;
         if (IsShopEventChoice(choice) && result.Accepted)
         {
-            // OpenPanel은 EventChoiceExecutionService에서 먼저 처리되므로,
-            // 상점 종료에 필요한 다음 이벤트/되돌림 연출 정보는 실행 결과가 확정된 여기서 저장합니다.
+            // OpenPanel? EventChoiceExecutionService?? ?? ?????,
+            // ?? ??? ??? ?? ???/??? ?? ??? ?? ??? ??? ??? ?????.
             event06NextEventId = EventIdUtility.Normalize(result.NextEventId);
             eventShopFailNextEventId = EventIdUtility.Normalize(choice.FailNextEventId);
-            // 상점이 닫힐 때는 별도의 failure 액션을 쓰지 않고,
-            // 방금 재생한 success 애니메이션 자체를 역재생합니다.
+            // ??? ?? ?? ??? failure ??? ?? ??,
+            // ?? ??? success ????? ??? ??????.
             event06CloseVisualObjectId = NormalizeVisualId(choice.SuccessVisualObjectId);
             event06CloseVisualActionId = NormalizeVisualId(choice.SuccessVisualActionId);
 
@@ -1760,8 +1769,8 @@ public class EventRoomController : MonoBehaviour
         if (!playedEvent06OpenVisual)
             PlayVisualAction(result);
 
-        // 효과가 확정된 순간 월드 연출과 체력/능력치 팝업, 자원 HUD를 함께 시작합니다.
-        // 보상 연출 종료를 기다리는 Core 단계에서 실행하면 표시가 뒤늦게 발생합니다.
+        // ??? ??? ?? ?? ??? ??/??? ??, ?? HUD? ?? ?????.
+        // ?? ?? ??? ???? Core ???? ???? ??? ??? ?????.
         TryShowEventStatResultPopup(choice, result, resolvedDiceFaces);
 
         if (pendingEvent06ShopOpen)
@@ -1801,7 +1810,7 @@ public class EventRoomController : MonoBehaviour
         {
             int amount = pendingDustiumAcquireAmount;
             pendingDustiumAcquireAmount = 0;
-            // Dustium 이동 연출 없이 GoldHud의 재화 증가 연출을 즉시 시작합니다.
+            // Dustium ?? ?? ?? GoldHud? ?? ?? ??? ?? ?????.
             ApplyDustiumAmount(amount);
             ResetDustiumAcquireVisual();
         }
@@ -1820,10 +1829,10 @@ public class EventRoomController : MonoBehaviour
         EventChoiceExecutionResult result,
         int[] resolvedDiceFaces = null)
     {
-        // 팝업과 HUD는 ContinueAfterExecutedChoice에서 월드 연출과 동시에 표시했습니다.
+        // ??? HUD? ContinueAfterExecutedChoice?? ?? ??? ??? ??????.
 
-        // Event_06 상점은 패널이 닫힐 때까지 이벤트 진행을 보류합니다.
-        // Close 알림을 받으면 Event_06_A 결과 Title로 전환합니다.
+        // Event_06 ??? ??? ?? ??? ??? ??? ?????.
+        // Close ??? ??? Event_06_A ?? Title? ?????.
         if (waitingForEvent06ShopClose)
         {
             SetNextButtonVisible(false);
@@ -1954,11 +1963,11 @@ public class EventRoomController : MonoBehaviour
         SetNextButtonVisible(false);
         SetChoiceSlotsInteractable(false);
 
-        // 1번 선택지는 유물 RewardPanel이 닫힌 뒤 결과 Title을 보여줍니다.
+        // 1? ???? ?? RewardPanel? ?? ? ?? Title? ?????.
         if (pendingEventRewards.Count > 0 && TryOpenPendingEventRewardPanel(true))
             return true;
 
-        // 2/3번 선택지는 BattleDamageTextPopupUI 연출이 끝난 뒤 B/C Title로 넘어갑니다.
+        // 2/3? ???? BattleDamageTextPopupUI ??? ?? ? B/C Title? ?????.
         float delay = resolvedDiceFaces != null ? Mathf.Max(0f, event01StatResultDelay) : 0f;
         QueueEvent01ResultContinuation(delay);
         return true;
@@ -2027,11 +2036,11 @@ public class EventRoomController : MonoBehaviour
         SetNextButtonVisible(false);
         SetChoiceSlotsInteractable(false);
 
-        // 유물 보상은 RewardPanel이 완전히 닫힌 뒤 결과 Title로 넘어갑니다.
+        // ?? ??? RewardPanel? ??? ?? ? ?? Title? ?????.
         if (pendingEventRewards.Count > 0 && TryOpenPendingEventRewardPanel(true))
             return true;
 
-        // 스탯 성공/실패는 BattleDamageTextPopupUI 연출 뒤 B/D 또는 C/E Title을 표시합니다.
+        // ?? ??/??? BattleDamageTextPopupUI ?? ? B/D ?? C/E Title? ?????.
         float delay = result.HasVisualAction ? Mathf.Max(0f, event01StatResultDelay) : 0f;
         QueueEvent02ResultContinuation(delay);
         return true;
@@ -2100,11 +2109,11 @@ public class EventRoomController : MonoBehaviour
         SetNextButtonVisible(false);
         SetChoiceSlotsInteractable(false);
 
-        // 유물 획득/교환은 RewardPanel이 닫힌 뒤 A/B/C 결과 Title을 표시합니다.
+        // ?? ??/??? RewardPanel? ?? ? A/B/C ?? Title? ?????.
         if (pendingEventRewards.Count > 0 && TryOpenPendingEventRewardPanel(true))
             return true;
 
-        // 주사위 실패는 생명력 감소 팝업이 끝난 뒤 D 결과 Title을 표시합니다.
+        // ??? ??? ??? ?? ??? ?? ? D ?? Title? ?????.
         float delay = resolvedDiceFaces != null ? Mathf.Max(0f, event01StatResultDelay) : 0f;
         QueueEvent04ResultContinuation(delay);
         return true;
@@ -2294,7 +2303,7 @@ public class EventRoomController : MonoBehaviour
             }
 
             if (SameToken(choice.ResultType, "Modify") &&
-                (Contains(choice.ResultTarget, "코스트 회복량") || Contains(choice.ResultTarget, "마나 재생량")) &&
+                (Contains(choice.ResultTarget, "??? ???") || Contains(choice.ResultTarget, "?? ???")) &&
                 TryParseSignedValue(choice.ResultValue, out int manaRegenAmount) && manaRegenAmount > 0)
             {
                 BattleDamageTextPopupUI.ShowEventManaRegenGain(centerPoint, manaRegenAmount, eventCanvas, eventStatPopupFontSize);
@@ -2305,7 +2314,7 @@ public class EventRoomController : MonoBehaviour
 
         Match healthLossMatch = Regex.Match(
             choice.FailResult ?? string.Empty,
-            @"현재\s*체력\s*([+-]?\d+)",
+            @"??\s*??\s*([+-]?\d+)",
             RegexOptions.CultureInvariant);
 
         if (healthLossMatch.Success &&
@@ -2328,7 +2337,7 @@ public class EventRoomController : MonoBehaviour
         Transform centerPoint = FindEventAllyPoint1();
         if (centerPoint == null)
         {
-            Debug.LogWarning("[EventRoomController] Event_07 팝업 위치 EventAllyPoint1을 찾지 못했습니다.", this);
+            Debug.LogWarning("[EventRoomController] Event_07 ?? ?? EventAllyPoint1? ?? ?????.", this);
             return;
         }
 
@@ -2336,13 +2345,13 @@ public class EventRoomController : MonoBehaviour
         if (eventCanvas == null || !eventCanvas.gameObject.activeInHierarchy)
             eventCanvas = GetComponentInChildren<Canvas>(true);
 
-        if (Contains(choice.ResultTarget, "최대 체력") || Contains(choice.ResultTarget, "최대 생명력"))
+        if (Contains(choice.ResultTarget, "?? ??") || Contains(choice.ResultTarget, "?? ???"))
         {
             BattleDamageTextPopupUI.ShowEventMaxHealthGain(centerPoint, amount, eventCanvas, eventStatPopupFontSize);
             return;
         }
 
-        if (Contains(choice.ResultTarget, "최대 코스트") || Contains(choice.ResultTarget, "최대 마나"))
+        if (Contains(choice.ResultTarget, "?? ???") || Contains(choice.ResultTarget, "?? ??"))
             BattleDamageTextPopupUI.ShowEventMaxManaGain(centerPoint, amount, eventCanvas, eventStatPopupFontSize);
     }
 
@@ -2481,7 +2490,7 @@ public class EventRoomController : MonoBehaviour
         diceRollPresenter.PrepareForInteractiveUse();
         if (!diceRollPresenter.IsReady)
         {
-            Debug.LogWarning("[EventRoomController] EventDiceRollPresenter의 주사위 이미지 또는 RollButton 참조가 준비되지 않았습니다.", this);
+            Debug.LogWarning("[EventRoomController] EventDiceRollPresenter? ??? ??? ?? RollButton ??? ???? ?????.", this);
             diceRollPresenter.HideImmediate();
             diceTransitionRoutine = null;
             RestoreEventChoiceUiAfterDice();
@@ -2830,7 +2839,7 @@ public class EventRoomController : MonoBehaviour
 
             for (int slotIndex = 0; slotIndex < character.EquippedRelicIds.Length; slotIndex++)
             {
-                // 연성제 슬롯은 일반 유물 교환 대상이 아닙니다.
+                // ??? ??? ?? ?? ?? ??? ????.
                 if (slotIndex == ActiveRelicRuntimeUtility.ActiveRelicSlotIndex)
                     continue;
 
@@ -2917,7 +2926,7 @@ public class EventRoomController : MonoBehaviour
             yield break;
         }
 
-        // 기억 강화 선택 패널이 열리는 동안에는 기존 이벤트 제목을 숨깁니다.
+        // ?? ?? ?? ??? ??? ???? ?? ??? ??? ????.
         SetEventTitleVisible(false);
 
         bool openedSelectionPanel = skillAwakenSelectionPanel.Open(
@@ -2974,12 +2983,12 @@ public class EventRoomController : MonoBehaviour
     {
         if (hasPendingSkillAwakenResult)
         {
-            // 성공/실패 결과 연출이 끝나고 다음 이벤트가 로드될 때까지 제목을 숨긴 상태로 유지합니다.
+            // ??/?? ?? ??? ??? ?? ???? ??? ??? ??? ?? ??? ?????.
             StartPendingSkillAwakenResult();
             return;
         }
 
-        // 선택 취소 등 결과 연출 없이 패널만 닫힌 경우에는 현재 이벤트 제목을 다시 표시합니다.
+        // ?? ?? ? ?? ?? ?? ??? ?? ???? ?? ??? ??? ?? ?????.
         SetEventTitleVisible(true);
         RestoreEventChoiceScrollAfterSkillAwaken();
     }
@@ -3336,7 +3345,7 @@ public class EventRoomController : MonoBehaviour
             !characterStore.TryGet(target.CharacterId, out CharacterRuntimeData character) ||
             character == null)
         {
-            resultMessage = "선택한 캐릭터를 찾을 수 없습니다.";
+            resultMessage = "??? ???? ?? ? ????.";
             return false;
         }
 
@@ -3345,20 +3354,20 @@ public class EventRoomController : MonoBehaviour
         if (!TryReadSkillFromAwakenTarget(character, target, out string currentSkillId) ||
             !string.Equals(currentSkillId?.Trim(), target.SkillId, System.StringComparison.Ordinal))
         {
-            resultMessage = "선택한 기억 장착 상태가 변경되었습니다.";
+            resultMessage = "??? ?? ?? ??? ???????.";
             return false;
         }
 
         if (!TryGetUpgradeableSkill(currentSkillId, out _, out string upgradeSkillId) ||
             !string.Equals(upgradeSkillId, target.UpgradeSkillId, System.StringComparison.Ordinal))
         {
-            resultMessage = "선택한 기억은 강화할 수 없습니다.";
+            resultMessage = "??? ??? ??? ? ????.";
             return false;
         }
 
         if (!TryApplySelectedSkillUpgrade(character, target, upgradeSkillId))
         {
-            resultMessage = "선택한 기억을 강화하지 못했습니다.";
+            resultMessage = "??? ??? ???? ?????.";
             return false;
         }
 
@@ -3366,7 +3375,7 @@ public class EventRoomController : MonoBehaviour
         EquippedSkillPanelUI.RefreshAll();
         SkillInventoryPanelUI.RefreshAll();
 
-        resultMessage = $"기억 강화: {GetSkillDisplayName(upgradeSkillId)}";
+        resultMessage = $"?? ??: {GetSkillDisplayName(upgradeSkillId)}";
         return true;
     }
 
@@ -3379,7 +3388,7 @@ public class EventRoomController : MonoBehaviour
 
         if (!target.IsValid)
         {
-            resultMessage = "소멸시킬 기억을 찾지 못했습니다.";
+            resultMessage = "???? ??? ?? ?????.";
             return false;
         }
 
@@ -3388,7 +3397,7 @@ public class EventRoomController : MonoBehaviour
             !characterStore.TryGet(target.CharacterId, out CharacterRuntimeData character) ||
             character == null)
         {
-            resultMessage = "선택한 캐릭터를 찾을 수 없습니다.";
+            resultMessage = "??? ???? ?? ? ????.";
             return false;
         }
 
@@ -3402,7 +3411,7 @@ public class EventRoomController : MonoBehaviour
         characterStore.AddOrUpdate(character);
         EquippedSkillPanelUI.RefreshAll();
         SkillInventoryPanelUI.RefreshAll();
-        resultMessage = $"선택한 기억이 소멸했습니다: {GetSkillDisplayName(target.SkillId)}";
+        resultMessage = $"??? ??? ??????: {GetSkillDisplayName(target.SkillId)}";
         return true;
     }
 
@@ -3518,7 +3527,7 @@ public class EventRoomController : MonoBehaviour
         {
             EquippedSkillPanelUI.RefreshAll();
             SkillInventoryPanelUI.RefreshAll();
-            resultMessage = $"이번 이벤트로 얻은 기억 {removedCount}개를 잃었습니다.";
+            resultMessage = $"?? ???? ?? ?? {removedCount}?? ?????.";
         }
 
         return true;
@@ -3811,19 +3820,19 @@ public class EventRoomController : MonoBehaviour
     private static string GetRelicSlotDisplayName(int slotIndex)
     {
         return slotIndex == ActiveRelicRuntimeUtility.ActiveRelicSlotIndex
-            ? "액티브 유물 슬롯"
-            : $"유물 슬롯 {slotIndex + 1}";
+            ? "??? ?? ??"
+            : $"?? ?? {slotIndex + 1}";
     }
 
     private static string GetSkillSlotDisplayName(EventChoiceSkillSlotKind slotKind, int slotIndex)
     {
         return slotKind switch
         {
-            EventChoiceSkillSlotKind.Passive => "본능 기억",
-            EventChoiceSkillSlotKind.Unique => "발현 기억",
-            EventChoiceSkillSlotKind.Ability => "구현 기억",
-            EventChoiceSkillSlotKind.Equipped => $"장착 기억 {slotIndex + 1}",
-            _ => "장착 기억"
+            EventChoiceSkillSlotKind.Passive => "?? ??",
+            EventChoiceSkillSlotKind.Unique => "?? ??",
+            EventChoiceSkillSlotKind.Ability => "?? ??",
+            EventChoiceSkillSlotKind.Equipped => $"?? ?? {slotIndex + 1}",
+            _ => "?? ??"
         };
     }
 
@@ -3831,9 +3840,9 @@ public class EventRoomController : MonoBehaviour
     {
         return skillType switch
         {
-            SkillType.Attack => "공격",
-            SkillType.Buff => "버프",
-            SkillType.Debuff => "디버프",
+            SkillType.Attack => "??",
+            SkillType.Buff => "??",
+            SkillType.Debuff => "???",
             _ => GameLocalization.Get("common.memory")
         };
     }
@@ -3935,7 +3944,7 @@ public class EventRoomController : MonoBehaviour
         if (SameToken(choice.ChoiceType, "Dice"))
         {
             diceRoll = RollThreeSixSidedDice();
-            messages.Add($"주사위 결과: {diceRoll}");
+            messages.Add($"??? ??: {diceRoll}");
 
             if (!string.IsNullOrWhiteSpace(choice.SuccessCondition))
                 success = EventChoiceExecutionService.IsDiceSuccessWithDifficulty(diceRoll, choice.SuccessCondition);
@@ -3977,7 +3986,7 @@ public class EventRoomController : MonoBehaviour
 
         if (SameToken(resultType, "GainRandom"))
         {
-            if (Contains(choice.ResultTarget, "유물"))
+            if (Contains(choice.ResultTarget, "??"))
                 return GrantRandomRelic();
 
             return BuildResultSummary(choice);
@@ -3985,7 +3994,7 @@ public class EventRoomController : MonoBehaviour
 
         if (SameToken(resultType, "GainMultiple"))
         {
-            if (Contains(choice.ResultTarget, "유물"))
+            if (Contains(choice.ResultTarget, "??"))
                 return $"{BuildResultSummary(choice)}\n{GrantRandomRelic()}";
 
             return BuildResultSummary(choice);
@@ -3995,19 +4004,19 @@ public class EventRoomController : MonoBehaviour
         {
             if (TryParseSignedValue(choice.ResultValue, out int amount))
             {
-                if (Contains(choice.ResultTarget, "최대 체력") || Contains(choice.ResultTarget, "최대 생명력"))
+                if (Contains(choice.ResultTarget, "?? ??") || Contains(choice.ResultTarget, "?? ???"))
                 {
                     int count = ModifyPartyMaxHp(amount);
                     return GameLocalization.Format("event.result.party_max_hp_modified", amount, count);
                 }
 
-                if (Contains(choice.ResultTarget, "코스트 회복") || Contains(choice.ResultTarget, "마나 회복"))
+                if (Contains(choice.ResultTarget, "??? ??") || Contains(choice.ResultTarget, "?? ??"))
                 {
                     int count = ModifyPartyCostRecovery(amount);
                     return GameLocalization.Format("event.result.party_mana_recovery_modified", amount, count);
                 }
 
-                if (Contains(choice.ResultTarget, "최대 코스트") || Contains(choice.ResultTarget, "최대 마나"))
+                if (Contains(choice.ResultTarget, "?? ???") || Contains(choice.ResultTarget, "?? ??"))
                 {
                     int count = ModifyPartyMaxCost(amount);
                     return GameLocalization.Format("event.result.party_max_mana_modified", amount, count);
@@ -4043,7 +4052,7 @@ public class EventRoomController : MonoBehaviour
 
         if (SameToken(resultType, "OpenPanel"))
         {
-            if ((Contains(choice.ResultTarget, "상점") || SameToken(choice.ResultTarget, "Shop")) && TryOpenShopPanel())
+            if ((Contains(choice.ResultTarget, "??") || SameToken(choice.ResultTarget, "Shop")) && TryOpenShopPanel())
             {
                 CacheEvent06CloseVisualAction(choice);
                 return GameLocalization.Get("event.result.shop_opened");
@@ -4087,13 +4096,13 @@ public class EventRoomController : MonoBehaviour
         if (string.IsNullOrWhiteSpace(failResult))
             return GameLocalization.Get("event.result.failed");
 
-        if (Contains(failResult, "현재 체력") && TryParseSignedValue(failResult, out int hpAmount))
+        if (Contains(failResult, "?? ??") && TryParseSignedValue(failResult, out int hpAmount))
             ModifyPartyCurrentHp(hpAmount);
 
-        if (Contains(failResult, "최대 코스트") && TryParseSignedValue(failResult, out int maxCostAmount))
+        if (Contains(failResult, "?? ???") && TryParseSignedValue(failResult, out int maxCostAmount))
             ModifyPartyMaxCost(maxCostAmount);
 
-        if (Contains(failResult, "누적") && Contains(failResult, "소실"))
+        if (Contains(failResult, "??") && Contains(failResult, "??"))
             eventChoiceSessionState.AccumulatedRemnant = 0;
 
         return failResult.Trim();
@@ -4215,7 +4224,7 @@ public class EventRoomController : MonoBehaviour
         {
             // The previous dice presenter must release its input scope before the shop takes focus.
             HideDiceRollPresenterImmediate();
-            // 상점 패널의 페이드 인과 동시에 기존 EventRoom TITLE/선택지 UI를 부드럽게 숨깁니다.
+            // ?? ??? ??? ?? ??? ?? EventRoom TITLE/??? UI? ???? ????.
             shopPanel.Open();
             SaveEventResume(ResumePhase.EventChoice, null, default, null, ResumePresentation.Shop);
             yield return FadeOutEvent06EventUi();
@@ -4332,7 +4341,7 @@ public class EventRoomController : MonoBehaviour
             yield break;
         }
 
-        // GameData의 NextEventId를 그대로 따라 결과 TITLE/NextButton 상태로 전환합니다.
+        // GameData? NextEventId? ??? ?? ?? TITLE/NextButton ??? ?????.
         LoadEventDefinition(resultDefinition, string.Empty);
 
         EnsureEventChoiceScrollViewReference();
@@ -4355,8 +4364,8 @@ public class EventRoomController : MonoBehaviour
             titleGroup.blocksRaycasts = false;
         }
 
-        // 결과 TITLE/NextButton이 나타나는 시점에 상점을 열 때 사용했던
-        // 동일한 NPC 애니메이션을 끝에서 처음으로 역재생합니다.
+        // ?? TITLE/NextButton? ???? ??? ??? ? ? ????
+        // ??? NPC ?????? ??? ???? ??????.
         ReverseVisualActionById(closeVisualObjectId, closeVisualActionId);
         SetNextButtonVisible(true);
 
@@ -4582,11 +4591,11 @@ public class EventRoomController : MonoBehaviour
 
         if (safeAmount <= 0)
         {
-            resultMessage = "획득 가능한 레드 더스티움이 없습니다.";
+            resultMessage = "?? ??? ?? ????? ????.";
             return false;
         }
 
-        // 레드 더스티움은 RewardPanel에 넣지 않고 Dustium -> GoldHud 전용 연출로 처리합니다.
+        // ?? ????? RewardPanel? ?? ?? Dustium -> GoldHud ?? ??? ?????.
         pendingDustiumAcquireAmount += safeAmount;
         resultMessage = GameLocalization.Format(
             "event.result.red_dustium_acquired_format",
@@ -4611,7 +4620,7 @@ public class EventRoomController : MonoBehaviour
         int amount = Mathf.Max(0, pendingDustiumAcquireAmount);
         pendingDustiumAcquireAmount = 0;
 
-        // 상자 열기 같은 SuccessVisualAction이 먼저 보이도록 기다린 뒤 Dustium 연출을 시작합니다.
+        // ?? ?? ?? SuccessVisualAction? ?? ???? ??? ? Dustium ??? ?????.
         if (result.HasVisualAction && dustiumVisualActionWaitDuration > 0f)
             yield return new WaitForSecondsRealtime(dustiumVisualActionWaitDuration);
 
@@ -4710,7 +4719,7 @@ public class EventRoomController : MonoBehaviour
         ResetDustiumAcquireVisual();
         if (amount > 0)
         {
-            // 광맥의 누적 재화도 이동 연출 없이 GoldHud에 바로 반영합니다.
+            // ??? ?? ??? ?? ?? ?? GoldHud? ?? ?????.
             ApplyDustiumAmount(amount);
             PersistEventRuntime();
         }
@@ -4806,7 +4815,7 @@ public class EventRoomController : MonoBehaviour
         battleRuntime.Remnant = Mathf.Max(0, battleRuntime.Remnant + amount);
         DataManager.Instance.BattleRuntimeStore.Set(battleRuntime);
 
-        // BattleGoldHudUI가 현재 표시값에서 새 보유량까지 자체 숫자 애니메이션을 진행합니다.
+        // BattleGoldHudUI? ?? ????? ? ????? ?? ?? ?????? ?????.
         BattleGoldHudUI.RefreshAll();
     }
 
@@ -4861,7 +4870,7 @@ public class EventRoomController : MonoBehaviour
 
         if (!cost.IsValid)
         {
-            resultMessage = "삭제할 장착 유물을 선택해야 합니다.";
+            resultMessage = "??? ?? ??? ???? ???.";
             return false;
         }
 
@@ -4870,7 +4879,7 @@ public class EventRoomController : MonoBehaviour
             !characterStore.TryGet(cost.CharacterId, out CharacterRuntimeData character) ||
             character == null)
         {
-            resultMessage = "선택한 캐릭터를 찾을 수 없습니다.";
+            resultMessage = "??? ???? ?? ? ????.";
             return false;
         }
 
@@ -4880,21 +4889,21 @@ public class EventRoomController : MonoBehaviour
             cost.RelicSlotIndex < 0 ||
             cost.RelicSlotIndex >= character.EquippedRelicIds.Length)
         {
-            resultMessage = "선택한 유물 슬롯을 찾을 수 없습니다.";
+            resultMessage = "??? ?? ??? ?? ? ????.";
             return false;
         }
 
         string currentRelicId = character.EquippedRelicIds[cost.RelicSlotIndex]?.Trim();
         if (!string.Equals(currentRelicId, cost.RelicId, System.StringComparison.Ordinal))
         {
-            resultMessage = "선택한 장착 유물이 이미 변경되었습니다.";
+            resultMessage = "??? ?? ??? ?? ???????.";
             return false;
         }
 
         character.EquippedRelicIds[cost.RelicSlotIndex] = null;
         RemoveActiveRelicUseEntries(character, cost.RelicId);
 
-        resultMessage = $"유물 {GetRelicDisplayName(cost.RelicId)} 삭제";
+        resultMessage = $"?? {GetRelicDisplayName(cost.RelicId)} ??";
         return true;
     }
 
@@ -5078,7 +5087,7 @@ public class EventRoomController : MonoBehaviour
         resultMessage = string.Empty;
 
         bool requireEpic = activeRewardChoice != null &&
-            ContainsAnyToken(activeRewardChoice.ResultTarget, "에픽", "Epic");
+            ContainsAnyToken(activeRewardChoice.ResultTarget, "??", "Epic");
 
         ChestRelicReward reward = default;
         bool chosen = false;
@@ -5110,7 +5119,7 @@ public class EventRoomController : MonoBehaviour
         }
         if (!chosen)
         {
-            // 실패 원인을 실제 후보 수로 구분합니다. 일반 상자 보상 규칙이나 보유 목록은 변경하지 않습니다.
+            // ?? ??? ?? ?? ?? ?????. ?? ?? ?? ???? ?? ??? ???? ????.
             var relicDb = DataManager.Instance?.RelicDatabase;
             var all = relicDb?.GetAll();
             var excluded = CollectUnavailableRelicIds();
@@ -5146,8 +5155,8 @@ public class EventRoomController : MonoBehaviour
                 $"DBTotal={total}, RecognizedRarity={recognized}, MatchingRarity={matchingRarity}, " +
                 $"AlreadyOwnedOrReserved={ownedMatching}, EligibleUnowned={matchingUnowned}, " +
                 $"ExcludedIds={excluded.Count}, Requested={activeRewardChoice?.ResultRarity}. " +
-                "DBTotal=0이면 Relic CSV 로딩을, EligibleUnowned=0이면 보유 유물 및 필터를 확인하세요.", this);
-            resultMessage = requireEpic ? "획득 가능한 에픽 유물이 없습니다." : GameLocalization.Get("event.relic.none_available");
+                "DBTotal=0?? Relic CSV ???, EligibleUnowned=0?? ?? ?? ? ??? ?????.", this);
+            resultMessage = requireEpic ? "?? ??? ?? ??? ????." : GameLocalization.Get("event.relic.none_available");
             return false;
         }
 
@@ -5173,7 +5182,7 @@ public class EventRoomController : MonoBehaviour
             skill == null ||
             string.IsNullOrWhiteSpace(skill.SkillId))
         {
-            resultMessage = "획득 가능한 기억이 없습니다.";
+            resultMessage = "?? ??? ??? ????.";
             return false;
         }
 
@@ -5199,14 +5208,14 @@ public class EventRoomController : MonoBehaviour
 
         if (rewardCount <= 0)
         {
-            resultMessage = "제시할 기억 개수가 올바르지 않습니다.";
+            resultMessage = "??? ?? ??? ???? ????.";
             return false;
         }
 
         List<SkillMasterData> candidates = CollectAvailableSkillRewardCandidates(filter);
         if (candidates.Count < rewardCount)
         {
-            resultMessage = $"획득 가능한 {GetSkillRewardFilterDisplayName(filter)} 기억이 부족합니다.";
+            resultMessage = $"?? ??? {GetSkillRewardFilterDisplayName(filter)} ??? ?????.";
             return false;
         }
 
@@ -5226,7 +5235,7 @@ public class EventRoomController : MonoBehaviour
             QueueEventReward(memoryReward);
         }
 
-        resultMessage = $"{GetSkillRewardFilterDisplayName(filter)} 기억 {rewardCount}개 제시";
+        resultMessage = $"{GetSkillRewardFilterDisplayName(filter)} ?? {rewardCount}? ??";
         return true;
     }
 
@@ -5234,11 +5243,11 @@ public class EventRoomController : MonoBehaviour
     {
         return filter switch
         {
-            EventChoiceSkillRewardFilter.Attack => "공격",
-            EventChoiceSkillRewardFilter.Buff => "버프",
-            EventChoiceSkillRewardFilter.Debuff => "디버프",
-            EventChoiceSkillRewardFilter.CommonToRare => "일반~레어",
-            EventChoiceSkillRewardFilter.Epic => "에픽",
+            EventChoiceSkillRewardFilter.Attack => "??",
+            EventChoiceSkillRewardFilter.Buff => "??",
+            EventChoiceSkillRewardFilter.Debuff => "???",
+            EventChoiceSkillRewardFilter.CommonToRare => "??~??",
+            EventChoiceSkillRewardFilter.Epic => "??",
             _ => ""
         };
     }
@@ -5272,14 +5281,14 @@ public class EventRoomController : MonoBehaviour
             skill == null ||
             string.IsNullOrWhiteSpace(skill.SkillId))
         {
-            resultMessage = "획득 가능한 기억이 없습니다.";
+            resultMessage = "?? ??? ??? ????.";
             return false;
         }
 
         BattleRuntimeData runtime = DataManager.Instance?.BattleRuntimeStore?.GetOrCreate();
         if (runtime == null)
         {
-            resultMessage = "전투 런타임 데이터가 없습니다.";
+            resultMessage = "?? ??? ???? ????.";
             return false;
         }
 
@@ -5307,7 +5316,7 @@ public class EventRoomController : MonoBehaviour
 
         if (candidates.Count == 0)
         {
-            resultMessage = "강화 가능한 기억이 없습니다.";
+            resultMessage = "?? ??? ??? ????.";
             return false;
         }
 
@@ -5316,14 +5325,14 @@ public class EventRoomController : MonoBehaviour
         if (!SkillRarityUtility.TryGetPairedVariantId(selected.SkillId, out string upgradeId) ||
             string.IsNullOrWhiteSpace(upgradeId))
         {
-            resultMessage = "강화 가능한 기억이 없습니다.";
+            resultMessage = "?? ??? ??? ????.";
             return false;
         }
 
         ApplySkillUpgrade(selected, upgradeId);
 
         SkillMasterData upgradedSkill = DataManager.Instance.SkillDatabase.Get(upgradeId);
-        resultMessage = $"기억 강화: {GameDataLocalization.SkillName(upgradedSkill)}";
+        resultMessage = $"?? ??: {GameDataLocalization.SkillName(upgradedSkill)}";
         return true;
     }
 
@@ -5691,7 +5700,7 @@ public class EventRoomController : MonoBehaviour
         if (delayOpening && openDelay > 0f && isActiveAndEnabled)
         {
             StopEventRewardPanelDelay();
-            // 첫 장비 보상이 스킬이면 선택 즉시 눈을 감고, 스킬 패널이 열릴 때까지 감은 채로 기다립니다.
+            // ? ?? ??? ???? ?? ?? ?? ??, ?? ??? ?? ??? ?? ?? ?????.
             if (IsFirstEquipmentRewardSkill(rewards))
             {
                 EyeBlinkEffect blink = EyeBlinkEffect.FindDefault();
@@ -5954,10 +5963,10 @@ public class EventRoomController : MonoBehaviour
 
         string condition = choice.SelectCondition;
 
-        if (Contains(condition, "채굴") && Contains(condition, "성공"))
+        if (Contains(condition, "??") && Contains(condition, "??"))
             return eventChoiceSessionState.AccumulatedRemnant > 0;
 
-        if (Contains(condition, "유물") && Contains(condition, "보유"))
+        if (Contains(condition, "??") && Contains(condition, "??"))
             return HasAnyOwnedRelic();
 
         return true;
@@ -6510,7 +6519,7 @@ public class EventRoomController : MonoBehaviour
         }
     }
 
-    // 입장 연출 전에 이전 방문의 선택지가 보이지 않도록 선택지/그라데이션을 숨깁니다.
+    // ?? ?? ?? ?? ??? ???? ??? ??? ???/?????? ????.
     private void HideEventChoicesUntilEntrance()
     {
         EnsureEventChoiceScrollCanvasGroup();
@@ -6541,8 +6550,8 @@ public class EventRoomController : MonoBehaviour
         if (eventChoiceScrollCanvasGroup == null)
             return;
 
-        // 입장 연출을 기다리는 동안에는 선택지를 숨겨 둡니다.
-        // (패널이 항상 올라와 있으므로, 여기서 보이게 하면 입장 연출이 다시 0부터 나타나며 깜빡여 보입니다.)
+        // ?? ??? ???? ???? ???? ?? ???.
+        // (??? ?? ??? ????, ??? ??? ?? ?? ??? ?? 0?? ???? ??? ????.)
         bool hideUntilEntrance = waitForEventEntranceReveal;
         eventChoiceScrollCanvasGroup.alpha = hideUntilEntrance ? 0f : 1f;
         eventChoiceScrollCanvasGroup.interactable = !hideUntilEntrance;
@@ -6660,7 +6669,7 @@ public class EventRoomController : MonoBehaviour
             yield return RevealTitle(eventTitleText, eventTitleCharacterInterval);
         }
 
-        // 선택지는 방 입장 인트로와 제목 출력이 모두 끝난 뒤 표시합니다.
+        // ???? ? ?? ???? ?? ??? ?? ?? ? ?????.
         while (BattleMapIntroText.IsAnyPlayingOrVisible())
             yield return null;
 
@@ -6767,7 +6776,7 @@ public class EventRoomController : MonoBehaviour
             eventChoiceGradationCanvasGroup.blocksRaycasts = false;
         }
 
-        // 방에 들어올 때는 선택지가 아래에서 올라옵니다.
+        // ?? ??? ?? ???? ???? ?????.
         SetLocalY(eventChoiceScrollView, enteringRoom ? eventChoiceEnterOffsetY : 0f);
 
         if (eventChoiceGradation != null)
@@ -6965,7 +6974,7 @@ public class EventRoomController : MonoBehaviour
             }
             else if ((elapsed += Time.unscaledDeltaTime) >= resultReadSeconds)
             {
-                // 선택 결과 텍스트를 다 보여주고 사라진 뒤에 지도 패널로 전환합니다.
+                // ?? ?? ???? ? ???? ??? ?? ?? ??? ?????.
                 yield return FadeOutResultTitleBeforeReturn();
                 autoReturnRoutine = null;
                 carryResultTitle = false;
@@ -7032,7 +7041,7 @@ public class EventRoomController : MonoBehaviour
                     // The caption is controlled by the active screen. A static localizer
                     // must not restore the reward label after the event sets 'Continue'.
                     DisableStaticLocalizedText(label);
-                    label.text = GameLocalization.Get("common.proceed", "진행");
+                    label.text = GameLocalization.Get("common.proceed", "??");
                 }
                 BattleRewardPanelUI.UnlockNextButtonVisual(nextButton);
                 nextButton.interactable = true;
@@ -7041,7 +7050,7 @@ public class EventRoomController : MonoBehaviour
             nextButtonRoot.SetActive(visible);
         }
 
-        // NextButton이 표시되는 시점에는 선택지 배경 그라데이션이 남지 않도록 정리합니다.
+        // NextButton? ???? ???? ??? ?? ?????? ?? ??? ?????.
         if (visible)
             HideEventChoiceGradationImmediate();
     }

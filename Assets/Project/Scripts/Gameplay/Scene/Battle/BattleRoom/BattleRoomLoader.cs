@@ -1,4 +1,4 @@
-﻿using Relic.Gameplay.Data;
+using Relic.Gameplay.Data;
 using Relic.Gameplay.Monster;
 using System.Collections;
 using System.Collections.Generic;
@@ -49,7 +49,7 @@ public class BattleRoomLoader : MonoBehaviour
     [SerializeField] private BattleMonsterTurnPlanner monsterTurnPlanner;
 
     [Header("Load Control")]
-    [Tooltip("BattleSceneController가 없는 테스트 씬에서만 켜세요. 전환 연출이 있는 실제 배틀씬에서는 꺼둬야 중복 스폰이 생기지 않습니다.")]
+    [Tooltip("BattleSceneController? ?? ??? ???? ???. ?? ??? ?? ?? ?????? ??? ?? ??? ??? ????.")]
     [SerializeField] private bool loadOnEnableWithoutSceneController = false;
 
     [Header("Debug")]
@@ -67,11 +67,11 @@ public class BattleRoomLoader : MonoBehaviour
     [SerializeField] private BattleGridEffectController gridEffectController;
 
     [Header("Tutorial")]
-    [Tooltip("배틀 슬롯이 멈춘 뒤 HUD 튜토리얼을 시작하기 위한 안정화 시간(초).")]
+    [Tooltip("?? ??? ?? ? HUD ????? ???? ?? ??? ??(?).")]
     [SerializeField, Min(0.05f)] private float tutorialTimelineStableDuration = 0.3f;
-    [Tooltip("슬롯 등장 애니메이션이 시작될 기회를 주는 최소 대기 시간(초).")]
+    [Tooltip("?? ?? ?????? ??? ??? ?? ?? ?? ??(?).")]
     [SerializeField, Min(0f)] private float tutorialTimelineMinimumWait = 0.35f;
-    [Tooltip("예상치 못한 UI 애니메이션 때문에 튜토리얼이 무한 대기하지 않도록 제한합니다.")]
+    [Tooltip("??? ?? UI ????? ??? ????? ?? ???? ??? ?????.")]
     [SerializeField, Min(1f)] private float tutorialTimelineMaximumWait = 6f;
 
     private readonly List<MonsterUnit> spawnedMonsterUnits = new();
@@ -291,19 +291,26 @@ public class BattleRoomLoader : MonoBehaviour
         return null;
     }
 
-    private CharacterRuntimeData GetSelectedOrFirstPlayerRuntime()
+    private CharacterRuntimeData BindInitialPlayerSelection()
     {
-        if (selectedPlayerRuntime != null && playerPartyRuntimes.Contains(selectedPlayerRuntime))
-            return selectedPlayerRuntime;
+        bool CanSelect(CharacterRuntimeData member) => member != null && !member.IsDead &&
+            TutorialBattleSequence.CanSelectTutorialCharacter(member.CharacterId);
 
-        for (int i = 0; i < playerPartyRuntimes.Count; i++)
+        CharacterRuntimeData selection = selectedPlayerRuntime;
+        if (!CanSelect(selection) || !playerPartyRuntimes.Contains(selection))
         {
-            CharacterRuntimeData runtimeData = playerPartyRuntimes[i];
-            if (runtimeData != null)
-                return runtimeData;
+            selection = null;
+            foreach (CharacterRuntimeData member in playerPartyRuntimes)
+            {
+                if (!CanSelect(member)) continue;
+                selection = member;
+                break;
+            }
         }
 
-        return null;
+        if (selection != null || selectedPlayerRuntime != null)
+            SelectPlayerHUD(selection);
+        return selection;
     }
 
     private void SelectAdjacentPlayerCharacter(int direction)
@@ -445,7 +452,7 @@ public class BattleRoomLoader : MonoBehaviour
         {
             if (!warned)
             {
-                Debug.LogWarning("[BattleRoomLoader] DataManager가 아직 준비되지 않아 전투 로드를 대기합니다.");
+                Debug.LogWarning("[BattleRoomLoader] DataManager? ?? ???? ?? ?? ??? ?????.");
                 warned = true;
             }
 
@@ -475,7 +482,7 @@ public class BattleRoomLoader : MonoBehaviour
 
         if (DataManager.Instance == null)
         {
-            Debug.LogWarning("[BattleRoomLoader] DataManager가 아직 준비되지 않아 전투 로드를 건너뜁니다.");
+            Debug.LogWarning("[BattleRoomLoader] DataManager? ?? ???? ?? ?? ??? ?????.");
             isLoading = false;
             return;
         }
@@ -545,8 +552,8 @@ public class BattleRoomLoader : MonoBehaviour
             SpawnMonstersAndRefreshBattleStartPassives();
         }
 
-        // 튜토리얼 전투에서는 기존 전투방의 랜덤 장애물/초기 그리드 효과를 생성하지 않습니다.
-        // 전투 중 스킬/유물로 새로 생성되는 그리드 효과는 기존 시스템을 그대로 사용합니다.
+        // ???? ????? ?? ???? ?? ???/?? ??? ??? ???? ????.
+        // ?? ? ??/??? ?? ???? ??? ??? ?? ???? ??? ?????.
         if (IsTutorialBattleRun())
         {
             restoringResolvedBattleRoomEntryState = false;
@@ -907,7 +914,7 @@ public class BattleRoomLoader : MonoBehaviour
         battleCharacterPanel?.SetParty(playerPartyRuntimes);
         CreateCharacterWorldHUDs(playerPartyRuntimes);
 
-        // 새 UI는 Char01~03 정보를 항상 표시하고, 예약 단계가 시작될 때 선택만 활성화합니다.
+        // ? UI? Char01~03 ??? ?? ????, ?? ??? ??? ? ??? ??????.
         SelectPlayerHUD(null);
 
     }
@@ -1070,8 +1077,8 @@ public class BattleRoomLoader : MonoBehaviour
         hudTransform.SetAsLastSibling();
     }
 
-    // 선택 입력은 실제 플레이어 예약 단계에서만 허용합니다.
-    // 내부 자동 선택(입장/턴 복원)은 이 검사를 거치지 않습니다.
+    // ?? ??? ?? ???? ?? ????? ?????.
+    // ?? ?? ??(??/? ??)? ? ??? ??? ????.
     private bool CanAcceptCharacterSelectionClick()
     {
         EnsureTurnExecutor();
@@ -1088,19 +1095,19 @@ public class BattleRoomLoader : MonoBehaviour
 
     public void OnPlayerCharacterClicked(CharacterRuntimeData runtimeData)
     {
-        // 행동 실행 중 선택 변경은 스킬 실행 흐름을 방해할 수 있습니다.
+        // ?? ?? ? ?? ??? ?? ?? ??? ??? ? ????.
         if (!CanAcceptCharacterSelectionClick())
             return;
 
-        // 마우스로 캐릭터를 변경해도 슬롯 유지 여부는 BattleTimelineController가 판단합니다.
-        // 현재 슬롯에 등록 가능하면 유지하고, 불가능하면 가장 앞의 등록 가능 슬롯으로 이동합니다.
+        // ???? ???? ???? ?? ?? ??? BattleTimelineController? ?????.
+        // ?? ??? ?? ???? ????, ????? ?? ?? ?? ?? ???? ?????.
         SelectPlayerHUD(runtimeData);
     }
 
     /// <summary>
-    /// 전투 필드 위의 캐릭터 오브젝트를 직접 클릭했을 때만 사용하는 진입점입니다.
-    /// 그리드 선택형 스킬의 타겟을 고르는 동안에는 필드 캐릭터 클릭으로 선택을 바꾸지 않습니다.
-    /// HUD 클릭이나 키보드 캐릭터 변경은 OnPlayerCharacterClicked/SelectPlayerHUD 경로를 사용하므로 계속 허용됩니다.
+    /// ?? ?? ?? ??? ????? ?? ???? ?? ???? ??????.
+    /// ??? ??? ??? ??? ??? ???? ?? ??? ???? ??? ??? ????.
+    /// HUD ???? ??? ??? ??? OnPlayerCharacterClicked/SelectPlayerHUD ??? ????? ?? ?????.
     /// </summary>
     public void OnPlayerWorldCharacterClicked(CharacterRuntimeData runtimeData)
     {
@@ -1146,9 +1153,9 @@ public class BattleRoomLoader : MonoBehaviour
             runtimeData != null &&
             selectedPlayerRuntime.CharacterId != runtimeData.CharacterId;
 
-        // HUD 클릭, 키보드(1/2/3), TurnMark 복원 등 명시적인 캐릭터 변경은
-        // 그리드 선택 중에도 허용합니다. 전투 필드의 캐릭터 직접 클릭만
-        // OnPlayerWorldCharacterClicked에서 별도로 차단합니다.
+        // HUD ??, ???(1/2/3), TurnMark ?? ? ???? ??? ???
+        // ??? ?? ??? ?????. ?? ??? ??? ?? ???
+        // OnPlayerWorldCharacterClicked?? ??? ?????.
         if (isChangingCharacter && timelineController != null)
         {
             timelineController.CancelSkillReservationPreviewFromSkillList(selectedPlayerRuntime);
@@ -1162,8 +1169,8 @@ public class BattleRoomLoader : MonoBehaviour
         if (timelineController != null)
             timelineController.SelectCharacter(runtimeData);
 
-        // 기존 PlayerHUD_Root 기반 선택 UI는 제거되었습니다.
-        // 선택 상태는 Char_Select와 BattleTimelineController가 관리합니다.
+        // ?? PlayerHUD_Root ?? ?? UI? ???????.
+        // ?? ??? Char_Select? BattleTimelineController? ?????.
     }
 
     private int FindPlayerHudIndex(CharacterRuntimeData runtimeData)
@@ -1374,8 +1381,8 @@ public class BattleRoomLoader : MonoBehaviour
 
     private IEnumerator WaitForInitialTutorialTimelineToSettle()
     {
-        // 실제 UI 움직임을 감시하므로 애니메이션 시간 설정에 의존하지 않습니다.
-        // 비활성 UI까지 포함하면 이후에 켜질 슬롯의 이동도 놓칠 수 있어 활성 UI만 감시합니다.
+        // ?? UI ???? ????? ????? ?? ??? ???? ????.
+        // ??? UI?? ???? ??? ?? ??? ??? ?? ? ?? ?? UI? ?????.
         Transform root = timelineController != null ? timelineController.transform : null;
         if (root == null)
             yield break;
@@ -1411,7 +1418,7 @@ public class BattleRoomLoader : MonoBehaviour
             if (elapsed >= minimumWait && stableTime >= requiredStable)
                 yield break;
         }
-        Debug.LogWarning("[BattleRoomLoader] 배틀 슬롯 안정화 대기 시간이 초과되어 HUD 튜토리얼을 계속합니다.", this);
+        Debug.LogWarning("[BattleRoomLoader] ?? ?? ??? ?? ??? ???? HUD ????? ?????.", this);
     }
 
     private void StartInitialMonsterPlanOnce()
@@ -1438,6 +1445,10 @@ public class BattleRoomLoader : MonoBehaviour
                (partyTransitionPresenter != null && partyTransitionPresenter.IsPlaying) ||
                (tutorialPartyTransitionPresenter != null && tutorialPartyTransitionPresenter.IsPlaying))
             yield return null;
+
+        // Populate the HUD before enemy planning and opening traits, while input is locked.
+        BindInitialPlayerSelection();
+
         if (!initialPassivesScheduled)
         {
             initialPassivesScheduled = true;
@@ -1446,7 +1457,7 @@ public class BattleRoomLoader : MonoBehaviour
 
         if (monsterTurnPlanner != null)
         {
-            // 이어하기에서는 전투방에 처음 입장했을 때 확정된 1턴 예약을 그대로 복원합니다.
+            // ??????? ???? ?? ???? ? ??? 1? ??? ??? ?????.
             if (restoringResolvedBattleRoomEntryState)
             {
                 yield return monsterTurnPlanner.RestoreMonsterTurnsAndWait(
@@ -1456,8 +1467,8 @@ public class BattleRoomLoader : MonoBehaviour
             }
             else
             {
-                // showBattleStart=true인 초기 예약은 BattleMonsterTurnPlanner 내부에서
-                // "행동 예약" 안내가 완전히 끝날 때까지 직접 기다립니다.
+                // showBattleStart=true? ?? ??? BattleMonsterTurnPlanner ????
+                // "?? ??" ??? ??? ?? ??? ?? ?????.
                 yield return BattleStatusEffectService.ApplyLycanTurnStartTraceRoutine(spawnedMonsterUnits,
                     new BattleDeathService(FindFirstObjectByType<GridManager>(FindObjectsInactive.Include), monsterSpawner, this).HandleMonsterDead);
                 yield return monsterTurnPlanner.PlanMonsterTurnsAndWait(spawnedMonsterUnits, true);
@@ -1478,32 +1489,27 @@ public class BattleRoomLoader : MonoBehaviour
         while (partyTransitionPresenter != null && partyTransitionPresenter.IsPlaying)
             yield return null;
 
-        // 초기 몬스터 예약이 끝나고 플레이어 예약 단계가 실제로 시작된 시점에
-        // 첫 번째 캐릭터를 기본 선택하여 패널, HUD, 하이라이트를 함께 갱신합니다.
-        CharacterRuntimeData initialSelectedRuntime = GetSelectedOrFirstPlayerRuntime();
-        if (initialSelectedRuntime != null)
-        {
-            SelectPlayerHUD(initialSelectedRuntime);
-        }
+        // Recheck survival and refresh the HUD after opening actions.
+        CharacterRuntimeData initialSelectedRuntime = BindInitialPlayerSelection();
 
         SetCharacterWorldHudVisibilitySuppressed(hudRoot, false);
 
-        // 전투 입력 잠금 중 기본 캐릭터를 선택하면 타임라인의 카메라 포커스가 생략됩니다.
-        // 패널 이동 튜토리얼에서도 실제 선택 캐릭터에 카메라를 먼저 맞춥니다.
+        // ?? ?? ?? ? ?? ???? ???? ????? ??? ???? ?????.
+        // ?? ?? ??????? ?? ?? ???? ???? ?? ????.
         if (TutorialBattleSequence.IsPresentationRunning && initialSelectedRuntime != null)
         {
             EnsureTimelineController();
             timelineController?.RefocusCurrentSelectedCharacterForPanelRaise();
         }
 
-        // 캐릭터 패널의 실제 예약 위치 이동을 실행하고 완료까지 기다립니다.
-        // 전투 입력은 이 시점에도 잠겨 있으므로 튜토리얼 도중 행동할 수 없습니다.
+        // ??? ??? ?? ?? ?? ??? ???? ???? ?????.
+        // ?? ??? ? ???? ?? ???? ???? ?? ??? ? ????.
         if (TutorialBattleSequence.IsPresentationRunning)
         {
             EnsureBattleCharacterPanel();
             if (battleCharacterPanel != null)
             {
-                // 전투 시작 인트로가 닫힌 다음 프레임에서 이동을 시작합니다.
+                // ?? ?? ???? ?? ?? ????? ??? ?????.
                 while (BattleSceneController.IsBattleRoomIntroPlaying || BattleMapIntroText.IsAnyPlayingOrVisible())
                     yield return null;
 
@@ -1513,13 +1519,13 @@ public class BattleRoomLoader : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning("[BattleRoomLoader] BattleCharacterPanel을 찾지 못해 패널 이동 완료를 기다릴 수 없습니다.", this);
+                Debug.LogWarning("[BattleRoomLoader] BattleCharacterPanel? ?? ?? ?? ?? ??? ??? ? ????.", this);
             }
         }
 
-        // 캐릭터 패널 이동 후 1턴 인트로가 완전히 종료되어야 HUD 가이드를 시작합니다.
-        // 입력을 먼저 열면 가이드가 실행되는 동안 예약 조작이 가능하므로
-        // BattleTurnExecutor가 잠금 상태에서 인트로를 직접 재생하도록 요청합니다.
+        // ??? ?? ?? ? 1? ???? ??? ????? HUD ???? ?????.
+        // ??? ?? ?? ???? ???? ?? ?? ??? ?????
+        // BattleTurnExecutor? ?? ???? ???? ?? ????? ?????.
         if (TutorialBattleSequence.IsPresentationRunning && turnExecutor != null)
             yield return turnExecutor.PlayInitialReservationIntroForTutorial();
 
@@ -1550,8 +1556,8 @@ public class BattleRoomLoader : MonoBehaviour
         {
             if (!tutorialInputPrepared)
                 turnExecutor.SetBattleInputReady(true);
-            // 입력 잠금 중 먼저 선택된 캐릭터는 카메라 포커스가 누락될 수 있습니다.
-            // 일반 전투와 튜토리얼 종료 후 모두 같은 선택 캐릭터로 카메라를 복원합니다.
+            // ?? ?? ? ?? ??? ???? ??? ???? ??? ? ????.
+            // ?? ??? ???? ?? ? ?? ?? ?? ???? ???? ?????.
             EnsureTimelineController();
             timelineController?.RefocusCurrentSelectedCharacterWhenInputReady();
             RelicTrace.Log("[BattleRoomLoader] Battle input ready true after initial monster plan");
@@ -1784,7 +1790,7 @@ public class BattleRoomLoader : MonoBehaviour
         EnsureGridEffectController();
         gridEffectController?.RestoreEffects(gridEffects);
         restoredInitialMonsterCommands = monsterCommands;
-        RelicTrace.Log($"[BattleRoomLoader] 저장된 전투방 초기 그리드 효과 {gridEffects?.Count ?? 0}개를 복원했습니다.", this);
+        RelicTrace.Log($"[BattleRoomLoader] ??? ??? ?? ??? ?? {gridEffects?.Count ?? 0}?? ??????.", this);
         return true;
     }
 
@@ -1882,7 +1888,7 @@ public class BattleRoomLoader : MonoBehaviour
         }
 
         SaveSystem.Instance.UpdateBattleRoomEntryCheckpointResolvedState(gridEffects, monsterCommands);
-        RelicTrace.Log($"[BattleRoomLoader] 전투방 1턴 시작 상태 저장: Grid={gridEffects.Count}, MonsterCommand={monsterCommands.Count}", this);
+        RelicTrace.Log($"[BattleRoomLoader] ??? 1? ?? ?? ??: Grid={gridEffects.Count}, MonsterCommand={monsterCommands.Count}", this);
     }
 
     public void PlanNextMonsterTurns()
@@ -1907,8 +1913,8 @@ public class BattleRoomLoader : MonoBehaviour
             yield break;
         }
 
-        // 사령술은 타임라인 행동이 아니라 턴 시작 특성입니다.
-        // 부활한 몬스터가 이번 턴에 행동을 예약할 수 있도록 플래너보다 먼저 실행합니다.
+        // ???? ???? ??? ??? ? ?? ?????.
+        // ??? ???? ?? ?? ??? ??? ? ??? ????? ?? ?????.
         GridManager necromancyGrid = FindFirstObjectByType<GridManager>(FindObjectsInactive.Include);
         if (necromancyGrid != null)
             MortNecromancyTracker.RespawnAtTurnStart(spawnedMonsterUnits, necromancyGrid);
@@ -2135,7 +2141,7 @@ public class BattleRoomLoader : MonoBehaviour
             if (sameMonsters == null)
                 continue;
 
-            // BattleMonsterSpawner의 Use Monster Name Suffix가 꺼져 있으면 _A, _B를 붙이지 않습니다.
+            // BattleMonsterSpawner? Use Monster Name Suffix? ?? ??? _A, _B? ??? ????.
             bool useSuffix = sameMonsters.Count > 1 &&
                              monsterSpawner != null && monsterSpawner.UseMonsterNameSuffix;
             for (int i = 0; i < sameMonsters.Count; i++)

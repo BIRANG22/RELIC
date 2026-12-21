@@ -764,7 +764,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (battleSectionRect == null)
             battleSectionRect = transform.Find("Battle") as RectTransform;
         if (battleHudRoot == null) battleHudRoot = transform.Find("Battle/CharHUD") ?? transform.Find("CharHUD");
-        if (mapHudRoot == null) mapHudRoot = transform.Find("Map/CharHUD");
+        if (mapHudRoot == null) mapHudRoot = transform.Find("Map/MapSelect/CharHUD") ?? transform.Find("Map/CharHUD");
         if (restHudRoot == null) restHudRoot = transform.Find("Rest/CharHUD");
         panelRectTransform = battleSectionRect;
         ResolveSelectionContentReferences();
@@ -983,6 +983,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void HandlePlayerTurnReturned()
     {
+        if (battleFinished) return;
         isBattleExecutionInProgress = false;
         RefreshShortcutKeyLabels();
 
@@ -1006,6 +1007,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         MoveBattleSlotToDefaultThenReservation();
     }
 
+    private bool battleFinished;
     private bool showingRewardBag;
     private bool endButtonWasActive;
     private CharacterRuntimeData rewardPreview;
@@ -1050,8 +1052,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
             tabs.Locked = false;
             if (visible) tabs.SetTabVisible(1, true);
             tabs.Show(visible ? 1 : 0);
-            // 보상 중에는 가방 탭에 고정해 탭 전환을 막습니다.
-            tabs.Locked = visible;
         }
         if (visible)
             BattleBagPanelUI.RefreshAll();
@@ -1059,10 +1059,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void HandleBattleFinished()
     {
+        // Rewards can open several seconds after the final action.
+        battleFinished = true;
         isBattleExecutionInProgress = false;
-        // 승리 후 보상 처리 중에는 다음 턴 예약 연출을 재생하지 않습니다.
-        // 진행 중인 패널 이동을 중단하고 기본 위치로 즉시 고정합니다.
-        SetPanelAndBattleSlotDefaultImmediate();
+        StopSelectionPanelPositionRefresh();
+        SetTimelineArrowVisibility(0f, false);
+        if (battleSlotRectTransform != null)
+            battleSlotRectTransform.GetComponentInChildren<BattleTimelineBarUI>(true)?.SetCombatSlotsVisible(false);
+        MovePanelToY(reservationPositionY);
     }
 
     private void HandleCharacterSelectionChanged(CharacterRuntimeData runtimeData)
@@ -1114,7 +1118,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void ScheduleSelectionPanelPositionRefresh()
     {
-        if (showingRewardBag) return;
+        if (battleFinished || showingRewardBag) return;
         if (!isActiveAndEnabled)
             return;
 
@@ -1491,9 +1495,18 @@ public class BattleCharacterPanelUI : MonoBehaviour
             UIManager.Instance?.IsConfirmDialogOpen == true || BattleBossCinematicInputGate.IsBlocked)
             return false;
 
-        // 전투 보상 중에는 캐릭터 선택(미리보기 전환 포함)을 막습니다.
+        // 보상 화면의 선택은 타임라인과 카메라를 변경하지 않습니다.
         if (showingRewardBag)
-            return false;
+        {
+            RefreshPartyFromRuntimeStore();
+            if (index < 0 || index >= partyRuntimes.Length || partyRuntimes[index] == null)
+                return false;
+
+            rewardPreview = partyRuntimes[index];
+            Bind(rewardPreview);
+            RefreshPartySelectPortraits(rewardPreview);
+            return true;
+        }
 
         // 행동 실행 중에는 캐릭터 선택을 막습니다.
         BattleTurnExecutor activeExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
@@ -3177,7 +3190,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         // 별도의 강제 리포커스를 호출하지 않습니다.
         yield return AnimatePanelAndBattleSlotRoutine(
             reservationPositionY,
-            battleSlotReservationPositionY,
+            RaisedBattleSlotY,
             battleSlotNormalScale
         );
 
@@ -3186,6 +3199,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void HandleBattleRoomIntroStarted()
     {
+        battleFinished = false;
         // 새 전투방 입장 인트로는 이전 전투 진행 상태를 종료하고
         // BattleSlot을 기본 위치와 크기로 초기화합니다.
         isBattleExecutionInProgress = false;
@@ -3413,7 +3427,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     }
 
     private bool ShouldShowTimelineArrows(float targetY) =>
-        !isBattleExecutionInProgress && Mathf.Approximately(targetY, reservationPositionY);
+        !battleFinished && !showingRewardBag && !isBattleExecutionInProgress && Mathf.Approximately(targetY, reservationPositionY);
 
     private void SetTimelineArrowVisibility(float alpha, bool interactable)
     {
@@ -3493,7 +3507,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private float ResolveBattleSlotTargetY(float panelTargetY)
     {
         return Mathf.Approximately(panelTargetY, reservationPositionY)
-            ? battleSlotReservationPositionY
+            ? RaisedBattleSlotY
             : battleSlotExecutionPositionY;
     }
 
@@ -3810,14 +3824,17 @@ public class BattleCharacterPanelUI : MonoBehaviour
             Refresh();
     }
 
+    private float RaisedBattleSlotY => battleFinished || showingRewardBag
+        ? battleSlotDecorationPositionY : battleSlotReservationPositionY;
+
     internal void SyncBattleSlotWithBackground(float backgroundY, bool battleSectionVisible)
     {
         if (battleSlotRectTransform == null) return;
         Vector2 position = battleSlotRectTransform.anchoredPosition;
         float progress = Mathf.InverseLerp(BattleSceneController.HiddenPanelY,
             BattleSceneController.VisiblePanelY, backgroundY);
-        float targetY = battleSectionVisible && !showingRewardBag
-            ? battleSlotReservationPositionY
+        float targetY = battleSectionVisible
+            ? RaisedBattleSlotY
             : battleSlotDecorationPositionY;
         float y = Mathf.Lerp(battleSlotDefaultPositionY, targetY, progress);
         if (Mathf.Approximately(position.y, y)) return;

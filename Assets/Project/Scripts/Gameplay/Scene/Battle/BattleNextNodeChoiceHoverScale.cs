@@ -86,7 +86,7 @@ public sealed class BattleNextNodeChoiceHoverScale : MonoBehaviour, IPointerEnte
         if (arrowImage == null)
             return;
 
-        bool showArrow = isSelected ||
+        bool showArrow = !isSelected &&
             (highlighted && !UIPanelButton.IsMenuPanelOpen && (choiceButton == null || choiceButton.IsInteractable()));
         float duration = showArrow ? arrowFadeInDuration : arrowFadeOutDuration;
         float progress = Mathf.MoveTowards(arrowProgress, showArrow ? 1f : 0f,

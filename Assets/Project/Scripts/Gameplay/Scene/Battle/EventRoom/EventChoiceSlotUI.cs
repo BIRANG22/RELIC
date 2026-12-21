@@ -13,9 +13,10 @@ public class EventChoiceSlotUI : MonoBehaviour
     [SerializeField] private Button button;
     [SerializeField] private ButtonAnimationCoroutine buttonAnimation;
     [SerializeField] private GameObject disabledRoot;
-    [SerializeField] private Color unavailableBackgroundColor = new Color32(0x15, 0x15, 0x15, 0xFF);
-    private Image background;
-    private Color normalBackgroundColor;
+    private Image background, back;
+    private Color normalBackgroundColor, normalBackColor, normalNameColor, normalDescColor;
+    private bool colorsCached, nameOverridesTags, descOverridesTags;
+    private ColorBlock normalLineColors;
     [SerializeField] private TMP_Text choiceNameText;
     [SerializeField] private TMP_Text choiceDescText;
     [SerializeField] private TMP_Text unavailableReasonText;
@@ -71,10 +72,7 @@ public class EventChoiceSlotUI : MonoBehaviour
         }
 
         // A temporary input lock during the reveal does not change choice eligibility.
-        if (background == null && button != null && button.TryGetComponent(out background))
-            normalBackgroundColor = background.color;
-        if (background != null && background != button.targetGraphic)
-            background.color = selectable ? normalBackgroundColor : unavailableBackgroundColor;
+        ApplyChoiceColors(selectable);
 
         boundSelectable = selectable;
         boundChoice = choice;
@@ -106,6 +104,66 @@ public class EventChoiceSlotUI : MonoBehaviour
         // Reveal only after every label and interaction state has been updated.
         if (root != null && !root.activeSelf)
             root.SetActive(true);
+    }
+
+    private void ApplyChoiceColors(bool selectable)
+    {
+        if (!colorsCached)
+        {
+            background = GetComponent<Image>();
+            back = (transform.Find("Mask/Back") ?? transform.Find("Back"))?.GetComponent<Image>();
+            if (background != null) normalBackgroundColor = background.color;
+            if (back != null) normalBackColor = back.color;
+            if (choiceNameText != null)
+            {
+                normalNameColor = choiceNameText.color;
+                nameOverridesTags = choiceNameText.overrideColorTags;
+            }
+            if (choiceDescText != null)
+            {
+                normalDescColor = choiceDescText.color;
+                descOverridesTags = choiceDescText.overrideColorTags;
+            }
+            if (button != null && button.targetGraphic is Image line && line.name == "Line")
+            {
+                // Bake the old image tint into resting states only, so hover uses the full button color.
+                normalLineColors = button.colors;
+                normalLineColors.normalColor *= line.color;
+                normalLineColors.pressedColor *= line.color;
+                normalLineColors.disabledColor *= line.color;
+                // Match UI_line's average edge intensity (154) to Event_Frame (244) without changing the hue.
+                const float frameAlphaRatio = 154f / 244f;
+                Color hover = normalLineColors.highlightedColor;
+                hover.a *= frameAlphaRatio;
+                normalLineColors.highlightedColor = hover;
+                Color selected = normalLineColors.selectedColor;
+                selected.a *= frameAlphaRatio;
+                normalLineColors.selectedColor = selected;
+                line.color = Color.white;
+            }
+            colorsCached = true;
+        }
+
+        if (button != null && button.targetGraphic is Image target && target.name == "Line")
+        {
+            ColorBlock colors = normalLineColors;
+            if (!selectable) colors.disabledColor = new Color32(0x22, 0x22, 0x22, 255);
+            button.colors = colors;
+        }
+        if (background != null)
+            background.color = selectable ? normalBackgroundColor : new Color32(0x11, 0x11, 0x11, 255);
+        if (back != null)
+            back.color = selectable ? normalBackColor : new Color32(0x99, 0x99, 0x99, 255);
+        if (choiceNameText != null)
+        {
+            choiceNameText.overrideColorTags = !selectable || nameOverridesTags;
+            choiceNameText.color = selectable ? normalNameColor : new Color32(0x77, 0x77, 0x77, 255);
+        }
+        if (choiceDescText != null)
+        {
+            choiceDescText.overrideColorTags = !selectable || descOverridesTags;
+            choiceDescText.color = selectable ? normalDescColor : new Color32(0x66, 0x66, 0x66, 255);
+        }
     }
 
     public void SetInteractable(bool interactable)

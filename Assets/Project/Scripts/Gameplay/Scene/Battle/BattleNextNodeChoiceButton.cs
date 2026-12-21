@@ -25,9 +25,8 @@ public class BattleNextNodeChoiceButton : MonoBehaviour, IPointerEnterHandler, I
     private Action<int, bool> onNodeHoverChanged;
     private bool pointerHovered;
 
-    private AnimatorOverrideController overrideController;
-    private AnimationClip originalClip;
-    private AnimationClip pendingClip;
+    private AnimationClip boundClip;
+    private bool playPending;
     private BattleNextNodeChoiceHoverScale hoverScale;
 
     private void Awake()
@@ -50,45 +49,28 @@ public class BattleNextNodeChoiceButton : MonoBehaviour, IPointerEnterHandler, I
         }
     }
 
-    private void Update()
+    private void OnEnable()
     {
-        // The parent button can be enabled before the child Animator has awakened.
-        if (pendingClip != null && animator != null && animator.isActiveAndEnabled && animator.isInitialized)
-            TryPlayPendingClip();
+        playPending = boundClip != null;
     }
 
-    private bool EnsureOverrideController()
+    private void Update()
     {
-        if (animator == null)
-            return false;
+        // The child Animator may not have awakened when its parent was enabled.
+        if (!playPending || animator == null || !animator.isActiveAndEnabled || !animator.isInitialized)
+            return;
 
-        if (!animator.isActiveAndEnabled || !animator.gameObject.activeInHierarchy)
-            return false;
-
-        if (overrideController != null && originalClip != null)
+        playPending = false;
+        // Each flag_animator state has the same name as its sprite clip.
+        int state = Animator.StringToHash("Base Layer." + boundClip.name);
+        if (!animator.HasState(0, state))
         {
-            if (animator.runtimeAnimatorController != overrideController)
-                animator.runtimeAnimatorController = overrideController;
-
-            return true;
+            Debug.LogWarning($"Missing NodeIcon animator state for {boundClip.name}", this);
+            return;
         }
 
-        RuntimeAnimatorController controller = animator.runtimeAnimatorController;
-        if (controller == null)
-            return false;
-
-        overrideController = new AnimatorOverrideController(controller);
-
-        AnimationClip[] clips = overrideController.animationClips;
-        if (clips == null || clips.Length == 0)
-        {
-            overrideController = null;
-            return false;
-        }
-
-        originalClip = clips[0];
-        animator.runtimeAnimatorController = overrideController;
-        return true;
+        animator.Play(state, 0, 0f);
+        animator.Update(0f);
     }
 
     public void ConfigureGeneratedUi(Image generatedIcon)
@@ -96,8 +78,7 @@ public class BattleNextNodeChoiceButton : MonoBehaviour, IPointerEnterHandler, I
         iconImage = generatedIcon;
         animator = iconImage != null ? iconImage.GetComponent<Animator>() : null;
 
-        overrideController = null;
-        originalClip = null;
+        playPending = boundClip != null;
     }
 
     public void Bind(
@@ -114,15 +95,9 @@ public class BattleNextNodeChoiceButton : MonoBehaviour, IPointerEnterHandler, I
             hoverScale = GetComponent<BattleNextNodeChoiceHoverScale>();
 
         hoverScale?.SetSelected(false);
+        boundClip = GetNodeAnimationClip(node);
+        playPending = boundClip != null;
         gameObject.SetActive(node != null);
-
-        if (node == null)
-        {
-            pendingClip = null;
-            return;
-        }
-
-        pendingClip = GetNodeAnimationClip(node);
     }
 
     private AnimationClip GetNodeAnimationClip(
@@ -143,34 +118,14 @@ public class BattleNextNodeChoiceButton : MonoBehaviour, IPointerEnterHandler, I
         };
     }
 
-    private void TryPlayPendingClip()
-    {
-        if (pendingClip == null || animator == null)
-            return;
-
-        if (!animator.isActiveAndEnabled || !animator.gameObject.activeInHierarchy)
-            return;
-
-        if (!EnsureOverrideController() || originalClip == null)
-            return;
-
-        AnimationClip clip = pendingClip;
-        pendingClip = null;
-
-        overrideController[originalClip] = clip;
-
-        animator.Rebind();
-        animator.Update(0f);
-        animator.Play(0, 0, 0f);
-    }
-
     public void Clear()
     {
         ResetNodeHover();
         onNodeHoverChanged = null;
         nodeIndex = -1;
         onSelected = null;
-        pendingClip = null;
+        boundClip = null;
+        playPending = false;
 
         if (hoverScale == null)
             hoverScale = GetComponent<BattleNextNodeChoiceHoverScale>();

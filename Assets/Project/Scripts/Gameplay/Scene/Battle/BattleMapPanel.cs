@@ -10,6 +10,7 @@ public class BattleMapPanel : MonoBehaviour
     [Header("View")]
     [SerializeField] private MapViewSpawner mapViewSpawner;
     [SerializeField] private ScrollRect mapScrollRect;
+    [SerializeField] private BattleErosionSelectedLevelsUI erosionTabs;
     [SerializeField] private BattleNextNodeSelectionPanel nextNodeSelectionPanel;
     [SerializeField] private BattleMapPartyInfoPresenter partyInfoPresenter;
     [SerializeField] private BattleMapNodeInfoPresenter nodeInfoPresenter;
@@ -33,6 +34,7 @@ public class BattleMapPanel : MonoBehaviour
     public void Open(MapRuntimeData mapRuntime, bool waitForReveal = false)
     {
         isNextNodeSelectionProcessing = false;
+        erosionTabs?.ResetMapTab();
         gameObject.SetActive(true);
         Prepare(mapRuntime);
         MapRoomSelectionResolver.PrepareExpeditionChoices(runtime, DataManager.Instance?.MapDatabase?.GetAll());
@@ -323,6 +325,7 @@ public class BattleMapPanel : MonoBehaviour
         }
 
         isNextNodeSelectionProcessing = true;
+        erosionTabs?.ResetMapTab(lockForTravel: true);
         nextNodeSelectionPanel?.LockInputAfterSelection();
 
         // 선택지 클릭 직후 방 전환을 시작하지 않고, 지도상의 실제 노드에
