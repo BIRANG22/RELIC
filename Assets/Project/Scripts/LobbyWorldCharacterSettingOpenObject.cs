@@ -14,11 +14,13 @@ public sealed class LobbyWorldCharacterSettingOpenObject : MonoBehaviour
 
     private Coroutine selectRoutine;
 
-    private void Awake()
+    private IEnumerator Start()
     {
         ResolveSettingIfNeeded();
         if (spawnPoints == null)
-            return;
+            yield break;
+        while (DataManager.Instance == null || DataManager.Instance.CharacterDatabase.GetAll().Count == 0)
+            yield return null;
         foreach (LobbyCharacterSpawnPoint point in spawnPoints)
             if (point != null)
                 point.Initialize(this);

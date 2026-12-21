@@ -4370,7 +4370,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373522
-    m_Localized: "Obtenci\xF3n de recursos +{0}% / Obtenci\xF3n de EXP +{0}%"
+    m_Localized: "Obtenci\xF3n de recursos +{0}% / Obtenci\xF3n de EXP +{1}%"
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373523
@@ -4577,6 +4577,10 @@ MonoBehaviour:
     m_Localized: "\xBFQuieres comprar este artefacto?"
     m_Metadata:
       m_Items: []
+  - m_Id: 31312692526686213
+    m_Localized: "\u00BFSubir de nivel a este mercenario?"
+    m_Metadata:
+      m_Items: []
   - m_Id: 31312692526686212
     m_Localized: "\xBFQuieres activar este fragmento?"
     m_Metadata:
@@ -4758,7 +4762,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825232
-    m_Localized: Las ranuras de runas se desbloquean en el nivel {0}.
+    m_Localized: "A\u00FAn no se ha desbloqueado."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825239
@@ -4794,7 +4798,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825236
-    m_Localized: "Esta ranura de runa est\xE1 bloqueada."
+    m_Localized: "A\u00FAn no se ha desbloqueado."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825235
@@ -4802,7 +4806,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825237
-    m_Localized: Puedes usar ranuras de runas a partir del nivel {0}.
+    m_Localized: "A\u00FAn no se ha desbloqueado."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019526
@@ -4810,11 +4814,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825226
-    m_Localized: "Esta habilidad a\xFAn no est\xE1 disponible."
+    m_Localized: "A\u00FAn no se ha desbloqueado."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825225
-    m_Localized: Puedes usar recuerdos a partir del nivel {0}.
+    m_Localized: "A\u00FAn no se ha desbloqueado."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019525

@@ -99,6 +99,14 @@ public static class LobbyBattleEntryService
         if (DataManager.Instance == null)
             return LobbyBattleEntryResult.Fail("DataManager is missing.");
 
+        var party = DataManager.Instance.PartyRuntimeStore;
+        if (party != null)
+        {
+            for (int i = 0; i < party.MaxPartyCountValue; i++)
+                if (LobbyCharacterAccess.IsLocked(party.GetCharacterId(i)))
+                    return LobbyBattleEntryResult.Fail(GameLocalization.Get(LocalizationKeys.Warning.SkillLockedLevel));
+        }
+
         if (GameManager.Instance == null || GameManager.Instance.StateMachine == null)
             return LobbyBattleEntryResult.Fail("GameManager state machine is missing.");
 

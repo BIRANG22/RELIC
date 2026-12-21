@@ -1109,8 +1109,8 @@ Camera:
   m_GameObject: {fileID: 596459990}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -1774,6 +1774,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   firstState: 2
   defaultLanguageCode: en
+  startupLogo: {fileID: 21300000, guid: e025ba9f11b8a18408a8c2b72affb03b, type: 3}
   loadingIndicator:
     diameter: 64
     bottomRightMargin: {x: 48, y: 48}
@@ -2645,7 +2646,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbb89193684c62b47b6b500878ab5d60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  debugKey: 96
+  debugKey: 92
 --- !u!4 &1902819227
 Transform:
   m_ObjectHideFlags: 0
@@ -3593,7 +3594,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ea084c7066464e499621657802f3c88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  toggleKey: 92
+  toggleKey: 47
   resetQuestKey: 8
   canvas: {fileID: 2102000014}
   panelRoot: {fileID: 2102000020}
@@ -3998,7 +3999,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "` : \uC774 \uD328\uB110 \uC5F4\uAE30/\uB2EB\uAE30"
+  m_text: "/ : \uC774 \uD328\uB110 \uC5F4\uAE30/\uB2EB\uAE30"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: badcbc82805d1f342a431daf8589608c, type: 2}
   m_sharedMaterial: {fileID: -7555710420834941891, guid: 561f3002d19400a47bae19552e5b0ed5, type: 2}

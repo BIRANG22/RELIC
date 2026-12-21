@@ -119,6 +119,7 @@ public static class LocalizationKeys
         public const string AbandonConfirm = "dialog.expedition.abandon_confirm";
         public const string PurchaseConfirm = "dialog.purchase.confirm";
         public const string RelicPurchaseConfirm = "dialog.relic.purchase_confirm";
+        public const string CharacterGrowthConfirm = "dialog.character.growth_confirm";
         public const string RuneActivateConfirm = "dialog.rune.activate_confirm";
     }
 

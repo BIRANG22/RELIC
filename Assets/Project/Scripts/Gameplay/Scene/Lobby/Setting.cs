@@ -43,14 +43,18 @@ public class Setting : MonoBehaviour
 
     [Header("Character Level UI")]
     [SerializeField] private TMP_Text characterLevelText;
+    [SerializeField] private TMP_Text cumulativeExpText;
     [SerializeField] private TMP_Text characterExpText;
+    [SerializeField] private Image expFill;
+    [SerializeField] private Button expButton;
+    private TMP_Text expButtonLabel;
+    private string growthButtonText;
 
     [Header("Character Level Number Change Effect")]
     [Tooltip("??/??? ??? ?? ? ?? ??? ? ??? ??? ???? ?????.")]
     [SerializeField, Min(0f)] private float levelNumberChangeDuration = 0.2f;
 
     [Header("Test Level Settings")]
-    [SerializeField] private int testExpPerLevel = 1000;
     [SerializeField] private int maxTestLevel = 30;
     [SerializeField] private Button testLevelUpButton;
     [SerializeField] private Button testLevelDownButton;
@@ -108,6 +112,9 @@ public class Setting : MonoBehaviour
     [SerializeField] private SettingWarningUI warningUI;
 
     private string currentCharacterId;
+    private GameObject unlockChar;
+    private TMP_Text unlockConditionText;
+    private bool IsLockedPreview => LobbyCharacterAccess.IsLocked(currentCharacterId);
     private CharacterMasterData currentMasterData;
     private CharacterRuntimeData currentRuntimeData;
 
@@ -174,6 +181,20 @@ public class Setting : MonoBehaviour
             runeSettingPanelScript.SetSettingController(this);
 
         InitPresetButtons();
+        unlockChar = transform.Find("UnlockChar")?.gameObject;
+        unlockConditionText = transform.Find("UnlockChar/Text")?.GetComponent<TMP_Text>();
+        if (unlockChar != null)
+        {
+            foreach (var graphic in unlockChar.GetComponentsInChildren<Graphic>(true))
+                graphic.raycastTarget = false;
+            unlockChar.SetActive(false);
+        }
+        if (expButton != null)
+        {
+            expButtonLabel = expButton.transform.Find("Label")?.GetComponent<TMP_Text>();
+            growthButtonText = expButtonLabel != null ? expButtonLabel.text : string.Empty;
+            expButton.onClick.AddListener(RequestGrowthOrUnlock);
+        }
         InitTestLevelHoldButtons();
     }
 
@@ -851,6 +872,7 @@ public class Setting : MonoBehaviour
 
     public void SelectPreset(int presetIndex)
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null)
         {
             ShowWarning(GameLocalization.Get(LocalizationKeys.Warning.SelectCharacterFirst));
@@ -1033,6 +1055,9 @@ public class Setting : MonoBehaviour
         currentCharacterId = null;
         currentMasterData = null;
         currentRuntimeData = null;
+        if (unlockChar != null) unlockChar.SetActive(false);
+        if (expButton != null) expButton.interactable = false;
+        if (expButtonLabel != null) expButtonLabel.text = growthButtonText;
         currentPartyIndex = -1;
 
         // ??? ??? ?? ?? ??? ???? ???? ??? ???
@@ -1052,11 +1077,9 @@ public class Setting : MonoBehaviour
         hasDisplayedLevelValues = false;
         displayedLevelCharacterId = null;
 
-        if (characterLevelText != null)
-            characterLevelText.text = "LV.1";
-
-        if (characterExpText != null)
-            characterExpText.text = "EXP 0";
+        displayedLevel = 1;
+        displayedExp = 0;
+        ApplyDisplayedLevelValues();
 
         if (skillSettingPanelScript != null)
             skillSettingPanelScript.ClearForEmptyCharacter();
@@ -1070,13 +1093,133 @@ public class Setting : MonoBehaviour
         RefreshPresetButtons();
     }
 
+    internal void RefreshUnlockPreview()
+    {
+        if (isActiveAndEnabled && IsLockedPreview) RefreshCharacterLevelInfo();
+    }
+
+    private void TryUnlockInes()
+    {
+        var data = DataManager.Instance;
+        var player = data?.PlayerRuntimeStore?.Data;
+        var character = currentRuntimeData;
+        if (player == null || data.CharacterRuntimeStore.Get(currentCharacterId) != character)
+            return;
+        if (!LobbyCharacterAccess.GetInesProgress(out _, out _))
+        {
+            RefreshCharacterLevelInfo();
+            ShowWarning(GameLocalization.Get("warning.character.unlock_requirements",
+                "\uD574\uAE08 \uC870\uAC74\uC744 \uCDA9\uC871\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."));
+            return;
+        }
+
+        bool previous = character.IsUnlocked;
+        player.InesUnlocked = true;
+        character.IsUnlocked = true;
+        if (SaveSystem.Instance?.SaveCurrentProgress() != true)
+        {
+            player.InesUnlocked = false;
+            character.IsUnlocked = previous;
+            ShowWarning(GameLocalization.Get(LocalizationKeys.SystemMessage.SaveFailed));
+            return;
+        }
+
+        RefreshAllPanels();
+        foreach (var point in FindObjectsByType<LobbyCharacterSpawnPoint>(FindObjectsSortMode.None))
+            if (point.CharacterId == currentCharacterId) point.Spawn();
+        foreach (var picker in FindObjectsByType<CharPick>(FindObjectsSortMode.None))
+            picker.RefreshReadyAvailability();
+    }
+    private void RequestGrowthOrUnlock()
+    {
+        if (currentRuntimeData == null || characterSettingClosing) return;
+        if (IsLockedPreview)
+        {
+            TryUnlockInes();
+            return;
+        }
+        var ui = UIManager.Instance;
+        var character = currentRuntimeData;
+        if (ui == null || ui.IsConfirmDialogOpen || character == null || characterSettingClosing)
+            return;
+
+        int level = character.Level;
+        int exp = character.Exp;
+        int price = BattleStageClearExperienceService.GetGrowthCost(character);
+        if (price == 0)
+        {
+            ShowWarning(GameLocalization.Get(LocalizationKeys.Warning.MaxLevel));
+            return;
+        }
+
+        if (!CanAffordGrowth(price)) return;
+        string message = GameLocalization.Get(LocalizationKeys.Dialog.CharacterGrowthConfirm)
+            + $"\n<size=24>Lv.{level} \u2192 Lv.{level + 1}</size>";
+        ui.ShowConfirmDialog(message, () =>
+        {
+            ui.HideConfirmDialog();
+            if (this == null || !isActiveAndEnabled || characterSettingClosing ||
+                currentRuntimeData != character || character.Level != level || character.Exp != exp ||
+                DataManager.Instance?.CharacterRuntimeStore?.Get(currentCharacterId) != character)
+                return;
+
+            if (!CanAffordGrowth(price)) return;
+            var lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
+            lobby.BlueDustium -= price;
+            character.Level = level + 1;
+            character.Exp = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(character.Level);
+            if (SaveSystem.Instance?.SaveCurrentProgress() != true)
+            {
+                lobby.BlueDustium += price;
+                character.Level = level;
+                character.Exp = exp;
+                ShowWarning(GameLocalization.Get(LocalizationKeys.SystemMessage.SaveFailed));
+                return;
+            }
+
+            LobbyBlueDustiumHudUI.RefreshAll();
+            RefreshAfterLevelChanged();
+        }, ui.HideConfirmDialog, price, blueDustiumCost: true);
+    }
+
+    private bool CanAffordGrowth(int price)
+    {
+        var lobby = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
+        if (lobby != null && lobby.BlueDustium >= price) return true;
+        ShowWarning(SettingWarningUI.GetInsufficientBlueDustiumMessage());
+        return false;
+    }
+
     private void RefreshCharacterLevelInfo()
     {
         if (currentRuntimeData == null)
             return;
 
+        bool locked = IsLockedPreview;
+        if (expButtonLabel != null)
+            expButtonLabel.text = locked ? "\uD574\uAE08" : growthButtonText;
+        if (locked)
+        {
+            LobbyCharacterAccess.GetInesProgress(out int count, out int relics);
+            if (unlockConditionText != null)
+            {
+                unlockConditionText.richText = true;
+                unlockConditionText.overrideColorTags = false;
+                string levelLine = $"\uC6A9\uBCD1 {LobbyCharacterAccess.RequiredMercenaries}\uBA85\uC758 \uB808\uBCA8 {LobbyCharacterAccess.RequiredLevel} \uB2EC\uC131 ({count}/{LobbyCharacterAccess.RequiredMercenaries})";
+                string relicLine = $"\uC720\uBB3C {LobbyCharacterAccess.RequiredRelics}\uC885 \uBC1C\uACAC ({relics}/{LobbyCharacterAccess.RequiredRelics})";
+                if (count >= LobbyCharacterAccess.RequiredMercenaries)
+                    levelLine = $"<color=#DDDDDD>{levelLine}</color>";
+                if (relics >= LobbyCharacterAccess.RequiredRelics)
+                    relicLine = $"<color=#DDDDDD>{relicLine}</color>";
+                unlockConditionText.text = levelLine + "\n" + relicLine;
+                unlockConditionText.gameObject.SetActive(true);
+            }
+        }
+        if (expButton != null)
+            expButton.interactable = locked || BattleStageClearExperienceService.GetGrowthCost(currentRuntimeData) > 0;
+        if (unlockChar != null) unlockChar.SetActive(locked);
         int targetLevel = Mathf.Max(1, currentRuntimeData.Level);
-        int targetExp = Mathf.Max(0, currentRuntimeData.Exp);
+        int targetExp = BattleStageClearExperienceService.NormalizeStoredCumulativeExperience(currentRuntimeData, targetLevel);
         bool characterChanged = !string.Equals(displayedLevelCharacterId, currentCharacterId, System.StringComparison.Ordinal);
 
         if (!Application.isPlaying || !hasDisplayedLevelValues || characterChanged || levelNumberChangeDuration <= 0f)
@@ -1109,7 +1252,6 @@ public class Setting : MonoBehaviour
 
     private IEnumerator AnimateLevelNumberValues(int targetLevel, int targetExp)
     {
-        int startLevel = displayedLevel;
         int startExp = displayedExp;
         int safeTargetLevel = Mathf.Max(1, targetLevel);
         int safeTargetExp = Mathf.Max(0, targetExp);
@@ -1120,8 +1262,8 @@ public class Setting : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float progress = Mathf.Clamp01(elapsed / levelNumberChangeDuration);
 
-            displayedLevel = Mathf.RoundToInt(Mathf.Lerp(startLevel, safeTargetLevel, progress));
             displayedExp = Mathf.RoundToInt(Mathf.Lerp(startExp, safeTargetExp, progress));
+            displayedLevel = BattleStageClearExperienceService.CalculateLevelFromCumulativeExperience(displayedExp);
             ApplyDisplayedLevelValues();
 
             yield return null;
@@ -1139,8 +1281,17 @@ public class Setting : MonoBehaviour
         if (characterLevelText != null)
             characterLevelText.text = "LV." + Mathf.Max(1, displayedLevel);
 
+        int required = BattleStageClearExperienceService.GetRequiredExperienceForNextLevel(displayedLevel);
+        int levelStart = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(displayedLevel);
+        int current = Mathf.Clamp(displayedExp - levelStart, 0, required);
+        bool maxLevel = required == 0;
+
+        if (cumulativeExpText != null)
+            cumulativeExpText.text = "EXP " + displayedExp.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
         if (characterExpText != null)
-            characterExpText.text = "EXP " + Mathf.Max(0, displayedExp);
+            characterExpText.text = maxLevel ? "MAX" : System.FormattableString.Invariant($"{current:N0} / {required:N0}");
+        if (expFill != null)
+            expFill.fillAmount = maxLevel ? 1f : (float)current / required;
     }
 
     private void StopLevelNumberChangeCoroutine()
@@ -1171,6 +1322,7 @@ public class Setting : MonoBehaviour
 
     public void OnClickTestLevelDown()
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null)
         {
             ShowWarning(GameLocalization.Get(LocalizationKeys.Warning.SelectCharacterFirst));
@@ -1184,6 +1336,7 @@ public class Setting : MonoBehaviour
 
     public void OnClickTestLevelUp()
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null)
         {
             ShowWarning(GameLocalization.Get(LocalizationKeys.Warning.SelectCharacterFirst));
@@ -1208,6 +1361,7 @@ public class Setting : MonoBehaviour
 
     public void SetTestLevelDirect(int level)
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null)
         {
             ShowWarning(GameLocalization.Get(LocalizationKeys.Warning.SelectCharacterFirst));
@@ -1229,9 +1383,8 @@ public class Setting : MonoBehaviour
             return;
 
         int safeLevel = Mathf.Clamp(currentRuntimeData.Level, 1, GetSafeMaxTestLevel());
-        int safeExpPerLevel = Mathf.Max(0, testExpPerLevel);
         currentRuntimeData.Level = safeLevel;
-        currentRuntimeData.Exp = (safeLevel - 1) * safeExpPerLevel;
+        currentRuntimeData.Exp = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(safeLevel);
     }
 
     private int GetSafeMaxTestLevel()

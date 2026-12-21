@@ -64,6 +64,7 @@ public class RuneSettingPanel : MonoBehaviour
     private Color runeTooltipDefaultLineColor;
     private bool hasRuneTooltipDefaultLineColor;
     private string currentCharacterId;
+    internal bool IsLockedPreview => LobbyCharacterAccess.IsLocked(currentCharacterId);
     private CharacterMasterData currentMasterData;
     private CharacterRuntimeData currentRuntimeData;
 
@@ -71,6 +72,7 @@ public class RuneSettingPanel : MonoBehaviour
     private RuneSlotButton selectedRuneSlot;
     private RuneData selectedPurchaseRune;
     private RuneData currentDisplayedRune;
+    private RectTransform tooltipSource;
 
     // RuneIconSelectPanel <-> RuneSettingPanel drag & drop state
     private RuneData draggedRune;
@@ -292,12 +294,7 @@ public class RuneSettingPanel : MonoBehaviour
             RefreshCurrentRuneView();
 
         if (currentDisplayedRune != null && runeTooltipPanel != null && runeTooltipPanel.activeInHierarchy)
-        {
-            if (runeTooltipNameText != null)
-                runeTooltipNameText.text = GameDataLocalization.RuneName(currentDisplayedRune);
-            if (runeTooltipDescriptionText != null)
-                SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(runeTooltipDescriptionText, BuildRuneEffectText(currentDisplayedRune));
-        }
+            RefreshRuneTooltipContent(currentDisplayedRune);
     }
 
     public void RefreshByCurrentLevel()
@@ -312,13 +309,36 @@ public class RuneSettingPanel : MonoBehaviour
 
     private void RefreshCurrentRuneView()
     {
-        ApplyRuneSlotUnlockState();
-        LoadCurrentRuneSetting();
+        if (IsLockedPreview)
+            ShowLockedRuneSlots();
+        else
+        {
+            ApplyRuneSlotUnlockState();
+            LoadCurrentRuneSetting();
+        }
         RefreshRuneIconButtons();
+    }
+
+    private void ShowLockedRuneSlots()
+    {
+        if (runeSlotButtons == null) return;
+        for (int i = 0; i < runeSlotButtons.Length; i++)
+        {
+            var slot = runeSlotButtons[i];
+            if (slot == null) continue;
+            // Keep existing rune data available to hover without modifying the saved loadout.
+            string id = GetRuntimeRuneId(i);
+            RuneData rune = null;
+            if (!string.IsNullOrWhiteSpace(id))
+                DataManager.Instance.RuneDatabase.TryGet(id, out rune);
+            slot.SetLocked(true);
+            slot.SetRune(rune);
+        }
     }
 
     private void LoadCurrentRuneSetting()
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null)
             return;
 
@@ -379,7 +399,7 @@ public class RuneSettingPanel : MonoBehaviour
 
             int requiredLevel = GetRuneSlotRequiredLevel(i);
             bool unlocked = requiredLevel <= 0 || characterLevel >= requiredLevel;
-            runeSlotButtons[i].SetLocked(!unlocked);
+            runeSlotButtons[i].SetLocked(!unlocked, requiredLevel);
 
             if (!unlocked)
                 runeSlotButtons[i].SetRune(null);
@@ -396,13 +416,14 @@ public class RuneSettingPanel : MonoBehaviour
             if (runeSlotButtons[i] == null)
                 continue;
 
-            bool locked = GetRuneSlotRequiredLevel(i) > 1;
-            runeSlotButtons[i].SetLocked(locked);
+            int requiredLevel = GetRuneSlotRequiredLevel(i);
+            runeSlotButtons[i].SetLocked(requiredLevel > 1, requiredLevel);
         }
     }
 
     private void SaveCurrentRuneSetting()
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null)
             return;
 
@@ -577,14 +598,14 @@ public class RuneSettingPanel : MonoBehaviour
 
     private void RebuildDynamicRuneIconButtons(RuneData[] candidates)
     {
-        ClearGeneratedRuneIconButtons();
-
         if (candidates == null || runeIconButtonSlotPrefab == null)
         {
+            ClearGeneratedRuneIconButtons();
             runeIconButtons = Array.Empty<RuneIconButton>();
             return;
         }
 
+        int used = 0;
         for (int i = 0; i < candidates.Length; i++)
         {
             RuneData runeData = candidates[i];
@@ -595,7 +616,20 @@ public class RuneSettingPanel : MonoBehaviour
             if (parent == null)
                 continue;
 
-            RuneIconButton item = Instantiate(runeIconButtonSlotPrefab, parent);
+            // Rebind in place so a stationary pointer keeps the same tooltip source.
+            RuneIconButton item = used < generatedRuneIconButtons.Count ? generatedRuneIconButtons[used] : null;
+            if (item == null || item.transform.parent != parent)
+            {
+                if (item != null)
+                {
+                    item.gameObject.SetActive(false);
+                    Destroy(item.gameObject);
+                }
+                item = Instantiate(runeIconButtonSlotPrefab, parent);
+                if (used < generatedRuneIconButtons.Count) generatedRuneIconButtons[used] = item;
+                else generatedRuneIconButtons.Add(item);
+            }
+            used++;
             item.name = "RuneIconButtonSlot_" + runeData.RuneId;
             item.gameObject.SetActive(true);
             item.Init(this);
@@ -608,22 +642,23 @@ public class RuneSettingPanel : MonoBehaviour
             bool purchased = !isCommon || IsCommonRunePurchased(runeData);
             item.SetPurchaseState(isCommon, purchased, false);
 
-            generatedRuneIconButtons.Add(item);
         }
 
+        ClearGeneratedRuneIconButtons(used);
         runeIconButtons = generatedRuneIconButtons.ToArray();
     }
 
-    private void ClearGeneratedRuneIconButtons()
+    private void ClearGeneratedRuneIconButtons(int keep = 0)
     {
-        for (int i = 0; i < generatedRuneIconButtons.Count; i++)
+        for (int i = keep; i < generatedRuneIconButtons.Count; i++)
         {
             RuneIconButton item = generatedRuneIconButtons[i];
-            if (item != null)
-                Destroy(item.gameObject);
+            if (item == null) continue;
+            item.gameObject.SetActive(false);
+            Destroy(item.gameObject);
         }
 
-        generatedRuneIconButtons.Clear();
+        generatedRuneIconButtons.RemoveRange(keep, generatedRuneIconButtons.Count - keep);
     }
 
     private RuneData[] GetCurrentRuneCandidates()
@@ -811,7 +846,7 @@ public class RuneSettingPanel : MonoBehaviour
 
     public bool TryBeginRuneDrag(RuneData runeData, RuneSlotButton sourceSlot, Image sourceImage, PointerEventData eventData)
     {
-        if (!runeSelectPanelAllowed || currentRuntimeData == null || currentMasterData == null)
+        if (IsLockedPreview || !runeSelectPanelAllowed || currentRuntimeData == null || currentMasterData == null)
             return false;
 
         if (sourceSlot != null)
@@ -868,7 +903,7 @@ public class RuneSettingPanel : MonoBehaviour
 
     public void DropDraggedRuneOnSlot(RuneSlotButton targetSlot)
     {
-        if (draggedRune == null || targetSlot == null)
+        if (IsLockedPreview || draggedRune == null || targetSlot == null)
             return;
 
         // 슬롯 위에 놓은 경우에는 장착 성공 여부와 관계없이 '슬롯 밖 드랍'으로 처리하지 않습니다.
@@ -1015,6 +1050,7 @@ public class RuneSettingPanel : MonoBehaviour
 
     public void TryEquipRuneToFirstEmptySlot(RuneData runeData)
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null || currentMasterData == null)
         {
             ShowWarning(GameLocalization.Get(LocalizationKeys.Warning.SelectCharacterFirst));
@@ -1026,8 +1062,6 @@ public class RuneSettingPanel : MonoBehaviour
             ShowWarning(GameLocalization.Get(LocalizationKeys.Warning.NoRuneSelected));
             return;
         }
-
-        currentDisplayedRune = runeData;
 
         if (IsRuneLockedForCurrentState(runeData))
         {
@@ -1098,6 +1132,7 @@ public class RuneSettingPanel : MonoBehaviour
 
     public void TrySelectRuneIcon(RuneData runeData, bool locked, int requiredLevel)
     {
+        if (IsLockedPreview) return;
         if (runeData == null)
             return;
 
@@ -1437,6 +1472,7 @@ public class RuneSettingPanel : MonoBehaviour
 
     public void UnequipRune(RuneData runeData)
     {
+        if (IsLockedPreview) return;
         if (runeData == null)
         {
             ShowWarning(GameLocalization.Get(LocalizationKeys.Warning.NoRuneToUnequip));
@@ -1480,6 +1516,7 @@ public class RuneSettingPanel : MonoBehaviour
 
     public void UnequipRuneFromSlot(RuneSlotButton slotButton)
     {
+        if (IsLockedPreview) return;
         // 프리뷰 탭에서는 장착 룬 정보만 확인하며 클릭 동작은 막는다.
         if (!runeSelectPanelAllowed)
             return;
@@ -1617,6 +1654,7 @@ public class RuneSettingPanel : MonoBehaviour
 
     private bool IsRuneLockedForCurrentState(RuneData runeData)
     {
+        if (IsLockedPreview) return true;
         if (runeData == null)
             return true;
 
@@ -1842,25 +1880,51 @@ public class RuneSettingPanel : MonoBehaviour
         if (runeTooltipPanel == null || runeTooltipCanvasGroup == null)
             return;
 
+        tooltipSource = sourceRect;
         currentDisplayedRune = runeData;
 
+        if (!runeTooltipPanel.activeSelf)
+            runeTooltipPanel.SetActive(true);
+
+        RefreshRuneTooltipContent(runeData);
+        StartRuneTooltipFade(1f, runeTooltipFadeInDuration, false);
+    }
+
+    private void RefreshRuneTooltipContent(RuneData runeData)
+    {
         if (runeTooltipNameText != null)
+        {
+            LocaleTMPFontGuard.Prepare(runeTooltipNameText);
             runeTooltipNameText.text = GameDataLocalization.RuneName(runeData);
+            runeTooltipNameText.SetAllDirty();
+            runeTooltipNameText.ForceMeshUpdate(true, true);
+        }
 
         if (runeTooltipDescriptionText != null)
             SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(runeTooltipDescriptionText, BuildRuneEffectText(runeData));
 
         ApplyRuneTooltipLineColor(runeData.Rarity);
+        LobbySlotTooltipPosition.Place(runeTooltipPanel.transform as RectTransform, tooltipSource);
+    }
 
-        if (!runeTooltipPanel.activeSelf)
-            runeTooltipPanel.SetActive(true);
+    internal void RefreshRuneTooltip(RectTransform source, RuneData rune, bool hovered)
+    {
+        if (source == null || !isActiveAndEnabled || !source.gameObject.activeInHierarchy) return;
+        if (tooltipSource != source && (!hovered || tooltipSource != null)) return;
+        if (rune == null) HideRuneTooltip(source);
+        else ShowRuneTooltip(rune, source);
+    }
 
-        LobbySlotTooltipPosition.Place(runeTooltipPanel.transform as RectTransform, sourceRect);
-        StartRuneTooltipFade(1f, runeTooltipFadeInDuration, false);
+    internal void HideRuneTooltip(RectTransform source)
+    {
+        if (source != null && source == tooltipSource) HideRuneTooltip();
     }
 
     public void HideRuneTooltip()
     {
+        tooltipSource = null;
+        currentDisplayedRune = null;
+        if (!isActiveAndEnabled) return;
         BindRuneTooltipUI();
         if (runeTooltipPanel == null || runeTooltipCanvasGroup == null)
             return;
@@ -1972,6 +2036,11 @@ public class RuneSettingPanel : MonoBehaviour
 
     private void SetRuneTooltipImmediate(bool visible)
     {
+        if (!visible)
+        {
+            tooltipSource = null;
+            currentDisplayedRune = null;
+        }
         BindRuneTooltipUI();
         if (runeTooltipPanel == null || runeTooltipCanvasGroup == null)
             return;
@@ -2017,17 +2086,14 @@ public class RuneSettingPanel : MonoBehaviour
     public void ShowRuneInfo(RuneData runeData)
     {
         // 호환용 API. 현재 CharacterSettingPanel에는 룬 상세 정보 영역이 없다.
-        currentDisplayedRune = null;
     }
 
     public void ClearRuneInfoFromHover()
     {
-        currentDisplayedRune = null;
     }
 
     public void ClearRuneInfoFromHover(int hoverVersion)
     {
-        currentDisplayedRune = null;
     }
 
     public void SetEmptyInfoText(string title, string effect)

@@ -218,12 +218,16 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         MapRuntimeData mapRuntime = DataManager.Instance?.MapRuntimeStore?.Get();
         GeneratedMapNodeData currentNode = MapRuntimeProgressUtility.FindCurrentNode(mapRuntime);
 
+        int erosionScore = CalculateSelectedErosionScore(
+            runtime?.SelectedErosionDifficultyIds,
+            DataManager.Instance?.ErosionDatabase);
         result = ExplorationResultBuilder.Build(runtime);
+        result.Remnant = ErosionRewardBonus.Apply(result.Remnant, ErosionRewardBonus.CurrencyPercent(erosionScore));
         if (runtime?.IsTutorialBattle == true)
             IncludeTutorialPartyInResult(result);
         isDefeatResult = defeat;
         experienceContext =
-            BattleStageClearExperienceService.BuildContext(mapRuntime, currentNode, defeat);
+            BattleStageClearExperienceService.BuildContext(mapRuntime, currentNode, defeat, erosionScore);
         researchRewardMultiplier = Mathf.Max(0f, rewardMultiplier);
         isTransitioning = false;
         terminalEndingShown = false;
@@ -328,9 +332,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         SetText(stageNameText, GameLocalization.Get(
             "ui.exploration.result.elapsed_time",
             "소요 시간"));
-        int erosionScore = CalculateSelectedErosionScore(
-            runtime?.SelectedErosionDifficultyIds,
-            DataManager.Instance?.ErosionDatabase);
+        int erosionScore = experienceContext.ErosionScore;
         SetText(erosionLevelText, FormatErosionLevel(erosionScore));
         erosionScoreImageDisplay.ApplyValue(erosionScore, numberSprites);
 
@@ -705,7 +707,9 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
                 leveledUp,
                 experienceProgress,
                 unlockTexts,
-                this);
+                this,
+                BattleStageClearExperienceService.NormalizeStoredCumulativeExperience(character, character?.Level ?? 1),
+                Mathf.Max(preview.LevelBefore, character?.Level ?? 1));
         }
     }
 

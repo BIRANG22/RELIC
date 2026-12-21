@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 public class SaveSystem : Singleton<SaveSystem>
 {
-    private const int CurrentSaveVersion = 1;
+    private const int CurrentSaveVersion = 2;
     private const string SaveFileName = "relic-save.json";
     private const string MonsterDiscoveryFileName = "relic-monster-discoveries.json";
     private const string SaveBackupExtension = ".bak";
@@ -1239,6 +1239,12 @@ public class SaveSystem : Singleton<SaveSystem>
             return;
 
         saveData.Characters ??= new List<CharacterRuntimeData>();
+        if (saveData.Version == 1)
+        {
+            foreach (var character in saveData.Characters)
+                BattleStageClearExperienceService.MigrateVersionOneExperience(character);
+            saveData.Version = 2;
+        }
         saveData.Skills ??= new List<SkillRuntimeData>();
         saveData.BattleRoomGridEffects ??= new List<BattleRoomGridEffectSaveData>();
         saveData.BattleRoomMonsterCommands ??= new List<BattleRoomMonsterCommandSaveData>();

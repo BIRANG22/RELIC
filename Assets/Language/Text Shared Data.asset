@@ -7075,6 +7075,10 @@ MonoBehaviour:
     m_Key: dialog.relic.purchase_confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 31312692526686213
+    m_Key: dialog.character.growth_confirm
+    m_Metadata:
+      m_Items: []
   - m_Id: 31312692526686212
     m_Key: dialog.rune.activate_confirm
     m_Metadata:

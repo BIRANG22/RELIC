@@ -79,15 +79,87 @@ namespace Relic.Gameplay.Data
         }
     }
 
+    public static class LobbyCharacterAccess
+    {
+        public static bool IsLocked(string characterId)
+        {
+            if (string.IsNullOrWhiteSpace(characterId)) return false;
+            var manager = DataManager.Instance;
+            if (manager == null || manager.CharacterDatabase == null ||
+                !manager.CharacterDatabase.TryGet(characterId.Trim(), out var master) || master == null)
+                return false;
+
+            // Old saves may still mark formerly default characters as unlocked.
+            return !master.IsDefaultProvided && master.UnlockCondition?.Trim() == "2" &&
+                manager.PlayerRuntimeStore?.Data?.InesUnlocked != true;
+        }
+
+        public const int RequiredLevel = 5;
+        public const int RequiredMercenaries = 3;
+        public const int RequiredRelics = 30;
+
+        public static bool GetInesProgress(out int mercenaries, out int relics)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (LobbyFeatureLocks.OverrideUnlocked)
+            {
+                mercenaries = RequiredMercenaries;
+                relics = RequiredRelics;
+                return true;
+            }
+#endif
+            mercenaries = relics = 0;
+            var data = DataManager.Instance;
+            if (data == null) return false;
+
+            foreach (var pair in data.CharacterDatabase.GetAll())
+            {
+                var master = pair.Value;
+                if (master == null || string.IsNullOrWhiteSpace(master.Name) || IsLocked(pair.Key))
+                    continue;
+                if (data.CharacterRuntimeStore.Get(pair.Key)?.Level >= RequiredLevel &&
+                    ++mercenaries == RequiredMercenaries) break;
+            }
+
+            var discovered = data.PlayerRuntimeStore?.Data?.DiscoveredRelicIds;
+            if (discovered != null && data.RelicDatabase != null)
+            {
+                var unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string id in discovered)
+                {
+                    if (string.IsNullOrWhiteSpace(id) || !data.RelicDatabase.TryGet(id.Trim(), out var relic) ||
+                        relic == null || string.IsNullOrWhiteSpace(relic.FragmentId)) continue;
+                    unique.Add(relic.FragmentId.Trim());
+                    if (unique.Count == RequiredRelics) break;
+                }
+                relics = unique.Count;
+            }
+            return mercenaries == RequiredMercenaries && relics == RequiredRelics;
+        }
+
+        public static void RemoveLockedPartyMembers()
+        {
+            var party = DataManager.Instance?.PartyRuntimeStore;
+            if (party == null) return;
+            for (int i = party.MaxPartyCountValue - 1; i >= 0; i--)
+            {
+                string id = party.GetCharacterId(i);
+                if (!IsLocked(id)) continue;
+                LobbyCharacterEquipmentReleaseUtility.ReleaseAll(id);
+                party.RemoveCharacterAndCompact(id);
+            }
+        }
+    }
+
     public static class CharacterLevelUnlockService
     {
         private const string RuneSlotUnlockText = "파편 슬롯 해금";
         private const string RuneUnlockText = "파편 해금";
         private const string SkillMemoryUnlockText = "기억 해금";
 
-        private static readonly int[] DefaultRuneSlotUnlockLevels = { 1, 1, 2, 4, 6, 8 };
+        private static readonly int[] DefaultRuneSlotUnlockLevels = { 1, 2, 4, 6, 8, 10 };
         private static readonly int[] DefaultPassiveSkillUnlockLevels = { 1, 5 };
-        private static readonly int[] DefaultUniqueSkillUnlockLevels = { 1, 10, 20 };
+        private static readonly int[] DefaultUniqueSkillUnlockLevels = { 1, 1, 10 };
         private static readonly int[] DefaultCharacterSkillUnlockLevels = { 1, 1, 15 };
 
         public static int GetRuneSlotUnlockLevel(CharacterMasterData character, int slotIndex)

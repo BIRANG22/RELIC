@@ -328,6 +328,18 @@ namespace Relic.Gameplay.Data
         }
     }
 
+    public static class ErosionRewardBonus
+    {
+        public static int CurrencyPercent(int score) => Mathf.Max(0, score);
+        public static int ExperiencePercent(int score) => Mathf.Max(0, score) * 2;
+
+        public static int Apply(int amount, int percent)
+        {
+            long total = (long)Mathf.Max(0, amount) * (100L + percent) / 100L;
+            return (int)Math.Min(total, int.MaxValue);
+        }
+    }
+
     public readonly struct BattleStageClearExperienceContext
     {
         public static BattleStageClearExperienceContext Empty => new(0, 0, 0, 0);
@@ -336,23 +348,28 @@ namespace Relic.Gameplay.Data
         public int EliteBattleClearCount { get; }
         public int BossBattleClearCount { get; }
         public int EventClearCount { get; }
+        public int ErosionScore { get; }
 
         public BattleStageClearExperienceContext(
             int normalBattleClearCount,
             int eliteBattleClearCount,
             int bossBattleClearCount,
-            int eventClearCount)
+            int eventClearCount,
+            int erosionScore = 0)
         {
             NormalBattleClearCount = Mathf.Max(0, normalBattleClearCount);
             EliteBattleClearCount = Mathf.Max(0, eliteBattleClearCount);
             BossBattleClearCount = Mathf.Max(0, bossBattleClearCount);
             EventClearCount = Mathf.Max(0, eventClearCount);
+            ErosionScore = erosionScore;
         }
     }
 
     public static class BattleStageClearExperienceService
     {
         public const int ExperiencePerLevel = 1000;
+        private const int HigherCostLevel = 20;
+        private const int HigherExperiencePerLevel = 1500;
         public const int NormalBattleSurvivorExperience = 90;
         public const int EliteBattleSurvivorExperience = 160;
         public const int BossBattleSurvivorExperience = 350;
@@ -387,27 +404,41 @@ namespace Relic.Gameplay.Data
             return Build(characterStore, characterStatistics, context, true, fixedExperiencePerCharacter);
         }
 
+        internal static int GetGrowthCost(CharacterRuntimeData character)
+        {
+            if (character == null || character.Level < MinCharacterLevel || character.Level >= MaxCharacterLevel)
+                return 0;
+
+            int remaining = GetCumulativeExperienceForLevel(character.Level + 1)
+                - NormalizeStoredCumulativeExperience(character, character.Level);
+            const int experiencePerDustium = 4;
+            return remaining <= 0 ? 0 : (remaining + experiencePerDustium - 1) / experiencePerDustium;
+        }
+
         public static int GetRequiredExperienceForNextLevel(int level)
         {
             if (level >= MaxCharacterLevel)
                 return 0;
 
-            return ExperiencePerLevel;
+            return level >= HigherCostLevel ? HigherExperiencePerLevel : ExperiencePerLevel;
         }
 
         public static int GetCumulativeExperienceForLevel(int level)
         {
             int safeLevel = Mathf.Clamp(level, MinCharacterLevel, MaxCharacterLevel);
-            return (safeLevel - MinCharacterLevel) * ExperiencePerLevel;
+            int earlyLevels = Mathf.Min(safeLevel, HigherCostLevel) - MinCharacterLevel;
+            int laterLevels = Mathf.Max(0, safeLevel - HigherCostLevel);
+            return earlyLevels * ExperiencePerLevel + laterLevels * HigherExperiencePerLevel;
         }
 
         public static BattleStageClearExperienceContext BuildContext(
             MapRuntimeData runtime,
             GeneratedMapNodeData currentNode,
-            bool defeat)
+            bool defeat,
+            int erosionScore = 0)
         {
             if (runtime?.GeneratedNodes == null)
-                return BattleStageClearExperienceContext.Empty;
+                return new BattleStageClearExperienceContext(0, 0, 0, 0, erosionScore);
 
             HashSet<string> clearedNodeKeys = new(StringComparer.Ordinal);
             if (runtime.ClearedMapIds != null)
@@ -456,7 +487,8 @@ namespace Relic.Gameplay.Data
                 normalBattleClearCount,
                 eliteBattleClearCount,
                 bossBattleClearCount,
-                eventClearCount);
+                eventClearCount,
+                erosionScore);
         }
 
         public static int CalculateRewardExperience(
@@ -481,7 +513,7 @@ namespace Relic.Gameplay.Data
             reward += GetStatExperience(statistics.DamageTaken, DamageTakenExperiencePerFive);
             reward += GetStatExperience(statistics.BuffApplied, BuffAppliedExperiencePerFive);
 
-            return Mathf.Max(0, reward);
+            return ErosionRewardBonus.Apply(reward, ErosionRewardBonus.ExperiencePercent(context.ErosionScore));
         }
 
         private static Dictionary<string, BattleStageClearExperiencePreview> Build(
@@ -575,7 +607,19 @@ namespace Relic.Gameplay.Data
                 GetRequiredExperienceForNextLevel(levelAfter));
         }
 
-        private static int NormalizeStoredCumulativeExperience(
+        internal static void MigrateVersionOneExperience(CharacterRuntimeData character)
+        {
+            if (character == null || character.Level <= HigherCostLevel) return;
+
+            // Older saves used 1,000 per level, sometimes storing only the progress within a level.
+            int level = Mathf.Min(character.Level, MaxCharacterLevel);
+            int oldStart = (level - MinCharacterLevel) * 1000;
+            int progress = character.Exp >= oldStart ? character.Exp - oldStart : Mathf.Max(0, character.Exp);
+            character.Exp = GetCumulativeExperienceForLevel(level)
+                + (level == MaxCharacterLevel ? 0 : Mathf.Min(progress, 999));
+        }
+
+        internal static int NormalizeStoredCumulativeExperience(
             CharacterRuntimeData character,
             int currentLevel)
         {
@@ -587,10 +631,13 @@ namespace Relic.Gameplay.Data
             return storedExperience;
         }
 
-        private static int CalculateLevelFromCumulativeExperience(int cumulativeExperience)
+        internal static int CalculateLevelFromCumulativeExperience(int cumulativeExperience)
         {
             int safeExperience = Mathf.Max(0, cumulativeExperience);
-            int level = (safeExperience / ExperiencePerLevel) + MinCharacterLevel;
+            int threshold = GetCumulativeExperienceForLevel(HigherCostLevel);
+            int level = safeExperience < threshold
+                ? MinCharacterLevel + safeExperience / ExperiencePerLevel
+                : HigherCostLevel + (safeExperience - threshold) / HigherExperiencePerLevel;
             return Mathf.Clamp(level, MinCharacterLevel, MaxCharacterLevel);
         }
 

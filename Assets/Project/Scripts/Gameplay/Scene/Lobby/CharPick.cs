@@ -1260,6 +1260,7 @@ public class CharPick : MonoBehaviour
 
         if (runtimeStore.TryGet(characterId, out var runtime))
         {
+            if (LobbyCharacterAccess.IsLocked(characterId)) return;
             // 이전 버전에서 MaxHP 없이 생성된 캐릭터 런타임을 복구합니다.
             if (runtime.MaxHP <= 0)
             {
@@ -1875,8 +1876,15 @@ public class CharPick : MonoBehaviour
         bgAnimRoutine = null;
     }
 
+    internal void RefreshReadyAvailability()
+    {
+        if (isStarted && ResolveCharacterSelectUsage() == CharacterSelectUsage.InfoPanelPartyEdit)
+            RefreshFixedButtons();
+    }
+
     private void RefreshFixedButtons()
     {
+        bool ready = ResolveCharacterSelectUsage() == CharacterSelectUsage.InfoPanelPartyEdit;
         for (int i = 0; i < charBtns.Count; i++)
         {
             CharBtn btn = charBtns[i];
@@ -1884,7 +1892,16 @@ public class CharPick : MonoBehaviour
             if (btn == null)
                 continue;
 
-            // 씬에서 설정한 위치와 크기를 변경하지 않고 모든 버튼을 표시한다.
+            if (ready)
+            {
+                var database = DataManager.Instance?.CharacterDatabase;
+                bool available = !string.IsNullOrWhiteSpace(btn.CharacterId) && database != null &&
+                    database.TryGet(btn.CharacterId, out var master) && master != null &&
+                    !string.IsNullOrWhiteSpace(master.Name) && !LobbyCharacterAccess.IsLocked(btn.CharacterId);
+                if (btn.gameObject.activeSelf != available)
+                    btn.gameObject.SetActive(available);
+                if (!available) continue;
+            }
             btn.SetVisible(true);
             btn.SetCenter(false);
         }

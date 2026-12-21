@@ -3,7 +3,7 @@ using Relic.Gameplay.Data;
 
 public class RuntimeDataDebugKey : Singleton<RuntimeDataDebugKey>
 {
-    [SerializeField] private KeyCode debugKey = KeyCode.F12;
+    [SerializeField] private KeyCode debugKey = KeyCode.Backslash;
 
     protected override void Awake()
     {

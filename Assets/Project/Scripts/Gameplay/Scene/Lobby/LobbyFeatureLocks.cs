@@ -17,6 +17,10 @@ public static class LobbyFeatureLocks
     public static void SetDebugOverride(bool unlocked)
     {
         OverrideUnlocked = unlocked;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        foreach (var panel in UnityEngine.Object.FindObjectsByType<Setting>(UnityEngine.FindObjectsSortMode.None))
+            panel.RefreshUnlockPreview();
+#endif
     }
 
     public static bool IsUnlocked(LobbyFeature feature) =>

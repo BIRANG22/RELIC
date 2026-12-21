@@ -33,6 +33,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     private Button button;
     private bool pointerInside;
     private bool selectionHidden;
+    private bool featureLocked;
     private readonly HashSet<GameObject> clickedTargets = new HashSet<GameObject>();
     private readonly Dictionary<GameObject, Coroutine> runningTransitions = new Dictionary<GameObject, Coroutine>();
     private readonly Dictionary<GameObject, Vector3> originalLocalPositions = new Dictionary<GameObject, Vector3>();
@@ -113,7 +114,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
 
     private bool CanInteract()
     {
-        return button == null || (button.IsActive() && button.IsInteractable());
+        return !featureLocked && (button == null || (button.IsActive() && button.IsInteractable()));
     }
 
     private void OnButtonClicked()
@@ -170,11 +171,20 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
         }
     }
 
-    internal void SetSelectionHidden(bool hidden)
+    internal void SetSelectionHidden(bool hidden, bool locked = false)
     {
-        if (selectionHidden == hidden || !isActiveAndEnabled)
+        if (featureLocked == locked && selectionHidden == hidden)
             return;
 
+        featureLocked = locked;
+        if (locked)
+        {
+            selectionHidden = false;
+            StopTransitions();
+            ResetTargets();
+            return;
+        }
+        if (!isActiveAndEnabled) return;
         selectionHidden = hidden;
         if (!hidden)
         {
@@ -196,7 +206,7 @@ public class ActivateObjectsOnClick : MonoBehaviour, IPointerEnterHandler, IPoin
     // ?? ?? ?? ??: ??? ????? ??????.
     public void ActivateObjects()
     {
-        if (selectionHidden || targetObjects == null) return;
+        if (featureLocked || selectionHidden || targetObjects == null) return;
         foreach (GameObject target in targetObjects)
         {
             if (target == null || target == gameObject || clickedTargets.Contains(target)) continue;

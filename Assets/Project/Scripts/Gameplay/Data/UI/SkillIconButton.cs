@@ -116,7 +116,8 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         StopHoverScaleEffect(false);
 
         currentSkillData = skillData;
-        isLocked = locked;
+        bool lockedPreview = skillData != null && owner != null && owner.IsLockedPreview;
+        isLocked = locked || lockedPreview;
         requiredLevel = requiredLv;
 
         bool hasSkill = currentSkillData != null;
@@ -173,11 +174,15 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
             }
         }
 
+        if (lockedPreview)
+            EnsurePreviewLock();
         if (lockObject != null)
             lockObject.SetActive(isLocked);
+        if (lockText != null)
+            lockText.gameObject.SetActive(isLocked && !lockedPreview);
 
         if (lockText != null)
-            lockText.text = isLocked
+            lockText.text = isLocked && !lockedPreview
                 ? $"LV.{requiredLevel}"
                 : "";
 
@@ -299,6 +304,8 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
             lineImage = lineTransform.GetComponent<Image>();
     }
 
+    internal Color LockedLineColor => lockedLineColor;
+
     private void ApplyLineVisualState()
     {
         ResolveLineImage();
@@ -306,7 +313,7 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (lineImage == null)
             return;
 
-        Color rgb = isLocked ? lockedLineColor : defaultLineColor;
+        Color rgb = isLocked || (owner != null && owner.IsLockedPreview) ? LockedLineColor : defaultLineColor;
         SetRgbPreserveAlpha(lineImage, rgb);
     }
 
@@ -382,6 +389,28 @@ public class SkillIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         }
 
         DisableLockRaycastBlocking();
+    }
+
+    private void EnsurePreviewLock()
+    {
+        if (lockObject != null || transform.parent == null)
+            return;
+
+        // Always-available candidates have no authored level lock.
+        foreach (Transform sibling in transform.parent)
+        {
+            Transform template = sibling.Find("lock");
+            if (template == null || template.Find("lock_back") == null)
+                continue;
+
+            lockObject = Instantiate(template.gameObject, transform, false);
+            lockObject.name = "lock";
+            if (lineImage != null && lineImage.transform.parent == transform)
+                lockObject.transform.SetSiblingIndex(lineImage.transform.GetSiblingIndex() + 1);
+            lockText = lockObject.GetComponentInChildren<TMP_Text>(true);
+            DisableLockRaycastBlocking();
+            break;
+        }
     }
 
     private void DisableLockRaycastBlocking()

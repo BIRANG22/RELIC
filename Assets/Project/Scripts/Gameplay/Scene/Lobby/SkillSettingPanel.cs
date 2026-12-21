@@ -23,6 +23,9 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
     [Header("Skill Select Panels")]
     [SerializeField] private GameObject[] skillIconSelectPanels = new GameObject[SetupSkillSlotCount];
+    private readonly Transform[] mainSkillUnknown = new Transform[SetupSkillSlotCount];
+    private readonly Image[] mainSkillLines = new Image[SetupSkillSlotCount];
+    private readonly Dictionary<Image, Color> previewOriginalColors = new Dictionary<Image, Color>();
     private readonly Image[] mainSkillImages = new Image[SetupSkillSlotCount];
     private readonly HashSet<string> missingSkillIconWarnings = new HashSet<string>();
 
@@ -113,6 +116,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
     private bool IsDirectSelectionLayout => true;
 
     private string currentCharacterId;
+    internal bool IsLockedPreview => LobbyCharacterAccess.IsLocked(currentCharacterId);
     private CharacterMasterData currentMasterData;
     private CharacterRuntimeData currentRuntimeData;
     private SkillMasterData currentDisplayedSkillInfo;
@@ -874,6 +878,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
     private void LoadCurrentSkillSetting()
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null)
             return;
 
@@ -930,6 +935,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
     private void SaveCurrentSkillSetting()
     {
+        if (IsLockedPreview) return;
         if (currentRuntimeData == null)
             return;
 
@@ -1197,6 +1203,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             if (!button.gameObject.activeSelf)
                 button.gameObject.SetActive(true);
 
+            button.Init(this, slotIndex);
             SkillMasterData skill = skills != null && i < skills.Count ? skills[i] : null;
             if (skill == null)
             {
@@ -1206,7 +1213,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
             int requiredLevel = GetRequiredLevelForSkill(skill, slotIndex);
             bool locked = characterLevel < requiredLevel;
-            button.Init(this, slotIndex);
             button.SetSkillData(skill, locked, requiredLevel);
             WarnMissingSkillIcon(skill.SkillId, SkillIconUtility.GetSkillIcon(skill.SkillId));
         }
@@ -1215,6 +1221,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
     public void SelectSkillDirect(int slotIndex, SkillMasterData skill)
     {
+        if (IsLockedPreview) return;
         if (!IsDirectSelectionLayout)
         {
             SelectSkill(skill);
@@ -1273,7 +1280,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         for (int i = 0; i < buttons.Length; i++)
         {
             SkillMasterData data = buttons[i] != null ? buttons[i].CurrentSkillData : null;
-            bool selected = data != null && !string.IsNullOrWhiteSpace(equippedId) &&
+            bool selected = !IsLockedPreview && data != null && !string.IsNullOrWhiteSpace(equippedId) &&
                 string.Equals(data.SkillId, equippedId, StringComparison.OrdinalIgnoreCase);
             buttons[i]?.SetEquippedSelected(selected);
         }
@@ -1297,7 +1304,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             SkillIconButton[] buttons = GetSkillIconButtons(slotIndex);
 
             // 저장된 장착 정보가 없으면 각 분류의 Button_0을 기본 스킬로 사용합니다.
-            if (string.IsNullOrWhiteSpace(equippedId) && buttons.Length > 0)
+            if (!IsLockedPreview && string.IsNullOrWhiteSpace(equippedId) && buttons.Length > 0)
             {
                 SkillMasterData defaultSkill = buttons[0] != null ? buttons[0].CurrentSkillData : null;
                 if (defaultSkill != null && !IsSkillLockedForCurrentLevel(defaultSkill, slotIndex))
@@ -1311,7 +1318,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             for (int i = 0; i < buttons.Length; i++)
             {
                 SkillMasterData data = buttons[i] != null ? buttons[i].CurrentSkillData : null;
-                bool selected = data != null && !string.IsNullOrWhiteSpace(equippedId) &&
+                bool selected = !IsLockedPreview && data != null && !string.IsNullOrWhiteSpace(equippedId) &&
                     string.Equals(data.SkillId, equippedId, StringComparison.OrdinalIgnoreCase);
                 buttons[i]?.SetEquippedSelected(selected);
             }
@@ -1341,7 +1348,28 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             Transform slot = area != null ? area.Find(slotNames[i]) : null;
             Transform icon = slot != null ? slot.Find("IconImg") : null;
             // Never use the slot's Back image or a candidate icon as the equipped image.
+            Transform line = slot != null ? slot.Find("Line") : null;
+            mainSkillUnknown[i] = slot != null ? slot.Find("Unknown") : null;
+            mainSkillLines[i] = line != null ? line.GetComponent<Image>() : null;
             mainSkillImages[i] = icon != null ? icon.GetComponent<Image>() : null;
+        }
+    }
+
+    private void ApplyPreviewLine(Image image, bool locked)
+    {
+        if (image == null) return;
+        if (locked)
+        {
+            if (!previewOriginalColors.TryGetValue(image, out Color original))
+                previewOriginalColors[image] = original = image.color;
+            // Match the black level-lock overlay (178/255 alpha) without covering Unknown.
+            const float lockedChannel = 0.5f * (1f - 178f / 255f);
+            image.color = new Color(lockedChannel, lockedChannel, lockedChannel, original.a);
+        }
+        else if (previewOriginalColors.TryGetValue(image, out Color saved))
+        {
+            image.color = saved;
+            previewOriginalColors.Remove(image);
         }
     }
 
@@ -1350,8 +1378,19 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         if (mainSkillImages[index] == null)
             BindMainSkillImages();
         Image target = mainSkillImages[index];
+        bool preview = IsLockedPreview;
+        ApplyPreviewLine(mainSkillLines[index], preview);
+        if (mainSkillUnknown[index] != null)
+            mainSkillUnknown[index].gameObject.SetActive(preview);
         if (target == null)
             return;
+
+        if (preview)
+        {
+            target.sprite = null;
+            target.enabled = false;
+            return;
+        }
 
         string skillId = GetRuntimeSkillId(index);
         Sprite sprite = SkillIconUtility.GetSkillIcon(skillId);
@@ -2044,6 +2083,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
     public void SelectSkill(SkillMasterData skill)
     {
+        if (IsLockedPreview) return;
         if (IsDirectSelectionLayout)
         {
             for (int i = 0; i < SetupSkillSlotCount; i++)
