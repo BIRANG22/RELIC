@@ -75818,8 +75818,7 @@ MonoBehaviour:
   shakeDamageableEffects: 1
   damageShakeDistance: 0.32
   damageShakeDuration: 0.26
-  playWorldVfxProxies: 1
-  worldVfxLayerName: VFX
+  playWorldVfx: 1
   worldVfxSortingLayerName: Unit
   worldVfxSortingOrderOffset: 0
   worldVfxYMultiplier: 100

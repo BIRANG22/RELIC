@@ -18,6 +18,66 @@ public sealed class BattleWorldVfxHandle : MonoBehaviour
     private Transform followTarget;
     private Vector3 followWorldOffset;
     private Renderer proxyRenderer;
+    private Renderer[] directRenderers;
+    private int[] directOrders;
+    private int? lastDirectOrder;
+
+    // Direct effects own only their hierarchy. The legacy camera and texture belong
+    // exclusively to the non-combat Initialize path.
+    public static bool TrySpawnDirect(
+        BattleVfxEntry entry, Vector3 position, int visibleLayer, float lifeTime,
+        System.Action<GameObject> configure, out BattleWorldVfxHandle handle)
+    {
+        handle = null;
+        if (entry == null || entry.prefab == null)
+            return false;
+
+        GameObject anchor = new(entry.prefab.name + "_VfxAnchor");
+        anchor.layer = visibleLayer;
+        anchor.transform.position = position + entry.proxyWorldOffset;
+        try
+        {
+            GameObject instance = Instantiate(entry.prefab, anchor.transform, false);
+            SetVisibleLayer(instance.transform, visibleLayer);
+            configure?.Invoke(instance);
+            handle = anchor.AddComponent<BattleWorldVfxHandle>();
+            handle.followWorldOffset = entry.proxyWorldOffset;
+            handle.InitializeDirectSorting(instance, entry);
+            handle.StartCoroutine(handle.DestroyAfter(lifeTime));
+            return true;
+        }
+        catch
+        {
+            Destroy(anchor);
+            throw;
+        }
+    }
+
+    internal static void SetVisibleLayer(Transform root, int layer)
+    {
+        root.gameObject.layer = layer;
+        foreach (Transform child in root)
+            SetVisibleLayer(child, layer);
+    }
+
+    public void InitializeDirectSorting(GameObject instance, BattleVfxEntry entry)
+    {
+        lastDirectOrder = null;
+        sortingOrderOffset = entry.proxySortingOrderOffset;
+        sortingWorldYOffset = entry.proxySortingWorldYOffset;
+        yMultiplier = entry.proxyYMultiplier;
+        directRenderers = instance.GetComponentsInChildren<Renderer>(true);
+        directOrders = new int[directRenderers.Length];
+        for (int i = 0; i < directRenderers.Length; i++)
+        {
+            Renderer renderer = directRenderers[i];
+            directOrders[i] = renderer.sortingOrder;
+            if (!string.IsNullOrWhiteSpace(entry.proxySortingLayerName))
+                renderer.sortingLayerName = entry.proxySortingLayerName;
+        }
+        RefreshSorting();
+    }
+
     private int sortingOrderOffset;
     private float sortingWorldYOffset;
     private float yMultiplier;
@@ -155,7 +215,7 @@ public sealed class BattleWorldVfxHandle : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (followTarget == null && sortingTarget == null)
+        if (directRenderers == null && followTarget == null && sortingTarget == null)
             return;
 
         RefreshTransformAndSorting();
@@ -178,7 +238,7 @@ public sealed class BattleWorldVfxHandle : MonoBehaviour
 
     private void RefreshSorting()
     {
-        if (proxyRenderer == null)
+        if (proxyRenderer == null && directRenderers == null)
             return;
 
         float sortingY = transform.position.y + sortingWorldYOffset;
@@ -191,10 +251,27 @@ public sealed class BattleWorldVfxHandle : MonoBehaviour
                 sortingTarget != null ? sortingTarget.position : transform.position) +
                 (sortingTarget != null ? sortingTargetWorldYOffset : sortingWorldYOffset);
 
-        proxyRenderer.sortingOrder = BattleWorldVfxSortUtility.CalculateSortingOrder(
+        int order = BattleWorldVfxSortUtility.CalculateSortingOrder(
             sortingY,
             yMultiplier,
             sortingOrderOffset);
+
+        if (directRenderers == null)
+        {
+            proxyRenderer.sortingOrder = order;
+            return;
+        }
+
+        if (lastDirectOrder == order)
+            return;
+
+        lastDirectOrder = order;
+        for (int i = 0; i < directRenderers.Length; i++)
+        {
+            Renderer renderer = directRenderers[i];
+            if (renderer != null && renderer.sortingOrder != order + directOrders[i])
+                renderer.sortingOrder = order + directOrders[i];
+        }
     }
 
     private void ApplySlowMotionPlayback()

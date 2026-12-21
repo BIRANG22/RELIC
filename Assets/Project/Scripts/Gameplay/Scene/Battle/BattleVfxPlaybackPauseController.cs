@@ -262,10 +262,6 @@ public sealed class BattleVfxPlaybackPauseController : MonoBehaviour
         if (component.GetComponentInParent<BattleVfxPlaybackPauseController>() != null)
             return false;
 
-        int vfxLayer = LayerMask.NameToLayer("VFX");
-        if (vfxLayer >= 0 && component.gameObject.layer == vfxLayer)
-            return true;
-
         Transform current = component.transform;
         while (current != null)
         {

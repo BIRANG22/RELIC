@@ -20,7 +20,7 @@ public class BattleVfxEntry
     public VfxFlipType flipType;
 
     [Header("Render Routing")]
-    public BattleVfxRenderMode renderMode = BattleVfxRenderMode.IndividualWorldRenderTexture;
+    public BattleVfxRenderMode renderMode = BattleVfxRenderMode.DirectWorldRenderer;
     public BattleVfxProxyBlendMode proxyBlendMode = BattleVfxProxyBlendMode.Additive;
     [Header("Direct World Renderer")]
     public bool scaleDirectWorldRendererToProxyHeight;
@@ -29,6 +29,7 @@ public class BattleVfxEntry
     [Min(1)] public int renderTextureWidth = 512;
     [Min(1)] public int renderTextureHeight = 512;
     [Min(0.01f)] public float renderCameraOrthographicSize = 5f;
+    [Header("World Size and Sorting")]
     [Min(0.01f)] public float proxyWorldHeight = 10f;
     public Vector3 proxyWorldOffset = Vector3.zero;
     public string proxySortingLayerName = "Unit";

@@ -18,7 +18,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -62,7 +62,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -106,7 +106,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -150,7 +150,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -194,7 +194,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -238,7 +238,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -282,7 +282,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -326,7 +326,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -370,7 +370,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -414,7 +414,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -458,7 +458,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -502,7 +502,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -546,7 +546,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -590,7 +590,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -634,7 +634,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -678,7 +678,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -722,7 +722,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -766,7 +766,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -810,7 +810,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -854,7 +854,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -898,7 +898,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -942,7 +942,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -986,7 +986,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1074,7 +1074,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1118,7 +1118,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1162,7 +1162,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1206,7 +1206,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1250,7 +1250,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1294,7 +1294,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1338,7 +1338,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1382,7 +1382,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1426,7 +1426,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1558,7 +1558,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1602,7 +1602,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1646,7 +1646,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1778,7 +1778,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1910,7 +1910,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1954,7 +1954,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -1998,7 +1998,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -2042,7 +2042,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -2086,7 +2086,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -2130,7 +2130,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -2174,7 +2174,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
@@ -2218,7 +2218,7 @@ MonoBehaviour:
     prepareVfx:
       prefab: {fileID: 0}
       flipType: 0
-      renderMode: 0
+      renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
       renderTextureWidth: 512
