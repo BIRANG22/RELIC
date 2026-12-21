@@ -25,7 +25,7 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
         }
     }
 
-    public void LoadScene(string sceneName)
+    public async void LoadScene(string sceneName)
     {
         if (isLoading)
         {
@@ -53,7 +53,7 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
         {
             StartupDiagnostics.Begin($"Scene.Load target={sceneName} current={CurrentScene}");
             RelicTrace.Log($"[SceneFlowManager] Loading scene: {sceneName}");
-            SceneManager.LoadScene(sceneName);
+            await LoadDirectAsync(sceneName);
             transitionAlreadyClosedForNextLoad = false;
             hasLoadedSceneOnce = true;
             StartupDiagnostics.Success($"Scene.Load target={sceneName} active={CurrentScene}");
@@ -68,6 +68,17 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
         {
             isLoading = false;
         }
+    }
+
+    // Direct callers have no transition canvas to cover the wait.
+    internal static async Task LoadDirectAsync(string sceneName)
+    {
+        using var indicator = SceneLoadingIndicator.Show();
+        await Awaitable.NextFrameAsync();
+        var operation = SceneManager.LoadSceneAsync(sceneName);
+        if (operation == null)
+            throw new System.InvalidOperationException($"Cannot load scene {sceneName}.");
+        await operation;
     }
 
     public async Task LoadSceneAsync(string sceneName)
@@ -120,6 +131,8 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
             }
 
             StartupDiagnostics.Begin($"Scene.Load target={sceneName} current={CurrentScene}");
+            using var indicator = SceneLoadingIndicator.Show();
+            await Awaitable.NextFrameAsync();
             AsyncOperation loadOperation = SceneManager.LoadSceneAsync(sceneName);
 
             if (loadOperation == null)
@@ -148,7 +161,7 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
             {
                 StartupDiagnostics.Begin($"Scene.Transition.Open target={sceneName}");
                 await transition.HoldClosedAsync();
-                await transition.PlayOpenAsync();
+                await transition.PlayOpenAsync(indicator.Dispose);
                 StartupDiagnostics.Success($"Scene.Transition.Open target={sceneName}");
             }
 

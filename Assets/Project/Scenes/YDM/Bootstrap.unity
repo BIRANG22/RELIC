@@ -1774,6 +1774,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   firstState: 2
   defaultLanguageCode: en
+  loadingIndicator:
+    diameter: 64
+    bottomRightMargin: {x: 48, y: 48}
+    track: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+    arc: {r: 1, g: 1, b: 1, a: 1}
+    arcFraction: 0.1
+    secondsPerTurn: 1
+    fadeSeconds: 0.15
 --- !u!4 &971541963
 Transform:
   m_ObjectHideFlags: 0

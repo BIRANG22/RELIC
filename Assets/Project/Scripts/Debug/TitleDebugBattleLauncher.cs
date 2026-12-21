@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public sealed class TitleDebugBattleLauncher : MonoBehaviour
 {
@@ -7,7 +6,7 @@ public sealed class TitleDebugBattleLauncher : MonoBehaviour
 
     private bool isLoading;
 
-    public void LoadDebugBattle()
+    public async void LoadDebugBattle()
     {
         if (!Debug.isDebugBuild && !Application.isEditor) return;
         if (isLoading)
@@ -40,6 +39,7 @@ public sealed class TitleDebugBattleLauncher : MonoBehaviour
             return;
         }
 
-        SceneManager.LoadScene(debugBattleSceneName, LoadSceneMode.Single);
+        try { await SceneFlowManager.LoadDirectAsync(debugBattleSceneName); }
+        finally { isLoading = false; }
     }
 }

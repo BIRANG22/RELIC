@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 using UnityEngine.Localization.Settings;
 using Relic.Gameplay.Data;
@@ -10,27 +10,49 @@ public class Bootstrap : MonoBehaviour
     [SerializeField] private GameStateType firstState = GameStateType.DemoTitle;
     [SerializeField] private string defaultLanguageCode = "ko";
 
+    [SerializeField] private LoadingIndicatorSettings loadingIndicator = new();
+    private System.IDisposable startupIndicator;
+
+    private void OnDisable()
+    {
+        // A single-scene load destroys Bootstrap before ChangeFirstState can resume.
+        startupIndicator?.Dispose();
+        startupIndicator = null;
+    }
+
     private IEnumerator Start()
     {
-        RelicTrace.Log("[Bootstrap] Startup: begin");
-        RunStep("Bootstrap.Resolution", ResolutionManager.EnsureInitialized);
-        RunStep("Bootstrap.Blur", () => UIBlurBackgroundManager.Instance.name = "SharedBlurRoot");
-        RunStep("Bootstrap.Settings", () => { Settings.Instance.Load(); GameBrightnessManager.ApplySavedBrightness(); });
-        RunStep("Bootstrap.Save", SaveSystem.Instance.Initialize);
-        RunStep("Bootstrap.EventBus", EventBus.Instance.Initialize);
-        RunStep("Bootstrap.Data", () => { DataManager.Instance.Initialize(); SaveSystem.Instance.TryLoadProgress(); InitialDefaultPartySetup.TryInitialize(DataManager.Instance); });
-        RunStep("Bootstrap.Audio", AudioManager.Instance.Initialize);
-        RunStep("Bootstrap.Input", InputManager.Instance.Initialize);
-        RunStep("Bootstrap.UI", () => { var unused = UIManager.Instance; });
-        RunStep("Bootstrap.GameManager", GameManager.Instance.Initialize);
-        StartupDiagnostics.Begin("Bootstrap.Localization");
-        yield return InitializeLanguage();
-        var selectedLocale = LocalizationSettings.SelectedLocale;
-        if (selectedLocale != null)
-            yield return LocalizationSettings.StringDatabase.GetTableAsync(GameLocalization.TableName, selectedLocale);
-        StartupDiagnostics.Success("Bootstrap.Localization");
-        yield return null;
-        yield return ChangeFirstState();
+        startupIndicator = SceneLoadingIndicator.Show(loadingIndicator);
+        try
+        {
+            yield return null;
+            RelicTrace.Log("[Bootstrap] Startup: begin");
+            RunStep("Bootstrap.Resolution", ResolutionManager.EnsureInitialized);
+            RunStep("Bootstrap.Blur", () => UIBlurBackgroundManager.Instance.name = "SharedBlurRoot");
+            RunStep("Bootstrap.Settings", () => { Settings.Instance.Load(); GameBrightnessManager.ApplySavedBrightness(); });
+            RunStep("Bootstrap.Save", SaveSystem.Instance.Initialize);
+            RunStep("Bootstrap.EventBus", EventBus.Instance.Initialize);
+            yield return null;
+            RunStep("Bootstrap.Data", () => { DataManager.Instance.Initialize(); SaveSystem.Instance.TryLoadProgress(); InitialDefaultPartySetup.TryInitialize(DataManager.Instance); });
+            yield return null;
+            RunStep("Bootstrap.Audio", AudioManager.Instance.Initialize);
+            RunStep("Bootstrap.Input", InputManager.Instance.Initialize);
+            RunStep("Bootstrap.UI", () => { var unused = UIManager.Instance; });
+            RunStep("Bootstrap.GameManager", GameManager.Instance.Initialize);
+            StartupDiagnostics.Begin("Bootstrap.Localization");
+            yield return InitializeLanguage();
+            var selectedLocale = LocalizationSettings.SelectedLocale;
+            if (selectedLocale != null)
+                yield return LocalizationSettings.StringDatabase.GetTableAsync(GameLocalization.TableName, selectedLocale);
+            StartupDiagnostics.Success("Bootstrap.Localization");
+            yield return null;
+            yield return ChangeFirstState();
+        }
+        finally
+        {
+            startupIndicator?.Dispose();
+            startupIndicator = null;
+        }
     }
 
     private IEnumerator ChangeFirstState()

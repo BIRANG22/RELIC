@@ -52,6 +52,14 @@ public partial class OptionPanelUI : MonoBehaviour
     [SerializeField] private TMP_Text shortcutResetText;
     [SerializeField] private TMP_Text shortcutResetHint;
 
+    [Header("Frame rate limit")]
+    [SerializeField] private Button frameRatePreviousButton;
+    [SerializeField] private Button frameRateNextButton;
+    [SerializeField] private TMP_Text frameRateLabel;
+    [SerializeField] private TMP_Text frameRateValueText;
+    private static readonly int[] FrameRates = { 60, 120, DesktopFrameRate.Unlimited };
+    private int? pendingFrameRate;
+
     [Header("Resolution")]
     [SerializeField] private Button resolutionPreviousButton;
     [SerializeField] private Button resolutionNextButton;
@@ -106,7 +114,7 @@ public partial class OptionPanelUI : MonoBehaviour
 
     internal bool HasPendingSettings =>
         pendingLanguage != null || pendingResolution.HasValue ||
-        pendingDisplayMode.HasValue || pendingControlDeviceMode.HasValue;
+        pendingDisplayMode.HasValue || pendingFrameRate.HasValue || pendingControlDeviceMode.HasValue;
     internal Button SaveOptionsButton => saveOptionsButton;
     internal TMP_Text SaveOptionsHint => saveOptionsHint;
     internal TMP_Text ShortcutResetHint => shortcutResetHint;
@@ -159,6 +167,7 @@ public partial class OptionPanelUI : MonoBehaviour
         InitializeLanguageSelector();
         RefreshResolutionLabel();
         RefreshDisplayModeLabels();
+        RefreshFrameRateLabels();
         RefreshOptionHeadingLabels();
         RefreshOptionHeadingLabelsWhenReady();
         BindTabButtons();
@@ -259,6 +268,7 @@ public partial class OptionPanelUI : MonoBehaviour
     {
         ShowSingleContent(resolutionContent);
         RefreshDisplayModeLabels();
+        RefreshFrameRateLabels();
         RefreshResolutionLabel();
     }
     public void ShowControl() => ShowSingleContent(controlContent);
@@ -406,11 +416,13 @@ public partial class OptionPanelUI : MonoBehaviour
     private void ApplyPendingSettings()
     {
         Locale language = pendingLanguage;
+        int? frameRate = pendingFrameRate;
         int? resolution = pendingResolution;
         ResolutionManager.DisplayMode? displayMode = pendingDisplayMode;
         ControlDeviceMode? deviceMode = pendingControlDeviceMode;
         ClearPendingSettings();
 
+        if (frameRate.HasValue) DesktopFrameRate.Save(frameRate.Value);
         if (resolution.HasValue || displayMode.HasValue)
             ResolutionManager.ApplyDisplaySettings(resolution, displayMode, saveSelection: true);
         if (deviceMode.HasValue)
@@ -425,12 +437,14 @@ public partial class OptionPanelUI : MonoBehaviour
         RefreshLanguageLabel();
         RefreshResolutionLabel();
         RefreshDisplayModeLabels();
+        RefreshFrameRateLabels();
         RefreshTabLabels();
     }
 
     private void ClearPendingSettings()
     {
         pendingLanguage = null;
+        pendingFrameRate = null;
         pendingResolution = null;
         pendingDisplayMode = null;
         pendingControlDeviceMode = null;
@@ -670,6 +684,8 @@ public partial class OptionPanelUI : MonoBehaviour
         if (tutorialPreviousButton == null) tutorialPreviousButton = FindTabButton(tutorial, "LeftButton");
         if (tutorialNextButton == null) tutorialNextButton = FindTabButton(tutorial, "RightButton");
         if (tutorialValueText == null) tutorialValueText = FindSelectorText(tutorial);
+        frameRatePreviousButton?.onClick.AddListener(PreviousFrameRate);
+        frameRateNextButton?.onClick.AddListener(NextFrameRate);
         if (displayModePreviousButton != null) displayModePreviousButton.onClick.AddListener(PreviousDisplayMode);
         if (displayModeNextButton != null) displayModeNextButton.onClick.AddListener(NextDisplayMode);
         if (tutorialPreviousButton != null) tutorialPreviousButton.onClick.AddListener(CycleTutorial);
@@ -705,6 +721,8 @@ public partial class OptionPanelUI : MonoBehaviour
         if (battlePresentationSpeedNextButton != null) battlePresentationSpeedNextButton.onClick.RemoveListener(NextBattlePresentationSpeed);
         if (resolutionPreviousButton != null) resolutionPreviousButton.onClick.RemoveListener(PreviousResolution);
         if (resolutionNextButton != null) resolutionNextButton.onClick.RemoveListener(NextResolution);
+        frameRatePreviousButton?.onClick.RemoveListener(PreviousFrameRate);
+        frameRateNextButton?.onClick.RemoveListener(NextFrameRate);
         if (displayModePreviousButton != null) displayModePreviousButton.onClick.RemoveListener(PreviousDisplayMode);
         if (displayModeNextButton != null) displayModeNextButton.onClick.RemoveListener(NextDisplayMode);
         if (tutorialPreviousButton != null) tutorialPreviousButton.onClick.RemoveListener(CycleTutorial);
@@ -729,6 +747,7 @@ public partial class OptionPanelUI : MonoBehaviour
         ResolutionManager.DisplayMode mode = DisplayModes[index];
         pendingDisplayMode = mode == ResolutionManager.CurrentDisplayMode ? null : mode;
         RefreshDisplayModeLabels();
+        RefreshFrameRateLabels();
         RefreshResolutionLabel();
         UpdateSaveOptionsButton();
     }
@@ -737,6 +756,36 @@ public partial class OptionPanelUI : MonoBehaviour
     {
         TutorialSettings.SetShouldPlayTutorial(!TutorialSettings.ShouldPlayTutorial);
         SyncTutorialToggleFromSettings();
+    }
+
+    private void PreviousFrameRate() => CycleFrameRate(-1);
+    private void NextFrameRate() => CycleFrameRate(1);
+
+    private void CycleFrameRate(int direction)
+    {
+        int index = System.Array.IndexOf(FrameRates, pendingFrameRate ?? DesktopFrameRate.Current);
+        int next = FrameRates[(index + direction + FrameRates.Length) % FrameRates.Length];
+        pendingFrameRate = next == DesktopFrameRate.Current ? null : next;
+        RefreshFrameRateLabels();
+        UpdateSaveOptionsButton();
+    }
+
+    private void RefreshFrameRateLabels()
+    {
+        int fps = pendingFrameRate ?? DesktopFrameRate.Current;
+        SetFrameRateText(frameRateLabel, LocalizedOptionText("프레임 제한", "Frame Rate Limit",
+            "フレームレート上限", "帧率上限", "幀率上限", "Límite de FPS"));
+        SetFrameRateText(frameRateValueText, fps == DesktopFrameRate.Unlimited
+            ? LocalizedOptionText("제한 없음", "Unlimited", "無制限", "无限制", "無限制", "Sin límite")
+            : $"{fps} FPS");
+    }
+
+    private static void SetFrameRateText(TMP_Text label, string value)
+    {
+        if (label == null) return;
+        LocalizedTMPText.ProtectDynamicOwnership(label);
+        label.text = value;
+        PrepareOptionLocalizedText(label);
     }
 
     private void RefreshDisplayModeLabels()
@@ -783,6 +832,7 @@ public partial class OptionPanelUI : MonoBehaviour
     {
         RefreshLanguageLabel();
         RefreshDisplayModeLabels();
+        RefreshFrameRateLabels();
         RefreshResolutionLabel();
         SyncTutorialToggleFromSettings();
         RefreshBackgroundAudioLabel();
@@ -855,6 +905,7 @@ public partial class OptionPanelUI : MonoBehaviour
         {
             RefreshOptionHeadingLabels();
             RefreshDisplayModeLabels();
+            RefreshFrameRateLabels();
             RefreshResolutionLabel();
             SyncTutorialToggleFromSettings();
             RefreshBackgroundAudioLabel();
