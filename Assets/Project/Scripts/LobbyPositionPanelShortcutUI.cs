@@ -37,9 +37,6 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         [Tooltip("잠겨 있을 때 표시할 Unlock 오브젝트입니다.")]
         public GameObject lockedIndicator;
 
-        [NonSerialized] public Color originalIconColor;
-        [NonSerialized] public bool hasOriginalIconColor;
-
         [Tooltip("Mainicon/MainText에 표시할 로컬라이제이션 키입니다.")]
         [FormerlySerializedAs("displayName")]
         public string localizationKey;
@@ -66,7 +63,6 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     private readonly Dictionary<Button, LobbyPositionShortcutHoverRelay> hoverRelays = new();
     private readonly HashSet<Button> hoveredButtons = new();
     private readonly Dictionary<Transform, Coroutine> iconScaleRoutines = new();
-    private const float LockedIconColorChannel = 102f / 255f;
 
     private Coroutine deferredMainDisplayRoutine;
     private bool previouslyUnlockedByDebug;
@@ -367,27 +363,19 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
 
             bool locked = !LobbyFeatureLocks.IsUnlocked(entry.feature);
             bool selected = !locked && selectedTargetPanel != null && entry.targetPanel == selectedTargetPanel;
-            bool hovered = !locked && entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
+            bool hovered = entry.iconButton != null && hoveredButtons.Contains(entry.iconButton);
 
             if (entry.lockedIndicator != null && entry.lockedIndicator.activeSelf != locked)
                 entry.lockedIndicator.SetActive(locked);
 
-            if (entry.iconImage != null)
-            {
-                if (!entry.hasOriginalIconColor)
-                {
-                    entry.originalIconColor = entry.iconImage.color;
-                    entry.hasOriginalIconColor = true;
-                }
-
-                Color color = entry.originalIconColor;
-                if (locked)
-                    color = new Color(LockedIconColorChannel, LockedIconColorChannel, LockedIconColorChannel, color.a);
-                entry.iconImage.color = color;
-            }
             if (entry.iconButton != null && entry.iconButton.TryGetComponent(out ActivateObjectsOnClick nameDisplay))
-                nameDisplay.SetSelectionHidden(selected);
-            Transform iconTransform = GetShortcutChildIconTransform(entry);
+                nameDisplay.SetSelectionHidden(selected, locked);
+
+            Transform icon = GetShortcutChildIconTransform(entry);
+            if (icon != null && icon != entry.iconButton?.transform && icon.gameObject.activeSelf == locked)
+                icon.gameObject.SetActive(!locked);
+
+            Transform iconTransform = locked ? entry.lockedIndicator?.transform : icon;
             if (iconTransform == null)
                 continue;
 

@@ -19,7 +19,7 @@ public sealed class DebugShortcutHelpPanelTests
     }
 
     [Test]
-    public void DefaultToggleKey_UsesBackslash()
+    public void DefaultToggleKey_UsesSlash()
     {
         panelObject = new GameObject("DebugShortcutHelpPanelTest");
         DebugShortcutHelpPanel panel = panelObject.AddComponent<DebugShortcutHelpPanel>();
@@ -28,6 +28,6 @@ public sealed class DebugShortcutHelpPanelTests
             BindingFlags.Instance | BindingFlags.NonPublic);
 
         Assert.That(toggleKeyField, Is.Not.Null);
-        Assert.That(toggleKeyField.GetValue(panel), Is.EqualTo(KeyCode.Backslash));
+        Assert.That(toggleKeyField.GetValue(panel), Is.EqualTo(KeyCode.Slash));
     }
 }

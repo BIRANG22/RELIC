@@ -14,8 +14,12 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     [SerializeField] private TMP_Text tmpMessageText;
     [SerializeField] private Text legacyMessageText;
 
-    [Header("Extraction Reward")]
+    [Header("Dustium")]
     [SerializeField] private Image dustiumIcon;
+    [SerializeField] private Sprite blueDustiumSprite;
+    private Sprite originalDustiumSprite;
+    private Color originalDustiumColor;
+    private bool dustiumStyleCached;
     [SerializeField] private TMP_Text dustiumValue;
 
     [Header("Buttons")]
@@ -251,7 +255,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         UnregisterButtonEvents();
     }
 
-    public void Configure(string message, string yesText, string noText, Action yesAction, Action noAction, int? dustiumAmount = null)
+    public void Configure(string message, string yesText, string noText, Action yesAction, Action noAction, int? dustiumAmount = null, bool blueDustiumCost = false)
     {
         ResolveReferencesIfNeeded();
         RegisterButtonEvents();
@@ -263,18 +267,31 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         configuredYesText = yesText ?? string.Empty;
         configuredNoText = noText ?? string.Empty;
 
-        SetDustiumAmount(dustiumAmount);
+        SetDustiumAmount(dustiumAmount, blueDustiumCost);
         ReapplyConfiguredTexts();
     }
 
-    private void SetDustiumAmount(int? amount)
+    private void SetDustiumAmount(int? amount, bool blueDustiumCost)
     {
         if (dustiumIcon != null)
+        {
+            if (!dustiumStyleCached)
+            {
+                originalDustiumSprite = dustiumIcon.sprite;
+                originalDustiumColor = dustiumIcon.color;
+                dustiumStyleCached = true;
+            }
+
+            dustiumIcon.sprite = blueDustiumCost ? blueDustiumSprite : originalDustiumSprite;
+            dustiumIcon.color = blueDustiumCost ? (Color)new Color32(0x46, 0x7C, 0xE5, 0xFF) : originalDustiumColor;
             dustiumIcon.gameObject.SetActive(amount.HasValue);
+        }
         if (dustiumValue != null)
         {
             dustiumValue.gameObject.SetActive(amount.HasValue);
-            SetTmpText(dustiumValue, amount.HasValue ? $"+{amount.Value}" : string.Empty);
+            string value = !amount.HasValue ? string.Empty
+                : blueDustiumCost ? $"<size=24>-{amount.Value}</size>" : $"+{amount.Value}";
+            SetTmpText(dustiumValue, value);
         }
     }
 

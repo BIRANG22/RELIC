@@ -8,12 +8,12 @@ using UnityEngine.SceneManagement;
 /// 개발 중 저장 진행도를 빠르게 초기화하기 위한 단축키입니다.
 /// ] 키를 누르면 게임 진행 데이터만 초기화하고 타이틀로 이동합니다.
 /// ; 키를 누르면 현재 저장된 획득 기록 기준 도감을 열고, ' 키를 누르면 저장을 바꾸지 않고 도감을 전체 공개합니다.
-/// - 키를 누르면 푸른 더스티움을 100 감소시키고, = 키를 누르면 100 증가시킵니다.
 /// L 키를 누르면 테스트 치트를 켜거나 끕니다. ON 시 Item_001~Item_012 각각 +10, 푸른 더스티움 +5000, 캐릭터 레벨 +4와 경험치 +5000이 적용되고 OFF 시 안전하게 회수합니다.
 /// 언어, 음량 등 환경설정은 유지합니다.
 /// </summary>
 public sealed class DebugProgressResetHotkey : MonoBehaviour
 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     private static DebugProgressResetHotkey instance;
     private bool isResetting;
     private bool pendingCharacterCheatGrant;
@@ -177,15 +177,6 @@ public sealed class DebugProgressResetHotkey : MonoBehaviour
             OpenRecordForDebug(true);
             return;
         }
-
-        if (keyboard.minusKey.wasPressedThisFrame)
-        {
-            ChangeBlueDustium(-100);
-            return;
-        }
-
-        if (keyboard.equalsKey.wasPressedThisFrame)
-            ChangeBlueDustium(100);
     }
 
     private static void OpenRecordForDebug(bool revealAll)
@@ -451,7 +442,8 @@ public sealed class DebugProgressResetHotkey : MonoBehaviour
             int grantedLevels = levelAfter - levelBefore;
             int experienceBeforeLevel = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(levelBefore);
             int experienceAfterLevel = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(levelAfter);
-            int grantedExperience = Mathf.Max(0, experienceAfterLevel - experienceBeforeLevel);
+            int grantedExperience = Mathf.Max(0, experienceAfterLevel -
+                (levelAfter == MaxCharacterLevel ? character.Exp : experienceBeforeLevel));
 
             character.Level = levelAfter;
             character.Exp = Mathf.Max(0, character.Exp + grantedExperience);
@@ -484,7 +476,8 @@ public sealed class DebugProgressResetHotkey : MonoBehaviour
                 : 0;
             int experienceBeforeLevel = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(baselineLevel);
             int experienceAfterLevel = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(targetLevel);
-            int targetExp = baselineExp + Mathf.Max(0, experienceAfterLevel - experienceBeforeLevel);
+            int targetExp = targetLevel == MaxCharacterLevel ? experienceAfterLevel
+                : baselineExp + Mathf.Max(0, experienceAfterLevel - experienceBeforeLevel);
 
             character.Level = Mathf.Max(character.Level, targetLevel);
             character.Exp = Mathf.Max(character.Exp, targetExp);
@@ -556,27 +549,6 @@ public sealed class DebugProgressResetHotkey : MonoBehaviour
     {
         if (SaveSystem.Instance != null)
             SaveSystem.Instance.SaveCurrentProgress();
-    }
-
-    private static void ChangeBlueDustium(int amount)
-    {
-        DataManager dataManager = DataManager.Instance;
-        LobbyRuntimeData lobby = dataManager?.LobbyRuntimeStore?.GetOrCreate();
-
-        if (lobby == null)
-        {
-            Debug.LogWarning("[DebugProgressResetHotkey] 로비 런타임 데이터를 찾지 못해 푸른 더스티움을 변경하지 못했습니다.");
-            return;
-        }
-
-        lobby.BlueDustium = Mathf.Max(0, lobby.BlueDustium + amount);
-
-        LobbyBlueDustiumHudUI.RefreshAll();
-
-        if (SaveSystem.Instance != null)
-            SaveSystem.Instance.SaveCurrentProgress();
-
-        Debug.Log($"[DebugProgressResetHotkey] 푸른 더스티움 변경: {amount:+#;-#;0}, 현재 {lobby.BlueDustium}");
     }
 
     private async void ResetAllProgress()
@@ -655,4 +627,5 @@ public sealed class DebugProgressResetHotkey : MonoBehaviour
         if (GameManager.Instance != null && GameManager.Instance.Context != null)
             GameManager.Instance.Context.SelectedGameMode = GameMode.None;
     }
+#endif
 }

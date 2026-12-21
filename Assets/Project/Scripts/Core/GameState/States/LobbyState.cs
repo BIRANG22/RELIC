@@ -9,6 +9,7 @@ public class LobbyState : BaseGameState
 
     public override async Task Enter(GameStateContext context)
     {
+        Relic.Gameplay.Data.LobbyCharacterAccess.RemoveLockedPartyMembers();
         await sceneFlow.LoadSceneAsync(SceneName.Lobby);
         AudioManager.Instance.PlayBgm(BgmState.LobbyMain);
     }

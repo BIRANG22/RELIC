@@ -665,7 +665,7 @@ public class UIManager : Singleton<UIManager>
             HideConfirmDialog);
     }
 
-    public void ShowConfirmDialog(string message, System.Action yesAction, System.Action noAction, int? dustiumAmount = null)
+    public void ShowConfirmDialog(string message, System.Action yesAction, System.Action noAction, int? dustiumAmount = null, bool blueDustiumCost = false)
     {
         ShowConfirmDialog(
             message,
@@ -673,7 +673,7 @@ public class UIManager : Singleton<UIManager>
             GameLocalization.Get(LocalizationKeys.Dialog.No),
             yesAction,
             noAction,
-            dustiumAmount);
+            dustiumAmount, blueDustiumCost);
     }
 
     public void ShowConfirmDialog(
@@ -682,7 +682,7 @@ public class UIManager : Singleton<UIManager>
         string noText,
         System.Action yesAction,
         System.Action noAction,
-        int? dustiumAmount = null)
+        int? dustiumAmount = null, bool blueDustiumCost = false)
     {
         if (confirmDialogInstance == null)
             CreateConfirmDialog();
@@ -702,7 +702,7 @@ public class UIManager : Singleton<UIManager>
             string.IsNullOrWhiteSpace(noText) ? GameLocalization.Get(LocalizationKeys.Dialog.No) : noText,
             yesAction,
             noAction,
-            dustiumAmount);
+            dustiumAmount, blueDustiumCost);
         confirmDialogInstance.SetActive(true);
         BringConfirmDialogToFront();
     }

@@ -44,7 +44,7 @@ public class OptionHoverItem : MonoBehaviour, IPointerEnterHandler, IPointerExit
     public void OnPointerEnter(PointerEventData eventData)
     {
         hovered = true;
-        if (highlight != null) highlight.MoveTo(rectTransform, overrideHighlightSize);
+        if (highlight != null) highlight.MoveTo(rectTransform, overrideHighlightSize, immediate: true);
     }
 
     public void OnPointerExit(PointerEventData eventData)

@@ -550,7 +550,7 @@ public class CharBtn : MonoBehaviour,
 
     public bool PrepareCharacterForPartyAction(bool withClickSound)
     {
-        if (isLocked)
+        if (isLocked || LobbyCharacterAccess.IsLocked(characterId))
         {
             Debug.Log("[CharBtn] 잠긴 캐릭터입니다.");
             return false;
@@ -1747,9 +1747,9 @@ public class CharBtn : MonoBehaviour,
         if (canvasGroup == null)
             return;
 
-        canvasGroup.alpha = visible ? 1f : 0f;
+        canvasGroup.alpha = visible ? (isLocked && !string.IsNullOrEmpty(characterId) ? 0.5f : 1f) : 0f;
         canvasGroup.blocksRaycasts = visible;
-        canvasGroup.interactable = visible;
+        canvasGroup.interactable = visible && !isLocked;
 
         if (visible)
             RefreshNetworkAvailability();
@@ -1765,6 +1765,6 @@ public class CharBtn : MonoBehaviour,
         if (synchronizer == null || !synchronizer.IsNetworkPartyActive)
             return;
 
-        canvasGroup.alpha = 1f;
+        canvasGroup.alpha = isLocked && !string.IsNullOrEmpty(characterId) ? 0.5f : 1f;
     }
 }

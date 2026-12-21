@@ -43,10 +43,11 @@ public class OptionHoverHighlight : MonoBehaviour
 
     public void MoveTo(RectTransform item) => MoveTo(item, null);
 
-    public void MoveTo(RectTransform item, Vector2? sizeOverride)
+    public void MoveTo(RectTransform item, Vector2? sizeOverride, bool immediate = false)
     {
         if (item == null || highlightRect == null || group == null) return;
-        snap = group.alpha <= 0f;
+        if (immediate) pulseTarget = null;
+        snap = immediate || group.alpha <= 0f;
         target = item;
         targetSizeOverride = sizeOverride;
         UpdatePosition();

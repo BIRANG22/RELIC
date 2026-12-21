@@ -77,6 +77,7 @@ namespace Relic.Gameplay.Data
                 data.Level = MinLevel;
                 data.Exp = 0;
                 data.TotalExp = 0;
+                data.InesUnlocked = false;
                 data.DiscoveredSkillIds = new List<string>();
                 data.DiscoveredRuneIds = new List<string>();
                 data.DiscoveredRelicIds = new List<string>();
@@ -89,6 +90,7 @@ namespace Relic.Gameplay.Data
             data.Level = Mathf.Clamp(source.Level, MinLevel, MaxLevel);
             data.Exp = Mathf.Max(0, source.Exp);
             data.TotalExp = Mathf.Max(0, source.TotalExp);
+            data.InesUnlocked = source.InesUnlocked;
             data.DiscoveredSkillIds = CopyIds(source.DiscoveredSkillIds);
             data.DiscoveredRuneIds = CopyIds(source.DiscoveredRuneIds);
             data.DiscoveredRelicIds = CopyIds(source.DiscoveredRelicIds);

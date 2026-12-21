@@ -4168,7 +4168,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31275309844373522
     m_Localized: "\u8D27\u5E01\u83B7\u53D6\u91CF +{0}% / \u7ECF\u9A8C\u503C\u83B7\u53D6\u91CF
-      +{0}%"
+      +{1}%"
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373523
@@ -4376,6 +4376,10 @@ MonoBehaviour:
     m_Localized: "\u786E\u5B9A\u8981\u8D2D\u4E70\u8FD9\u4EF6\u9057\u7269\u5417\uFF1F"
     m_Metadata:
       m_Items: []
+  - m_Id: 31312692526686213
+    m_Localized: "\u8981\u63D0\u5347\u8BE5\u4F63\u5175\u7684\u7B49\u7EA7\u5417\uFF1F"
+    m_Metadata:
+      m_Items: []
   - m_Id: 31312692526686212
     m_Localized: "\u786E\u5B9A\u8981\u6FC0\u6D3B\u8FD9\u4E2A\u788E\u7247\u5417\uFF1F"
     m_Metadata:
@@ -4557,7 +4561,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825232
-    m_Localized: "\u7B26\u6587\u69FD\u4F4D\u5C06\u5728{0}\u7EA7\u89E3\u9501\u3002"
+    m_Localized: "\u5C1A\u672A\u89E3\u9501\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825239
@@ -4593,7 +4597,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825236
-    m_Localized: "\u8BE5\u7B26\u6587\u69FD\u4F4D\u5C1A\u672A\u89E3\u9501\u3002"
+    m_Localized: "\u5C1A\u672A\u89E3\u9501\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825235
@@ -4601,7 +4605,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825237
-    m_Localized: "\u8FBE\u5230{0}\u7EA7\u540E\u5373\u53EF\u4F7F\u7528\u7B26\u6587\u69FD\u4F4D\u3002"
+    m_Localized: "\u5C1A\u672A\u89E3\u9501\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019526
@@ -4609,11 +4613,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825226
-    m_Localized: "\u8BE5\u6280\u80FD\u5C1A\u672A\u5F00\u653E\u3002"
+    m_Localized: "\u5C1A\u672A\u89E3\u9501\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825225
-    m_Localized: "\u8FBE\u5230{0}\u7EA7\u540E\u624D\u80FD\u4F7F\u7528\u8BB0\u5FC6\u3002"
+    m_Localized: "\u5C1A\u672A\u89E3\u9501\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019525

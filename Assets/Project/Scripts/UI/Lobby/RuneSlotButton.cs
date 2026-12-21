@@ -99,7 +99,7 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             isPointerInside = false;
         }
 
-        owner?.HideRuneTooltip();
+        owner?.HideRuneTooltip(transform as RectTransform);
     }
 
     public void Init(RuneSettingPanel panel, int index)
@@ -156,7 +156,7 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         // 프리뷰에서는 기본 안내 정보로 돌아가고,
         // 룬 세팅에서는 마지막으로 확인한 정보를 유지합니다.
-        owner?.HideRuneTooltip();
+        owner?.HideRuneTooltip(transform as RectTransform);
 
         if (owner != null && owner.ShouldClearInfoOnHoverExit && shownInfoVersion >= 0)
             owner.ClearRuneInfoFromHover(shownInfoVersion);
@@ -212,6 +212,7 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public void SetRune(RuneData runeData)
     {
         equippedRune = runeData;
+        owner?.RefreshRuneTooltip(transform as RectTransform, runeData, isPointerInside);
 
         if (nameText != null)
             nameText.text = equippedRune != null ? GameDataLocalization.RuneName(equippedRune) : "";
@@ -220,7 +221,7 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         {
             Sprite icon = GetRuneIcon(equippedRune);
 
-            iconImage.enabled = icon != null;
+            iconImage.enabled = icon != null && !(owner != null && owner.IsLockedPreview);
             iconImage.sprite = icon;
             iconImage.color = GetRuneDisplayColor(equippedRune);
         }
@@ -230,11 +231,13 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         ApplyLineColorState();
     }
 
-    public void SetLocked(bool locked)
+    public void SetLocked(bool locked, int requiredLevel = 0)
     {
         isLocked = locked;
 
         ResolveUnlockObject();
+        if (requiredLevel > 1 && unlockObject != null && unlockObject.TryGetComponent(out TMP_Text label))
+            label.text = $"LV.{requiredLevel}";
         ResolveLineImage();
         ApplyLockVisualState();
         SetBackHoverState(isPointerInside);
@@ -351,10 +354,21 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void ApplyLockVisualState()
     {
+        bool unknown = isLocked && owner != null && owner.IsLockedPreview;
+        var marker = FindDeepChild(transform, "Unknown");
+        if (marker != null)
+        {
+            marker.gameObject.SetActive(unknown);
+            if (unknown && marker.TryGetComponent(out Image unknownImage))
+            {
+                unknownImage.enabled = true;
+                unknownImage.raycastTarget = false;
+            }
+        }
         if (unlockObject != null)
-            unlockObject.SetActive(isLocked);
+            unlockObject.SetActive(isLocked && !unknown);
         if (lockBackObject != null)
-            lockBackObject.SetActive(isLocked);
+            lockBackObject.SetActive(isLocked && !unknown);
 
         ApplyLineColorState();
     }

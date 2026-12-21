@@ -10,6 +10,7 @@ public class Bootstrap : MonoBehaviour
     [SerializeField] private GameStateType firstState = GameStateType.DemoTitle;
     [SerializeField] private string defaultLanguageCode = "ko";
 
+    [SerializeField] private Sprite startupLogo;
     [SerializeField] private LoadingIndicatorSettings loadingIndicator = new();
     private System.IDisposable startupIndicator;
 
@@ -22,7 +23,7 @@ public class Bootstrap : MonoBehaviour
 
     private IEnumerator Start()
     {
-        startupIndicator = SceneLoadingIndicator.Show(loadingIndicator);
+        startupIndicator = SceneLoadingIndicator.Show(loadingIndicator, startupLogo);
         try
         {
             yield return null;

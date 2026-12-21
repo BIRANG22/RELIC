@@ -50,6 +50,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private RuneData currentRuneData;
 
     private bool isLocked;
+    private bool lockedPreview;
     private bool isEquipped;
     private bool isCommonRune;
     private bool isPurchased = true;
@@ -109,7 +110,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         SetBackHoverState(false);
         RefreshValueHoverState();
         StopHoverScaleEffect(true);
-        owner?.HideRuneTooltip();
+        owner?.HideRuneTooltip(transform as RectTransform);
     }
 
     public void Init(RuneSettingPanel panel)
@@ -134,7 +135,10 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         SetBackHoverState(false);
 
         currentRuneData = runeData;
-        isLocked = locked;
+        lockedPreview = runeData != null && owner != null && owner.IsLockedPreview &&
+            !string.Equals(runeData.TargetCharacterId, "All", System.StringComparison.OrdinalIgnoreCase);
+        owner?.RefreshRuneTooltip(transform as RectTransform, runeData, isPointerInside);
+        isLocked = locked || lockedPreview;
         this.requiredLevel = requiredLevel;
         isEquipped = false;
 
@@ -168,6 +172,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     public void SetEquippedState(bool equipped)
     {
+        equipped = equipped && !lockedPreview;
         isEquipped = equipped;
 
         ResolveEquippedUIReferences();
@@ -446,7 +451,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         if (requiredLevelText != null)
         {
-            requiredLevelText.gameObject.SetActive(locked);
+            requiredLevelText.gameObject.SetActive(locked && !lockedPreview);
             requiredLevelText.text = locked ? "LV. " + level : "";
         }
 
@@ -473,7 +478,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             return;
         }
 
-        lockedObject.SetActive(isLocked);
+        lockedObject.SetActive(isLocked && !lockedPreview);
     }
 
     private void ApplyIconVisualState()
@@ -556,7 +561,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         RefreshValueHoverState();
         // 장착 중인 룬은 호버 배율을 유지합니다.
         StopHoverScaleEffect(!isEquipped);
-        owner?.HideRuneTooltip();
+        owner?.HideRuneTooltip(transform as RectTransform);
 
         // 프리뷰에서는 호버가 끝나면 기본 안내 정보로 돌아갑니다.
         // 룬 세팅에서는 마지막으로 확인한 정보를 유지합니다.

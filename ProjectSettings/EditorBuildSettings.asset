@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Project/Scenes/YDM/StartupLogo.unity
+    guid: 20811fca3cc344249ca1a79da843739c
+  - enabled: 1
     path: Assets/Project/Scenes/YDM/Bootstrap.unity
     guid: ef74e2dc631a13640b37b83b66059a75
   - enabled: 1

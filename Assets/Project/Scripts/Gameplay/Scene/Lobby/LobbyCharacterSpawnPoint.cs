@@ -43,7 +43,7 @@ public sealed class LobbyCharacterSpawnPoint : MonoBehaviour
     {
         if (spawnedInstance != null)
             return spawnedInstance;
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || LobbyCharacterAccess.IsLocked(CharacterId))
             return null;
         if (database == null || string.IsNullOrWhiteSpace(CharacterId) ||
             !database.TryGetLobbyPrefab(CharacterId, out GameObject prefab))

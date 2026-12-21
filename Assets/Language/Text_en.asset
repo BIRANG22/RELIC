@@ -4333,7 +4333,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373522
-    m_Localized: Currency Gain +{0}% / EXP Gain +{0}%
+    m_Localized: Currency Gain +{0}% / EXP Gain +{1}%
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373523
@@ -4540,6 +4540,10 @@ MonoBehaviour:
     m_Localized: Do you want to purchase this Artifact?
     m_Metadata:
       m_Items: []
+  - m_Id: 31312692526686213
+    m_Localized: "Level up this mercenary?"
+    m_Metadata:
+      m_Items: []
   - m_Id: 31312692526686212
     m_Localized: Do you want to activate this Fragment?
     m_Metadata:
@@ -4721,7 +4725,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825232
-    m_Localized: Rune slots unlock at level {0}.
+    m_Localized: "Not yet unlocked."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825239
@@ -4757,7 +4761,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825236
-    m_Localized: This rune slot is locked.
+    m_Localized: "Not yet unlocked."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825235
@@ -4765,7 +4769,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825237
-    m_Localized: Rune slots can be used starting at level {0}.
+    m_Localized: "Not yet unlocked."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019526
@@ -4773,11 +4777,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825226
-    m_Localized: This skill is not yet available.
+    m_Localized: "Not yet unlocked."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825225
-    m_Localized: Memories can be used starting at level {0}.
+    m_Localized: "Not yet unlocked."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019525

@@ -20,6 +20,12 @@ public sealed class SceneLoadingIndicator : MonoBehaviour
     private LoadingIndicatorSettings settings;
     private RawImage ring;
     private Texture2D texture;
+    private CanvasGroup startupCover;
+    private Image logoImage;
+    private int startupFrame;
+    private float logoFadeInElapsed;
+    private float revealElapsed;
+    private int releaseFrame;
     private int requests;
     private float opacity;
     private float angle;
@@ -31,12 +37,13 @@ public sealed class SceneLoadingIndicator : MonoBehaviour
         public Request(SceneLoadingIndicator indicator) => owner = indicator;
         public void Dispose()
         {
-            if (owner != null) owner.requests--;
+            if (owner != null && --owner.requests == 0 && owner.startupCover != null)
+                owner.releaseFrame = Time.frameCount;
             owner = null;
         }
     }
 
-    internal static IDisposable Show(LoadingIndicatorSettings options = null)
+    internal static IDisposable Show(LoadingIndicatorSettings options = null, Sprite startupLogo = null)
     {
         if (instance == null)
         {
@@ -50,12 +57,19 @@ public sealed class SceneLoadingIndicator : MonoBehaviour
             instance.Build(options ?? new LoadingIndicatorSettings());
         }
 
+        if (options != null) instance.settings = options;
+        // Keep Bootstrap settings but suppress the overlapping first scene load in Play Mode.
+        if (Application.isEditor && instance.requests == 0)
+            instance.ring.gameObject.SetActive(options == null);
+        if (!Application.isEditor && startupLogo != null && instance.startupCover == null)
+            instance.ShowStartupLogo(startupLogo);
+
         // Give the first rendered frame a visible arc even before the first Update.
         if (instance.opacity == 0f)
             instance.opacity = instance.settings.fadeSeconds <= 0f ? 1f : Mathf.Clamp01(1f / (60f * instance.settings.fadeSeconds));
         instance.requests++;
         instance.gameObject.SetActive(true);
-        instance.Draw();
+        if (instance.startupCover == null) instance.Draw();
         return new Request(instance);
     }
 
@@ -100,8 +114,70 @@ public sealed class SceneLoadingIndicator : MonoBehaviour
         return result;
     }
 
+    private void ShowStartupLogo(Sprite sprite)
+    {
+        ring.gameObject.SetActive(false);
+        var background = CreateFullScreenImage("Startup Cover", transform);
+        background.color = Color.black;
+        startupCover = background.gameObject.AddComponent<CanvasGroup>();
+        logoImage = CreateFullScreenImage("Team Anchor", background.transform);
+        logoImage.sprite = sprite;
+        logoImage.preserveAspect = true;
+        logoImage.rectTransform.localScale = Vector3.one * 0.32f;
+        logoImage.canvasRenderer.SetAlpha(0f);
+        startupFrame = Time.frameCount;
+        logoFadeInElapsed = 0f;
+        revealElapsed = 0f;
+        opacity = 1f;
+    }
+
+    private static Image CreateFullScreenImage(string name, Transform parent)
+    {
+        var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        RectTransform rect = image.rectTransform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        image.raycastTarget = false;
+        return image;
+    }
+
     private void Update()
     {
+        if (startupCover != null)
+        {
+            // Render a black first frame. Do not let a fast load or a slow frame skip the fade-in.
+            if (Time.frameCount == startupFrame) return;
+            const float fadeInDuration = 0.75f;
+            float step = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (logoFadeInElapsed < fadeInDuration)
+            {
+                logoFadeInElapsed += step;
+                logoImage.canvasRenderer.SetAlpha(Mathf.SmoothStep(0f, 1f, logoFadeInElapsed / fadeInDuration));
+                return;
+            }
+
+            // Let the title render behind the cover before revealing it.
+            if (requests > 0 || Time.frameCount <= releaseFrame + 1) return;
+            const float logoFade = 0.75f;
+            const float titleFade = 0.45f;
+            revealElapsed += step;
+            // Keep black fully opaque until the logo is gone, then reveal the ready title.
+            logoImage.canvasRenderer.SetAlpha(Mathf.SmoothStep(1f, 0f, revealElapsed / logoFade));
+            startupCover.alpha = Mathf.SmoothStep(1f, 0f, (revealElapsed - logoFade) / titleFade);
+            if (revealElapsed >= logoFade + titleFade)
+            {
+                opacity = 0f;
+                logoImage = null;
+                Destroy(startupCover.gameObject);
+                startupCover = null;
+                gameObject.SetActive(false);
+                ring.gameObject.SetActive(true);
+            }
+            return;
+        }
+
         float dt = Time.unscaledDeltaTime;
         angle = Mathf.Repeat(angle + 360f * dt / Mathf.Max(0.01f, settings.secondsPerTurn), 360f);
         opacity = Mathf.MoveTowards(opacity, requests > 0 ? 1f : 0f,

@@ -7,7 +7,7 @@ using Relic.Gameplay.Data;
 using Relic.Gameplay.Battle;
 public sealed class BattleAuditFoundationTests
 {
-    [TestCase(-1,false)] [TestCase(0,false)] [TestCase(1,true)] [TestCase(2,false)] [TestCase(int.MaxValue,false)]
+    [TestCase(-1,false)] [TestCase(0,false)] [TestCase(1,true)] [TestCase(2,true)] [TestCase(3,false)] [TestCase(int.MaxValue,false)]
     public void SaveVersionRejectsUnsupportedData(int version,bool accepted) => Assert.That(SaveSystem.IsSupportedSaveVersion(version),Is.EqualTo(accepted));
     [TestCase("Map_01","Map_101")] [TestCase("Map_08","Map_108")]
     [TestCase("Map_09","Map_113")] [TestCase("Map_15","Map_119")]

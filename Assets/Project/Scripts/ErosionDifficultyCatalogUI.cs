@@ -27,7 +27,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField, Min(0f)] private float columnSpacing = 50f;
     [SerializeField, Min(1f)] private float rowHeight = 140f;
     [SerializeField, Min(0f)] private float catalogSidePadding = 15f;
-    [Tooltip("ErosionSelectPanel/Erosion_Value�Դϴ�. �� ���̵� ���� 1���� ��ȭ/����ġ ȹ�淮�� 1%�� �����մϴ�.")]
+    [Tooltip("ErosionSelectPanel/Erosion_Value: +1% currency and +2% EXP per point.")]
     [SerializeField] private TMP_Text erosionValueText;
     [Tooltip("ErosionSelectPanel/Select/Erosion_Value�Դϴ�. ���� ������ ���̵� ������ �հ踦 ǥ���մϴ�.")]
     [SerializeField] private TMP_Text selectedScoreValueText;
@@ -1286,8 +1286,8 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             LocaleTMPFontGuard.PrepareLocalized(erosionValueText, LocalizationSettings.SelectedLocale);
             erosionValueText.text = GameLocalization.FormatWithFallback(
                 "lobby.erosion.reward_bonus_format",
-                "��ȭ ȹ�淮 +{0}% / ����ġ ȹ�淮 +{0}%",
-                value);
+                "��ȭ ȹ�淮 +{0}% / ����ġ ȹ�淮 +{1}%",
+                ErosionRewardBonus.CurrencyPercent(value), ErosionRewardBonus.ExperiencePercent(value));
         }
 
         if (selectedScoreValueText != null)
