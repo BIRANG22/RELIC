@@ -759,7 +759,7 @@ public class UIManager : Singleton<UIManager>
             return;
         }
 
-        UnityEngine.SceneManagement.SceneManager.LoadScene(SceneName.Lobby);
+        await SceneFlowManager.LoadDirectAsync(SceneName.Lobby);
     }
 
     public async void SaveAndReturnToTitle()
@@ -786,7 +786,7 @@ public class UIManager : Singleton<UIManager>
             return;
         }
 
-        UnityEngine.SceneManagement.SceneManager.LoadScene(SceneName.Title);
+        await SceneFlowManager.LoadDirectAsync(SceneName.Title);
         await TitleManager.RefreshRunButtonsAfterSceneReadyAsync();
         PlayTitleBgmIfPossible();
     }

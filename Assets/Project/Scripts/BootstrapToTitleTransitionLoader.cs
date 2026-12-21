@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class BootstrapToTitleTransitionLoader : MonoBehaviour
@@ -115,7 +114,9 @@ public class BootstrapToTitleTransitionLoader : MonoBehaviour
             yield break;
         }
 
-        SceneManager.LoadScene(titleSceneName, LoadSceneMode.Single);
+        var load = SceneFlowManager.LoadDirectAsync(titleSceneName);
+        while (!load.IsCompleted) yield return null;
+        if (load.IsFaulted) Debug.LogException(load.Exception);
     }
 
     private void SetImageActive(Image targetImage, bool active)

@@ -45,9 +45,9 @@ public partial class OptionPanelUI
     {
         if (selected == null || direction == 0) return false;
         Button[] previous = { tutorialPreviousButton, battlePresentationSpeedPreviousButton, languagePreviousButton, keyboardDeviceButton, vibrationPreviousButton,
-            resolutionPreviousButton, displayModePreviousButton, backgroundAudioPreviousButton };
+            resolutionPreviousButton, displayModePreviousButton, frameRatePreviousButton, backgroundAudioPreviousButton };
         Button[] next = { tutorialNextButton, battlePresentationSpeedNextButton, languageNextButton, gamepadDeviceButton, vibrationNextButton,
-            resolutionNextButton, displayModeNextButton, backgroundAudioNextButton };
+            resolutionNextButton, displayModeNextButton, frameRateNextButton, backgroundAudioNextButton };
         for (int i = 0; i < previous.Length; i++)
         {
             if ((previous[i] == null || selected != previous[i].gameObject) && (next[i] == null || selected != next[i].gameObject)) continue;
