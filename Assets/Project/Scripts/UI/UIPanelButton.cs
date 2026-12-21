@@ -78,10 +78,21 @@ public class UIPanelButton : MonoBehaviour
         return menuPanel != null && menuPanel.activeInHierarchy;
     }
 
+    private static GameObject cachedMenuPanel;
+    private static int missingMenuScene;
+    private static int missingMenuFrame = -1;
+
     public static GameObject FindMenuPanelInScene()
     {
         UnityEngine.SceneManagement.Scene activeScene =
             UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (cachedMenuPanel != null && cachedMenuPanel.scene == activeScene)
+            return cachedMenuPanel;
+
+        // Share misses only within this frame so a late-created menu is picked up on the next one.
+        if (Application.isPlaying && missingMenuScene == activeScene.handle && missingMenuFrame == Time.frameCount)
+            return null;
+
         GameObject[] objects = FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         for (int i = 0; i < objects.Length; i++)
@@ -92,9 +103,15 @@ public class UIPanelButton : MonoBehaviour
                 continue;
 
             if (candidate.scene == activeScene && candidate.name == DefaultMenuPanelObjectName)
+            {
+                cachedMenuPanel = candidate;
                 return candidate;
+            }
         }
 
+        cachedMenuPanel = null;
+        missingMenuScene = activeScene.handle;
+        missingMenuFrame = Time.frameCount;
         return null;
     }
 

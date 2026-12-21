@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51706376fac640edac3064dc85974fe0, type: 3}
   m_Name: TutorialRoomDatabase
   m_EditorClassIdentifier: 
-  roomProgression: 0
+  roomProgression: 2
   rooms:
   - Map_001
   - Map_002

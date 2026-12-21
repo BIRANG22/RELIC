@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
@@ -128,7 +128,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (amount <= 0) return;
         BattleEffectInfoFeed feed = FindFeed();
         if (feed != null)
-            feed.Spawn(GameLocalization.Get("battle.effect_info.health_recovery", "체력 회복"), feed.healthRecoveryIcon);
+            feed.Spawn(GameLocalization.Get("battle.effect_info.health_recovery", "?? ??"), feed.healthRecoveryIcon);
     }
 
     public static void BeginInitialEffects()
@@ -196,6 +196,12 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         explicitStatusAmounts[statusKey] = RuneEffectRules.SaturatingAdd(alreadyReported, Mathf.Max(0, result.SourceContribution));
         string label = GameDataLocalization.RelicName(relic);
         bool damageRelic = IsDamageRelic(result.EffectId);
+        // Keep per-effect status accounting above and numeric/icon callbacks below intact.
+        bool nameOnly = !damageRelic && result.EffectId != "ManaRecovery" &&
+            result.EffectId != BattleEquipmentEffectService.StartHalfKarma;
+        if (nameOnly && !BattleRelicEffectEvents.TryClaimTargetLabel(this, result))
+            return;
+
         System.Action showWorld = () =>
         {
             if (damageRelic)
@@ -310,14 +316,14 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             Sprite flipActionIcon = feed.flipIcon;
             if (flipActionIcon == null && DataManager.Instance != null && DataManager.Instance.ActionTypeIconDatabase != null)
                 DataManager.Instance.ActionTypeIconDatabase.TryGetIcon("Flip", out flipActionIcon);
-            feed.Spawn(GameLocalization.Get("battle.action.flip.name", "전환"), flipActionIcon);
+            feed.Spawn(GameLocalization.Get("battle.action.flip.name", "??"), flipActionIcon);
             return;
         }
 
         bool move = command.ReservedMoveGridIndex >= 0;
         if (move)
         {
-            feed.Spawn(GameLocalization.Get("common.move", "이동"), feed.GetMoveIcon());
+            feed.Spawn(GameLocalization.Get("common.move", "??"), feed.GetMoveIcon());
             return;
         }
 
@@ -341,7 +347,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
 
         MonsterSkillData skill = command.SkillData;
         bool move = skill.TimelineNotation == TimelineActionType.Move ||
-                    string.Equals(skill.SkillType, "이동", System.StringComparison.OrdinalIgnoreCase);
+                    string.Equals(skill.SkillType, "??", System.StringComparison.OrdinalIgnoreCase);
         Sprite icon = null;
         DataManager dataManager = DataManager.Instance;
         if (dataManager != null && dataManager.MonsterSkillIconDatabase != null)
@@ -351,7 +357,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (move && icon == null) icon = feed.GetMoveIcon();
 
         string label = move
-            ? GameLocalization.Get("common.move", "이동")
+            ? GameLocalization.Get("common.move", "??")
             : GameDataLocalization.MonsterSkillName(skill);
         feed.Spawn(label, icon, true);
     }
@@ -371,10 +377,10 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null) return;
         string label = mana
-            ? GameLocalization.Get("battle.effect_info.mana_recovery", "마나 회복")
+            ? GameLocalization.Get("battle.effect_info.mana_recovery", "?? ??")
             : party
-                ? GameLocalization.Get("battle.effect_info.party_karma_recovery", "파티 카르마 회복")
-                : GameLocalization.Get("battle.effect_info.karma_recovery", "카르마 회복");
+                ? GameLocalization.Get("battle.effect_info.party_karma_recovery", "?? ??? ??")
+                : GameLocalization.Get("battle.effect_info.karma_recovery", "??? ??");
         feed.Spawn(label, mana ? feed.manaRecoveryIcon : feed.karmaRecoveryIcon);
     }
 
@@ -383,7 +389,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null) return;
         feed.Spawn(
-            GameLocalization.Get("battle.effect_info.erosion_damage", "침식도 피해"),
+            GameLocalization.Get("battle.effect_info.erosion_damage", "??? ??"),
             feed.erosionDamageIcon, false, true, 4);
     }
 
@@ -394,7 +400,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         BattleEffectInfoFeed feed = FindFeed();
         if (feed != null)
             feed.Spawn(
-                GameLocalization.Get("battle.effect_info.party_karma_recovery", "파티 카르마 회복"),
+                GameLocalization.Get("battle.effect_info.party_karma_recovery", "?? ??? ??"),
                 feed.karmaRecoveryIcon);
     }
 
@@ -637,13 +643,13 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     private static readonly Color AllyLineColor = new Color32(0x0A, 0x46, 0x9E, 0xFF);
     private static readonly Color EnemyLineColor = new Color32(0xDF, 0x4D, 0x56, 0xFF);
 
-    /// <summary>행동 예약 시작을 프리팹 기본 Line 색상으로 표시합니다.</summary>
-    /// <summary>강제 이동 중 실제 충돌이 발생한 경우 한 번 표시합니다.</summary>
+    /// <summary>?? ?? ??? ??? ?? Line ???? ?????.</summary>
+    /// <summary>?? ?? ? ?? ??? ??? ?? ? ? ?????.</summary>
     public static void ShowCollision(bool enemy)
     {
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null) return;
-        feed.Spawn(GameLocalization.Get("battle.effect_info.collision", "충돌"), feed.collisionIcon, enemy, false, 3);
+        feed.Spawn(GameLocalization.Get("battle.effect_info.collision", "??"), feed.collisionIcon, enemy, false, 3);
     }
 
     public static void ShowTurnStart(int turnNumber)
@@ -658,7 +664,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             feed.Spawn(
                 GameLocalization.FormatWithFallback(
                     "battle.effect_info.turn_start_format",
-                    "{0}턴",
+                    "{0}?",
                     turnNumber),
                 feed.turnStartIcon,
                 false,

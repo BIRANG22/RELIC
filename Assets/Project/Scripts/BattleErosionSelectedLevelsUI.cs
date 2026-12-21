@@ -68,7 +68,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void RefreshBattleSelectLine()
     {
-        if (IsLobbySelect)
+        if (IsLobbySelect || HasMapTabs)
             return;
 
         if (selectHoverLine == null)
@@ -96,7 +96,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!IsLobbySelect) RefreshBattleSelectLine();
+        if (!HasMapTabs && !IsLobbySelect) RefreshBattleSelectLine();
     }
 
     private CanvasGroup tooltipGroup;
@@ -119,13 +119,104 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     private Coroutine animationRoutine;
     private bool isOpen;
 
-    private void Awake() => Bind();
+    [Header("Map Tabs")]
+    [SerializeField] private GameObject mapArea;
+    [SerializeField] private Button mapButton;
+    [SerializeField] private Button erosionButton;
+    [SerializeField] private GameObject emptyText;
+    [SerializeField] private Color selectedTabColor = new Color32(0x91, 0x86, 0x60, 0xFF);
+    private bool tabsLocked;
+    internal bool HasMapTabs => mapArea != null && mapButton != null && erosionButton != null;
+
+    private sealed class TabVisual
+    {
+        internal readonly Transform root;
+        private readonly Image line;
+        private readonly Color normalLine;
+        private readonly CanvasGroup panel, handle;
+
+        private static CanvasGroup Group(Transform target)
+        {
+            return target.TryGetComponent(out CanvasGroup group)
+                ? group : target.gameObject.AddComponent<CanvasGroup>();
+        }
+
+        internal TabVisual(Button button)
+        {
+            root = button.transform.parent;
+            panel = Group(root);
+            handle = Group(button.transform);
+            handle.ignoreParentGroups = true;
+            line = button.transform.Find("Line")?.GetComponent<Image>();
+            if (line != null) normalLine = line.color;
+
+            // Nested canvases register their graphics separately from the main canvas.
+            if (root.TryGetComponent(out Canvas canvas) && !canvas.TryGetComponent<GraphicRaycaster>(out _))
+                canvas.gameObject.AddComponent<GraphicRaycaster>();
+        }
+
+        internal void Apply(bool selected, bool locked, Color selectedLine)
+        {
+            panel.blocksRaycasts = panel.interactable = selected;
+            handle.blocksRaycasts = handle.interactable = !locked;
+            if (line != null) line.color = selected ? selectedLine : normalLine;
+        }
+    }
+
+    private TabVisual mapVisual, erosionVisual;
+
+    internal void ResetMapTab(bool lockForTravel = false)
+    {
+        if (!HasMapTabs) return;
+        tabsLocked = lockForTravel;
+        HideImmediate();
+    }
+
+    private void SelectMap()
+    {
+        if (isOpen && !tabsLocked) HideImmediate();
+    }
+
+    private void SelectErosion()
+    {
+        if (!isOpen && !tabsLocked && isActiveAndEnabled) Show();
+    }
+
+    private void ApplyMapTab()
+    {
+        if (!HasMapTabs) return;
+        if (mapVisual == null || erosionVisual == null) return;
+        Transform front = isOpen ? erosionVisual.root : mapVisual.root;
+        Transform back = isOpen ? mapVisual.root : erosionVisual.root;
+        if (front.GetSiblingIndex() < back.GetSiblingIndex())
+            front.SetSiblingIndex(back.GetSiblingIndex());
+        mapVisual.Apply(!isOpen, tabsLocked, selectedTabColor);
+        erosionVisual.Apply(isOpen, tabsLocked, selectedTabColor);
+        if (emptyText != null) emptyText.SetActive(isOpen && entries.Count == 0);
+        if (content != null) content.gameObject.SetActive(isOpen && entries.Count > 0);
+    }
+
+    private void Awake()
+    {
+        Bind();
+        if (!HasMapTabs) return;
+        mapVisual = new TabVisual(mapButton);
+        erosionVisual = new TabVisual(erosionButton);
+        mapButton.onClick.AddListener(SelectMap);
+        erosionButton.onClick.AddListener(SelectErosion);
+    }
+
+    private void OnDestroy()
+    {
+        if (mapButton != null) mapButton.onClick.RemoveListener(SelectMap);
+        if (erosionButton != null) erosionButton.onClick.RemoveListener(SelectErosion);
+    }
 
     private void Update()
     {
         UpdateTooltipHover();
         UpdateTooltipFade();
-        if (!IsLobbySelect) RefreshBattleErosionScore();
+        if (!HasMapTabs && !IsLobbySelect) RefreshBattleErosionScore();
     }
 
     private void HandleLocaleChanged(Locale locale)
@@ -137,6 +228,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     {
         Bind();
         ResetList();
+        ApplyMapTab();
         BindLobbyReadyPanel();
         if (!IsLobbySelect) RefreshBattleErosionScore(true);
     }
@@ -144,6 +236,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     private void OnDisable()
     {
         UnbindLobbyReadyPanel();
+        HideTooltip(true);
         StopAnimation();
         ResetList();
     }
@@ -163,7 +256,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         DataManager manager = DataManager.Instance;
         if (manager == null || manager.ErosionDatabase == null) return;
         List<string> ids = manager.BattleRuntimeStore?.Get()?.SelectedErosionDifficultyIds;
-        if (ids == null || ids.Count == 0)
+        if (ids == null || (!HasMapTabs && ids.Count == 0))
             ids = manager.LobbyRuntimeStore?.GetOrCreate()?.SelectedErosionDifficultyIds;
 
         string signature = ids == null ? string.Empty : string.Join("|", ids);
@@ -231,6 +324,11 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     public void Toggle()
     {
         if (IsLobbySelect || !isActiveAndEnabled) return;
+        if (HasMapTabs)
+        {
+            if (isOpen) SelectMap(); else SelectErosion();
+            return;
+        }
         if (isOpen) Hide();
         else Show();
     }
@@ -240,6 +338,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         StopAnimation();
         HideTooltip(true);
         ResetList();
+        ApplyMapTab();
     }
 
     private void Show()
@@ -255,9 +354,15 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         List<string> ids = IsLobbySelect
             ? manager.LobbyRuntimeStore?.GetOrCreate()?.SelectedErosionDifficultyIds
             : manager.BattleRuntimeStore?.Get()?.SelectedErosionDifficultyIds;
-        if ((ids == null || ids.Count == 0) && !IsLobbySelect)
+        if ((ids == null || (!HasMapTabs && ids.Count == 0)) && !IsLobbySelect)
             ids = manager.LobbyRuntimeStore?.GetOrCreate()?.SelectedErosionDifficultyIds;
-        if (ids == null && !IsLobbySelect) return;
+        if (ids == null && !IsLobbySelect && !HasMapTabs) return;
+        if (HasMapTabs && (ids == null || ids.Count == 0))
+        {
+            isOpen = true;
+            ApplyMapTab();
+            return;
+        }
         if (ids == null) ids = new List<string>();
 
         foreach (string id in new List<string>(ids))
@@ -298,7 +403,13 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         }
 
         // ��� ���� ���� ��ġ�Ͽ� ���� ���� ��/���� �ٲ��� �ʵ��� �մϴ�.
-        Canvas.ForceUpdateCanvases();
+        if (HasMapTabs)
+        {
+            isOpen = true;
+            ApplyMapTab();
+            if (entries.Count == 0) return;
+        }
+        else Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(content);
         if (IsLobbySelect)
         {

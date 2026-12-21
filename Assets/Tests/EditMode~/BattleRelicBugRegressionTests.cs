@@ -194,6 +194,30 @@ public sealed class BattleRelicBugRegressionTests
         Assert.That(effectIds, Is.EqualTo(BattleEquipmentEffectService.SoloFirstSlotDamage));
     }
     [Test]
+    public void RelicLabelsAppearOncePerTargetAndActivation()
+    {
+        var feed = new object();
+        bool Claim(string target, string status, string owner = "Char_01", string relic = "Relic_P_030") =>
+            BattleRelicEffectEvents.TryClaimTargetLabel(feed,
+                new BattleRelicEffectResult(relic, target, status, 1, true, owner));
+
+        using (BattleRelicEffectEvents.BeginActivation())
+        {
+            Assert.IsTrue(Claim("A", "E_Poison"));
+            Assert.IsTrue(Claim("B", "E_Poison"));
+            Assert.IsFalse(Claim("A", "E_Bleed"));
+            Assert.IsFalse(Claim("B", "E_Bleed"));
+            Assert.IsTrue(Claim("A", "E_Bleed", "Char_02"));
+            Assert.IsTrue(Claim("A", "E_Bleed", relic: "Relic_P_031"));
+            using (BattleRelicEffectEvents.BeginActivation())
+                Assert.IsTrue(Claim("A", "E_Bleed"));
+            Assert.IsFalse(Claim("A", "E_Bleed"));
+        }
+        using (BattleRelicEffectEvents.BeginActivation())
+            Assert.IsTrue(Claim("A", "E_Poison"));
+    }
+
+    [Test]
     public void RelicFeedGroupsTargetsAndEffectsButKeepsSeparateTriggers()
     {
         object feed = new object();
