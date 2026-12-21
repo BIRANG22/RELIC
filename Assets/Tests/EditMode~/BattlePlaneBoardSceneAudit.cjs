@@ -17,27 +17,42 @@ for (const scene of ['Battle', 'DebugBattle']) {
     const board = [...sceneBlocks.values()].find(b => b.includes('guid: ' + boardGuid));
     assert.ok(board.includes('usePlaneBoard: 1'));
     const cells = [...board.split('  planeCells:')[1].split('  cellSize:')[0].matchAll(/fileID: (\d+)/g)].map(m => m[1]);
+    assert.equal(cells.length, 35);
     assert.equal(new Set(cells).size, 35);
     const root = board.match(/boardRoot: \{fileID: (\d+)/)[1];
     const rootBlock = sceneBlocks.get(root);
     const rootGo = rootBlock.match(/m_GameObject: \{fileID: (\d+)/)[1];
     assert.ok(sceneBlocks.get(rootGo).includes('m_IsActive: 1'), 'Plane grid is authored active');
     const manager = sceneBlocks.get('124704205');
-    assert.ok(manager.includes('boardPresentation:'));
+    assert.ok(manager.includes('boardPresentation: {fileID: 880141400003}'));
+    const debug = scene === 'DebugBattle';
+    const pitch = debug ? 45 : 35;
+    const eventId = debug ? '1268787443' : '190348321';
+    assert.ok(board.includes(`eventRoom: {fileID: ${eventId}}`));
+    assert.ok(sceneBlocks.has(eventId));
+    assert.ok(board.includes(`cameraPitch: ${pitch}\n`));
+    assert.ok([...sceneBlocks.values()].some(b => b.includes('  playWorldVfx: 1\n')));
+    assert.ok(!read(path).includes('worldVfxLayerName:'));
     const oldCells = [...manager.split('  cells:')[1].split('  execution')[0].matchAll(/fileID: (\d+)/g)].map(m => m[1]);
-    assert.equal(oldCells.length, 35);
-    for (const id of oldCells) assert.equal(sceneBlocks.get(id), original.get(id), 'Legacy cell was changed: ' + id);
-    assert.equal(sceneBlocks.get('124704206'), original.get('124704206').replace('m_Enabled: 1', 'm_Enabled: 0'), 'Legacy warp settings must be retained while disabled');
-    assert.ok(board.includes('eventRoom: {fileID: 1268787443}'));
-    const legacyStates = [...board.split('  legacyCellActiveStates:')[1].split('  planeCells:')[0].matchAll(/active: ([01])/g)].map(m => m[1]);
-    assert.equal(legacyStates.length, 35);
-    for (let i = 0; i < oldCells.length; i++) {
-        const go = original.get(oldCells[i]).match(/m_GameObject: \{fileID: (\d+)/)[1];
-        assert.equal(legacyStates[i], original.get(go).match(/m_IsActive: ([01])/)[1]);
+    assert.equal(oldCells.length, debug ? 35 : 0);
+    if (debug) {
+        assert.equal(new Set(oldCells).size, 35);
+        assert.ok(board.includes('legacyWarp: {fileID: 124704206}'));
+        assert.ok(sceneBlocks.get('124704206').includes('m_Enabled: 0'));
+        assert.equal(sceneBlocks.get('124704206'), original.get('124704206'));
+        const states = board.split('  legacyCellActiveStates:')[1].split('  planeCells:')[0];
+        assert.equal(states.match(/active: 1/g)?.length, 35);
+        for (const id of oldCells)
+            assert.equal(sceneBlocks.get(id), original.get(id), 'Legacy cell changed: ' + id);
+    } else {
+        assert.ok(manager.includes('cells: []'));
+        assert.ok(board.includes('legacyCellActiveStates: []'));
+        assert.ok(board.includes('legacyWarp: {fileID: 0}'));
+        assert.ok(!sceneBlocks.has('124704206'));
     }
     assert.ok(sceneBlocks.get('930000000000000003').includes('boardPresentation: {fileID: 880141400003}'));
     assert.ok(sceneBlocks.get('930000000000000004').includes('boardPresentation: {fileID: 880141400003}'));
-    assert.ok(sceneBlocks.get('1610817906').includes('m_LocalEulerAnglesHint: {x: 45, y: 0, z: 0}'));
+    assert.ok(sceneBlocks.get('1610817906').includes(`m_LocalEulerAnglesHint: {x: ${pitch}, y: 0, z: 0}`));
     assert.ok(sceneBlocks.get('1610817908').includes('scenePoseUsesBoardFrame: 1'));
     for (const id of oldCells) {
         const go = sceneBlocks.get(id).match(/m_GameObject: \{fileID: (\d+)/)[1];
@@ -62,34 +77,34 @@ for (const scene of ['Battle', 'DebugBattle']) {
         assert.ok(sceneBlocks.get(id).includes('gridManager: {fileID: 124704205}'));
     assert.ok(sceneBlocks.get('1610817908').includes('boardPresentation:'));
     assert.ok(sceneBlocks.get('796714481').includes('boardPresentation:'));
-    console.log(`${scene}: 35 plane cells, original grid/warp preserved, explicit spawner/camera/background bindings OK`);
+    console.log(`${scene}: 35 plane cells, ${oldCells.length} legacy cells, ${pitch} degrees, direct VFX, explicit spawner/camera/background bindings OK`);
 }
 const folder = 'Assets/Project/PrefabsR/Battle/BackGround/';
-for (const file of fs.readdirSync(folder).filter(f => /^St1_.*\.prefab$/.test(f))) {
+const stages = fs.readdirSync(folder).filter(f => /^St1_.*\.prefab$/.test(f));
+assert.ok(stages.length >= 5);
+for (const file of stages) {
     const path = folder + file;
     const current = blocks(read(path));
     const original = blocks(cp.execFileSync('git', ['show', 'HEAD:' + path], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).replace(/\r\n/g, '\n'));
     for (const [id, block] of original)
         if (block.startsWith('--- !u!212 ')) assert.equal(current.get(id).replace('m_Enabled: 0', 'm_Enabled: 1'), block.replace('m_Enabled: 0', 'm_Enabled: 1'), 'Original background renderer settings changed');
-    const presenter = [...current.values()].find(b => b.includes('  floors:\n'));
-    assert.ok(presenter, 'Missing floor presenter');
-    assert.ok(presenter.includes('hasAuthoredLegacyPose: 1')); 
-    const floors = [...presenter.matchAll(/legacyRenderer: \{fileID: (\d+)\}\n    plane: \{fileID: (\d+)\}/g)];
-    assert.ok(floors.length > 0);
+
+    // Floors are authored directly on the sprite or its parent transform.
+    const floorName = file === 'St1_02.prefab' ? 'St1_B_03' : 'ground';
+    const activeTransforms = name => [...current.values()]
+        .filter(go => go.startsWith('--- !u!1 ') && go.includes('  m_Name: ' + name + '\n') && go.includes('m_IsActive: 1'))
+        .map(go => current.get(go.match(/component: \{fileID: (\d+)/)[1]));
+    const floors = activeTransforms(floorName).filter(t =>
+        /m_LocalRotation: \{x: 0\.7071068, y: -?0, z: -?0, w: 0\.7071068\}/.test(t));
+    assert.ok(floors.length, file + ': missing active 90-degree floor');
+    const backgrounds = activeTransforms('background');
+    assert.ok(backgrounds.length && backgrounds.every(t => t.includes('m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}')),
+        file + ': missing upright background');
     for (const floor of floors) {
-        const renderer = current.get(floor[1]);
-        const go = current.get(renderer.match(/m_GameObject: \{fileID: (\d+)/)[1]);
-        assert.ok(!/m_Name: background\n/i.test(go), 'Background layer must remain upright');
-        assert.ok(current.has(floor[2]));
-        assert.ok(renderer.includes('m_Enabled: 0'));
-        const planeGo = current.get(current.get(floor[2]).match(/m_GameObject: \{fileID: (\d+)/)[1]);
-        assert.ok(planeGo.includes(go.includes('m_IsActive: 1') ? 'm_IsActive: 1' : 'm_IsActive: 0'));
-        assert.ok(current.get(floor[2]).includes('m_LocalRotation: {x: -0.38268343, y: 0, z: 0, w: 0.92387953}'));
+        const go = current.get(floor.match(/m_GameObject: \{fileID: (\d+)/)[1]);
+        const components = [...go.matchAll(/component: \{fileID: (\d+)/g)].map(m => current.get(m[1]));
+        assert.ok(components.some(c => c.startsWith('--- !u!212 ') && c.includes('m_Enabled: 1') &&
+            /m_Sprite: \{fileID: -?[1-9]/.test(c)), file + ': missing floor sprite');
     }
-    for (const [id, block] of current) {
-        if (!id.startsWith('8801415')) continue;
-        for (const match of block.matchAll(/\{fileID: (\d+)\}/g))
-            assert.ok(match[1] === '0' || current.has(match[1]), `Missing prefab local reference ${match[1]}`);
-    }
-    console.log(`${file}: ${floors.length} authored planes, original sprite layers preserved`);
+    console.log(file + ': active floor and upright background verified');
 }

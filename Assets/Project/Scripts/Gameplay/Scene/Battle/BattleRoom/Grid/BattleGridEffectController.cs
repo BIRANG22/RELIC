@@ -42,9 +42,9 @@ public class BattleGridEffectController : MonoBehaviour
     [SerializeField, Min(0f)] private float damageShakeDistance = 0.12f;
     [SerializeField, Min(0.01f)] private float damageShakeDuration = 0.20f;
 
-    [Header("World VFX Proxy")]
-    [SerializeField] private bool playWorldVfxProxies = true;
-    [SerializeField] private string worldVfxLayerName = "VFX";
+    [Header("Direct World VFX")]
+    [UnityEngine.Serialization.FormerlySerializedAs("playWorldVfxProxies")]
+    [SerializeField] private bool playWorldVfx = true;
     [SerializeField] private string worldVfxSortingLayerName = "Unit";
     [SerializeField] private int worldVfxSortingOrderOffset;
     [SerializeField] private float worldVfxYMultiplier = 100f;
@@ -882,10 +882,12 @@ public class BattleGridEffectController : MonoBehaviour
         view.GetComponent<BattleBoardSurface>()?.Configure(gridManager.BoardPresentation);
         gridManager.BoardPresentation?.ConfigureUnit(view);
 
+        // Clone child sources before the grid depth is added to their prefab orders.
+        view.SetActive(true);
+        PlayWorldVfx(view, view.transform.position);
         ApplyRendererSorting(
             view,
             gridManager.GetSortingCoordinateByIndex(placement.GridIndex));
-        view.SetActive(true);
 
         // 그리드 효과의 실제 오브젝트 또는 VFX 위에 마우스를 올리면
         // GameData의 Name / ToolTip을 표시할 수 있도록 공통 호버 대상을 자동으로 붙입니다.
@@ -895,8 +897,6 @@ public class BattleGridEffectController : MonoBehaviour
             null,
             this,
             placement.GridIndex);
-
-        PlayWorldVfxProxies(view, view.transform.position);
 
         viewsByGridIndex[placement.GridIndex] = view;
         hitShakeIdlePositions[placement.GridIndex] = view.transform.localPosition;
@@ -989,9 +989,9 @@ public class BattleGridEffectController : MonoBehaviour
         }
     }
 
-    private void PlayWorldVfxProxies(GameObject view, Vector3 worldPosition)
+    private void PlayWorldVfx(GameObject view, Vector3 worldPosition)
     {
-        if (!playWorldVfxProxies || view == null)
+        if (!playWorldVfx || view == null)
             return;
 
         GridEffectWorldVfxPresenter[] presenters =
@@ -1000,18 +1000,9 @@ public class BattleGridEffectController : MonoBehaviour
         if (presenters.Length == 0)
             return;
 
-        int renderLayer = LayerMask.NameToLayer(worldVfxLayerName);
-
-        if (renderLayer < 0)
-        {
-            Debug.LogWarning($"[BattleGridEffectController] Missing VFX layer: {worldVfxLayerName}");
-            return;
-        }
-
         GridEffectWorldVfxSpawnContext context = new(
             worldPosition,
-            renderLayer,
-            ResolveWorldVfxVisibleLayer(view, renderLayer),
+            gridManager.gameObject.layer,
             worldVfxSortingLayerName,
             worldVfxSortingOrderOffset,
             worldVfxYMultiplier,
@@ -1020,14 +1011,6 @@ public class BattleGridEffectController : MonoBehaviour
 
         for (int i = 0; i < presenters.Length; i++)
             presenters[i].Play(context);
-    }
-
-    private static int ResolveWorldVfxVisibleLayer(GameObject view, int renderLayer)
-    {
-        if (view == null)
-            return 0;
-
-        return view.layer == renderLayer ? 0 : view.layer;
     }
 
     private void PresentAppliedEffects(
@@ -1199,7 +1182,7 @@ public class BattleGridEffectController : MonoBehaviour
         if (view == null)
             return;
 
-        CleanupWorldVfxProxies(view);
+        CleanupWorldVfx(view);
         view.SetActive(false);
 
         if (Application.isPlaying)
@@ -1208,7 +1191,7 @@ public class BattleGridEffectController : MonoBehaviour
             DestroyImmediate(view);
     }
 
-    private static void CleanupWorldVfxProxies(GameObject view)
+    private static void CleanupWorldVfx(GameObject view)
     {
         if (view == null)
             return;

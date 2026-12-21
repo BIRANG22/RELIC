@@ -851,7 +851,7 @@ MonoBehaviour:
   arabellaPhaseTransitionDuration: 3.34
   forceAnimatorUpdate: 1
   autoFindAnimatorInChildren: 1
-  vfxLayerName: VFX
+  lobbyVfxLayerName: VFX
 --- !u!114 &1457040747029725390
 MonoBehaviour:
   m_ObjectHideFlags: 0

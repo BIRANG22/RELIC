@@ -55,7 +55,7 @@ public sealed class BattlePlaneBoardTests
     }
 
     [Test]
-    public void CameraScreenUpAndZoomFollowTiltedAxesAndRestoreOutsideBattle()
+    public void CameraScreenUpAndZoomKeepTiltedAxesOutsideBattle()
     {
         Vector3 original = new Vector3(2f, 1f, -20f);
         cameraObject.transform.position = original;
@@ -69,8 +69,31 @@ public sealed class BattlePlaneBoardTests
         Assert.That(Quaternion.Angle(cameraObject.transform.rotation, board.ViewRotation), Is.LessThan(0.001f));
         owner.SetActive(false);
         AssertVector(frame.position, expected);
-        AssertVector(cameraObject.transform.position, expected);
-        Assert.That(Quaternion.Angle(cameraObject.transform.rotation, Quaternion.identity), Is.LessThan(0.001f));
+        AssertVector(cameraObject.transform.position, board.ViewRotation * expected);
+        Assert.That(Quaternion.Angle(cameraObject.transform.rotation, board.ViewRotation), Is.LessThan(0.001f));
+    }
+
+    [Test]
+    public void DirectVfxSortsByRowAndPreservesPrefabOrderAcrossHeightChanges()
+    {
+        var effect = new GameObject("Direct effect");
+        effect.transform.SetParent(owner.transform);
+        SpriteRenderer sprite = effect.AddComponent<SpriteRenderer>();
+        sprite.sortingOrder = 4;
+        var handle = effect.AddComponent<BattleWorldVfxHandle>();
+        var entry = new BattleVfxEntry { proxySortingOrderOffset = 2 };
+        Assert.That(entry.renderMode, Is.EqualTo(BattleVfxRenderMode.DirectWorldRenderer));
+        handle.InitializeDirectSorting(effect, entry);
+        handle.SetBoardPresentation(board);
+        Vector3 back = board.GetWorldPosition(0, 7, 5);
+        handle.SetWorldPosition(back);
+        int order = sprite.sortingOrder;
+        Assert.That(order, Is.EqualTo(BattleWorldVfxSortUtility.CalculateSortingOrder(
+            board.GetSortingCoordinate(back), entry.proxyYMultiplier, 6)));
+        handle.SetWorldPosition(back + Vector3.up * 3f);
+        Assert.That(sprite.sortingOrder, Is.EqualTo(order));
+        handle.SetWorldPosition(board.GetWorldPosition(4, 7, 5));
+        Assert.That(sprite.sortingOrder, Is.GreaterThan(order));
     }
 
     [Test]
@@ -84,7 +107,7 @@ public sealed class BattlePlaneBoardTests
     }
 
     [Test]
-    public void DisabledModeReturnsOriginalCellsAndLeavesLegacyCameraUnchanged()
+    public void DisabledModeReturnsOriginalCellsAndKeepsConnectedCameraFrame()
     {
         Set("usePlaneBoard", false);
         GridCell[] legacy = new GridCell[35];
@@ -94,7 +117,7 @@ public sealed class BattlePlaneBoardTests
         cameraObject.transform.position = original;
         BattleCameraFrame frame = new BattleCameraFrame(cameraObject.transform, board);
         AssertVector(frame.position, original);
-        AssertVector(cameraObject.transform.position, original);
+        AssertVector(cameraObject.transform.position, board.ViewRotation * original);
     }
 
     [Test]
@@ -107,7 +130,7 @@ public sealed class BattlePlaneBoardTests
     }
 
     [Test]
-    public void EventRoomKeepsTiltWithoutActivatingBattleGridAndRestoresOnExit()
+    public void ConnectedCameraKeepsTiltAcrossEventRoomExit()
     {
         GameObject eventRoom = new GameObject("Event room");
         try
@@ -123,7 +146,7 @@ public sealed class BattlePlaneBoardTests
             AssertVector(cameraObject.transform.position, board.ViewRotation * original);
             eventRoom.SetActive(false);
             AssertVector(frame.position, original);
-            AssertVector(cameraObject.transform.position, original);
+            AssertVector(cameraObject.transform.position, board.ViewRotation * original);
         }
         finally { Object.DestroyImmediate(eventRoom); }
     }
@@ -140,17 +163,17 @@ public sealed class BattlePlaneBoardTests
     }
 
     [Test]
-    public void AuthoredCameraPoseIsNotTiltedTwiceAndRollsBackWhenDisabled()
+    public void AuthoredCameraPoseIsNotTiltedTwiceWhenGridIsDisabled()
     {
         Vector3 original = new Vector3(0f, 0f, -20f);
         cameraObject.transform.SetPositionAndRotation(board.ViewRotation * original, board.ViewRotation);
-        BattleCameraFrame frame = new BattleCameraFrame(cameraObject.transform, board, board.ViewRotation);
+        BattleCameraFrame frame = new BattleCameraFrame(cameraObject.transform, board, board.ViewRotation, board.ViewRotation);
         AssertVector(frame.position, original);
         AssertVector(cameraObject.transform.position, board.ViewRotation * original);
         Set("usePlaneBoard", false);
         AssertVector(frame.position, original);
-        AssertVector(cameraObject.transform.position, original);
-        Assert.That(Quaternion.Angle(cameraObject.transform.rotation, Quaternion.identity), Is.LessThan(0.001f));
+        AssertVector(cameraObject.transform.position, board.ViewRotation * original);
+        Assert.That(Quaternion.Angle(cameraObject.transform.rotation, board.ViewRotation), Is.LessThan(0.001f));
     }
 
     private void Set(string field, object value) => typeof(BattleBoardPresentation)

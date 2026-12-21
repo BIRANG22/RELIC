@@ -116,7 +116,6 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private const string MoveSkillLevelOneId = "S_Move_1";
     private const string NocturnPortalPreviewGridEffectId = "GR_nocturn_portal_preview";
-    private const string NocturnPortalVfxLayerName = "VFX";
     private const float NocturnPortalPreviewLifeTime = 9999f;
     private const string GeneralSelectionRangeId = "Range_b_24";
     private const string MoveHoverPingSortingLayerName = "Unit";
@@ -1082,6 +1081,7 @@ public class PlayerSkillReservationController : MonoBehaviour
                 moveHoverPingVfxPrefab.transform.rotation,
                 MoveHoverParent);
             moveHoverPingVfxInstance.name = "Move Hover Ping VFX";
+            BattleWorldVfxHandle.SetVisibleLayer(moveHoverPingVfxInstance.transform, gridManager.gameObject.layer);
             moveHoverPingVfxInstance.transform.localScale =
                 moveHoverPingVfxPrefab.transform.localScale * Mathf.Max(0f, moveHoverPingVfxScale);
 
@@ -1372,16 +1372,14 @@ public class PlayerSkillReservationController : MonoBehaviour
             previewData,
             DataManager.Instance?.GridEffectSpriteDatabase,
             nocturnPortalIndicatorSortingOrder);
-        int renderLayer = LayerMask.NameToLayer(NocturnPortalVfxLayerName);
 
         if (previewEntry == null ||
-            !BattleWorldVfxRenderer.TrySpawnDetached(
+            !BattleWorldVfxHandle.TrySpawnDirect(
                 previewEntry,
                 gridWorldPosition + nocturnPortalIndicatorOffset,
-                renderLayer,
-                gameObject.layer,
+                gridManager.gameObject.layer,
                 NocturnPortalPreviewLifeTime,
-                vfx => ConfigureNocturnPortalPreviewVfx(vfx, renderLayer),
+                ConfigureNocturnPortalPreviewVfx,
                 out BattleWorldVfxHandle handle) ||
             handle == null)
         {
@@ -1467,34 +1465,21 @@ public class PlayerSkillReservationController : MonoBehaviour
         return new BattleVfxEntry
         {
             prefab = prefab,
-            renderMode = BattleVfxRenderMode.IndividualWorldRenderTexture,
-            proxyBlendMode = BattleVfxProxyBlendMode.Alpha,
             proxySortingLayerName = MoveHoverPingSortingLayerName,
             proxySortingOrderOffset = sortingOrderOffset,
             proxyYMultiplier = MoveHoverPingYSortMultiplier
         };
     }
 
-    private static void ConfigureNocturnPortalPreviewVfx(GameObject vfx, int renderLayer)
+    private static void ConfigureNocturnPortalPreviewVfx(GameObject vfx)
     {
         if (vfx == null)
             return;
 
         vfx.SetActive(true);
 
-        if (renderLayer >= 0)
-            SetNocturnPortalPreviewLayerRecursively(vfx, renderLayer);
-
         if (vfx.GetComponent<BattleVfxPlaybackPauseController>() == null)
             vfx.AddComponent<BattleVfxPlaybackPauseController>();
-    }
-
-    private static void SetNocturnPortalPreviewLayerRecursively(GameObject target, int layer)
-    {
-        target.layer = layer;
-
-        foreach (Transform child in target.transform)
-            SetNocturnPortalPreviewLayerRecursively(child.gameObject, layer);
     }
 
     private static string BuildNocturnPortalIndicatorKey(

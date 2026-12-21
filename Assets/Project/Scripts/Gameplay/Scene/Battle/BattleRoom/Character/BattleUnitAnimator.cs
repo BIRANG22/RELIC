@@ -181,8 +181,10 @@ public class BattleUnitAnimator : MonoBehaviour
     [SerializeField] private bool forceAnimatorUpdate = true;
     [SerializeField] private bool autoFindAnimatorInChildren = true;
 
-    [SerializeField] private string vfxLayerName = "VFX";
-    private int vfxLayer = -1;
+    // Only lobby prefabs opt into the legacy offscreen renderer.
+    [SerializeField] private string lobbyVfxLayerName;
+    private bool UsesLobbyVfx => !string.IsNullOrWhiteSpace(lobbyVfxLayerName);
+    private int LobbyVfxLayer => LayerMask.NameToLayer(lobbyVfxLayerName);
 
     private static BattleUnitAnimator lastCombatActionAnimator;
 
@@ -197,6 +199,7 @@ public class BattleUnitAnimator : MonoBehaviour
     private bool phaseTransitionPresentationPlayed;
     private GameObject persistentIdleVfxInstance;
     private Renderer[] persistentIdleVfxRenderers;
+    private int[] persistentIdleOrderOffsets;
     private Renderer persistentIdleSpriteRootRenderer;
     private bool persistentIdleUsesWorldVfxHandle;
     private BattleVfxEntry activePersistentIdleVfxEntry;
@@ -217,8 +220,6 @@ public class BattleUnitAnimator : MonoBehaviour
     {
         EnsurePlayerSkillPresentations();
         EnsureMonsterActionPresentationArray();
-
-        vfxLayer = LayerMask.NameToLayer(vfxLayerName);
 
         FindAnimatorIfNeeded();
         FindFacingIfNeeded();
@@ -1592,19 +1593,15 @@ public class BattleUnitAnimator : MonoBehaviour
         if (!HasVfx(desired))
             return;
 
-        if (vfxLayer < 0)
-            vfxLayer = LayerMask.NameToLayer(vfxLayerName);
-
         Transform spawn = GetVfxSpawnTransform();
         if (spawn == null)
             return;
 
-        // Preserve the project's configured VFX render mode, including the
-        // dedicated world-render-texture path. Keep a handle for cleanup.
-        bool spawned = BattleWorldVfxRenderer.TrySpawn(
-            desired, spawn, vfxLayer, 100000000f,
+        BattleWorldVfxHandle handle = null;
+        bool spawned = UsesLobbyVfx && BattleWorldVfxRenderer.TrySpawn(
+            desired, spawn, LobbyVfxLayer, 100000000f,
             vfx => ConfigureVfxInstance(vfx, desired, applyFacingFlip: true),
-            out BattleWorldVfxHandle handle);
+            out handle);
         if (spawned && handle != null)
         {
             ApplyUnitVfxSortingTarget(handle, desired);
@@ -1614,11 +1611,13 @@ public class BattleUnitAnimator : MonoBehaviour
         else if (!spawned)
         {
             GameObject instance = Instantiate(desired.prefab, spawn, false);
-            if (desired.renderMode == BattleVfxRenderMode.DirectWorldRenderer)
+            if (!UsesLobbyVfx || desired.renderMode == BattleVfxRenderMode.DirectWorldRenderer)
             {
                 instance.transform.localPosition += desired.proxyWorldOffset;
-                ConfigureDirectWorldVfxInstance(instance, desired,
-                    GetUnitVfxSortingReferenceY(), applyFacingFlip: true);
+                ConfigureVfxInstance(instance, desired, applyFacingFlip: true);
+                ScaleDirectWorldVfxToProxyHeight(instance, desired);
+                if (UsesLobbyVfx)
+                    ApplyDirectWorldVfxSorting(instance, desired, GetUnitVfxSortingReferenceY());
             }
             else
             {
@@ -1646,6 +1645,14 @@ public class BattleUnitAnimator : MonoBehaviour
             if (!persistentIdleUsesWorldVfxHandle)
             {
                 persistentIdleVfxRenderers = renderers;
+                if (!UsesLobbyVfx)
+                {
+                    persistentIdleOrderOffsets = new int[renderers.Length];
+                    for (int i = 0; i < renderers.Length; i++)
+                        persistentIdleOrderOffsets[i] = renderers[i].sortingOrder;
+                    ApplyDirectWorldVfxSorting(persistentIdleVfxInstance, activePersistentIdleVfxEntry,
+                        GetUnitVfxSortingReferenceY());
+                }
             }
             else
             {
@@ -1700,8 +1707,9 @@ public class BattleUnitAnimator : MonoBehaviour
 
             if (renderer.sortingLayerID != targetSortingLayer)
                 renderer.sortingLayerID = targetSortingLayer;
-            if (renderer.sortingOrder != targetOrder)
-                renderer.sortingOrder = targetOrder;
+            int order = targetOrder + (persistentIdleOrderOffsets?[i] ?? 0);
+            if (renderer.sortingOrder != order)
+                renderer.sortingOrder = order;
         }
     }
 
@@ -1734,6 +1742,7 @@ public class BattleUnitAnimator : MonoBehaviour
             Destroy(persistentIdleVfxInstance);
         persistentIdleVfxInstance = null;
         persistentIdleVfxRenderers = null;
+        persistentIdleOrderOffsets = null;
         persistentIdleSpriteRootRenderer = null;
         persistentIdleUsesWorldVfxHandle = false;
         activePersistentIdleVfxEntry = null;
@@ -1830,9 +1839,6 @@ public class BattleUnitAnimator : MonoBehaviour
         if (manager == null)
             return false;
 
-        if (vfxLayer < 0)
-            vfxLayer = LayerMask.NameToLayer(vfxLayerName);
-
         BattleVfxEntry targetGridImpactEntry = CreateTargetGridImpactVfxEntry(entry);
         bool spawnedAny = false;
         HashSet<int> spawnedGridIndices = new();
@@ -1914,12 +1920,9 @@ public class BattleUnitAnimator : MonoBehaviour
         if (entry == null || entry.prefab == null)
             return;
 
-        if (vfxLayer < 0)
-            vfxLayer = LayerMask.NameToLayer(vfxLayerName);
-
         Transform spawn = GetVfxSpawnTransform();
 
-        if (TrySpawnWorldVfx(
+        if (UsesLobbyVfx && TrySpawnWorldVfx(
                 entry,
                 spawn,
                 vfxLifeTime,
@@ -2066,7 +2069,7 @@ public class BattleUnitAnimator : MonoBehaviour
         bool stabilizeVisualEffects,
         bool allowPlayOncePerActionCues = true)
     {
-        if (entry.renderMode != BattleVfxRenderMode.DirectWorldRenderer)
+        if (UsesLobbyVfx && entry.renderMode != BattleVfxRenderMode.DirectWorldRenderer)
             return false;
 
         GameObject anchor = CreateDetachedVfxAnchor(entry, anchorWorldPosition);
@@ -2115,7 +2118,7 @@ public class BattleUnitAnimator : MonoBehaviour
         {
             Transform spawn = GetVfxSpawnTransform();
             int visibleLayer = spawn != null ? spawn.gameObject.layer : 0;
-            SetLayerRecursively(vfx, visibleLayer);
+            BattleWorldVfxHandle.SetVisibleLayer(vfx.transform, visibleLayer);
         }
 
         Destroy(
@@ -2146,9 +2149,6 @@ public class BattleUnitAnimator : MonoBehaviour
 
         if (entry.launchDelay > 0f)
             yield return WaitForVfxPlaybackDelay(entry.launchDelay);
-
-        if (vfxLayer < 0)
-            vfxLayer = LayerMask.NameToLayer(vfxLayerName);
 
         Transform spawn = GetVfxSpawnTransform();
         Vector3 startPosition = spawn.position;
@@ -2331,7 +2331,7 @@ public class BattleUnitAnimator : MonoBehaviour
         bool spawned = BattleWorldVfxRenderer.TrySpawn(
             entry,
             spawn,
-            vfxLayer,
+            LobbyVfxLayer,
             Mathf.Max(
                 0.01f,
                 BattleConsecutiveActionPresentationContext.ScaleDuration(lifeTime)),
@@ -2356,7 +2356,7 @@ public class BattleUnitAnimator : MonoBehaviour
         Vector3? localScaleMultiplier = null,
         bool resetLocalPosition = false)
     {
-        if (entry.renderMode != BattleVfxRenderMode.DirectWorldRenderer)
+        if (UsesLobbyVfx && entry.renderMode != BattleVfxRenderMode.DirectWorldRenderer)
             return false;
 
         GameObject vfx = Instantiate(entry.prefab, spawn, false);
@@ -2367,12 +2367,23 @@ public class BattleUnitAnimator : MonoBehaviour
             vfx.transform.localScale = Vector3.Scale(
                 vfx.transform.localScale,
                 localScaleMultiplier.Value);
+        if (!UsesLobbyVfx)
+        {
+            ConfigureVfxInstance(vfx, entry, true, allowPlayOncePerActionCues);
+            ScaleDirectWorldVfxToProxyHeight(vfx, entry);
+            var handle = vfx.AddComponent<BattleWorldVfxHandle>();
+            handle.InitializeDirectSorting(vfx, entry);
+            ApplyUnitVfxSortingTarget(handle, entry);
+            float duration = Mathf.Max(0.01f, BattleConsecutiveActionPresentationContext.ScaleDuration(lifeTime));
+            if (Application.isPlaying && handle.isActiveAndEnabled)
+                handle.StartCoroutine(handle.DestroyAfter(duration));
+            else if (Application.isPlaying)
+                Destroy(vfx, duration);
+            return true;
+        }
+
         ConfigureDirectWorldVfxInstance(
-            vfx,
-            entry,
-            GetUnitVfxSortingReferenceY(),
-            applyFacingFlip: true,
-            allowPlayOncePerActionCues: allowPlayOncePerActionCues);
+            vfx, entry, GetUnitVfxSortingReferenceY(), true, allowPlayOncePerActionCues);
         Destroy(
             vfx,
             Mathf.Max(
@@ -2490,13 +2501,29 @@ public class BattleUnitAnimator : MonoBehaviour
         out BattleWorldVfxHandle handle,
         bool allowPlayOncePerActionCues = true)
     {
+        if (!UsesLobbyVfx)
+        {
+            bool direct = BattleWorldVfxHandle.TrySpawnDirect(
+                entry, position, gameObject.layer,
+                Mathf.Max(0.01f, BattleConsecutiveActionPresentationContext.ScaleDuration(lifeTime)),
+                vfx =>
+                {
+                    ConfigureVfxInstance(vfx, entry, applyFacingFlip, allowPlayOncePerActionCues, layerAssigned: true);
+                    ScaleDirectWorldVfxToProxyHeight(vfx, entry);
+                    if (stabilizeVisualEffects)
+                        StabilizeVisualEffectPlayback(vfx);
+                }, out handle);
+            if (direct)
+                handle.SetBoardPresentation(ResolveGridManager()?.BoardPresentation);
+            return direct;
+        }
+
         Transform spawn = GetVfxSpawnTransform();
         int visibleLayer = spawn != null ? spawn.gameObject.layer : 0;
-
         bool spawned = BattleWorldVfxRenderer.TrySpawnDetached(
             entry,
             position,
-            vfxLayer,
+            LobbyVfxLayer,
             visibleLayer,
             Mathf.Max(
                 0.01f,
@@ -2631,10 +2658,15 @@ public class BattleUnitAnimator : MonoBehaviour
         GameObject vfx,
         BattleVfxEntry entry,
         bool applyFacingFlip,
-        bool allowPlayOncePerActionCues = true)
+        bool allowPlayOncePerActionCues = true,
+        bool layerAssigned = false)
     {
-        if (vfxLayer >= 0)
-            SetLayerRecursively(vfx, vfxLayer);
+        if (!layerAssigned)
+        {
+            int layer = UsesLobbyVfx ? LobbyVfxLayer : gameObject.layer;
+            if (layer >= 0)
+                BattleWorldVfxHandle.SetVisibleLayer(vfx.transform, layer);
+        }
 
         EnsureVfxPauseController(vfx);
         BattleConsecutiveActionPresentationContext.ApplyVfxSpeed(vfx);
@@ -2758,15 +2790,6 @@ public class BattleUnitAnimator : MonoBehaviour
     {
         return vfxSpawnPoint != null ? vfxSpawnPoint : transform;
     }
-
-    private void SetLayerRecursively(GameObject obj, int layer)
-    {
-        obj.layer = layer;
-
-        foreach (Transform child in obj.transform)
-            SetLayerRecursively(child.gameObject, layer);
-    }
-
 
     private void ApplyVfxFlip(GameObject vfx, VfxFlipType flipType)
     {

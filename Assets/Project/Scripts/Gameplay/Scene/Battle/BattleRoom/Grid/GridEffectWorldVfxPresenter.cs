@@ -5,7 +5,6 @@ public struct GridEffectWorldVfxSpawnContext
 {
     public BattleBoardPresentation Board;
     public Vector3 WorldPosition;
-    public int RenderLayer;
     public int VisibleLayer;
     public string SortingLayerName;
     public int SortingOrderOffset;
@@ -14,7 +13,6 @@ public struct GridEffectWorldVfxSpawnContext
 
     public GridEffectWorldVfxSpawnContext(
         Vector3 worldPosition,
-        int renderLayer,
         int visibleLayer,
         string sortingLayerName,
         int sortingOrderOffset,
@@ -23,7 +21,6 @@ public struct GridEffectWorldVfxSpawnContext
     {
         Board = null;
         WorldPosition = worldPosition;
-        RenderLayer = renderLayer;
         VisibleLayer = visibleLayer;
         SortingLayerName = sortingLayerName;
         SortingOrderOffset = sortingOrderOffset;
@@ -47,11 +44,11 @@ public class GridEffectWorldVfxPresenter : MonoBehaviour
     {
         CleanupSpawnedVfx();
 
-        if (context.RenderLayer < 0 || vfxEntries == null || vfxEntries.Length == 0)
+        if (vfxEntries == null || vfxEntries.Length == 0)
             return;
 
         List<BattleVfxEntry> runtimeEntries = CreateRuntimeEntries(context);
-        PrepareSourceObjectsForProxy();
+        HideSceneSources();
 
         Vector3 position = context.WorldPosition + worldOffset;
         float resolvedLifeTime = ResolveLifeTime(context.LifeTime);
@@ -60,13 +57,12 @@ public class GridEffectWorldVfxPresenter : MonoBehaviour
         {
             BattleVfxEntry entry = runtimeEntries[i];
 
-            if (!BattleWorldVfxRenderer.TrySpawnDetached(
+            if (!BattleWorldVfxHandle.TrySpawnDirect(
                     entry,
                     position,
-                    context.RenderLayer,
                     context.VisibleLayer,
                     resolvedLifeTime,
-                    vfx => ConfigureVfxInstance(vfx, entry, context.RenderLayer),
+                    vfx => ConfigureVfxInstance(vfx, entry),
                     out BattleWorldVfxHandle handle))
             {
                 continue;
@@ -81,7 +77,7 @@ public class GridEffectWorldVfxPresenter : MonoBehaviour
         }
     }
 
-    public void PrepareSourceObjectsForProxy()
+    private void HideSceneSources()
     {
         if (!hideSceneSourceObjects || vfxEntries == null)
             return;
@@ -147,12 +143,6 @@ public class GridEffectWorldVfxPresenter : MonoBehaviour
         {
             prefab = source.prefab,
             flipType = source.flipType,
-            renderMode = BattleVfxRenderMode.IndividualWorldRenderTexture,
-            proxyBlendMode = source.proxyBlendMode,
-            renderTextureWidth = source.renderTextureWidth,
-            renderTextureHeight = source.renderTextureHeight,
-            renderCameraOrthographicSize = source.renderCameraOrthographicSize,
-            proxyWorldHeight = source.proxyWorldHeight,
             proxyWorldOffset = source.proxyWorldOffset,
             proxySortingLayerName = ResolveSortingLayerName(source, context),
             proxySortingOrderOffset = source.proxySortingOrderOffset + context.SortingOrderOffset,
@@ -202,16 +192,12 @@ public class GridEffectWorldVfxPresenter : MonoBehaviour
 
     private void ConfigureVfxInstance(
         GameObject vfx,
-        BattleVfxEntry entry,
-        int renderLayer)
+        BattleVfxEntry entry)
     {
         if (vfx == null)
             return;
 
         vfx.SetActive(true);
-
-        if (renderLayer >= 0)
-            SetLayerRecursively(vfx, renderLayer);
 
         EnsureVfxPauseController(vfx);
         ApplyVfxFlip(vfx, entry.flipType);
@@ -225,14 +211,6 @@ public class GridEffectWorldVfxPresenter : MonoBehaviour
 
         if (vfx.GetComponent<BattleVfxPlaybackPauseController>() == null)
             vfx.AddComponent<BattleVfxPlaybackPauseController>();
-    }
-
-    private static void SetLayerRecursively(GameObject obj, int layer)
-    {
-        obj.layer = layer;
-
-        foreach (Transform child in obj.transform)
-            SetLayerRecursively(child.gameObject, layer);
     }
 
     private static void ApplyVfxFlip(GameObject vfx, VfxFlipType flipType)
