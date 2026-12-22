@@ -32,7 +32,6 @@ public class Bootstrap : MonoBehaviour
             RunStep("Bootstrap.Blur", () => UIBlurBackgroundManager.Instance.name = "SharedBlurRoot");
             RunStep("Bootstrap.Settings", () => { Settings.Instance.Load(); GameBrightnessManager.ApplySavedBrightness(); });
             RunStep("Bootstrap.Save", SaveSystem.Instance.Initialize);
-            RunStep("Bootstrap.EventBus", EventBus.Instance.Initialize);
             yield return null;
             RunStep("Bootstrap.Data", () => { DataManager.Instance.Initialize(); SaveSystem.Instance.TryLoadProgress(); InitialDefaultPartySetup.TryInitialize(DataManager.Instance); });
             yield return null;

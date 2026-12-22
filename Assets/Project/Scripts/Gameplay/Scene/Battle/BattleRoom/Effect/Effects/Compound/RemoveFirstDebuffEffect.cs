@@ -37,33 +37,3 @@ public sealed class RemoveFirstDebuffEffect : BattleEffectBase
         if (player != null) BattleEffectUtility.OnPlayerHudRefreshRequested?.Invoke(player);
     }
 }
-
-public sealed class ReduceErosionEffect : BattleEffectBase
-{
-    public override string EffectId => "E_ReduceErosion";
-    public override bool IsPartyShared => true;
-    public override bool CanApply(BattleEffectContext context) =>
-        context != null && BattleEffectUtility.GetRepeatedValue(context) > 0 &&
-        BattleErosionRuntimeService.CurrentValue > BattleErosionRuntimeService.MinValue;
-    protected override void Apply(BattleEffectContext context)
-    {
-        BattleErosionRuntimeService.Add(-BattleEffectUtility.GetRepeatedValue(context), EffectId);
-    }
-}
-
-public sealed class ReviveEffect : BattleEffectBase
-{
-    public override string EffectId => "E_Revive";
-    public override bool AcceptsDeadTarget => true;
-    public override bool CanApply(BattleEffectContext context) =>
-        context?.PlayerTarget?.RuntimeData?.IsDead == true && BattleEffectUtility.GetRepeatedValue(context) > 0;
-    protected override void Apply(BattleEffectContext context)
-    {
-        var unit = context.PlayerTarget;
-        var runtime = unit.RuntimeData;
-        if (runtime.MaxHP <= 0) return;
-        runtime.CurrentHP = Mathf.Clamp(Mathf.CeilToInt(runtime.MaxHP * (BattleEffectUtility.GetRepeatedValue(context) / 100f)), 1, runtime.MaxHP);
-        unit.GetComponent<BattleUnitAnimator>()?.PlayRevived();
-        BattleEffectUtility.OnPlayerHudRefreshRequested?.Invoke(unit);
-    }
-}

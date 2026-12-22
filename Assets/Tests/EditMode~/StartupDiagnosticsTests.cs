@@ -21,7 +21,7 @@ public sealed class StartupDiagnosticsTests
         Assert.That(source, Does.Contain("Bootstrap.Blur"));
         Assert.That(source, Does.Contain("Bootstrap.Settings"));
         Assert.That(source, Does.Contain("Bootstrap.Save"));
-        Assert.That(source, Does.Contain("Bootstrap.EventBus"));
+        Assert.That(source, Does.Not.Contain("Bootstrap.EventBus"));
         Assert.That(source, Does.Contain("Bootstrap.Data"));
         Assert.That(source, Does.Contain("Bootstrap.Audio"));
         Assert.That(source, Does.Contain("Bootstrap.Input"));

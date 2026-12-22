@@ -20,11 +20,6 @@ public class InputManager : Singleton<InputManager>
 
         MouseWorldPosition = mainCamera.ScreenToWorldPoint(Input.mousePosition);
         MouseWorldPosition = new Vector3(MouseWorldPosition.x, MouseWorldPosition.y, 0);
-
-        if (Input.GetMouseButtonDown(0))
-        {
-            EventBus.Instance.Publish(new MouseLeftClickEvent(MouseWorldPosition));
-        }
     }
 
     private Camera GetMainCamera()
