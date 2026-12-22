@@ -48,21 +48,25 @@ public sealed class BattleAuditFoundationTests
     [Test]
     public void RestOffersAreDeterministicAndExcludeEquippedSkills()
     {
-        var party=Party();party[0].EquippedSkillIds=new[]{"S_1"};
-        var skills=new[]{Skill("S_1"),Skill("S_2"),Skill("S_3",SkillRarity.Unique)};
+        var party=Party();
+        var skills=party.SelectMany(member => Enumerable.Range(1,4)
+            .Select(i => Skill("S_" + member.CharacterId + "_" + i, owner:member.CharacterId))).ToArray();
+        party[0].EquippedSkillIds=new[]{skills[0].SkillId};
         for(int seed=0;seed<100;seed++)
         {
-            Assert.That(RestMeditationRewardService.TryRoll(party,skills,new RandomSource(seed),out var a),Is.True);
-            Assert.That(RestMeditationRewardService.TryRoll(party,skills.Reverse().ToArray(),new RandomSource(seed),out var b),Is.True);
+            Assert.That(RestMeditationRewardService.TryRoll(party,skills,new RandomSource(seed),out var a,out var owner),Is.True);
+            Assert.That(RestMeditationRewardService.TryRoll(party,skills.Reverse().ToArray(),new RandomSource(seed),out var b,out var replayOwner),Is.True);
             Assert.That(a.Select(s=>s.SkillId),Is.EqualTo(b.Select(s=>s.SkillId)));
-            Assert.That(a[0].SkillId,Is.Not.EqualTo("S_1")); Assert.That(a.Count,Is.EqualTo(3));
+            Assert.That(owner, Is.EqualTo(replayOwner));
+            Assert.That(a.All(s => s.CharacterId == owner && s.SkillId != skills[0].SkillId), Is.True);
+            Assert.That(a.Select(s => s.SkillId).Distinct().Count(), Is.EqualTo(3));
         }
     }
     [Test]
-    public void InvalidThirdPartyPoolDoesNotConsumeRandom()
+    public void NoEligibleOwnerDoesNotConsumeRandom()
     {
         var random=new RandomSource(7);
-        Assert.That(RestMeditationRewardService.TryRoll(Party(),new[]{Skill("S_A",owner:"A"),Skill("S_B",owner:"B")},random,out var offers),Is.False);
+        Assert.That(RestMeditationRewardService.TryRoll(Party(),new[]{Skill("S_A",owner:"A"),Skill("S_B",owner:"B")},random,out var offers,out _),Is.False);
         Assert.That(random.State.DrawCount,Is.Zero); Assert.That(offers,Is.Empty);
     }
 }

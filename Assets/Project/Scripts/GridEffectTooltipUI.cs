@@ -11,6 +11,7 @@ public class GridEffectTooltipUI : MonoBehaviour
     private static GridEffectTooltipUI instance;
 
     internal static bool IsDisplayBlocked =>
+        BattleBossCinematicInputGate.IsBlocked ||
         UIManager.Instance?.IsConfirmDialogOpen == true ||
         (BattleResultChecker.Instance != null && BattleResultChecker.Instance.BattleEnded);
 

@@ -318,7 +318,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spriteRoot: {fileID: 8384928610574305113}
   linkedFacingRoots:
-  - {fileID: 5517039797964053076}
   - {fileID: 4681865591434600378}
   startFacingRight: 1
   minHorizontalDelta: 0.01

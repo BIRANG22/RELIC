@@ -2312,9 +2312,11 @@ public class EventRoomController : MonoBehaviour
             return;
         }
 
+        if (string.IsNullOrWhiteSpace(choice.FailResult)) return;
+
         Match healthLossMatch = Regex.Match(
-            choice.FailResult ?? string.Empty,
-            @"??\s*??\s*([+-]?\d+)",
+            choice.FailResult,
+            @"\uD604\uC7AC\s*\uCCB4\uB825\s*([+-]?\d+)",
             RegexOptions.CultureInvariant);
 
         if (healthLossMatch.Success &&
@@ -4957,10 +4959,22 @@ public class EventRoomController : MonoBehaviour
         return weights;
     }
 
+    private static bool IsRandomCoreTarget(string target) =>
+        string.Equals(target, "PartyRandom:Core", System.StringComparison.OrdinalIgnoreCase);
+
+    private static List<string> EligibleCoreOwners(List<SkillMasterData> candidates, int count)
+    {
+        var owners = new List<string>();
+        foreach (string id in SkillOwnershipPolicy.GetPartyCharacterIds(DataManager.Instance.PartyRuntimeStore))
+            if (candidates.FindAll(skill => SkillOwnershipPolicy.CanEquip(skill, id)).Count >= count)
+                owners.Add(id);
+        return owners;
+    }
+
     private bool TryGetCoreRewardTargetSlot(string target, out int slot)
     {
         slot = 0;
-        if (string.Equals(target, "PartyAll:Core", System.StringComparison.OrdinalIgnoreCase)) return true;
+        if (IsRandomCoreTarget(target) || string.Equals(target, "PartyAll:Core", System.StringComparison.OrdinalIgnoreCase)) return true;
         if (string.Equals(target, "SelectedCharacter:Core", System.StringComparison.OrdinalIgnoreCase))
         {
             slot = eventChoiceSessionState.SelectedPartySlot;
@@ -5011,6 +5025,11 @@ public class EventRoomController : MonoBehaviour
         Dictionary<SkillRarity, int> weights = ParseCoreRarityWeights(choice.ResultRarity);
         if (weights.Count == 0) return false;
         List<SkillMasterData> candidates = CollectAvailableEventCoreCandidates();
+        if (IsRandomCoreTarget(target))
+        {
+            candidates.RemoveAll(skill => !weights.TryGetValue(skill.Rarity, out int weight) || weight <= 0);
+            return EligibleCoreOwners(candidates, count).Count > 0;
+        }
         // A character can still receive a memory when fewer than OfferCount
         // distinct, unowned skills remain. Present only the available offers.
         return candidates.Exists(skill => skill != null &&
@@ -5035,6 +5054,13 @@ public class EventRoomController : MonoBehaviour
         if (weights.Count == 0) return false;
         candidates.RemoveAll(skill => !weights.TryGetValue(skill.Rarity, out int weight) || weight <= 0);
         if (candidates.Count == 0) return false;
+        if (IsRandomCoreTarget(target))
+        {
+            var owners = EligibleCoreOwners(candidates, count);
+            if (owners.Count == 0) return false;
+            characterId = owners[BattleRandom.Range(0, owners.Count)];
+            candidates.RemoveAll(skill => !SkillOwnershipPolicy.CanEquip(skill, characterId));
+        }
         count = Mathf.Min(count, candidates.Count);
         List<SkillMasterData> chosen = new();
         for (int i = 0; i < count; i++)
@@ -5061,6 +5087,7 @@ public class EventRoomController : MonoBehaviour
         }
         BattleRewardData reward = EventRoomRewardFlowUtility.CreateSkillReward(chosen[0],
             GetSkillSprite(chosen[0].SkillId, chosen[0]));
+        if (IsRandomCoreTarget(target)) reward.SourceKey += "|BattleOwner=" + characterId;
         reward.SourceKey += "|EventOffers=" + string.Join(",", chosen.ConvertAll(skill => skill.SkillId)) + "|";
         QueueEventReward(reward);
         return true;

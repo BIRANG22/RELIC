@@ -1198,6 +1198,17 @@ public class BattleBagPanelUI : MonoBehaviour
         if (hidePanel && gameObject.activeSelf)
             gameObject.SetActive(false);
     }
+    private static bool BlockAwakeningCoreDiscard(string itemId)
+    {
+        if (!string.Equals(itemId?.Trim(), TrialUnlockProgress.AwakeningCoreItemId,
+                System.StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        BattleWarningUI.ShowMessage(GameLocalization.Get(
+            "battle.cannot_discard_awakening_core", "각성핵은 버릴 수 없습니다."));
+        return true;
+    }
+
     private void OnClickDiscardButton()
     {
         if (IsNetworkBattleClientReadOnly())
@@ -1222,6 +1233,8 @@ public class BattleBagPanelUI : MonoBehaviour
             return;
 
         string itemId = target.ItemId;
+        if (BlockAwakeningCoreDiscard(itemId)) return;
+
         ui.ShowConfirmDialog(
             GameLocalization.Get("battle.confirm_discard_item", "이 아이템을 버리시겠습니까?"),
             () =>
@@ -1241,6 +1254,8 @@ public class BattleBagPanelUI : MonoBehaviour
         IInventoryRuntimeContext context = ResolveRuntimeContext();
         if (context == null || !IsDiscardAllowed(context))
             return;
+
+        if (BlockAwakeningCoreDiscard(removedItemId)) return;
 
         List<string> displayedIds = GetMutableDisplayedIds(context, removedItemId);
 

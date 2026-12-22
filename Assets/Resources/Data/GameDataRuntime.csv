@@ -5,16 +5,16 @@ Char_01,힐트,96,10,4,5,Karma,1,1,S_Passive_101,S_Passive_102,S_Unique_101,S_Un
 Char_02,카야,85,12,4,5,Karma,1,1,S_Passive_201,S_Passive_202,S_Unique_201,S_Unique_202,S_Unique_203,S_Ability_201,S_Ability_202,S_Ability_203,Rune_56,Rune_57,Rune_58,Rune_59,Rune_60,"""임무라면 완수합니다. 그뿐입니다."""
 Char_03,헤이즈,77,14,4,5,Karma,1,1,S_Passive_301,S_Passive_302,S_Unique_301,S_Unique_302,S_Unique_303,S_Ability_301,S_Ability_302,S_Ability_303,Rune_61,Rune_62,Rune_63,Rune_64,Rune_65,"""정말 가야 하나요…? 두렵지만 해볼게요."""
 Char_04,이네스,90,11,4,5,Karma,2,2,S_Passive_401,S_Passive_402,S_Unique_401,S_Unique_402,S_Unique_403,S_Ability_401,S_Ability_402,S_Ability_403,Rune_66,Rune_67,Rune_68,Rune_69,Rune_70,“걱정 마세요. 제가 모두 지킬게요.”
-,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,
 ,,,,,,
 ,,,,,,
@@ -689,9 +689,9 @@ Event_03,,,3,기도를 요청한다.,모든 파티원의 생명력 10 회복,,Im
 Event_03_A,,"“조금이나마 도움이 되기를 바랍니다.""",,,,,,,,,,,,,,,,,,,,,event3,,event3,
 Event_03_B,,“침식의 기운을 조금이나마 정화해 드렸습니다.”,,,,,,,,,,,,,,,,,,,,,event3,,event3,
 Event_03_C,,“당신들의 생명에 축복이 머물기를.”,,,,,,,,,,,,,,,,,,,,,event3,,event3,
-Event_04,금단의 의식,오래된 의식의 흔적이 남아 있다. 기묘한 기운이 주변을 맴돈다.,1,의식에 손을 댄다.,무작위 일반~레어 기억 발현,,Immediate,,,,,,SelectReward,PartyAll:Core,"Common:60,Rare:40",1,3,Event_04_A,,,,,event4,event_choice_01_success,event4,event_choice_01_failure
+Event_04,금단의 의식,오래된 의식의 흔적이 남아 있다. 기묘한 기운이 주변을 맴돈다.,1,의식에 손을 댄다.,무작위 1인의 일반~레어 기억 발현,,Immediate,,,,,,SelectReward,PartyRandom:Core,"Common:60,Rare:40",1,3,Event_04_A,,,,,event4,event_choice_01_success,event4,event_choice_01_failure
 Event_04,,,2,제물을 바친다.,"레드 더스티움 30 소모
-무작위 에픽~유니크 기억 발현",레드 더스티움 부족,CostExchange,RedDustium>=30,RedDustium,Party,30,,SelectReward,PartyAll:Core,"Epic:70,Unique:30",1,3,Event_04_B,,,,,event4,event_choice_02_success,event4,event_choice_02_failure
+무작위 1인의 에픽~유니크 기억 발현",레드 더스티움 부족,CostExchange,RedDustium>=30,RedDustium,Party,30,,SelectReward,PartyRandom:Core,"Epic:70,Unique:30",1,3,Event_04_B,,,,,event4,event_choice_02_success,event4,event_choice_02_failure
 Event_04,,,3,의식을 무시한다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_04_C,,,,,event4,event_choice_03_success,event4,event_choice_03_failure
 Event_04_A,,"""희미하게 빛나던 흔적들이 서서히 사라졌다.""",,,,,,,,,,,,,,,,,,,,,event4,,event4,
 Event_04_B,,"""요동치던 기운이 서서히 잠잠해졌다.""",,,,,,,,,,,,,,,,,,,,,event4,,event4,

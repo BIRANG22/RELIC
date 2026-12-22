@@ -107,28 +107,20 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     [Tooltip("기억을 선택했을 때 explanation과 함께 사라질 Back 프리팹 안 오브젝트 이름입니다.")]
     [SerializeField] private string cardBackSelectFadeTarget = "Vfx_glass";
     private Coroutine explanationFadeRoutine;
+    private readonly Coroutine[] explanationFadeOuts = new Coroutine[3];
     private GameObject activeCardIntroVfx;
 
     // ===== 카드 Back (깨진 유리) =====
     [Header("카드 Back (깨진 유리)")]
-    [Tooltip("카드마다 무작위로 하나씩 띄울 VFX 프리팹 목록입니다. 3개 이상이면 세 카드가 겹치지 않게 고릅니다. Background 안, Back 바로 위 순서에 생성됩니다.")]
+    [Tooltip("카드마다 무작위로 하나씩 띄울 VFX 프리팹 목록입니다. 3개 이상이면 세 카드가 겹치지 않게 고릅니다. memory 안에서 Icon 뒤에 생성됩니다.")]
     [SerializeField] private GameObject[] cardBackVfxPrefabs;
     [Tooltip("Back VFX 위치 보정값(Icon 위치 기준)입니다.")]
     [SerializeField] private Vector3 cardBackVfxOffset = Vector3.zero;
-    [Tooltip("Back VFX 스케일입니다.")]
-    [SerializeField] private Vector3 cardBackVfxScale = Vector3.one;
     [Tooltip("등급 색을 Start Color에 넣을 파티클 오브젝트 이름입니다. (프리팹 안의 card)")]
     [SerializeField] private string cardBackVfxColorTarget = "card";
     [Tooltip("켜면 Start Color의 원래 알파를 유지하고 색(RGB)만 등급 색으로 바꿉니다.")]
     [SerializeField] private bool keepCardBackVfxAlpha = true;
     private readonly GameObject[] cardBackVfxInstances = new GameObject[3];
-    // Back VFX 안으로 옮긴 Icon과, 되돌릴 때 쓸 원래 부모·순서·로컬 값입니다.
-    private readonly Transform[] cardBackIcons = new Transform[3];
-    private readonly Transform[] cardBackIconParents = new Transform[3];
-    private readonly int[] cardBackIconSiblings = new int[3];
-    private readonly Vector3[] cardBackIconLocalPositions = new Vector3[3];
-    private readonly Quaternion[] cardBackIconLocalRotations = new Quaternion[3];
-    private readonly Vector3[] cardBackIconLocalScales = new Vector3[3];
 
     [Header("Card Back Hover Rotation")]
     [Tooltip("카드에 마우스를 올렸을 때, 마우스가 카드 왼쪽 끝에 있으면 memory가 이 Y 회전값이 됩니다.")]
@@ -204,7 +196,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private bool previewFromReplacement;
     private int previewOfferedCardIndex = -1;
     private const float FastTypeGap = 8f;
-    private readonly Dictionary<TMP_Text, (Vector4 Margin, TextOverflowModes Overflow)> cardTitleLayouts = new();
+    private readonly Dictionary<TMP_Text, (Vector4 Margin, TextOverflowModes Overflow, float CenterX)> cardTitleLayouts = new();
 
 
 
@@ -412,6 +404,10 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     [SerializeField] private ScreenSpaceTransferOrbEffect skillEquipOrbEffectPrefab;
 
     private GameObject activeEquippedSkillVfx;
+    [SerializeField, Min(1f)] private float equippedIconStartScale = 1.5f;
+    [SerializeField, Min(0f)] private float equippedIconScaleDuration = 0.2f;
+    private RectTransform animatedSkillIcon;
+    private Vector3 originalSkillIconScale;
     private readonly Transform[] scaleCardRoots = new Transform[3];
     private readonly Vector3[] baseCardScales = new Vector3[3];
     private readonly bool[] cardHovered = new bool[3];
@@ -440,6 +436,9 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        StopExplanationFade();
+        ClearEquippedSkillVfx();
+        orbTransferPending = false;
         eyeBlinkIntroFadeRoutine = null;
         SetEyeBlinkIntroGroups(1f, true);
         if (tutorial03RewardDialogueRoutine != null)
@@ -606,9 +605,9 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             RestoreCardRarityImageColor(i);
             SkillMasterData choice = offeredSkills[i];
             if (choice == null) continue;
-            characterIds[i] = data.SourceKey != null && data.SourceKey.Contains("|RestOffers=")
-                ? DataManager.Instance.PartyRuntimeStore.GetCharacterId(i)
-                : !string.IsNullOrWhiteSpace(battleOfferCharacterId) ? battleOfferCharacterId : ResolveOwner(choice);
+            characterIds[i] = !string.IsNullOrWhiteSpace(battleOfferCharacterId) ? battleOfferCharacterId
+                : isRestMeditationReward ? DataManager.Instance.PartyRuntimeStore.GetCharacterId(i)
+                : ResolveOwner(choice);
             BindCard(i, card, string.IsNullOrWhiteSpace(choice.CharacterId) || string.Equals(choice.CharacterId, "ALL", StringComparison.OrdinalIgnoreCase) ? characterIds[i] : choice.CharacterId, choice, data);
             ApplyCardBack(i, card, choice.Rarity);
             // Assign the sprite and initialize the material before the card becomes visible.
@@ -642,7 +641,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     // 눈을 감고, 완전히 감긴 순간 whileClosed(장착 처리·닫기)를 실행합니다. 눈은 그 뒤 hold 후 떠집니다.
     // 눈 깜빡임 효과가 없거나 꺼져 있으면 false를 돌려주며, 호출한 쪽은 기존 닫기 연출을 씁니다.
-    private bool TryCloseWithEyeBlink(Action whileClosed)
+    private bool TryCloseWithEyeBlink(Action whileClosed, float? delay = null)
     {
         EyeBlinkEffect blink = useEyeBlinkOnClose && Application.isPlaying ? EyeBlinkEffect.FindDefault() : null;
         if (blink == null || whileClosed == null)
@@ -658,7 +657,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
         int token = ++eyeBlinkCloseToken;
         BattleRewardData closingReward = reward;
-        blink.PlayBlink(eyeBlinkCloseDelay, () =>
+        blink.PlayBlink(delay ?? eyeBlinkCloseDelay, () =>
         {
             if (token != eyeBlinkCloseToken || reward == null || reward != closingReward) return;
             whileClosed();
@@ -879,23 +878,15 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (prefab == null) return;
 
         // Icon과 같은 부모·같은 위치에, Icon 뒤 순서로 만듭니다. (카드 묶음 안이라 등장 이동을 함께 따라갑니다.)
-        int iconSibling = icon.GetSiblingIndex();
         GameObject vfx = Instantiate(prefab, icon.parent, false);
         vfx.name = prefab.name + "_CardBackVFX";
-        // Icon 바로 뒤(먼저 그려지는 순서)에 둡니다.
-        vfx.transform.SetSiblingIndex(icon.GetSiblingIndex());
-        vfx.transform.localPosition = icon.localPosition + cardBackVfxOffset;
-        vfx.transform.localRotation = Quaternion.identity;
-        vfx.transform.localScale = cardBackVfxScale;
-        // Icon을 Back VFX 안으로 옮겨 VFX가 Icon의 부모가 되게 합니다. 화면상 위치·크기는 그대로 둡니다.
-        cardBackIcons[index] = icon;
-        cardBackIconParents[index] = icon.parent;
-        cardBackIconSiblings[index] = iconSibling;
-        cardBackIconLocalPositions[index] = icon.localPosition;
-        cardBackIconLocalRotations[index] = icon.localRotation;
-        cardBackIconLocalScales[index] = icon.localScale;
-        icon.SetParent(vfx.transform, true);
-        icon.SetAsLastSibling();
+        Transform back = vfx.transform;
+        back.SetSiblingIndex(icon.GetSiblingIndex());
+        back.localRotation = icon.localRotation;
+        if (icon is RectTransform iconRect && back is RectTransform backRect)
+            backRect.pivot = iconRect.pivot;
+        back.localScale = Vector3.one * 1.75f;
+        back.localPosition = icon.localPosition + cardBackVfxOffset;
         if (vfx.GetComponent<BattleRewardRarityVfxPauseOnMenu>() == null)
             vfx.AddComponent<BattleRewardRarityVfxPauseOnMenu>();
         CanvasGroup group = vfx.GetComponent<CanvasGroup>();
@@ -905,7 +896,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
         // 등급 색을 프리팹 안 card 파티클의 Start Color에 넣습니다. (인스턴스만 바뀌고 프리팹은 그대로입니다.)
         Color rarityColor = RarityColor(rarity);
-        // 프리팹 루트(glass)의 Image 색도 등급 색으로 바꿉니다. 하위 Image(옮겨진 스킬 Icon 등)는 건드리지 않습니다.
+        // 프리팹 루트(glass)의 Image 색도 등급 색으로 바꿉니다. 하위 Image는 건드리지 않습니다.
         Image glassImage = vfx.GetComponent<Image>();
         if (glassImage != null)
         {
@@ -927,26 +918,10 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void ReleaseCardBack(int index)
     {
-        RestoreCardBackIcon(index);
         if (cardBackVfxInstances[index] == null) return;
         cardBackVfxInstances[index].SetActive(false);
         Destroy(cardBackVfxInstances[index]);
         cardBackVfxInstances[index] = null;
-    }
-
-    // Back VFX를 지우기 전에 Icon을 원래 부모·순서·로컬 값으로 되돌립니다. (Icon이 함께 지워지지 않게)
-    private void RestoreCardBackIcon(int index)
-    {
-        Transform icon = cardBackIcons[index];
-        Transform parent = cardBackIconParents[index];
-        cardBackIcons[index] = null;
-        cardBackIconParents[index] = null;
-        if (icon == null || parent == null) return;
-        icon.SetParent(parent, false);
-        icon.localPosition = cardBackIconLocalPositions[index];
-        icon.localRotation = cardBackIconLocalRotations[index];
-        icon.localScale = cardBackIconLocalScales[index];
-        icon.SetSiblingIndex(Mathf.Clamp(cardBackIconSiblings[index], 0, parent.childCount - 1));
     }
 
     // 등장 VFX가 재생되는 순간 Back(Background)과 Back VFX만 먼저 보이게 합니다.
@@ -966,13 +941,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             if (!child.activeSelf || child.name == "Background" || child.name.EndsWith("_RarityIndicatorVFX") || child.name.EndsWith("_CardBackVFX")) continue;
             child.SetActive(false);
             earlyHiddenSkillChildren[index].Add(child);
-        }
-        // Icon은 Back VFX 안에 있으므로 따로 숨겼다가 내용 공개 때 함께 켭니다.
-        Transform hiddenIcon = cardBackIcons[index];
-        if (hiddenIcon != null && hiddenIcon.gameObject.activeSelf)
-        {
-            hiddenIcon.gameObject.SetActive(false);
-            earlyHiddenSkillChildren[index].Add(hiddenIcon.gameObject);
         }
         skillRoot.gameObject.SetActive(true);
 
@@ -1258,6 +1226,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void StopExplanationFade()
     {
+        for (int i = 0; i < explanationFadeOuts.Length; i++)
+        {
+            if (explanationFadeOuts[i] != null) StopCoroutine(explanationFadeOuts[i]);
+            explanationFadeOuts[i] = null;
+        }
         if (explanationFadeRoutine == null) return;
         StopCoroutine(explanationFadeRoutine);
         explanationFadeRoutine = null;
@@ -1270,66 +1243,59 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         explanationFadeRoutine = StartCoroutine(FadeInExplanations());
     }
 
-    // 기억을 선택하면 세 카드의 explanation을 바로 페이드아웃합니다.
-    private void StartExplanationFadeOut()
+    private void StartExplanationFadeOut(int selectedIndex)
     {
         StopExplanationFade();
-        explanationFadeRoutine = StartCoroutine(FadeOutExplanations());
+        SetExplanationAlpha(selectedIndex, 1f);
+        SetIconFadeAlpha(selectedIndex, 1f);
+        for (int i = 0; i < explanationFadeOuts.Length; i++)
+            explanationFadeOuts[i] = StartCoroutine(FadeOutExplanation(i, i == selectedIndex));
     }
 
-    private IEnumerator FadeOutExplanations()
+    private IEnumerator FadeOutExplanation(int index, bool selected)
     {
-        CanvasGroup[] groups = new CanvasGroup[3];
-        float[] from = new float[3];
-        for (int i = 0; i < 3; i++)
+        // Use the actual movement completion, including the no-move center choice.
+        while (selected && selectedCardMoveCoroutine != null && reward != null)
+            yield return null;
+        if (reward == null) yield break;
+
+        CanvasGroup group = GetExplanationGroup(index);
+        float from = group != null ? group.alpha : 0f;
+        Transform target = cardBackVfxInstances[index] != null && !string.IsNullOrWhiteSpace(cardBackSelectFadeTarget)
+            ? cardBackVfxInstances[index].transform.Find(cardBackSelectFadeTarget) : null;
+        CanvasGroup glass = null;
+        if (target != null && target.gameObject.activeInHierarchy)
         {
-            groups[i] = GetExplanationGroup(i);
-            from[i] = groups[i] != null ? groups[i].alpha : 0f;
-        }
-        // Back 프리팹 안 Vfx_glass도 함께 사라지게 합니다. 파티클은 새로 나오지 않게 멈추고 알파를 낮춘 뒤 끕니다.
-        CanvasGroup[] vfxGroups = new CanvasGroup[3];
-        GameObject[] vfxTargets = new GameObject[3];
-        float[] vfxFrom = new float[3];
-        for (int i = 0; i < 3; i++)
-        {
-            Transform target = cardBackVfxInstances[i] != null && !string.IsNullOrWhiteSpace(cardBackSelectFadeTarget)
-                ? cardBackVfxInstances[i].transform.Find(cardBackSelectFadeTarget) : null;
-            if (target == null || !target.gameObject.activeInHierarchy) continue;
             foreach (ParticleSystem particle in target.GetComponentsInChildren<ParticleSystem>(true))
                 particle.Stop(false, ParticleSystemStopBehavior.StopEmitting);
-            vfxGroups[i] = target.GetComponent<CanvasGroup>();
-            if (vfxGroups[i] == null) vfxGroups[i] = target.gameObject.AddComponent<CanvasGroup>();
-            vfxGroups[i].interactable = false;
-            vfxGroups[i].blocksRaycasts = false;
-            vfxFrom[i] = vfxGroups[i].alpha;
-            vfxTargets[i] = target.gameObject;
+            glass = target.GetComponent<CanvasGroup>();
+            if (glass == null) glass = target.gameObject.AddComponent<CanvasGroup>();
+            glass.interactable = false;
+            glass.blocksRaycasts = false;
         }
+
+        float glassFrom = glass != null ? glass.alpha : 0f;
         float duration = Mathf.Max(0f, explanationFadeOutDuration);
         for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
         {
             float k = Mathf.Clamp01(t / duration);
-            for (int i = 0; i < 3; i++)
-                if (groups[i] != null) groups[i].alpha = Mathf.Lerp(from[i], 0f, k);
-            for (int i = 0; i < 3; i++)
-                if (vfxGroups[i] != null) vfxGroups[i].alpha = Mathf.Lerp(vfxFrom[i], 0f, k);
+            if (group != null) group.alpha = Mathf.Lerp(from, 0f, k);
+            if (glass != null) glass.alpha = Mathf.Lerp(glassFrom, 0f, k);
             yield return null;
         }
-        for (int i = 0; i < 3; i++)
-            if (groups[i] != null) groups[i].alpha = 0f;
-        for (int i = 0; i < 3; i++)
+        if (group != null) group.alpha = 0f;
+        if (glass != null)
         {
-            if (vfxGroups[i] != null) vfxGroups[i].alpha = 0f;
-            if (vfxTargets[i] != null) vfxTargets[i].SetActive(false);
+            glass.alpha = 0f;
+            glass.gameObject.SetActive(false);
         }
-        explanationFadeRoutine = null;
+        explanationFadeOuts[index] = null;
     }
 
-    // Icon 페이드용 CanvasGroup입니다. Icon이 Back VFX 안으로 옮겨져 있으면 그 Icon을 씁니다.
     private CanvasGroup GetIconFadeGroup(int index)
     {
         if (index < 0 || index >= scaleCardRoots.Length) return null;
-        Transform icon = cardBackIcons[index];
-        if (icon == null && scaleCardRoots[index] != null) icon = FindChild(scaleCardRoots[index], "Icon");
+        Transform icon = FindChild(scaleCardRoots[index], "Icon");
         if (icon == null) return null;
         CanvasGroup group = icon.GetComponent<CanvasGroup>();
         if (group == null) group = icon.gameObject.AddComponent<CanvasGroup>();
@@ -1586,6 +1552,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (content == null) return;
         DataManager dm = DataManager.Instance;
         // Char_content에는 카드 하나(Char)만 두고, 이 패널이 표시하는 캐릭터의 정보와 장착 스킬만 보여 줍니다.
+        content.gameObject.SetActive(true);
         Transform card = GetDisplayCharacterCard(content);
         HideOtherCharacterCards(content, card);
         if (card == null) return;
@@ -1607,15 +1574,19 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             portrait = portraitData.Icon;
         SetSprite(GetImage(card, "Icon/Mask/Image"), portrait);
 
-        string characterName = characterId;
-        if (dm.CharacterDatabase != null &&
-            dm.CharacterDatabase.TryGet(characterId, out CharacterMasterData master))
+        TMP_Text nameLabel = GetText(card, "Name");
+        if (nameLabel != null)
         {
-            string localizedName = GameDataLocalization.CharacterName(master);
-            if (!string.IsNullOrWhiteSpace(localizedName)) characterName = localizedName;
-            else if (!string.IsNullOrWhiteSpace(master.Name)) characterName = master.Name;
+            string characterName = characterId;
+            if (dm.CharacterDatabase != null &&
+                dm.CharacterDatabase.TryGet(characterId, out CharacterMasterData master))
+            {
+                string localizedName = GameDataLocalization.CharacterName(master);
+                if (!string.IsNullOrWhiteSpace(localizedName)) characterName = localizedName;
+                else if (!string.IsNullOrWhiteSpace(master.Name)) characterName = master.Name;
+            }
+            SetDynamicText(nameLabel, characterName);
         }
-        SetText(card, "Name", characterName);
 
         SkillInventoryEquipService.EnsureEquippedSkillArray(character);
         for (int slot = 0; slot < 3; slot++)
@@ -1986,6 +1957,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (!dm.CharacterRuntimeStore.TryGet(id, out CharacterRuntimeData character) || character == null) return;
         TutorialFocusGuideRunner.NotifyTutorial03RewardSelected(index);
         SkillInventoryEquipService.EnsureEquippedSkillArray(character);
+        if (!string.Equals(DisplayCharacterId, id, StringComparison.OrdinalIgnoreCase))
+        {
+            SetDisplayCharacterId(id);
+            BindPartyContent();
+        }
         SelectionConfirmed?.Invoke(this);
         // 임의의 장착 기억 교체를 피하기 위해 비어 있는 슬롯에만 장착합니다.
         int target = -1;
@@ -2084,14 +2060,10 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         pendingReplacementCharacterId = null;
         RefreshReplacementSlotHovers();
         processing = true;
-        // 카드 연출(나머지 카드 디졸브, 고른 카드 페이드)은 바로 시작하고, 눈은 Eye Blink Close Delay 뒤에 감깁니다.
         if (isReplacement)
             StartSelectedCardFade(index);
         else
             PlaySelectionCardEffects(index, true);
-        // 눈을 감고, 감긴 동안 장착 처리 후 패널을 닫습니다. (전송 구슬, 장착 VFX, 닫기 대기는 쓰지 않습니다.)
-        if (TryCloseWithEyeBlink(() => EquipSelectedSkill(id, skillId, character, target, false, true)))
-            return;
         bool orbStarted = PlaySkillEquipTransferOrb(index, id, target);
         EquipSelectedSkill(id, skillId, character, target, orbStarted);
     }
@@ -2156,7 +2128,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private void PlaySelectionCardEffects(int selectedIndex, bool fadeSelectedCard)
     {
         clickedCardIndex = selectedIndex;
-        StartExplanationFadeOut();
         // Remove all rarity indicators on the selection frame, including the selected card.
         // Keep the separate rarity-effect prefabs and their original behavior unchanged.
         for (int i = 0; i < activeRarityIndicators.Length; i++)
@@ -2194,11 +2165,12 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             StopCoroutine(selectedCardMoveCoroutine);
             selectedCardMoveCoroutine = null;
         }
-        // Only replacement mode moves its selected card to the center.
-        // Immediate equip keeps the original panel position.
-        selectionUsedCenterMove = !fadeSelectedCard;
+        // Both equip paths move the outer cards while the other choices dissolve.
+        selectionUsedCenterMove = selectedIndex != 1 && selectedCardMoveDuration > 0f &&
+            selectedCardVisualRoots[selectedIndex] != null && scaleCardRoots[1] != null;
         if (selectionUsedCenterMove)
             selectedCardMoveCoroutine = StartCoroutine(MoveSelectedCardToCenter(selectedIndex));
+        StartExplanationFadeOut(selectedIndex);
         if (fadeSelectedCard)
             StartSelectedCardFade(selectedIndex);
         if (selectionDissolveCoroutine != null)
@@ -2618,7 +2590,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     }
 
     private void EquipSelectedSkill(string characterId, string skillId,
-        CharacterRuntimeData character, int targetSlot, bool orbStarted, bool closeImmediately = false)
+        CharacterRuntimeData character, int targetSlot, bool orbStarted)
     {
         if (reward == null || !gameObject.activeInHierarchy) return;
         var dm = DataManager.Instance;
@@ -2630,12 +2602,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (!runtime.AcquiredSkillIds.Contains(skillId)) runtime.AcquiredSkillIds.Add(skillId);
         dm.BattleRuntimeStore.Set(runtime);
         RecordDiscoveryService.RegisterSkill(dm, skillId);
-        if (closeImmediately)
-        {
-            // 눈이 감긴 동안 바로 닫습니다.
-            Finish();
-            return;
-        }
         // Keep the current slot image (or empty slot) visible during orb travel.
         // Updating Char_content here would reveal the new equipped skill too early.
         // Without an orb, equip and show the icon immediately as before.
@@ -2644,30 +2610,27 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             BindPartyContent();
             PlayEquippedSkillVfx(characterId, targetSlot);
         }
-        equipCloseCoroutine = StartCoroutine(CloseAfterEquippedPreview());
+        equipCloseCoroutine = StartCoroutine(CloseAfterEquippedPreview(characterId, targetSlot));
     }
 
     private void PlayEquippedSkillVfx(string characterId, int equippedIndex)
     {
         ClearEquippedSkillVfx();
-        if (equippedSkillVfxPrefab == null || string.IsNullOrWhiteSpace(characterId)) return;
-
-        Transform content = charContent != null ? charContent : FindChild(transform, "Char_content");
-        DataManager dm = DataManager.Instance;
-        if (content == null || dm?.PartyRuntimeStore == null) return;
-
-        if (!string.Equals(GetDisplayPartyCharacterId(), characterId, StringComparison.OrdinalIgnoreCase))
-            return;
-        Transform partyCard = GetDisplayCharacterCard(content);
-        if (partyCard == null) return;
-        Transform skillSlot = FindChild(partyCard, "Skill/Skill0" + equippedIndex);
-        if (skillSlot == null) return;
-
-        // Center the effect on the icon; fall back to its slot if no icon exists.
-        Transform parent = FindChild(skillSlot, "Icon") ?? skillSlot;
-        activeEquippedSkillVfx = Instantiate(equippedSkillVfxPrefab, parent, false);
+        RectTransform icon = FindEquippedSkillIconRect(characterId, equippedIndex);
+        if (icon == null) return;
+        Canvas.ForceUpdateCanvases();
+        Vector3 center = icon.TransformPoint(icon.rect.center);
+        if (icon.name == "Icon" && equippedIconScaleDuration > 0f)
+        {
+            animatedSkillIcon = icon;
+            originalSkillIconScale = icon.localScale;
+            icon.localScale = originalSkillIconScale * equippedIconStartScale;
+        }
+        if (equippedSkillVfxPrefab == null) return;
+        // Keep the effect outside the slot mask and independent of the icon scale.
+        activeEquippedSkillVfx = Instantiate(equippedSkillVfxPrefab, transform, false);
         activeEquippedSkillVfx.name = equippedSkillVfxPrefab.name + "_EquipVFX";
-        activeEquippedSkillVfx.transform.localPosition = equippedSkillVfxOffset;
+        activeEquippedSkillVfx.transform.position = center + icon.TransformVector(equippedSkillVfxOffset);
         activeEquippedSkillVfx.transform.localRotation = Quaternion.identity;
         activeEquippedSkillVfx.transform.localScale = equippedSkillVfxScale;
         activeEquippedSkillVfx.SetActive(true);
@@ -2675,20 +2638,22 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void ClearEquippedSkillVfx()
     {
+        if (animatedSkillIcon != null) animatedSkillIcon.localScale = originalSkillIconScale;
+        animatedSkillIcon = null;
         if (activeEquippedSkillVfx == null) return;
         activeEquippedSkillVfx.SetActive(false);
         Destroy(activeEquippedSkillVfx);
         activeEquippedSkillVfx = null;
     }
 
-    private IEnumerator CloseAfterEquippedPreview()
+    private IEnumerator CloseAfterEquippedPreview(string characterId, int targetSlot)
     {
         // Keep the panel open until the orb reaches the equipped slot.
         // A safety timeout avoids locking the reward panel if the effect is interrupted.
         float orbWait = 0f;
         while (orbTransferPending && orbWait < 10f)
         {
-            orbWait += Time.deltaTime;
+            orbWait += Time.unscaledDeltaTime;
             yield return null;
         }
         if (orbTransferPending)
@@ -2696,15 +2661,34 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             // Safety fallback: if the orb is interrupted, do not leave the
             // newly equipped icon hidden indefinitely.
             orbTransferPending = false;
-            if (reward != null) BindPartyContent();
+            if (reward == null) yield break;
+            BindPartyContent();
+            PlayEquippedSkillVfx(characterId, targetSlot);
         }
         // Wait until the selected-card fade, other-card dissolves, and equipped preview finish.
         float previewDelay = Mathf.Max(0f, equipCloseDelay, unselectedCardDissolveDuration,
             (selectionUsedCenterMove ? selectedCardMoveDuration : 0f) +
             Mathf.Max(selectedCardFadeDuration, selectedCardEquipShrinkDuration));
-        if (previewDelay > 0f)
-            yield return new WaitForSeconds(previewDelay);
+        float elapsedPreview = 0f;
+        while (animatedSkillIcon != null && elapsedPreview < equippedIconScaleDuration)
+        {
+            yield return null;
+            elapsedPreview += Time.unscaledDeltaTime;
+            if (animatedSkillIcon == null) break;
+            float t = Mathf.SmoothStep(0f, 1f, elapsedPreview / equippedIconScaleDuration);
+            animatedSkillIcon.localScale = originalSkillIconScale * Mathf.Lerp(equippedIconStartScale, 1f, t);
+        }
+        if (animatedSkillIcon != null) animatedSkillIcon.localScale = originalSkillIconScale;
+        animatedSkillIcon = null;
+        if (previewDelay > elapsedPreview)
+            yield return new WaitForSecondsRealtime(previewDelay - elapsedPreview);
 
+        // The preview already covered the card animation delay. Skip retains its original delay.
+        if (TryCloseWithEyeBlink(Finish, Mathf.Max(0f, eyeBlinkCloseDelay - previewDelay)))
+        {
+            equipCloseCoroutine = null;
+            yield break;
+        }
         CanvasGroup group = GetSkillPanelCloseCanvasGroup();
         float duration = Mathf.Max(0f, skillPanelCloseFadeDuration);
         if (group != null && duration > 0f)
@@ -2819,6 +2803,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void Finish()
     {
+        StopExplanationFade();
         ClearSkillSlotPreviewVfx();
         orbTransferPending = false;
         CancelReplacementSelection();
@@ -3145,10 +3130,13 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
         if (!cardTitleLayouts.TryGetValue(name, out var layout))
         {
-            layout = (name.margin, name.overflowMode);
+            layout = (name.margin, name.overflowMode, name.rectTransform.anchoredPosition.x);
             cardTitleLayouts.Add(name, layout);
         }
 
+        Vector2 anchor = name.rectTransform.anchoredPosition;
+        anchor.x = layout.CenterX;
+        name.rectTransform.anchoredPosition = anchor;
         Vector4 margin = layout.Margin;
         name.margin = margin;
         name.overflowMode = layout.Overflow;
@@ -3170,12 +3158,19 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
         LocaleTMPFontGuard.Prepare(name);
         name.ForceMeshUpdate();
-        // Type 배지는 Name 글자 아래 가운데에 둡니다.
-        Vector3 belowName = name.rectTransform.TransformPoint(
-            new Vector3(name.textBounds.center.x, name.textBounds.min.y, 0f));
-        Vector3 position = badge.parent.InverseTransformPoint(belowName);
-        position.x += badge.rect.width * (badge.pivot.x - 0.5f);
-        position.y -= FastTypeGap + badge.rect.height * (1f - badge.pivot.y);
+        // Center the full title and badge on the original title anchor on every refresh.
+        if (!cardTitleLayouts.TryGetValue(name, out var layout)) return;
+        RectTransform title = name.rectTransform;
+        float badgeWidth = badge.rect.width * badge.localScale.x;
+        Vector2 anchor = title.anchoredPosition;
+        anchor.x = layout.CenterX - (badgeWidth + FastTypeGap) * 0.5f
+            - (name.textBounds.center.x - title.rect.center.x) * title.localScale.x;
+        title.anchoredPosition = anchor;
+        Vector3 titleRight = name.rectTransform.TransformPoint(
+            new Vector3(name.textBounds.max.x, name.rectTransform.rect.center.y, 0f));
+        Vector3 position = badge.parent.InverseTransformPoint(titleRight);
+        position.x += FastTypeGap + badgeWidth * badge.pivot.x;
+        position.y += badge.rect.height * (badge.pivot.y - 0.5f) * badge.localScale.y;
         position.z = badge.localPosition.z;
         badge.localPosition = position;
     }
@@ -3294,6 +3289,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (isRestMeditation) offersMarker = sourceKey.IndexOf("|RestOffers=", StringComparison.Ordinal);
         if (offersMarker >= 0)
         {
+            battleOfferCharacterId = GetPreparedBattleOfferOwner(rewardData);
             int begin = offersMarker + (isRestMeditation ? "|RestOffers=".Length : "|EventOffers=".Length);
             int end = sourceKey.IndexOf('|', begin);
             string value = end >= 0 ? sourceKey.Substring(begin, end - begin) : sourceKey.Substring(begin);
@@ -3551,13 +3547,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         found = host.Find(sub);
         if (found == null && memory != null) found = memory.Find(sub);
         if (found == null && explanation != null) found = explanation.Find(sub);
-        // Icon은 Back VFX(…_CardBackVFX) 안으로 옮겨져 있을 수 있습니다.
-        if (found == null && memory != null)
-            for (int c = 0; c < memory.childCount && found == null; c++)
-            {
-                Transform holder = memory.GetChild(c);
-                if (holder.name.EndsWith("_CardBackVFX")) found = holder.Find(sub);
-            }
         return found;
     }
 

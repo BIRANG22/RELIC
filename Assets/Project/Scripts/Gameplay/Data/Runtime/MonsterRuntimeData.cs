@@ -335,7 +335,7 @@ namespace Relic.Gameplay.Data
                 {
                     string id = raw.Trim();
                     if (id.Length == 0 || StatusEffects.Exists(s => s != null && s.EffectId == id)) continue;
-                    int stack = id == "E_Split" ? 5 : id == "E_Explode" ? 2 : id == "E_Wild" ? 0 : 1;
+                    int stack = id == "E_Split" ? 5 : id == "E_Explode" ? 1 : id == "E_Wild" ? 0 : 1;
                     StatusEffects.Add(new StatusEffectRuntimeData(id, stack) {
                         IsPassive = id != "E_Split" && id != "E_Explode", IsMonsterInnateTrait = true });
                 }
@@ -353,7 +353,7 @@ namespace Relic.Gameplay.Data
                 case "Mon_02": traitId = "E_Trail"; break;
 
                 case "Mon_05": traitId = "E_DoubleMove"; break;
-                case "Mon_06": traitId = "E_Explode"; stacks = 2; infinite = false; break;
+                case "Mon_06": traitId = "E_Explode"; stacks = 1; infinite = false; break;
                 case "Mon_07": traitId = "E_Counter"; break;
                 case "Mon_08": traitId = "E_Resistance"; break;
                 case "Mon_09": traitId = "E_Fortress"; break;
