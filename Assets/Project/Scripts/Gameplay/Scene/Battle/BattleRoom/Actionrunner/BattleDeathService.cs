@@ -482,7 +482,7 @@ public class BattleDeathService
             : 32760;
         iconRenderer.color = Color.white;
 
-        Vector3 baseScale = Vector3.one * 0.05f;
+        Vector3 baseScale = Vector3.one * 0.25f;
         root.transform.localScale = baseScale;
         return root;
     }

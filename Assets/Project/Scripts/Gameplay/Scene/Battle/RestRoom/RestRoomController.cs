@@ -1450,7 +1450,7 @@ public class RestRoomController : MonoBehaviour
             if (string.IsNullOrWhiteSpace(id) || !dm.CharacterRuntimeStore.TryGet(id, out var character)) return;
             party.Add(character);
         }
-        if (!RestMeditationRewardService.TryRoll(party, dm.SkillDatabase.GetAll(), new BattleSkillRewardRandom(), out var offers))
+        if (!RestMeditationRewardService.TryRoll(party, dm.SkillDatabase.GetAll(), new BattleSkillRewardRandom(), out var offers, out var owner))
         {
             BattleWarningUI.ShowMessage(GameLocalization.Get(LocalizationKeys.Warning.NoManifestableMemory));
             return;
@@ -1459,7 +1459,7 @@ public class RestRoomController : MonoBehaviour
         {
             Type = BattleRewardType.Skill,
             RewardId = offers[0].SkillId,
-            SourceKey = "RestMeditation|RestOffers=" + string.Join(",", offers.ConvertAll(x => x.SkillId)) + "|"
+            SourceKey = "RestMeditation|BattleOwner=" + owner + "|RestOffers=" + string.Join(",", offers.ConvertAll(x => x.SkillId)) + "|"
         };
         if (!meditationSkillPanel.Open(reward, () =>
         {

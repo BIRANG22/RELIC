@@ -67,6 +67,9 @@ public class BattleCharacter : MonoBehaviour
     private Animator selectionReadyAnimator;
     private bool timelineHoverHighlightVisible;
     private bool selectionHighlightVisible;
+    private bool firstReservationStarted;
+    private bool WorldHighlightBlocked =>
+        !firstReservationStarted || BattleBossCinematicInputGate.IsBlocked || IsTutorialHighlightBlocked();
     private float idleBackHoverAlpha;
     private HUDSlot worldHud;
     private BattleTurnExecutor cachedTurnExecutor;
@@ -125,6 +128,7 @@ public class BattleCharacter : MonoBehaviour
 
     public void Initialize(CharacterRuntimeData runtimeData)
     {
+        firstReservationStarted = false;
         RuntimeData = runtimeData;
         CharacterRuntimeStore.RepairMissingExclusiveSkills(RuntimeData);
         LoadEquippedSkills();
@@ -172,7 +176,7 @@ public class BattleCharacter : MonoBehaviour
 
     public void SetTimelineHoverHighlight(bool active)
     {
-        if (IsTutorialHighlightBlocked())
+        if (WorldHighlightBlocked)
             active = false;
 
         if (IsBattleEnded())
@@ -210,7 +214,12 @@ public class BattleCharacter : MonoBehaviour
     {
         ResolveBattlePresentationReferences();
         bool executionActive = cachedTurnExecutor != null && cachedTurnExecutor.IsExecuting;
-        bool tutorialBlocked = IsTutorialHighlightBlocked() || BattleBossCinematicInputGate.IsBlocked;
+        // Only gate initial entry. Later execution phases keep their existing selection feedback.
+        if (!firstReservationStarted && cachedTurnExecutor != null && cachedTurnExecutor.CanAcceptPlayerInput &&
+            !BattleSceneController.IsBattleRoomIntroPlaying && !BattleBossCinematicInputGate.IsBlocked)
+            firstReservationStarted = true;
+
+        bool tutorialBlocked = WorldHighlightBlocked;
         bool battleEnded = IsBattleEnded();
 
         // 전투 행동 실행 및 튜토리얼 제한 중에는 즉시 투명하게 고정합니다.
@@ -647,7 +656,7 @@ public class BattleCharacter : MonoBehaviour
         if (timelineHoverHighlightRenderers == null)
             return;
 
-        bool tutorialBlocked = tutorialBlockedOverride ?? IsTutorialHighlightBlocked();
+        bool tutorialBlocked = tutorialBlockedOverride ?? WorldHighlightBlocked;
         bool battleEnded = battleEndedOverride ?? IsBattleEnded();
         bool executionActive = executionActiveOverride ?? IsBattleExecutionActive();
 

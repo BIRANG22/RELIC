@@ -26,7 +26,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
     [SerializeField] private TMP_Text valueText;
     [SerializeField] private TMP_Text detailText;
     [SerializeField] private TMP_Text rollButtonText;
-    [SerializeField, Min(0.01f)] private float buttonFadeDuration = 0.2f;
+    private readonly System.Random displayRandom = new System.Random();
 
     [Header("Auto Close After Result")]
     [SerializeField, Min(0f)] private float resultAutoCloseDelay = 0.5f;
@@ -138,7 +138,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         StopRollAnimation();
         ClearResultTexts();
         RefreshRollButtonLabel();
-        SetRollButtonVisibleImmediate(true);
+        ShowRollButton();
         SetRollButtonInteractable(true);
     }
 
@@ -167,15 +167,14 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         ApplyDiceFaces(pendingDiceFaces);
 
         if (valueText != null)
-            valueText.text = SumDiceFaces(pendingDiceFaces).ToString();
+            valueText.text = SumDiceFaces(pendingDiceFaces).ToString("D2");
         if (detailText != null)
             detailText.text = pendingDetailText;
 
         // 이어하기 복원 시에도 확인 버튼 없이 결과를 잠시 보여준 뒤 자동으로 종료합니다.
         interactiveState = InteractiveState.Closing;
-        SetRollButtonVisibleImmediate(false);
+        ShowRollButton();
         SetRollButtonInteractable(false);
-        rollButton.gameObject.SetActive(false);
         rollRoutine = StartCoroutine(AutoCloseAfterResultRoutine());
     }
     public void Play(IReadOnlyList<int> diceFaces, Action completed)
@@ -253,15 +252,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
     {
         interactiveState = InteractiveState.Rolling;
         SetRollButtonInteractable(false);
-        yield return FadeRollButton(1f, 0f);
-        rollButton.gameObject.SetActive(false);
-
-        float duration = Mathf.Max(0f, rollDuration);
-        PlayRollAnimation(duration);
-        if (duration > 0f)
-            yield return new WaitForSecondsRealtime(duration);
-        else
-            yield return null;
+        yield return AnimateRollValue();
 
         // Roll 애니메이션이 끝나면 0번 자세로 즉시 복귀한 뒤 Animator를 멈춥니다.
         // 그 직후에만 최종 Face Sprite를 넣어서 회전 프레임과 결과 눈이 섞이지 않게 합니다.
@@ -270,7 +261,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
         int total = SumDiceFaces(pendingDiceFaces);
         if (valueText != null)
-            valueText.text = total.ToString();
+            valueText.text = total.ToString("D2");
         if (detailText != null)
             detailText.text = pendingDetailText;
 
@@ -296,46 +287,43 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         confirmed?.Invoke();
     }
 
-    private IEnumerator FadeRollButton(float from, float to, float durationOverride = -1f)
+    private IEnumerator AnimateRollValue()
     {
-        EnsureRollButtonCanvasGroup();
-        if (rollButtonCanvasGroup == null)
-            yield break;
-
-        float duration = durationOverride >= 0f ? durationOverride : Mathf.Max(0.01f, buttonFadeDuration);
+        float duration = Mathf.Max(0f, rollDuration);
+        PlayRollAnimation(duration);
         if (duration <= 0f)
         {
-            rollButtonCanvasGroup.alpha = to;
+            yield return null;
             yield break;
         }
-        float elapsed = 0f;
-        rollButtonCanvasGroup.alpha = from;
 
-        while (elapsed < duration)
+        // Cosmetic rolls must not advance the gameplay random sequence.
+        int previous = 0;
+        float nextChange = 0f;
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            rollButtonCanvasGroup.alpha = Mathf.Lerp(from, to, t);
+            if (valueText != null && elapsed >= nextChange)
+            {
+                int value = displayRandom.Next(18);
+                if (value >= previous) value++;
+                previous = value;
+                valueText.text = value.ToString("D2");
+                nextChange = elapsed + 0.05f;
+            }
             yield return null;
         }
-
-        rollButtonCanvasGroup.alpha = to;
     }
 
     private IEnumerator PlayRoutine(IReadOnlyList<int> diceFaces, Action completed)
     {
-        ApplyDiceFaces(diceFaces);
-        yield return null;
-
-        float safeDuration = Mathf.Max(0f, rollDuration);
-        PlayRollAnimation(safeDuration);
-        if (safeDuration > 0f)
-            yield return new WaitForSecondsRealtime(safeDuration);
-        else
-            yield return null;
-
+        ShowRollButton();
+        SetRollButtonInteractable(false);
+        ClearResultTexts();
+        yield return AnimateRollValue();
         ResetRollAnimationToStartPose();
         ApplyDiceFaces(diceFaces);
+        if (valueText != null)
+            valueText.text = SumDiceFaces(diceFaces).ToString("D2");
         completed?.Invoke();
         rollRoutine = null;
     }
@@ -741,7 +729,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
     private void ClearResultTexts()
     {
         if (valueText != null)
-            valueText.text = string.Empty;
+            valueText.text = "00";
         if (detailText != null)
             detailText.text = string.Empty;
     }
@@ -810,7 +798,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         }
     }
 
-    private void SetRollButtonVisibleImmediate(bool visible)
+    private void ShowRollButton()
     {
         if (rollButton == null)
             return;
@@ -818,7 +806,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         rollButton.gameObject.SetActive(true);
         EnsureRollButtonCanvasGroup();
         if (rollButtonCanvasGroup != null)
-            rollButtonCanvasGroup.alpha = visible ? 1f : 0f;
+            rollButtonCanvasGroup.alpha = 1f;
     }
 
     private static int[] CopyDiceFaces(IReadOnlyList<int> diceFaces)

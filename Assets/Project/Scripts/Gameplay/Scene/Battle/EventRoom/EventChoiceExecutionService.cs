@@ -728,7 +728,8 @@ namespace Relic.Gameplay.Data
         {
             return choice != null && !string.IsNullOrWhiteSpace(choice.ResultTarget) &&
                    (Regex.IsMatch(choice.ResultTarget.Trim(), @"^PartySlot[123]:Core$", RegexOptions.IgnoreCase) ||
-                    IsToken(choice.ResultTarget, "SelectedCharacter:Core") || IsToken(choice.ResultTarget, "PartyAll:Core"));
+                    IsToken(choice.ResultTarget, "SelectedCharacter:Core") || IsToken(choice.ResultTarget, "PartyAll:Core") ||
+                    IsToken(choice.ResultTarget, "PartyRandom:Core"));
         }
 
         private static string ApplyGainRandom(EventData choice, EventChoiceExecutionContext context)

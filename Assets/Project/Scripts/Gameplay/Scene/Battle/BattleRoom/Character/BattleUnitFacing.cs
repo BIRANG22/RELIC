@@ -89,7 +89,34 @@ public class BattleUnitFacing : MonoBehaviour
             return;
 
         for (int i = 0; i < linkedFacingRoots.Length; i++)
-            FlipTransform(linkedFacingRoots[i]);
+        {
+            Transform target = linkedFacingRoots[i];
+            if (target == null || target.IsChildOf(spriteRoot) || spriteRoot.IsChildOf(target))
+                continue;
+
+            if (!InheritsLinkedFlip(target, i))
+                FlipTransform(target);
+        }
+    }
+
+    private bool InheritsLinkedFlip(Transform target, int index)
+    {
+        // A linked ancestor already mirrors its children, regardless of array order.
+        for (int i = 0; i < linkedFacingRoots.Length; i++)
+        {
+            Transform other = linkedFacingRoots[i];
+            if (other == null || i == index)
+                continue;
+            if (other == target)
+            {
+                if (i < index) return true;
+                continue;
+            }
+
+            if (target.IsChildOf(other) && !spriteRoot.IsChildOf(other))
+                return true;
+        }
+        return false;
     }
 
     private void FlipTransform(Transform target)

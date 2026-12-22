@@ -5,11 +5,12 @@ namespace Relic.Gameplay.Data
     public static class RestMeditationRewardService
     {
         public static bool TryRoll(IReadOnlyList<CharacterRuntimeData> party, IReadOnlyList<SkillMasterData> skills,
-            ISkillRewardRandom random, out List<SkillMasterData> offers)
+            ISkillRewardRandom random, out List<SkillMasterData> offers, out string owner)
         {
+            owner = null;
             offers = new();
             if (party == null || party.Count != 3 || skills == null || random == null) return false;
-            var pools = new List<List<SkillMasterData>>();
+            var pools = new List<(string owner, List<SkillMasterData> skills)>();
             foreach (var character in party)
             {
                 if (character == null || string.IsNullOrWhiteSpace(character.CharacterId)) return false;
@@ -23,13 +24,15 @@ namespace Relic.Gameplay.Data
                         SkillRarityUtility.IsCoreDropRarity(skill.Rarity) && SkillRarityUtility.IsBaseSkillVariant(skill.SkillId) &&
                         !equipped.Contains(skill.SkillId) && SkillOwnershipPolicy.CanEquip(skill, character.CharacterId) && seen.Add(skill.SkillId))
                         pool.Add(skill);
-                if (pool.Count == 0) return false;
+                if (pool.Count < 3) continue;
                 pool.Sort((a,b) => string.CompareOrdinal(a.SkillId,b.SkillId));
-                pools.Add(pool);
+                pools.Add((character.CharacterId, pool));
             }
-            // Validate all three pools before consuming any random state.
+            if (pools.Count == 0) return false;
+            var selected = pools[random.Range(0, pools.Count)];
+            owner = selected.owner;
             var weights = new BattleMapData { MemoryCommonChance=30, MemoryRareChance=30, MemoryEpicChance=30, MemoryUniqueChance=10 };
-            foreach (var pool in pools) offers.AddRange(SkillRewardRoller.RollOffersWithoutReplacement(weights,pool,1,random));
+            offers = SkillRewardRoller.RollOffersWithoutReplacement(weights, selected.skills, 3, random);
             return offers.Count == 3;
         }
     }
