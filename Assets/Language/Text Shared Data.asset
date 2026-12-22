@@ -163,6 +163,10 @@ MonoBehaviour:
     m_Key: lobby.quest.first_expedition
     m_Metadata:
       m_Items: []
+  - m_Id: 89251110000000005
+    m_Key: lobby.quest.research_record
+    m_Metadata:
+      m_Items: []
   - m_Id: 43935528613290007
     m_Key: lobby.cannot_combine
     m_Metadata:
@@ -2449,6 +2453,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 42478822851059764
     m_Key: data.item.item_101.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000006
+    m_Key: data.item.item_102.name
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510725
@@ -7023,6 +7031,26 @@ MonoBehaviour:
     m_Key: tutorial.guide.index05.page02.explanation
     m_Metadata:
       m_Items: []
+  - m_Id: 89251110000000000
+    m_Key: tutorial.core_return.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000001
+    m_Key: tutorial.core_return.02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000002
+    m_Key: tutorial.core_return.03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000003
+    m_Key: tutorial.core_return.04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000004
+    m_Key: tutorial.core_return.05
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309844373538
     m_Key: skill.sentence.special.missing_hp
     m_Metadata:
@@ -7073,10 +7101,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31312692526686211
     m_Key: dialog.relic.purchase_confirm
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31312692526686213
-    m_Key: dialog.character.growth_confirm
     m_Metadata:
       m_Items: []
   - m_Id: 31312692526686212

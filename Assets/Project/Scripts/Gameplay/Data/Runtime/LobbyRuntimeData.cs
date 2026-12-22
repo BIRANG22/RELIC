@@ -18,6 +18,21 @@ namespace Relic.Gameplay.Data
         public LobbyTutorialProgress TutorialProgress = LobbyTutorialProgress.NotStarted;
         public int LobbySkillUpgradeCount;
         public bool IsExpeditionCraftingUnlocked;
+        public bool PendingCoreDebrief;
+        public bool PendingDemoEnding;
+
+        public bool CompleteCoreDebrief()
+        {
+            if (!PendingCoreDebrief || IsExpeditionCraftingUnlocked ||
+                BagItemIds == null || !BagItemIds.Remove(TrialUnlockProgress.AwakeningCoreItemId))
+                return false;
+
+            PendingCoreDebrief = false;
+            PendingDemoEnding = true;
+            IsExpeditionCraftingUnlocked = true;
+            TutorialProgress = LobbyTutorialProgress.Completed;
+            return true;
+        }
         public List<string> OwnedRelicIds = new();
         public List<string> SkillInventoryIds = new();
         public List<string> BagItemIds = new();

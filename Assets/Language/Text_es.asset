@@ -1471,7 +1471,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542020
-    m_Localized: "Primero, completa los preparativos necesarios para la exploraci\xF3n."
+    m_Localized: "El destino de esta expedici\xF3n son las ruinas de Lothern.\nConsigue
+      all\xED el N\xFAcleo del Despertar."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245246570496
@@ -4109,11 +4110,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021696
-    m_Localized: "Si lo aprovechas bien, ser\xE1 de gran ayuda en futuras expediciones."
+    m_Localized: "Cuando est\xE9s listo, selecciona \xABPreparar\xBB para iniciar
+      la expedici\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021697
-    m_Localized: Cuando hayas terminado de prepararte, vuelve a hablar conmigo.
+    m_Localized: Cuento contigo.
     m_Metadata:
       m_Items: []
   - m_Id: 31275488488169472
@@ -4370,7 +4372,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373522
-    m_Localized: "Obtenci\xF3n de recursos +{0}% / Obtenci\xF3n de EXP +{1}%"
+    m_Localized: "Obtenci\xF3n de recursos +{0}% / Obtenci\xF3n de EXP +{0}%"
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373523
@@ -4533,8 +4535,40 @@ MonoBehaviour:
     m_Localized: "\xC1rea de combate"
     m_Metadata:
       m_Items: []
+  - m_Id: 89251110000000000
+    m_Localized: Me alegra que hayas vuelto a salvo. Buen trabajo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000001
+    m_Localized: "He mejorado el inhibidor de erosi\xF3n con el N\xFAcleo del Despertar.\nYa
+      puedes adentrarte m\xE1s en la zona de erosi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000002
+    m_Localized: "Tambi\xE9n he preparado todo lo necesario para que puedas fabricar
+      consumibles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000003
+    m_Localized: "Esta vez, ve m\xE1s all\xE1, hasta las alcantarillas de Morden.\nLos
+      experimentos ilegales que se realizaron all\xED dejaron la zona muy contaminada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000004
+    m_Localized: "Recupera los registros de investigaci\xF3n que quedaron all\xED.\nVuelvo
+      a contar contigo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000005
+    m_Localized: "Recuperar los registros de investigaci\xF3n ({Current}/{Target})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000006
+    m_Localized: "Registros de investigaci\xF3n"
+    m_Metadata:
+      m_Items: []
   - m_Id: 31304009331744768
-    m_Localized: "Primera expedici\xF3n - Recuperar el N\xFAcleo del Despertar {Current}/{Target}"
+    m_Localized: "Recuperar el N\xFAcleo del Despertar ({Current}/{Target})"
     m_Metadata:
       m_Items: []
   - m_Id: 31304009285607424
@@ -4575,10 +4609,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31312692526686211
     m_Localized: "\xBFQuieres comprar este artefacto?"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31312692526686213
-    m_Localized: "\u00BFSubir de nivel a este mercenario?"
     m_Metadata:
       m_Items: []
   - m_Id: 31312692526686212
@@ -4762,7 +4792,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825232
-    m_Localized: "A\u00FAn no se ha desbloqueado."
+    m_Localized: Las ranuras de runas se desbloquean en el nivel {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825239
@@ -4798,7 +4828,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825236
-    m_Localized: "A\u00FAn no se ha desbloqueado."
+    m_Localized: "Esta ranura de runa est\xE1 bloqueada."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825235
@@ -4806,7 +4836,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825237
-    m_Localized: "A\u00FAn no se ha desbloqueado."
+    m_Localized: Puedes usar ranuras de runas a partir del nivel {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019526
@@ -4814,11 +4844,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825226
-    m_Localized: "A\u00FAn no se ha desbloqueado."
+    m_Localized: "Esta habilidad a\xFAn no est\xE1 disponible."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825225
-    m_Localized: "A\u00FAn no se ha desbloqueado."
+    m_Localized: Puedes usar recuerdos a partir del nivel {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019525

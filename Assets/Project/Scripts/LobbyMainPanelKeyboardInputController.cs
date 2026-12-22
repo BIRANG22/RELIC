@@ -173,7 +173,7 @@ public class LobbyMainPanelKeyboardInputController : MonoBehaviour
 
     private void Update()
     {
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || LobbyTutorialController.BlocksLobbyInput)
             return;
 
         OpenStagePanelIfNeeded();

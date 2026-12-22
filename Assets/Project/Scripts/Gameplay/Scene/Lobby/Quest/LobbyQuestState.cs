@@ -6,7 +6,7 @@ using UnityEngine.Localization.Settings;
 public sealed class LobbyQuestTextConfig
 {
     public string SetupQuestText = "탐사 준비";
-    public string FirstExpeditionQuestText = "첫 탐사 - 각성핵 회수 {Current}/{Target}";
+    public string FirstExpeditionQuestText = "\uAC01\uC131\uD575 \uD68C\uC218 ({Current}/{Target})";
     public int FirstExpeditionTargetCount = 1;
     public string FirstExpeditionRequiredItemId;
 
@@ -48,17 +48,13 @@ public readonly struct LobbyQuestState
                         : GameLocalization.Get("lobby.quest.setup", config.SetupQuestText));
 
             case LobbyTutorialProgress.FirstExpeditionAssigned:
-                int targetCount = Math.Max(1, config.FirstExpeditionTargetCount);
-                int currentCount = lobby?.IsExpeditionCraftingUnlocked == true
-                    ? targetCount
-                    : 0;
-                string text = (IsKoreanLocale()
-                        ? "첫 탐사 - 각성핵 회수 {Current}/{Target}"
-                        : GameLocalization.Get(
-                            "lobby.quest.first_expedition",
-                            config.FirstExpeditionQuestText))
-                    .Replace("{Current}", currentCount.ToString())
-                    .Replace("{Target}", targetCount.ToString());
+            case LobbyTutorialProgress.Completed:
+                bool research = lobby.IsExpeditionCraftingUnlocked;
+                string targetId = research ? TrialUnlockProgress.ResearchRecordItemId : TrialUnlockProgress.AwakeningCoreItemId;
+                bool acquired = lobby.BagItemIds?.Contains(targetId) == true;
+                string text = GameLocalization.Get(research ? "lobby.quest.research_record" : "lobby.quest.first_expedition")
+                    .Replace("{Current}", acquired ? "1" : "0")
+                    .Replace("{Target}", "1");
                 return new LobbyQuestState(progress, true, text);
 
             default:

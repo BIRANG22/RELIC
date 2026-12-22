@@ -7,8 +7,16 @@ using Relic.Gameplay.Data;
 using Relic.Gameplay.Battle;
 public sealed class BattleAuditFoundationTests
 {
-    [TestCase(-1,false)] [TestCase(0,false)] [TestCase(1,true)] [TestCase(2,true)] [TestCase(3,false)] [TestCase(int.MaxValue,false)]
+    [TestCase(-1,false)] [TestCase(0,false)] [TestCase(1,true)] [TestCase(2,true)] [TestCase(3,true)] [TestCase(4,false)] [TestCase(int.MaxValue,false)]
     public void SaveVersionRejectsUnsupportedData(int version,bool accepted) => Assert.That(SaveSystem.IsSupportedSaveVersion(version),Is.EqualTo(accepted));
+    [TestCase(1,0,500)] [TestCase(9,4000,500)] [TestCase(10,4500,1000)]
+    [TestCase(19,13500,1000)] [TestCase(20,14500,1500)] [TestCase(30,29500,0)]
+    public void LevelThresholds(int level, int total, int required)
+    {
+        Assert.That(BattleStageClearExperienceService.GetCumulativeExperienceForLevel(level), Is.EqualTo(total));
+        Assert.That(BattleStageClearExperienceService.GetRequiredExperienceForNextLevel(level), Is.EqualTo(required));
+    }
+
     [TestCase("Map_01","Map_101")] [TestCase("Map_08","Map_108")]
     [TestCase("Map_09","Map_113")] [TestCase("Map_15","Map_119")]
     [TestCase("Map_16","Map_201")] [TestCase("Map_17","Map_202")]
