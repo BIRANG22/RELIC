@@ -13,7 +13,6 @@ public class BattlePlayButton : MonoBehaviour
     [Header("Ready Panel")]
     [SerializeField] private LobbyEquipPanelUI readyPanel;
     [SerializeField] private bool openReadyPanelOnly;
-    [SerializeField] private LobbyTutorialController tutorialController;
     [SerializeField] private TMP_Text buttonLabel;
 
     [Header("Direct Battle Target")]
@@ -132,9 +131,7 @@ public class BattlePlayButton : MonoBehaviour
 
         if (readyPanel != null && !readyPanel.IsOpen)
         {
-            // 최초 튜토리얼에서는 출발 대사를 듣기 전에도 Ready_Panel까지는 열 수 있어야 합니다.
-            // Ready_Panel이 실제 열린 뒤 HandleReadyPanelStateChanged에서 출발 대사를 자동 시작합니다.
-            if (questGate != null && !questGate.CanExecute() && !CanOpenReadyPanelForTutorial())
+            if (questGate != null && !questGate.CanExecute())
             {
                 ShowWarningKey(LocalizationKeys.Warning.ElricDialogueRequired);
                 return;
@@ -303,28 +300,6 @@ public class BattlePlayButton : MonoBehaviour
     {
         waitingForReadyTransition = false;
         ApplyTransitionButtonLock(false);
-        if (readyPanel == null || !readyPanel.IsOpen)
-            return;
-
-        ResolveTutorialController();
-        tutorialController?.TryBeginFirstExpeditionDialogueFromReadyPanel();
-    }
-
-    private bool CanOpenReadyPanelForTutorial()
-    {
-        if (DataManager.Instance == null || DataManager.Instance.LobbyRuntimeStore == null)
-            return false;
-
-        LobbyRuntimeData lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
-        return lobby.TutorialProgress == LobbyTutorialProgress.WaitingForSetup;
-    }
-
-    private void ResolveTutorialController()
-    {
-        if (tutorialController != null)
-            return;
-
-        tutorialController = FindFirstObjectByType<LobbyTutorialController>(FindObjectsInactive.Include);
     }
 
     private void ResolveTransitionVisuals()

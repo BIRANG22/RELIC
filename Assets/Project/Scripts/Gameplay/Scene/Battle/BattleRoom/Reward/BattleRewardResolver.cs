@@ -110,8 +110,9 @@ public class BattleRewardResolver : MonoBehaviour
         if (battle?.QuestRewardItemIds == null || map == null)
             return;
 
+        bool researchBoss = TrialUnlockProgress.IsResearchRecordBoss(map);
         bool grantQuestRewards = map.ExpeditionRoute != null
-            ? MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map)
+            ? researchBoss || MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map)
             : string.Equals(map.CurrentStage, "Stage1", System.StringComparison.OrdinalIgnoreCase);
         if (!grantQuestRewards)
             return;
@@ -119,6 +120,9 @@ public class BattleRewardResolver : MonoBehaviour
         foreach (string savedItemId in battle.QuestRewardItemIds)
         {
             string itemId = TrialUnlockProgress.ResolveQuestRewardItemId(savedItemId);
+            if (map.ExpeditionRoute != null && itemId != (researchBoss
+                ? TrialUnlockProgress.ResearchRecordItemId : map.ExpeditionRoute.RecoveryItemId))
+                continue;
             if (string.IsNullOrWhiteSpace(itemId) || rewards.Exists(r => r.Type == BattleRewardType.Item && r.RewardId == itemId))
                 continue;
             ItemData item = DataManager.Instance.ItemDatabase?.Get(itemId);

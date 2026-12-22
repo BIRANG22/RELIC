@@ -1247,6 +1247,8 @@ public class BattleRewardPanelUI : MonoBehaviour
     private static bool IsRequiredRecoveryItem(string itemId)
     {
         MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
+        if (TrialUnlockProgress.IsResearchRecordBoss(map))
+            return itemId == TrialUnlockProgress.ResearchRecordItemId;
         return MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map) &&
                string.Equals(itemId, map.ExpeditionRoute.RecoveryItemId, StringComparison.OrdinalIgnoreCase);
     }

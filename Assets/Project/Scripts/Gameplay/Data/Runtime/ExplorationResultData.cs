@@ -367,6 +367,8 @@ namespace Relic.Gameplay.Data
 
     public static class BattleStageClearExperienceService
     {
+        private const int EarlyExperiencePerLevel = 500;
+        private const int StandardCostLevel = 10;
         public const int ExperiencePerLevel = 1000;
         private const int HigherCostLevel = 20;
         private const int HigherExperiencePerLevel = 1500;
@@ -420,15 +422,17 @@ namespace Relic.Gameplay.Data
             if (level >= MaxCharacterLevel)
                 return 0;
 
+            if (level < StandardCostLevel) return EarlyExperiencePerLevel;
             return level >= HigherCostLevel ? HigherExperiencePerLevel : ExperiencePerLevel;
         }
 
         public static int GetCumulativeExperienceForLevel(int level)
         {
-            int safeLevel = Mathf.Clamp(level, MinCharacterLevel, MaxCharacterLevel);
-            int earlyLevels = Mathf.Min(safeLevel, HigherCostLevel) - MinCharacterLevel;
-            int laterLevels = Mathf.Max(0, safeLevel - HigherCostLevel);
-            return earlyLevels * ExperiencePerLevel + laterLevels * HigherExperiencePerLevel;
+            int safeLevel = Math.Clamp(level, MinCharacterLevel, MaxCharacterLevel);
+            int early = Math.Min(safeLevel, StandardCostLevel) - MinCharacterLevel;
+            int standard = Math.Max(0, Math.Min(safeLevel, HigherCostLevel) - StandardCostLevel);
+            int higher = Math.Max(0, safeLevel - HigherCostLevel);
+            return early * EarlyExperiencePerLevel + standard * ExperiencePerLevel + higher * HigherExperiencePerLevel;
         }
 
         public static BattleStageClearExperienceContext BuildContext(
@@ -607,16 +611,25 @@ namespace Relic.Gameplay.Data
                 GetRequiredExperienceForNextLevel(levelAfter));
         }
 
-        internal static void MigrateVersionOneExperience(CharacterRuntimeData character)
+        internal static void MigrateLegacyExperience(CharacterRuntimeData character, int version)
         {
-            if (character == null || character.Level <= HigherCostLevel) return;
+            if (character == null || (version != 1 && version != 2)) return;
 
-            // Older saves used 1,000 per level, sometimes storing only the progress within a level.
-            int level = Mathf.Min(character.Level, MaxCharacterLevel);
+            int level = Math.Clamp(character.Level, MinCharacterLevel, MaxCharacterLevel);
+            int start = GetCumulativeExperienceForLevel(level);
+            if (level == MaxCharacterLevel)
+            {
+                character.Exp = start;
+                return;
+            }
+
+            // V1 used 1000 throughout. V2 raised the cost from level 20.
             int oldStart = (level - MinCharacterLevel) * 1000;
-            int progress = character.Exp >= oldStart ? character.Exp - oldStart : Mathf.Max(0, character.Exp);
-            character.Exp = GetCumulativeExperienceForLevel(level)
-                + (level == MaxCharacterLevel ? 0 : Mathf.Min(progress, 999));
+            if (version == 2) oldStart += Math.Max(0, level - 20) * 500;
+            int oldCost = version == 2 && level >= 20 ? 1500 : 1000;
+            int progress = character.Exp >= oldStart ? character.Exp - oldStart : character.Exp;
+            progress = Math.Clamp(progress, 0, oldCost - 1);
+            character.Exp = start + progress * GetRequiredExperienceForNextLevel(level) / oldCost;
         }
 
         internal static int NormalizeStoredCumulativeExperience(
@@ -624,7 +637,7 @@ namespace Relic.Gameplay.Data
             int currentLevel)
         {
             int levelStartExperience = GetCumulativeExperienceForLevel(currentLevel);
-            int storedExperience = Mathf.Max(0, character?.Exp ?? levelStartExperience);
+            int storedExperience = Math.Max(0, character?.Exp ?? levelStartExperience);
             if (currentLevel > MinCharacterLevel && storedExperience < levelStartExperience)
                 return levelStartExperience + storedExperience;
 
@@ -633,12 +646,16 @@ namespace Relic.Gameplay.Data
 
         internal static int CalculateLevelFromCumulativeExperience(int cumulativeExperience)
         {
-            int safeExperience = Mathf.Max(0, cumulativeExperience);
-            int threshold = GetCumulativeExperienceForLevel(HigherCostLevel);
-            int level = safeExperience < threshold
-                ? MinCharacterLevel + safeExperience / ExperiencePerLevel
-                : HigherCostLevel + (safeExperience - threshold) / HigherExperiencePerLevel;
-            return Mathf.Clamp(level, MinCharacterLevel, MaxCharacterLevel);
+            int experience = Math.Max(0, cumulativeExperience);
+            int standardStart = GetCumulativeExperienceForLevel(StandardCostLevel);
+            if (experience < standardStart)
+                return MinCharacterLevel + experience / EarlyExperiencePerLevel;
+
+            int higherStart = GetCumulativeExperienceForLevel(HigherCostLevel);
+            if (experience < higherStart)
+                return StandardCostLevel + (experience - standardStart) / ExperiencePerLevel;
+
+            return Math.Min(MaxCharacterLevel, HigherCostLevel + (experience - higherStart) / HigherExperiencePerLevel);
         }
 
         private static string NormalizeCharacterId(string characterId)

@@ -244,7 +244,7 @@ public class BattleResultChecker : MonoBehaviour
         }
         else if (isBossNode)
         {
-            bool endsExpedition = MapRuntimeProgressUtility.IsExpeditionEnd(DataManager.Instance?.MapRuntimeStore?.Get());
+            bool endsExpedition = ShouldEndAfterBossReward();
             System.Action complete = endsExpedition ? OpenLayeredExpeditionResult : ShowBossClearChoiceButtons;
             if (!OpenRewardPanel(complete, requireContinueButton: endsExpedition))
                 complete();
@@ -492,7 +492,7 @@ public class BattleResultChecker : MonoBehaviour
 
         if (IsCurrentNodeBoss())
         {
-            if (MapRuntimeProgressUtility.IsExpeditionEnd(DataManager.Instance?.MapRuntimeStore?.Get()))
+            if (ShouldEndAfterBossReward())
                 OpenExplorationResultPanel();
             else
                 ShowBossClearChoiceButtons();
@@ -623,6 +623,13 @@ public class BattleResultChecker : MonoBehaviour
         await GameManager.Instance.StateMachine.ChangeState(GameStateType.Lobby);
     }
 
+    private static bool ShouldEndAfterBossReward()
+    {
+        var map = DataManager.Instance?.MapRuntimeStore?.Get();
+        return MapRuntimeProgressUtility.IsExpeditionEnd(map) &&
+               !MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map);
+    }
+
     private void OpenLayeredExpeditionResult()
     {
         MarkCurrentBattleNodeCleared();
@@ -659,7 +666,7 @@ public class BattleResultChecker : MonoBehaviour
     private static GeneratedMapNodeData FindNextExpeditionArea()
     {
         MapRuntimeData runtime = DataManager.Instance?.MapRuntimeStore?.Get();
-        if (runtime?.ExpeditionRoute == null)
+        if (runtime?.ExpeditionRoute == null || MapRuntimeProgressUtility.IsPendingExpeditionRecovery(runtime))
             return null;
 
         foreach (GeneratedMapNodeData node in MapRuntimeProgressUtility.CollectSelectableNextNodes(runtime))
@@ -685,6 +692,7 @@ public class BattleResultChecker : MonoBehaviour
 
         if (nextStageButton != null)
         {
+            nextStageButton.interactable = true;
             nextStageButton.onClick.RemoveListener(OnNextStageButtonClicked);
             nextStageButton.onClick.AddListener(OnNextStageButtonClicked);
         }

@@ -24,8 +24,6 @@ public class BattleSceneController : MonoBehaviour
     [SerializeField] private GameObject erosionSelect;
     [SerializeField] private GameObject erosionPanel;
     [SerializeField] private GameObject explorationResultPanel;
-    [SerializeField] private GameObject demoEndingPanel;
-    [SerializeField] private Button demoEndingConfirmButton;
     [SerializeField] private Transform erosionSlotContent;
     [SerializeField] private GameObject erosionSlotPrefab;
 
@@ -99,8 +97,6 @@ public class BattleSceneController : MonoBehaviour
     private MapRuntimeData mapRuntime;
     private bool isChangingRoom;
     internal bool IsRoomTransitionCoverPlaying => battleTransition != null && battleTransition.IsPlaying;
-    internal bool IsDemoEndingConfirmationVisible =>
-        demoEndingConfirmButton != null && demoEndingConfirmButton.gameObject.activeInHierarchy;
     private bool isOpeningMapFromController;
     private bool keepingRoomPresentation;
     private bool keepingBattleActors;
@@ -2305,21 +2301,7 @@ public class BattleSceneController : MonoBehaviour
             if (DemoBattleEndingPolicy.ShouldShow(battleRuntime, mapRuntime))
             {
                 HideMapPanelImmediate();
-                if (demoEndingPanel != null)
-                {
-                    if (demoEndingConfirmButton != null)
-                    {
-                        demoEndingConfirmButton.interactable = true;
-                        demoEndingConfirmButton.gameObject.SetActive(true);
-                    }
-                    BattleUiGroups.Show(demoEndingPanel);
-                    demoEndingPanel.transform.SetAsLastSibling();
-                }
-                else
-                {
-                    Debug.LogError("[BattleSceneController] Demo ending panel is not assigned.", this);
-                }
-
+                ShowExpeditionCompletion();
                 return;
             }
 
@@ -2328,15 +2310,6 @@ public class BattleSceneController : MonoBehaviour
         });
 
         UpdateLastActiveRoomState();
-    }
-
-    public void ConfirmDemoEnding()
-    {
-        if (!IsDemoEndingConfirmationVisible || !demoEndingConfirmButton.interactable || UIManager.Instance == null)
-            return;
-
-        demoEndingConfirmButton.interactable = false;
-        UIManager.Instance.SaveAndReturnToTitle();
     }
 
     public void ReturnToMapPanel()

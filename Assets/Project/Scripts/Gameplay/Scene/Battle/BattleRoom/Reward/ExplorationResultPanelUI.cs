@@ -50,7 +50,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     [SerializeField] private Sprite noErosionIcon;
     private const int AcquiredItemSlotCount = 8;
     [SerializeField] private Button returnToBaseButton;
-    [SerializeField] private GameObject terminalEndingPanel;
     [SerializeField] private Canvas sortingCanvas;
     [SerializeField] private int resultPanelSortingOrder = 25000;
     [SerializeField] private List<StagePresentationEntry> stagePresentations = new();
@@ -71,9 +70,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     private ExplorationResultData result;
     private bool isTransitioning;
     private bool isDefeatResult;
-    private bool terminalEndingShown;
-    private Transform returnButtonOriginalParent;
-    private int returnButtonOriginalSiblingIndex;
     private bool stageClearExperienceApplied;
     private int tutorialFirstClearBonus;
     private bool tutorialFirstClearBonusApplied;
@@ -90,7 +86,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     private readonly List<RectTransform> gamepadStatisticsOverlays = new();
     internal bool ShowingGamepadStatistics { get; private set; }
 
-    internal bool CanToggleGamepadStatistics => result != null && !isTransitioning && !terminalEndingShown &&
+    internal bool CanToggleGamepadStatistics => result != null && !isTransitioning &&
         statisticsOverlayRoot != null && characterRows != null;
     private Coroutine resultCountUpCoroutine;
     private float targetElapsedSeconds;
@@ -187,9 +183,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
 
         if (returnToBaseButton != null)
         {
-            returnButtonOriginalParent = returnToBaseButton.transform.parent;
-            returnButtonOriginalSiblingIndex = returnToBaseButton.transform.GetSiblingIndex();
-            returnToBaseButton.onClick.AddListener(OnReturnToBaseClicked);
+            returnToBaseButton.onClick.AddListener(ReturnToBase);
         }
         HideSlotName();
     }
@@ -230,7 +224,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             BattleStageClearExperienceService.BuildContext(mapRuntime, currentNode, defeat, erosionScore);
         researchRewardMultiplier = Mathf.Max(0f, rewardMultiplier);
         isTransitioning = false;
-        terminalEndingShown = false;
         stageClearExperienceApplied = false;
         tutorialFirstClearBonus = runtime?.IsTutorialBattle == true &&
             !TutorialSettings.HasClaimedFirstCompletionExperience ? 300 : 0;
@@ -243,12 +236,9 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
 
         if (returnToBaseButton != null)
         {
-            RestoreReturnButtonParent();
             returnToBaseButton.interactable = true;
         }
 
-        if (terminalEndingPanel != null)
-            terminalEndingPanel.SetActive(false);
 
         BattleUiGroups.Show(gameObject);
 
@@ -1688,57 +1678,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         }
     }
 
-    private void OnReturnToBaseClicked()
-    {
-        if (TryShowTerminalEnding())
-            return;
-
-        ReturnToBase();
-    }
-
-    private bool TryShowTerminalEnding()
-    {
-        BattleRuntimeData battleRuntime = DataManager.Instance?.BattleRuntimeStore?.Get();
-        MapRuntimeData mapRuntime = DataManager.Instance?.MapRuntimeStore?.Get();
-        if (!RegularBattleTerminalEndingPolicy.ShouldEnter(
-                battleRuntime,
-                mapRuntime,
-                isDefeatResult,
-                terminalEndingShown))
-        {
-            return false;
-        }
-
-        if (terminalEndingPanel == null)
-        {
-            Debug.LogError("[ExplorationResultPanelUI] Terminal ending panel is not assigned.", this);
-            return false;
-        }
-
-        terminalEndingShown = true;
-        HideGamepadStatistics();
-        terminalEndingPanel.SetActive(true);
-        terminalEndingPanel.transform.SetAsLastSibling();
-
-        if (returnToBaseButton != null)
-        {
-            returnToBaseButton.transform.SetParent(terminalEndingPanel.transform, false);
-            returnToBaseButton.transform.SetAsLastSibling();
-        }
-
-        return true;
-    }
-
-    private void RestoreReturnButtonParent()
-    {
-        if (returnToBaseButton == null || returnButtonOriginalParent == null)
-            return;
-
-        returnToBaseButton.transform.SetParent(returnButtonOriginalParent, false);
-        returnToBaseButton.transform.SetSiblingIndex(
-            Mathf.Clamp(returnButtonOriginalSiblingIndex, 0, returnButtonOriginalParent.childCount - 1));
-    }
-
     private async void ReturnToBase()
     {
         if (isTransitioning || result == null || DataManager.Instance == null || GameManager.Instance == null)
@@ -1801,9 +1740,13 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         if (!isDefeatResult && MapRuntimeProgressUtility.IsPendingExpeditionRecovery(expeditionMap) &&
             expeditionBattle?.BagItemIds?.Contains(expeditionMap.ExpeditionRoute.RecoveryItemId) == true)
         {
-            lobby.IsExpeditionCraftingUnlocked = true;
-            lobby.TutorialProgress = LobbyTutorialProgress.Completed;
+            // Settlement transfers the core to the lobby bag before Elric speaks.
+            lobby.PendingCoreDebrief = !lobby.IsExpeditionCraftingUnlocked;
         }
+
+        // Direct demo runs may finish without the first expedition quest.
+        if (!isDefeatResult && DemoBattleEndingPolicy.ShouldShow(expeditionBattle, expeditionMap))
+            lobby.PendingDemoEnding = true;
 
         PartyConsumableRuntime.ReturnUnusedToLobby(
             DataManager.Instance.BattleRuntimeStore?.Get(),

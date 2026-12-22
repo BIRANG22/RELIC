@@ -17,7 +17,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
     {
         None,
         Intro,
-        FirstExpedition
+        CoreDebrief
     }
 
     [Header("Dialogue")]
@@ -82,26 +82,32 @@ public sealed class LobbyTutorialController : MonoBehaviour
     private string[] introDialogue =
     {
         LocalizationKeys.Tutorial.Intro01, LocalizationKeys.Tutorial.Intro02, LocalizationKeys.Tutorial.Intro03,
-        LocalizationKeys.Tutorial.Intro04, LocalizationKeys.Tutorial.Intro05
+        LocalizationKeys.Tutorial.Intro04, LocalizationKeys.Tutorial.Intro05,
+        LocalizationKeys.Tutorial.Intro06, LocalizationKeys.Tutorial.Intro07
     };
 
     [Tooltip("FragmentGroup을 표시하기 시작할 최초 대사 번호입니다. 0부터 시작합니다.")]
     [Min(0)]
     [SerializeField] private int fragmentShowStartIndex = 2;
 
-    [Header("First Expedition Dialogue Text")]
-    [Tooltip("Post-intro dialogue localization keys, played in order.")]
-    [TextArea(2, 4)]
-    [SerializeField]
-    private string[] firstExpeditionDialogue =
-    {
-        LocalizationKeys.Tutorial.FirstExpedition01, LocalizationKeys.Tutorial.FirstExpedition02
-    };
-
     [Header("Starter Common Runes")]
     [Tooltip("첫 로비 튜토리얼에서 지급할 공용 룬 ID 3개입니다.")]
     [SerializeField] private string[] starterRuneIds = new string[3];
 
+    [SerializeField] private GameObject demoEndingPanel;
+    [SerializeField] private Button demoEndingConfirmButton;
+    private static GameObject activeDemoEnding;
+    private static int demoEndingClosedFrame = -1;
+    internal static bool BlocksLobbyInput => IsDemoEndingOpen || demoEndingClosedFrame == Time.frameCount;
+    internal static bool IsDemoEndingOpen => activeDemoEnding != null && activeDemoEnding.activeInHierarchy;
+
+    private static readonly string[] CoreDebriefLines =
+    {
+        "tutorial.core_return.01", "tutorial.core_return.02", "tutorial.core_return.03",
+        "tutorial.core_return.04", "tutorial.core_return.05"
+    };
+
+    private string[] CurrentLines => dialogueMode == DialogueMode.CoreDebrief ? CoreDebriefLines : introDialogue;
     private DialogueMode dialogueMode;
     private int dialogueIndex;
     private bool starterRunesGrantedThisDialogue;
@@ -133,28 +139,8 @@ public sealed class LobbyTutorialController : MonoBehaviour
 
     public bool IsDialogueOpen => dialogueMode != DialogueMode.None;
 
-    private void ResetDialogueLocalizationKeys()
-    {
-        // 씬/프리팹에 예전 7개/3개 배열이 직렬화되어 있어도 현재 튜토리얼 구성(5개/2개)을 사용합니다.
-        introDialogue = new[]
-        {
-            LocalizationKeys.Tutorial.Intro01,
-            LocalizationKeys.Tutorial.Intro02,
-            LocalizationKeys.Tutorial.Intro03,
-            LocalizationKeys.Tutorial.Intro04,
-            LocalizationKeys.Tutorial.Intro05
-        };
-
-        firstExpeditionDialogue = new[]
-        {
-            LocalizationKeys.Tutorial.FirstExpedition01,
-            LocalizationKeys.Tutorial.FirstExpedition02
-        };
-    }
-
     private void Awake()
     {
-        ResetDialogueLocalizationKeys();
         AutoBindHierarchy();
         BindNextButton();
         BindDialoguePanelClick();
@@ -208,10 +194,16 @@ public sealed class LobbyTutorialController : MonoBehaviour
             yield return null;
 
         LobbyRuntimeData lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
+        if (lobby.TutorialProgress == LobbyTutorialProgress.WaitingForSetup)
+        {
+            // Saves created before the Ready dialogue was merged into the intro.
+            lobby.TutorialProgress = LobbyTutorialProgress.FirstExpeditionAssigned;
+            SaveTutorialProgressImmediately();
+        }
         // The first lobby entrance after the tutorial must settle the earned
         // Dustium/materials and finish the conversion presentation first.
         // The normal Elric introduction then runs with the settled lobby state.
-        if (lobby.TutorialProgress == LobbyTutorialProgress.NotStarted &&
+        if ((lobby.TutorialProgress == LobbyTutorialProgress.NotStarted || lobby.PendingCoreDebrief || lobby.PendingDemoEnding) &&
             PendingResearchSettlementService.HasPending(lobby))
         {
             ResearchResultPanelUI.TryOpenPendingResultOnLoadedScene();
@@ -224,7 +216,17 @@ public sealed class LobbyTutorialController : MonoBehaviour
         }
         LobbyQuestManager.Instance?.Refresh();
 
-        if (lobby.TutorialProgress == LobbyTutorialProgress.NotStarted)
+        if (lobby.PendingCoreDebrief && !lobby.IsExpeditionCraftingUnlocked &&
+            lobby.BagItemIds?.Contains(TrialUnlockProgress.AwakeningCoreItemId) == true)
+        {
+            dialogueMode = DialogueMode.CoreDebrief;
+            dialogueIndex = 0;
+            SetDialogueVisible(true);
+            RefreshDialogueStep();
+        }
+        else if (lobby.PendingDemoEnding)
+            ShowDemoEnding();
+        else if (lobby.TutorialProgress == LobbyTutorialProgress.NotStarted)
         {
             // 최초 튜토리얼은 씬 전환이 화면을 가리고 있는 동안 미리 준비합니다.
             // 일반 로비 화면이 먼저 노출된 뒤 패널이 켜지는 깜빡임을 방지합니다.
@@ -232,8 +234,46 @@ public sealed class LobbyTutorialController : MonoBehaviour
         }
     }
 
+    private void ShowDemoEnding()
+    {
+        if (demoEndingPanel == null || demoEndingConfirmButton == null)
+        {
+            Debug.LogError("[LobbyTutorialController] Missing demo ending references.", this);
+            return;
+        }
+
+        LobbyPositionModalInputBlocker.Block(this);
+        AcquireCameraPause();
+        activeDemoEnding = demoEndingPanel;
+        demoEndingPanel.transform.SetAsLastSibling();
+        demoEndingConfirmButton.onClick.RemoveListener(ConfirmDemoEnding);
+        demoEndingConfirmButton.onClick.AddListener(ConfirmDemoEnding);
+        demoEndingConfirmButton.interactable = true;
+        demoEndingConfirmButton.gameObject.SetActive(true);
+        demoEndingPanel.SetActive(true);
+    }
+
+    public void ConfirmDemoEnding()
+    {
+        if (!IsDemoEndingOpen || activeDemoEnding != demoEndingPanel) return;
+        var lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
+        demoEndingClosedFrame = Time.frameCount;
+        lobby.PendingDemoEnding = false;
+        activeDemoEnding = null;
+        demoEndingPanel.SetActive(false);
+        LobbyPositionModalInputBlocker.Unblock(this);
+        ReleaseCameraPause();
+        SaveTutorialProgressImmediately();
+    }
+
     private void Update()
     {
+        if (IsDemoEndingOpen)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+                ConfirmDemoEnding();
+            return;
+        }
         UpdateNextButtonIndicatorMotion();
 
         // 튜토리얼 대화가 진행 중일 때는 Space 키도 마우스 클릭과 동일하게 처리합니다.
@@ -296,23 +336,6 @@ public sealed class LobbyTutorialController : MonoBehaviour
             return;
         }
 
-        // 첫 탐사 출발 대사는 이제 엘릭 월드 오브젝트 클릭으로 시작하지 않습니다.
-        // 플레이 버튼으로 Ready_Panel이 실제 열린 뒤 자동으로 시작됩니다.
-    }
-
-    public void TryBeginFirstExpeditionDialogueFromReadyPanel()
-    {
-        if (IsDialogueOpen)
-            return;
-
-        if (DataManager.Instance == null || DataManager.Instance.LobbyRuntimeStore == null)
-            return;
-
-        LobbyRuntimeData lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
-        if (lobby.TutorialProgress != LobbyTutorialProgress.WaitingForSetup)
-            return;
-
-        BeginFirstExpeditionDialogue();
     }
 
     private void BeginIntroDialogue()
@@ -321,15 +344,6 @@ public sealed class LobbyTutorialController : MonoBehaviour
         dialogueIndex = 0;
         starterRunesGrantedThisDialogue = false;
         SetDialogueVisible(true);
-        RefreshDialogueStep();
-    }
-
-    private void BeginFirstExpeditionDialogue()
-    {
-        dialogueMode = DialogueMode.FirstExpedition;
-        dialogueIndex = 0;
-        SetDialogueVisible(true);
-        SetTutorialDisplay(false);
         RefreshDialogueStep();
     }
 
@@ -348,9 +362,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
 
         dialogueIndex++;
 
-        int count = dialogueMode == DialogueMode.Intro
-            ? GetDialogueCount(introDialogue)
-            : GetDialogueCount(firstExpeditionDialogue);
+        int count = GetDialogueCount(CurrentLines);
 
         if (dialogueIndex >= count)
         {
@@ -386,18 +398,11 @@ public sealed class LobbyTutorialController : MonoBehaviour
         ApplySpeakerName();
         ScheduleDeferredSpeakerNameRefresh();
 
-        string line = string.Empty;
-
+        string line = GetDialogueLine(CurrentLines, dialogueIndex);
         if (dialogueMode == DialogueMode.Intro)
-        {
-            line = GetDialogueLine(introDialogue, dialogueIndex);
             ApplyIntroDisplay(dialogueIndex);
-        }
-        else if (dialogueMode == DialogueMode.FirstExpedition)
-        {
-            line = GetDialogueLine(firstExpeditionDialogue, dialogueIndex);
+        else
             SetTutorialDisplay(false);
-        }
 
         StartTypewriter(GameLocalization.Get(line));
     }
@@ -583,14 +588,14 @@ public sealed class LobbyTutorialController : MonoBehaviour
         {
             // 대화를 끝내기 전에 Next를 연속 입력해도 지급이 누락되지 않도록 한 번 더 보장합니다.
             GrantStarterRunes();
-            lobby.TutorialProgress = LobbyTutorialProgress.WaitingForSetup;
-            SaveTutorialProgressImmediately();
-        }
-        else if (finishedMode == DialogueMode.FirstExpedition &&
-                 lobby.TutorialProgress == LobbyTutorialProgress.WaitingForSetup)
-        {
             lobby.TutorialProgress = LobbyTutorialProgress.FirstExpeditionAssigned;
             SaveTutorialProgressImmediately();
+        }
+
+        if (finishedMode == DialogueMode.CoreDebrief && lobby.CompleteCoreDebrief())
+        {
+            SaveTutorialProgressImmediately();
+            ShowDemoEnding();
         }
 
         LobbyQuestManager.Instance?.Refresh();

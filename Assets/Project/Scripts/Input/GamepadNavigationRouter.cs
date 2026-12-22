@@ -630,7 +630,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             return;
         }
 
-        if (!scope.directConfirmation && activeBattleScene?.IsDemoEndingConfirmationVisible != true &&
+        if (!scope.directConfirmation && !LobbyTutorialController.IsDemoEndingOpen &&
             profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu)))
         {
             Invoke(menuButton);
@@ -1267,7 +1267,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     }
 
     private bool CanUseBattleHudShortcuts => scope?.directConfirmation != true &&
-        activeBattleScene?.IsDemoEndingConfirmationVisible != true &&
+        !LobbyTutorialController.IsDemoEndingOpen &&
         !BattleBossCinematicInputGate.IsBlocked && !TutorialGuideController.IsModalOpen &&
         !UIPanelButton.IsMenuPanelOpen && UIManager.Instance?.IsConfirmDialogOpen != true &&
         UIManager.Instance?.IsOptionPanelOpen != true && UIManager.Instance?.IsRecordPanelOpen != true;
@@ -1388,7 +1388,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     private bool CanOpenBattleMenu => pendingConfirmation == null && scope?.directConfirmation != true &&
         battleMenuTargets != null && battleMenuTargets.Length > 0 &&
-        activeBattleScene?.IsDemoEndingConfirmationVisible != true &&
+        !LobbyTutorialController.IsDemoEndingOpen &&
         !BattleBossCinematicInputGate.IsBlocked && !TutorialGuideController.IsModalOpen &&
         !UIPanelButton.IsMenuPanelOpen && UIManager.Instance?.IsConfirmDialogOpen != true &&
         UIManager.Instance?.IsOptionPanelOpen != true && UIManager.Instance?.IsRecordPanelOpen != true;
