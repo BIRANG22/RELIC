@@ -115,8 +115,18 @@ public class MapVisualController : MonoBehaviour
 
         if (useEventGround)
         {
-            instanceTransform.position = boardPresentation.EventGroundPoint(instanceTransform.position);
+            // Database Y controls depth. Prefab Y is the height above the ground.
+            Vector3 groundPoint = boardPresentation.EventGroundPoint(instanceTransform.position);
+            instanceTransform.position = groundPoint + Vector3.up * spawn.Prefab.transform.localPosition.y;
             boardPresentation.ConfigureUnit(instance);
+            if (instance.TryGetComponent<BattleBoardSurface>(out var surface) && surface.AlignToBoard)
+                surface.Configure(boardPresentation);
+            else
+            {
+                if (!instance.TryGetComponent<SpriteBillboard>(out var facing))
+                    facing = instance.AddComponent<SpriteBillboard>();
+                facing.ConfigureBoardVisual(boardPresentation, Quaternion.Euler(spawn.LocalEulerAngles));
+            }
         }
 
         spawnedObjects.Add(instance);
