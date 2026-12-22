@@ -226,7 +226,7 @@ public class BattleGridEffectController : MonoBehaviour
         preview.transform.position = gridManager.GetWorldPositionByIndex(gridIndex) + worldOffset;
         preview.transform.localRotation = prefab.transform.localRotation;
         preview.transform.localScale = prefab.transform.localScale * Mathf.Max(0.01f, viewScale);
-        preview.GetComponent<BattleBoardSurface>()?.Configure(gridManager.BoardPresentation);
+        BattleBoardSurface.ConfigureGridView(preview, gridManager.BoardPresentation);
         gridManager.BoardPresentation?.ConfigureUnit(preview);
 
         DisablePreviewInteraction(preview);
@@ -879,7 +879,7 @@ public class BattleGridEffectController : MonoBehaviour
         view.transform.position = gridManager.GetWorldPositionByIndex(placement.GridIndex) + worldOffset;
         view.transform.localRotation = prefab.transform.localRotation;
         view.transform.localScale = prefab.transform.localScale * Mathf.Max(0.01f, viewScale);
-        view.GetComponent<BattleBoardSurface>()?.Configure(gridManager.BoardPresentation);
+        BattleBoardSurface.ConfigureGridView(view, gridManager.BoardPresentation);
         gridManager.BoardPresentation?.ConfigureUnit(view);
 
         // Clone child sources before the grid depth is added to their prefab orders.
