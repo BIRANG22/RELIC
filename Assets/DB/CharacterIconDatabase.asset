@@ -16,7 +16,7 @@ MonoBehaviour:
   - CharacterId: Char_01
     Icon: {fileID: 21300000, guid: ca7df79403e4f7a438ba7ddaf6844795, type: 3}
     Portrait: {fileID: 21300000, guid: ca7df79403e4f7a438ba7ddaf6844795, type: 3}
-    TimelineIcon: {fileID: 21300000, guid: adef57af37515fb4c923107c53a46572, type: 3}
+    TimelineIcon: {fileID: 21300000, guid: dc82cee66ebc1264fbbe91e3502e4d8b, type: 3}
     SideImage: {fileID: 21300000, guid: adb220ede8a2c4a4ca43934f3d6aaafe, type: 3}
     CardImage: {fileID: 21300000, guid: 25ec9eef9b8bf4445ae3647f5106dfde, type: 3}
     SkillCutsceneImage: {fileID: 21300000, guid: adb220ede8a2c4a4ca43934f3d6aaafe, type: 3}
@@ -30,7 +30,7 @@ MonoBehaviour:
   - CharacterId: Char_02
     Icon: {fileID: 21300000, guid: 3eacb527057bd04439c68db2c695a7bf, type: 3}
     Portrait: {fileID: 21300000, guid: 3eacb527057bd04439c68db2c695a7bf, type: 3}
-    TimelineIcon: {fileID: 21300000, guid: 338a7310eaffd10469c955d1e1e43643, type: 3}
+    TimelineIcon: {fileID: 21300000, guid: 754bac8bc4ffa064080a636e50f9759b, type: 3}
     SideImage: {fileID: 21300000, guid: f51093b6e204d1f40b7cab30ebbc3fda, type: 3}
     CardImage: {fileID: 21300000, guid: 4c1708af2effe5246a0f33aed151d96f, type: 3}
     SkillCutsceneImage: {fileID: 21300000, guid: f51093b6e204d1f40b7cab30ebbc3fda, type: 3}
@@ -44,7 +44,7 @@ MonoBehaviour:
   - CharacterId: Char_03
     Icon: {fileID: 21300000, guid: 691c3146b0c44a9408c6706617f03f05, type: 3}
     Portrait: {fileID: 21300000, guid: 691c3146b0c44a9408c6706617f03f05, type: 3}
-    TimelineIcon: {fileID: 21300000, guid: e36088fa640749445a36aab0f0327287, type: 3}
+    TimelineIcon: {fileID: 21300000, guid: fcd3eb42e1f84004c9f05e60712f8705, type: 3}
     SideImage: {fileID: 21300000, guid: 78d9b4bb5ab638f40a7ed763945fd732, type: 3}
     CardImage: {fileID: 21300000, guid: 63bcfb53dad47414785d57da5ec9eb97, type: 3}
     SkillCutsceneImage: {fileID: 21300000, guid: 78d9b4bb5ab638f40a7ed763945fd732, type: 3}
@@ -58,7 +58,7 @@ MonoBehaviour:
   - CharacterId: Char_04
     Icon: {fileID: 21300000, guid: 7893dc701a1d34941804dde0a83f5ef6, type: 3}
     Portrait: {fileID: 21300000, guid: 7893dc701a1d34941804dde0a83f5ef6, type: 3}
-    TimelineIcon: {fileID: 21300000, guid: 3a4b172437a6aec47b17bc45e999cc4d, type: 3}
+    TimelineIcon: {fileID: 21300000, guid: ea9a738e05acc6a468d1936415dcae7e, type: 3}
     SideImage: {fileID: 21300000, guid: 2e7f22c3b155eac4a8a467e694ad7db0, type: 3}
     CardImage: {fileID: 21300000, guid: 72c9ba13f2a61b9468fef65e6899cb37, type: 3}
     SkillCutsceneImage: {fileID: 21300000, guid: 2e7f22c3b155eac4a8a467e694ad7db0, type: 3}

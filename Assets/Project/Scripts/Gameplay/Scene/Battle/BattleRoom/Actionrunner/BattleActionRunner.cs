@@ -1301,34 +1301,6 @@ public class BattleActionRunner
         range.RemoveAll(index => index == gridIndex);
     }
 
-    private List<int> BuildMonsterMoveExecutionRange(
-        MonsterUnit monster,
-        MonsterReservedCommand command)
-    {
-        List<int> range = new();
-
-        if (monster == null || command == null || gridManager == null)
-            return range;
-
-        Vector2Int moveOffset = GetMonsterMoveOffset(command);
-
-        if (moveOffset == Vector2Int.zero)
-            return range;
-
-        for (int i = 0; i < monster.OccupiedGridIndices.Count; i++)
-        {
-            Vector2Int currentCoord = gridManager.IndexToCoord(monster.OccupiedGridIndices[i]);
-            Vector2Int movedCoord = currentCoord + moveOffset;
-
-            if (!gridManager.IsValidCoord(movedCoord))
-                continue;
-
-            AddUnique(range, gridManager.CoordToIndex(movedCoord));
-        }
-
-        return range;
-    }
-
     private static void AddUniqueRange(List<int> target, IReadOnlyCollection<int> source)
     {
         if (target == null || source == null)
@@ -4424,7 +4396,7 @@ public class BattleActionRunner
         // 사슬 이동은 예약된 절대 목적지를 사용할 수 있으므로 일반 이동의 0 오프셋 검사보다 먼저 처리합니다.
         if (IsNocturnPortalMove(command))
         {
-            ShowExecutionRange(BuildMonsterMoveExecutionRange(monster, command), BattleExecutionRangeType.Move);
+            ShowExecutionRange(MonsterSkillRangeService.BuildMoveRange(monster, command, gridManager), BattleExecutionRangeType.Move);
 
             try
             {
@@ -4441,7 +4413,7 @@ public class BattleActionRunner
         if (moveOffset == Vector2Int.zero)
             yield break;
 
-        ShowExecutionRange(BuildMonsterMoveExecutionRange(monster, command), BattleExecutionRangeType.Move);
+        ShowExecutionRange(MonsterSkillRangeService.BuildMoveRange(monster, command, gridManager), BattleExecutionRangeType.Move);
         Transform directCameraUnit = null;
 
         try
@@ -5207,7 +5179,7 @@ public class BattleActionRunner
         }
 
         if (LycanAI.IsLycan(command.MonsterId))
-            monsterExecutionDirection = ResolveLycanExecutionDirection(monster, command, liveMonsterDirection);
+            monsterExecutionDirection = command.HasForcedDirection ? command.ForcedDirection : liveMonsterDirection;
         else if (command.SkillId == VespaAttackSkillId)
             monsterExecutionDirection = ResolveVespaExecutionDirection(monster, command, monsterExecutionDirection);
 
@@ -5544,34 +5516,6 @@ public class BattleActionRunner
                 command.AttackSpatialPolicy,
                 monster.MainGridIndex,
                 command.RangeOriginGridIndex));
-    }
-
-    private BattleDirection ResolveLycanExecutionDirection(
-        MonsterUnit monster, MonsterReservedCommand command, BattleDirection liveDirection)
-    {
-        if (gridManager == null || monster.MainGridIndex < 0)
-            return liveDirection;
-
-        int column = gridManager.IndexToCoord(monster.MainGridIndex).x;
-        bool hasPlayerLeft = false;
-        bool hasPlayerRight = false;
-        foreach (BattleCharacter character in Object.FindObjectsByType<BattleCharacter>(
-                     FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-        {
-            if (character.RuntimeData == null || character.RuntimeData.IsDead || character.CurrentGridIndex < 0)
-                continue;
-
-            int targetColumn = gridManager.IndexToCoord(character.CurrentGridIndex).x;
-            hasPlayerLeft |= targetColumn < column;
-            hasPlayerRight |= targetColumn > column;
-        }
-
-        BattleDirection preferredDirection = command.HasForcedDirection ? command.ForcedDirection : liveDirection;
-        if (hasPlayerLeft && hasPlayerRight)
-            preferredDirection = ResolveVespaExecutionDirection(monster, command, preferredDirection);
-
-        return LycanAI.ResolveAttackDirection(column, gridManager.Width, hasPlayerLeft, hasPlayerRight,
-            preferredDirection, liveDirection);
     }
 
     private BattleDirection ResolveVespaExecutionDirection(

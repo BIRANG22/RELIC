@@ -569,7 +569,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             if (card == null) continue;
             scaleCardRoots[i] = card;
             EnsureCardVisualRoot(card);
-            EnsureMemoryHitArea(card);
+            Image cardHitArea = card.GetComponent<Image>();
+            if (cardHitArea != null)
+                cardHitArea.raycastTarget = true;
+            else
+                EnsureMemoryHitArea(card);
             SetExplanationAlpha(i, 0f);
             SetIconFadeAlpha(i, 1f);
             Transform fadeRoot = FindChild(card, "Mask") ?? card;
@@ -3673,7 +3677,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 }
 
 // 카드의 호버 표시만 담당합니다. 보상 선택은 Button.onClick에서만 실행됩니다.
-public sealed class RewardSkillCardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public sealed class RewardSkillCardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler
 {
     private Image background;
     private Color normalColor;
@@ -3710,12 +3714,28 @@ public sealed class RewardSkillCardHover : MonoBehaviour, IPointerEnterHandler, 
             RectTransformUtility.RectangleContainsScreenPoint(rect, GamepadNavigationRouter.HoverScreenPosition, camera);
         // memory는 카드 영역 밖으로 조금 나가 있을 수 있으므로 함께 검사합니다.
         RectTransform memoryRect = panel != null ? panel.GetCardHoverRotationTarget(cardIndex) as RectTransform : null;
-        if (!overCard && memoryRect != null)
+        if (!overCard && memoryRect != null && GetComponent<Image>() == null)
             overCard = RectTransformUtility.RectangleContainsScreenPoint(memoryRect, GamepadNavigationRouter.HoverScreenPosition, camera);
         SetHovered(overCard);
     }
 
-    public void OnPointerEnter(PointerEventData eventData) => SetHovered(true);
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (GetComponent<Image>() == null || GamepadNavigationRouter.Dispatching)
+            SetHovered(true);
+        else
+            OnPointerMove(eventData);
+    }
+
+    public void OnPointerMove(PointerEventData eventData)
+    {
+        // Ignore parts of the animated children extending beyond the card image.
+        if (eventData == null || !TryGetComponent(out Image hitArea)) return;
+        bool inside = RectTransformUtility.RectangleContainsScreenPoint(
+            hitArea.rectTransform, eventData.position, eventData.enterEventCamera);
+        if (inside != highlighted)
+            SetHovered(inside);
+    }
 
     public void OnPointerExit(PointerEventData eventData) => ClearHover();
 

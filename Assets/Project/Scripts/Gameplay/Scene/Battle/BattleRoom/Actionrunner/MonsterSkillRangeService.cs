@@ -5,6 +5,36 @@ using UnityEngine;
 
 public static class MonsterSkillRangeService
 {
+    public static List<int> BuildMoveRange(
+        MonsterUnit monster,
+        MonsterReservedCommand command, GridManager gridManager)
+    {
+        List<int> range = new();
+
+        if (monster == null || command == null || gridManager == null)
+            return range;
+
+        Vector2Int moveOffset = command.MoveOffset;
+
+        if (moveOffset == Vector2Int.zero)
+            return range;
+
+        for (int i = 0; i < monster.OccupiedGridIndices.Count; i++)
+        {
+            Vector2Int currentCoord = gridManager.IndexToCoord(monster.OccupiedGridIndices[i]);
+            Vector2Int movedCoord = currentCoord + moveOffset;
+
+            if (!gridManager.IsValidCoord(movedCoord))
+                continue;
+
+            int index = gridManager.CoordToIndex(movedCoord);
+            if (!range.Contains(index))
+                range.Add(index);
+        }
+
+        return range;
+    }
+
     public static List<Vector2Int> BuildRangeOffsets(
         MonsterSkillData skillData,
         bool facingRight,

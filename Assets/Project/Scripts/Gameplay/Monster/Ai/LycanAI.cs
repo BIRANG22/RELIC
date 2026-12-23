@@ -130,17 +130,6 @@ namespace Relic.Gameplay.Monster
         internal static bool IsLycan(string monsterId) => monsterId == BossPhaseTransition.LycanPhaseOneMonsterId ||
             monsterId == BossPhaseTransition.LycanPhaseTwoMonsterId;
 
-        internal static BattleDirection ResolveAttackDirection(int column, int width,
-            bool hasPlayerLeft, bool hasPlayerRight, BattleDirection contestedDirection, BattleDirection liveDirection)
-        {
-            BattleDirection direction = liveDirection;
-            if (hasPlayerLeft && hasPlayerRight)
-                direction = contestedDirection;
-            else if (hasPlayerLeft || hasPlayerRight)
-                direction = hasPlayerRight ? BattleDirection.Right : BattleDirection.Left;
-            return FaceInwardAtEdge(column, width, direction);
-        }
-
         private static BattleDirection DirectionAfterMove(Vector2Int offset, BattleDirection direction) =>
             offset.x == 0 ? direction : offset.x > 0 ? BattleDirection.Right : BattleDirection.Left;
 

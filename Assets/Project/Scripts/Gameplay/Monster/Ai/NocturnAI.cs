@@ -690,6 +690,12 @@ namespace Relic.Gameplay.Monster
             return Mathf.Abs(moveOffset.x) + Mathf.Abs(moveOffset.y) == 1;
         }
 
+        // The shadow indicator and timeline hover must use the same reserved landing cell.
+        internal static int GetPortalDestinationGridIndex(MonsterReservedCommand command)
+        {
+            return command != null && command.IsPortalMove ? command.RangeOriginGridIndex : -1;
+        }
+
         private void AddPortalCombo(
             MonsterAIPlan plan,
             Vector2Int portalOffset,

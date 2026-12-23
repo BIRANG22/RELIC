@@ -902,11 +902,81 @@ namespace Relic.Gameplay.Monster
             return false;
         }
 
-        public void ShowAttackRangePreviewFromTimeline()
+        public void ShowOwnerMoveRangeFromTimeline()
         {
-            if (!showAttackRangeOnPointerHover && infoSelectedMonster != this)
+            if (RuntimeData == null || RuntimeData.IsDead)
                 return;
-            ShowAttackRangePreview();
+
+            // Use the first movement skill of the current phase, even on an attack slot.
+            var database = DataManager.Instance?.MonsterSkillDatabase;
+            if (database == null)
+                return;
+
+            foreach (string id in RuntimeData.PossSkillIds)
+            {
+                MonsterSkillData skill = database.Get(id);
+                if (skill?.TimelineNotation != TimelineActionType.Move || string.IsNullOrWhiteSpace(skill.RangeId))
+                    continue;
+
+                ShowTimelineRange(null, skill.RangeId);
+                return;
+            }
+        }
+
+        public void ShowAttackRangePreviewFromTimeline(MonsterReservedCommand command = null)
+        {
+            if (command?.SkillData == null)
+            {
+                if (showAttackRangeOnPointerHover || infoSelectedMonster == this)
+                    ShowAttackRangePreview();
+                return;
+            }
+
+            bool move = command.SkillData.TimelineNotation == TimelineActionType.Move || command.IsPortalMove;
+            ShowTimelineRange(command, move ? command.SkillData.RangeId : null);
+        }
+
+        private void ShowTimelineRange(MonsterReservedCommand command, string movementRangeId)
+        {
+            FindHoverRangeReferences();
+            if (RuntimeData == null || RuntimeData.IsDead || MainGridIndex < 0 ||
+                hoverRangePreview == null || hoverGridManager == null ||
+                (reservationController != null && reservationController.IsSkillSelectionActive()))
+                return;
+
+            HideAttackRangePreview();
+            List<int> cells = new();
+            if (command?.IsPortalMove == true)
+            {
+                int destination = NocturnAI.GetPortalDestinationGridIndex(command);
+                if (destination < 0 || destination >= hoverGridManager.Width * hoverGridManager.Height)
+                    return;
+
+                cells.Add(destination);
+            }
+            else if (command == null || movementRangeId != null)
+            {
+                // Preview the full movement pattern, independent of the AI-selected destination.
+                cells = BattleRangeCalculator.GetSelectionRangeIndices(
+                    MainGridIndex, movementRangeId, DataManager.Instance?.RangeDatabase, hoverGridManager);
+            }
+            else if (BattleAttackExecutionDirectionPolicy.ShouldPreserveMonsterTargetGrid(command.AttackSpatialPolicy))
+            {
+                cells.AddRange(command.RangeGridIndices.Count > 0 ? command.RangeGridIndices : command.TargetGridIndices);
+            }
+            else
+            {
+                BattleDirection direction = command.HasForcedDirection ? command.ForcedDirection : RuntimeData.Direction;
+                cells = MonsterSkillRangeService.BuildRangeGridIndices(this, command.SkillData,
+                    hoverGridManager, direction == BattleDirection.Right, MainGridIndex);
+            }
+
+            if (cells.Count == 0)
+                return;
+
+            hoverRangePreview.SetSpreadOrigin(MainGridIndex);
+            hoverRangePreview.ShowRangeCells(cells);
+            isAttackRangePreviewVisible = true;
         }
 
         public void HideAttackRangePreviewFromTimeline()

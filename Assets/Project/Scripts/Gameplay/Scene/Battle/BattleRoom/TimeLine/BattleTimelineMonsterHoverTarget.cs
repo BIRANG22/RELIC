@@ -6,15 +6,22 @@ public class BattleTimelineMonsterHoverTarget : MonoBehaviour, IPointerEnterHand
 {
     private string monsterRuntimeId;
     private MonsterUnit hoveredMonster;
+    private MonsterReservedCommand action;
     private bool showFocusedStatusEffects;
 
-    public void SetMonsterRuntimeId(string runtimeId)
+    public void SetMonsterRuntimeId(string runtimeId, MonsterReservedCommand command = null)
     {
         if (monsterRuntimeId == runtimeId)
+        {
+            if (action != command && hoveredMonster != null)
+                hoveredMonster.ShowAttackRangePreviewFromTimeline(command);
+            action = command;
             return;
+        }
 
         ClearHover();
         monsterRuntimeId = runtimeId;
+        action = command;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -27,7 +34,7 @@ public class BattleTimelineMonsterHoverTarget : MonoBehaviour, IPointerEnterHand
             hoveredMonster = monster;
             monster.SetTimelineHoverHighlight(true);
             monster.ShowTemporaryHUD(0f);
-            monster.ShowAttackRangePreviewFromTimeline();
+            monster.ShowAttackRangePreviewFromTimeline(action);
             showFocusedStatusEffects = GamepadNavigationRouter.UsingGamepad &&
                 !GamepadNavigationRouter.UsingGamepadPointer && GamepadNavigationRouter.Dispatching;
             if (showFocusedStatusEffects)
