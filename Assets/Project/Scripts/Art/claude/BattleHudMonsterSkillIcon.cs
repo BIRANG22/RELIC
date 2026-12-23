@@ -1,4 +1,5 @@
 using Relic.Gameplay.Data;
+using Relic.Gameplay.Monster;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -6,10 +7,8 @@ using UnityEngine.UI;
 // HUD 몬스터 탭의 스킬 아이콘 한 칸입니다. (monsterSkillslot 프리팹 루트)
 // - 마우스를 올리면 BattleHudMonsterSkillTooltip에 이 스킬을 띄웁니다.
 // - 호버 시 살짝 커지고 라인 색이 바뀝니다.
-// 캐릭터용 BattleCharacterSkillHoverUI는 꺼질 때/호버가 끝날 때 공용 범위 표시를 지우므로
-// 몬스터 슬롯에서는 쓰지 않고, 필요한 호버 연출만 여기서 처리합니다. (전장 범위 표시는 건드리지 않음)
 [DisallowMultipleComponent]
-public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
 {
     [SerializeField] private Image iconImage;
 
@@ -23,6 +22,9 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
 
     private MonsterSkillData skill;
     private BattleHudMonsterSkillTooltip tooltip;
+    private MonsterUnit monster;
+    private bool pointerInside;
+    private bool focused;
     private bool hovered;
     private bool baseCaptured;
     private Vector3 normalScale = Vector3.one;
@@ -36,12 +38,18 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
         CaptureBase();
     }
 
-    public void Bind(MonsterSkillData skillData, BattleHudMonsterSkillTooltip skillTooltip)
+    public void Bind(MonsterSkillData skillData, BattleHudMonsterSkillTooltip skillTooltip, MonsterUnit owner = null)
     {
         ResolveReferences();
         CaptureBase();
 
+        bool changed = monster != owner || skill != skillData;
+        if (hovered && changed && monster != null)
+            monster.HideAttackRangePreviewFromTimeline();
+        monster = owner;
         skill = skillData;
+        if (hovered && changed && monster != null)
+            monster.ShowSkillPreview(skill);
         tooltip = skillTooltip;
 
         Sprite sprite = ResolveSkillIcon(skillData);
@@ -62,18 +70,43 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        hovered = true;
-        ApplyLineColor();
-        if (tooltip != null && skill != null)
-            tooltip.Show(skill, transform as RectTransform);
+        pointerInside = true;
+        RefreshHover();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        hovered = false;
-        ApplyLineColor();
+        pointerInside = false;
+        RefreshHover();
     }
 
+    public void OnSelect(BaseEventData eventData)
+    {
+        focused = true;
+        RefreshHover();
+    }
+
+    public void OnDeselect(BaseEventData eventData)
+    {
+        focused = false;
+        RefreshHover();
+    }
+
+    private void RefreshHover()
+    {
+        bool active = pointerInside || focused;
+        if (hovered == active) return;
+        hovered = active;
+        ApplyLineColor();
+        if (hovered)
+        {
+            if (monster != null) monster.ShowSkillPreview(skill);
+            if (tooltip != null && skill != null)
+                tooltip.Show(skill, transform as RectTransform);
+        }
+        else if (monster != null)
+            monster.HideAttackRangePreviewFromTimeline();
+    }
     private void Update()
     {
         if (!baseCaptured)
@@ -86,7 +119,8 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
 
     private void OnDisable()
     {
-        hovered = false;
+        pointerInside = focused = false;
+        RefreshHover();
         if (baseCaptured)
             transform.localScale = normalScale;
         ApplyLineColor();
