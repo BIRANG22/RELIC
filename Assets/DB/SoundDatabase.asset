@@ -983,6 +983,15 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 1
     randomPitchMax: 1
+  - id: raikan.2phase
+    aliases: []
+    clip: {fileID: 8300000, guid: 5ef5c35dbd346a24590a3bdf7cfb9a7e, type: 3}
+    volume: 0.3
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
   eventSfxList:
   - id: event.01.Skylight
     aliases: []
