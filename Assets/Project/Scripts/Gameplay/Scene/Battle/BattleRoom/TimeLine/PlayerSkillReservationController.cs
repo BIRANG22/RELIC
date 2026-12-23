@@ -3829,6 +3829,19 @@ public class PlayerSkillReservationController : MonoBehaviour
         return GetHighlightColor(skillData);
     }
 
+    public Color GetHighlightColorForMonsterAction(TimelineActionType action)
+    {
+        switch (action)
+        {
+            case TimelineActionType.Move: return moveHighlightColor;
+            case TimelineActionType.Attack: return attackHighlightColor;
+            case TimelineActionType.Buff:
+            case TimelineActionType.Heal: return powerHighlightColor;
+            case TimelineActionType.Debuff: return skillHighlightColor;
+            default: return rangePreviewColor;
+        }
+    }
+
     private Color GetHighlightColor(SkillMasterData skillData)
     {
         if (skillData == null)
