@@ -508,7 +508,8 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
     private void ShowNocturnPortalDestinationIndicator(MonsterReservedCommand command)
     {
-        if (command == null || !command.IsPortalMove || command.RangeOriginGridIndex < 0)
+        int destination = NocturnAI.GetPortalDestinationGridIndex(command);
+        if (destination < 0)
             return;
 
         ResolvePlayerSkillReservationController();
@@ -518,7 +519,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
         playerSkillReservationController.ShowNocturnPortalDestinationIndicator(
             command.RuntimeId,
-            command.RangeOriginGridIndex);
+            destination);
     }
 
     private static string GetArabellaStigmaKey(MonsterReservedCommand command)

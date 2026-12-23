@@ -94,7 +94,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     }
 
     private readonly List<OwnerIconQueueItem> ownerIconEntries = new();
-    private readonly HashSet<int> consumedOwnerIconOrderIndices = new();
+    private readonly HashSet<object> consumedOwnerCommands = new();
     private string hoveredOwnerIconKey = string.Empty;
     private int hoveredOwnerIconOrderIndex = -1;
 
@@ -204,6 +204,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     {
         this.owner = owner;
         this.slotIndex = slotIndex;
+        consumedOwnerCommands.Clear();
         turnMarkAlreadyPassed = false;
 
         EnsureTransformCache();
@@ -334,7 +335,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             return;
         }
 
-        // 실제 표시 여부는 SetTimelineEntries에서 현재 실행 순서에 맞춰 다시 계산합니다.
+        RefreshOwnerIconQueue();
     }
 
     private sealed class CancelledOrderRoot
@@ -585,7 +586,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         RestoreCancelledOrderRoots();
         pendingCancelledEntries = null;
         applyingCancelledRefresh = false;
-        consumedOwnerIconOrderIndices.Clear();
+        consumedOwnerCommands.Clear();
         ClearImmediate();
         // Clear resets skill templates, never the Order01~05 parent objects.
         SetOrderContainersActive(true);
@@ -674,8 +675,8 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
         GameObject imageObject = ownerIconImage.gameObject;
         CacheOwnerIconBaseScale(ownerIconImage.transform);
-        GameObject rootObject = ownerIconImage.transform.parent != null
-            ? ownerIconImage.transform.parent.gameObject
+        GameObject rootObject = firstIconRootImage != null
+            ? firstIconRootImage.gameObject
             : imageObject;
 
         RegisterEnemyOwnerIconHoverEvents(imageObject, true, ownerIconImage.transform);
@@ -820,7 +821,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         if (hoveredEnemyOwnerIconMonster != null)
         {
             hoveredEnemyOwnerIconMonster.SetTimelineHoverHighlight(true);
-            hoveredEnemyOwnerIconMonster.ShowAttackRangePreviewFromTimeline();
+            hoveredEnemyOwnerIconMonster.ShowOwnerMoveRangeFromTimeline();
         }
     }
 
@@ -859,9 +860,11 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         hoveredEnemyOwnerIconMonster = null;
     }
 
-    private MonsterUnit FindEnemyOwnerIconMonster()
+    private MonsterUnit FindEnemyOwnerIconMonster() => FindTimelineMonster(enemyOwnerIconMonsterRuntimeId);
+
+    private static MonsterUnit FindTimelineMonster(string runtimeId)
     {
-        if (string.IsNullOrWhiteSpace(enemyOwnerIconMonsterRuntimeId))
+        if (string.IsNullOrWhiteSpace(runtimeId))
             return null;
 
         MonsterUnit[] monsters = Object.FindObjectsByType<MonsterUnit>(
@@ -874,7 +877,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             if (monsters[i] == null || monsters[i].RuntimeData == null)
                 continue;
 
-            if (monsters[i].RuntimeData.RuntimeId == enemyOwnerIconMonsterRuntimeId)
+            if (monsters[i].RuntimeData.RuntimeId == runtimeId)
                 return monsters[i];
         }
 
@@ -1194,7 +1197,8 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             selectedSlotCanvasGroup.alpha = isActive ? 1f : 0f;
             selectedSlotObject.SetActive(isActive);
         }
-        HideHoveredEnemyOwnerIconHUD();
+        if (hoveredEnemyOwnerIconMonster != null)
+            HideEnemyOwnerIconHover();
         HideHoveredPlayerOwnerIconHUD();
         ResetOrderValueAnimations();
     }
@@ -1212,7 +1216,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         if (monsterHoverTarget == null)
             monsterHoverTarget = hoverObject.AddComponent<BattleTimelineMonsterHoverTarget>();
 
-        monsterHoverTarget.SetMonsterRuntimeId(entry?.MonsterRuntimeId);
+        monsterHoverTarget.SetMonsterRuntimeId(entry?.MonsterRuntimeId, entry?.MonsterCommand);
 
         TimelineSkillIconHoverUI skillHoverUI =
             hoverObject.GetComponent<TimelineSkillIconHoverUI>();
@@ -1727,6 +1731,9 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         return root != null && root.gameObject.activeInHierarchy ? root : null;
     }
 
+    private int lastMonsterOrderFrame = -1;
+    private int lastMonsterOrderIndex = -1;
+
     public void OnOrderClicked(int orderIndex)
     {
         if (cachedTurnExecutor == null)
@@ -1737,8 +1744,24 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         if (IsBattleEnded())
             return;
 
-        if (orderIndex < 0)
+        if (orderIndex < 0 || BattleBossCinematicInputGate.IsBlocked)
             return;
+
+        // Button and TimelineOrderClickTarget can both receive the same pointer click.
+        if (lastMonsterOrderFrame == Time.frameCount && lastMonsterOrderIndex == orderIndex)
+            return;
+
+        var clicked = orderIndex < currentEntries.Count ? currentEntries[orderIndex] : null;
+        if (clicked?.IsMonster == true)
+        {
+            lastMonsterOrderFrame = Time.frameCount;
+            lastMonsterOrderIndex = orderIndex;
+            string runtimeId = clicked.MonsterRuntimeId;
+            owner?.OnTimelineSlotClicked(slotIndex);
+            TimelineReservationHoverPreview.HideCurrent();
+            FindTimelineMonster(runtimeId)?.SelectForInfoFromTimeline();
+            return;
+        }
 
         if (owner != null)
             owner.OnTimelineSlotClicked(slotIndex);
@@ -1752,12 +1775,6 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             return;
 
         TimelineReservationHoverPreview.HideCurrent();
-
-        // Monster orders are display-only. They now still select the owning
-        // timeline slot so the player can inspect/track the turn position,
-        // but they do not trigger player reservation cancellation.
-        if (entry.IsMonster)
-            return;
 
         if (owner != null)
             owner.OnEntryClicked(entry);
@@ -2472,7 +2489,10 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         {
             OwnerIconQueueItem item = ownerIconEntries[fadingViewIndices[i]];
             for (int orderIndex = 0; orderIndex < item.OrderIndices.Count; orderIndex++)
-                consumedOwnerIconOrderIndices.Add(item.OrderIndices[orderIndex]);
+            {
+                var entry = currentEntries[item.OrderIndices[orderIndex]];
+                consumedOwnerCommands.Add(OwnerCommand(entry));
+            }
         }
         RefreshOwnerIconQueue();
     }
@@ -2571,6 +2591,9 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
     }
 
+    private static object OwnerCommand(BattleTimelinePreviewEntry entry) =>
+        (object)entry.PlayerCommand ?? (object)entry.MonsterCommand ?? entry;
+
     private void RefreshOwnerIconQueue()
     {
         EnsureOwnerIconQueue();
@@ -2578,7 +2601,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         for (int i = 0; i < currentEntries.Count && ownerIconEntries.Count < 4; i++)
         {
             BattleTimelinePreviewEntry entry = currentEntries[i];
-            if (entry == null || consumedOwnerIconOrderIndices.Contains(entry.OrderIndex))
+            if (entry == null || consumedOwnerCommands.Contains(OwnerCommand(entry)))
                 continue;
 
             string ownerKey = ResolveOwnerIconKey(entry);
