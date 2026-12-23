@@ -918,7 +918,7 @@ namespace Relic.Gameplay.Monster
                 if (skill?.TimelineNotation != TimelineActionType.Move || string.IsNullOrWhiteSpace(skill.RangeId))
                     continue;
 
-                ShowTimelineRange(null, skill.RangeId);
+                ShowSkillPreview(skill);
                 return;
             }
         }
@@ -932,12 +932,33 @@ namespace Relic.Gameplay.Monster
                 return;
             }
 
-            bool move = command.SkillData.TimelineNotation == TimelineActionType.Move || command.IsPortalMove;
-            ShowTimelineRange(command, move ? command.SkillData.RangeId : null);
+            ShowSkillPreview(command.SkillData, command);
         }
 
-        private void ShowTimelineRange(MonsterReservedCommand command, string movementRangeId)
+        private static bool UsesReservedPreview(MonsterSkillData skill) =>
+            skill.SkillId == NocturnAI.PortalSkillId ||
+            skill.SkillId == ArabellaAI.PositionPressureSkillId ||
+            skill.SkillId == ArabellaAI.SpawnEggSkillId;
+
+        private MonsterReservedCommand FindPreviewReservation(string skillId)
         {
+            var timeline = FindFirstObjectByType<BattleTimelineController>();
+            if (timeline == null) return null;
+            for (int slot = 0; slot < timeline.SlotCount; slot++)
+            {
+                var commands = timeline.GetMonsterCommands(slot);
+                if (commands == null) continue;
+                foreach (var action in commands)
+                    if (action != null && action.RuntimeId == RuntimeData.RuntimeId && action.SkillId == skillId)
+                        return action;
+            }
+            return null;
+        }
+
+        public void ShowSkillPreview(MonsterSkillData skill, MonsterReservedCommand command = null)
+        {
+            if (skill == null || BattleBossCinematicInputGate.IsBlocked)
+                return;
             FindHoverRangeReferences();
             if (RuntimeData == null || RuntimeData.IsDead || MainGridIndex < 0 ||
                 hoverRangePreview == null || hoverGridManager == null ||
@@ -946,7 +967,10 @@ namespace Relic.Gameplay.Monster
 
             HideAttackRangePreview();
             List<int> cells = new();
-            if (command?.IsPortalMove == true)
+            if (command == null && UsesReservedPreview(skill))
+                command = FindPreviewReservation(skill.SkillId);
+
+            if (skill.SkillId == NocturnAI.PortalSkillId || command?.IsPortalMove == true)
             {
                 int destination = NocturnAI.GetPortalDestinationGridIndex(command);
                 if (destination < 0 || destination >= hoverGridManager.Width * hoverGridManager.Height)
@@ -954,20 +978,26 @@ namespace Relic.Gameplay.Monster
 
                 cells.Add(destination);
             }
-            else if (command == null || movementRangeId != null)
+            else if (skill.TimelineNotation == TimelineActionType.Move)
             {
                 // Preview the full movement pattern, independent of the AI-selected destination.
                 cells = BattleRangeCalculator.GetSelectionRangeIndices(
-                    MainGridIndex, movementRangeId, DataManager.Instance?.RangeDatabase, hoverGridManager);
+                    MainGridIndex, skill.RangeId, DataManager.Instance?.RangeDatabase, hoverGridManager);
             }
-            else if (BattleAttackExecutionDirectionPolicy.ShouldPreserveMonsterTargetGrid(command.AttackSpatialPolicy))
+            else if (UsesReservedPreview(skill))
             {
+                if (command == null) return;
                 cells.AddRange(command.RangeGridIndices.Count > 0 ? command.RangeGridIndices : command.TargetGridIndices);
+            }
+            else if (MonsterAttackSpatialPolicyResolver.Resolve(skill.RangeId) == MonsterAttackSpatialPolicy.LockedTargetGrid)
+            {
+                cells = MonsterSkillRangeService.BuildForwardPreview(this, skill, hoverGridManager,
+                    RuntimeData.Direction == BattleDirection.Right);
             }
             else
             {
-                BattleDirection direction = command.HasForcedDirection ? command.ForcedDirection : RuntimeData.Direction;
-                cells = MonsterSkillRangeService.BuildRangeGridIndices(this, command.SkillData,
+                BattleDirection direction = command?.HasForcedDirection == true ? command.ForcedDirection : RuntimeData.Direction;
+                cells = MonsterSkillRangeService.BuildRangeGridIndices(this, skill,
                     hoverGridManager, direction == BattleDirection.Right, MainGridIndex);
             }
 

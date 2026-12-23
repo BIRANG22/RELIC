@@ -5,6 +5,31 @@ using UnityEngine;
 
 public static class MonsterSkillRangeService
 {
+    // Keep the impact shape intact before clipping it to the board. Never read the chosen target.
+    public static List<int> BuildForwardPreview(MonsterUnit monster, MonsterSkillData skill,
+        GridManager grid, bool facingRight)
+    {
+        RangeDatabase database = DataManager.Instance?.RangeDatabase;
+        var offsets = database?.Get(skill.RangeId)?.Positions;
+        if (offsets == null || offsets.Count == 0)
+            return new List<int>();
+
+        int minX = offsets[0].x;
+        foreach (Vector2Int offset in offsets)
+            minX = Mathf.Min(minX, offset.x);
+
+        Vector2Int center = grid.IndexToCoord(monster.MainGridIndex);
+        center.x += (facingRight ? 1 : -1) * (1 - minX);
+        List<int> cells = new();
+        foreach (Vector2Int offset in offsets)
+        {
+            Vector2Int cell = center + new Vector2Int(facingRight ? offset.x : -offset.x, offset.y);
+            if (grid.IsValidCoord(cell))
+                cells.Add(grid.CoordToIndex(cell));
+        }
+        return cells;
+    }
+
     public static List<int> BuildMoveRange(
         MonsterUnit monster,
         MonsterReservedCommand command, GridManager gridManager)

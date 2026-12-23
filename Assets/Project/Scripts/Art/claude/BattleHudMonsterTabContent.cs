@@ -168,7 +168,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
             BattleHudMonsterSkillIcon icon = skillIcons[i];
             icon.gameObject.SetActive(true);
             icon.gameObject.name = "MonsterSkillIcon_" + skills[i].SkillId;
-            icon.Bind(skills[i], skillTooltip);
+            icon.Bind(skills[i], skillTooltip, boundMonster);
         }
         SetActiveCount(skillIcons, skills.Count);
     }

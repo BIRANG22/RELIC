@@ -13,7 +13,7 @@ namespace Relic.Gameplay.Monster
     public class NocturnAI : MonsterAIBase
     {
         private const string MoveSkillId = "S_Monster_25";
-        private const string PortalSkillId = "S_Monster_26";
+        internal const string PortalSkillId = "S_Monster_26";
         internal const string ThrustSkillId = "S_Monster_27";
         internal const string SlashSkillId = "S_Monster_28";
         internal const string PullSkillId = "S_Monster_29";
