@@ -20,11 +20,6 @@ namespace Relic.Gameplay.Monster
         private SpriteRenderer[] timelineHoverHighlightRenderers;
         private YSortSprite timelineHoverHighlightSourceSorter;
 
-        [Header("Mouse Hover Attack Range")]
-        [SerializeField] private bool showAttackRangeOnHover = true;
-        [Tooltip("켜면 마우스 호버(월드/타임라인 아이콘)만으로도 공격범위를 보여 줍니다. 끄면 클릭 선택했을 때만 보여 줍니다.")]
-        [SerializeField] private bool showAttackRangeOnPointerHover = false;
-
         [Header("Reservation Visual")]
         [SerializeField] private bool dimMonsterDuringMoveTargetSelection = true;
         [SerializeField, Range(0f, 1f)] private float reservationAlpha = 0.45f;
@@ -603,9 +598,9 @@ namespace Relic.Gameplay.Monster
             // MonsterInfoCanvas가 패널 표시 시점에 전용 카메라 포커스를 처리하므로,
             // 여기서 카메라를 움직이면 두 이동이 겹쳐 포커스 위치가 다시 변경됩니다.
 
-            // 클릭으로 선택한 몬스터는 마우스가 빠져도 HUD와 행동 범위를 유지합니다.
+            // 클릭으로 선택한 몬스터는 마우스가 빠져도 HUD를 유지합니다.
             SetSelected(true);
-            ShowAttackRangePreview();
+            HideAttackRangePreview();
 
             if (diagnoseWorldClick) Debug.Log("[T03CLICK] PASS MonsterInfoSelectionChanged event sent", this);
             MonsterInfoSelectionChanged?.Invoke(this);
@@ -693,8 +688,6 @@ namespace Relic.Gameplay.Monster
                 if (hud != null)
                     hud.Show();
 
-                if (showAttackRangeOnPointerHover)
-                    ShowAttackRangePreview();
                 ShowStatusHoverTooltip();
                 return;
             }
@@ -709,11 +702,6 @@ namespace Relic.Gameplay.Monster
                 hud.Show();
             }
 
-            // 공격범위는 클릭 선택한 몬스터만 보여 줍니다. (showAttackRangeOnPointerHover로 예전 동작 복구 가능)
-            if (showAttackRangeOnPointerHover)
-                ShowAttackRangePreview();
-            else if (infoSelectedMonster == this)
-                ShowAttackRangePreviewIfHidden();
             ShowStatusHoverTooltip();
         }
 
@@ -737,11 +725,10 @@ namespace Relic.Gameplay.Monster
                 return;
             }
 
-            // 클릭 선택된 몬스터는 호버가 끝나도 HUD와 행동 범위를 유지합니다.
+            // 클릭 선택된 몬스터는 호버가 끝나도 HUD를 유지합니다.
             if (infoSelectedMonster == this)
             {
                 SetSelected(true);
-                ShowAttackRangePreviewIfHidden();
                 return;
             }
 
@@ -752,9 +739,7 @@ namespace Relic.Gameplay.Monster
                 if (!isTemporaryHUDVisible && hud != null)
                     hud.Hide();
 
-                // 다른 몬스터를 잠깐 호버했다면 클릭 선택된 몬스터의 범위를 다시 표시합니다.
                 infoSelectedMonster.SetSelected(true);
-                infoSelectedMonster.ShowAttackRangePreviewIfHidden();
                 return;
             }
 
@@ -764,51 +749,6 @@ namespace Relic.Gameplay.Monster
             DeselectCurrentMonster();
         }
 
-
-        // 이미 범위가 보이는 중이면 다시 그리지 않습니다. (호버 출입 때마다 퍼짐 애니메이션이 재생되지 않게)
-        private void ShowAttackRangePreviewIfHidden()
-        {
-            if (!isAttackRangePreviewVisible)
-                ShowAttackRangePreview();
-        }
-
-        private void ShowAttackRangePreview()
-        {
-            HideAttackRangePreview();
-
-            if (!showAttackRangeOnHover || RuntimeData == null || RuntimeData.IsDead)
-                return;
-
-            if (string.IsNullOrWhiteSpace(RuntimeData.AttackRangeId))
-                return;
-
-            FindHoverRangeReferences();
-
-            if (hoverRangePreview == null || hoverGridManager == null)
-                return;
-
-            if (reservationController != null && reservationController.IsSkillSelectionActive())
-                return;
-
-            if (DataManager.Instance == null || DataManager.Instance.RangeDatabase == null)
-                return;
-
-            bool facingRight = RuntimeData.Direction == BattleDirection.Right;
-            List<int> rangeIndices = MonsterSkillRangeService.BuildRangeGridIndices(
-                this,
-                RuntimeData.AttackRangeId,
-                hoverGridManager,
-                facingRight,
-                MainGridIndex,
-                DataManager.Instance.RangeDatabase);
-
-            if (rangeIndices.Count <= 0)
-                return;
-
-            hoverRangePreview.SetSpreadOrigin(MainGridIndex);
-            hoverRangePreview.ShowRangeCells(rangeIndices);
-            isAttackRangePreviewVisible = true;
-        }
 
         private void HideAttackRangePreview()
         {
@@ -902,37 +842,9 @@ namespace Relic.Gameplay.Monster
             return false;
         }
 
-        public void ShowOwnerMoveRangeFromTimeline()
-        {
-            if (RuntimeData == null || RuntimeData.IsDead)
-                return;
-
-            // Use the first movement skill of the current phase, even on an attack slot.
-            var database = DataManager.Instance?.MonsterSkillDatabase;
-            if (database == null)
-                return;
-
-            foreach (string id in RuntimeData.PossSkillIds)
-            {
-                MonsterSkillData skill = database.Get(id);
-                if (skill?.TimelineNotation != TimelineActionType.Move || string.IsNullOrWhiteSpace(skill.RangeId))
-                    continue;
-
-                ShowSkillPreview(skill);
-                return;
-            }
-        }
-
         public void ShowAttackRangePreviewFromTimeline(MonsterReservedCommand command = null)
         {
-            if (command?.SkillData == null)
-            {
-                if (showAttackRangeOnPointerHover || infoSelectedMonster == this)
-                    ShowAttackRangePreview();
-                return;
-            }
-
-            ShowSkillPreview(command.SkillData, command);
+            ShowSkillPreview(command?.SkillData, command);
         }
 
         private static bool UsesReservedPreview(MonsterSkillData skill) =>
@@ -1005,23 +917,18 @@ namespace Relic.Gameplay.Monster
                 return;
 
             hoverRangePreview.SetSpreadOrigin(MainGridIndex);
-            hoverRangePreview.ShowRangeCells(cells);
+            if (reservationController != null)
+            {
+                TimelineActionType action = command?.IsPortalMove == true || skill.SkillId == NocturnAI.PortalSkillId
+                    ? TimelineActionType.Move : skill.TimelineNotation;
+                hoverRangePreview.ShowRangeCells(cells, reservationController.GetHighlightColorForMonsterAction(action));
+            }
+            else
+                hoverRangePreview.ShowRangeCells(cells);
             isAttackRangePreviewVisible = true;
         }
 
-        public void HideAttackRangePreviewFromTimeline()
-        {
-            if (infoSelectedMonster == this)
-            {
-                ShowAttackRangePreview();
-                return;
-            }
-
-            HideAttackRangePreview();
-
-            if (infoSelectedMonster != null && infoSelectedMonster != this)
-                infoSelectedMonster.ShowAttackRangePreview();
-        }
+        public void HideAttackRangePreviewFromTimeline() => HideAttackRangePreview();
 
         public void SelectForInfoFromTimeline()
         {
@@ -1065,7 +972,7 @@ namespace Relic.Gameplay.Monster
             // 여기서 카메라를 움직이면 두 이동이 겹쳐 포커스 위치가 다시 변경됩니다.
 
             SetSelected(true);
-            ShowAttackRangePreview();
+            HideAttackRangePreview();
             MonsterInfoSelectionChanged?.Invoke(this);
         }
 

@@ -817,27 +817,11 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     {
         AnimateOwnerIconScale(true);
         ShowEnemyOwnerIconHUD();
-
-        if (hoveredEnemyOwnerIconMonster != null)
-        {
-            hoveredEnemyOwnerIconMonster.SetTimelineHoverHighlight(true);
-            hoveredEnemyOwnerIconMonster.ShowOwnerMoveRangeFromTimeline();
-        }
     }
 
     private void HideEnemyOwnerIconHover()
     {
         AnimateOwnerIconScale(false);
-
-        if (hoveredEnemyOwnerIconMonster == null)
-            hoveredEnemyOwnerIconMonster = FindEnemyOwnerIconMonster();
-
-        if (hoveredEnemyOwnerIconMonster != null)
-        {
-            hoveredEnemyOwnerIconMonster.SetTimelineHoverHighlight(false);
-            hoveredEnemyOwnerIconMonster.HideAttackRangePreviewFromTimeline();
-        }
-
         HideHoveredEnemyOwnerIconHUD();
     }
 
