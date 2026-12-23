@@ -34621,7 +34621,7 @@ GameObject:
   - component: {fileID: 8425095327606228921}
   - component: {fileID: 2638011529982413037}
   m_Layer: 0
-  m_Name: Vfx_Mon_B_02_2phase 1
+  m_Name: Vfx_Mon_B_02_2phase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69467,7 +69467,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc5c716a6a45da84bbd6877bc5176356, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  soundId: boss_arabella5
+  soundId: raikan.2phase
   volume: 1
   playDelay: 0
   playOnEnable: 1
