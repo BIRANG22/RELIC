@@ -5176,7 +5176,8 @@ public class BattleActionRunner
         if (LycanAI.IsLycan(command.MonsterId))
             monsterExecutionDirection = command.HasForcedDirection ? command.ForcedDirection : liveMonsterDirection;
         else if (command.SkillId == VespaAttackSkillId)
-            monsterExecutionDirection = ResolveVespaExecutionDirection(monster, command, monsterExecutionDirection);
+            monsterExecutionDirection = command.HasForcedDirection ? command.ForcedDirection :
+                ResolveVespaExecutionDirection(monster, command, monsterExecutionDirection);
 
         if (facing == null)
             facing = monster.GetComponentInChildren<BattleUnitFacing>(true);
@@ -5290,19 +5291,18 @@ public class BattleActionRunner
                             focusTargets.Add(recipient.transform);
                     }
                 }
-                // Muck's projectile impacts a reserved grid cell, even when
-                // the original character has moved away. Frame the monster
-                // and that fixed cell at the screen centre; do not use the
-                // normal ranged-caster-at-screen-edge camera composition.
-                Vector3 muckImpactPosition = Vector3.zero;
-                bool muckFixedImpact =
-                    string.Equals(command.MonsterId, MuckMonsterId, System.StringComparison.Ordinal) &&
-                    string.Equals(command.SkillId, MuckProjectileSkillId, System.StringComparison.Ordinal) &&
-                    TryGetGroundTargetedProjectilePosition(command, out muckImpactPosition);
-                if (muckFixedImpact)
+                // Range_m attacks reserve the centre first, even when the area is clipped
+                // at the board edge. Barrow's range origin is the shooter, not the impact.
+                if (command.SkillData.TimelineNotation == TimelineActionType.Attack &&
+                    command.SkillData.Target == TargetType.PlayerParty &&
+                    BattleAttackExecutionDirectionPolicy.ShouldPreserveMonsterTargetGrid(command.AttackSpatialPolicy) &&
+                    command.SkillId != BarrowDirectShotSkillId &&
+                    gridManager != null && command.RangeGridIndices != null && command.RangeGridIndices.Count > 0 &&
+                    command.RangeGridIndices[0] >= 0 && command.RangeGridIndices[0] < gridManager.Width * gridManager.Height)
                 {
+                    Vector3 impact = gridManager.GetWorldPositionByIndex(command.RangeGridIndices[0]);
                     yield return BattleCameraController.Instance.ZoomForActionTargets(
-                        monster.transform, null, false, true, muckImpactPosition);
+                        monster.transform, focusTargets, false, true, impact);
                 }
                 else
                 {
@@ -5409,7 +5409,12 @@ public class BattleActionRunner
             // 명중 대상이 없어도 몬스터의 공격 모션은 반드시 재생합니다.
             // 대상 부재는 피해 적용만 건너뛰며, 공격 시도 자체를 취소하지 않습니다.
             if (monsterAnimator != null)
-                monsterAnimator.PlayMonsterSkillAction(command);
+            {
+                // 곡사는 스킬 사운드 한 세트에 두 발의 타이밍이 모두 포함되어 있습니다.
+                bool playSkillSfx = hitIndex == 0 || command.MonsterId != BarrowMonsterId ||
+                    command.SkillId != BarrowArcShotSkillId;
+                monsterAnimator.PlayMonsterSkillAction(command, playSkillSfx);
+            }
 
             if (canPlayProjectileVfx)
                 yield return PlayMonsterProjectileVfxIfNeeded(monster, command, monsterAnimator);
@@ -5418,8 +5423,9 @@ public class BattleActionRunner
 
             if (!hasAliveTarget)
             {
+                // 빈 칸도 다음 타격 모션은 재생하고, 이번 타격의 피해와 피격 연출만 생략합니다.
                 yield return new WaitForSeconds(GetActiveActionBeatDelay());
-                yield break;
+                continue;
             }
 
             bool isRangedPresentation = ShouldSkipMonsterSkillCamera(command);

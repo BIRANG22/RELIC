@@ -623,10 +623,11 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         };
         var occupancy = new MonsterReservationOccupancy(gridManager, monsterUnits);
         var linkedMoves = new List<LinkedMoveRequest>();
+        var vespas = new List<MonsterUnit>();
 
-        for (int i = 0; i < monsterUnits.Count; i++)
+        // Keep spawn order intact for saves, but let Cinder see which cells will open.
+        foreach (MonsterUnit monsterUnit in monsterUnits.OrderBy(unit => unit != null && unit.UsesCinderAi))
         {
-            MonsterUnit monsterUnit = monsterUnits[i];
 
             if (monsterUnit == null || monsterUnit.RuntimeData == null)
                 continue;
@@ -636,10 +637,22 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
             if (runtime.IsDead)
                 continue;
 
-            // Only Cinder uses the earlier reservations to evaluate move candidates.
+            if (runtime.MonsterId == "Mon_05" && gridManager != null &&
+                monsterUnit.MainGridIndex >= 0 && !IsTutorialBattle1Map())
+            {
+                vespas.Add(monsterUnit);
+                continue;
+            }
+
+            // Cinder evaluates the earlier reservations before the joint charge search.
             bool usesCinderAi = monsterUnit.UsesCinderAi;
             if (usesCinderAi)
             {
+                if (linkedMoves.Count > 0)
+                {
+                    ReserveLinkedMonsterMoves(linkedMoves, occupancy, plans);
+                    linkedMoves.Clear();
+                }
                 CinderAI.SetPreviouslyVacatedCells(GetPreviouslyVacatedMonsterCells(monsterUnits, plans));
                 CinderAI.SetReservedDestinationCells(GetPreviouslyReservedMonsterDestinations(monsterUnits, plans));
             }
@@ -709,7 +722,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 ? tutorialFixedSlot
                 : runtime.MonsterId == "Mon_12_1" || runtime.MonsterId == "Mon_12_2"
                     ? 0
-                    : FindAvailableMonsterSlot(runtime, plans, plan.Actions);
+                    : FindAvailableMonsterSlot(monsterUnit, plans, plan.Actions, monsterUnits, occupancy);
 
             if (baseSlotIndex < 0)
             {
@@ -904,6 +917,8 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         }
 
         ReserveLinkedMonsterMoves(linkedMoves, occupancy, plans);
+        if (vespas.Count > 0)
+            ReserveVespaGroup(vespas, occupancy, plans);
         AssignMonsterMergedFlips(plans);
         return plans;
     }
@@ -1473,10 +1488,13 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
     }
 
     private int FindAvailableMonsterSlot(
-        MonsterRuntimeData runtime,
+        MonsterUnit unit,
         List<MonsterReservedCommandPlan> pendingPlans,
-        List<MonsterAIAction> actions)
+        List<MonsterAIAction> actions,
+        List<MonsterUnit> units,
+        MonsterReservationOccupancy occupancy)
     {
+        MonsterRuntimeData runtime = unit.RuntimeData;
         if (runtime == null)
             return -1;
 
@@ -1537,6 +1555,16 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         if (candidates.Count <= 0)
             return -1;
 
+        if (unit.UsesCinderAi)
+        {
+            MonsterAIAction move = actions.Find(a => a != null && a.SkillId == "S_Monster_13" &&
+                a.MoveOffset != Vector2Int.zero);
+            return PickCinderSlot(candidates, slot => move == null ||
+                (!occupancy.WouldCollide(unit, move.MoveOffset, slot, pendingPlans) &&
+                 !WouldCinderDestinationConflict(unit, move.MoveOffset, slot, units, pendingPlans)),
+                BattleRandom.Range);
+        }
+
         // 녹턴은 앞 슬롯 중심으로 예약합니다. 다른 몬스터의 확률은 변경하지 않습니다.
         // 시작 슬롯은 1~3번(60/35/5)이며, 후속 슬롯은 2~4번만 사용합니다.
         if (string.Equals(runtime.MonsterId, "Mon_10", System.StringComparison.OrdinalIgnoreCase))
@@ -1561,6 +1589,36 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
         int randomIndex = BattleRandom.Range(0, candidates.Count);
         return candidates[randomIndex];
+    }
+
+    private static int CinderSlotWeight(int index) => index switch
+    {
+        0 => 30,
+        1 => 50,
+        2 => 20,
+        _ => 0
+    };
+
+    internal static int PickCinderSlot(List<int> candidates, System.Predicate<int> canUseMove,
+        System.Func<int, int, int> range)
+    {
+        if (candidates.Count == 0) return -1;
+        // Only retry a different destination if no free slot can preserve this move.
+        var safe = candidates.FindAll(canUseMove);
+        if (safe.Count > 0) candidates = safe;
+        int total = 0;
+        foreach (int index in candidates)
+            total += CinderSlotWeight(index);
+        if (total == 0)
+            return candidates[range(0, candidates.Count)];
+
+        int roll = range(0, total);
+        foreach (int index in candidates)
+        {
+            roll -= CinderSlotWeight(index);
+            if (roll < 0) return index;
+        }
+        return -1;
     }
 
     private bool CanPlacePlanAtBaseSlot(

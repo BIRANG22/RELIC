@@ -6075,20 +6075,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071431
-    m_Localized: Blood Slash
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071432
-    m_Localized: Deal {E_MissingHPStrike} {E_Strike} to targets in the area.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071433
     m_Localized: Mighty Roar
     m_Metadata:
       m_Items: []
-  - m_Id: 39492348996071434
+  - m_Id: 39492348996071432
     m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {E_Knockback}
       for {ValueRate2} tiles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071433
+    m_Localized: Blood Slash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071434
+    m_Localized: Deal {E_MissingHPStrike} {E_Strike} to targets in the area.
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071435
@@ -6175,20 +6175,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071455
-    m_Localized: Sweep
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071456
-    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071457
     m_Localized: Ground Slam
     m_Metadata:
       m_Items: []
-  - m_Id: 39492348996071458
+  - m_Id: 39492348996071456
     m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area and apply {E_Knockback}
       for {ValueRate2} tiles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071457
+    m_Localized: Sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071458
+    m_Localized: Deal {ValueRate1} {E_Strike} to targets in the area.
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071459

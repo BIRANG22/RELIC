@@ -6145,20 +6145,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071431
-    m_Localized: Tajo sangriento
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071432
-    m_Localized: "Inflige {E_MissingHPStrike} de {E_Strike} en el \xE1rea."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071433
     m_Localized: Rugido poderoso
     m_Metadata:
       m_Items: []
-  - m_Id: 39492348996071434
+  - m_Id: 39492348996071432
     m_Localized: "Inflige {ValueRate1} de {E_Strike} en el \xE1rea y aplica {E_Knockback}
       durante {ValueRate2} casillas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071433
+    m_Localized: Tajo sangriento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071434
+    m_Localized: "Inflige {E_MissingHPStrike} de {E_Strike} en el \xE1rea."
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071435
@@ -6247,20 +6247,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071455
-    m_Localized: Barrido
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071456
-    m_Localized: "Inflige {ValueRate1} de {E_Strike} en el \xE1rea."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071457
     m_Localized: Golpe terrestre
     m_Metadata:
       m_Items: []
-  - m_Id: 39492348996071458
+  - m_Id: 39492348996071456
     m_Localized: "Inflige {ValueRate1} de {E_Strike} en el \xE1rea y aplica {E_Knockback}
       durante {ValueRate2} casillas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071457
+    m_Localized: Barrido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071458
+    m_Localized: "Inflige {ValueRate1} de {E_Strike} en el \xE1rea."
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071459

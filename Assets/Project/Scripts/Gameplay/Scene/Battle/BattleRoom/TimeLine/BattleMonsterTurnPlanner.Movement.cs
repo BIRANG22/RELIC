@@ -123,6 +123,203 @@ public partial class BattleMonsterTurnPlanner
         }
     }
 
+    private static bool Immobilized(MonsterUnit unit) => unit.RuntimeData.StatusEffects?.Exists(
+        effect => effect != null && effect.EffectId == "E_Bondage" && effect.Stack > 0) == true;
+
+    private sealed class VespaRoute
+    {
+        public Vector2Int[] Cells;
+        public int[] Moves;
+        public VespaRoute Previous;
+        public int Slot, Actor, Cost, Score;
+        public Vector2Int Step, Dash;
+        public const int Finished = 3;
+
+        public VespaRoute Advance(int slot, int actor, Vector2Int step, Vector2Int dash, Vector2Int end)
+        {
+            var next = new VespaRoute {
+                Previous = this, Slot = slot, Actor = actor, Step = step, Dash = dash,
+                Cells = (Vector2Int[])Cells.Clone(), Moves = (int[])Moves.Clone(),
+                Cost = Cost + slot + (step == Vector2Int.zero ? 0 : 10)
+            };
+            next.Cells[actor] = end;
+            next.Moves[actor] = dash != Vector2Int.zero ? Finished : Moves[actor] + 1;
+            return next;
+        }
+
+        public void Evaluate(HashSet<Vector2Int> targets, int reach)
+        {
+            Score = -Cost;
+            for (int i = 0; i < Cells.Length; i++)
+            {
+                if (Moves[i] == Finished) { Score += 100000; continue; }
+                int best = 1000;
+                foreach (var target in targets)
+                {
+                    var delta = target - Cells[i];
+                    int x = Mathf.Abs(delta.x);
+                    int distance = Mathf.Abs(delta.y) * 2 + (x == 0 ? 1 : Mathf.Max(0, x - reach));
+                    if (delta.y == 0 && x > 0)
+                    {
+                        foreach (var ally in Cells)
+                            if (ally.y == target.y && (ally.x - target.x) * (ally.x - Cells[i].x) < 0)
+                            {
+                                distance += 4;
+                                break;
+                            }
+                    }
+                    best = Mathf.Min(best, distance);
+                }
+                Score -= best * 100;
+            }
+        }
+    }
+
+    // Stop on the last free cell, never on the first unit struck.
+    private static bool TryVespaDash(Vector2Int origin, Vector2Int direction, int reach,
+        HashSet<Vector2Int> blocked, HashSet<Vector2Int> damageable, HashSet<Vector2Int> targets,
+        Vector2Int[] allies, int actor, out Vector2Int end)
+    {
+        end = origin;
+        for (int distance = 1; distance <= reach; distance++)
+        {
+            var cell = end + direction;
+            int occupant = Array.IndexOf(allies, cell);
+            if (occupant >= 0 && occupant != actor) return false;
+            if (targets.Contains(cell)) return true;
+            if (blocked.Contains(cell) || damageable.Contains(cell)) return false;
+            end = cell;
+        }
+        return false;
+    }
+
+    private void ReserveVespaGroup(List<MonsterUnit> group, MonsterReservationOccupancy occupancy,
+        List<MonsterReservedCommandPlan> plans)
+    {
+        var db = DataManager.Instance.MonsterSkillDatabase;
+        var move = db.Get("S_Monster_11");
+        var attack = db.Get("S_Monster_12");
+        if (move == null || attack == null || occupancy.Targets.Count == 0) return;
+        int reach = attack.GridMove > 0 ? attack.GridMove : gridManager.Width;
+        var steps = MonsterSkillRangeService.BuildRangeOffsets(move, true);
+        var directions = new[] { Vector2Int.left, Vector2Int.right };
+        var offsets = new Dictionary<MonsterUnit, Vector2Int>();
+        var initial = new VespaRoute {
+            Cells = group.ConvertAll(u => gridManager.IndexToCoord(u.MainGridIndex)).ToArray(),
+            Moves = new int[group.Count]
+        };
+        initial.Evaluate(occupancy.Targets, reach);
+        var routes = new List<VespaRoute> { initial };
+        int minimum = GetMonsterMinimumSlotIndex();
+        for (int slot = 0; slot < timelineController.SlotCount; slot++)
+        {
+            var blocked = occupancy.ProjectSlot(slot, plans, group, offsets);
+            routes.RemoveAll(route => Array.Exists(route.Cells, blocked.Contains));
+            if (slot < minimum || !IsSlotAvailableForMonster(group[0].RuntimeData, slot, plans)) continue;
+
+            // Waiting is legal, including while another monster clears a lane.
+            var next = new List<VespaRoute>(routes);
+            bool canWalk = timelineController.CanPlanEmptyMonsterSlot(slot, move);
+            bool canDash = timelineController.CanPlanEmptyMonsterSlot(slot, attack);
+            bool canCombine = timelineController.CanPlanEmptyMonsterSlot(slot, move, attack);
+            for (int i = 0; i < group.Count; i++)
+            {
+                var unit = group[i];
+                if (Immobilized(unit)) continue;
+
+                foreach (var route in routes)
+                {
+                    if (route.Moves[i] == VespaRoute.Finished) continue;
+                    var origin = route.Cells[i];
+                    if (canDash) AddDashes(Vector2Int.zero);
+                    if (!canWalk || route.Moves[i] >= 2) continue;
+                    foreach (var step in steps)
+                    {
+                        if (step == Vector2Int.zero || (step.x != 0 && step.y != 0)) continue;
+                        var end = origin + step;
+                        if (!gridManager.IsValidCoord(end)) continue;
+                        var cell = origin;
+                        var delta = new Vector2Int(Math.Sign(step.x), Math.Sign(step.y));
+                        while (cell != end)
+                        {
+                            cell += delta;
+                            if (blocked.Contains(cell) || occupancy.Targets.Contains(cell) ||
+                                Array.IndexOf(route.Cells, cell) >= 0) break;
+                            if (cell != end) continue;
+                            next.Add(route.Advance(slot, i, step, Vector2Int.zero, end));
+                            if (route.Moves[i] == 1 && canCombine) AddDashes(step);
+                        }
+                    }
+
+                    void AddDashes(Vector2Int step)
+                    {
+                        foreach (var dir in directions)
+                            if (TryVespaDash(origin + step, dir, reach, blocked, occupancy.Damageable,
+                                occupancy.Targets, route.Cells, i, out var end))
+                                next.Add(route.Advance(slot, i, step, dir, end));
+                    }
+                }
+            }
+
+            // Bound planning time on crowded maps. Keep the unchanged starting state as a fallback.
+            for (int n = routes.Count; n < next.Count; n++) next[n].Evaluate(occupancy.Targets, reach);
+            next.Sort((a, b) => b.Score.CompareTo(a.Score));
+            const int limit = 256;
+            if (next.Count > limit)
+            {
+                next.RemoveRange(limit, next.Count - limit);
+                if (routes.Contains(initial) && !next.Contains(initial)) next.Add(initial);
+            }
+            routes = next;
+        }
+
+        if (routes.Count == 0) return;
+        int ties = routes.FindAll(r => r.Score == routes[0].Score).Count;
+        var winner = routes[ties > 1 ? BattleRandom.Range(0, ties) : 0];
+        var actions = new Stack<VespaRoute>();
+        for (var r = winner; r.Previous != null; r = r.Previous) actions.Push(r);
+        var started = new HashSet<MonsterUnit>();
+        foreach (var r in actions)
+        {
+            var unit = group[r.Actor];
+            var origin = r.Previous.Cells[r.Actor];
+            bool first = started.Add(unit);
+            if (r.Step != Vector2Int.zero)
+            {
+                int horizontal = r.Step.x;
+                if (horizontal == 0 && first)
+                {
+                    foreach (var later in actions)
+                        if (later.Actor == r.Actor && (later.Dash.x != 0 || later.Step.x != 0))
+                        {
+                            horizontal = later.Dash.x != 0 ? later.Dash.x : later.Step.x;
+                            break;
+                        }
+                }
+                var facing = horizontal == 0 ? unit.RuntimeData.Direction :
+                    horizontal > 0 ? BattleDirection.Right : BattleDirection.Left;
+                if (first)
+                {
+                    unit.RuntimeData.Direction = facing;
+                    unit.GetComponentInChildren<BattleUnitFacing>(true)?.FaceRight(facing == BattleDirection.Right);
+                }
+                var action = new MonsterAIAction(move.SkillId, r.Step, MonsterAISlotPreference.Front,
+                    -1, 0, -1, horizontal != 0, facing);
+                plans.Add(new MonsterReservedCommandPlan(r.Slot, BuildMonsterCommand(unit, move, action)));
+            }
+            if (r.Dash == Vector2Int.zero) continue;
+            var direction = r.Dash.x > 0 ? BattleDirection.Right : BattleDirection.Left;
+            if (first)
+            {
+                unit.RuntimeData.Direction = direction;
+                unit.GetComponentInChildren<BattleUnitFacing>(true)?.FaceRight(direction == BattleDirection.Right);
+            }
+            var dash = new MonsterAIAction(attack.SkillId, Vector2Int.zero, MonsterAISlotPreference.Front,
+                1, 0, gridManager.CoordToIndex(origin + r.Step), true, direction);
+            plans.Add(new MonsterReservedCommandPlan(r.Slot, BuildMonsterCommand(unit, attack, dash)));
+        }
+    }
+
     private sealed class MonsterReservationOccupancy
     {
         private readonly GridManager grid;
@@ -130,6 +327,63 @@ public partial class BattleMonsterTurnPlanner
         private readonly Dictionary<MonsterUnit, List<Vector2Int>> footprints = new();
         private readonly HashSet<Vector2Int> players = new();
         private readonly HashSet<Vector2Int> terrain = new();
+
+        public readonly HashSet<Vector2Int> Targets = new();
+        public readonly HashSet<Vector2Int> Damageable = new();
+
+        public HashSet<Vector2Int> ProjectSlot(int slot, List<MonsterReservedCommandPlan> plans,
+            List<MonsterUnit> group, Dictionary<MonsterUnit, Vector2Int> offsets)
+        {
+            var blocked = new HashSet<Vector2Int>(terrain);
+            blocked.UnionWith(players);
+            foreach (var pair in footprints)
+                if (!group.Contains(pair.Key))
+                    foreach (var cell in pair.Value)
+                        blocked.Add(cell + OffsetOf(pair.Key, offsets));
+
+            foreach (var plan in plans)
+            {
+                var cmd = plan.Command;
+                if (plan.SlotIndex != slot || cmd?.UserRuntime == null ||
+                    !units.TryGetValue(cmd.UserRuntime, out var unit) || Immobilized(unit))
+                    continue;
+
+                var start = OffsetOf(unit, offsets);
+                var footprint = footprints[unit];
+                if (cmd.IsPortalMove || cmd.SkillId == ArabellaAI.LeapSkillId)
+                {
+                    if (cmd.RangeOriginGridIndex < 0) continue;
+                    int index = cmd.SkillId == ArabellaAI.LeapSkillId
+                        ? ArabellaLeapLandingResolver.Resolve(unit, grid, cmd.RangeOriginGridIndex)
+                        : cmd.RangeOriginGridIndex;
+                    if (index < 0) continue;
+                    var end = grid.IndexToCoord(index) - grid.IndexToCoord(unit.MainGridIndex);
+                    if (footprint.Exists(c => !grid.IsValidCoord(c + end) || terrain.Contains(c + end) ||
+                        players.Contains(c + end) || IsOccupiedByOther(c + end, unit, offsets))) continue;
+                    offsets[unit] = end;
+                    foreach (var cell in footprint) blocked.Add(cell + end);
+                    continue;
+                }
+
+                Vector2Int moved;
+                if (cmd.SkillId == LycanAI.ChargeSkill)
+                {
+                    var facing = cmd.HasForcedDirection ? cmd.ForcedDirection : unit.RuntimeData.Direction;
+                    int length = cmd.SkillData.GridMove > 0 ? cmd.SkillData.GridMove : grid.Width;
+                    moved = ProjectReservedMoveOffset(footprint, start,
+                        (facing == BattleDirection.Right ? Vector2Int.right : Vector2Int.left) * length,
+                        c => grid.IsValidCoord(c) && !terrain.Contains(c) && !players.Contains(c) &&
+                            !Damageable.Contains(c) && !IsOccupiedByOther(c, unit, offsets));
+                }
+                else if (TryGetMovingUnit(cmd, out _))
+                    moved = Trace(unit, cmd.MoveOffset, offsets);
+                else continue;
+
+                blocked.UnionWith(SweptCells(footprint, start, moved));
+                offsets[unit] = start + moved;
+            }
+            return blocked;
+        }
 
         public MonsterReservationOccupancy(GridManager gridManager, List<MonsterUnit> monsters)
         {
@@ -155,14 +409,22 @@ public partial class BattleMonsterTurnPlanner
 
             foreach (BattleCharacter player in Object.FindObjectsByType<BattleCharacter>(FindObjectsSortMode.None))
                 if (player != null && player.CurrentGridIndex >= 0)
+                {
                     players.Add(grid.IndexToCoord(player.CurrentGridIndex));
+                    if (player.RuntimeData != null && !player.RuntimeData.IsDead)
+                        Targets.Add(grid.IndexToCoord(player.CurrentGridIndex));
+                }
 
             var effects = Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
             if (effects != null)
             {
                 for (int index = 0; index < grid.Width * grid.Height; index++)
-                    if (effects.IsBlocked(index))
-                        terrain.Add(grid.IndexToCoord(index));
+                {
+                    if (effects.IsBlocked(index)) terrain.Add(grid.IndexToCoord(index));
+                    if (effects.HasDamageableEffect(index)) Damageable.Add(grid.IndexToCoord(index));
+                }
+                foreach (int index in effects.GetCharacterTargetGridIndices())
+                    if (index >= 0) Targets.Add(grid.IndexToCoord(index));
             }
         }
 
@@ -178,8 +440,7 @@ public partial class BattleMonsterTurnPlanner
                         continue;
 
                     // An immobilized unit cannot be assumed to vacate its cells.
-                    if (unit.RuntimeData.StatusEffects?.Exists(
-                        effect => effect != null && effect.EffectId == "E_Bondage" && effect.Stack > 0) == true)
+                    if (Immobilized(unit))
                         continue;
 
                     Vector2Int moved = Trace(unit, planned.Command.MoveOffset, departures);

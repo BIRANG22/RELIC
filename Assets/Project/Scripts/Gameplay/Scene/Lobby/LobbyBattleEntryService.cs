@@ -93,9 +93,14 @@ public static class LobbyBattleEntryService
         }
     }
 
+    private static bool enteringBattle;
+
     public static async Task<LobbyBattleEntryResult> EnterBattleAsync(
         LobbyBattleStartCommand command = null)
     {
+        if (enteringBattle)
+            return LobbyBattleEntryResult.Fail("Battle entry is already in progress.");
+
         if (DataManager.Instance == null)
             return LobbyBattleEntryResult.Fail("DataManager is missing.");
 
@@ -135,6 +140,31 @@ public static class LobbyBattleEntryService
         BattleRuntimeData battleRuntime =
             DataManager.Instance.BattleRuntimeStore?.GetOrCreate();
 
+        if (lobbyRuntime == null || battleRuntime == null)
+            return LobbyBattleEntryResult.Fail("Battle or lobby runtime is missing.");
+
+        var flow = SceneFlowManager.Instance;
+        bool covered = false;
+        enteringBattle = true;
+        try
+        {
+            // Cover the ready panel before Transfer clears the visible lobby loadout.
+            if (flow != null)
+                covered = await flow.CoverLobbyForBattleAsync();
+
+            return await TransferAndEnterAsync(lobbyRuntime, battleRuntime);
+        }
+        finally
+        {
+            enteringBattle = false;
+            if (covered && flow != null)
+                flow.CancelPendingBattleCover();
+        }
+    }
+
+    private static async Task<LobbyBattleEntryResult> TransferAndEnterAsync(
+        LobbyRuntimeData lobbyRuntime, BattleRuntimeData battleRuntime)
+    {
         LobbyBattleRuntimeTransferResult transferResult =
             new LobbyBattleRuntimeTransferService().Transfer(
                 lobbyRuntime,

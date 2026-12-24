@@ -20,14 +20,14 @@ MonoBehaviour:
     RepeatAttackSlots: 
   - ApplyToAllCharacters: 0
     CharacterId: Char_01
-    SkillId: S_Unique_102
+    SkillId: S_Unique_103
     AttackSlot: 1
     RepeatAttackSlots: 
   - ApplyToAllCharacters: 0
     CharacterId: Char_01
-    SkillId: S_Unique_103
-    AttackSlot: 1
-    RepeatAttackSlots: 02000000
+    SkillId: S_Unique_102
+    AttackSlot: 6
+    RepeatAttackSlots:
   - ApplyToAllCharacters: 0
     CharacterId: Char_02
     SkillId: S_Unique_201
@@ -80,12 +80,12 @@ MonoBehaviour:
     RepeatAttackSlots: 
   - ApplyToAllCharacters: 0
     CharacterId: Char_01
-    SkillId: S_Ability_102
+    SkillId: S_Ability_103
     AttackSlot: 2
     RepeatAttackSlots: 01000000
   - ApplyToAllCharacters: 0
     CharacterId: Char_01
-    SkillId: S_Ability_103
+    SkillId: S_Ability_102
     AttackSlot: 1
     RepeatAttackSlots: 
   - ApplyToAllCharacters: 0
