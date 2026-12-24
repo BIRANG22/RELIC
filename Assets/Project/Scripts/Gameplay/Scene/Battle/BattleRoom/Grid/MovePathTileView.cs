@@ -7,7 +7,9 @@ public enum MovePathTileKind
     Straight,
     Corner,
     CornerEnd,
-    End
+    End,
+    Start,
+    StartEnd
 }
 
 public enum MovePathTileDirection
@@ -207,6 +209,13 @@ public class MovePathTileView : MonoBehaviour
 
         switch (kind)
         {
+            case MovePathTileKind.Start:
+                AddSegment(builder, Vector2.zero, exitPoint, scaledBodyHalfWidth);
+                break;
+            case MovePathTileKind.StartEnd:
+                AddArrowSegment(builder, Vector2.zero, exitPoint, scaledBodyHalfWidth,
+                    scaledArrowHeadLength, scaledArrowHeadHalfWidth);
+                break;
             case MovePathTileKind.Corner:
                 AddCornerBody(builder, entryPoint, exitPoint, scaledBodyHalfWidth);
                 break;

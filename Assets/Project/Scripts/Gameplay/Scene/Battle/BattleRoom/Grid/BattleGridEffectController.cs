@@ -369,7 +369,9 @@ public class BattleGridEffectController : MonoBehaviour
             System.StringComparison.OrdinalIgnoreCase);
     }
 
-    public IReadOnlyList<int> GetCharacterTargetGridIndices()
+    public IReadOnlyList<int> GetCharacterTargetGridIndices() => GetTargetGridIndices(false);
+
+    public IReadOnlyList<int> GetTargetGridIndices(bool includeAllDamageable)
     {
         List<int> result = new();
         IReadOnlyList<BattleGridEffectPlacement> placements = state.GetPlacements();
@@ -378,7 +380,7 @@ public class BattleGridEffectController : MonoBehaviour
         {
             int gridIndex = placements[i].GridIndex;
 
-            if (IsCharacterTargetEffect(gridIndex))
+            if (includeAllDamageable ? HasDamageableEffect(gridIndex) : IsCharacterTargetEffect(gridIndex))
                 result.Add(gridIndex);
         }
 
@@ -622,7 +624,7 @@ public class BattleGridEffectController : MonoBehaviour
         return result;
     }
 
-    public BattleGridEffectApplyResult ApplyToMonster(int gridIndex, MonsterUnit monster)
+    public BattleGridEffectApplyResult ApplyToMonster(int gridIndex, MonsterUnit monster, bool suppressGridHit = false)
     {
         if (monster == null || monster.RuntimeData == null)
             return BattleGridEffectApplyResult.None;
@@ -645,7 +647,7 @@ public class BattleGridEffectController : MonoBehaviour
             BattleDamageTextPopupUI.ShowDamageWithArmorLoss(monster.transform, hpDamage, shieldDamage);
         }
 
-        PresentAppliedEffects(monster, result, monster.RuntimeData.CurrentHP > hpBefore);
+        PresentAppliedEffects(monster, result, monster.RuntimeData.CurrentHP > hpBefore, suppressGridHit);
         RemoveViewIfConsumed(result);
 
         if (result.Applied)
@@ -1016,7 +1018,8 @@ public class BattleGridEffectController : MonoBehaviour
     private void PresentAppliedEffects(
         Component target,
         BattleGridEffectApplyResult result,
-        bool hpRecovered)
+        bool hpRecovered,
+        bool suppressGridHit = false)
     {
         if (target == null || result == null || !result.Applied)
             return;
@@ -1030,7 +1033,7 @@ public class BattleGridEffectController : MonoBehaviour
         {
             if (ShouldPlayDeadPresentation(target))
                 animator.PlayDead();
-            else if (!IsDeadTarget(target))
+            else if (!suppressGridHit && !IsDeadTarget(target))
                 animator.PlayHit();
         }
 

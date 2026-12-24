@@ -802,14 +802,18 @@ public class PlayerSkillReservationController : MonoBehaviour
         if (timelineController == null)
             return;
 
-        int previewGridIndex =
-            timelineController.GetPreviewGridIndexAtSlotEnd(currentUserRuntime, currentSlotIndex);
+        bool moving = IsMoveSkillSelectionActive();
+        int insertion = moving ? timelineController.GetPendingPlayerInsertionIndex(currentSlotIndex) : -1;
+        int previewGridIndex = moving
+            ? timelineController.GetMoveSelectionOrigin(currentUserRuntime, currentSlotIndex)
+            : timelineController.GetPreviewGridIndexAtSlotEnd(currentUserRuntime, currentSlotIndex);
 
         if (previewGridIndex >= 0)
             currentCasterGridIndex = previewGridIndex;
 
-        currentCasterDirection =
-            timelineController.GetPreviewDirection(currentUserRuntime, currentSlotIndex);
+        currentCasterDirection = insertion >= 0
+            ? timelineController.GetPreviewDirectionBeforeCommand(currentUserRuntime, currentSlotIndex, insertion)
+            : timelineController.GetPreviewDirection(currentUserRuntime, currentSlotIndex);
     }
 
     private void PreviewGeneralSelectionSelectableCells()
@@ -848,6 +852,7 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private void PreviewMoveSelectableCells()
     {
+        CancelMoveDragReservation();
         currentMoveSelectableIndices.Clear();
         currentGeneralSelectionSelectableIndices.Clear();
         currentMovePathCandidatesByTargetIndex.Clear();
@@ -928,7 +933,6 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private void AddCurrentCasterSelfFlipCandidate(ISet<int> blockedDestinationGridIndices)
     {
-        RefreshCurrentCasterStateFromTimelinePreview();
 
         if (!IsCurrentCasterGridIndexValid())
             return;
@@ -1002,7 +1006,6 @@ public class PlayerSkillReservationController : MonoBehaviour
 
             if (currentMoveSelectableIndices.Contains(cell.Index))
             {
-                ShowMoveHoverPing(cell.Index);
                 ShowMovePathPreview(cell.Index);
             }
             else
@@ -1058,16 +1061,9 @@ public class PlayerSkillReservationController : MonoBehaviour
             Destroy(moveHoverCostImagesRoot);
     }
 
-    private void ShowMoveHoverPing(int gridIndex, int explicitMoveCost = -1)
+    private void ShowMoveHoverPing(int gridIndex, int moveCost)
     {
-        if (gridManager == null || (explicitMoveCost < 0 && !currentMoveSelectableIndices.Contains(gridIndex)))
-        {
-            HideMoveHoverPing();
-            return;
-        }
-
-        // 같은 그리드에 머무는 동안 VFX를 반복 생성하거나 재생하지 않습니다.
-        if (moveHoverPingGridIndex == gridIndex && explicitMoveCost < 0)
+        if (gridManager == null)
             return;
 
         HideMoveHoverPing();
@@ -1099,16 +1095,12 @@ public class PlayerSkillReservationController : MonoBehaviour
         }
 
         // VFX와 독립적으로 아이콘 및 숫자 이미지를 표시합니다.
-        ShowMoveHoverCostDisplay(gridIndex, gridWorldPosition, explicitMoveCost);
+        ShowMoveHoverCostDisplay(gridWorldPosition, moveCost);
         moveHoverPingGridIndex = gridIndex;
     }
 
-    private void ShowMoveHoverCostDisplay(
-        int gridIndex,
-        Vector3 gridWorldPosition,
-        int explicitMoveCost = -1)
+    private void ShowMoveHoverCostDisplay(Vector3 gridWorldPosition, int moveCost)
     {
-        int moveCost = explicitMoveCost >= 0 ? explicitMoveCost : GetMoveHoverCost(gridIndex);
         if (moveCost < 0)
         {
             if (moveHoverCostImagesRoot != null)
@@ -1212,18 +1204,6 @@ public class PlayerSkillReservationController : MonoBehaviour
         renderer.gameObject.SetActive(true);
     }
 
-    private int GetMoveHoverCost(int gridIndex)
-    {
-        if (gridIndex == currentCasterGridIndex)
-            return 0;
-
-        if (!currentMovePathCandidatesByTargetIndex.TryGetValue(gridIndex, out List<List<Vector2Int>> pathCandidates))
-            pathCandidates = BuildPreferredMovePathCandidates(gridIndex);
-
-        List<Vector2Int> movePath = GetFirstReservableMovePath(pathCandidates);
-        return movePath == null ? -1 : GetEffectiveMoveReservationCost(movePath);
-    }
-
     private static void ApplyMoveHoverYSort(
         Renderer renderer,
         float sortingWorldY,
@@ -1266,47 +1246,57 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private void ShowMovePathPreview(int gridIndex)
     {
-        isForcedDirectionalSkillHoverPathVisible = false;
-        EnsureMovePathPreview();
-
-        if (movePathPreview == null || gridManager == null)
-            return;
-
         if (gridIndex == currentCasterGridIndex)
         {
-            movePathPreview.Clear();
+            HideMovePathPreview();
+            if (moveHoverPingGridIndex != gridIndex)
+                ShowMoveHoverPing(gridIndex, 0);
             return;
         }
 
-        if (!currentMovePathCandidatesByTargetIndex.TryGetValue(gridIndex, out List<List<Vector2Int>> pathCandidates))
-            pathCandidates = BuildPreferredMovePathCandidates(gridIndex);
+        if (!currentMovePathCandidatesByTargetIndex.TryGetValue(gridIndex, out List<List<Vector2Int>> candidates))
+            candidates = BuildPreferredMovePathCandidates(gridIndex);
 
-        List<Vector2Int> movePath = GetFirstReservableMovePath(pathCandidates);
-
-        if (movePath == null || movePath.Count <= 0)
-        {
-            movePathPreview.Clear();
-            return;
-        }
-
-        movePathPreview.ShowPath(currentCasterGridIndex, movePath);
+        ShowMovePathPreview(GetFirstReservableMovePath(candidates), gridIndex, false);
     }
 
-    private void ShowMovePathPreview(IReadOnlyList<Vector2Int> movePath)
+    private void ShowMovePathPreview(IReadOnlyList<Vector2Int> path, int target, bool dragging)
     {
-        isForcedDirectionalSkillHoverPathVisible = false;
-        EnsureMovePathPreview();
-
-        if (movePathPreview == null)
-            return;
-
-        if (movePath == null || movePath.Count <= 0)
+        if (gridManager == null || !IsCurrentCasterGridIndexValid() || path == null)
         {
-            movePathPreview.Clear();
+            HideMovePathPreview();
+            HideMoveHoverPing();
             return;
         }
 
-        movePathPreview.ShowPath(currentCasterGridIndex, movePath);
+        Vector2Int end = gridManager.IndexToCoord(currentCasterGridIndex) + GetTotalMoveOffset(path);
+
+        if (!gridManager.IsValidCoord(end) || gridManager.CoordToIndex(end) != target)
+        {
+            HideMovePathPreview();
+            HideMoveHoverPing();
+            return;
+        }
+
+        isForcedDirectionalSkillHoverPathVisible = false;
+        EnsureMovePathPreview();
+        if (movePathPreview != null)
+        {
+            // The tile renderer expects one cardinal offset per cell, just like dragging.
+            IReadOnlyList<Vector2Int> steps = path;
+            for (int i = 0; i < path.Count; i++)
+            {
+                if (Mathf.Abs(path[i].x) + Mathf.Abs(path[i].y) == 1)
+                    continue;
+                steps = BuildMoveDragOffsets(BuildMoveDragCoordinates(
+                    gridManager.IndexToCoord(currentCasterGridIndex), path));
+                break;
+            }
+            movePathPreview.ShowPath(currentCasterGridIndex, steps);
+        }
+
+        if (dragging || moveHoverPingGridIndex != target)
+            ShowMoveHoverPing(target, path.Count == 0 ? 0 : GetEffectiveMoveReservationCost(path));
     }
 
     private void HideMovePathPreview()
@@ -1656,11 +1646,10 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
 
         List<Vector2Int> moveOffsets = BuildMoveDragOffsets(moveDragPathState.Coordinates);
-        ShowMovePathPreview(moveOffsets);
 
         Vector2Int endpoint = moveDragPathState.Coordinates[moveDragPathState.Coordinates.Count - 1];
         int endpointIndex = gridManager.CoordToIndex(endpoint);
-        ShowMoveHoverPing(endpointIndex, GetEffectiveMoveReservationCost(moveOffsets));
+        ShowMovePathPreview(moveOffsets, endpointIndex, true);
     }
 
     private void FinalizeMoveDragReservation()

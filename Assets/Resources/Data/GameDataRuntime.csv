@@ -35,7 +35,7 @@ Mon_10,0,녹턴,Elite,96,0,80,95,Item_010,0.5,,Range_18,S_Monster_25,S_Monster_2
 Mon_11,0,모르트,Elite,78,0,55,65,Item_011,0.5,,Range_18,S_Monster_30,S_Monster_31,S_Monster_32,S_Monster_33,,E_Necromancy,
 Mon_12_1,1,아라벨라,Boss,112,0,0,0,0,0,,Range_19,S_Monster_34,S_Monster_35,S_Monster_36,S_Monster_37,S_Monster_38,E_WebCreation,
 Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.69999999999999996,,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_Raid,E_Entanglement
-Mon_13_1,1,라이칸,Boss,108,0,0,0,0,0,,Range_18,S_Monster_42,S_Monster_43,S_Monster_44,S_Monster_45,,E_Wild,E_Trace,,
+Mon_13_1,1,라이칸,Boss,108,0,0,0,0,0,,Range_20,S_Monster_42,S_Monster_43,S_Monster_44,S_Monster_45,,E_Wild,E_Trace,,
 Mon_13_2,2,야수 라이칸,Boss,75,0,90,105,Item_013,0.69999999999999996,,Range_19,S_Monster_46,S_Monster_43,S_Monster_47,S_Monster_48,,E_Wild,E_Frenzy,,
 ,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,
@@ -209,7 +209,7 @@ S_Monster_38,고치 심기,Self,2,E_Spawn_Spider_Egg,1,1,0,Range_m_01,Debuff,자
 S_Monster_39,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001,
 S_Monster_40,사냥 강습,PlayerParty,1,E_Strike;E_Knockback,15;1,1;1,0,Range_18,Attack,"낙인으로 도약하여 범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_028,
 S_Monster_41,맹독 세례,PlayerParty,1,E_Strike;E_Poison,3;3,1;1,0,Range_13,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Poison}을 {ValueRate2} 부여한다.",icon_mon_skill_029,
-S_Monster_42,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001,
+S_Monster_42,이동,Self,1,E_Move,0,1,0,Range_20,Move,가까운 캐릭터 주변으로 1~2칸 접근한다.,icon_mon_skill_001,
 S_Monster_43,핏빛 송곳니,PlayerParty,2,E_Strike;E_Bleed,4;2,1;1,0,Range_11,Attack,"전방에 {ValueRate1}의 {E_Strike}를 주고, {E_Bleed}을 {ValueRate2} 부여한다.",icon_mon_skill_030,
 S_Monster_44,파고드는 발톱,PlayerParty,1,E_Strike;E_Bleed,10;1,1;1,0,Range_16,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Bleed}을 {ValueRate2} 부여한다.",icon_mon_skill_031,
 S_Monster_45,갈퀴의 잔영,PlayerParty,1,E_Strike;,6,2,0,Range_14,Attack,전방에 {ValueRate1}의 {E_Strike}를 {CountRate1}회 준다.,icon_mon_skill_032,

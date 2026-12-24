@@ -201,6 +201,48 @@ public partial class BattleMonsterTurnPlanner
                         !players.Contains(cell) && !IsOccupiedByOther(cell, mover, departures));
         }
 
+        public Vector2Int FindAlternative(
+            MonsterUnit mover, MonsterSkillData skill, Vector2Int requested, int slot,
+            List<MonsterReservedCommandPlan> plans, MonsterAIPlan plan)
+        {
+            // 전용 회피 및 연계 이동은 각 AI의 후보 선택 규칙을 유지한다.
+            if (skill.SkillId == ArabellaAI.MoveSkillId)
+                return Vector2Int.zero;
+
+            var departures = ProjectBeforeSlot(slot, plans);
+            Vector2Int origin = grid.IndexToCoord(mover.MainGridIndex) + OffsetOf(mover, departures);
+            Vector2Int goal = origin + requested;
+            bool muck = skill.SkillId == "S_Monster_01";
+            if (muck)
+            {
+                var shot = plan.Actions.Find(a => a != null && a.SkillId == "S_Monster_02");
+                if (shot?.ExplicitRangeGridIndices != null && shot.ExplicitRangeGridIndices.Count > 0)
+                    goal = grid.IndexToCoord(shot.ExplicitRangeGridIndices[0]);
+            }
+
+            var offsets = MonsterSkillRangeService.BuildRangeOffsets(
+                skill, mover.RuntimeData.Direction == BattleDirection.Right);
+            int bestScore = int.MaxValue;
+            Vector2Int best = Vector2Int.zero;
+            foreach (Vector2Int step in offsets)
+            {
+                if (step == Vector2Int.zero || step == requested ||
+                    (!muck && step.x * requested.x + step.y * requested.y < 0) ||
+                    Trace(mover, step, departures) != step ||
+                    WouldCollide(mover, step, slot, plans, departures))
+                    continue;
+
+                Vector2Int remaining = goal - origin - step;
+                int score = remaining.sqrMagnitude;
+                if (score >= bestScore)
+                    continue;
+
+                bestScore = score;
+                best = step;
+            }
+            return best;
+        }
+
         public bool WouldCollide(
             MonsterUnit mover, Vector2Int offset, int slot, List<MonsterReservedCommandPlan> plans,
             Dictionary<MonsterUnit, Vector2Int> departures = null, bool checkPlayerCells = false)
@@ -210,6 +252,24 @@ public partial class BattleMonsterTurnPlanner
 
             departures ??= ProjectBeforeSlot(slot, plans);
             var proposed = SweptCells(cells, OffsetOf(mover, departures), offset);
+            // 한 칸 대각선은 실제 실행과 같은 축 순서로 지나가는 칸만 검사한다.
+            if (Mathf.Abs(offset.x) == 1 && Mathf.Abs(offset.y) == 1)
+            {
+                if (Trace(mover, offset, departures) != offset)
+                    return true;
+
+                Vector2Int horizontal = new Vector2Int(offset.x, 0);
+                Vector2Int first = Trace(mover, horizontal, departures) == horizontal
+                    ? horizontal : new Vector2Int(0, offset.y);
+                proposed.Clear();
+                foreach (Vector2Int origin in cells)
+                {
+                    Vector2Int start = origin + OffsetOf(mover, departures);
+                    proposed.Add(start);
+                    proposed.Add(start + first);
+                    proposed.Add(start + offset);
+                }
+            }
             foreach (Vector2Int cell in proposed)
                 if (IsOccupiedByOther(cell, mover, departures) || checkPlayerCells && players.Contains(cell))
                     return true;
