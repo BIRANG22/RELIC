@@ -908,9 +908,8 @@ namespace Relic.Gameplay.Monster
             }
             else
             {
-                BattleDirection direction = command?.HasForcedDirection == true ? command.ForcedDirection : RuntimeData.Direction;
                 cells = MonsterSkillRangeService.BuildRangeGridIndices(this, skill,
-                    hoverGridManager, direction == BattleDirection.Right, MainGridIndex);
+                    hoverGridManager, RuntimeData.Direction == BattleDirection.Right, MainGridIndex);
             }
 
             if (cells.Count == 0)

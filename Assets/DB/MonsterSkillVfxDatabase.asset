@@ -1453,7 +1453,7 @@ MonoBehaviour:
       proxySortingOrderOffset: 0
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
-    spawnVfxOnEachTargetGrid: 0
+    spawnVfxOnEachTargetGrid: 1
     projectileVfx:
       missilePrefab: {fileID: 0}
       impactPrefab: {fileID: 2722526190595881914, guid: 6d53261516369fd4bada4d255d96e421, type: 3}

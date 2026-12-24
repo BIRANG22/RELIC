@@ -6359,6 +6359,32 @@ public class BattleTimelineController : MonoBehaviour
         }
     }
 
+    public int GetMoveSelectionOrigin(CharacterRuntimeData runtime, int slotIndex)
+    {
+        if (runtime == null || slotIndex < 0)
+            return -1;
+
+        int insertion = GetPendingPlayerInsertionIndex(slotIndex);
+        // Walk backwards from the insertion point, using the same moves as the ghost.
+        for (int slot = slotIndex; slot >= 0; slot--)
+        {
+            var commands = GetPlayerCommands(slot);
+            if (commands == null)
+                continue;
+
+            int end = slot == slotIndex && insertion >= 0
+                ? Mathf.Min(insertion, commands.Count) : commands.Count;
+            for (int i = end - 1; i >= 0; i--)
+            {
+                if (IsGhostMoveCommandForRuntime(commands[i], runtime.CharacterId))
+                    return commands[i].PreviewMoveGridIndex;
+            }
+        }
+
+        int current = GetCurrentBattleCharacterGridIndex(runtime.CharacterId);
+        return current >= 0 ? current : GetRuntimeStartGridIndex(runtime.CharacterId);
+    }
+
     public int GetPreviewGridIndexBeforeCommand(
     CharacterRuntimeData runtimeData,
     int targetSlotIndex,

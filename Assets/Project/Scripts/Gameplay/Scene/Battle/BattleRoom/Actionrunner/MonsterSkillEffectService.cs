@@ -163,27 +163,61 @@ public class MonsterSkillEffectService
                 rearAttackSnapshot);
         }
 
-        ApplyDamageToCharacterGridEffects(command, mode, hitIndex);
-    }
-
-    private void ApplyDamageToCharacterGridEffects(
-        MonsterReservedCommand command,
-        EffectExecutionMode mode,
-        int hitIndex)
-    {
-        if (command == null || command.SkillData == null ||
-            mode == EffectExecutionMode.NonDamage ||
-            ((command.RangeGridIndices == null || command.RangeGridIndices.Count == 0) &&
-             (command.TargetGridIndices == null || command.TargetGridIndices.Count == 0)) ||
-            string.IsNullOrWhiteSpace(command.SkillData.EffectIds))
-        {
+        if (mode == EffectExecutionMode.NonDamage || !HasDamageHitEffect(command))
             return;
-        }
 
         BattleGridEffectController controller =
             Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
+        if (controller != null)
+            ApplyObstacleDamage(command, mode, hitIndex, controller, GetHitGrids(command, controller));
+    }
 
-        if (controller == null)
+    private static IReadOnlyList<int> GetHitGrids(
+        MonsterReservedCommand command, BattleGridEffectController controller)
+    {
+        // 전체 공격의 유닛 목록에는 Object 타입 장애물 칸이 빠져 있다.
+        if (command.SkillData.RangeId == "Range_All")
+            return controller.GetTargetGridIndices(includeAllDamageable: true);
+
+        return command.RangeGridIndices != null && command.RangeGridIndices.Count > 0
+            ? command.RangeGridIndices
+            : command.TargetGridIndices;
+    }
+
+    private static bool CanHitObstacle(
+        MonsterReservedCommand command, BattleGridEffectController controller, int index)
+    {
+        return controller.HasDamageableEffect(index) &&
+               controller.CanMonsterDamageEffect(index, command.RuntimeId);
+    }
+
+    public bool HasObstacleTarget(MonsterReservedCommand command, BattleGridEffectController controller)
+    {
+        if (controller == null || !HasDamageHitEffect(command))
+            return false;
+
+        IReadOnlyList<int> grids = GetHitGrids(command, controller);
+        if (grids != null)
+        {
+            for (int i = 0; i < grids.Count; i++)
+                if (CanHitObstacle(command, controller, grids[i]))
+                    return true;
+        }
+        return false;
+    }
+
+    public void ApplyDashObstacleDamage(
+        MonsterReservedCommand command, int gridIndex, BattleGridEffectController controller)
+    {
+        if (controller != null && HasDamageHitEffect(command))
+            ApplyObstacleDamage(command, EffectExecutionMode.All, -1, controller, new[] { gridIndex });
+    }
+
+    private void ApplyObstacleDamage(
+        MonsterReservedCommand command, EffectExecutionMode mode, int hitIndex,
+        BattleGridEffectController controller, IReadOnlyList<int> hitGrids)
+    {
+        if (hitGrids == null || hitGrids.Count == 0)
             return;
 
         string[] effectIds = command.SkillData.EffectIds.Split(';');
@@ -210,20 +244,12 @@ public class MonsterSkillEffectService
                 if (damage <= 0)
                     continue;
 
-                // 실제 공격 범위에 있는 체력형 장애물을 타격합니다.
-                // TargetGridIndices는 플레이어/Character 타입만 포함할 수 있으므로
-                // Object 타입 잔해 등이 누락되지 않도록 RangeGridIndices를 우선 사용합니다.
-                IReadOnlyList<int> hitGrids = command.RangeGridIndices != null &&
-                                               command.RangeGridIndices.Count > 0
-                    ? command.RangeGridIndices
-                    : command.TargetGridIndices;
                 HashSet<int> damagedGrids = new HashSet<int>();
                 for (int targetIndex = 0; targetIndex < hitGrids.Count; targetIndex++)
                 {
                     int gridIndex = hitGrids[targetIndex];
                     if (!damagedGrids.Add(gridIndex) ||
-                        !controller.HasDamageableEffect(gridIndex) ||
-                        !controller.CanMonsterDamageEffect(gridIndex, command.RuntimeId))
+                        !CanHitObstacle(command, controller, gridIndex))
                         continue;
 
                     controller.TryDamageEffect(gridIndex, damage, out _);

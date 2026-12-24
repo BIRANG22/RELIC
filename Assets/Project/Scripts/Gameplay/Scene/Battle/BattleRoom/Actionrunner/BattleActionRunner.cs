@@ -1407,7 +1407,7 @@ public class BattleActionRunner
         }
     }
 
-    private IEnumerator MoveMonsterBySteps(MonsterUnit monster, Vector2Int offset)
+    private IEnumerator MoveMonsterBySteps(MonsterUnit monster, Vector2Int offset, bool suppressGridHit = false)
     {
         int steps = Mathf.Abs(offset.x) + Mathf.Abs(offset.y);
         if (steps <= 0) yield break;
@@ -1424,7 +1424,7 @@ public class BattleActionRunner
             monster.MoveOccupiedCells(step, gridManager);
             ApplyMonsterBleedForMovedCells(monster, 1);
             if (monster.RuntimeData.IsDead) yield break;
-            ApplyGridEffectsToMonster(entered, monster);
+            ApplyGridEffectsToMonster(entered, monster, suppressGridHit);
 
         }
     }
@@ -1452,7 +1452,8 @@ public class BattleActionRunner
 
     private void ApplyGridEffectsToMonster(
         IReadOnlyList<int> gridIndices,
-        MonsterUnit monster)
+        MonsterUnit monster,
+        bool suppressGridHit = false)
     {
         if (gridIndices == null || monster == null || monster.RuntimeData == null)
             return;
@@ -1464,7 +1465,7 @@ public class BattleActionRunner
 
         for (int i = 0; i < gridIndices.Count; i++)
         {
-            controller.ApplyToMonster(gridIndices[i], monster);
+            controller.ApplyToMonster(gridIndices[i], monster, suppressGridHit);
 
             if (monster.RuntimeData.IsDead)
                 break;
@@ -4432,15 +4433,9 @@ public class BattleActionRunner
 
             // 첫 이동 칸이 이미 다른 유닛에게 점유되어 있다면 한 칸도 이동하지 않고 즉시 충돌합니다.
             // 이동자와 해당 칸을 점유한 유닛 모두 충돌 고정 피해를 받습니다.
-            // 신더의 대각선 이동은 가로/세로 중 통과 가능한 순서를 선택해야 합니다.
-            // 즉시 충돌 검사에서는 가로 첫 칸만 확인하므로 빈 대각선 목적지에도
-            // 캐릭터가 옆에 있다는 이유로 충돌할 수 있습니다. 해당 경우는
-            // ResolveMonsterMove의 양쪽 경로 비교에 맡깁니다.
-            bool isCinderDiagonalMove =
-                string.Equals(command.MonsterId, CinderMonsterId, System.StringComparison.Ordinal) &&
-                string.Equals(command.SkillId, "S_Monster_13", System.StringComparison.Ordinal) &&
-                moveOffset.x != 0 && moveOffset.y != 0;
-            if (!isCinderDiagonalMove && TryHandleImmediateMonsterUnitCollision(monster, moveOffset))
+            // 대각선은 두 축 순서를 모두 비교한 뒤 실제로 막힌 경로에서만 충돌한다.
+            bool diagonal = moveOffset.x != 0 && moveOffset.y != 0;
+            if (!diagonal && TryHandleImmediateMonsterUnitCollision(monster, moveOffset))
             {
                 hudService.RefreshHUDs();
                 yield return new WaitForSeconds(GetActiveActionBeatDelay());
@@ -5571,7 +5566,7 @@ public class BattleActionRunner
 
         // 그리드 지정 공격만 예약 목표를 유지합니다.
         // 그 외 공격은 예약 범위 캐시와 무관하게 실제 위치와 실행 직전 방향으로 다시 계산합니다.
-        if (BattleAttackExecutionDirectionPolicy.ShouldPreserveMonsterTargetGrid(
+        if (!isBarrowDirectShot && BattleAttackExecutionDirectionPolicy.ShouldPreserveMonsterTargetGrid(
                 command.AttackSpatialPolicy))
         {
             return;
@@ -5589,7 +5584,7 @@ public class BattleActionRunner
                 command.SkillData,
                 gridManager,
                 facingRight,
-                command.RangeOriginGridIndex
+                isBarrowDirectShot ? monster.MainGridIndex : command.RangeOriginGridIndex
             );
 
         List<int> targetGridIndices =
@@ -5600,39 +5595,30 @@ public class BattleActionRunner
 
         if (isBarrowDirectShot && gridManager != null)
         {
-            // 장애물은 관통하되, 발사 방향에서 가장 먼저 만나는 살아 있는 캐릭터만 타격합니다.
-            // 이동 후 위치와 피격에 따른 실제 방향을 기준으로 매 실행 시 갱신합니다.
-            int origin = monster.MainGridIndex;
-            if (origin >= 0)
+            // 첫 충돌 칸만 남겨 장애물이 파괴돼도 뒤쪽으로 피해가 이어지지 않게 한다.
+            BattleGridEffectController controller = ResolveGridEffectController();
+            targetGridIndices.Clear();
+            if (monster.MainGridIndex >= 0)
             {
-                Vector2Int originCoord = gridManager.IndexToCoord(origin);
-                BattleCharacter[] characters = UnityEngine.Object.FindObjectsByType<BattleCharacter>(
-                    FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-                int closestGrid = -1;
-                int closestDistance = int.MaxValue;
-                for (int i = 0; i < characters.Length; i++)
+                Vector2Int step = facingRight ? Vector2Int.right : Vector2Int.left;
+                Vector2Int cell = gridManager.IndexToCoord(monster.MainGridIndex) + step;
+                for (; gridManager.IsValidCoord(cell); cell += step)
                 {
-                    BattleCharacter character = characters[i];
-                    if (character == null || character.RuntimeData == null ||
-                        character.RuntimeData.IsDead || character.CurrentGridIndex < 0)
+                    int index = gridManager.CoordToIndex(cell);
+                    if (!rangeGridIndices.Contains(index))
                         continue;
 
-                    Vector2Int coordinate = gridManager.IndexToCoord(character.CurrentGridIndex);
-                    int dx = coordinate.x - originCoord.x;
-                    if (coordinate.y != originCoord.y ||
-                        (facingRight ? dx <= 0 : dx >= 0))
-                        continue;
-                    int distance = Mathf.Abs(dx);
-                    if (distance >= closestDistance || !rangeGridIndices.Contains(character.CurrentGridIndex))
-                        continue;
-                    closestDistance = distance;
-                    closestGrid = character.CurrentGridIndex;
+                    if (FindPlayerAtGrid(index) != null ||
+                        (controller != null && controller.HasDamageableEffect(index)))
+                    {
+                        targetGridIndices.Add(index);
+                        break;
+                    }
                 }
-
-                targetGridIndices.Clear();
-                if (closestGrid >= 0)
-                    targetGridIndices.Add(closestGrid);
             }
+
+            rangeGridIndices.Clear();
+            rangeGridIndices.AddRange(targetGridIndices);
         }
 
         command.SetRangeResult(rangeGridIndices, targetGridIndices);
@@ -5754,7 +5740,7 @@ public class BattleActionRunner
         {
             case TargetType.PlayerParty:
                 return FindFirstAlivePlayerTarget(command) != null ||
-                       HasCharacterGridEffectTarget(command);
+                       monsterSkillEffectService.HasObstacleTarget(command, ResolveGridEffectController());
 
             case TargetType.EnemyParty:
                 return FindFirstAliveMonsterTarget(command, caster) != null;
@@ -5767,25 +5753,6 @@ public class BattleActionRunner
             default:
                 return true;
         }
-    }
-
-    private bool HasCharacterGridEffectTarget(MonsterReservedCommand command)
-    {
-        if (command == null || command.TargetGridIndices == null)
-            return false;
-
-        BattleGridEffectController controller = ResolveGridEffectController();
-
-        if (controller == null)
-            return false;
-
-        for (int i = 0; i < command.TargetGridIndices.Count; i++)
-        {
-            if (controller.IsCharacterTargetEffect(command.TargetGridIndices[i]))
-                return true;
-        }
-
-        return false;
     }
 
     private static bool ShouldControlAttackPlaneForPlayerSkill(PlayerReservedCommand command)
@@ -6534,7 +6501,7 @@ public class BattleActionRunner
                 dashCamera.BeginDashAttackFollow(dashTarget);
             try
             {
-                yield return MoveMonsterBySteps(monster, finalOffset);
+                yield return MoveMonsterBySteps(monster, finalOffset, suppressGridHit: true);
             }
             finally
             {
@@ -6657,7 +6624,7 @@ public class BattleActionRunner
             BattleGridEffectController gridEffectController = ResolveGridEffectController();
 
             if (gridEffectController != null &&
-                gridEffectController.IsCharacterTargetEffect(targetIndex))
+                gridEffectController.HasDamageableEffect(targetIndex))
             {
                 blockingCharacterGridEffectIndex = targetIndex;
                 return true;
@@ -6799,20 +6766,7 @@ public class BattleActionRunner
         if (command == null || gridIndex < 0)
             return;
 
-        BattleGridEffectController controller = ResolveGridEffectController();
-
-        if (controller == null ||
-            !controller.IsCharacterTargetEffect(gridIndex) ||
-            !controller.CanMonsterDamageEffect(gridIndex, command.RuntimeId))
-        {
-            return;
-        }
-
-        int damage = Mathf.Max(0, damageService.GetMonsterDamage(command)) +
-            BattleDamageModifierUtility.GetWildDamageBonus(command.UserRuntime);
-
-        if (damage > 0)
-            controller.TryDamageEffect(gridIndex, damage, out _);
+        monsterSkillEffectService.ApplyDashObstacleDamage(command, gridIndex, ResolveGridEffectController());
     }
 
     private void ApplyMonsterDashDamage(

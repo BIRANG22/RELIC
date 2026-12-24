@@ -22,7 +22,8 @@ namespace Relic.Gameplay.Monster
             if (monsterUnit == null || monsterUnit.RuntimeData == null || gridManager == null)
                 return plan;
 
-            int targetGridIndex = FindNearestCharacterTargetGridIndex(monsterUnit, gridManager);
+            BattleCharacter nearest = FindNearestPlayer(monsterUnit, gridManager);
+            int targetGridIndex = nearest != null ? nearest.CurrentGridIndex : -1;
             if (targetGridIndex < 0)
                 return plan;
 

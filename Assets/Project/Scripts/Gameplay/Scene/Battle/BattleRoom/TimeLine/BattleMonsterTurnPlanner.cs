@@ -723,6 +723,15 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
             Dictionary<int, int> resolvedGroupSlots = new Dictionary<int, int>();
             bool isLycan = LycanAI.IsLycan(runtime.MonsterId);
             int lastLycanSlotIndex = 0;
+            int[] phaseTwoSlots = null;
+            if (runtime.MonsterId == BossPhaseTransition.LycanPhaseTwoMonsterId)
+            {
+                var available = new List<int>();
+                for (int slot = GetMonsterMinimumSlotIndex(); slot < timelineController.SlotCount; slot++)
+                    if (IsSlotCompletelyEmpty(slot, plans))
+                        available.Add(slot);
+                phaseTwoSlots = AssignPhaseTwoSlots(plan.Actions, available);
+            }
 
             for (int actionIndex = 0; actionIndex < plan.Actions.Count; actionIndex++)
             {
@@ -757,9 +766,31 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                     continue;
                 }
 
+                if (phaseTwoSlots != null && phaseTwoSlots[actionIndex] < 0)
+                    continue;
+
+                if (isLycan && action.RangeOriginCasterGridIndex >= 0 &&
+                    !plans.Exists(p => p.Command.UserRuntime == runtime && p.Command.SkillId == LycanAI.ChargeSkill) &&
+                    action.RangeOriginGridIndex == action.RangeOriginCasterGridIndex)
+                {
+                    // 대체 이동이나 이동 생략 후에도 공격 방향은 유지하고 시전 위치만 보정한다.
+                    Vector2Int projected = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
+                    foreach (var previous in plans)
+                        if (previous.Command.UserRuntime == runtime &&
+                            previous.Command.SkillData?.TimelineNotation == TimelineActionType.Move)
+                            projected += previous.Command.MoveOffset;
+                    if (gridManager.IsValidCoord(projected))
+                    {
+                        action.RangeOriginGridIndex = gridManager.CoordToIndex(projected);
+                        action.RangeOriginCasterGridIndex = action.RangeOriginGridIndex;
+                    }
+                }
+
                 MonsterReservedCommand command = BuildMonsterCommand(monsterUnit, skillData, action);
 
-                int slotIndex = ResolveMonsterActionSlot(baseSlotIndex, action, plans, runtime, lastLycanSlotIndex);
+                int slotIndex = phaseTwoSlots != null
+                    ? phaseTwoSlots[actionIndex]
+                    : ResolveMonsterActionSlot(baseSlotIndex, action, plans, runtime, lastLycanSlotIndex);
                 if (action.SameSlotGroup >= 0 &&
                     action.SlotPreference == MonsterAISlotPreference.SameSlot &&
                     resolvedGroupSlots.TryGetValue(action.SameSlotGroup, out int groupedSlot))
@@ -774,13 +805,6 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 if (!IsSlotAvailableForMonster(runtime, slotIndex, plans))
                     continue;
 
-                // 일반 몬스터는 다른 몬스터의 현재 위치 및 예약 이동 경로와 겹치는 이동을 방지합니다.
-                // 블롭(Mon_02)은 캐릭터가 비운 칸으로 양쪽에서 진입할 수 있으므로
-                // 예약 자체를 버리지 않고 실행 시점의 점유 검사 및 충돌 처리에 맡깁니다.
-                // 포탈 이동과 강제 이동의 기존 규칙은 그대로 유지합니다.
-                bool isBlobMove =
-                    string.Equals(runtime.MonsterId, "Mon_02", System.StringComparison.Ordinal) &&
-                    string.Equals(skillData.SkillId, "S_Monster_03", System.StringComparison.Ordinal);
                 bool isCinderMove =
                     string.Equals(runtime.MonsterId, "Mon_06", System.StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(skillData.SkillId, "S_Monster_13", System.StringComparison.Ordinal);
@@ -790,8 +814,9 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 {
                     HashSet<int> rejected = new HashSet<int>();
                     for (int attempt = 0; attempt < 8 &&
-                         WouldCinderDestinationConflict(monsterUnit, action.MoveOffset,
-                             slotIndex, monsterUnits, plans); attempt++)
+                         (WouldCinderDestinationConflict(monsterUnit, action.MoveOffset,
+                             slotIndex, monsterUnits, plans) ||
+                          occupancy.WouldCollide(monsterUnit, action.MoveOffset, slotIndex, plans)); attempt++)
                     {
                         Vector2Int blockedCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex) + action.MoveOffset;
                         if (gridManager.IsValidCoord(blockedCoord))
@@ -840,17 +865,23 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                     }
                 }
 
-                if (!isBlobMove &&
-                    !action.IsPortalMove &&
-                    skillData.TimelineNotation == TimelineActionType.Move &&
-                    action.MoveOffset != Vector2Int.zero &&
-                    (isCinderMove
-                        ? WouldCinderDestinationConflict(monsterUnit, action.MoveOffset, slotIndex, monsterUnits, plans)
-                        : occupancy.WouldCollide(monsterUnit, action.MoveOffset, slotIndex, plans)))
+                if (!action.IsPortalMove && skillData.TimelineNotation == TimelineActionType.Move &&
+                    action.MoveOffset != Vector2Int.zero)
                 {
-                    if ((runtime.MonsterId == "Mon_08" || runtime.MonsterId == "Mon_11") && action.MoveOffset != Vector2Int.zero)
-                        UnityEngine.Debug.LogWarning($"[MonsterMoveReservation] {runtime.MonsterId}: 이동 예약 충돌 거부, Offset={action.MoveOffset}, Slot={slotIndex + 1}");
-                    if (isCinderMove)
+                    if (!isCinderMove && occupancy.WouldCollide(monsterUnit, action.MoveOffset, slotIndex, plans))
+                    {
+                        Vector2Int alternative = occupancy.FindAlternative(
+                            monsterUnit, skillData, action.MoveOffset, slotIndex, plans, plan);
+                        if (alternative == Vector2Int.zero)
+                            continue;
+
+                        action.MoveOffset = alternative;
+                        command.SetMoveOffset(alternative);
+                    }
+
+                    if (isCinderMove && (WouldCinderDestinationConflict(
+                            monsterUnit, action.MoveOffset, slotIndex, monsterUnits, plans) ||
+                        occupancy.WouldCollide(monsterUnit, action.MoveOffset, slotIndex, plans)))
                     {
                         // 이동이 취소됐을 때 대폭발 중심점도 실제 현재 칸으로 되돌립니다.
                         for (int nextIndex = actionIndex + 1; nextIndex < plan.Actions.Count; nextIndex++)
@@ -860,8 +891,8 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                             nextAction.RangeOriginGridIndex = monsterUnit.MainGridIndex;
                             nextAction.RangeOriginCasterGridIndex = monsterUnit.MainGridIndex;
                         }
+                        continue;
                     }
-                    continue;
                 }
 
                 plans.Add(new MonsterReservedCommandPlan(slotIndex, command));
@@ -1094,6 +1125,54 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
                 return true;
         }
         return false;
+    }
+
+    // Plan the whole sequence before committing slots. Prefer separate slots,
+    // then share two orders if needed to keep Bite within slots 2-4.
+    internal static int[] AssignPhaseTwoSlots(List<MonsterAIAction> actions, List<int> available)
+    {
+        int[] slots = new int[actions.Count];
+        int[] best = null;
+        int bestScore = -1;
+        Search(0, 0, 0);
+        return best;
+
+        void Search(int index, int first, int score)
+        {
+            if (index == actions.Count)
+            {
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = (int[])slots.Clone();
+                }
+                return;
+            }
+
+            string skill = actions[index].SkillId;
+            for (int i = first; i < available.Count; i++)
+            {
+                int slot = available[i];
+                if (!LycanAI.IsSkillAllowedInSlot(skill, slot))
+                    continue;
+
+                slots[index] = slot;
+                int nextScore = score + actions.Count + 1;
+                Search(index + 1, i + 1, nextScore + 1);
+                if (index + 1 < actions.Count && LycanAI.IsSkillAllowedInSlot(actions[index + 1].SkillId, slot))
+                {
+                    slots[index + 1] = slot;
+                    Search(index + 2, i + 1, nextScore + actions.Count + 2);
+                }
+            }
+
+            // A crowded timeline may leave room only for the mandatory bite.
+            if (skill != LycanAI.BiteSkill)
+            {
+                slots[index] = -1;
+                Search(index + 1, first, score);
+            }
+        }
     }
 
     private int ResolveMonsterActionSlot(

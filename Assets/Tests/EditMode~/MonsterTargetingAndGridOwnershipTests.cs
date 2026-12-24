@@ -7,6 +7,19 @@ using UnityEngine;
 public class MonsterTargetingAndGridOwnershipTests
 {
     [Test]
+    public void DiagonalApproach_UsesFreeAxisAndStopsAtOccupiedDestination()
+    {
+        var footprint = new[] { Vector2Int.zero };
+        Vector2Int step = Vector2Int.right + Vector2Int.up;
+        Assert.That(BattleMonsterTurnPlanner.ProjectReservedMoveOffset(
+            footprint, Vector2Int.zero, step, cell => cell != Vector2Int.right), Is.EqualTo(step));
+        Assert.That(BattleMonsterTurnPlanner.ProjectReservedMoveOffset(
+            footprint, Vector2Int.zero, step, cell => cell != step), Is.Not.EqualTo(step));
+        Assert.That(BattleMonsterTurnPlanner.ProjectReservedMoveOffset(
+            footprint, Vector2Int.zero, step, cell => cell == step), Is.EqualTo(Vector2Int.zero));
+    }
+
+    [Test]
     public void LinkedRetreat_UsesEarlierVacatedCellAndFindsAnotherExit()
     {
         var previousRandom = BattleRandom.IsSeeded ? BattleRandom.Capture() : null;

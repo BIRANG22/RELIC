@@ -117,16 +117,17 @@ public class MovePathPreview : MonoBehaviour
 
         Vector2Int currentCoord = gridManager.IndexToCoord(startGridIndex);
 
-        int pathTileCount = Mathf.Max(0, moveSteps.Count - 1);
-
-        for (int i = 0; i < pathTileCount; i++)
+        // Include the half-segment from the projected caster center to the first edge.
+        for (int i = -1; i < moveSteps.Count - 1; i++)
         {
-            Vector2Int currentStep = moveSteps[i];
+            bool atOrigin = i < 0;
+            Vector2Int currentStep = moveSteps[atOrigin ? 0 : i];
 
             if (!IsCardinalStep(currentStep))
                 continue;
 
-            currentCoord += currentStep;
+            if (!atOrigin)
+                currentCoord += currentStep;
 
             if (!gridManager.IsValidCoord(currentCoord))
                 continue;
@@ -134,8 +135,12 @@ public class MovePathPreview : MonoBehaviour
             int gridIndex = gridManager.CoordToIndex(currentCoord);
             GridCell gridCell = gridManager.GetCellByIndex(gridIndex);
             Vector3 worldPosition = gridManager.GetWorldPositionByIndex(gridIndex);
-            MovePathTileKind kind = GetTileKind(i, moveSteps);
-            MovePathTileConnection connection = GetTileConnection(kind, currentCoord, i, moveSteps);
+            MovePathTileKind kind = atOrigin
+                ? (moveSteps.Count == 1 ? MovePathTileKind.StartEnd : MovePathTileKind.Start)
+                : GetTileKind(i, moveSteps);
+            MovePathTileConnection connection = atOrigin
+                ? GetStartConnection(kind, currentCoord, currentStep)
+                : GetTileConnection(kind, currentCoord, i, moveSteps);
             float scale = Mathf.Max(0f, tileScale);
 
             MovePathTileView tile = GetOrCreateTile();
@@ -339,6 +344,15 @@ public class MovePathPreview : MonoBehaviour
         return currentStep == nextStep
             ? MovePathTileKind.Straight
             : MovePathTileKind.Corner;
+    }
+
+    private MovePathTileConnection GetStartConnection(
+        MovePathTileKind kind, Vector2Int origin, Vector2Int step)
+    {
+        if (!TryGetVisualDirection(origin, origin + step, out MovePathTileDirection direction))
+            TryGetLogicalDirection(step, out direction);
+
+        return new MovePathTileConnection(direction, direction, GetRotation(kind, direction, direction, step));
     }
 
     private MovePathTileConnection GetTileConnection(

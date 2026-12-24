@@ -92,9 +92,13 @@ namespace Relic.Gameplay.Monster
             int startIndex = monster.MainGridIndex;
             BattleDirection startDirection = FaceTarget(grid, startIndex, targetCell, runtime.Direction);
             bool roarFirst = shouldRoar && ((moves.Count == 0 && chargeTarget < 0) ||
-                HasRoarTarget(monster, grid, startIndex, startDirection, targets));
+                HasSkillTarget(RoarSkill, monster, grid, startIndex, startDirection, targets));
             if (roarFirst)
                 AddAttack(plan, RoarSkill, startIndex, startDirection);
+
+            bool biteNow = HasSkillTarget(BiteSkill, monster, grid, startIndex, startDirection, targets);
+            if (biteNow)
+                AddAttack(plan, BiteSkill, startIndex, startDirection);
 
             foreach (Vector2Int move in moves)
             {
@@ -102,28 +106,32 @@ namespace Relic.Gameplay.Monster
                     priority: plan.Actions.Count, hasForcedDirection: move.x == 0, forcedDirection: direction));
             }
 
-            bool chargeFirst = chargeTarget >= 0 && moves.Count == 0;
-            int biteOrigin = attackIndex;
-            if (chargeFirst)
+            bool biteAfterMove = !biteNow && moves.Count > 0 &&
+                HasSkillTarget(BiteSkill, monster, grid, attackIndex, direction, targets);
+            if (biteAfterMove)
+                AddAttack(plan, BiteSkill, attackIndex, direction);
+
+            int finalOrigin = attackIndex;
+            if (chargeTarget >= 0)
             {
                 AddAttack(plan, ChargeSkill, attackIndex, direction);
-                Vector2Int stopBeforeTarget = targetCell + (direction == BattleDirection.Right ? Vector2Int.left : Vector2Int.right);
-                biteOrigin = grid.CoordToIndex(stopBeforeTarget);
+                Vector2Int stop = targetCell + (direction == BattleDirection.Right ? Vector2Int.left : Vector2Int.right);
+                finalOrigin = grid.CoordToIndex(stop);
             }
 
-            AddAttack(plan, BiteSkill, biteOrigin, direction);
-            if (chargeTarget >= 0 && !chargeFirst)
-                AddAttack(plan, ChargeSkill, attackIndex, direction);
+            // 사거리는 순서만 결정한다. 빗나가더라도 송곳니를 한 번 예약한다.
+            if (!biteNow && !biteAfterMove)
+                AddAttack(plan, BiteSkill, finalOrigin, direction);
             if (shouldRoar && !roarFirst)
-                AddAttack(plan, RoarSkill, biteOrigin, direction);
+                AddAttack(plan, RoarSkill, finalOrigin, direction);
         }
 
-        private static bool HasRoarTarget(MonsterUnit monster, GridManager grid, int origin,
+        private static bool HasSkillTarget(string skillId, MonsterUnit monster, GridManager grid, int origin,
             BattleDirection direction, List<int> targets)
         {
-            MonsterSkillData roar = DataManager.Instance?.MonsterSkillDatabase?.Get(RoarSkill);
+            MonsterSkillData skill = DataManager.Instance?.MonsterSkillDatabase?.Get(skillId);
             List<int> range = MonsterSkillRangeService.BuildRangeGridIndices(
-                monster, roar, grid, direction == BattleDirection.Right, origin);
+                monster, skill, grid, direction == BattleDirection.Right, origin);
             return targets.Exists(range.Contains);
         }
 

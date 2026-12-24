@@ -47,6 +47,8 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private Coroutine rollRoutine;
     private Coroutine presenterFadeRoutine;
+    private Vector3 presenterBaseScale;
+    [SerializeField, Range(0.5f, 1f)] private float hiddenScaleRatio = 0.85f;
     private CanvasGroup rollButtonCanvasGroup;
     private CanvasGroup presenterCanvasGroup;
     private InteractiveState interactiveState = InteractiveState.Hidden;
@@ -58,6 +60,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private void Awake()
     {
+        presenterBaseScale = transform.localScale;
         EnsureReferences();
         ProtectDynamicTexts();
         BindRollButton();
@@ -103,7 +106,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         EnsurePresenterCanvasGroup();
         NormalizeDiceImageLayout();
         ForceLayoutRefresh();
-        SetPresenterAlphaImmediate(0f);
+        SetPresenterVisibility(0f);
         BindRollButton();
         EnsureRollButtonCanvasGroup();
         // 비활성 Presenter가 Continue에서 처음 켜지면 Awake의 hideOnAwake가 다시 끌 수 있다.
@@ -118,9 +121,8 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         Action confirmed,
         Action rollStarted = null)
     {
-        // Restore display bypasses fade coroutines while the Room hierarchy is being rebuilt.
         PrepareForInteractiveUse();
-        SetPresenterAlphaImmediate(1f);
+        BeginPresenterFadeIn();
         BindRollButton();
 
         if (rollRoutine != null)
@@ -149,9 +151,8 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         Action confirmed,
         Action rollStarted = null)
     {
-        // Restore display bypasses fade coroutines while the Room hierarchy is being rebuilt.
         PrepareForInteractiveUse();
-        SetPresenterAlphaImmediate(1f);
+        BeginPresenterFadeIn();
         BindRollButton();
 
         if (rollRoutine != null)
@@ -220,7 +221,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         pendingConfirmAction = null;
         pendingRollStartedAction = null;
         interactiveState = InteractiveState.Hidden;
-        SetPresenterAlphaImmediate(0f);
+        SetPresenterVisibility(0f);
         gameObject.SetActive(false);
     }
 
@@ -272,8 +273,13 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private IEnumerator AutoCloseAfterResultRoutine()
     {
+        if (presenterFadeRoutine != null)
+            yield return presenterFadeRoutine;
+
         if (resultAutoCloseDelay > 0f)
             yield return new WaitForSecondsRealtime(resultAutoCloseDelay);
+
+        yield return FadePresenter(1f, 0f);
 
         Action confirmed = pendingConfirmAction;
         pendingConfirmAction = null;
@@ -282,7 +288,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         interactiveState = InteractiveState.Hidden;
         rollRoutine = null;
 
-        SetPresenterAlphaImmediate(0f);
+        SetPresenterVisibility(0f);
         gameObject.SetActive(false);
         confirmed?.Invoke();
     }
@@ -653,41 +659,31 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
             presenterFadeRoutine = null;
         }
 
-        SetPresenterAlphaImmediate(0f);
-        presenterFadeRoutine = StartCoroutine(FadePresenterInRoutine());
+        SetPresenterVisibility(0f);
+        presenterFadeRoutine = StartCoroutine(FadePresenter(0f, 1f));
     }
 
-    private IEnumerator FadePresenterInRoutine()
+    private IEnumerator FadePresenter(float from, float to)
     {
-        EnsurePresenterCanvasGroup();
-        if (presenterCanvasGroup == null)
-        {
-            presenterFadeRoutine = null;
-            yield break;
-        }
-
         float duration = Mathf.Max(0.01f, presenterFadeDuration);
-        float elapsed = 0f;
-
-        while (elapsed < duration)
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            presenterCanvasGroup.alpha = Mathf.SmoothStep(0f, 1f, t);
+            SetPresenterVisibility(Mathf.SmoothStep(from, to, elapsed / duration));
             yield return null;
         }
 
-        presenterCanvasGroup.alpha = 1f;
+        SetPresenterVisibility(to);
         presenterFadeRoutine = null;
     }
 
-    private void SetPresenterAlphaImmediate(float alpha)
+    private void SetPresenterVisibility(float alpha)
     {
         EnsurePresenterCanvasGroup();
         if (presenterCanvasGroup == null)
             return;
 
         presenterCanvasGroup.alpha = Mathf.Clamp01(alpha);
+        transform.localScale = presenterBaseScale * Mathf.Lerp(hiddenScaleRatio, 1f, alpha);
     }
 
     private void EnsureParentHierarchyActive()
