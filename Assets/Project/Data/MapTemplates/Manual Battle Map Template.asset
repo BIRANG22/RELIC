@@ -311,6 +311,33 @@ MonoBehaviour:
         LastLayer: 7
         Choices:
         - {fileID: 5309385919657742520, guid: f764d6b38eea26a41b7a95f5596efbe3, type: 3}
+    - StageId: Stage2
+      StartLayer: 9
+      BossLayer: 17
+      Available: 0
+      AreaMapId: 
+      AreaBackground: {fileID: 0}
+      GenerateMiddleLayers: 1
+      ShopMapId: 
+      RestMapId: 
+      RestBackground: {fileID: 0}
+      MiddleLayers:
+      - Layer: 1
+        Rooms: []
+      - Layer: 2
+        Rooms: []
+      - Layer: 3
+        Rooms: []
+      - Layer: 4
+        Rooms: []
+      - Layer: 5
+        Rooms: []
+      - Layer: 6
+        Rooms: []
+      - Layer: 7
+        Rooms: []
+      Bosses: []
+      LayerBackgrounds: []
     recoveryItemId: Item_101
     firstRecoveryBoss:
       MapId: Map_119
