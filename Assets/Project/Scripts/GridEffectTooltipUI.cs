@@ -313,10 +313,7 @@ public class GridEffectTooltipUI : MonoBehaviour
         if (parentRect == null)
             return;
 
-        Canvas canvas = tooltipRect.GetComponentInParent<Canvas>();
-        Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
-            ? canvas.worldCamera
-            : null;
+        Camera uiCamera = canvasCamera;
 
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 parentRect, centerScreen, uiCamera, out Vector2 centerLocal))
@@ -375,10 +372,7 @@ public class GridEffectTooltipUI : MonoBehaviour
         if (tooltipRect == null || tooltipRect.parent is not RectTransform parentRect)
             return;
 
-        Canvas canvas = tooltipRect.GetComponentInParent<Canvas>();
-        Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
-            ? canvas.worldCamera
-            : null;
+        Camera uiCamera = canvasCamera;
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 parentRect, screenPoint, uiCamera, out Vector2 targetLocal))
             return;
@@ -430,10 +424,7 @@ public class GridEffectTooltipUI : MonoBehaviour
         if (parentRect == null)
             return;
 
-        Canvas canvas = tooltipRect.GetComponentInParent<Canvas>();
-        Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
-            ? canvas.worldCamera
-            : null;
+        Camera uiCamera = canvasCamera;
 
         lastScreenPosition = screenPosition;
 
@@ -541,13 +532,45 @@ public class GridEffectTooltipUI : MonoBehaviour
         if (rootCanvas != null && rootCanvas.rootCanvas != null)
             rootCanvas = rootCanvas.rootCanvas;
 
-        canvasCamera = rootCanvas != null ? rootCanvas.worldCamera : null;
+        canvasCamera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? rootCanvas.worldCamera : null;
     }
 
     private void BringToFront()
     {
-        if (tooltipRect != null)
-            tooltipRect.SetAsLastSibling();
+        if (tooltipRect == null)
+            return;
+
+        tooltipRect.SetAsLastSibling();
+        Canvas front = tooltipRect.GetComponent<Canvas>();
+        if (front == null)
+            front = tooltipRect.gameObject.AddComponent<Canvas>();
+
+        Canvas root = front.rootCanvas;
+        int layer = root.sortingLayerID;
+        int layerValue = SortingLayer.GetLayerValueFromID(layer);
+        int order = root == front ? 0 : root.sortingOrder;
+
+        // 표시할 때만 비교한다. 다른 툴팁과 서로 정렬 순서를 높이지 않는다.
+        foreach (Canvas other in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (!other.isActiveAndEnabled || other.transform.IsChildOf(tooltipRect) ||
+                (!other.isRootCanvas && !other.overrideSorting) ||
+                other.GetComponentInParent<UnitStatusEffectTooltipUI>() != null)
+                continue;
+
+            int value = SortingLayer.GetLayerValueFromID(other.sortingLayerID);
+            if (value > layerValue || (value == layerValue && other.sortingOrder > order))
+            {
+                layer = other.sortingLayerID;
+                layerValue = value;
+                order = other.sortingOrder;
+            }
+        }
+
+        front.overrideSorting = true;
+        front.sortingLayerID = layer;
+        front.sortingOrder = Mathf.Min(32767, order + 20);
     }
 
     private void SetVisible(bool visible)

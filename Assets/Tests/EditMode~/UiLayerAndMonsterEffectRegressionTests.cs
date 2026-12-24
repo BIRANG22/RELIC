@@ -139,6 +139,36 @@ public sealed class UiLayerAndMonsterEffectRegressionTests
     }
 
     [Test]
+    public void GridTooltip_StaysAboveBattleCanvasWithoutCapturingClicks()
+    {
+        GameObject root = new("HUD", typeof(RectTransform), typeof(Canvas));
+        try
+        {
+            var slot = new GameObject("BattleSlot", typeof(RectTransform), typeof(Canvas));
+            slot.transform.SetParent(root.transform, false);
+            Canvas slotCanvas = slot.GetComponent<Canvas>();
+            slotCanvas.overrideSorting = true;
+            slotCanvas.sortingOrder = 1200;
+            var grid = new GameObject("GridTooltip", typeof(RectTransform));
+            grid.transform.SetParent(root.transform, false);
+            var tooltip = grid.AddComponent<GridEffectTooltipUI>();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(GridEffectTooltipUI).GetMethod("InitializeReferences", flags).Invoke(tooltip, null);
+            var show = typeof(GridEffectTooltipUI).GetMethod("BringToFront", flags);
+            show.Invoke(tooltip, null);
+            Canvas front = grid.GetComponent<Canvas>();
+            Assert.That(front.overrideSorting, Is.True);
+            Assert.That(front.sortingOrder, Is.GreaterThan(slotCanvas.sortingOrder));
+            int initial = front.sortingOrder;
+            show.Invoke(tooltip, null);
+            Assert.That(front.sortingOrder, Is.EqualTo(initial));
+            Assert.That(grid.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+            Assert.That(grid.GetComponent<GraphicRaycaster>(), Is.Null);
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
     public void TutorialFocusTooltipPolicy_RecognizesStatusAndGridEffectTooltips()
     {
         GameObject status = new("Status", typeof(RectTransform), typeof(UnitStatusEffectTooltipUI));
