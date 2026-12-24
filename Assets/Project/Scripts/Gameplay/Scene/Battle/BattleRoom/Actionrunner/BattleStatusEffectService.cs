@@ -119,7 +119,8 @@ public class BattleStatusEffectService
             onDefeated?.Invoke(monster);
             yield break;
         }
-        effects?.ApplyToMonster(landing, monster);
+        // 추적 착지 후 복귀한 Idle을 그리드 피격 모션으로 덮어쓰지 않는다.
+        effects?.ApplyToMonster(landing, monster, suppressGridHit: true);
         if (monster.RuntimeData.IsDead) onDefeated?.Invoke(monster);
     }
 
