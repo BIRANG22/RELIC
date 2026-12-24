@@ -47,7 +47,7 @@ public class BattleResultChecker : MonoBehaviour
         Instance = this;
         EnsureRewardCanvasSorting();
         BindNextButton();
-        BindBossClearButtons();
+        EnsureBossClearButtonRoots();
         BindBossClearButtonLocalization();
         SetNextButtonVisible(false);
         SetBossClearChoiceButtonsVisible(false);
@@ -244,10 +244,8 @@ public class BattleResultChecker : MonoBehaviour
         }
         else if (isBossNode)
         {
-            bool endsExpedition = ShouldEndAfterBossReward();
-            System.Action complete = endsExpedition ? OpenLayeredExpeditionResult : ShowBossClearChoiceButtons;
-            if (!OpenRewardPanel(complete, requireContinueButton: endsExpedition))
-                complete();
+            if (!OpenRewardPanel(ShowBossClearChoiceButtons))
+                ShowBossClearChoiceButtons();
         }
         else
         {
@@ -492,10 +490,7 @@ public class BattleResultChecker : MonoBehaviour
 
         if (IsCurrentNodeBoss())
         {
-            if (ShouldEndAfterBossReward())
-                OpenExplorationResultPanel();
-            else
-                ShowBossClearChoiceButtons();
+            ShowBossClearChoiceButtons();
             return;
         }
 
@@ -623,19 +618,6 @@ public class BattleResultChecker : MonoBehaviour
         await GameManager.Instance.StateMachine.ChangeState(GameStateType.Lobby);
     }
 
-    private static bool ShouldEndAfterBossReward()
-    {
-        var map = DataManager.Instance?.MapRuntimeStore?.Get();
-        return MapRuntimeProgressUtility.IsExpeditionEnd(map) &&
-               !MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map);
-    }
-
-    private void OpenLayeredExpeditionResult()
-    {
-        MarkCurrentBattleNodeCleared();
-        OpenExplorationResultPanel();
-    }
-
     private void ShowBossClearChoiceButtons()
     {
         if (DataManager.Instance?.MapRuntimeStore?.Get()?.ExpeditionRoute != null)
@@ -692,7 +674,6 @@ public class BattleResultChecker : MonoBehaviour
 
         if (nextStageButton != null)
         {
-            nextStageButton.interactable = true;
             nextStageButton.onClick.RemoveListener(OnNextStageButtonClicked);
             nextStageButton.onClick.AddListener(OnNextStageButtonClicked);
         }
@@ -704,6 +685,8 @@ public class BattleResultChecker : MonoBehaviour
         }
 
         bool nextAreaAvailable = FindNextExpeditionArea() != null;
+        if (nextStageButton != null)
+            nextStageButton.interactable = nextAreaAvailable;
         if (nextStageButtonAnimation != null)
             nextStageButtonAnimation.SetInteractionEnabled(nextAreaAvailable);
         if (!nextAreaAvailable)

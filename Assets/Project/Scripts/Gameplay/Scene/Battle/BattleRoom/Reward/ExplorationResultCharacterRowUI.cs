@@ -18,6 +18,10 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
     [SerializeField] private Image experienceFillImage;
     [SerializeField] private TMP_Text experienceText;
     [SerializeField] private GameObject levelUpRoot;
+    private TMP_Text rowNameText;
+    private TMP_Text rowLevelText;
+    private TMP_Text cumulativeExpText;
+    private TMP_Text addExpText;
     [SerializeField] private GameObject[] unlockRoots;
     [Header("Report Card")]
     [SerializeField] private BattleBagItemSlotUI iconSlotPrefab;
@@ -40,6 +44,8 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
     [Header("Experience Fill Animation")]
     [SerializeField, Min(0f)] private float experienceFillDuration = 0.65f;
     private Coroutine experienceFillRoutine;
+    private Coroutine levelPulseRoutine;
+    private float levelDigitScale = 1f;
 
     private readonly List<BattleBagItemSlotUI> relicSlots = new();
     private readonly List<BattleBagItemSlotUI> skillSlots = new();
@@ -49,7 +55,8 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
     private readonly string[] equippedRelicNames = new string[6];
     private string statisticsTooltipContent = string.Empty;
     public BattleRunCharacterStatisticsData CurrentStatistics { get; private set; }
-    internal RectTransform StatisticsOverlayAnchor => statisticsOverlayAnchor ?? informationHoverTarget;
+    internal RectTransform StatisticsOverlayAnchor =>
+        informationIcon != null ? informationIcon.rectTransform : informationHoverTarget ?? statisticsOverlayAnchor;
 
     private void Awake()
     {
@@ -62,8 +69,6 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
         CharacterRuntimeData character,
         int displayLevel,
         int gainedExperience = 0,
-        bool leveledUp = false,
-        float experienceProgress = 0f,
         IReadOnlyList<string> unlockTexts = null,
         ExplorationResultPanelUI overlayController = null,
         int experienceBefore = 0,
@@ -94,7 +99,14 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
         statisticsTooltipContent = BuildStatisticsTooltip(statistics);
         statisticsOverlayController?.HideStatisticsOverlay(this);
         SetEquipmentSlots(character);
-        SetExperience(displayLevel, gainedExperience, leveledUp, experienceProgress, experienceBefore, levelBefore);
+        if (rowNameText != null)
+        {
+            string id = statistics.CharacterId;
+            var database = DataManager.Instance?.CharacterDatabase;
+            SetText(rowNameText, !string.IsNullOrEmpty(id) && database != null && database.TryGet(id, out CharacterMasterData master)
+                ? GameDataLocalization.CharacterName(master) : id);
+        }
+        SetExperience(displayLevel, gainedExperience, experienceBefore, levelBefore);
         SetUnlockTexts(unlockTexts);
     }
 
@@ -111,8 +123,6 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
     private void SetExperience(
         int level,
         int gainedExperience,
-        bool leveledUp,
-        float experienceProgress,
         int experienceBefore,
         int levelBefore)
     {
@@ -120,6 +130,7 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
         int safeBefore = Mathf.Max(0, experienceBefore);
         int safeLevelBefore = Mathf.Max(1, levelBefore);
 
+        StopLevelPulse();
         if (experienceFillRoutine != null)
         {
             StopCoroutine(experienceFillRoutine);
@@ -140,24 +151,33 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
             experienceSlider.maxValue = 1f;
         }
 
-        int requiredBefore = BattleStageClearExperienceService.GetRequiredExperienceForNextLevel(safeLevelBefore);
-        int baseBefore = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(safeLevelBefore);
-        float initialFill = requiredBefore > 0
-            ? Mathf.Clamp01((float)(safeBefore - baseBefore) / requiredBefore)
-            : 1f;
-        ApplyExperienceFill(initialFill);
-
-        if (isActiveAndEnabled && experienceFillDuration > 0f && safeExperience > 0)
-            experienceFillRoutine = StartCoroutine(AnimateExperienceFill(safeBefore, safeExperience, safeLevelBefore));
-        else
+        // 획득량은 애니메이션 진행률과 무관하게 결과창에 유지한다.
+        string gainLabel = safeExperience > 0 ? $"+{safeExperience}" : string.Empty;
+        if (addExpText != null)
         {
-            int requiredAfter = BattleStageClearExperienceService.GetRequiredExperienceForNextLevel(Mathf.Max(1, level));
-            ApplyExperienceFill(requiredAfter > 0 ? experienceProgress : 1f);
+            SetText(addExpText, gainLabel);
+            addExpText.gameObject.SetActive(safeExperience > 0);
         }
+        else
+            SetText(experienceText, gainLabel);
 
-        SetText(experienceText, $"+{safeExperience}");
-        if (levelUpRoot != null)
-            SetLevelText(level, leveledUp);
+        int target = safeBefore + safeExperience;
+        if (isActiveAndEnabled && experienceFillDuration > 0f && safeExperience > 0)
+            experienceFillRoutine = StartCoroutine(AnimateExperienceFill(safeBefore, target, safeLevelBefore));
+        else
+            ShowExperience(level, target);
+    }
+
+    private void ShowExperience(int level, int total)
+    {
+        int required = BattleStageClearExperienceService.GetRequiredExperienceForNextLevel(level);
+        int start = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(level);
+        int current = Mathf.Clamp(total - start, 0, required);
+        ApplyExperienceFill(required == 0 ? 1f : (float)current / required);
+        SetText(rowLevelText, FormatLevelLabel(level));
+        SetText(cumulativeExpText, System.FormattableString.Invariant($"EXP {total:N0}"));
+        if (rowLevelText == null && levelUpRoot != null)
+            SetLevelText(level);
     }
 
     private void ApplyExperienceFill(float amount01)
@@ -169,59 +189,105 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
             experienceFillImage.fillAmount = amount01;
     }
 
-    private IEnumerator AnimateExperienceFill(int experienceBefore, int gainedExperience, int levelBefore)
+    private IEnumerator AnimateExperienceFill(int total, int target, int level)
     {
-        long remaining = gainedExperience;
-        long totalExperience = experienceBefore;
-        int currentLevel = levelBefore;
-
-        while (remaining > 0)
+        ShowExperience(level, total);
+        yield return null;
+        while (total < target)
         {
-            int required = BattleStageClearExperienceService.GetRequiredExperienceForNextLevel(currentLevel);
+            int required = BattleStageClearExperienceService.GetRequiredExperienceForNextLevel(level);
             if (required <= 0)
-            {
-                ApplyExperienceFill(1f);
                 break;
-            }
 
-            long levelStart = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(currentLevel);
-            float from = Mathf.Clamp01((float)(totalExperience - levelStart) / required);
-            long toBoundary = System.Math.Max(0L, (long)required - (totalExperience - levelStart));
-            long step = System.Math.Min(remaining, toBoundary);
-            if (step <= 0)
-            {
-                currentLevel++;
-                ApplyExperienceFill(0f);
-                yield return null;
-                continue;
-            }
-
-            float to = Mathf.Clamp01(from + (float)step / required);
-            float duration = experienceFillDuration * Mathf.Max(0.01f, to - from);
+            int boundary = BattleStageClearExperienceService.GetCumulativeExperienceForLevel(level) + required;
+            int end = Mathf.Min(target, boundary);
+            int start = total;
+            float duration = experienceFillDuration * (end - start) / required;
             float elapsed = 0f;
-            while (elapsed < duration)
+            while (total < end)
             {
                 elapsed += Time.unscaledDeltaTime;
-                ApplyExperienceFill(Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / duration)));
+                total = elapsed >= duration ? end : start + Mathf.FloorToInt((end - start) * elapsed / duration);
+                ShowExperience(level, total);
                 yield return null;
             }
-            ApplyExperienceFill(to);
-            remaining -= step;
-            totalExperience += step;
-            if (remaining > 0 && to >= 1f)
+
+            // 마지막 한 점까지 정확히 채운 경우에도 만충 프레임 다음에 레벨을 올린다.
+            if (total == boundary)
             {
-                // 100%가 표시된 다음 프레임에 새 레벨의 0%에서 다시 시작합니다.
-                yield return null;
-                currentLevel++;
-                ApplyExperienceFill(0f);
+                level++;
+                ShowExperience(level, total);
+                if (rowLevelText != null)
+                {
+                    StopLevelPulse();
+                    levelPulseRoutine = StartCoroutine(PulseLevelDigits());
+                }
                 yield return null;
             }
         }
         experienceFillRoutine = null;
     }
 
+    private IEnumerator PulseLevelDigits()
+    {
+        const float duration = 0.24f;
+        rowLevelText.OnPreRenderText += ScaleLevelDigits;
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            levelDigitScale = 1f + 0.4f * Mathf.Sin(Mathf.PI * elapsed / duration);
+            rowLevelText.ForceMeshUpdate();
+            yield return null;
+        }
+        levelPulseRoutine = null;
+        ResetLevelDigits();
+    }
+
+    private void StopLevelPulse()
+    {
+        if (levelPulseRoutine == null)
+            return;
+
+        StopCoroutine(levelPulseRoutine);
+        levelPulseRoutine = null;
+        ResetLevelDigits();
+    }
+
+    private void ResetLevelDigits()
+    {
+        levelDigitScale = 1f;
+        if (rowLevelText == null)
+            return;
+
+        rowLevelText.OnPreRenderText -= ScaleLevelDigits;
+        rowLevelText.havePropertiesChanged = true;
+    }
+
+    private void ScaleLevelDigits(TMP_TextInfo info)
+    {
+        // 숫자 묶음의 왼쪽을 고정해 확대 중에도 LV.와 겹치지 않도록 한다.
+        Vector3 pivot = default;
+        bool foundDigit = false;
+        for (int i = 0; i < info.characterCount; i++)
+        {
+            TMP_CharacterInfo glyph = info.characterInfo[i];
+            if (!glyph.isVisible || !char.IsDigit(glyph.character))
+                continue;
+
+            if (!foundDigit)
+            {
+                pivot = (glyph.bottomLeft + glyph.topLeft) * 0.5f;
+                foundDigit = true;
+            }
+
+            Vector3[] vertices = info.meshInfo[glyph.materialReferenceIndex].vertices;
+            for (int v = glyph.vertexIndex; v < glyph.vertexIndex + 4; v++)
+                vertices[v] = pivot + (vertices[v] - pivot) * levelDigitScale;
+        }
+    }
+
     private void OnDisable()
     {
+        StopLevelPulse();
         if (experienceFillRoutine != null)
         {
             StopCoroutine(experienceFillRoutine);
@@ -229,7 +295,7 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
         }
     }
 
-    private void SetLevelText(int level, bool leveledUp)
+    private void SetLevelText(int level)
     {
         levelUpRoot.SetActive(true);
 
@@ -576,7 +642,7 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
     private void AutoBindSceneReferences()
     {
         portraitImage ??= FindImage("Portrait");
-        informationIcon ??= FindImage("ExplorationReportInformationIcon");
+        informationIcon ??= FindImage("InformationIcon") ?? FindImage("ExplorationReportInformationIcon");
         damageDealtText ??= FindText("DamageDealt");
         damageTakenText ??= FindText("DamageTaken");
         buffAppliedText ??= FindText("BuffApplied");
@@ -590,6 +656,15 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
             experienceFillImage = fillTransform.GetComponent<Image>() ?? experienceFillImage;
         if (experienceSlider != null && fillTransform is RectTransform fillRect)
             experienceSlider.fillRect = fillRect;
+        Transform area = FindChild("Name_Area");
+        if (area != null)
+        {
+            rowNameText = area.Find("NameText")?.GetComponent<TMP_Text>();
+            rowLevelText = area.Find("LevelText")?.GetComponent<TMP_Text>();
+            cumulativeExpText = area.Find("CumulativeExpText")?.GetComponent<TMP_Text>();
+            addExpText = area.Find("AddExpText")?.GetComponent<TMP_Text>();
+            experienceFillImage = area.Find("ExpFill")?.GetComponent<Image>() ?? experienceFillImage;
+        }
         experienceText ??= FindText("ExperienceText");
         levelUpRoot ??= FindChild("LevelUp")?.gameObject;
         informationHoverTarget ??= informationIcon != null ? informationIcon.rectTransform : null;

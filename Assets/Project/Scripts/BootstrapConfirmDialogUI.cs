@@ -19,6 +19,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     [SerializeField] private Sprite blueDustiumSprite;
     private Sprite originalDustiumSprite;
     private Color originalDustiumColor;
+    private Vector2 originalDustiumSize;
     private bool dustiumStyleCached;
     [SerializeField] private TMP_Text dustiumValue;
 
@@ -279,11 +280,15 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
             {
                 originalDustiumSprite = dustiumIcon.sprite;
                 originalDustiumColor = dustiumIcon.color;
+                originalDustiumSize = dustiumIcon.rectTransform.sizeDelta;
                 dustiumStyleCached = true;
             }
 
             dustiumIcon.sprite = blueDustiumCost ? blueDustiumSprite : originalDustiumSprite;
             dustiumIcon.color = blueDustiumCost ? (Color)new Color32(0x46, 0x7C, 0xE5, 0xFF) : originalDustiumColor;
+            dustiumIcon.rectTransform.sizeDelta = amount.HasValue && !blueDustiumCost
+                ? new Vector2(40f, 40f)
+                : originalDustiumSize;
             dustiumIcon.gameObject.SetActive(amount.HasValue);
         }
         if (dustiumValue != null)
