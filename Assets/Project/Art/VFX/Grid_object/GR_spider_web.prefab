@@ -167,7 +167,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 672b72f9d87a0f85cf382dd567bc3ab3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  alignToBoard: 1
+  alignToBoard: 0
   legacyCollider: {fileID: 2068841948006904598}
   planeCollider: {fileID: 880141600002}
 --- !u!65 &880141600002

@@ -1865,7 +1865,7 @@ MonoBehaviour:
     SkillId: S_Monster_41
     prepareVfx:
       prefab: {fileID: 5755029021125086085, guid: f615b2b5202d4e44f9c1cd3c73c82a22, type: 3}
-      flipType: 0
+      flipType: 3
       renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
@@ -1880,7 +1880,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
     vfx:
       prefab: {fileID: 5755029021125086085, guid: efd052559e73cb74ea6954d5066d77ae, type: 3}
-      flipType: 0
+      flipType: 3
       renderMode: 2
       proxyBlendMode: 0
       scaleDirectWorldRendererToProxyHeight: 0
