@@ -3384,8 +3384,6 @@ public class BattleActionRunner
             if (!IsAliveMonsterTarget(monster))
                 continue;
 
-            FaceMonsterToAttacker(monster, caster);
-
             BattleEffectContext context = CreatePlayerMonsterEffectContext(
                 caster,
                 monster,
@@ -3679,21 +3677,6 @@ public class BattleActionRunner
         return monster != null &&
                monster.RuntimeData != null &&
                !monster.RuntimeData.IsDead;
-    }
-
-    private void FaceMonsterToAttacker(MonsterUnit monster, BattleCharacter attacker)
-    {
-        if (monster == null || attacker == null)
-            return;
-
-        BattleUnitFacing hitFacing = monster.GetComponent<BattleUnitFacing>();
-
-        if (hitFacing == null)
-            return;
-
-        // Keep the logical monster action direction intact while briefly
-        // turning the visible sprite towards the source of the hit.
-        hitFacing.FaceByWorldTarget(attacker.transform.position);
     }
 
     private void ExecutePlayerSkillEffects(
@@ -5394,7 +5377,6 @@ public class BattleActionRunner
             if (monster.RuntimeData == null || monster.RuntimeData.IsDead)
                 yield break;
 
-            // A hit reaction may have turned the monster towards its attacker.
             // Restore the direction of the current reserved attack before EVERY hit
             // (including subsequent hits of a multi-hit skill).
             BattleUnitFacing actionFacing = monster.GetComponent<BattleUnitFacing>();
@@ -6793,16 +6775,6 @@ public class BattleActionRunner
             damageService.GetMonsterDamage(command));
 
         BattleEffectUtility.DamagePlayer(target, damage, true);
-
-        BattleUnitFacing targetFacing = target.GetComponent<BattleUnitFacing>();
-
-        if (targetFacing != null)
-        {
-            targetFacing.FaceByWorldTarget(monster.transform.position);
-
-            if (target.RuntimeData != null)
-                target.RuntimeData.Direction = targetFacing.GetBattleDirection();
-        }
 
         BattleUnitAnimator hitAnimator = target.GetComponent<BattleUnitAnimator>();
 

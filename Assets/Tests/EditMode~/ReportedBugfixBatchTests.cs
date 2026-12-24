@@ -38,7 +38,17 @@ public sealed class ReportedBugfixBatchTests
 
         StringAssert.DoesNotContain("FaceMonsterAgainstAttackDirection", playerDamageSource);
         StringAssert.DoesNotContain("FacePlayerToAttacker", monsterDamageSource);
-        StringAssert.Contains("FaceMonsterToAttacker", playerDamageSource);
+        StringAssert.DoesNotContain("FaceMonsterToAttacker", playerDamageSource);
+        StringAssert.DoesNotContain("FaceByWorldTarget(", playerDamageSource);
+        StringAssert.DoesNotContain("target.RuntimeData.Direction =", playerDamageSource);
+
+        const string movePath = "Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/Effect/Effects/Move/";
+        foreach (string file in new[] { "KnockbackEffect.cs", "GrabEffect.cs" })
+        {
+            string forcedMove = System.IO.File.ReadAllText(movePath + file);
+            StringAssert.DoesNotContain("BattleUnitFacing", forcedMove);
+            StringAssert.DoesNotContain("RuntimeData.Direction =", forcedMove);
+        }
     }
 
     [Test]
