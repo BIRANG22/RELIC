@@ -80,11 +80,6 @@ public class BattleDebugKillAllMonsters : MonoBehaviour
             // An executing turn will perform the phase transition and turn rollover itself.
             if (executor != null && executor.IsExecuting)
                 return;
-            if (BossPhaseTransition.WaitsForTurnEnd && executor != null && executor.CanAcceptPlayerInput)
-            {
-                executor.ExecuteTurn();
-                return;
-            }
             StartCoroutine(CompleteDebugBossPhaseTransition());
             return;
         }

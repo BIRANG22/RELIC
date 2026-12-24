@@ -47,7 +47,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private Coroutine rollRoutine;
     private Coroutine presenterFadeRoutine;
-    private Vector3 presenterBaseScale;
+    private Vector3? presenterBaseScale;
     [SerializeField, Range(0.5f, 1f)] private float hiddenScaleRatio = 0.85f;
     private CanvasGroup rollButtonCanvasGroup;
     private CanvasGroup presenterCanvasGroup;
@@ -60,7 +60,6 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private void Awake()
     {
-        presenterBaseScale = transform.localScale;
         EnsureReferences();
         ProtectDynamicTexts();
         BindRollButton();
@@ -683,7 +682,9 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
             return;
 
         presenterCanvasGroup.alpha = Mathf.Clamp01(alpha);
-        transform.localScale = presenterBaseScale * Mathf.Lerp(hiddenScaleRatio, 1f, alpha);
+        // 비활성 패널은 Awake 전에 HideImmediate가 호출될 수 있다.
+        presenterBaseScale ??= transform.localScale;
+        transform.localScale = presenterBaseScale.Value * Mathf.Lerp(hiddenScaleRatio, 1f, alpha);
     }
 
     private void EnsureParentHierarchyActive()

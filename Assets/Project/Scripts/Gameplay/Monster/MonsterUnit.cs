@@ -850,7 +850,7 @@ namespace Relic.Gameplay.Monster
         private static bool UsesReservedPreview(MonsterSkillData skill) =>
             skill.SkillId == NocturnAI.PortalSkillId ||
             skill.SkillId == ArabellaAI.PositionPressureSkillId ||
-            skill.SkillId == ArabellaAI.SpawnEggSkillId;
+            skill.SkillId == ArabellaAI.LeapSkillId;
 
         private MonsterReservedCommand FindPreviewReservation(string skillId)
         {
@@ -879,6 +879,7 @@ namespace Relic.Gameplay.Monster
 
             HideAttackRangePreview();
             List<int> cells = new();
+            int spreadOrigin = MainGridIndex;
             if (command == null && UsesReservedPreview(skill))
                 command = FindPreviewReservation(skill.SkillId);
 
@@ -895,6 +896,28 @@ namespace Relic.Gameplay.Monster
                 // Preview the full movement pattern, independent of the AI-selected destination.
                 cells = BattleRangeCalculator.GetSelectionRangeIndices(
                     MainGridIndex, skill.RangeId, DataManager.Instance?.RangeDatabase, hoverGridManager);
+            }
+            else if (skill.SkillId == ArabellaAI.SpawnEggSkillId || skill.SkillId == ArabellaAI.LeapSkillId)
+            {
+                bool leap = skill.SkillId == ArabellaAI.LeapSkillId;
+                if (leap)
+                    spreadOrigin = command?.RangeOriginGridIndex ?? -1;
+                if (spreadOrigin < 0 || spreadOrigin >= hoverGridManager.Width * hoverGridManager.Height)
+                    return;
+
+                Vector2Int center = hoverGridManager.IndexToCoord(spreadOrigin);
+                for (int y = -1; y <= 1; y++)
+                {
+                    for (int x = -1; x <= 1; x++)
+                    {
+                        if (!leap && x == 0 && y == 0)
+                            continue;
+
+                        Vector2Int cell = center + new Vector2Int(x, y);
+                        if (hoverGridManager.IsValidCoord(cell))
+                            cells.Add(hoverGridManager.CoordToIndex(cell));
+                    }
+                }
             }
             else if (UsesReservedPreview(skill))
             {
@@ -915,7 +938,7 @@ namespace Relic.Gameplay.Monster
             if (cells.Count == 0)
                 return;
 
-            hoverRangePreview.SetSpreadOrigin(MainGridIndex);
+            hoverRangePreview.SetSpreadOrigin(spreadOrigin);
             if (reservationController != null)
             {
                 TimelineActionType action = command?.IsPortalMove == true || skill.SkillId == NocturnAI.PortalSkillId

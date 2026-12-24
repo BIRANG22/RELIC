@@ -9,7 +9,8 @@ public enum VfxFlipType
 {
     RotationY180,
     ParticleRendererFlipY,
-    None
+    None,
+    RotationY180AndViewFlipX
 }
 
 
@@ -107,6 +108,10 @@ public class BattleUnitAnimator : MonoBehaviour
     [SerializeField] private BattleVfxEntry idleVfx;
     [Tooltip("Displayed continuously in phase 2 instead of Idle VFX. Empty uses the normal Idle VFX.")]
     [SerializeField] private BattleVfxEntry phaseTwoIdleVfx;
+    [SerializeField] private Transform phaseTwoIdleVfxAnchor;
+    [Tooltip("Optional child of the phase two idle effect. Left facing keeps the prefab position.")]
+    [SerializeField] private string phaseTwoRightFacingChildPath;
+    [SerializeField] private float phaseTwoRightFacingChildX;
     [Tooltip("Delay in seconds before the Phase Two Idle VFX first appears. Subsequent respawns are immediate.")]
     [Min(0f)]
     [SerializeField] private float phaseTwoIdleVfxFirstSpawnDelay = 0f;
@@ -724,7 +729,7 @@ public class BattleUnitAnimator : MonoBehaviour
         if (hasPrepareState)
             PlayOptionalState(presentation.prepareStateName);
         if (hasPrepareVfx)
-            SpawnVfx(presentation.prepareVfx);
+            SpawnMonsterPresentationVfx(presentation.prepareVfx, command);
 
         LastScheduledPrepareWaitDuration = GetPrepareWaitDuration(presentation.prepareDuration);
         return LastScheduledPrepareWaitDuration;
@@ -1188,7 +1193,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
         // Prepare 단계의 애니메이션과 전용 VFX를 함께 재생합니다.
         PlayOptionalState(presentation.prepareStateName);
-        SpawnVfx(presentation.prepareVfx);
+        SpawnMonsterPresentationVfx(presentation.prepareVfx, command);
 
         if (waitDuration > 0f)
             yield return new WaitForSeconds(waitDuration);
@@ -1244,7 +1249,7 @@ public class BattleUnitAnimator : MonoBehaviour
             return;
         }
 
-        SpawnVfx(presentation.vfx);
+        SpawnMonsterPresentationVfx(presentation.vfx, command);
     }
 
     /// <summary>
@@ -1593,7 +1598,8 @@ public class BattleUnitAnimator : MonoBehaviour
         if (!HasVfx(desired))
             return;
 
-        Transform spawn = GetVfxSpawnTransform();
+        Transform spawn = phaseTwo && desired == phaseTwoIdleVfx && phaseTwoIdleVfxAnchor != null
+            ? phaseTwoIdleVfxAnchor : GetVfxSpawnTransform();
         if (spawn == null)
             return;
 
@@ -1611,6 +1617,18 @@ public class BattleUnitAnimator : MonoBehaviour
         else if (!spawned)
         {
             GameObject instance = Instantiate(desired.prefab, spawn, false);
+            if (phaseTwo && desired == phaseTwoIdleVfx && facingRight &&
+                !string.IsNullOrEmpty(phaseTwoRightFacingChildPath))
+            {
+                Transform child = instance.transform.Find(phaseTwoRightFacingChildPath);
+                if (child != null)
+                {
+                    Vector3 position = child.localPosition;
+                    position.x = phaseTwoRightFacingChildX;
+                    child.localPosition = position;
+                }
+            }
+
             if (!UsesLobbyVfx || desired.renderMode == BattleVfxRenderMode.DirectWorldRenderer)
             {
                 instance.transform.localPosition += desired.proxyWorldOffset;
@@ -1815,7 +1833,9 @@ public class BattleUnitAnimator : MonoBehaviour
                 targetGridEntry,
                 anchorPosition,
                 vfxLifeTime,
-                applyFacingFlip: false);
+                applyFacingFlip: false,
+                floorBoard: command.SkillId == ArabellaAI.PositionPressureSkillId
+                    ? manager.BoardPresentation : null);
             spawnedAny = true;
         }
 
@@ -1905,6 +1925,20 @@ public class BattleUnitAnimator : MonoBehaviour
             return command.TargetGridIndices;
 
         return command.RangeGridIndices;
+    }
+
+    private void SpawnMonsterPresentationVfx(BattleVfxEntry entry, MonsterReservedCommand command)
+    {
+        if (!UsesLobbyVfx && command?.SkillId == ArabellaAI.PoisonVolleySkillId &&
+            command.UserRuntime != null && HasVfx(entry))
+        {
+            // Use the direction committed by the runner, even during a hit reaction.
+            TrySpawnDirectWorldVfx(entry, GetVfxSpawnTransform(), vfxLifeTime,
+                attackFacesLeft: command.UserRuntime.Direction == BattleDirection.Left);
+            return;
+        }
+
+        SpawnVfx(entry);
     }
 
     private void SpawnVfx(BattleVfxEntry entry, PlayerReservedCommand command)
@@ -2026,7 +2060,8 @@ public class BattleUnitAnimator : MonoBehaviour
         float lifeTime,
         bool applyFacingFlip,
         bool stabilizeVisualEffects = false,
-        bool allowPlayOncePerActionCues = true)
+        bool allowPlayOncePerActionCues = true,
+        BattleBoardPresentation floorBoard = null)
     {
         if (TrySpawnDetachedWorldVfx(
                 entry,
@@ -2035,9 +2070,11 @@ public class BattleUnitAnimator : MonoBehaviour
                 useUnitSortingTarget: false,
                 applyFacingFlip: applyFacingFlip,
                 stabilizeVisualEffects: stabilizeVisualEffects,
-                out _,
+                out BattleWorldVfxHandle handle,
                 allowPlayOncePerActionCues))
         {
+            if (floorBoard != null && floorBoard.UsePlaneBoard && handle != null)
+                AlignMarkFloorLayers(handle.transform, floorBoard);
             return;
         }
 
@@ -2059,6 +2096,27 @@ public class BattleUnitAnimator : MonoBehaviour
             applyFacingFlip,
             stabilizeVisualEffects,
             allowPlayOncePerActionCues);
+    }
+
+    private static void AlignMarkFloorLayers(Transform anchor, BattleBoardPresentation board)
+    {
+        foreach (var particles in anchor.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            if (particles.name != "BottomBlack (1)" && particles.name != "BottomSparkle")
+                continue;
+
+            // Replace the authored X tilt with the board plane. Keep the in-plane spin.
+            var main = particles.main;
+            var spin = main.startRotationY;
+            main.startRotation3D = false;
+            if (particles.name == "BottomBlack (1)")
+                main.startRotation = spin;
+
+            Transform layer = particles.transform;
+            Vector3 offset = layer.position - anchor.position;
+            layer.position = anchor.position + board.SurfaceRotation * offset + board.Normal * 0.04f;
+            layer.rotation = board.SurfaceRotation;
+        }
     }
 
     private bool TrySpawnDetachedDirectWorldVfx(
@@ -2354,7 +2412,8 @@ public class BattleUnitAnimator : MonoBehaviour
         float lifeTime,
         bool allowPlayOncePerActionCues = true,
         Vector3? localScaleMultiplier = null,
-        bool resetLocalPosition = false)
+        bool resetLocalPosition = false,
+        bool? attackFacesLeft = null)
     {
         if (UsesLobbyVfx && entry.renderMode != BattleVfxRenderMode.DirectWorldRenderer)
             return false;
@@ -2369,7 +2428,8 @@ public class BattleUnitAnimator : MonoBehaviour
                 localScaleMultiplier.Value);
         if (!UsesLobbyVfx)
         {
-            ConfigureVfxInstance(vfx, entry, true, allowPlayOncePerActionCues);
+            ConfigureVfxInstance(vfx, entry, true, allowPlayOncePerActionCues,
+                attackFacesLeft: attackFacesLeft);
             ScaleDirectWorldVfxToProxyHeight(vfx, entry);
             var handle = vfx.AddComponent<BattleWorldVfxHandle>();
             handle.InitializeDirectSorting(vfx, entry);
@@ -2659,7 +2719,8 @@ public class BattleUnitAnimator : MonoBehaviour
         BattleVfxEntry entry,
         bool applyFacingFlip,
         bool allowPlayOncePerActionCues = true,
-        bool layerAssigned = false)
+        bool layerAssigned = false,
+        bool? attackFacesLeft = null)
     {
         if (!layerAssigned)
         {
@@ -2671,7 +2732,7 @@ public class BattleUnitAnimator : MonoBehaviour
         EnsureVfxPauseController(vfx);
         BattleConsecutiveActionPresentationContext.ApplyVfxSpeed(vfx);
         if (applyFacingFlip)
-            ApplyVfxFlip(vfx, entry.flipType);
+            ApplyVfxFlip(vfx, entry.flipType, attackFacesLeft);
         BattleVfxAudioUtility.PlayAndStripEmbeddedAudioSources(
             vfx,
             entry.prefab,
@@ -2791,12 +2852,9 @@ public class BattleUnitAnimator : MonoBehaviour
         return vfxSpawnPoint != null ? vfxSpawnPoint : transform;
     }
 
-    private void ApplyVfxFlip(GameObject vfx, VfxFlipType flipType)
+    private void ApplyVfxFlip(GameObject vfx, VfxFlipType flipType, bool? facesLeft = null)
     {
-        if (vfx == null)
-            return;
-
-        if (!ShouldFlipVfx())
+        if (vfx == null || !(facesLeft ?? ShouldFlipVfx()))
             return;
 
         if (flipVfxLocalPositionX)
@@ -2810,7 +2868,31 @@ public class BattleUnitAnimator : MonoBehaviour
                 break;
 
             case VfxFlipType.RotationY180:
+            case VfxFlipType.RotationY180AndViewFlipX:
                 AddLocalRotationY(vfx.transform, 180f);
+                if (flipType == VfxFlipType.RotationY180AndViewFlipX)
+                {
+                    // View-aligned particles keep their camera-facing shape when the emitter turns.
+                    foreach (var particle in vfx.GetComponentsInChildren<ParticleSystemRenderer>(true))
+                    {
+                        if (particle.alignment != ParticleSystemRenderSpace.View)
+                            continue;
+
+                        if (particle.renderMode == ParticleSystemRenderMode.Mesh)
+                        {
+                            // mesh_X has its own animated rotation. Rotate its basis, not its UVs.
+                            particle.alignment = ParticleSystemRenderSpace.Local;
+                            Camera camera = Camera.main;
+                            if (camera != null && particle.transform != vfx.transform)
+                                particle.transform.rotation = camera.transform.rotation * Quaternion.Euler(0f, 180f, 0f);
+                            continue;
+                        }
+
+                        Vector3 flip = particle.flip;
+                        flip.x = 1f - flip.x;
+                        particle.flip = flip;
+                    }
+                }
                 break;
 
             case VfxFlipType.ParticleRendererFlipY:

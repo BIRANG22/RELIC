@@ -667,23 +667,23 @@ public class BattleTurnExecutor : MonoBehaviour
                     if (orderAnimation != null)
                         yield return orderAnimation;
 
-                    string arabellaRuntimeId = BossPhaseTransition.PendingMonsterRuntimeId;
+                    string phaseOneRuntimeId = BossPhaseTransition.PendingMonsterRuntimeId;
                     BossPhaseTransition.PlayPendingPhaseOneDefeatedPresentation();
                     BossPhaseTransition.RemoveCommandsAfterTimelineSlot(
                         batches,
                         currentSlotIndex,
-                        arabellaRuntimeId);
+                        phaseOneRuntimeId);
                     timelineController?.RemoveMonsterCommandsByRuntimeIdAfterSlot(
-                        arabellaRuntimeId,
+                        phaseOneRuntimeId,
                         currentSlotIndex);
                     hasNextBatchInSameTimelineSlot =
                         HasNextExecutableBatchInSameTimelineSlot(batches, i + 1, currentSlotIndex);
                     phaseVersion = BossPhaseTransition.TurnInterruptVersion;
                     orderAnimation = null;
 
-                    if (BossPhaseTransition.HasPendingTransition && !BossPhaseTransition.WaitsForTurnEnd)
+                    if (BossPhaseTransition.HasPendingTransition)
                     {
-                        RestoreIdleAnimationsBeforeArabellaTransition();
+                        RestoreIdleAnimationsBeforeBossTransition();
                         yield return BossPhaseTransition.CompletePendingTransitionRoutine();
                         RefreshBattleHUDs();
                     }
@@ -786,9 +786,9 @@ public class BattleTurnExecutor : MonoBehaviour
             // BattleEffect planes remain in battle positions between turns.
             // Only the completed-battle sequence may restore them.
 
-            if (BossPhaseTransition.HasPendingTransition && !BossPhaseTransition.WaitsForTurnEnd)
+            if (BossPhaseTransition.HasPendingTransition)
             {
-                RestoreIdleAnimationsBeforeArabellaTransition();
+                RestoreIdleAnimationsBeforeBossTransition();
                 yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
 
@@ -801,19 +801,17 @@ public class BattleTurnExecutor : MonoBehaviour
 
             // 중독처럼 턴 종료 효과로 HP가 0이 된 경우에도 전환을 완료합니다.
             // 이 시점에는 예약 타임라인이 이미 마지막까지 진행되었습니다.
-            if (BossPhaseTransition.TurnInterruptVersion != phaseVersionBeforeEndEffects &&
-                !BossPhaseTransition.WaitsForTurnEnd)
+            if (BossPhaseTransition.TurnInterruptVersion != phaseVersionBeforeEndEffects)
             {
-                RestoreIdleAnimationsBeforeArabellaTransition();
+                RestoreIdleAnimationsBeforeBossTransition();
                 yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
 
             int phaseVersionBeforeGridEffects = BossPhaseTransition.TurnInterruptVersion;
             ResolveTurnEndGridEffects();
-            if (BossPhaseTransition.TurnInterruptVersion != phaseVersionBeforeGridEffects &&
-                !BossPhaseTransition.WaitsForTurnEnd)
+            if (BossPhaseTransition.TurnInterruptVersion != phaseVersionBeforeGridEffects)
             {
-                RestoreIdleAnimationsBeforeArabellaTransition();
+                RestoreIdleAnimationsBeforeBossTransition();
                 yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
             AdvanceGridEffectDurations();
@@ -833,9 +831,9 @@ public class BattleTurnExecutor : MonoBehaviour
                 TurnEndKarmaPolicy.FromExecutedCommands(executedPlayerCommands));
             RefreshBattleHUDs();
 
-            if (BossPhaseTransition.WaitsForTurnEnd)
+            if (BossPhaseTransition.HasPendingTransition)
             {
-                RestoreIdleAnimationsBeforeArabellaTransition();
+                RestoreIdleAnimationsBeforeBossTransition();
                 yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
 
@@ -1066,23 +1064,23 @@ public class BattleTurnExecutor : MonoBehaviour
                     if (orderAnimation != null)
                         yield return orderAnimation;
 
-                    string arabellaRuntimeId = BossPhaseTransition.PendingMonsterRuntimeId;
+                    string phaseOneRuntimeId = BossPhaseTransition.PendingMonsterRuntimeId;
                     BossPhaseTransition.PlayPendingPhaseOneDefeatedPresentation();
                     BossPhaseTransition.RemoveCommandsAfterTimelineSlot(
                         batches,
                         currentSlotIndex,
-                        arabellaRuntimeId);
+                        phaseOneRuntimeId);
                     timelineController?.RemoveMonsterCommandsByRuntimeIdAfterSlot(
-                        arabellaRuntimeId,
+                        phaseOneRuntimeId,
                         currentSlotIndex);
                     hasNextBatchInSameTimelineSlot =
                         HasNextExecutableBatchInSameTimelineSlot(batches, i + 1, currentSlotIndex);
                     phaseVersion = BossPhaseTransition.TurnInterruptVersion;
                     orderAnimation = null;
 
-                    if (BossPhaseTransition.HasPendingTransition && !BossPhaseTransition.WaitsForTurnEnd)
+                    if (BossPhaseTransition.HasPendingTransition)
                     {
-                        RestoreIdleAnimationsBeforeArabellaTransition();
+                        RestoreIdleAnimationsBeforeBossTransition();
                         yield return BossPhaseTransition.CompletePendingTransitionRoutine();
                         RefreshBattleHUDs();
                     }
@@ -1128,7 +1126,7 @@ public class BattleTurnExecutor : MonoBehaviour
 
             if (BossPhaseTransition.HasPendingTransition)
             {
-                RestoreIdleAnimationsBeforeArabellaTransition();
+                RestoreIdleAnimationsBeforeBossTransition();
                 yield return BossPhaseTransition.CompletePendingTransitionRoutine();
             }
 
@@ -1191,7 +1189,7 @@ public class BattleTurnExecutor : MonoBehaviour
 
     // 현재 행동이 끝난 뒤 페이즈 전환으로 남은 예약을 생략하는 경우에도
     // 행동한 유닛의 애니메이션이 공격 상태에 멈춰 있지 않도록 복귀시킵니다.
-    private static void RestoreIdleAnimationsBeforeArabellaTransition()
+    private static void RestoreIdleAnimationsBeforeBossTransition()
     {
         BattleCharacter[] characters = FindObjectsByType<BattleCharacter>(
             FindObjectsInactive.Exclude, FindObjectsSortMode.None);

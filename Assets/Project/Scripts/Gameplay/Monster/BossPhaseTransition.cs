@@ -36,8 +36,6 @@ public static class BossPhaseTransition
         string.Equals(PresentingPhaseTwoMonsterId, LycanPhaseTwoMonsterId, StringComparison.Ordinal);
 
     public static bool HasPendingTransition => pendingMonster != null && pendingPhaseTwo != null;
-    public static bool WaitsForTurnEnd =>
-        HasPendingTransition && pendingPhaseTwo.MonsterId == LycanPhaseTwoMonsterId;
     public static string PendingMonsterRuntimeId =>
         pendingMonster != null && pendingMonster.RuntimeData != null
             ? pendingMonster.RuntimeData.RuntimeId
