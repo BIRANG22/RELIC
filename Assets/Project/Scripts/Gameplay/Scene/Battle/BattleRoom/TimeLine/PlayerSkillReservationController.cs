@@ -1358,6 +1358,9 @@ public class PlayerSkillReservationController : MonoBehaviour
         }
 
         Vector3 gridWorldPosition = gridManager.GetWorldPositionByIndex(destinationGridIndex);
+        BattleGridEffectController controller = ResolveGridEffectController();
+        if (controller != null)
+            gridWorldPosition += controller.PlacementOffset;
         BattleVfxEntry previewEntry = CreateNocturnPortalPreviewEntry(
             previewData,
             DataManager.Instance?.GridEffectSpriteDatabase,
@@ -1378,7 +1381,8 @@ public class PlayerSkillReservationController : MonoBehaviour
             return;
         }
 
-        handle.SetBoardPresentation(gridManager.BoardPresentation, true);
+        // 자식 파티클까지 프리팹에서 정렬하므로 부모는 다시 회전하지 않는다.
+        handle.SetBoardPresentation(gridManager.BoardPresentation);
         GameObject indicatorObject = handle.gameObject;
         indicatorObject.name = $"Nocturn Portal Destination {runtimeId}_{destinationGridIndex}";
 
@@ -1461,11 +1465,12 @@ public class PlayerSkillReservationController : MonoBehaviour
         };
     }
 
-    private static void ConfigureNocturnPortalPreviewVfx(GameObject vfx)
+    private void ConfigureNocturnPortalPreviewVfx(GameObject vfx)
     {
         if (vfx == null)
             return;
 
+        BattleBoardSurface.ConfigureGridView(vfx, gridManager.BoardPresentation);
         vfx.SetActive(true);
 
         if (vfx.GetComponent<BattleVfxPlaybackPauseController>() == null)

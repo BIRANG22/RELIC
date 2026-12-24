@@ -119,119 +119,20 @@ public sealed class ExplorationResultPanelLayoutTests
         Assert.That(rowSource, Does.Contain("relicSlotColumns"));
     }
 
-    [Test]
-    public void HardModeSlots_UseDedicatedRedBlurBehindEachIcon()
+    [TestCase("Battle")]
+    [TestCase("DebugBattle")]
+    public void ErosionSlots_HaveEmptyMessageWithoutBlurPrefabs(string sceneName)
     {
-        const string blurPrefabPath =
-            "Assets/Project/PrefabsR/ExplorationResultHardModeBlur.prefab";
-        Assert.That(File.Exists(blurPrefabPath), Is.True);
-
-        string prefab = File.ReadAllText(blurPrefabPath).Replace("\r\n", "\n");
-        string scene = File.ReadAllText("Assets/Project/Scenes/YDM/Battle.unity")
-            .Replace("\r\n", "\n");
-        string source = File.ReadAllText(
-            "Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/Reward/ExplorationResultPanelUI.cs");
-
-        Assert.That(prefab, Does.Contain("m_Name: HardModeRedBlur"));
-        Assert.That(prefab, Does.Contain(
-            "m_Sprite: {fileID: 21300000, guid: be42d44efea28fe46abefbe8794bb30c, type: 3}"));
-        Assert.That(prefab, Does.Contain("m_RaycastTarget: 0"));
-        Assert.That(prefab, Does.Contain("m_Color: {r: 1, g: 0.08, b: 0.08, a: 0.5}"));
-        Assert.That(scene, Does.Contain(
-            "hardModeBlurPrefab: {fileID: 400000000000000004, guid: 9f4c8d0a18ac4fb4aa19b28f19b904a1, type: 3}"));
-        Assert.That(source, Does.Contain("private Image hardModeBlurPrefab;"));
-        Assert.That(source, Does.Contain("EnsureHardModeBlur(slot);"));
-        Assert.That(source, Does.Contain("Transform icon = slot.transform.Find(\"Icon\");"));
-        Assert.That(source, Does.Contain("blur.transform.SetSiblingIndex(icon.GetSiblingIndex());"));
-        Assert.That(source, Does.Not.Contain("blur.transform.SetAsFirstSibling();"));
-        Assert.That(source, Does.Contain("slot.transform.Find(\"HardModeRedBlur\")"));
-    }
-
-    [Test]
-    public void HardModeSlots_PlaceBackdropBlurBehindWholeSlot()
-    {
-        const string backdropPrefabPath =
-            "Assets/Project/PrefabsR/ExplorationResultHardModeBackdropBlur.prefab";
-        Assert.That(File.Exists(backdropPrefabPath), Is.True);
-
-        string prefab = File.ReadAllText(backdropPrefabPath).Replace("\r\n", "\n");
-        string scene = File.ReadAllText("Assets/Project/Scenes/YDM/Battle.unity")
-            .Replace("\r\n", "\n");
-        string source = File.ReadAllText(
-            "Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/Reward/ExplorationResultPanelUI.cs");
-
-        Assert.That(prefab, Does.Contain("m_Name: HardModeSlotBackdropBlur"));
-        Assert.That(prefab, Does.Contain("m_SizeDelta: {x: 160, y: 160}"));
-        Assert.That(prefab, Does.Contain(
-            "m_Sprite: {fileID: 21300000, guid: b635db50f56843bc919984362b23a5c7, type: 3}"));
-        Assert.That(prefab, Does.Contain("m_RaycastTarget: 0"));
-        Assert.That(prefab, Does.Contain("m_Color: {r: 1, g: 0.03, b: 0.03, a: 0.65}"));
-        Assert.That(scene, Does.Contain(
-            "hardModeBackdropBlurPrefab: {fileID: 410000000000000004, guid: 72d9d7fc1f184bd78fb4ff94f26f31e8, type: 3}"));
-        Assert.That(source, Does.Contain("private Image hardModeBackdropBlurPrefab;"));
-        Assert.That(source, Does.Contain("private readonly List<Image> hardModeBackdropBlurs = new();"));
-        Assert.That(source, Does.Contain("EnsureHardModeBackdropBlurCount(maxHardModeSlots);"));
-        Assert.That(source, Does.Contain("Instantiate(hardModeBackdropBlurPrefab, hardModeSlotRoot, false)"));
-        Assert.That(source, Does.Contain(
-            "SyncHardModeBackdropTransform(backdropBlur.rectTransform, slot.RectTransform);"));
-        Assert.That(source, Does.Contain("backdropBlur.gameObject.SetActive(visible);"));
-        Assert.That(source, Does.Contain(
-            "PlaceBackdropImmediatelyBeforeSlot(backdropBlur.transform, slot.transform);"));
-    }
-
-    [Test]
-    public void HardModeBackdropLayout_AlignsVisualCenterAndPreservesBackdropSize()
-    {
-        GameObject root = new("Root", typeof(RectTransform));
-        try
-        {
-            RectTransform slot = CreateRectTransform("Slot", root.transform);
-            slot.anchorMin = new Vector2(0f, 0.5f);
-            slot.anchorMax = new Vector2(0f, 0.5f);
-            slot.pivot = new Vector2(0f, 0.5f);
-            slot.sizeDelta = new Vector2(80f, 80f);
-            slot.anchoredPosition = new Vector2(100f, -42f);
-            slot.localScale = Vector3.one * 0.38f;
-
-            RectTransform backdrop = CreateRectTransform("Backdrop", root.transform);
-            backdrop.sizeDelta = new Vector2(150f, 150f);
-
-            InvokePrivateStatic("SyncHardModeBackdropTransform", backdrop, slot);
-
-            Assert.That(Vector3.Distance(backdrop.position, slot.TransformPoint(slot.rect.center)),
-                Is.LessThan(0.001f));
-            Assert.That(backdrop.localScale, Is.EqualTo(slot.localScale));
-            Assert.That(backdrop.sizeDelta, Is.EqualTo(new Vector2(150f, 150f)));
-        }
-        finally
-        {
-            Object.DestroyImmediate(root);
-        }
-    }
-
-    [Test]
-    public void HardModeBackdropOrdering_RemainsImmediatelyBeforeSlotAcrossRepeatedBindings()
-    {
-        GameObject root = new("Root", typeof(RectTransform));
-        try
-        {
-            Transform backdrop = CreateRectTransform("Backdrop", root.transform);
-            Transform slot = CreateRectTransform("Slot", root.transform);
-
-            InvokePrivateStatic("PlaceBackdropImmediatelyBeforeSlot", backdrop, slot);
-            InvokePrivateStatic("PlaceBackdropImmediatelyBeforeSlot", backdrop, slot);
-
-            Assert.That(backdrop.GetSiblingIndex() + 1, Is.EqualTo(slot.GetSiblingIndex()));
-
-            backdrop.SetAsLastSibling();
-            InvokePrivateStatic("PlaceBackdropImmediatelyBeforeSlot", backdrop, slot);
-
-            Assert.That(backdrop.GetSiblingIndex() + 1, Is.EqualTo(slot.GetSiblingIndex()));
-        }
-        finally
-        {
-            Object.DestroyImmediate(root);
-        }
+        string scene = File.ReadAllText($"Assets/Project/Scenes/YDM/{sceneName}.unity");
+        Assert.That(scene, Does.Not.Contain("hardModeBlurPrefab:"));
+        Assert.That(scene, Does.Not.Contain("hardModeBackdropBlurPrefab:"));
+        Assert.That(scene, Does.Not.Contain("noErosionIcon:"));
+        Assert.That(scene, Does.Contain("noErosionText: {fileID: 940000000000000330}"));
+        int start = scene.IndexOf("m_Name: ExplorationReportNoErosionText");
+        Assert.That(start, Is.GreaterThanOrEqualTo(0));
+        string label = scene.Substring(start, scene.IndexOf("--- !u!222", start) - start);
+        Assert.That(System.Text.RegularExpressions.Regex.Unescape(label),
+            Does.Contain("적용 중인 침식 효과가 없습니다."));
     }
 
     [Test]
@@ -268,6 +169,46 @@ public sealed class ExplorationResultPanelLayoutTests
         string source = File.ReadAllText(
             "Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/Reward/ExplorationResultPanelUI.cs");
         Assert.That(source, Does.Contain("FormatRedDustium"));
+    }
+
+    [TestCase(1, 0, 0f)]
+    [TestCase(1, 500, 1f)]
+    [TestCase(2, 500, 0f)]
+    [TestCase(3, 1000, 0f)]
+    [TestCase(3, 1150, 0.3f)]
+    public void ExperienceFrame_KeepsGainVisibleAcrossLevelUps(int level, int total, float fill)
+    {
+        GameObject root = new("Row", typeof(RectTransform));
+        root.SetActive(false);
+        try
+        {
+            var area = new GameObject("Name_Area", typeof(RectTransform)).transform;
+            area.SetParent(root.transform, false);
+            TMPro.TMP_Text Label(string name)
+            {
+                var label = new GameObject(name, typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
+                label.transform.SetParent(area, false);
+                return label.GetComponent<TMPro.TMP_Text>();
+            }
+            var lv = Label("LevelText");
+            var cumulative = Label("CumulativeExpText");
+            var add = Label("AddExpText");
+            var bar = CreateRectTransform("ExpFill", area).GetComponent<Image>();
+            var row = root.AddComponent<ExplorationResultCharacterRowUI>();
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            row.GetType().GetMethod("AutoBindSceneReferences", flags).Invoke(row, null);
+            row.GetType().GetMethod("SetExperience", flags).Invoke(row, new object[] { 3, 1150, 0, 1 });
+            row.GetType().GetMethod("ShowExperience", flags).Invoke(row, new object[] { level, total });
+            Assert.That(lv.text, Is.EqualTo($"LV.{level:00}"));
+            Assert.That(cumulative.text, Is.EqualTo(System.FormattableString.Invariant($"EXP {total:N0}")));
+            Assert.That(add.text, Is.EqualTo("+1150"));
+            Assert.That(add.gameObject.activeSelf, Is.True);
+            Assert.That(bar.fillAmount, Is.EqualTo(fill).Within(0.0001f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
     }
 
     [Test]
@@ -397,6 +338,22 @@ public sealed class ExplorationResultPanelLayoutTests
 
         string root = ExtractDocument(scene, "940000000000000002");
         Assert.That(root, Does.Match(@"(?m)^  m_Children:\n  - \{fileID: 950000000000000034\}$"));
+    }
+
+    [Test]
+    public void BattleScene_CharacterRowsReferenceTheirOwnComponentsInOrder()
+    {
+        string scene = File.ReadAllText("Assets/Project/Scenes/YDM/Battle.unity").Replace("\r\n", "\n");
+        string rows = Regex.Match(scene, @"(?m)^  characterRows:\n(?:  - \{fileID: \d+\}\n)+").Value;
+        var ids = Regex.Matches(rows, @"fileID: (\d+)");
+        Assert.That(ids.Count, Is.EqualTo(3));
+        for (int i = 0; i < ids.Count; i++)
+        {
+            string component = ExtractDocument(scene, ids[i].Groups[1].Value);
+            string owner = Regex.Match(component, @"m_GameObject: \{fileID: (\d+)\}").Groups[1].Value;
+            Assert.That(ExtractDocument(scene, owner), Does.Contain($"m_Name: ExplorationReportRow_{i}\n"));
+            Assert.That(component, Does.Contain("experienceFillDuration:"));
+        }
     }
 
     [Test]
@@ -649,43 +606,51 @@ public sealed class ExplorationResultPanelLayoutTests
         }
     }
 
+    [TestCase(0, -30f)]
+    [TestCase(1, 305f)]
+    [TestCase(2, 635f)]
+    public void StatisticsOverlay_UsesCenteredRowCoordinates(int index, float x)
+    {
+        Assert.That(ExplorationResultPanelUI.GetStatisticsRowPosition(index), Is.EqualTo(new Vector2(x, 185f)));
+    }
+
     [Test]
-    public void StatisticsOverlay_IsPlacedRightBelowHoveredIconAndClampedInsidePanel()
+    public void StatisticsOverlay_FallbackAlignsWithIconTopRightAndStaysInsidePanel()
     {
         Rect boundary = new(-500f, -300f, 1000f, 600f);
         Vector2 overlaySize = new(300f, 205f);
         Vector2 pivot = new(0.5f, 1f);
 
-        Vector2 rightBelow = ExplorationResultPanelUI.CalculateStatisticsOverlayPosition(
+        Vector2 topRight = ExplorationResultPanelUI.CalculateStatisticsOverlayPosition(
             new Vector2(100f, 80f),
             boundary,
             overlaySize,
             pivot,
-            new Vector2(12f, 12f));
-        Assert.That(rightBelow, Is.EqualTo(new Vector2(262f, 68f)));
+            new Vector2(4f, 0f));
+        Assert.That(topRight, Is.EqualTo(new Vector2(254f, 80f)));
 
         Vector2 rightEdge = ExplorationResultPanelUI.CalculateStatisticsOverlayPosition(
             new Vector2(490f, 80f),
             boundary,
             overlaySize,
             pivot,
-            new Vector2(12f, 12f));
+            new Vector2(4f, 0f));
         Assert.That(rightEdge.x, Is.EqualTo(350f));
-        Assert.That(rightEdge.y, Is.EqualTo(68f));
+        Assert.That(rightEdge.y, Is.EqualTo(80f));
 
         Vector2 bottomEdge = ExplorationResultPanelUI.CalculateStatisticsOverlayPosition(
             new Vector2(100f, -290f),
             boundary,
             overlaySize,
             pivot,
-            new Vector2(12f, 12f));
-        Assert.That(bottomEdge, Is.EqualTo(new Vector2(262f, -95f)));
+            new Vector2(4f, 0f));
+        Assert.That(bottomEdge, Is.EqualTo(new Vector2(254f, -95f)));
 
         Vector2 anchored = ExplorationResultPanelUI.ConvertBoundaryLocalToAnchoredPosition(
-            rightBelow,
+            topRight,
             boundary,
             new Vector2(0f, 1f));
-        Assert.That(anchored, Is.EqualTo(new Vector2(762f, -232f)));
+        Assert.That(anchored, Is.EqualTo(new Vector2(754f, -220f)));
     }
 
     [Test]
@@ -722,7 +687,7 @@ public sealed class ExplorationResultPanelLayoutTests
         Assert.That(Count(scene, "m_Sprite: {fileID: 21300000, guid: b3c1b8145715e654baaaba25ffe89195, type: 3}"),
             Is.GreaterThanOrEqualTo(3));
         Assert.That(source, Does.Contain("statisticsOverlayAnchor"));
-        Assert.That(source, Does.Contain("statisticsOverlayAnchor ?? informationHoverTarget"));
+        Assert.That(source, Does.Contain("informationIcon.rectTransform : informationHoverTarget ?? statisticsOverlayAnchor"));
     }
 
     [Test]
@@ -888,6 +853,29 @@ public sealed class ExplorationResultPanelLayoutTests
 
         public string ParentId { get; }
         public List<string> ChildIds { get; }
+    }
+
+    [Test]
+    public void AcquiredItemLine_MatchesSkillColorsWhenSlotIsReused()
+    {
+        GameObject slot = new("AcquiredItemSlot", typeof(RectTransform));
+        try
+        {
+            Image line = CreateRectTransform("Line", slot.transform).GetComponent<Image>();
+            line.color = new Color(0.3f, 0.3f, 0.3f);
+            foreach (bool empty in new[] { false, true, false })
+            {
+                InvokePrivateStatic("ApplyAcquiredSlotLineColor", slot.transform, empty);
+                Color32 expected = empty
+                    ? new Color32(119, 119, 119, 255)
+                    : new Color32(169, 177, 190, 255);
+                Assert.That((Color32)line.color, Is.EqualTo(expected));
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(slot);
+        }
     }
 
     private static RectTransform CreateRectTransform(string name, Transform parent)

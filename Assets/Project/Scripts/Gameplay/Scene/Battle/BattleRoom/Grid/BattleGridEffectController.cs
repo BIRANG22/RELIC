@@ -202,6 +202,8 @@ public class BattleGridEffectController : MonoBehaviour
     /// <summary>
     /// 실제 상태에는 등록하지 않고 지정한 칸에 GridEffect의 반투명 배치 미리보기를 생성합니다.
     /// </summary>
+    internal Vector3 PlacementOffset => worldOffset;
+
     public bool TryCreatePlacementPreview(
         int gridIndex,
         string gridEffectId,

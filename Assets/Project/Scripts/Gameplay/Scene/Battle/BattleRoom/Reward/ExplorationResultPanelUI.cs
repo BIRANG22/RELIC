@@ -36,8 +36,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     [SerializeField, Range(1, 20)] private int countUpSoundSteps = 10;
     [Header("Report Layout")]
     [SerializeField] private BattleBagItemSlotUI iconSlotPrefab;
-    [SerializeField] private Image hardModeBlurPrefab;
-    [SerializeField] private Image hardModeBackdropBlurPrefab;
     [SerializeField] private RectTransform hardModeSlotRoot;
     [SerializeField] private RectTransform acquiredItemSlotRoot;
     [SerializeField] private GameObject statisticsOverlayRoot;
@@ -46,8 +44,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     [SerializeField] private RectTransform statisticsOverlayBoundary;
     [SerializeField, Min(1)] private int maxHardModeSlots = 12;
     [Header("No Erosion Difficulty")]
-    [Tooltip("침식 난이도를 선택하지 않았을 때 첫 번째 슬롯에 표시할 X 아이콘입니다. 비우면 프리팹의 기본 Icon 이미지를 유지합니다.")]
-    [SerializeField] private Sprite noErosionIcon;
+    [SerializeField] private GameObject noErosionText;
     private const int AcquiredItemSlotCount = 8;
     [SerializeField] private Button returnToBaseButton;
     [SerializeField] private Canvas sortingCanvas;
@@ -76,10 +73,10 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     private float researchRewardMultiplier = 1f;
     private BattleStageClearExperienceContext experienceContext = BattleStageClearExperienceContext.Empty;
     private readonly List<BattleBagItemSlotUI> hardModeSlots = new();
-    private readonly List<Image> hardModeBackdropBlurs = new();
     private readonly List<BattleBagItemSlotUI> acquiredItemSlots = new();
     private readonly Dictionary<Image, Color> acquiredSlotOriginalColors = new();
     private static readonly Color EmptyAcquiredSlotBackColor = new Color32(0x11, 0x11, 0x11, 0xFF);
+    private static readonly Color FilledAcquiredSlotLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
     private static readonly Color EmptyAcquiredSlotLineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
     private ExplorationResultCharacterRowUI statisticsOverlayOwner;
     private bool statisticsOverlayPinned;
@@ -479,7 +476,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     {
         HideGamepadStatistics();
         HideSlotName();
-        Canvas.willRenderCanvases -= SyncHardModeBackdropBlurs;
         StopResultCountUp(true);
     }
 
@@ -666,9 +662,10 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             }
 
             BattleRunCharacterStatisticsData statistics = value.CharacterStatistics[i];
+            CharacterRuntimeData character = ResolveCharacterRuntime(statistics?.CharacterId);
+            int experienceBefore = BattleStageClearExperienceService.NormalizeStoredCumulativeExperience(
+                character, character?.Level ?? 1);
             int gainedExperience = 0;
-            bool leveledUp = false;
-            float experienceProgress = 0f;
             int displayLevel = 1;
             IReadOnlyList<string> unlockTexts = null;
 
@@ -677,14 +674,12 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
                     statistics?.CharacterId,
                     out BattleStageClearExperiencePreview preview))
             {
-                gainedExperience = preview.ExperienceGained;
-                leveledUp = preview.LeveledUp;
-                experienceProgress = preview.ProgressAfter01;
+                // 최대 레벨을 초과하는 보상은 누적치에 더해지지 않는다.
+                gainedExperience = Mathf.Max(0, preview.ExperienceAfter - experienceBefore);
                 displayLevel = preview.LevelAfter;
                 unlockTexts = ResolveCharacterUnlockTexts(statistics?.CharacterId, preview);
             }
 
-            CharacterRuntimeData character = ResolveCharacterRuntime(statistics?.CharacterId);
             if (displayLevel <= 1 && character != null)
                 displayLevel = Mathf.Max(1, character.Level);
 
@@ -694,11 +689,9 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
                 character,
                 displayLevel,
                 gainedExperience,
-                leveledUp,
-                experienceProgress,
                 unlockTexts,
                 this,
-                BattleStageClearExperienceService.NormalizeStoredCumulativeExperience(character, character?.Level ?? 1),
+                experienceBefore,
                 Mathf.Max(preview.LevelBefore, character?.Level ?? 1));
         }
     }
@@ -750,6 +743,16 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
 
         if (characterRows == null || characterRows.Length == 0)
             characterRows = GetComponentsInChildren<ExplorationResultCharacterRowUI>(true);
+
+        for (int i = 0; i < characterRows.Length; i++)
+        {
+            if (characterRows[i] != null)
+                continue;
+
+            Transform row = FindChildRecursive(transform, $"ExplorationReportRow_{i}");
+            if (row != null)
+                characterRows[i] = row.GetComponent<ExplorationResultCharacterRowUI>();
+        }
 
         slotNameRoot ??= FindChildRecursive(transform, "SlotName") as RectTransform;
         if (slotNameText == null && slotNameRoot != null)
@@ -885,11 +888,9 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         ErosionDifficultyCatalogUI.PrepareLoadedCatalogIconCacheForBattleStart();
         EnsureSlotCount(hardModeSlots, hardModeSlotRoot, maxHardModeSlots, "HardModeSlot");
         erosionSlotNames.Clear();
-        EnsureHardModeBackdropBlurCount(maxHardModeSlots);
         IReadOnlyList<string> ids = runtime?.SelectedErosionDifficultyIds;
         int visibleCount = Mathf.Min(ids?.Count ?? 0, maxHardModeSlots);
-        // 난이도가 하나도 없으면 첫 번째 슬롯을 X 아이콘용으로 표시합니다.
-        bool showNoErosionSlot = visibleCount == 0;
+        bool hasSelection = false;
         for (int i = 0; i < hardModeSlots.Count; i++)
         {
             BattleBagItemSlotUI slot = hardModeSlots[i];
@@ -899,46 +900,12 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
                 displayOnlyCanvasGroup = slot.gameObject.AddComponent<CanvasGroup>();
             displayOnlyCanvasGroup.interactable = false;
             displayOnlyCanvasGroup.blocksRaycasts = false;
-            Image backdropBlur = i < hardModeBackdropBlurs.Count
-                ? hardModeBackdropBlurs[i]
-                : null;
-            EnsureHardModeBlur(slot);
-            // 선택 침식 슬롯의 위치와 크기는 루트의 Layout Group에서 관리합니다.
-            bool isNoErosionSlot = showNoErosionSlot && i == 0;
-            bool visible = isNoErosionSlot || (i < visibleCount && !string.IsNullOrWhiteSpace(ids[i]));
-            // X 아이콘 슬롯은 프리팹 내부 블러도 숨깁니다. 다음 탐사에서 난이도가 선택되면 다시 활성화합니다.
-            Transform slotBlur = slot.transform.Find("HardModeRedBlur");
-            if (slotBlur != null)
-                slotBlur.gameObject.SetActive(visible && !isNoErosionSlot);
-            if (backdropBlur != null)
-            {
-                LayoutElement backdropLayout = backdropBlur.GetComponent<LayoutElement>();
-                if (backdropLayout == null)
-                    backdropLayout = backdropBlur.gameObject.AddComponent<LayoutElement>();
-                backdropLayout.ignoreLayout = true;
-                backdropBlur.gameObject.SetActive(visible && !isNoErosionSlot);
-                PlaceBackdropImmediatelyBeforeSlot(backdropBlur.transform, slot.transform);
-            }
-
+            bool visible = i < visibleCount && !string.IsNullOrWhiteSpace(ids[i]);
             slot.gameObject.SetActive(visible);
             if (!visible)
                 continue;
 
-            if (isNoErosionSlot)
-            {
-                if (noErosionIcon != null)
-                    slot.SetupDisplayIcon(noErosionIcon);
-
-                // 숫자 등급 대신 X 이미지만 보이도록 텍스트를 숨깁니다.
-                Transform valueText = FindChildRecursive(slot.transform, "ValueText");
-                if (valueText != null)
-                    valueText.gameObject.SetActive(false);
-                Transform valueRoot = slot.transform.Find("Value");
-                if (valueRoot != null)
-                    valueRoot.gameObject.SetActive(false);
-                continue;
-            }
-
+            hasSelection = true;
             Transform selectedValueRoot = slot.transform.Find("Value");
             if (selectedValueRoot != null)
                 selectedValueRoot.gameObject.SetActive(true);
@@ -949,87 +916,9 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
                 erosionSlotNames.Add(string.Empty);
             erosionSlotNames[i] = data != null ? GameDataLocalization.ErosionName(data) : string.Empty;
         }
-    }
 
-    private void EnsureHardModeBackdropBlurCount(int count)
-    {
-        if (hardModeSlotRoot == null || hardModeBackdropBlurPrefab == null)
-            return;
-
-        while (hardModeBackdropBlurs.Count < count)
-        {
-            Image backdropBlur = Instantiate(hardModeBackdropBlurPrefab, hardModeSlotRoot, false);
-            backdropBlur.name = $"HardModeSlotBackdropBlur_{hardModeBackdropBlurs.Count}";
-            backdropBlur.raycastTarget = false;
-            // 배경 블러는 별도 형제 오브젝트이므로 Layout Group의 셀 계산에서 제외합니다.
-            LayoutElement layoutElement = backdropBlur.GetComponent<LayoutElement>();
-            if (layoutElement == null)
-                layoutElement = backdropBlur.gameObject.AddComponent<LayoutElement>();
-            layoutElement.ignoreLayout = true;
-            hardModeBackdropBlurs.Add(backdropBlur);
-        }
-    }
-
-    private void OnEnable()
-    {
-        Canvas.willRenderCanvases += SyncHardModeBackdropBlurs;
-    }
-
-    private void SyncHardModeBackdropBlurs()
-    {
-        // Layout Group이 슬롯을 배치한 뒤 블러를 슬롯 위치에 맞춥니다.
-        int count = Mathf.Min(hardModeSlots.Count, hardModeBackdropBlurs.Count);
-        for (int i = 0; i < count; i++)
-        {
-            BattleBagItemSlotUI slot = hardModeSlots[i];
-            Image backdrop = hardModeBackdropBlurs[i];
-            if (slot == null || backdrop == null || !slot.gameObject.activeInHierarchy || !backdrop.gameObject.activeInHierarchy)
-                continue;
-
-            SyncHardModeBackdropTransform(backdrop.rectTransform, slot.RectTransform);
-        }
-    }
-
-    private static void SyncHardModeBackdropTransform(RectTransform backdrop, RectTransform slot)
-    {
-        if (backdrop == null || slot == null)
-            return;
-
-        backdrop.anchorMin = slot.anchorMin;
-        backdrop.anchorMax = slot.anchorMax;
-        backdrop.pivot = new Vector2(0.5f, 0.5f);
-        backdrop.localRotation = slot.localRotation;
-        backdrop.localScale = slot.localScale;
-        backdrop.position = slot.TransformPoint(slot.rect.center);
-    }
-
-    private static void PlaceBackdropImmediatelyBeforeSlot(Transform backdrop, Transform slot)
-    {
-        if (backdrop == null || slot == null || backdrop.parent != slot.parent)
-            return;
-
-        int slotIndex = slot.GetSiblingIndex();
-        if (backdrop.GetSiblingIndex() < slotIndex)
-            slotIndex--;
-
-        backdrop.SetSiblingIndex(slotIndex);
-    }
-
-    private void EnsureHardModeBlur(BattleBagItemSlotUI slot)
-    {
-        if (slot == null ||
-            hardModeBlurPrefab == null ||
-            slot.transform.Find("HardModeRedBlur") != null)
-        {
-            return;
-        }
-
-        Image blur = Instantiate(hardModeBlurPrefab, slot.transform, false);
-        blur.name = "HardModeRedBlur";
-        blur.raycastTarget = false;
-        Transform icon = slot.transform.Find("Icon");
-        if (icon != null)
-            blur.transform.SetSiblingIndex(icon.GetSiblingIndex());
+        if (noErosionText != null)
+            noErosionText.SetActive(!hasSelection);
     }
 
     private void ApplyAcquiredItemSlots(ExplorationResultData value)
@@ -1119,7 +1008,14 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             return;
 
         ApplyAcquiredSlotImageColor(slot.transform, "Back", empty, EmptyAcquiredSlotBackColor);
-        ApplyAcquiredSlotImageColor(slot.transform, "Line", empty, EmptyAcquiredSlotLineColor);
+        ApplyAcquiredSlotLineColor(slot.transform, empty);
+    }
+
+    private static void ApplyAcquiredSlotLineColor(Transform root, bool empty)
+    {
+        Image line = root.Find("Line")?.GetComponent<Image>();
+        if (line != null)
+            line.color = empty ? EmptyAcquiredSlotLineColor : FilledAcquiredSlotLineColor;
     }
 
     private void ApplyAcquiredSlotImageColor(Transform root, string childName, bool empty, Color emptyColor)
@@ -1162,10 +1058,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             }
             slots.Add(slot);
             if (ReferenceEquals(slots, acquiredItemSlots))
-            {
                 CacheAcquiredSlotImageColor(slot.transform, "Back");
-                CacheAcquiredSlotImageColor(slot.transform, "Line");
-            }
         }
     }
 
@@ -1366,7 +1259,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             if (!BindStatisticsOverlayValues(overlay, row.CurrentStatistics))
                 SetText(overlay.GetComponentInChildren<TMP_Text>(true),
                     ExplorationResultCharacterRowUI.BuildStatisticsTooltip(row.CurrentStatistics));
-            PositionStatisticsOverlay(overlay, row.StatisticsOverlayAnchor);
+            PositionStatisticsOverlay(overlay, row, row.StatisticsOverlayAnchor);
             overlay.SetAsLastSibling();
             overlay.gameObject.SetActive(true);
         }
@@ -1397,7 +1290,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             owner != null ? owner.CurrentStatistics : null);
         if (!structured)
             SetText(statisticsOverlayText, text);
-        PositionStatisticsOverlay(statisticsOverlayRect, source);
+        PositionStatisticsOverlay(statisticsOverlayRect, owner, source);
         statisticsOverlayRoot.SetActive(true);
         statisticsOverlayRoot.transform.SetAsLastSibling();
     }
@@ -1451,8 +1344,29 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         SetText(label, GameLocalization.Get(key, fallback));
     }
 
-    private void PositionStatisticsOverlay(RectTransform overlay, RectTransform source)
+    public static Vector2 GetStatisticsRowPosition(int rowIndex)
     {
+        return new Vector2(rowIndex switch
+        {
+            0 => -30f,
+            1 => 305f,
+            2 => 635f,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(rowIndex))
+        }, 185f);
+    }
+
+    private void PositionStatisticsOverlay(RectTransform overlay, ExplorationResultCharacterRowUI owner, RectTransform source)
+    {
+        int index = owner != null && characterRows != null ? System.Array.IndexOf(characterRows, owner) : -1;
+        if (index >= 0 && index < 3)
+        {
+            overlay.anchorMin = overlay.anchorMax = new Vector2(0.5f, 0.5f);
+            overlay.pivot = new Vector2(0.5f, 1f);
+            overlay.anchoredPosition = GetStatisticsRowPosition(index);
+            return;
+        }
+
+        // 등록된 세 행 외의 임시 UI는 아이콘 위치로 배치한다.
         RectTransform boundary = statisticsOverlayBoundary != null
             ? statisticsOverlayBoundary
             : overlay.parent as RectTransform;
@@ -1461,13 +1375,13 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
 
         Vector3[] corners = new Vector3[4];
         source.GetWorldCorners(corners);
-        Vector3 localBottomRight = boundary.InverseTransformPoint(corners[3]);
+        Vector3 localTopRight = boundary.InverseTransformPoint(corners[2]);
         Vector2 boundaryLocalPosition = CalculateStatisticsOverlayPosition(
-            localBottomRight,
+            localTopRight,
             boundary.rect,
             overlay.rect.size,
             overlay.pivot,
-            new Vector2(12f, 12f));
+            new Vector2(4f, 0f));
         Vector2 overlayAnchor = (overlay.anchorMin + overlay.anchorMax) * 0.5f;
         overlay.anchoredPosition = ConvertBoundaryLocalToAnchoredPosition(
             boundaryLocalPosition,
@@ -1476,14 +1390,14 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     }
 
     public static Vector2 CalculateStatisticsOverlayPosition(
-        Vector2 sourceBottomRight,
+        Vector2 sourceTopRight,
         Rect boundary,
         Vector2 overlaySize,
         Vector2 pivot,
         Vector2 gap)
     {
         Vector2 safeGap = new(Mathf.Max(0f, gap.x), Mathf.Max(0f, gap.y));
-        Vector2 desired = sourceBottomRight + new Vector2(
+        Vector2 desired = sourceTopRight + new Vector2(
             safeGap.x + overlaySize.x * pivot.x,
             -safeGap.y - overlaySize.y * (1f - pivot.y));
         desired.x = Mathf.Clamp(
