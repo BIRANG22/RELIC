@@ -198,6 +198,29 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
         transitionAlreadyClosedForNextLoad = true;
     }
 
+    internal async Task<bool> CoverLobbyForBattleAsync()
+    {
+        if (CurrentScene != SceneName.Lobby || transitionAlreadyClosedForNextLoad)
+            return false;
+
+        var transition = GetSceneTransition();
+        if (!ShouldPlayTransition(transition) || transition.IsPlaying)
+            return false;
+
+        await transition.PlayCloseAsync();
+        UseAlreadyClosedTransitionForNextLoad();
+        return transitionAlreadyClosedForNextLoad;
+    }
+
+    internal void CancelPendingBattleCover()
+    {
+        if (!transitionAlreadyClosedForNextLoad)
+            return;
+
+        transitionAlreadyClosedForNextLoad = false;
+        GetSceneTransition()?.ClearTransition();
+    }
+
     private CanvasMaterialSceneTransition GetSceneTransition()
     {
         if (CanvasMaterialSceneTransition.Instance != null)

@@ -7579,6 +7579,10 @@ MonoBehaviour:
     m_Key: data.battle_map.battlemap_202.description
     m_Metadata:
       m_Items: []
+  - m_Id: 49030961253556224
+    m_Key: data.monster_skill.s_monster_42.effect_description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

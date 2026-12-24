@@ -33,9 +33,9 @@ MonoBehaviour:
     Icon: {fileID: 21300000, guid: f9b08554a3ddbdb49bb9d7f8188ccf8a, type: 3}
   - SkillId: S_Unique_101
     Icon: {fileID: 21300000, guid: 35988405e24bc104583477a13d461e60, type: 3}
-  - SkillId: S_Unique_102
-    Icon: {fileID: 21300000, guid: c309f32c045b4534e9d6409730015175, type: 3}
   - SkillId: S_Unique_103
+    Icon: {fileID: 21300000, guid: c309f32c045b4534e9d6409730015175, type: 3}
+  - SkillId: S_Unique_102
     Icon: {fileID: 21300000, guid: e035f6262285fb54f850710d0227233f, type: 3}
   - SkillId: S_Unique_201
     Icon: {fileID: 21300000, guid: 62145eda104b59b4ab838f3b1ce68ee2, type: 3}
@@ -57,9 +57,9 @@ MonoBehaviour:
     Icon: {fileID: 21300000, guid: fcbd1bdfbd2e0f640abfd0a4e3d8ac81, type: 3}
   - SkillId: S_Ability_101
     Icon: {fileID: 21300000, guid: 7dba70aed79dbd14c97d3524026a4350, type: 3}
-  - SkillId: S_Ability_102
-    Icon: {fileID: 21300000, guid: 2deb154d0878e394baba39de9b2c8e6f, type: 3}
   - SkillId: S_Ability_103
+    Icon: {fileID: 21300000, guid: 2deb154d0878e394baba39de9b2c8e6f, type: 3}
+  - SkillId: S_Ability_102
     Icon: {fileID: 21300000, guid: 370fcee33cc97a44999b11752383ed1f, type: 3}
   - SkillId: S_Ability_201
     Icon: {fileID: 21300000, guid: d1b8555a20f4cef4ba72547f3c7792aa, type: 3}

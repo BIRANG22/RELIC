@@ -665,7 +665,10 @@ public class BattleUnitAnimator : MonoBehaviour
     {
     }
 
-    public void PlayMonsterSkillAction(MonsterReservedCommand command)
+    public void PlayMonsterSkillAction(MonsterReservedCommand command) =>
+        PlayMonsterSkillAction(command, true);
+
+    public void PlayMonsterSkillAction(MonsterReservedCommand command, bool playSkillSfx)
     {
         if (command == null || command.SkillData == null)
         {
@@ -679,14 +682,14 @@ public class BattleUnitAnimator : MonoBehaviour
         bool hasDatabase = TryResolveMonsterDatabase(command.MonsterId, command.SkillId, legacyPresentation, out var monsterPresentation);
         if (hasDatabase || hasLegacy && HasPresentation(monsterPresentation))
         {
-            PlayPresentation(monsterPresentation, command);
+            PlayPresentation(monsterPresentation, command, null, playSkillSfx: playSkillSfx);
             return;
         }
 
         // 별도 연출이 없는 실제 이동은 공통 이동 연출을 사용합니다.
         if (IsActualMonsterMove(command))
         {
-            BattleVfxAudioUtility.PlaySkillSfx(gameObject, command.SkillId, true);
+            if (playSkillSfx) BattleVfxAudioUtility.PlaySkillSfx(gameObject, command.SkillId, true);
             PlayMove();
             return;
         }
@@ -701,12 +704,12 @@ public class BattleUnitAnimator : MonoBehaviour
 
             if (HasPresentation(attackPresentation))
             {
-                PlayPresentation(attackPresentation, command);
+                PlayPresentation(attackPresentation, command, null, playSkillSfx: playSkillSfx);
                 return;
             }
         }
 
-        PlayMonsterSkillAction(command.SkillData);
+        PlayMonsterSkillAction(command.SkillData, playSkillSfx);
     }
 
     /// <summary>
@@ -852,9 +855,12 @@ public class BattleUnitAnimator : MonoBehaviour
         return true;
     }
 
-    public void PlayMonsterSkillAction(MonsterSkillData skillData)
+    public void PlayMonsterSkillAction(MonsterSkillData skillData) =>
+        PlayMonsterSkillAction(skillData, true);
+
+    private void PlayMonsterSkillAction(MonsterSkillData skillData, bool playSkillSfx)
     {
-        BattleVfxAudioUtility.PlaySkillSfx(gameObject, skillData?.SkillId, true);
+        if (playSkillSfx) BattleVfxAudioUtility.PlaySkillSfx(gameObject, skillData?.SkillId, true);
         if (skillData == null)
         {
             PlayIdle();
@@ -1144,7 +1150,8 @@ public class BattleUnitAnimator : MonoBehaviour
         BattleUnitActionPresentation presentation,
         MonsterReservedCommand command,
         System.Action onActionStart,
-        bool playPrepare = true)
+        bool playPrepare = true,
+        bool playSkillSfx = true)
     {
         LastScheduledPrepareWaitDuration = 0f;
 
@@ -1166,7 +1173,7 @@ public class BattleUnitAnimator : MonoBehaviour
             presentation.prepareDuration <= 0f)
         {
             onActionStart?.Invoke();
-            PlayPresentationAction(presentation, command);
+            PlayPresentationAction(presentation, command, playSkillSfx);
             return;
         }
 
@@ -1176,14 +1183,14 @@ public class BattleUnitAnimator : MonoBehaviour
             presentation,
             command,
             onActionStart,
-            LastScheduledPrepareWaitDuration));
+            LastScheduledPrepareWaitDuration, playSkillSfx));
     }
 
     private IEnumerator PlayPresentationSequence(
         BattleUnitActionPresentation presentation,
         MonsterReservedCommand command,
         System.Action onActionStart,
-        float waitDuration)
+        float waitDuration, bool playSkillSfx)
     {
         if (presentation == null)
         {
@@ -1199,7 +1206,7 @@ public class BattleUnitAnimator : MonoBehaviour
             yield return new WaitForSeconds(waitDuration);
 
         onActionStart?.Invoke();
-        PlayPresentationAction(presentation, command);
+        PlayPresentationAction(presentation, command, playSkillSfx);
     }
 
     private float GetPrepareWaitDuration(float prepareDuration)
@@ -1217,14 +1224,15 @@ public class BattleUnitAnimator : MonoBehaviour
 
     private void PlayPresentationAction(
         BattleUnitActionPresentation presentation,
-        MonsterReservedCommand command)
+        MonsterReservedCommand command,
+        bool playSkillSfx = true)
     {
         if (presentation == null)
             return;
 
         ApplyPresentationPlaybackSpeed();
         lastCombatActionAnimator = this;
-        if (command != null) BattleVfxAudioUtility.PlaySkillSfx(gameObject, command.SkillId, true);
+        if (playSkillSfx && command != null) BattleVfxAudioUtility.PlaySkillSfx(gameObject, command.SkillId, true);
         PlayState(presentation.stateName);
 
         PlayPresentationActionVfx(presentation, command);

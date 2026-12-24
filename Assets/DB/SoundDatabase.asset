@@ -2122,7 +2122,7 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-  - key: Character:S_Ability_103
+  - key: Character:S_Ability_102
     loopDuration: 2
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
@@ -4204,7 +4204,7 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-  - key: Character:S_Unique_102
+  - key: Character:S_Unique_103
     loopDuration: 2
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}

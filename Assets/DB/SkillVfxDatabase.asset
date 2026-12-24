@@ -55,7 +55,7 @@ MonoBehaviour:
       proxySortingOrderOffset: 0
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
-  - SkillId: S_Unique_102
+  - SkillId: S_Unique_103
     Vfx:
       prefab: {fileID: 5372841363813152920, guid: efbd15a5c1bcbcb4dab256d631f18d60, type: 3}
       flipType: 0
@@ -97,7 +97,7 @@ MonoBehaviour:
       proxySortingOrderOffset: 0
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
-  - SkillId: S_Unique_103
+  - SkillId: S_Unique_102
     Vfx:
       prefab: {fileID: 0}
       flipType: 0
@@ -559,7 +559,7 @@ MonoBehaviour:
       proxySortingOrderOffset: 0
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
-  - SkillId: S_Ability_102
+  - SkillId: S_Ability_103
     Vfx:
       prefab: {fileID: 0}
       flipType: 2
@@ -601,7 +601,7 @@ MonoBehaviour:
       proxySortingOrderOffset: 0
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
-  - SkillId: S_Ability_103
+  - SkillId: S_Ability_102
     Vfx:
       prefab: {fileID: 7311764206653381872, guid: 4a5bf8f3c66134a4689914364ff9c77d, type: 3}
       flipType: 2

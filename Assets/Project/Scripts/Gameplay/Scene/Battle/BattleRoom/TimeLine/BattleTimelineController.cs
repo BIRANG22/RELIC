@@ -193,6 +193,7 @@ public class BattleTimelineController : MonoBehaviour
     private Coroutine timelineSlideGearRotationRoutine;
     private Coroutine endButtonHoverRotationRoutine;
     private bool isSlotSelectionLocked;
+    internal bool OwnerIconsSuppressed => isSlotSelectionLocked;
     private int playerLockedSlotIndex = -1;
     private bool isEndButtonHovering;
     private float endButtonRotationBeforeHoverZ;
@@ -5647,6 +5648,22 @@ public class BattleTimelineController : MonoBehaviour
         }
 
         return -1;
+    }
+
+    // Preview without constructing a command, which would roll reserved damage.
+    internal bool CanPlanEmptyMonsterSlot(int slot, MonsterSkillData skill, MonsterSkillData following = null)
+    {
+        if (slot < 0 || slot >= GetMonsterReservationSlotCount() ||
+            monsterCommandsBySlot[slot]?.Count > 0 || skill == null ||
+            !LycanAI.IsSkillAllowedInSlot(skill.SkillId, slot) ||
+            !LycanAI.IsSkillAllowedInSlot(following?.SkillId, slot))
+            return false;
+
+        int cost = BattleTimelineCapacityPolicy.NormalizeOccupiedOrders(skill.TimelineEntryCost);
+        if (following != null)
+            cost += BattleTimelineCapacityPolicy.NormalizeOccupiedOrders(following.TimelineEntryCost);
+        return BattleTimelineCapacityPolicy.CanFit(ReserveTurnSlotUI.MaxCommandCount,
+            GetCombinedOccupiedOrderCount(slot), cost);
     }
 
     internal bool CanMonsterUseSlot(int slotIndex, MonsterReservedCommand requestedCommand,

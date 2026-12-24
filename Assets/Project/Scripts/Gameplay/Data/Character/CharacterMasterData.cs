@@ -96,19 +96,17 @@ namespace Relic.Gameplay.Data
 
         public const int RequiredLevel = 5;
         public const int RequiredMercenaries = 3;
-        public const int RequiredRelics = 30;
 
-        public static bool GetInesProgress(out int mercenaries, out int relics)
+        public static bool GetInesProgress(out int mercenaries)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (LobbyFeatureLocks.OverrideUnlocked)
             {
                 mercenaries = RequiredMercenaries;
-                relics = RequiredRelics;
                 return true;
             }
 #endif
-            mercenaries = relics = 0;
+            mercenaries = 0;
             var data = DataManager.Instance;
             if (data == null) return false;
 
@@ -121,20 +119,7 @@ namespace Relic.Gameplay.Data
                     ++mercenaries == RequiredMercenaries) break;
             }
 
-            var discovered = data.PlayerRuntimeStore?.Data?.DiscoveredRelicIds;
-            if (discovered != null && data.RelicDatabase != null)
-            {
-                var unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (string id in discovered)
-                {
-                    if (string.IsNullOrWhiteSpace(id) || !data.RelicDatabase.TryGet(id.Trim(), out var relic) ||
-                        relic == null || string.IsNullOrWhiteSpace(relic.FragmentId)) continue;
-                    unique.Add(relic.FragmentId.Trim());
-                    if (unique.Count == RequiredRelics) break;
-                }
-                relics = unique.Count;
-            }
-            return mercenaries == RequiredMercenaries && relics == RequiredRelics;
+            return mercenaries == RequiredMercenaries;
         }
 
         public static void RemoveLockedPartyMembers()

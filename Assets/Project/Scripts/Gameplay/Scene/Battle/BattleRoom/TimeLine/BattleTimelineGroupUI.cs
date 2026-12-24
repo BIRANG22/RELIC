@@ -77,6 +77,15 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     [SerializeField, Min(0.01f)] private float orderValuePulseDuration = 0.24f;
 
     private BattleTurnExecutor cachedTurnExecutor;
+    private const float OwnerFadeDuration = 0.2f;
+    private readonly CanvasGroup[] ownerFadeGroups = new CanvasGroup[4];
+    private readonly Vector3[] ownerRestScales = new Vector3[4];
+    private float ownerVisibility = 1f;
+    private bool ownerIconsSuppressed;
+    private GameObject ownerIconContainer;
+    private bool ExecutionLocked => (cachedTurnExecutor != null && cachedTurnExecutor.IsExecuting) ||
+        BattleConsecutiveActionPresentationContext.IsBattleExecutionActive ||
+        (owner != null && owner.TryGetOwner(out var controller) && controller.OwnerIconsSuppressed);
     private readonly Dictionary<TMP_Text, string> displayedOrderValues = new();
     private readonly Dictionary<TMP_Text, Coroutine> orderValuePulseRoutines = new();
     private readonly Dictionary<TMP_Text, Vector3> orderValueBaseScales = new();
@@ -154,6 +163,19 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     {
         BattleResultChecker.BattleFinished -= HandleBattleFinished;
         BattleResultChecker.BattleFinished += HandleBattleFinished;
+        BattleTurnExecutor.BattleExecutionStarted += BeginOwnerFadeOut;
+        BattleTurnExecutor.PlayerTurnReturned += BeginOwnerFadeIn;
+        if (cachedTurnExecutor == null)
+            cachedTurnExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
+        if (ExecutionLocked)
+        {
+            // A replacement slot enabled mid-execution must not flash for one frame.
+            BeginOwnerFadeOut();
+            ownerVisibility = 0f;
+            ApplyOwnerVisibility();
+        }
+        else if (ownerIconsSuppressed)
+            BeginOwnerFadeIn();
         if (IsBattleEnded())
             HandleBattleFinished();
     }
@@ -176,6 +198,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     {
         EnsureTransformCache();
         AutoFindReferences();
+        ownerIconContainer = transform.Find("Icon")?.gameObject;
         EnsureOwnerIconQueue();
         CacheTurnMarkNormalVisual();
         CacheTrailingVisualDefaults();
@@ -1160,6 +1183,8 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
     private void OnDisable()
     {
+        BattleTurnExecutor.BattleExecutionStarted -= BeginOwnerFadeOut;
+        BattleTurnExecutor.PlayerTurnReturned -= BeginOwnerFadeIn;
         if (cancelledOrderRoutine != null)
         {
             StopCoroutine(cancelledOrderRoutine);
@@ -2450,6 +2475,8 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     public IEnumerator PlayOwnerIconsAfterActionRoutine(IReadOnlyList<int> orderIndices)
     {
         DisableExecutedOrderHoverTargets(orderIndices);
+        if (ExecutionLocked || ownerIconsSuppressed)
+            yield break;
         EnsureOwnerIconQueue();
         if (orderIndices == null || ownerIconEntries.Count == 0)
             yield break;
@@ -2546,6 +2573,12 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
                 continue;
 
             ownerIconRootImages[i].name = iconName;
+            if (ownerFadeGroups[i] == null)
+            {
+                GameObject root = ownerIconRootImages[i].gameObject;
+                ownerRestScales[i] = root.transform.localScale;
+                ownerFadeGroups[i] = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+            }
             if (ownerIconImages[i] == null)
             {
                 Transform content = FindChildRecursive(ownerIconRootImages[i].transform, "image");
@@ -2578,8 +2611,78 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     private static object OwnerCommand(BattleTimelinePreviewEntry entry) =>
         (object)entry.PlayerCommand ?? (object)entry.MonsterCommand ?? entry;
 
+    private void BeginOwnerFadeOut()
+    {
+        if (ownerIconsSuppressed) return;
+        ownerIconsSuppressed = true;
+        ClearEnemyOwnerIconHudHoverTarget();
+        ClearPlayerOwnerIconHudHoverTarget();
+        ResetOwnerIconScaleImmediate();
+    }
+
+    private void BeginOwnerFadeIn()
+    {
+        if (!ownerIconsSuppressed || IsBattleEnded()) return;
+        ownerIconsSuppressed = false;
+        RefreshOwnerIconQueue();
+        if (ownerIconContainer != null)
+            ownerIconContainer.SetActive(true);
+    }
+
+    private void LateUpdate()
+    {
+        if (IsBattleEnded()) return;
+        if (ExecutionLocked)
+            BeginOwnerFadeOut();
+        else if (ownerIconsSuppressed && cachedTurnExecutor != null && !cachedTurnExecutor.IsExecuting)
+            BeginOwnerFadeIn();
+
+        AdvanceOwnerFade(Time.unscaledDeltaTime);
+    }
+
+    private void AdvanceOwnerFade(float deltaTime)
+    {
+        if (ownerIconsSuppressed && ownerVisibility <= 0f)
+        {
+            HideExecutedOwnerIcons();
+            return;
+        }
+        if (!ownerIconsSuppressed && (ownerVisibility >= 1f || ownerIconEntries.Count == 0))
+            return;
+
+        ownerVisibility = Mathf.MoveTowards(ownerVisibility, ownerIconsSuppressed ? 0f : 1f,
+            deltaTime / OwnerFadeDuration);
+        ApplyOwnerVisibility();
+    }
+
+    private void HideExecutedOwnerIcons()
+    {
+        if (ownerIconContainer != null && ownerIconContainer.activeSelf)
+            ownerIconContainer.SetActive(false);
+        foreach (Image icon in ownerIconRootImages)
+            if (icon != null && icon.gameObject.activeSelf)
+                icon.gameObject.SetActive(false);
+    }
+
+    private void ApplyOwnerVisibility()
+    {
+        float alpha = Mathf.SmoothStep(0f, 1f, ownerVisibility);
+        for (int i = 0; i < ownerFadeGroups.Length; i++)
+        {
+            CanvasGroup group = ownerFadeGroups[i];
+            if (group == null) continue;
+            group.alpha = alpha;
+            group.blocksRaycasts = !ownerIconsSuppressed;
+            group.transform.localScale = ownerRestScales[i] * Mathf.Lerp(0.8f, 1f, alpha);
+        }
+        if (ownerIconsSuppressed && ownerVisibility <= 0f)
+            HideExecutedOwnerIcons();
+    }
+
     private void RefreshOwnerIconQueue()
     {
+        if (ExecutionLocked || ownerIconsSuppressed)
+            return;
         EnsureOwnerIconQueue();
         ownerIconEntries.Clear();
         for (int i = 0; i < currentEntries.Count && ownerIconEntries.Count < 4; i++)
@@ -2675,6 +2778,9 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
     private void HideOwnerIconQueue()
     {
+        // Preserve the outgoing sprites if an order refresh occurs during the fade.
+        if ((ownerIconsSuppressed || ExecutionLocked) && ownerVisibility > 0f && isActiveAndEnabled && !IsBattleEnded())
+            return;
         EnsureOwnerIconQueue();
         hoveredOwnerIconKey = string.Empty;
         hoveredOwnerIconOrderIndex = -1;

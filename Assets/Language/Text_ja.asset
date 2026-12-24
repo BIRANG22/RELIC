@@ -5853,19 +5853,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071431
-    m_Localized: "\u8840\u306E\u65AC\u6483"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071432
-    m_Localized: "\u7BC4\u56F2\u5185\u306B{E_MissingHPStrike}\u306E{E_Strike}\u3092\u4E0E\u3048\u308B\u3002"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071433
     m_Localized: "\u6FC0\u3057\u304D\u5486\u54EE"
     m_Metadata:
       m_Items: []
-  - m_Id: 39492348996071434
+  - m_Id: 39492348996071432
     m_Localized: "\u7BC4\u56F2\u5185\u306B{E_Strike}\u3092{ValueRate1}\u4E0E\u3048\u3001{E_Knockback}\u3067{ValueRate2}\u30DE\u30B9\u62BC\u3057\u51FA\u3059\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071433
+    m_Localized: "\u8840\u306E\u65AC\u6483"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071434
+    m_Localized: "\u7BC4\u56F2\u5185\u306B{E_MissingHPStrike}\u306E{E_Strike}\u3092\u4E0E\u3048\u308B\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071435
@@ -5949,19 +5949,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071455
-    m_Localized: "\u8599\u304E\u6255\u3044"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071456
-    m_Localized: "\u7BC4\u56F2\u5185\u306B{E_Strike}\u3092{ValueRate1}\u4E0E\u3048\u308B\u3002"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39492348996071457
     m_Localized: "\u5730\u9762\u5F37\u6253"
     m_Metadata:
       m_Items: []
-  - m_Id: 39492348996071458
+  - m_Id: 39492348996071456
     m_Localized: "\u7BC4\u56F2\u5185\u306B{E_Strike}\u3092{ValueRate1}\u4E0E\u3048\u3001{E_Knockback}\u3067{ValueRate2}\u30DE\u30B9\u62BC\u3057\u51FA\u3059\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071457
+    m_Localized: "\u8599\u304E\u6255\u3044"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39492348996071458
+    m_Localized: "\u7BC4\u56F2\u5185\u306B{E_Strike}\u3092{ValueRate1}\u4E0E\u3048\u308B\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071459

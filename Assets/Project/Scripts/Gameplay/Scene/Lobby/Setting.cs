@@ -1105,7 +1105,7 @@ public class Setting : MonoBehaviour
         var character = currentRuntimeData;
         if (player == null || data.CharacterRuntimeStore.Get(currentCharacterId) != character)
             return;
-        if (!LobbyCharacterAccess.GetInesProgress(out _, out _))
+        if (!LobbyCharacterAccess.GetInesProgress(out _))
         {
             RefreshCharacterLevelInfo();
             ShowWarning(GameLocalization.Get("warning.character.unlock_requirements",
@@ -1200,18 +1200,15 @@ public class Setting : MonoBehaviour
             expButtonLabel.text = locked ? "\uD574\uAE08" : growthButtonText;
         if (locked)
         {
-            LobbyCharacterAccess.GetInesProgress(out int count, out int relics);
+            LobbyCharacterAccess.GetInesProgress(out int count);
             if (unlockConditionText != null)
             {
                 unlockConditionText.richText = true;
                 unlockConditionText.overrideColorTags = false;
                 string levelLine = $"\uC6A9\uBCD1 {LobbyCharacterAccess.RequiredMercenaries}\uBA85\uC758 \uB808\uBCA8 {LobbyCharacterAccess.RequiredLevel} \uB2EC\uC131 ({count}/{LobbyCharacterAccess.RequiredMercenaries})";
-                string relicLine = $"\uC720\uBB3C {LobbyCharacterAccess.RequiredRelics}\uC885 \uBC1C\uACAC ({relics}/{LobbyCharacterAccess.RequiredRelics})";
                 if (count >= LobbyCharacterAccess.RequiredMercenaries)
                     levelLine = $"<color=#DDDDDD>{levelLine}</color>";
-                if (relics >= LobbyCharacterAccess.RequiredRelics)
-                    relicLine = $"<color=#DDDDDD>{relicLine}</color>";
-                unlockConditionText.text = levelLine + "\n" + relicLine;
+                unlockConditionText.text = levelLine;
                 unlockConditionText.gameObject.SetActive(true);
             }
         }
