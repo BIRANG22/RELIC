@@ -85,8 +85,8 @@ SpriteRenderer:
   m_SortingLayerID: 1597553239
   m_SortingLayer: 1
   m_SortingOrder: 20
-  m_Sprite: {fileID: 21300000, guid: 42dbfc5621355eb43a749eb93b463982, type: 3}
-  m_Color: {r: 0.682, g: 0.682, b: 0.682, a: 1}
+  m_Sprite: {fileID: 21300000, guid: b146de99a3f107148b034c1462c535c3, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -424,9 +424,9 @@ Transform:
   m_GameObject: {fileID: 1417797331623221426}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.24, y: -0.33, z: -0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 3801662477175390921}
   m_Father: {fileID: 2000000000000000001}
@@ -599,9 +599,9 @@ Transform:
   m_GameObject: {fileID: 4724154143295663405}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.29, y: -0.21, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4285227349493833969}
   m_Father: {fileID: 2000000000000000001}
@@ -10575,7 +10575,7 @@ Transform:
   m_GameObject: {fileID: 8738253767556207469}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5735764, y: 0, z: 0, w: 0.8191521}
-  m_LocalPosition: {x: 0.5, y: -4, z: 0}
+  m_LocalPosition: {x: 0.12, y: -3.76, z: -0.09}
   m_LocalScale: {x: 6, y: 10, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10662,9 +10662,9 @@ Transform:
   m_GameObject: {fileID: 8843241654891717255}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.29, y: -0.21, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 7309413550882134942}
   m_Father: {fileID: 2000000000000000001}

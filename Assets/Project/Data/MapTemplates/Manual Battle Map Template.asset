@@ -317,24 +317,24 @@ MonoBehaviour:
       Available: 0
       AreaMapId: 
       AreaBackground: {fileID: 0}
-      GenerateMiddleLayers: 0
+      GenerateMiddleLayers: 1
       ShopMapId: 
       RestMapId: 
       RestBackground: {fileID: 0}
       MiddleLayers:
-      - Layer: 10
+      - Layer: 1
         Rooms: []
-      - Layer: 11
+      - Layer: 2
         Rooms: []
-      - Layer: 12
+      - Layer: 3
         Rooms: []
-      - Layer: 13
+      - Layer: 4
         Rooms: []
-      - Layer: 14
+      - Layer: 5
         Rooms: []
-      - Layer: 15
+      - Layer: 6
         Rooms: []
-      - Layer: 16
+      - Layer: 7
         Rooms: []
       Bosses: []
       LayerBackgrounds: []

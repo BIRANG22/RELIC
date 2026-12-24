@@ -106,7 +106,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   visualObjectId: event7
-  animator: {fileID: 2546699191661498701}
+  animator: {fileID: 0}
   vfxRoot: {fileID: 2000000000000000001}
   actions:
   - ActionId: event_choice_01_success
@@ -151,16 +151,17 @@ MonoBehaviour:
   - ActionId: event_choice_01_failure
     Animator: {fileID: 0}
     AnimatorTrigger: 
-    AnimatorStateName: event_dustium_fale
+    AnimatorStateName: 
     VfxPrefab: {fileID: 0}
     VfxRootOverride: {fileID: 0}
     VfxLocalPosition: {x: 0, y: 0, z: 0}
     VfxLocalEulerAngles: {x: 0, y: 0, z: 0}
     VfxLocalScale: {x: 1, y: 1, z: 1}
     VfxLifetime: 0
-    TintTargets: []
-    ApplyTint: 0
-    TintColor: {r: 1, g: 1, b: 1, a: 1}
+    TintTargets:
+    - {fileID: 6395679316069113529}
+    ApplyTint: 1
+    TintColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     TintTarget: {fileID: 0}
     ScaleTarget: {fileID: 0}
     ApplyLocalScale: 0
@@ -325,7 +326,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7386309711525259475}
   - component: {fileID: 6395679316069113529}
-  - component: {fileID: 2546699191661498701}
   m_Layer: 0
   m_Name: dustium
   m_TagString: Untagged
@@ -392,7 +392,7 @@ SpriteRenderer:
   m_SortingLayerID: 1597553239
   m_SortingLayer: 1
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: fd8914555b33aec4db2713d092f4ffec, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 97a693736e0d9ce4aa6781a8f0a0c62a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -403,28 +403,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!95 &2546699191661498701
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4983288742851847366}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 29f042e8f0c58b74099f3df39c2cdb6c, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &6605663912121200501
 GameObject:
   m_ObjectHideFlags: 0
