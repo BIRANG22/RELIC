@@ -327,20 +327,27 @@ public class BattleTimelineController : MonoBehaviour
         HandleKeyboardSlotMoveInput();
         HandleKeyboardUndoReservationInput();
         HandleEndButtonHoverOutsidePolling();
-        HandleSelectionCancelRightClick();
+        HandleReservationCancelInput();
         HandleCharacterSelectionOutsideGridClick();
     }
 
-    private void HandleSelectionCancelRightClick()
+    private void HandleReservationCancelInput()
     {
-        if (!Input.GetMouseButtonDown(1) || UIPanelButton.IsMenuPanelOpen ||
-            TutorialBattleSequence.IsPresentationRunning || TutorialGuideController.IsModalOpen)
+        bool rightClick = Input.GetMouseButtonDown(1);
+        KeyCode cancel = BattleKeyboardShortcutBindings.Get(BattleShortcutAction.CancelReservation);
+        bool cancelPressed = cancel != KeyCode.None && Input.GetKeyDown(cancel);
+        if ((!rightClick && !cancelPressed) || UIPanelButton.IsMenuPanelOpen ||
+            TutorialBattleSequence.IsPresentationRunning || TutorialGuideController.IsModalOpen ||
+            IsTypingInputFieldSelected() || UIManager.WasModalPanelClosedByBackInputThisFrame ||
+            UIManager.Instance?.IsOptionPanelOpen == true || UIManager.Instance?.IsRecordPanelOpen == true ||
+            UIManager.Instance?.IsConfirmDialogOpen == true || !IsPlayerReservationInputActive)
             return;
-        if (!IsPlayerReservationInputActive) return;
-        if (BattleMonsterInfoCanvasUI.TryHandleRightClickIfOpen()) return;
-        // 스킬(이동 포함)을 고르는 중이면 선택만 취소하고, 예약 되돌리기는 다음 우클릭에서 합니다.
+
+        if (rightClick && BattleMonsterInfoCanvasUI.TryHandleRightClickIfOpen()) return;
+        // The primary binding already dispatches through the HUD, including duplicate bindings.
+        if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo)) return;
         if (CancelPendingActionSelection()) return;
-        CancelLatestPlayerReservation();
+        if (cancelPressed) CancelLatestPlayerReservation();
     }
 
     public bool CanCancelLatestPlayerReservation => TryFindLatestPlayerReservation(out _, out _);

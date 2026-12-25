@@ -138,9 +138,35 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         }
     }
 
-    internal static KeyCode GetSlotShortcut(int index) => KeyCode.F1 + index;
+    private readonly KeyCode[] slotKeys = new KeyCode[PartyConsumableRuntime.SlotCount];
 
-    private void OnEnable() => Refresh();
+    internal static KeyCode GetSlotShortcut(int index) =>
+        BattleKeyboardShortcutBindings.Get(BattleShortcutAction.Consumable01 + index);
+
+    private void OnEnable()
+    {
+        BattleKeyboardShortcutBindings.Changed += OnShortcutChanged;
+        Refresh();
+    }
+
+    private void OnShortcutChanged(BattleShortcutAction action)
+    {
+        int index = (int)action - (int)BattleShortcutAction.Consumable01;
+        if (index >= 0 && index < slotKeys.Length)
+            RefreshSlotShortcut(index);
+    }
+
+    private void RefreshSlotShortcut(int index)
+    {
+        slotKeys[index] = GetSlotShortcut(index);
+        GameObject hint = slots[index]?.KeyHint;
+        if (hint == null) return;
+        TMP_Text label = hint.transform.Find("KeyText")?.GetComponent<TMP_Text>();
+        if (label == null) return;
+        LocalizedTMPText.ProtectDynamicOwnership(label);
+        label.text = BattleKeyboardShortcutBindings.FormatKey(slotKeys[index]);
+    }
+
     private void Update()
     {
         Refresh(rebindSlots: false);
@@ -153,7 +179,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
 
         for (int i = 0; i < PartyConsumableRuntime.SlotCount; i++)
         {
-            if (!Input.GetKeyDown(GetSlotShortcut(i)))
+            if (slotKeys[i] == KeyCode.None || !Input.GetKeyDown(slotKeys[i]))
                 continue;
 
             RequestUseSlot(i);
@@ -171,6 +197,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        BattleKeyboardShortcutBindings.Changed -= OnShortcutChanged;
         SetGamepadSelectionActive(false);
         hoveredSlot = null;
         HideSlotTooltip();
@@ -406,19 +433,8 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             if (legacyLabel != null) legacyLabel.gameObject.SetActive(false);
             SlotView slot = slots[i];
             if (slot.KeyHint == null)
-            {
-                Transform key = root.Find("Key");
-                if (key != null)
-                {
-                    slot.KeyHint = key.gameObject;
-                    TMP_Text label = key.Find("KeyText")?.GetComponent<TMP_Text>();
-                    if (label != null)
-                    {
-                        LocalizedTMPText.ProtectDynamicOwnership(label);
-                        label.text = BattleKeyboardShortcutBindings.FormatKey(GetSlotShortcut(i));
-                    }
-                }
-            }
+                slot.KeyHint = root.Find("Key")?.gameObject;
+            RefreshSlotShortcut(i);
 
             Transform icon = root.Find("Icon");
             if (slots[i].Icon == null) slots[i].Icon = icon != null ? icon.GetComponent<Image>() : null;
