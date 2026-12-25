@@ -1,0 +1,805 @@
+fileFormatVersion: 2
+guid: bb47245a74beca14cb80fd94a70055f6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3715108705794129980
+    second: FlameFlowSquare_Blue_Sheet_0
+  - first:
+      213: -1982398507097902481
+    second: FlameFlowSquare_Blue_Sheet_1
+  - first:
+      213: 392021544547689910
+    second: FlameFlowSquare_Blue_Sheet_2
+  - first:
+      213: 6963901024005893445
+    second: FlameFlowSquare_Blue_Sheet_3
+  - first:
+      213: -4850131163886686031
+    second: FlameFlowSquare_Blue_Sheet_4
+  - first:
+      213: 2237932322422430831
+    second: FlameFlowSquare_Blue_Sheet_5
+  - first:
+      213: 1601741380216965569
+    second: FlameFlowSquare_Blue_Sheet_6
+  - first:
+      213: 511543281580806874
+    second: FlameFlowSquare_Blue_Sheet_7
+  - first:
+      213: 7253598511180625475
+    second: FlameFlowSquare_Blue_Sheet_8
+  - first:
+      213: 2550541027017722436
+    second: FlameFlowSquare_Blue_Sheet_9
+  - first:
+      213: -800609449571923557
+    second: FlameFlowSquare_Blue_Sheet_10
+  - first:
+      213: -4065836533898604839
+    second: FlameFlowSquare_Blue_Sheet_11
+  - first:
+      213: 3636818749023235283
+    second: FlameFlowSquare_Blue_Sheet_12
+  - first:
+      213: 4557521899224084530
+    second: FlameFlowSquare_Blue_Sheet_13
+  - first:
+      213: 403265450939951029
+    second: FlameFlowSquare_Blue_Sheet_14
+  - first:
+      213: 4654233403161137287
+    second: FlameFlowSquare_Blue_Sheet_15
+  - first:
+      213: 3120712267490087950
+    second: FlameFlowSquare_Blue_Sheet_16
+  - first:
+      213: -4064657187157270998
+    second: FlameFlowSquare_Blue_Sheet_17
+  - first:
+      213: 1724027224944094651
+    second: FlameFlowSquare_Blue_Sheet_18
+  - first:
+      213: 1738358833959809621
+    second: FlameFlowSquare_Blue_Sheet_19
+  - first:
+      213: -3892238245508873872
+    second: FlameFlowSquare_Blue_Sheet_20
+  - first:
+      213: -6882230496561683649
+    second: FlameFlowSquare_Blue_Sheet_21
+  - first:
+      213: 456398467847938819
+    second: FlameFlowSquare_Blue_Sheet_22
+  - first:
+      213: -1582412424643837752
+    second: FlameFlowSquare_Blue_Sheet_23
+  - first:
+      213: 7313583270812976691
+    second: FlameFlowSquare_Blue_Sheet_24
+  - first:
+      213: 6055179218572884608
+    second: FlameFlowSquare_Blue_Sheet_25
+  - first:
+      213: 1166353584106599042
+    second: FlameFlowSquare_Blue_Sheet_26
+  - first:
+      213: -2835324445507203800
+    second: FlameFlowSquare_Blue_Sheet_27
+  - first:
+      213: 2815944106002511106
+    second: FlameFlowSquare_Blue_Sheet_28
+  - first:
+      213: 7754402512388956421
+    second: FlameFlowSquare_Blue_Sheet_29
+  - first:
+      213: 5932362161448144937
+    second: FlameFlowSquare_Blue_Sheet_30
+  - first:
+      213: 2258499666615539775
+    second: FlameFlowSquare_Blue_Sheet_31
+  - first:
+      213: -1973095079377221609
+    second: FlameFlowSquare_Blue_Sheet_32
+  - first:
+      213: -645200730483965100
+    second: FlameFlowSquare_Blue_Sheet_33
+  - first:
+      213: -4993974101779832493
+    second: FlameFlowSquare_Blue_Sheet_34
+  - first:
+      213: 3001108632487165185
+    second: FlameFlowSquare_Blue_Sheet_35
+  - first:
+      213: 1263279881981068907
+    second: FlameFlowSquare_Blue_Sheet_36
+  - first:
+      213: 1748999708132849275
+    second: FlameFlowSquare_Blue_Sheet_37
+  - first:
+      213: 8796507316251822041
+    second: FlameFlowSquare_Blue_Sheet_38
+  - first:
+      213: 100418327114992966
+    second: FlameFlowSquare_Blue_Sheet_39
+  - first:
+      213: 2522072148315282674
+    second: FlameFlowSquare_Blue_Sheet_40
+  - first:
+      213: 6025025491849127287
+    second: FlameFlowSquare_Blue_Sheet_41
+  - first:
+      213: -3138981793673231654
+    second: FlameFlowSquare_Blue_Sheet_42
+  - first:
+      213: -5467813520809948620
+    second: FlameFlowSquare_Blue_Sheet_43
+  - first:
+      213: 3350727327110322657
+    second: FlameFlowSquare_Blue_Sheet_44
+  - first:
+      213: -9079997473751506766
+    second: FlameFlowSquare_Blue_Sheet_45
+  - first:
+      213: 732297465687464101
+    second: FlameFlowSquare_Blue_Sheet_46
+  - first:
+      213: 6229936364867526030
+    second: FlameFlowSquare_Blue_Sheet_47
+  - first:
+      213: -3371405611403380140
+    second: FlameFlowSquare_Blue_Sheet_48
+  - first:
+      213: 2687848106823104129
+    second: FlameFlowSquare_Blue_Sheet_49
+  - first:
+      213: -8972514599071755718
+    second: FlameFlowSquare_Blue_Sheet_50
+  - first:
+      213: 1838020973252277206
+    second: FlameFlowSquare_Blue_Sheet_51
+  - first:
+      213: 5762722741083077805
+    second: FlameFlowSquare_Blue_Sheet_52
+  - first:
+      213: 869310090412858989
+    second: FlameFlowSquare_Blue_Sheet_53
+  - first:
+      213: -8217295205603324489
+    second: FlameFlowSquare_Blue_Sheet_54
+  - first:
+      213: -1615892752026938791
+    second: FlameFlowSquare_Blue_Sheet_55
+  - first:
+      213: 8518716234370221646
+    second: FlameFlowSquare_Blue_Sheet_56
+  - first:
+      213: -7503005694810091806
+    second: FlameFlowSquare_Blue_Sheet_57
+  - first:
+      213: 8471705138202726460
+    second: FlameFlowSquare_Blue_Sheet_58
+  - first:
+      213: -2772720897838935284
+    second: FlameFlowSquare_Blue_Sheet_59
+  - first:
+      213: -5334384648864916105
+    second: FlameFlowSquare_Blue_Sheet_60
+  - first:
+      213: 7348053049130536159
+    second: FlameFlowSquare_Blue_Sheet_61
+  - first:
+      213: 1540070308020671637
+    second: FlameFlowSquare_Blue_Sheet_62
+  - first:
+      213: -6585872311690660898
+    second: FlameFlowSquare_Blue_Sheet_63
+  - first:
+      213: -8691705731690704303
+    second: FlameFlowSquare_Blue_Sheet_64
+  - first:
+      213: 7453124605463977888
+    second: FlameFlowSquare_Blue_Sheet_65
+  - first:
+      213: -4915446225308747221
+    second: FlameFlowSquare_Blue_Sheet_66
+  - first:
+      213: 1139225098265917555
+    second: FlameFlowSquare_Blue_Sheet_67
+  - first:
+      213: 8494863001287975264
+    second: FlameFlowSquare_Blue_00
+  - first:
+      213: -4496652722808955102
+    second: FlameFlowSquare_Blue_01
+  - first:
+      213: 7378920458099081326
+    second: FlameFlowSquare_Blue_02
+  - first:
+      213: -7618808091230168355
+    second: FlameFlowSquare_Blue_03
+  - first:
+      213: 7769171418740151058
+    second: FlameFlowSquare_Blue_04
+  - first:
+      213: 4711910635110349512
+    second: FlameFlowSquare_Blue_05
+  - first:
+      213: 611030174791603682
+    second: FlameFlowSquare_Blue_06
+  - first:
+      213: 7882301619175704424
+    second: FlameFlowSquare_Blue_07
+  - first:
+      213: -8263377156591267824
+    second: FlameFlowSquare_Blue_08
+  - first:
+      213: 2548197349918092326
+    second: FlameFlowSquare_Blue_09
+  - first:
+      213: -6884379667996774941
+    second: FlameFlowSquare_Blue_10
+  - first:
+      213: 6640459823557457789
+    second: FlameFlowSquare_Blue_11
+  - first:
+      213: 8022081362715373959
+    second: FlameFlowSquare_Blue_12
+  - first:
+      213: -37864322188554127
+    second: FlameFlowSquare_Blue_13
+  - first:
+      213: -3436540373297841782
+    second: FlameFlowSquare_Blue_14
+  - first:
+      213: -8597341457609823849
+    second: FlameFlowSquare_Blue_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1536
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 061e06754e0d3e570800000000000000
+      internalID: 8494863001287975264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_01
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1536
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22fdda24c2ea891c0800000000000000
+      internalID: -4496652722808955102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_02
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1536
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e60cbdabf01376660800000000000000
+      internalID: 7378920458099081326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_03
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 1536
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dda9a5e386e844690800000000000000
+      internalID: -7618808091230168355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1024
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 213df151e34a1db60800000000000000
+      internalID: 7769171418740151058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_05
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1024
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ca332302c1146140800000000000000
+      internalID: 4711910635110349512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_06
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1024
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e59f73e4b0da7800800000000000000
+      internalID: 611030174791603682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_07
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 1024
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86744777f8f836d60800000000000000
+      internalID: 7882301619175704424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 010dc40e146925d80800000000000000
+      internalID: -8263377156591267824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_09
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62ca5732df30d5320800000000000000
+      internalID: 2548197349918092326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_10
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ed612eba25c570a0800000000000000
+      internalID: -6884379667996774941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_11
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 512
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d773560e607a72c50800000000000000
+      internalID: 6640459823557457789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7817eef1f78245f60800000000000000
+      internalID: 8022081362715373959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_13
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1705a4e799a797ff0800000000000000
+      internalID: -37864322188554127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_14
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a893b41fcb4fe40d0800000000000000
+      internalID: -3436540373297841782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFlowSquare_Blue_15
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 512
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7996d66be7b10b880800000000000000
+      internalID: -8597341457609823849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FlameFlowSquare_Blue_00: 8494863001287975264
+      FlameFlowSquare_Blue_01: -4496652722808955102
+      FlameFlowSquare_Blue_02: 7378920458099081326
+      FlameFlowSquare_Blue_03: -7618808091230168355
+      FlameFlowSquare_Blue_04: 7769171418740151058
+      FlameFlowSquare_Blue_05: 4711910635110349512
+      FlameFlowSquare_Blue_06: 611030174791603682
+      FlameFlowSquare_Blue_07: 7882301619175704424
+      FlameFlowSquare_Blue_08: -8263377156591267824
+      FlameFlowSquare_Blue_09: 2548197349918092326
+      FlameFlowSquare_Blue_10: -6884379667996774941
+      FlameFlowSquare_Blue_11: 6640459823557457789
+      FlameFlowSquare_Blue_12: 8022081362715373959
+      FlameFlowSquare_Blue_13: -37864322188554127
+      FlameFlowSquare_Blue_14: -3436540373297841782
+      FlameFlowSquare_Blue_15: -8597341457609823849
+      FlameFlowSquare_Blue_Sheet_0: 3715108705794129980
+      FlameFlowSquare_Blue_Sheet_1: -1982398507097902481
+      FlameFlowSquare_Blue_Sheet_10: -800609449571923557
+      FlameFlowSquare_Blue_Sheet_11: -4065836533898604839
+      FlameFlowSquare_Blue_Sheet_12: 3636818749023235283
+      FlameFlowSquare_Blue_Sheet_13: 4557521899224084530
+      FlameFlowSquare_Blue_Sheet_14: 403265450939951029
+      FlameFlowSquare_Blue_Sheet_15: 4654233403161137287
+      FlameFlowSquare_Blue_Sheet_16: 3120712267490087950
+      FlameFlowSquare_Blue_Sheet_17: -4064657187157270998
+      FlameFlowSquare_Blue_Sheet_18: 1724027224944094651
+      FlameFlowSquare_Blue_Sheet_19: 1738358833959809621
+      FlameFlowSquare_Blue_Sheet_2: 392021544547689910
+      FlameFlowSquare_Blue_Sheet_20: -3892238245508873872
+      FlameFlowSquare_Blue_Sheet_21: -6882230496561683649
+      FlameFlowSquare_Blue_Sheet_22: 456398467847938819
+      FlameFlowSquare_Blue_Sheet_23: -1582412424643837752
+      FlameFlowSquare_Blue_Sheet_24: 7313583270812976691
+      FlameFlowSquare_Blue_Sheet_25: 6055179218572884608
+      FlameFlowSquare_Blue_Sheet_26: 1166353584106599042
+      FlameFlowSquare_Blue_Sheet_27: -2835324445507203800
+      FlameFlowSquare_Blue_Sheet_28: 2815944106002511106
+      FlameFlowSquare_Blue_Sheet_29: 7754402512388956421
+      FlameFlowSquare_Blue_Sheet_3: 6963901024005893445
+      FlameFlowSquare_Blue_Sheet_30: 5932362161448144937
+      FlameFlowSquare_Blue_Sheet_31: 2258499666615539775
+      FlameFlowSquare_Blue_Sheet_32: -1973095079377221609
+      FlameFlowSquare_Blue_Sheet_33: -645200730483965100
+      FlameFlowSquare_Blue_Sheet_34: -4993974101779832493
+      FlameFlowSquare_Blue_Sheet_35: 3001108632487165185
+      FlameFlowSquare_Blue_Sheet_36: 1263279881981068907
+      FlameFlowSquare_Blue_Sheet_37: 1748999708132849275
+      FlameFlowSquare_Blue_Sheet_38: 8796507316251822041
+      FlameFlowSquare_Blue_Sheet_39: 100418327114992966
+      FlameFlowSquare_Blue_Sheet_4: -4850131163886686031
+      FlameFlowSquare_Blue_Sheet_40: 2522072148315282674
+      FlameFlowSquare_Blue_Sheet_41: 6025025491849127287
+      FlameFlowSquare_Blue_Sheet_42: -3138981793673231654
+      FlameFlowSquare_Blue_Sheet_43: -5467813520809948620
+      FlameFlowSquare_Blue_Sheet_44: 3350727327110322657
+      FlameFlowSquare_Blue_Sheet_45: -9079997473751506766
+      FlameFlowSquare_Blue_Sheet_46: 732297465687464101
+      FlameFlowSquare_Blue_Sheet_47: 6229936364867526030
+      FlameFlowSquare_Blue_Sheet_48: -3371405611403380140
+      FlameFlowSquare_Blue_Sheet_49: 2687848106823104129
+      FlameFlowSquare_Blue_Sheet_5: 2237932322422430831
+      FlameFlowSquare_Blue_Sheet_50: -8972514599071755718
+      FlameFlowSquare_Blue_Sheet_51: 1838020973252277206
+      FlameFlowSquare_Blue_Sheet_52: 5762722741083077805
+      FlameFlowSquare_Blue_Sheet_53: 869310090412858989
+      FlameFlowSquare_Blue_Sheet_54: -8217295205603324489
+      FlameFlowSquare_Blue_Sheet_55: -1615892752026938791
+      FlameFlowSquare_Blue_Sheet_56: 8518716234370221646
+      FlameFlowSquare_Blue_Sheet_57: -7503005694810091806
+      FlameFlowSquare_Blue_Sheet_58: 8471705138202726460
+      FlameFlowSquare_Blue_Sheet_59: -2772720897838935284
+      FlameFlowSquare_Blue_Sheet_6: 1601741380216965569
+      FlameFlowSquare_Blue_Sheet_60: -5334384648864916105
+      FlameFlowSquare_Blue_Sheet_61: 7348053049130536159
+      FlameFlowSquare_Blue_Sheet_62: 1540070308020671637
+      FlameFlowSquare_Blue_Sheet_63: -6585872311690660898
+      FlameFlowSquare_Blue_Sheet_64: -8691705731690704303
+      FlameFlowSquare_Blue_Sheet_65: 7453124605463977888
+      FlameFlowSquare_Blue_Sheet_66: -4915446225308747221
+      FlameFlowSquare_Blue_Sheet_67: 1139225098265917555
+      FlameFlowSquare_Blue_Sheet_7: 511543281580806874
+      FlameFlowSquare_Blue_Sheet_8: 7253598511180625475
+      FlameFlowSquare_Blue_Sheet_9: 2550541027017722436
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

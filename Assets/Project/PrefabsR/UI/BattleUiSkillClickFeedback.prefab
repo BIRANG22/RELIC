@@ -65,18 +65,30 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  style: 0
+  style: 3
   padding: 5
-  lineThickness: 2
+  lineThickness: 3
   cornerLengthRatio: 0.35
-  glowAlpha: 0.14
+  glowAlpha: 0.2
   rayCount: 16
   rayStartOffset: 4
   rayMinLength: 18
   rayMaxLength: 48
   rayWidth: 3
   rayOuterAlpha: 0
-  duration: 0.2
+  lockStartOffset: 22
+  lockCloseDuration: 0.09
+  pressScale: 0.93
+  dropDistance: 32
+  dropDuration: 0.12
+  cellSlant: 0.225
+  sparkCount: 18
+  sparkColor: {r: 1, g: 0.8, b: 0.45, a: 1}
+  sparkMinSpeed: 90
+  sparkMaxSpeed: 240
+  sparkGravity: 650
+  sparkWidth: 2
+  duration: 0.42
   startScale: 0.92
   endScale: 1.08
   scaleCurve:

@@ -29,7 +29,10 @@ public class MapVisualActor : MonoBehaviour
     private readonly List<BattleWorldVfxHandle> spawnedWorldVfxHandles = new();
     private readonly Dictionary<Transform, Coroutine> shakeRoutines = new();
     private readonly Dictionary<GameObject, Coroutine> fadeRoutines = new();
+    // 페이드가 중간에 끊겨도 원래 색으로 되돌리기 위한 복원 동작입니다.
+    private readonly Dictionary<GameObject, Action> fadeRestores = new();
     private readonly Dictionary<Transform, Vector3> shakeOriginalLocalPositions = new();
+    private readonly Dictionary<Transform, Coroutine> moveRoutines = new();
 
     public string VisualObjectId
     {
@@ -89,6 +92,56 @@ public class MapVisualActor : MonoBehaviour
         }
 
         return matched;
+    }
+
+    internal void PlayLocalMove(Transform target, Vector3 localPosition, float delay, float duration)
+    {
+        if (target == null)
+            return;
+
+        if (moveRoutines.TryGetValue(target, out Coroutine running) && running != null)
+            StopCoroutine(running);
+        moveRoutines.Remove(target);
+
+        if ((delay <= 0f && duration <= 0f) || !isActiveAndEnabled)
+        {
+            target.localPosition = localPosition;
+            return;
+        }
+
+        moveRoutines[target] = StartCoroutine(LocalMoveRoutine(target, localPosition, delay, duration));
+    }
+
+    private IEnumerator LocalMoveRoutine(Transform target, Vector3 localPosition, float delay, float duration)
+    {
+        if (delay > 0f)
+            yield return new WaitForSecondsRealtime(delay);
+
+        if (target != null)
+        {
+            if (duration <= 0f)
+            {
+                target.localPosition = localPosition;
+            }
+            else
+            {
+                Vector3 start = target.localPosition;
+                float elapsed = 0f;
+                while (elapsed < duration && target != null)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                    target.localPosition = Vector3.LerpUnclamped(start, localPosition, t);
+                    yield return null;
+                }
+
+                if (target != null)
+                    target.localPosition = localPosition;
+            }
+        }
+
+        if (target != null)
+            moveRoutines.Remove(target);
     }
 
     internal void StartAnimatorReverse(
@@ -199,8 +252,46 @@ public class MapVisualActor : MonoBehaviour
             StopCoroutine(previous);
 
         fadeRoutines.Remove(target);
+        RestoreFade(target);
         fadeRoutines[target] = StartCoroutine(DisableTargetFadeRoutine(
             target, Mathf.Max(0f, delay), Mathf.Max(0f, fadeDuration), fadeVfxColor, vfxColorProperty));
+    }
+
+    private void RestoreFade(GameObject target)
+    {
+        if (!fadeRestores.TryGetValue(target, out Action restore))
+            return;
+
+        fadeRestores.Remove(target);
+        restore();
+    }
+
+    private static ParticleSystem.MinMaxGradient ScaleAlpha(ParticleSystem.MinMaxGradient source, float multiplier)
+    {
+        ParticleSystem.MinMaxGradient result = source;
+        Color min = source.colorMin;
+        Color max = source.colorMax;
+        min.a *= multiplier;
+        max.a *= multiplier;
+        result.colorMin = min;
+        result.colorMax = max;
+        result.gradientMin = ScaleAlpha(source.gradientMin, multiplier);
+        result.gradientMax = ScaleAlpha(source.gradientMax, multiplier);
+        return result;
+    }
+
+    private static Gradient ScaleAlpha(Gradient source, float multiplier)
+    {
+        if (source == null)
+            return null;
+
+        GradientAlphaKey[] keys = source.alphaKeys;
+        for (int i = 0; i < keys.Length; i++)
+            keys[i].alpha *= multiplier;
+
+        var result = new Gradient { mode = source.mode };
+        result.SetKeys(source.colorKeys, keys);
+        return result;
     }
 
     private IEnumerator DisableTargetFadeRoutine(GameObject target, float delay, float duration, bool fadeVfxColor, string vfxColorProperty)
@@ -256,7 +347,29 @@ public class MapVisualActor : MonoBehaviour
         ParticleSystem[] particleSystems = fadeVfxColor
             ? target.GetComponentsInChildren<ParticleSystem>(true) : new ParticleSystem[0];
         var particleBuffers = new ParticleSystem.Particle[particleSystems.Length][];
+        var particleStartColors = new ParticleSystem.MinMaxGradient[particleSystems.Length];
+        for (int i = 0; i < particleSystems.Length; i++)
+            if (particleSystems[i] != null) particleStartColors[i] = particleSystems[i].main.startColor;
         float previousMultiplier = 1f;
+
+        // 원래 알파값을 복원해 다음 활성화 때 정상적으로 표시합니다.
+        fadeRestores[target] = () =>
+        {
+            for (int i = 0; i < sprites.Length; i++)
+                if (sprites[i] != null) sprites[i].color = spriteColors[i];
+            for (int i = 0; i < groups.Length; i++)
+                if (groups[i] != null) groups[i].alpha = groupAlphas[i];
+            for (int i = 0; i < graphics.Length; i++)
+                if (graphics[i] != null && !graphicUsesGroup[i]) graphics[i].color = graphicColors[i];
+            for (int i = 0; i < vfxColors.Count; i++)
+                vfxColors[i].Restore();
+            for (int i = 0; i < particleSystems.Length; i++)
+            {
+                if (particleSystems[i] == null) continue;
+                ParticleSystem.MainModule main = particleSystems[i].main;
+                main.startColor = particleStartColors[i];
+            }
+        };
 
         float elapsed = 0f;
         while (elapsed < duration && target != null && target.activeInHierarchy)
@@ -299,6 +412,10 @@ public class MapVisualActor : MonoBehaviour
                     particleBuffers[i][j].startColor = c;
                 }
                 if (count > 0) ps.SetParticles(particleBuffers[i], count);
+
+                // 페이드 중에 새로 나오는 파티클도 같은 비율로 흐려지게 합니다. (반복 파티클 대응)
+                ParticleSystem.MainModule main = ps.main;
+                main.startColor = ScaleAlpha(particleStartColors[i], multiplier);
             }
             previousMultiplier = multiplier;
             elapsed += Time.deltaTime;
@@ -308,16 +425,8 @@ public class MapVisualActor : MonoBehaviour
         if (target != null)
         {
             target.SetActive(false);
-            // 원래 알파값을 복원해 다음 활성화 때 정상적으로 표시합니다.
-            for (int i = 0; i < sprites.Length; i++)
-                if (sprites[i] != null) sprites[i].color = spriteColors[i];
-            for (int i = 0; i < groups.Length; i++)
-                if (groups[i] != null) groups[i].alpha = groupAlphas[i];
-            for (int i = 0; i < graphics.Length; i++)
-                if (graphics[i] != null && !graphicUsesGroup[i]) graphics[i].color = graphicColors[i];
-            for (int i = 0; i < vfxColors.Count; i++)
-                vfxColors[i].Restore();
         }
+        RestoreFade(target);
         fadeRoutines.Remove(target);
     }
 
@@ -444,8 +553,16 @@ public class MapVisualActor : MonoBehaviour
         if (activation.ActiveState && activation.DisableAfterDelay)
         {
             float disableDelay = delay + Mathf.Max(0f, activation.DisableDelay);
-            DisableTarget(activation.ActiveTarget, disableDelay);
+            AutoDisableTarget(activation, disableDelay);
         }
+    }
+
+    internal void AutoDisableTarget(MapVisualActivationEntry activation, float delay)
+    {
+        if (activation.FadeOutDuration > 0f && isActiveAndEnabled)
+            DisableTargetWithFade(activation.ActiveTarget, delay, activation.FadeOutDuration, true, "Color");
+        else
+            DisableTarget(activation.ActiveTarget, delay);
     }
 
     private IEnumerator SetTargetActiveAfterDelay(GameObject target, bool activeState, float delay)
@@ -609,6 +726,7 @@ public class MapVisualActor : MonoBehaviour
     private void CleanupSpawnedWorldVfxHandles()
     {
         RestoreAllShakeTargets();
+        RestoreAllFades();
 
         for (int i = spawnedWorldVfxHandles.Count - 1; i >= 0; i--)
         {
@@ -618,6 +736,15 @@ public class MapVisualActor : MonoBehaviour
         }
 
         spawnedWorldVfxHandles.Clear();
+    }
+
+    private void RestoreAllFades()
+    {
+        foreach (Action restore in fadeRestores.Values)
+            restore();
+
+        fadeRestores.Clear();
+        fadeRoutines.Clear();
     }
 
     private void RestoreAllShakeTargets()
@@ -683,6 +810,17 @@ public sealed class MapVisualActionEntry
     public bool ApplyLocalScale;
     public Vector3 LocalScale = Vector3.one;
 
+    [Tooltip("이 액션이 실행될 때 로컬 포지션을 바꿀 오브젝트입니다.")]
+    public Transform PositionTarget;
+    [Tooltip("Position Target의 로컬 포지션 변경을 사용할지 설정합니다.")]
+    public bool ApplyLocalPosition;
+    [Tooltip("Position Target이 이동할 목표 로컬 포지션입니다.")]
+    public Vector3 LocalPosition;
+    [Tooltip("액션 실행 후 이동을 시작하기까지 기다릴 시간(초)입니다. 0이면 바로 시작합니다.")]
+    [Min(0f)] public float PositionDelay;
+    [Tooltip("목표 위치까지 이동하는 시간(초)입니다. 0이면 즉시 이동합니다.")]
+    [Min(0f)] public float PositionDuration;
+
     [Header("Shake")]
     [Tooltip("이 액션이 실행될 때 흔들 오브젝트입니다.")]
     public Transform ShakeTarget;
@@ -742,6 +880,7 @@ public sealed class MapVisualActionEntry
         SpawnVfx(owner);
         ApplySpriteTint();
         ApplyTransformScale();
+        ApplyTransformPosition(owner);
         ApplyShakeEffect(owner);
         ApplyActivation(owner);
         DisableTargets(owner);
@@ -875,6 +1014,20 @@ public sealed class MapVisualActionEntry
         ScaleTarget.localScale = LocalScale;
     }
 
+    private void ApplyTransformPosition(MapVisualActor owner)
+    {
+        if (!ApplyLocalPosition || PositionTarget == null)
+            return;
+
+        float delay = Mathf.Max(0f, PositionDelay);
+        float duration = Mathf.Max(0f, PositionDuration);
+
+        if (owner != null)
+            owner.PlayLocalMove(PositionTarget, LocalPosition, delay, duration);
+        else
+            PositionTarget.localPosition = LocalPosition;
+    }
+
     private void ApplyShakeEffect(MapVisualActor owner)
     {
         if (!ApplyShake || ShakeTarget == null || owner == null)
@@ -915,7 +1068,7 @@ public sealed class MapVisualActionEntry
                 float disableDelay = activationDelay + Mathf.Max(0f, activation.DisableDelay);
 
                 if (owner != null)
-                    owner.DisableTarget(activation.ActiveTarget, disableDelay);
+                    owner.AutoDisableTarget(activation, disableDelay);
                 else if (disableDelay <= 0f)
                     activation.ActiveTarget.SetActive(false);
             }
@@ -965,4 +1118,7 @@ public sealed class MapVisualActivationEntry
 
     [Tooltip("활성화 후 자동으로 비활성화되기까지 기다릴 시간(초)입니다.")]
     [Min(0f)] public float DisableDelay = 1f;
+
+    [Tooltip("Disable Delay가 끝난 뒤 서서히 투명해지며 사라지는 시간(초)입니다. 0이면 즉시 사라집니다.")]
+    [Min(0f)] public float FadeOutDuration = 0.35f;
 }

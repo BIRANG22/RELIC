@@ -4570,35 +4570,35 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3322298390831984898, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.039891284
+      value: 0.017991455
       objectReference: {fileID: 0}
     - target: {fileID: 3322298390831984898, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00007148862
+      value: -0.00054947485
       objectReference: {fileID: 0}
     - target: {fileID: 3322298390831984898, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.99920243
+      value: 0.99937195
       objectReference: {fileID: 0}
     - target: {fileID: 3322298390831984898, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0017877386
+      value: 0.03052462
       objectReference: {fileID: 0}
     - target: {fileID: 5322011367894228084, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.039891284
+      value: 0.017991455
       objectReference: {fileID: 0}
     - target: {fileID: 5322011367894228084, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00007148862
+      value: -0.00054947485
       objectReference: {fileID: 0}
     - target: {fileID: 5322011367894228084, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.99920243
+      value: 0.99937195
       objectReference: {fileID: 0}
     - target: {fileID: 5322011367894228084, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0017877386
+      value: 0.03052462
       objectReference: {fileID: 0}
     - target: {fileID: 5514744674135102481, guid: d9e626a5c4f02864c89848373b0bf21e, type: 3}
       propertyPath: m_Name
@@ -5208,7 +5208,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &134004252
 Transform:
   m_ObjectHideFlags: 0
@@ -6816,6 +6816,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0.30588236, g: 0.4, b: 0.8745098, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.25
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -13817,6 +13820,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0, g: 0.28679237, b: 0.7169812, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.05
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -14974,19 +14980,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1179247527399952990, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.039891284
+      value: 0.017991455
       objectReference: {fileID: 0}
     - target: {fileID: 1179247527399952990, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00007148862
+      value: -0.00054947485
       objectReference: {fileID: 0}
     - target: {fileID: 1179247527399952990, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.99920243
+      value: 0.99937195
       objectReference: {fileID: 0}
     - target: {fileID: 1179247527399952990, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0017877386
+      value: 0.03052462
       objectReference: {fileID: 0}
     - target: {fileID: 2311231605704763973, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15030,19 +15036,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2731450057603941850, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.039891284
+      value: 0.017991455
       objectReference: {fileID: 0}
     - target: {fileID: 2731450057603941850, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00007148862
+      value: -0.00054947485
       objectReference: {fileID: 0}
     - target: {fileID: 2731450057603941850, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.99920243
+      value: 0.99937195
       objectReference: {fileID: 0}
     - target: {fileID: 2731450057603941850, guid: 15391842711009e48951e3f735e3efe2, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0017877386
+      value: 0.03052462
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16975,6 +16981,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0, g: 0.28679237, b: 0.7169812, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.05
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -27934,7 +27943,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &602856375
 Transform:
   m_ObjectHideFlags: 0
@@ -50647,6 +50656,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0.30588236, g: 0.4, b: 0.8745098, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.25
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -51687,6 +51699,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0, g: 0.28679237, b: 0.7169812, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.05
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -52988,6 +53003,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0, g: 0.28679237, b: 0.7169812, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.05
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -55761,6 +55779,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0, g: 0.28679237, b: 0.7169812, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.05
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -56291,67 +56312,6 @@ RectTransform:
   m_AnchoredPosition: {x: 25, y: 50}
   m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1001 &1127105699
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.9848078
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.17364816
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4210713772501725970, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_Name
-      value: Raukan
-      objectReference: {fileID: 0}
-    - target: {fileID: 8177398228897028080, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 43d3303f6ab6fdf4bb196b54785f39b8, type: 3}
 --- !u!1 &1132134305
 GameObject:
   m_ObjectHideFlags: 0
@@ -58963,63 +58923,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1185000495}
   m_CullTransparentMesh: 1
---- !u!1001 &1185717908
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_Name
-      value: MapVisual_event5_Wagon
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 4.136
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2000000000000000001, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ac3096269215dc34bbfd5db254635e6c, type: 3}
 --- !u!1 &1188008567
 GameObject:
   m_ObjectHideFlags: 0
@@ -80659,6 +80562,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0, g: 0.28679237, b: 0.7169812, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.05
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -89068,6 +88974,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0.30588236, g: 0.4, b: 0.8745098, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.25
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -92105,19 +92014,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2899222786234294813, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.030086951
+      value: 0.059939545
       objectReference: {fileID: 0}
     - target: {fileID: 2899222786234294813, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00482452
+      value: -0.0017407021
       objectReference: {fileID: 0}
     - target: {fileID: 2899222786234294813, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9869278
+      value: 0.99777985
       objectReference: {fileID: 0}
     - target: {fileID: 2899222786234294813, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.1582564
+      value: 0.028976487
       objectReference: {fileID: 0}
     - target: {fileID: 4186470608034871016, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_Name
@@ -92125,19 +92034,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4940500368420783562, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.030086951
+      value: 0.059939545
       objectReference: {fileID: 0}
     - target: {fileID: 4940500368420783562, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00482452
+      value: -0.0017407021
       objectReference: {fileID: 0}
     - target: {fileID: 4940500368420783562, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9869278
+      value: 0.99777985
       objectReference: {fileID: 0}
     - target: {fileID: 4940500368420783562, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.1582564
+      value: 0.028976487
       objectReference: {fileID: 0}
     - target: {fileID: 6324283893382468811, guid: 104d74e12646dae47a090f8bc732aeb4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -93137,7 +93046,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!199 &1942683544
 ParticleSystemRenderer:
   serializedVersion: 6
@@ -100074,6 +99983,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0, g: 0.28679237, b: 0.7169812, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.05
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -103498,6 +103410,9 @@ MonoBehaviour:
   selectedLineColor: {r: 0, g: 0.28679237, b: 0.7169812, a: 1}
   skillLineClickFeedbackDuration: 0.15
   lineFeedbackMode: 0
+  registeredLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  rejectedLineColor: {r: 0.8784314, g: 0.23137255, b: 0.23137255, a: 1}
+  reservationLineDuration: 0.6
   hoverScale: 1.05
   scaleLerpSpeed: 14
   minimumAlpha: 150
@@ -3870705,5 +3870620,3 @@ SceneRoots:
   - {fileID: 179152816}
   - {fileID: 7440460445005772389}
   - {fileID: 132370500787745944}
-  - {fileID: 1127105699}
-  - {fileID: 1185717908}

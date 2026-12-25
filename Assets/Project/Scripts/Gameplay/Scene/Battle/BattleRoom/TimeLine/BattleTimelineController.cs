@@ -215,6 +215,8 @@ public class BattleTimelineController : MonoBehaviour
 
     public event System.Action PlayerReservationHistoryChanged;
     public event System.Action<PlayerReservationHistoryAction> PlayerReservationHistoryPerformed;
+    // 예약 결과를 알립니다. (캐릭터, 스킬, 방향 전환 여부, 등록 성공 여부)
+    internal event System.Action<CharacterRuntimeData, SkillMasterData, bool, bool> PlayerReservationResolved;
 
     public int SlotCount => reserveSlots != null ? reserveSlots.Length : 0;
     public int ActiveSlotIndex => activeSlotIndex;
@@ -1100,6 +1102,7 @@ public class BattleTimelineController : MonoBehaviour
             SelectCharacter(context.Runtime);
             SetPendingPlayerInsertion(slotIndex, playerInsertionIndex);
             bool reserved = TryReserveFacingFlip(context.Runtime, context.Skill);
+            PlayerReservationResolved?.Invoke(context.Runtime, context.Skill, true, reserved);
             ClearPendingPlayerInsertion();
             return reserved;
         }
@@ -3529,8 +3532,17 @@ public class BattleTimelineController : MonoBehaviour
         return true;
     }
 
+    internal bool IsSelectingGridFor(CharacterRuntimeData runtime, SkillMasterData skillData)
+    {
+        return playerSkillReservationController != null &&
+               playerSkillReservationController.IsGridSelectionActiveFor(runtime, skillData);
+    }
+
     public void RejectPendingActionSelection(bool playSound = false)
     {
+        if (selectedSkill != null)
+            PlayerReservationResolved?.Invoke(selectedCharacter, selectedSkill, false, false);
+
         CancelPendingActionSelection(playSound);
         ClearPendingPlayerInsertion();
     }
@@ -3745,6 +3757,7 @@ public class BattleTimelineController : MonoBehaviour
             if (mergeSucceeded)
             {
                 selectedSkill = null;
+                PlayerReservationResolved?.Invoke(command.UserRuntime, command.SkillData, false, true);
             }
 
             return mergeSucceeded;
@@ -3799,6 +3812,7 @@ public class BattleTimelineController : MonoBehaviour
         RefreshMoveGhostPreview();
         selectedSkill = null;
         ClearPendingPlayerInsertion();
+        PlayerReservationResolved?.Invoke(command.UserRuntime, command.SkillData, command.IsFacingFlipCommand, true);
 
         return true;
     }

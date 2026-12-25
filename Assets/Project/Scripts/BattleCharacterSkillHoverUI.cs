@@ -15,7 +15,8 @@ public enum BattleCharacterSkillLineFeedbackMode
     PersistentExternal
 }
 
-public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class BattleCharacterSkillHoverUI : MonoBehaviour,
+    IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerClickHandler
 {
     [Header("Hover Target")]
     [SerializeField] private Image normalBackgroundImage;
@@ -34,6 +35,11 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
     [SerializeField] private Color selectedLineColor = new Color32(0x4E, 0x66, 0xDF, 0xFF);
     [SerializeField, Min(0f)] private float skillLineClickFeedbackDuration = 0.15f;
     [SerializeField] private BattleCharacterSkillLineFeedbackMode lineFeedbackMode = BattleCharacterSkillLineFeedbackMode.AutoSkill;
+
+    [Header("Reservation Result Line")]
+    [SerializeField, Tooltip("타임라인에 장착되거나 취소에 성공했을 때 Line 색")] private Color registeredLineColor = new Color32(0x44, 0x68, 0x9F, 0xFF);
+    [SerializeField, Tooltip("눌렀지만 장착되지 않았을 때 Line 색")] private Color rejectedLineColor = new Color32(0xE0, 0x3B, 0x3B, 0xFF);
+    [SerializeField, Min(0.05f)] private float reservationLineDuration = 0.6f;
 
     [Header("Hover Scale")]
     [SerializeField, Min(1f)] private float hoverScale = 1.05f;
@@ -75,6 +81,12 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
     private bool isSelected;
     private float directionClickFeedbackUntil = -1f;
     private float skillLineClickFeedbackUntil = -1f;
+    private bool pointerInside;
+    private bool pressedWhileDisabled;
+    private float reservationLineUntil = -1f;
+    private Color reservationLineColor;
+    private bool reservationLineApplied;
+    private Color reservationLineBaseColor;
     private PlayerSkillReservationController reservationController;
     private BattleTimelineController battleTimelineController;
     private SkillMasterData skillData;
@@ -101,6 +113,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
 
     private void Update()
     {
+        RestoreReservationLineBase();
         if (isPointerOver && !AllowDisabledHover && !IsInteractable()) ResetVisual(true);
         RefreshSelectedState();
         ApplyHighlightVisual();
@@ -117,11 +130,17 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         if (isGamepadFocused) ApplyGamepadBackTint(true);
         if (AllowDisabledHover)
             ApplyDisabledHoverTint(isPointerOver);
+        ApplyReservationLine();
     }
 
     private void OnDisable()
     {
         SetGamepadFocus(false);
+        pointerInside = false;
+        RestoreReservationLineBase();
+        if (reservationLineUntil >= 0f && lineImage != null)
+            lineImage.canvasRenderer.SetColor(GetRestLineTint());
+        reservationLineUntil = -1f;
         disabledHoverTintApplied = false;
         directionClickFeedbackUntil = -1f;
         skillLineClickFeedbackUntil = -1f;
@@ -218,7 +237,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         if (skillData == null)
             return;
 
-        // 이동은 그리드 선택이 끝날 때까지 Line 선택색을 유지합니다.
+        // 이동의 Line 색도 기억처럼 예약 결과가 정해진 뒤 표시합니다.
         if (skillData.Category == Category.Move)
         {
             isSelected = true;
@@ -228,11 +247,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
             return;
         }
 
-        // 일반 스킬은 클릭 즉시 타임라인에 등록되는 느낌만 짧게 보여주고
-        // 원래 Line 색으로 돌아옵니다.
-        skillLineClickFeedbackUntil = Time.unscaledTime + skillLineClickFeedbackDuration;
-        ApplySelectionLineVisual();
-
+        // 기억의 Line 색은 장착 결과가 정해진 뒤 ShowReservationResult에서 표시합니다.
         if (skillData.RangeType == RangeType.Direction)
         {
             directionClickFeedbackUntil = Time.unscaledTime + directionClickFeedbackDuration;
@@ -241,6 +256,65 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         }
 
         ApplyHighlightVisual();
+    }
+
+    // 버튼을 누른 결과를 Line 색으로 잠깐 보여줍니다. (장착: 파란색, 실패: 빨간색)
+    internal void ShowReservationResult(bool registered)
+    {
+        ResolveLineReference();
+        if (lineImage == null || !isActiveAndEnabled)
+            return;
+
+        reservationLineColor = registered ? registeredLineColor : rejectedLineColor;
+        reservationLineUntil = Time.unscaledTime + reservationLineDuration;
+    }
+
+    private void RestoreReservationLineBase()
+    {
+        if (!reservationLineApplied)
+            return;
+
+        reservationLineApplied = false;
+        if (lineImage != null)
+            lineImage.color = reservationLineBaseColor;
+    }
+
+    // Button의 ColorTint가 곱해지면 색이 어두워지므로, 표시하는 동안에는 틴트를 흰색으로 두고
+    // 마지막에 원래 보이던 색으로 자연스럽게 되돌립니다.
+    private void ApplyReservationLine()
+    {
+        if (reservationLineUntil < 0f || lineImage == null)
+            return;
+
+        Color restTint = GetRestLineTint();
+        float remaining = reservationLineUntil - Time.unscaledTime;
+        if (remaining <= 0f)
+        {
+            reservationLineUntil = -1f;
+            lineImage.CrossFadeColor(restTint, 0f, true, true);
+            return;
+        }
+
+        reservationLineBaseColor = lineImage.color;
+        reservationLineApplied = true;
+        float strength = Mathf.SmoothStep(0f, 1f, remaining / (reservationLineDuration * 0.4f));
+        Color shown = Color.Lerp(reservationLineBaseColor * restTint, reservationLineColor, strength);
+        shown.a = reservationLineBaseColor.a;
+        lineImage.color = shown;
+        lineImage.canvasRenderer.SetColor(Color.white);
+    }
+
+    private Color GetRestLineTint()
+    {
+        if (!TryGetComponent(out Button button) || button.targetGraphic != lineImage ||
+            button.transition != Selectable.Transition.ColorTint)
+            return Color.white;
+
+        ColorBlock colors = button.colors;
+        Color tint = pointerInside && (button.IsInteractable() || AllowDisabledHover)
+            ? colors.highlightedColor
+            : button.IsInteractable() ? colors.normalColor : colors.disabledColor;
+        return tint * colors.colorMultiplier;
     }
 
     public void SetLineFeedbackMode(
@@ -293,6 +367,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        pointerInside = true;
         if (GamepadNavigationRouter.Dispatching) SetGamepadFocus(true);
         bool canInteract = IsInteractable();
         if (!canInteract && !AllowDisabledHover)
@@ -313,8 +388,26 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         if (!suppressHoveredTooltip) skillInfoHandler?.Invoke(skillData);
     }
 
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        pressedWhileDisabled = !IsInteractable();
+    }
+
+    // 비활성 버튼은 onClick이 오지 않으므로, 눌러도 실행되지 않았다는 표시를 여기서 합니다.
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (!pressedWhileDisabled || !AllowDisabledHover || IsInteractable() ||
+            eventData.button != PointerEventData.InputButton.Left)
+            return;
+
+        EnsureBattleTimelineController();
+        if (battleTimelineController != null && battleTimelineController.IsPlayerReservationInputActive)
+            ShowReservationResult(false);
+    }
+
     public void OnPointerExit(PointerEventData eventData)
     {
+        pointerInside = false;
         if (GamepadNavigationRouter.Dispatching) SetGamepadFocus(false);
         isPointerOver = false;
         ClearSkillRangePreview();
@@ -567,10 +660,8 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour, IPointerEnterHandler, 
         }
         else
         {
-            bool isMoveSkill = skillData != null && skillData.Category == Category.Move;
-            showSelectedLine = isMoveSkill
-                ? isSelected
-                : IsSkillLineClickFeedbackActive();
+            // 기억과 이동은 ShowReservationResult에서만 색을 바꿉니다.
+            showSelectedLine = false;
         }
 
         Color target = showSelectedLine ? selectedLineColor : normalLineColor;

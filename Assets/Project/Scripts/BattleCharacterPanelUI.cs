@@ -542,6 +542,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private int pendingSkillReservationVersion = -1;
     private float pendingSkillReservationUntil;
     private Button pendingSkillReservationButton;
+    private bool reservationResultReceived;
     private bool isSkillTooltipVisible;
     // TooltipPanel/Detail: effecticon links are hoverable descriptions.
     private UnitStatusEffectTooltipUI detailEffectTooltip;
@@ -1390,6 +1391,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (skill02Button == null) skill02Button = EnsureButton(skill02);
         if (skill03Button == null) skill03Button = EnsureButton(skill03);
         if (skill04Button == null) skill04Button = EnsureButton(ultimate);
+        SetWhiteHoverTint(moveButton);
+        SetWhiteHoverTint(flipButton);
+        SetWhiteHoverTint(cancelButton);
+        SetWhiteHoverTint(skill01Button);
+        SetWhiteHoverTint(skill02Button);
+        SetWhiteHoverTint(skill03Button);
+        SetWhiteHoverTint(skill04Button);
 
         if (moveIconImage == null) moveIconImage = FindIconImage(move);
         if (defaultMoveIcon == null && moveIconImage != null) defaultMoveIcon = moveIconImage.sprite;
@@ -1403,6 +1411,19 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (skill03IconImage == null) skill03IconImage = FindIconImage(skill03);
         if (skill04IconImage == null) skill04IconImage = FindIconImage(ultimate);
         RefreshActionButtonLabels();
+    }
+
+    // 기억·이동·방향 전환·취소 버튼은 호버하면 흰색 Line을 표시합니다. (파란색은 성공했을 때만 사용)
+    private static void SetWhiteHoverTint(Button button)
+    {
+        if (button == null)
+            return;
+
+        ColorBlock colors = button.colors;
+        colors.highlightedColor = Color.white;
+        colors.pressedColor = Color.white;
+        colors.selectedColor = colors.normalColor;
+        button.colors = colors;
     }
 
     private static Button EnsureButton(Transform root)
@@ -5060,7 +5081,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return;
 
         if (!CanUseSkillWithPreviewResource(ResolveSkillData(boundRuntime?.MoveSkillId)))
+        {
+            ShowActionResult(moveButton, false);
             return;
+        }
 
         SelectSkillDirectly(
             boundRuntime != null ? boundRuntime.MoveSkillId : string.Empty,
@@ -5099,7 +5123,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         flipButton?.GetComponent<BattleCharacterSkillHoverUI>()?.ShowClickSelectionFeedback();
 
         battleTimelineController.CancelSkillReservationPreviewFromSkillList(boundRuntime);
-        battleTimelineController.TryReserveFacingFlip(boundRuntime, moveSkillData);
+        ShowActionResult(flipButton, battleTimelineController.TryReserveFacingFlip(boundRuntime, moveSkillData));
         battleTimelineController.RefocusCurrentSelectedCharacterWhenInputReady();
         AudioManager.Instance?.PlaySfx(moveFlipClickSfxId);
     }
@@ -5128,8 +5152,19 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (battleTimelineController.CancelLatestPlayerReservation())
         {
             cancelButton?.GetComponent<BattleCharacterSkillHoverUI>()?.ShowClickSelectionFeedback();
+            ShowActionResult(cancelButton, true);
             AudioManager.Instance?.PlaySfx(resetCancelSfxId);
         }
+        else
+        {
+            ShowActionResult(cancelButton, false);
+        }
+    }
+
+    private static void ShowActionResult(Button button, bool succeeded)
+    {
+        if (button != null)
+            button.GetComponent<BattleCharacterSkillHoverUI>()?.ShowReservationResult(succeeded);
     }
 
     private void BindReservationHistoryButtons()
@@ -5146,6 +5181,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (subscribedHistoryController != null)
         {
             subscribedHistoryController.PlayerReservationHistoryChanged += RefreshReservationHistoryButtons;
+            subscribedHistoryController.PlayerReservationResolved += OnPlayerReservationResolved;
         }
         RefreshReservationHistoryButtons();
     }
@@ -5155,7 +5191,37 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (subscribedHistoryController == null)
             return;
         subscribedHistoryController.PlayerReservationHistoryChanged -= RefreshReservationHistoryButtons;
+        subscribedHistoryController.PlayerReservationResolved -= OnPlayerReservationResolved;
         subscribedHistoryController = null;
+    }
+
+    // 장착에 성공하면 파란색, 거부되면 빨간색으로 해당 버튼의 Line을 표시합니다.
+    private void OnPlayerReservationResolved(
+        CharacterRuntimeData runtime,
+        SkillMasterData skillData,
+        bool isFlip,
+        bool registered)
+    {
+        reservationResultReceived = true;
+        if (runtime == null || skillData == null || boundRuntime == null ||
+            runtime.CharacterId != boundRuntime.CharacterId)
+            return;
+
+        if (isFlip || skillData.Category == Category.Move)
+        {
+            ShowActionResult(isFlip ? flipButton : moveButton, registered);
+            return;
+        }
+
+        Button[] buttons = { skill01Button, skill02Button, skill03Button, skill04Button };
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i] == null || GetSkillIdForDisplaySlot(i)?.Trim() != skillData.SkillId)
+                continue;
+
+            ShowActionResult(buttons[i], registered);
+            return;
+        }
     }
 
     private void RefreshReservationHistoryButtons()
@@ -5266,6 +5332,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
             sourceButton != null ? sourceButton.GetComponent<BattleCharacterSkillHoverUI>() : null;
         clickedHover?.ShowClickSelectionFeedback();
 
+        if (subscribedHistoryController != battleTimelineController)
+            BindReservationHistoryButtons();
+
+        reservationResultReceived = false;
         bool selectionSucceeded = true;
         if (toggleMoveSelection)
         {
@@ -5279,6 +5349,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
             battleTimelineController.SelectCharacter(boundRuntime);
             battleTimelineController.SelectSkill(skillData, previewSeconds);
         }
+
+        // 대상 칸을 고르는 중이 아닌데 결과도 없으면 장착되지 않은 것입니다. (타임라인 슬롯 미선택 등)
+        // 이동 버튼을 다시 눌러 선택을 해제한 경우(selectionSucceeded == false)는 실패로 보지 않습니다.
+        if (selectionSucceeded && !reservationResultReceived &&
+            !battleTimelineController.IsSelectingGridFor(boundRuntime, skillData))
+            clickedHover?.ShowReservationResult(false);
 
         // BattleCharacterPanel의 스킬 버튼을 눌러도 현재 선택 캐릭터의
         // 카메라 포커스가 기본 위치로 풀리지 않도록 다시 고정합니다.
