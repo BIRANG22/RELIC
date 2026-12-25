@@ -347,7 +347,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &1484111
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1239,7 +1238,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.06666667, g: 0.06666667, b: 0.06666667, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1645,7 +1644,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &38795324
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5099,7 +5097,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &126455133
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5334,7 +5331,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -12475,7 +12472,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -13063,8 +13060,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 219312354}
-  localizationKey: ui.lobby.playtext.cb275a00
-  koreanSource: "\uC7A5\uCC29 \uD574\uC81C"
+  localizationKey: ui.info_panel.playtext.15409097
+  koreanSource: "\uC804\uCCB4 \uD574\uC81C"
   automaticallyRegistered: 1
 --- !u!1001 &221385549
 PrefabInstance:
@@ -18980,7 +18977,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &346491924
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19744,7 +19740,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &361687079
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22220,7 +22215,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &422839366
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27368,7 +27362,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &535542283
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28345,7 +28338,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &569670633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43029,6 +43021,7 @@ GameObject:
   - component: {fileID: 685449462}
   - component: {fileID: 685449464}
   - component: {fileID: 685449463}
+  - component: {fileID: 685449465}
   m_Layer: 0
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -43155,6 +43148,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 685449461}
   m_CullTransparentMesh: 1
+--- !u!114 &685449465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685449461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 685449463}
+  localizationKey: ui.lobby.text_tmp.1bd973ec
+  koreanSource: "\uACE0\uC720"
+  automaticallyRegistered: 1
 --- !u!1 &686796171
 GameObject:
   m_ObjectHideFlags: 0
@@ -55645,7 +55654,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &858182934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60260,7 +60268,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &988608294
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -62508,7 +62515,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &1024449530
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73432,6 +73438,7 @@ GameObject:
   - component: {fileID: 1213819048}
   - component: {fileID: 1213819050}
   - component: {fileID: 1213819049}
+  - component: {fileID: 1213819051}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -73558,6 +73565,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1213819047}
   m_CullTransparentMesh: 1
+--- !u!114 &1213819051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1213819047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 1213819049}
+  localizationKey: ui.lobby.play.ready
+  koreanSource: "\uC815\uBE44"
+  automaticallyRegistered: 1
 --- !u!1 &1216733012
 GameObject:
   m_ObjectHideFlags: 0
@@ -73624,7 +73647,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &1216733015
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -84118,7 +84140,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &1366598219
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95674,7 +95695,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &1520019316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -101929,7 +101949,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -107819,7 +107839,6 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   occupiedColor: {r: 1, g: 0, b: 0, a: 1}
   selectedColor: {r: 0, g: 0, b: 1, a: 1}
-  occupiedBackColor: {r: 0.1254902, g: 0.14901961, b: 0.27450982, a: 1}
 --- !u!114 &1719194676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120034,7 +120053,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -143261,6 +143280,7 @@ GameObject:
   - component: {fileID: 2062553867}
   - component: {fileID: 2062553870}
   - component: {fileID: 2062553869}
+  - component: {fileID: 2062553871}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -143387,6 +143407,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2062553866}
   m_CullTransparentMesh: 1
+--- !u!114 &2062553871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2062553866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 2062553869}
+  localizationKey: ui.lobby.label.e8826a87
+  koreanSource: "\uC131\uC7A5"
+  automaticallyRegistered: 1
 --- !u!1 &2063710199
 GameObject:
   m_ObjectHideFlags: 0
@@ -146336,6 +146372,7 @@ GameObject:
   - component: {fileID: 2141978443}
   - component: {fileID: 2141978445}
   - component: {fileID: 2141978444}
+  - component: {fileID: 2141978446}
   m_Layer: 0
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -146462,6 +146499,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2141978442}
   m_CullTransparentMesh: 1
+--- !u!114 &2141978446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2141978442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 2141978444}
+  localizationKey: ui.lobby.text_tmp.40ebd6d6
+  koreanSource: "\uACF5\uC6A9"
+  automaticallyRegistered: 1
 --- !u!1 &2142506670
 GameObject:
   m_ObjectHideFlags: 0
@@ -153171,6 +153224,7 @@ GameObject:
   - component: {fileID: 960000000000000007}
   - component: {fileID: 960000000000000008}
   - component: {fileID: 960000000000000009}
+  - component: {fileID: 960000000000000010}
   m_Layer: 5
   m_Name: DemoEndingMessage
   m_TagString: Untagged
@@ -153303,6 +153357,28 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &960000000000000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 960000000000000006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 960000000000000009}
+  localizationKey: ui.lobby.demoendingmessage.3a0e42a4
+  koreanSource: "\uB354\uC2A4\uD2F0\uC6C0\uC744 \uD50C\uB808\uC774\uD574 \uC8FC\uC154\uC11C
+    \uAC10\uC0AC\uD569\uB2C8\uB2E4.\n\n\uB370\uBAA8 \uBC84\uC804\uC758 \uC5EC\uC815\uC740
+    \uC5EC\uAE30\uAE4C\uC9C0\uC785\uB2C8\uB2E4.\n\uC774\uD6C4\uC5D0\uB3C4 \uC790\uC720\uB86D\uAC8C
+    \uD0D0\uC0AC\uB97C \uBC18\uBCF5\uD558\uBA70\n\uC6A9\uBCD1\uC744 \uC131\uC7A5\uC2DC\uD0A4\uACE0
+    \uB2E4\uC591\uD55C \uC804\uB7B5\uC744 \uC2DC\uB3C4\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uC815\uC2DD
+    \uBC84\uC804\uC5D0\uC11C \uC774\uC5B4\uC9C8 \uC5EC\uC815\uC744 \uAE30\uB300\uD574
+    \uC8FC\uC138\uC694!"
+  automaticallyRegistered: 1
 --- !u!114 &960000000000000011
 MonoBehaviour:
   m_ObjectHideFlags: 0

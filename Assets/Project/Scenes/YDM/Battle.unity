@@ -9349,7 +9349,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 107941653}
-  localizationKey: ui.exploration_result.monster_kills
+  localizationKey: ui.explorationresultpanel.kill_count.6833788c
   koreanSource: "\uBAAC\uC2A4\uD130 \uCC98\uCE58"
   automaticallyRegistered: 1
 --- !u!1 &108622712
@@ -11783,6 +11783,7 @@ GameObject:
   - component: {fileID: 136494369}
   - component: {fileID: 136494371}
   - component: {fileID: 136494370}
+  - component: {fileID: 136494372}
   m_Layer: 0
   m_Name: Text2
   m_TagString: Untagged
@@ -11909,6 +11910,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 136494368}
   m_CullTransparentMesh: 1
+--- !u!114 &136494372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 136494368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 136494370}
+  localizationKey: ui.option.header.control
+  koreanSource: "\uC870\uC791\n"
+  automaticallyRegistered: 1
 --- !u!1 &137768523
 GameObject:
   m_ObjectHideFlags: 0
@@ -20515,7 +20532,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 288858457}
-  localizationKey: ui.skill_panel.name.8699fba2
+  localizationKey: ui.skill_panel.name.624ec342
   koreanSource: "\uC2A4\uD0AC\uC774\uB984"
   automaticallyRegistered: 1
 --- !u!114 &288858457
@@ -23676,7 +23693,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 319370048}
-  localizationKey: ui.skill_panel.detail.e5f6350e
+  localizationKey: ui.skill_panel.detail.8ec410ae
   koreanSource: "\uC2A4\uD0AC\uD6A8\uACFC\n"
   automaticallyRegistered: 1
 --- !u!114 &319370048
@@ -26029,6 +26046,7 @@ GameObject:
   - component: {fileID: 343197216}
   - component: {fileID: 343197218}
   - component: {fileID: 343197217}
+  - component: {fileID: 343197219}
   m_Layer: 0
   m_Name: Text2
   m_TagString: Untagged
@@ -26155,6 +26173,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 343197215}
   m_CullTransparentMesh: 1
+--- !u!114 &343197219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343197215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 343197217}
+  localizationKey: ui.record.name.6b9f4bef
+  koreanSource: "\uD2B9\uC131"
+  automaticallyRegistered: 1
 --- !u!1 &345718673
 GameObject:
   m_ObjectHideFlags: 0
@@ -43464,6 +43498,7 @@ GameObject:
   - component: {fileID: 579085983}
   - component: {fileID: 579085985}
   - component: {fileID: 579085984}
+  - component: {fileID: 579085986}
   m_Layer: 0
   m_Name: Text2
   m_TagString: Untagged
@@ -43590,6 +43625,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 579085982}
   m_CullTransparentMesh: 1
+--- !u!114 &579085986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 579085982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 579085984}
+  localizationKey: ui.battle.text2.22e0e76c
+  koreanSource: "\uC804\uB9AC\uD488"
+  automaticallyRegistered: 1
 --- !u!1 &579217799
 GameObject:
   m_ObjectHideFlags: 0
@@ -47823,6 +47874,7 @@ GameObject:
   - component: {fileID: 633570511}
   - component: {fileID: 633570514}
   - component: {fileID: 633570513}
+  - component: {fileID: 633570515}
   m_Layer: 5
   m_Name: Meditation_Text
   m_TagString: Untagged
@@ -47949,6 +48001,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 633570510}
   m_CullTransparentMesh: 1
+--- !u!114 &633570515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 633570510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 633570513}
+  localizationKey: ui.battle.meditation_text.d070e286
+  koreanSource: "\uBB34\uC791\uC704 1\uC778\uC758 \uAE30\uC5B5\uC744 1\uAC1C \uBC1C\uD604\uD569\uB2C8\uB2E4."
+  automaticallyRegistered: 1
 --- !u!1 &634244580
 GameObject:
   m_ObjectHideFlags: 0
@@ -50747,17 +50815,6 @@ MonoBehaviour:
 --- !u!114 &662039809 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1817314273592544128, guid: 350eccea08b631a4087047fb0b3fb710, type: 3}
-  m_PrefabInstance: {fileID: 662039797}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &662039810 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 816470280455645892, guid: 350eccea08b631a4087047fb0b3fb710, type: 3}
   m_PrefabInstance: {fileID: 662039797}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -54448,6 +54505,7 @@ GameObject:
   - component: {fileID: 704930145}
   - component: {fileID: 704930147}
   - component: {fileID: 704930146}
+  - component: {fileID: 704930148}
   m_Layer: 0
   m_Name: Text3
   m_TagString: Untagged
@@ -54574,6 +54632,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 704930144}
   m_CullTransparentMesh: 1
+--- !u!114 &704930148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 704930144}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 704930146}
+  localizationKey: ui.battle.text3.f3be3857
+  koreanSource: "\uC0C1\uD0DC\uC774\uC0C1"
+  automaticallyRegistered: 1
 --- !u!1001 &704931173
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -76666,6 +76740,7 @@ GameObject:
   - component: {fileID: 1015936950}
   - component: {fileID: 1015936952}
   - component: {fileID: 1015936951}
+  - component: {fileID: 1015936953}
   m_Layer: 0
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -76792,6 +76867,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1015936949}
   m_CullTransparentMesh: 1
+--- !u!114 &1015936953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015936949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 1015936951}
+  localizationKey: ui.option.header.control
+  koreanSource: "\uC870\uC791"
+  automaticallyRegistered: 1
 --- !u!1 &1018953390
 GameObject:
   m_ObjectHideFlags: 0
@@ -79470,7 +79561,7 @@ MonoBehaviour:
   skillTooltipResourceValue: {fileID: 662039802}
   skillTooltipResourceIcon: {fileID: 662039803}
   skillTooltipRangeIcon: {fileID: 662039804}
-  skillTooltipLine: {fileID: 662039810}
+  skillTooltipLine: {fileID: 0}
   skillTooltipEntries:
   - {fileID: 662039809}
   - {fileID: 662039808}
@@ -90568,7 +90659,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 1229154260}
-  localizationKey: ui.skill_panel.detail.e5f6350e
+  localizationKey: ui.skill_panel.detail.8ec410ae
   koreanSource: "\uC2A4\uD0AC\uD6A8\uACFC\n"
   automaticallyRegistered: 1
 --- !u!114 &1229154260
@@ -95279,6 +95370,7 @@ GameObject:
   - component: {fileID: 1283739987}
   - component: {fileID: 1283739989}
   - component: {fileID: 1283739988}
+  - component: {fileID: 1283739990}
   m_Layer: 0
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -95405,6 +95497,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1283739986}
   m_CullTransparentMesh: 1
+--- !u!114 &1283739990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1283739986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 1283739988}
+  localizationKey: ui.option.header.control
+  koreanSource: "\uC870\uC791"
+  automaticallyRegistered: 1
 --- !u!1 &1285374061
 GameObject:
   m_ObjectHideFlags: 0
@@ -102819,6 +102927,7 @@ GameObject:
   - component: {fileID: 1409119072}
   - component: {fileID: 1409119074}
   - component: {fileID: 1409119073}
+  - component: {fileID: 1409119075}
   m_Layer: 0
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -102945,6 +103054,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1409119071}
   m_CullTransparentMesh: 1
+--- !u!114 &1409119075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1409119071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 1409119073}
+  localizationKey: ui.option.header.control
+  koreanSource: "\uC870\uC791"
+  automaticallyRegistered: 1
 --- !u!1 &1409621001
 GameObject:
   m_ObjectHideFlags: 0
@@ -104342,7 +104467,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 1433083166}
-  localizationKey: ui.skill_panel.name.8699fba2
+  localizationKey: ui.skill_panel.name.624ec342
   koreanSource: "\uC2A4\uD0AC\uC774\uB984"
   automaticallyRegistered: 1
 --- !u!114 &1433083166
@@ -123725,6 +123850,7 @@ GameObject:
   - component: {fileID: 1701468867}
   - component: {fileID: 1701468869}
   - component: {fileID: 1701468868}
+  - component: {fileID: 1701468870}
   m_Layer: 0
   m_Name: Text1
   m_TagString: Untagged
@@ -123851,6 +123977,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1701468866}
   m_CullTransparentMesh: 1
+--- !u!114 &1701468870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1701468866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 1701468868}
+  localizationKey: ui.monsterinfopanel.name.131ea54a
+  koreanSource: "\uD589\uB3D9"
+  automaticallyRegistered: 1
 --- !u!1 &1702323902
 GameObject:
   m_ObjectHideFlags: 0
@@ -190307,7 +190449,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 653330410469726752}
-  localizationKey: ui.skill_panel.detail.e5f6350e
+  localizationKey: ui.skill_panel.detail.8ec410ae
   koreanSource: "\uC2A4\uD0AC\uD6A8\uACFC\n"
   automaticallyRegistered: 1
 --- !u!1 &5441425523409921587
@@ -202026,7 +202168,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 341829973886444548}
-  localizationKey: ui.skill_panel.name.8699fba2
+  localizationKey: ui.skill_panel.name.624ec342
   koreanSource: "\uC2A4\uD0AC\uC774\uB984"
   automaticallyRegistered: 1
 --- !u!114 &8928047629847077051

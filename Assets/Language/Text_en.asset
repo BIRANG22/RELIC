@@ -822,15 +822,6 @@ MonoBehaviour:
     m_Localized: If HP is 90% or higher, change Mana Regen by the specified amount.
     m_Metadata:
       m_Items: []
-  - m_Id: 41385915724603418
-    m_Localized: High health buff cost change
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603419
-    m_Localized: If current HP is 90% or higher, change the Mana cost of buff-type
-      Memories by the specified amount.
-    m_Metadata:
-      m_Items: []
   - m_Id: 41385915724603420
     m_Localized: Attack skill damage change
     m_Metadata:
@@ -977,24 +968,6 @@ MonoBehaviour:
       equal to a certain amount.
     m_Metadata:
       m_Items: []
-  - m_Id: 41385915724603460
-    m_Localized: Additional fixed damage to poisoned target
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603461
-    m_Localized: When damaging an enemy with poison, fixed damage is given equal
-      to the value.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603462
-    m_Localized: Additional fixed damage to bleeding target
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603463
-    m_Localized: When damaging an enemy with bleeding, fixed damage is given equal
-      to the value.
-    m_Metadata:
-      m_Items: []
   - m_Id: 41385915724603464
     m_Localized: Gain defense against vulnerable targets
     m_Metadata:
@@ -1020,15 +993,6 @@ MonoBehaviour:
   - m_Id: 41385915724603469
     m_Localized: If damage is inflicted on an enemy that has not been given poison,
       the poison is given equal to the value.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603470
-    m_Localized: Acquire buff charge for allies
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603471
-    m_Localized: When you give a buff to an ally other than yourself, you gain charge
-      equal to the value.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603472
@@ -2063,10 +2027,6 @@ MonoBehaviour:
     m_Localized: Incident encounter
     m_Metadata:
       m_Items: []
-  - m_Id: 11938458548838460
-    m_Localized: Kill mutants
-    m_Metadata:
-      m_Items: []
   - m_Id: 11938458548838462
     m_Localized: Damage received
     m_Metadata:
@@ -2077,10 +2037,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 11938458548838477
     m_Localized: Shortcut key help
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11938458548838478
-    m_Localized: '`: Open/close this panel'
     m_Metadata:
       m_Items: []
   - m_Id: 11938458553032733
@@ -2167,10 +2123,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13732721542946865
     m_Localized: Fallen saint
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17041964720988168
-    m_Localized: Shop
     m_Metadata:
       m_Items: []
   - m_Id: 17041964720988218
@@ -2552,54 +2504,6 @@ MonoBehaviour:
   - m_Id: 17531528627626086
     m_Localized: Deal Armor damage equal to the target's current Armor, reducing
       it to 0.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626087
-    m_Localized: Blob, Murk, Murk
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626088
-    m_Localized: Blob, Blob
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626089
-    m_Localized: Vespa, Vespa
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626090
-    m_Localized: Draugr, Cinder, Lancer
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626091
-    m_Localized: Barrow, Cinder, Blight
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626092
-    m_Localized: Draugr, Barrow
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626093
-    m_Localized: Vespa, Draugr, Lancer
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626094
-    m_Localized: Barrow, Barrow, Blight
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626097
-    m_Localized: Elite Nocturne
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626098
-    m_Localized: Elite Mort, Draugr
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626099
-    m_Localized: Elite Mort, Barrow
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626100
-    m_Localized: Arabella
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975624
@@ -3079,14 +2983,6 @@ MonoBehaviour:
     m_Localized: A sign of predation on prey.
     m_Metadata:
       m_Items: []
-  - m_Id: 26576882090876928
-    m_Localized: Elite Rook, Lancer
-    m_Metadata:
-      m_Items: []
-  - m_Id: 26576882132819968
-    m_Localized: Elite Rook, Blight
-    m_Metadata:
-      m_Items: []
   - m_Id: 26576882132819973
     m_Localized: Ask for prayers.
     m_Metadata:
@@ -3428,24 +3324,12 @@ MonoBehaviour:
     m_Localized: Effect Description
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554324
-    m_Localized: Mutant Name
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554325
     m_Localized: Action
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554326
-    m_Localized: Status
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554328
     m_Localized: Restore 30% HP and reduce Erosion by 10.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554329
-    m_Localized: Choose one Memory to manifest from a random selection.
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554330
@@ -3468,10 +3352,6 @@ MonoBehaviour:
   - m_Id: 29434412307554334
     m_Localized: A thick fog blankets the area, making it nearly impossible to see
       ahead.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554336
-    m_Localized: Effect Description
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554337
@@ -3506,52 +3386,8 @@ MonoBehaviour:
     m_Localized: Choose one Memory to manifest.
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554346
-    m_Localized: Memory Name
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554347
     m_Localized: Type
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554348
-    m_Localized: Memory Effect
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554349
-    m_Localized: '- Select -'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554350
-    m_Localized: Memory Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554351
-    m_Localized: Type
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554352
-    m_Localized: Memory Effect
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554353
-    m_Localized: '- Select -'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554354
-    m_Localized: Memory Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554355
-    m_Localized: Type
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554356
-    m_Localized: Memory Effect
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554357
-    m_Localized: '- Select -'
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554358
@@ -3580,17 +3416,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 29434412307554366
     m_Localized: Slot Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554367
-    m_Localized: 'This is where your journey in the demo comes to an end.
-
-
-      But
-      your story is far from over.
-
-      Your journey continues in the full game.
-      We hope to see you there!'
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554373
@@ -4263,16 +4088,8 @@ MonoBehaviour:
     m_Localized: Fragment
     m_Metadata:
       m_Items: []
-  - m_Id: 31275309840179227
-    m_Localized: Undiscovered
-    m_Metadata:
-      m_Items: []
   - m_Id: 31275309840179228
     m_Localized: Item Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309840179229
-    m_Localized: Equipped
     m_Metadata:
       m_Items: []
   - m_Id: 31275309840179234
@@ -5457,10 +5274,6 @@ MonoBehaviour:
     m_Localized: Tutorial (Murk, Blight)
     m_Metadata:
       m_Items: []
-  - m_Id: 34940494119411714
-    m_Localized: Canceled a facing change reservation with no following action.
-    m_Metadata:
-      m_Items: []
   - m_Id: 34952599136608256
     m_Localized: Can you hear it? Such a beautiful prayer...
     m_Metadata:
@@ -5638,10 +5451,6 @@ MonoBehaviour:
     m_Localized: Cancel
     m_Metadata:
       m_Items: []
-  - m_Id: 11938458548839770
-    m_Localized: Embark
-    m_Metadata:
-      m_Items: []
   - m_Id: 43935528613290007
     m_Localized: Cannot combine right now.
     m_Metadata:
@@ -5765,14 +5574,6 @@ MonoBehaviour:
       additional times.
     m_Metadata:
       m_Items: []
-  - m_Id: 43116918858440705
-    m_Localized: Fang of Curses
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440706
-    m_Localized: The debuff values of Memories queued in slot 3 increase by {ValueRate1}.
-    m_Metadata:
-      m_Items: []
   - m_Id: 43116918858440707
     m_Localized: Broken Compass
     m_Metadata:
@@ -5791,42 +5592,6 @@ MonoBehaviour:
       by {ValueRate1}.
     m_Metadata:
       m_Items: []
-  - m_Id: 43116918858440711
-    m_Localized: Monocle
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440712
-    m_Localized: If none of your Memories are in odd-numbered slots when the turn
-      is executed, gain {ValueRate1} {E_Smite} next turn.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440713
-    m_Localized: Telescope
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440714
-    m_Localized: If none of your Memories are in even-numbered slots when the turn
-      is executed, gain {ValueRate1} {E_Boost} next turn.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440715
-    m_Localized: Crescent Moon Brooch
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440716
-    m_Localized: In odd-numbered slots, Memories that grant buffs cost {ValueRate1}
-      less Mana.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440717
-    m_Localized: Full Moon Pendant
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440718
-    m_Localized: In even-numbered slots, damage-dealing Memories cost {ValueRate1}
-      less Mana.
-    m_Metadata:
-      m_Items: []
   - m_Id: 43116918858440719
     m_Localized: Horseshoe
     m_Metadata:
@@ -5836,15 +5601,6 @@ MonoBehaviour:
       {E_Charge} at the end of the turn.
     m_Metadata:
       m_Items: []
-  - m_Id: 43116918858440721
-    m_Localized: Bookmark
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440722
-    m_Localized: Memories queued in slots you used last turn have their effect values
-      increased by {ValueRate1}.
-    m_Metadata:
-      m_Items: []
   - m_Id: 43116918858440723
     m_Localized: Interlocking Rings
     m_Metadata:
@@ -5852,14 +5608,6 @@ MonoBehaviour:
   - m_Id: 43116918858440724
     m_Localized: When you use a Memory in the same slot as an ally, gain {ValueRate1}
       {E_Armor}.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440725
-    m_Localized: Oath Bracelet
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440726
-    m_Localized: Restore half a bar of Karma at the start of battle.
     m_Metadata:
       m_Items: []
   - m_Id: 43116918858440727
@@ -5910,24 +5658,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43116918858440738
     m_Localized: Reduce all incoming damage by {ValueRate1}.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440739
-    m_Localized: Armored Larva Threshold
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440740
-    m_Localized: Gain Armor when the total resources actually spent to use a Memory
-      meet or exceed this threshold.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440741
-    m_Localized: Armored Larva
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440742
-    m_Localized: Amount of Armor gained when using a Memory that meets the resource
-      cost requirement.
     m_Metadata:
       m_Items: []
   - m_Id: 43116918858440743
@@ -7398,20 +7128,8 @@ MonoBehaviour:
       the amount consumed.
     m_Metadata:
       m_Items: []
-  - m_Id: 43935609454305280
-    m_Localized: Mutant
-    m_Metadata:
-      m_Items: []
   - m_Id: 39639440863502350
     m_Localized: Trait
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39639440863502351
-    m_Localized: Phase 1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39639440863502352
-    m_Localized: Phase 2
     m_Metadata:
       m_Items: []
   - m_Id: 43935528613289995
@@ -7420,10 +7138,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 39639440863502349
     m_Localized: Manifestation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43935528613289994
-    m_Localized: Owned Items
     m_Metadata:
       m_Items: []
   - m_Id: 43935528613289996
@@ -7450,10 +7164,6 @@ MonoBehaviour:
     m_Localized: Hold
     m_Metadata:
       m_Items: []
-  - m_Id: 43935528613290006
-    m_Localized: Unequip
-    m_Metadata:
-      m_Items: []
   - m_Id: 39639440863502359
     m_Localized: Continue
     m_Metadata:
@@ -7464,10 +7174,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43935609466888192
     m_Localized: Erosion Level
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43935528613290003
-    m_Localized: Exclusive
     m_Metadata:
       m_Items: []
   - m_Id: 43935528613289997
@@ -7866,10 +7572,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9164888147097975892
     m_Localized: A fixed event takes place in this area.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9164888147097975893
-    m_Localized: Recover the Awakening Core on your first expedition to unlock crafting.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975894

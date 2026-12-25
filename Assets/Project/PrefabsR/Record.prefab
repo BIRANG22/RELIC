@@ -4315,7 +4315,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 3773800240086131605}
-  localizationKey: ui.record.name.24bb23b1
+  localizationKey: ui.record.name.7842e08b
   koreanSource: "2 \uD398\uC774\uC988"
   automaticallyRegistered: 1
 --- !u!1 &2025685511513434687
@@ -10574,7 +10574,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 1287173493625355790}
-  localizationKey: ui.record.name.26a1a818
+  localizationKey: ui.record.name.dd50c9b9
   koreanSource: "1 \uD398\uC774\uC988"
   automaticallyRegistered: 1
 --- !u!1 &5994834396211480295
@@ -15565,7 +15565,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 959763560256424829}
-  localizationKey: ui.record.text_tmp.411959f8
+  localizationKey: ui.record.text.73a07ba3
   koreanSource: "\uBAAC\uC2A4\uD130"
   automaticallyRegistered: 1
 --- !u!1 &8639274816238106690
@@ -16380,6 +16380,7 @@ GameObject:
   - component: {fileID: 8060583069267668572}
   - component: {fileID: 6678869217217302813}
   - component: {fileID: 3593634477139081005}
+  - component: {fileID: 9148543208615921759}
   m_Layer: 5
   m_Name: OwnedItems
   m_TagString: Untagged
@@ -16509,3 +16510,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &9148543208615921759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9152367141384830005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 3593634477139081005}
+  localizationKey: ui.record.owneditems.9962e156
+  koreanSource: "\uB4DC\uB78D \uC544\uC774\uD15C"
+  automaticallyRegistered: 1

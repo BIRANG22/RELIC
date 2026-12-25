@@ -524,6 +524,8 @@ MonoBehaviour:
   switchRegionsWithLeftStick: 0
   secondRegionAdditionalRoots: []
   explicitTargets: []
+  alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 0}
   cancelButton: {fileID: 0}
@@ -560,9 +562,12 @@ MonoBehaviour:
   showHorizontalDpadHint: 0
   showVerticalDpadHint: 0
   confirmLabel: 
+  confirmUsesMainAction: 0
+  disableCancel: 0
   selectOnMove: 0
   allowShortcuts: 0
   hidePrompt: 0
+  confirmOnly: 0
   directConfirmation: 0
   yesButton: {fileID: 0}
   secondaryButton: {fileID: 0}
@@ -570,14 +575,22 @@ MonoBehaviour:
   secondaryHint: {fileID: 0}
   confirmSecondary: 0
   primaryUsesCancel: 1
+  useWestForSkip: 0
+  useWestForPrimary: 0
   cancelInnerOnTab: 0
   requireTargets: 0
   eventChoiceRoot: {fileID: 0}
   eventRoom: {fileID: 0}
+  eventShop: {fileID: 0}
+  explorationResult: {fileID: 0}
   eventChoicePriority: 46
+  rewardPanel: {fileID: 0}
+  restRoom: {fileID: 0}
+  relicRewardPanel: {fileID: 0}
   yesHint: {fileID: 0}
   noHint: {fileID: 0}
   mapScroll: {fileID: 0}
+  mapErosionList: {fileID: 0}
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
@@ -594,6 +607,9 @@ MonoBehaviour:
   characterSetting: {fileID: 0}
   skillRegionLine: {fileID: 0}
   runeRegionLine: {fileID: 0}
+  regionLineActiveColor: {r: 1, g: 1, b: 1, a: 1}
+  regionLineInactiveColor: {r: 0.6392157, g: 0.6627451, b: 0.7019608, a: 1}
+  readyRegionFocusColor: {r: 0.8666667, g: 0.8666667, b: 0.8666667, a: 1}
   characterPreviousHint: {fileID: 0}
   characterNextHint: {fileID: 0}
   battleSetting: {fileID: 0}

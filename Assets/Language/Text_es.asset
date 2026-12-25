@@ -839,15 +839,6 @@ MonoBehaviour:
       Man\xE1 en la cantidad indicada."
     m_Metadata:
       m_Items: []
-  - m_Id: 41385915724603418
-    m_Localized: Cambio de costo de mejora de salud alta
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603419
-    m_Localized: "Si tienes al menos un 90% de PV, modifica el coste de Man\xE1 de
-      los Recuerdos de mejora."
-    m_Metadata:
-      m_Items: []
   - m_Id: 41385915724603420
     m_Localized: "Cambio de da\xF1o de habilidad de ataque"
     m_Metadata:
@@ -998,24 +989,6 @@ MonoBehaviour:
       la cantidad indicada de Concentraci\xF3n."
     m_Metadata:
       m_Items: []
-  - m_Id: 41385915724603460
-    m_Localized: "Da\xF1o fijo adicional al objetivo envenenado."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603461
-    m_Localized: "Al da\xF1ar a un enemigo afectado por Veneno, inflige adem\xE1s
-      la cantidad indicada de da\xF1o fijo."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603462
-    m_Localized: "Da\xF1o fijo adicional al objetivo sangrante"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603463
-    m_Localized: "Al da\xF1ar a un enemigo con sangrado, el da\xF1o fijo se otorga
-      igual al valor."
-    m_Metadata:
-      m_Items: []
   - m_Id: 41385915724603464
     m_Localized: "Obt\xE9n defensa contra objetivos vulnerables."
     m_Metadata:
@@ -1042,15 +1015,6 @@ MonoBehaviour:
   - m_Id: 41385915724603469
     m_Localized: "Si se inflige da\xF1o a un enemigo al que no se le ha dado veneno,
       el veneno se le da igual al valor."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603470
-    m_Localized: Adquiere carga de beneficio para los aliados.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915724603471
-    m_Localized: "Cuando le das un beneficio a un aliado que no seas t\xFA, obtienes
-      una carga igual al valor."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915724603472
@@ -1614,10 +1578,6 @@ MonoBehaviour:
     m_Localized: Actualizar
     m_Metadata:
       m_Items: []
-  - m_Id: 17041964720988168
-    m_Localized: Tienda
-    m_Metadata:
-      m_Items: []
   - m_Id: 17507550995423305
     m_Localized: "Man\xE1"
     m_Metadata:
@@ -1654,16 +1614,8 @@ MonoBehaviour:
     m_Localized: "Descripci\xF3n del efecto"
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554324
-    m_Localized: Nombre del mutante
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554325
     m_Localized: "Acci\xF3n"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554326
-    m_Localized: Estado
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554332
@@ -1672,10 +1624,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 29434412307554333
     m_Localized: Meditar
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554336
-    m_Localized: "Descripci\xF3n del efecto"
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554337
@@ -1694,40 +1642,8 @@ MonoBehaviour:
     m_Localized: "Descripci\xF3n del efecto"
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554346
-    m_Localized: Nombre del recuerdo
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554347
     m_Localized: Tipo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554348
-    m_Localized: Efecto del recuerdo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554350
-    m_Localized: Nombre del recuerdo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554351
-    m_Localized: Tipo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554352
-    m_Localized: Efecto del recuerdo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554354
-    m_Localized: Nombre del recuerdo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554355
-    m_Localized: Tipo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554356
-    m_Localized: Efecto del recuerdo
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554359
@@ -2366,10 +2282,6 @@ MonoBehaviour:
     m_Localized: Encuentro de evento
     m_Metadata:
       m_Items: []
-  - m_Id: 11938458548838460
-    m_Localized: Eliminar mutantes
-    m_Metadata:
-      m_Items: []
   - m_Id: 11938458548838462
     m_Localized: "Da\xF1o recibido"
     m_Metadata:
@@ -2380,10 +2292,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 11938458548838477
     m_Localized: Ayuda de atajos de teclado
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11938458548838478
-    m_Localized: '`: Abrir/cerrar este panel'
     m_Metadata:
       m_Items: []
   - m_Id: 11938458553032733
@@ -2827,54 +2735,6 @@ MonoBehaviour:
       reduci\xE9ndola a 0."
     m_Metadata:
       m_Items: []
-  - m_Id: 17531528627626087
-    m_Localized: Blob, Murk, Murk
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626088
-    m_Localized: Blob, Blob
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626089
-    m_Localized: Vespa, Vespa
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626090
-    m_Localized: Draugr, Ceniza, Lancero
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626091
-    m_Localized: Barrow, Ceniza, Ruina
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626092
-    m_Localized: Draugr, Barrow
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626093
-    m_Localized: Vespa, Draugr, Lancero
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626094
-    m_Localized: Barrow, Barrow, Ruina
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626097
-    m_Localized: "Nocturno de \xE9lite"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626098
-    m_Localized: "Mort de \xE9lite, Draugr"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626099
-    m_Localized: "Mort de \xE9lite, Barrow"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17531528627626100
-    m_Localized: Arabella
-    m_Metadata:
-      m_Items: []
   - m_Id: 20540429581164544
     m_Localized: Armadura actual
     m_Metadata:
@@ -3279,14 +3139,6 @@ MonoBehaviour:
     m_Localized: "Un presagio de depredaci\xF3n que pesa sobre la presa."
     m_Metadata:
       m_Items: []
-  - m_Id: 26576882090876928
-    m_Localized: "Rook de \xE9lite, Lancero"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 26576882132819968
-    m_Localized: "Rook de \xE9lite, Ruina"
-    m_Metadata:
-      m_Items: []
   - m_Id: 26576882132819973
     m_Localized: "Pedir una bendici\xF3n."
     m_Metadata:
@@ -3596,10 +3448,6 @@ MonoBehaviour:
     m_Localized: "Restaura un 30 % de PV y reduce la Erosi\xF3n en 10."
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554329
-    m_Localized: "Elige un Recuerdo para manifestar entre una selecci\xF3n aleatoria."
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554330
     m_Localized: Te detienes un momento para recuperar el aliento y la serenidad.
     m_Metadata:
@@ -3625,30 +3473,12 @@ MonoBehaviour:
     m_Localized: Elige un Recuerdo para manifestar.
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554349
-    m_Localized: '- Seleccionar -'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554353
-    m_Localized: '- Seleccionar -'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554357
-    m_Localized: '- Seleccionar -'
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554362
     m_Localized: Objetos obtenidos
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554363
     m_Localized: Tiempo transcurrido
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554367
-    m_Localized: "Aqu\xED termina tu viaje por la demo.\n\nPero tu historia a\xFAn
-      no ha acabado.\nLa aventura continuar\xE1 en el juego completo. \xA1Esperamos
-      verte de nuevo!"
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554376
@@ -4299,16 +4129,8 @@ MonoBehaviour:
     m_Localized: Fragmento
     m_Metadata:
       m_Items: []
-  - m_Id: 31275309840179227
-    m_Localized: Sin descubrir
-    m_Metadata:
-      m_Items: []
   - m_Id: 31275309840179228
     m_Localized: Nombre del objeto
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309840179229
-    m_Localized: Equipado
     m_Metadata:
       m_Items: []
   - m_Id: 31275309840179234
@@ -5508,11 +5330,6 @@ MonoBehaviour:
     m_Localized: Tutorial (Murk, Ruina)
     m_Metadata:
       m_Items: []
-  - m_Id: 34940494119411714
-    m_Localized: "Se ha cancelado una acci\xF3n de cambio de direcci\xF3n sin acciones
-      posteriores."
-    m_Metadata:
-      m_Items: []
   - m_Id: 34952599136608256
     m_Localized: "\xBFLo oyen? Qu\xE9 hermosa plegaria..."
     m_Metadata:
@@ -5700,10 +5517,6 @@ MonoBehaviour:
     m_Localized: Cancelar
     m_Metadata:
       m_Items: []
-  - m_Id: 11938458548839770
-    m_Localized: Partir
-    m_Metadata:
-      m_Items: []
   - m_Id: 43935528613290007
     m_Localized: No se puede combinar ahora mismo.
     m_Metadata:
@@ -5828,15 +5641,6 @@ MonoBehaviour:
       {ValueRate1} veces adicionales.
     m_Metadata:
       m_Items: []
-  - m_Id: 43116918858440705
-    m_Localized: Colmillo de maldiciones
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440706
-    m_Localized: "Los valores de debilitaci\xF3n de los Recuerdos reservados en la
-      ranura 3 aumentan en {ValueRate1}."
-    m_Metadata:
-      m_Items: []
   - m_Id: 43116918858440707
     m_Localized: "Br\xFAjula rota"
     m_Metadata:
@@ -5855,42 +5659,6 @@ MonoBehaviour:
       de los Recuerdos aumenta en {ValueRate1}."
     m_Metadata:
       m_Items: []
-  - m_Id: 43116918858440711
-    m_Localized: "Mon\xF3culo"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440712
-    m_Localized: "Si ninguno de tus Recuerdos est\xE1 en ranuras impares al ejecutar
-      el turno, obtienes {ValueRate1} de {E_Smite} el siguiente turno."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440713
-    m_Localized: Telescopio
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440714
-    m_Localized: "Si ninguno de tus Recuerdos est\xE1 en ranuras pares al ejecutar
-      el turno, obtienes {ValueRate1} de {E_Boost} el siguiente turno."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440715
-    m_Localized: Broche de luna creciente
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440716
-    m_Localized: "En las ranuras impares, los Recuerdos que otorgan mejoras cuestan
-      {ValueRate1} menos de man\xE1."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440717
-    m_Localized: Colgante de luna llena
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440718
-    m_Localized: "En las ranuras pares, los Recuerdos que infligen da\xF1o cuestan
-      {ValueRate1} menos de man\xE1."
-    m_Metadata:
-      m_Items: []
   - m_Id: 43116918858440719
     m_Localized: Herradura
     m_Metadata:
@@ -5900,15 +5668,6 @@ MonoBehaviour:
       obtienen {ValueRate1} de {E_Charge} al final del turno.
     m_Metadata:
       m_Items: []
-  - m_Id: 43116918858440721
-    m_Localized: "Marcap\xE1ginas"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440722
-    m_Localized: Los Recuerdos reservados en ranuras que usaste el turno anterior
-      aumentan sus valores de efecto en {ValueRate1}.
-    m_Metadata:
-      m_Items: []
   - m_Id: 43116918858440723
     m_Localized: Anillos entrelazados
     m_Metadata:
@@ -5916,14 +5675,6 @@ MonoBehaviour:
   - m_Id: 43116918858440724
     m_Localized: Cuando usas un Recuerdo en la misma ranura que un aliado, obtienes
       {ValueRate1} de {E_Armor}.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440725
-    m_Localized: Brazalete de juramento
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440726
-    m_Localized: Restaura media barra de Karma al inicio del combate.
     m_Metadata:
       m_Items: []
   - m_Id: 43116918858440727
@@ -5975,24 +5726,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43116918858440738
     m_Localized: "Reduce todo el da\xF1o recibido en {ValueRate1}."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440739
-    m_Localized: "Condici\xF3n de Larva acorazada"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440740
-    m_Localized: Obtienes Armadura cuando el total de recursos gastados realmente
-      al usar un Recuerdo alcanza o supera este umbral.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440741
-    m_Localized: Larva acorazada
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43116918858440742
-    m_Localized: Cantidad de Armadura obtenida al usar un Recuerdo que cumple el
-      requisito de coste de recursos.
     m_Metadata:
       m_Items: []
   - m_Id: 43116918858440743
@@ -7488,20 +7221,8 @@ MonoBehaviour:
       veces la cantidad consumida.
     m_Metadata:
       m_Items: []
-  - m_Id: 43935609454305280
-    m_Localized: Mutante
-    m_Metadata:
-      m_Items: []
   - m_Id: 39639440863502350
     m_Localized: Rasgo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39639440863502351
-    m_Localized: Fase 1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 39639440863502352
-    m_Localized: Fase 2
     m_Metadata:
       m_Items: []
   - m_Id: 43935528613289995
@@ -7510,10 +7231,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 39639440863502349
     m_Localized: "Manifestaci\xF3n"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43935528613289994
-    m_Localized: "Objetos pose\xEDdos"
     m_Metadata:
       m_Items: []
   - m_Id: 43935528613289996
@@ -7540,10 +7257,6 @@ MonoBehaviour:
     m_Localized: Mantener
     m_Metadata:
       m_Items: []
-  - m_Id: 43935528613290006
-    m_Localized: Desequipar
-    m_Metadata:
-      m_Items: []
   - m_Id: 39639440863502359
     m_Localized: Continuar
     m_Metadata:
@@ -7554,10 +7267,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43935609466888192
     m_Localized: "Nivel de Erosi\xF3n"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 43935528613290003
-    m_Localized: Exclusivo
     m_Metadata:
       m_Items: []
   - m_Id: 43935528613289997
@@ -7958,11 +7667,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9164888147097975892
     m_Localized: En esta zona ocurre un suceso fijo.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9164888147097975893
-    m_Localized: "Recupera el n\xFAcleo del despertar en tu primera expedici\xF3n
-      para desbloquear la fabricaci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975894
