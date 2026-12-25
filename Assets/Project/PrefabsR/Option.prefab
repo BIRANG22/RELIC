@@ -8791,6 +8791,81 @@ MonoBehaviour:
   localizationKey: ui.option.resettext.28fe845e
   koreanSource: "\uAE30\uBCF8\uAC12\uC73C\uB85C \uCD08\uAE30\uD654"
   automaticallyRegistered: 1
+--- !u!1 &890190063
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 890190064}
+  - component: {fileID: 890190065}
+  - component: {fileID: 890190066}
+  m_Layer: 5
+  m_Name: icon_lock
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &890190064
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 890190063}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 880126121207001001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 295.5, y: 0}
+  m_SizeDelta: {x: 35, y: 35}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &890190065
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 890190063}
+  m_CullTransparentMesh: 1
+--- !u!114 &890190066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 890190063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 5886e3c9d8b74c549b0fe52bbafa7147, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &891200040
 GameObject:
   m_ObjectHideFlags: 0
@@ -9026,6 +9101,7 @@ GameObject:
   - component: {fileID: 891300005}
   - component: {fileID: 891300006}
   - component: {fileID: 891300007}
+  - component: {fileID: 499231862455888135}
   m_Layer: 5
   m_Name: ControlDevice
   m_TagString: Untagged
@@ -9167,6 +9243,22 @@ MonoBehaviour:
   database: {fileID: 0}
   roleId: body
   target: {fileID: 891300006}
+--- !u!114 &499231862455888135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891300004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 891300006}
+  localizationKey: ui.option.controldevice.cb3fe8d6
+  koreanSource: "\uC870\uC791 \uAE30\uAE30"
+  automaticallyRegistered: 1
 --- !u!1 &891300010
 GameObject:
   m_ObjectHideFlags: 0
@@ -9644,6 +9736,7 @@ GameObject:
   - component: {fileID: 891600005}
   - component: {fileID: 891600006}
   - component: {fileID: 891600007}
+  - component: {fileID: 5797971715121237549}
   m_Layer: 5
   m_Name: GamepadVibration
   m_TagString: Untagged
@@ -9785,6 +9878,22 @@ MonoBehaviour:
   database: {fileID: 0}
   roleId: body
   target: {fileID: 891600006}
+--- !u!114 &5797971715121237549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891600004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 891600006}
+  localizationKey: ui.option.gamepadvibration.f4bdd0a4
+  koreanSource: "\uCEE8\uD2B8\uB864\uB7EC \uC9C4\uB3D9"
+  automaticallyRegistered: 1
 --- !u!1 &891600009
 GameObject:
   m_ObjectHideFlags: 0
@@ -13584,6 +13693,7 @@ GameObject:
   - component: {fileID: 880126121207001306}
   - component: {fileID: 880126121207001307}
   - component: {fileID: 880126121207001308}
+  - component: {fileID: 7747665066387301935}
   m_Layer: 5
   m_Name: ActionLabel
   m_TagString: Untagged
@@ -13710,6 +13820,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7747665066387301935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880126121207001305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 880126121207001308}
+  localizationKey: common.cancel
+  koreanSource: "\uCDE8\uC18C"
+  automaticallyRegistered: 1
 --- !u!1 &880126121207001309
 GameObject:
   m_ObjectHideFlags: 0
@@ -28383,6 +28509,7 @@ GameObject:
   - component: {fileID: 8801440000000000005}
   - component: {fileID: 8801440000000000006}
   - component: {fileID: 8801440000000000007}
+  - component: {fileID: 4220951319547209688}
   m_Layer: 5
   m_Name: FrameRateLabel
   m_TagString: Untagged
@@ -28524,6 +28651,22 @@ MonoBehaviour:
   database: {fileID: 0}
   roleId: body
   target: {fileID: 8801440000000000006}
+--- !u!114 &4220951319547209688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8801440000000000003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 700ed754fb422984990c407c26f0065c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 8801440000000000006}
+  localizationKey: ui.option.frameratelabel.016a21b9
+  koreanSource: "\uD504\uB808\uC784 \uC81C\uD55C"
+  automaticallyRegistered: 1
 --- !u!1 &8801440000000000008
 GameObject:
   m_ObjectHideFlags: 0
@@ -30221,78 +30364,3 @@ MonoBehaviour:
   localizationKey: ui.option.valuetext.3f904293
   koreanSource: "\uC18D\uB3C4"
   automaticallyRegistered: 1
---- !u!1 &890190063
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 890190064}
-  - component: {fileID: 890190065}
-  - component: {fileID: 890190066}
-  m_Layer: 5
-  m_Name: icon_lock
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &890190064
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 890190063}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 880126121207001001}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 295.5, y: 0}
-  m_SizeDelta: {x: 35, y: 35}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &890190065
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 890190063}
-  m_CullTransparentMesh: 1
---- !u!114 &890190066
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 890190063}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.8, g: 0.8, b: 0.8, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 5886e3c9d8b74c549b0fe52bbafa7147, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 1
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1

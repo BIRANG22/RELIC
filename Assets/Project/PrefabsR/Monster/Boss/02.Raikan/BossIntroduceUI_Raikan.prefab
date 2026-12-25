@@ -151,9 +151,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 4434661658497664274}
-  localizationKey: 
+  localizationKey: ui.bossintroduceui_raikan.boss.585672fc
   koreanSource: "\uD749\uD3ED\uD55C \uAC04\uC218\uC7A5"
-  automaticallyRegistered: 0
+  automaticallyRegistered: 1
 --- !u!1 &1543322107255363823
 GameObject:
   m_ObjectHideFlags: 0

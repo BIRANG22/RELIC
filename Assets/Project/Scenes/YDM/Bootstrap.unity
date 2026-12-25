@@ -4040,8 +4040,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 2102000043}
-  localizationKey: ui.bootstrap.open_close_this_panel
-  koreanSource: "` : \uC774 \uD328\uB110 \uC5F4\uAE30/\uB2EB\uAE30"
+  localizationKey: ui.debugshortcuthelpcanvas.debugshortcuthelphint.5f570cf1
+  koreanSource: "/ : \uC774 \uD328\uB110 \uC5F4\uAE30/\uB2EB\uAE30"
   automaticallyRegistered: 1
 --- !u!1 &2102000050
 GameObject:

@@ -9428,6 +9428,8 @@ MonoBehaviour:
   switchRegionsWithLeftStick: 0
   secondRegionAdditionalRoots: []
   explicitTargets: []
+  alwaysIncludeRoots: []
+  includeHoverTargets: 0
   placementRoot: {fileID: 0}
   firstSelection: {fileID: 1796815589}
   cancelButton: {fileID: 0}
@@ -9801,6 +9803,8 @@ MonoBehaviour:
   battleErosionGauge: {fileID: 0}
   battleScene: {fileID: 0}
   battleMenuTargets: []
+  settingButton: {fileID: 0}
+  enableRightTriggerBattleMenu: 0
   focusFrame: {fileID: 880123400000000006}
   prompt: {fileID: 880123400000000012}
   overlay: {fileID: 880123400000000004}

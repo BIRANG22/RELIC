@@ -194,12 +194,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 3807724373862350136}
   - {fileID: 3787255267847105856}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -423,12 +425,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 7864284941399089744}
   - {fileID: 498102482279700334}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -806,12 +810,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 1962425458220739673}
   - {fileID: 33039426865221792}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -1862,12 +1868,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 1288807458510126384}
   - {fileID: 1263521193203177314}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
@@ -2903,12 +2911,14 @@ MonoBehaviour:
   targetObjects:
   - {fileID: 697839722378869204}
   - {fileID: 7807669517019763478}
+  hideObjects: []
   pressOnly: 0
   mousePressDuration: 0.16
   keepActiveOnClick: 0
   toggleOnClick: 1
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
   pressScale: 1.05
