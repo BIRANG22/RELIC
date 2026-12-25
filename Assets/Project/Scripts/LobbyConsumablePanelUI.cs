@@ -31,6 +31,8 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
     }
 
     internal bool IsSelectingConsumable => TryGetSelection(out _);
+    internal bool ShowCompoundGuide => infoPanel != null && infoPanel.PressedCompound.HasValue
+        ? infoPanel.PressedCompound.Value : IsSelectingConsumable;
 
     internal bool CanUseSlot(string equippedItemId)
     {

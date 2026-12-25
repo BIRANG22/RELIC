@@ -69,6 +69,7 @@ public class SpawnGridPanel : MonoBehaviour
 
     private int selectedPartySlotIndex = -1;
     private CharBtn pendingInfoPlacementButton;
+    internal bool IsChoosingPlacementTarget => GamepadHasSelection || infoDragSourceButton != null || activeGridDragSourceIndex >= 0;
     private CharBtn infoDragSourceButton;
     private int activeGridDragSourceIndex = -1;
     private readonly List<RaycastResult> pointerRaycastResults = new List<RaycastResult>();
@@ -123,6 +124,20 @@ public class SpawnGridPanel : MonoBehaviour
     // or the pointer leaves the Canvas. Finish the drag on the input release too.
     private void LateUpdate()
     {
+        // Use the same target for click placement, drag feedback and release.
+        if (cells != null && !GamepadNavigationRouter.UsingGamepad)
+        {
+            var touch = Touchscreen.current;
+            bool touching = touch != null && touch.primaryTouch.press.isPressed;
+            Vector2 position = touching ? touch.primaryTouch.position.ReadValue()
+                : Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
+            bool hasPointer = touching || Mouse.current != null;
+            if (IsChoosingPlacementTarget && hasPointer)
+                UpdatePlacementHover(position);
+            else
+                ClearExitedGridHover(position, hasPointer);
+        }
+
         if (activeGridDragSourceIndex < 0)
             return;
 
@@ -375,6 +390,7 @@ public class SpawnGridPanel : MonoBehaviour
         if (sourceButton == null || !sourceButton.IsInfoPanelReadyDragSource || sourceButton.IsLocked)
             return false;
 
+        pendingInfoPlacementButton = null;
         infoDragSourceButton = sourceButton;
         selectedPartySlotIndex = -1;
         BeginCharacterDragSfx();
@@ -416,6 +432,7 @@ public class SpawnGridPanel : MonoBehaviour
             return false;
 
         infoDragSourceButton = null;
+        pendingInfoPlacementButton = null;
         activeGridDragSourceIndex = sourceGridIndex;
         selectedPartySlotIndex = partySlotIndex;
         BeginCharacterDragSfx();
@@ -699,14 +716,7 @@ public class SpawnGridPanel : MonoBehaviour
         // 빈 Grid를 클릭하는 순간 캐릭터 등록과 시작 위치 저장을 한 번에 완료합니다.
         if (pendingInfoPlacementButton != null)
         {
-            CharBtn sourceButton = pendingInfoPlacementButton;
-            if (!sourceButton.TryRegisterToReadyGrid(gridIndex, out _))
-                return;
-
-            pendingInfoPlacementButton = null;
-            selectedPartySlotIndex = -1;
-            RefreshAllInfoAndReadyViews();
-            AudioManager.Instance?.PlaySfx(gridSelectionSfxId);
+            TryDropInfoCharacter(pendingInfoPlacementButton, gridIndex);
             return;
         }
 
@@ -753,6 +763,9 @@ public class SpawnGridPanel : MonoBehaviour
         if (sourceButton == null || sourceButton.IsLocked || !sourceButton.IsInfoPanelReadyDragSource)
             return;
 
+        InitializeCells();
+        pressedPlacementButton = null;
+        pressedPlacementGrid = -1;
         pendingInfoPlacementButton = sourceButton;
         selectedPartySlotIndex = -1;
         Refresh();
@@ -814,6 +827,7 @@ public class SpawnGridPanel : MonoBehaviour
         if (string.IsNullOrWhiteSpace(partyStore.GetCharacterId(partySlotIndex)))
             return;
 
+        pendingInfoPlacementButton = null;
         selectedPartySlotIndex = partySlotIndex;
         Refresh();
     }
@@ -849,17 +863,92 @@ public class SpawnGridPanel : MonoBehaviour
         return deployedCount >= partyStore.MaxPartyCountValue;
     }
 
+    private PointerEventData placementPointerData;
+    private EventSystem placementEventSystem;
+
+    private CharBtn pressedPlacementButton;
+    private int pressedPlacementGrid = -1;
+
+    private void UpdatePlacementClick(int target)
+    {
+        var mouse = Mouse.current;
+        if (mouse == null || pendingInfoPlacementButton == null) return;
+
+        if (!mouse.leftButton.wasPressedThisFrame && !mouse.leftButton.wasReleasedThisFrame)
+            return;
+
+        // A warped floor can be found by position even when its Image is not the top hit.
+        // Keep the hover target unless another interactive control owns this click.
+        bool overCell = IsValidGridIndex(target) && !UIPanelButton.IsMenuPanelOpen;
+        if (overCell && pointerRaycastResults.Count > 0)
+        {
+            GameObject hit = pointerRaycastResults[0].gameObject;
+            Selectable control = hit != null ? hit.GetComponentInParent<Selectable>() : null;
+            if (control != null && control.IsInteractable() &&
+                control.GetComponentInParent<SpawnGridCell>() != cells[target])
+                overCell = false;
+        }
+        if (mouse.leftButton.wasPressedThisFrame)
+        {
+            pressedPlacementButton = overCell ? pendingInfoPlacementButton : null;
+            pressedPlacementGrid = target;
+        }
+        if (!mouse.leftButton.wasReleasedThisFrame) return;
+
+        // A normal Button.onClick already clears pendingInfoPlacementButton on success.
+        bool sameCell = overCell && pressedPlacementButton == pendingInfoPlacementButton &&
+            pressedPlacementGrid == target;
+        pressedPlacementButton = null;
+        pressedPlacementGrid = -1;
+        if (sameCell) TryDropInfoCharacter(pendingInfoPlacementButton, target);
+    }
+
+    // Placement hover can be set by coordinates without a matching PointerEnter.
+    // After registration there may be no PointerExit, so validate remaining highlights.
+    private void ClearExitedGridHover(Vector2 position, bool hasPointer)
+    {
+        foreach (SpawnGridCell cell in cells)
+        {
+            if (cell == null || !cell.IsGridHovered) continue;
+            Canvas canvas = cell.GetComponentInParent<Canvas>();
+            Camera camera = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null : canvas.worldCamera;
+            if (!hasPointer || !cell.HasCharacter || CharacterAtPointer(position, camera) != cell)
+                cell.SetGridHover(false);
+        }
+    }
+
+    private void UpdatePlacementHover(Vector2 position)
+    {
+        int target = FindGridIndexAtPosition(position, null);
+        for (int i = 0; i < cells.Length; i++)
+        {
+            SpawnGridCell cell = cells[i];
+            if (cell != null && cell.isActiveAndEnabled)
+                cell.ShowPlacementHover(i == target);
+        }
+        UpdatePlacementClick(target);
+    }
+
     private int FindGridIndexAtPointer(PointerEventData eventData)
     {
-        if (eventData == null || cells == null)
-            return -1;
+        return eventData == null ? -1 : FindGridIndexAtPosition(eventData.position, eventData.pressEventCamera);
+    }
 
-        // Prefer the actual UI raycast result, including graphic children.
+    private int FindGridIndexAtPosition(Vector2 position, Camera pressCamera)
+    {
+        if (cells == null) return -1;
         if (EventSystem.current != null)
         {
+            if (placementEventSystem != EventSystem.current || placementPointerData == null)
+            {
+                placementEventSystem = EventSystem.current;
+                placementPointerData = new PointerEventData(placementEventSystem);
+            }
+            placementPointerData.Reset();
+            placementPointerData.position = position;
             pointerRaycastResults.Clear();
-            var pointer = new PointerEventData(EventSystem.current) { position = eventData.position };
-            EventSystem.current.RaycastAll(pointer, pointerRaycastResults);
+            placementEventSystem.RaycastAll(placementPointerData, pointerRaycastResults);
             for (int i = 0; i < pointerRaycastResults.Count; i++)
             {
                 GameObject hit = pointerRaycastResults[i].gameObject;
@@ -885,8 +974,8 @@ public class SpawnGridPanel : MonoBehaviour
             Canvas canvas = rect.GetComponentInParent<Canvas>();
             Camera camera = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay
                 ? null
-                : (canvas.worldCamera != null ? canvas.worldCamera : eventData.pressEventCamera);
-            if (RectTransformUtility.RectangleContainsScreenPoint(rect, eventData.position, camera))
+                : (canvas.worldCamera != null ? canvas.worldCamera : pressCamera);
+            if (RectTransformUtility.RectangleContainsScreenPoint(rect, position, camera))
                 return i;
         }
         return -1;
@@ -969,6 +1058,21 @@ public class SpawnGridPanel : MonoBehaviour
         return iconObject != null;
     }
 
+    internal SpawnGridCell CharacterAtPointer(Vector2 point, Camera camera)
+    {
+        if (cells == null) return null;
+        SpawnGridCell body = null;
+        foreach (SpawnGridCell cell in cells)
+        {
+            if (cell == null || !cell.HasCharacter || !cell.isActiveAndEnabled) continue;
+            if (cell.ContainsFloor(point, camera)) return cell;
+            if (cell.ContainsBody(point, camera) &&
+                (body == null || cell.transform.GetSiblingIndex() > body.transform.GetSiblingIndex()))
+                body = cell;
+        }
+        return body;
+    }
+
     private int FindPartySlotByGridIndex(int gridIndex)
     {
         if (DataManager.Instance == null)
@@ -978,7 +1082,7 @@ public class SpawnGridPanel : MonoBehaviour
 
         for (int i = 0; i < partyStore.MaxPartyCountValue; i++)
         {
-            if (partyStore.GetSpawnGridIndex(i) == gridIndex)
+            if (partyStore.GetSpawnGridIndex(i) == gridIndex && !string.IsNullOrWhiteSpace(partyStore.GetCharacterId(i)))
                 return i;
         }
 

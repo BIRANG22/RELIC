@@ -66,6 +66,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     private BattleBagItemSlotUI selectedInventorySlot;
     private string selectedItemId;
     private bool selectedItemIsCompound;
+    internal bool? PressedCompound { get; set; }
+    internal bool ShowRelicGuide => PressedCompound.HasValue ? !PressedCompound.Value : GamepadHasSelection && !selectedItemIsCompound;
 
     private readonly List<BattleBagItemSlotUI> relicInventorySlots = new();
     private readonly List<BattleBagItemSlotUI> compoundInventorySlots = new();
@@ -1037,7 +1039,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 /// Info_Panel�� ����/������ �κ��丮 ���� Ŭ���� LobbyInfoPanelUI�� �����մϴ�.
 /// BattleBagItemSlotUI�� ���� Ŭ��/�巡�� ������ �Բ� �����մϴ�.
 /// </summary>
-public sealed class LobbyInfoInventorySelectionRelay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+public sealed class LobbyInfoInventorySelectionRelay : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     private LobbyInfoPanelUI owner;
     private BattleBagItemSlotUI slot;
@@ -1048,6 +1050,29 @@ public sealed class LobbyInfoInventorySelectionRelay : MonoBehaviour, IPointerEn
         owner = newOwner;
         slot = newSlot;
         isCompound = compound;
+    }
+
+    private bool pressing;
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left || owner == null || slot == null || !slot.HasItem)
+            return;
+        pressing = true;
+        owner.PressedCompound = isCompound;
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left) ReleaseGuide();
+    }
+
+    private void OnDisable() => ReleaseGuide();
+
+    private void ReleaseGuide()
+    {
+        if (pressing && owner != null) owner.PressedCompound = null;
+        pressing = false;
     }
 
     public void OnPointerEnter(PointerEventData eventData)

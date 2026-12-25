@@ -1316,7 +1316,6 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         int dataCount = relicIds != null ? relicIds.Count : 0;
         int targetCount = Mathf.Clamp(Mathf.Max(readyRelicMinimumSlotCount, dataCount), 1, ReadyRelicMinimumSlotCount);
         EnsureReadySlotCount(readyRelicContentRoot, readyRelicSlots, prefab, targetCount, "ReadyRelicSlot");
-        Image prefabLine = prefab.transform.Find("Line")?.GetComponent<Image>();
 
         for (int i = 0; i < readyRelicSlots.Count; i++)
         {
@@ -1332,15 +1331,6 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             ApplyReadySlotScale(slot);
             slot.SetQuantityVisible(false);
 
-            Image line = slot.transform.Find("Line")?.GetComponent<Image>();
-            if (line != null && prefabLine != null)
-            {
-                Color tint = i < dataCount ? prefabLine.color : InfoEquipmentLineDisabledColor;
-                tint.a = line.color.a;
-                if (line.color != tint)
-                    line.color = tint;
-            }
-
             if (i < dataCount)
             {
                 slot.Setup(relicIds[i], 1, ShowReadyInventoryDetail, HideReadyInventoryDetail, PinReadyInventoryDetail);
@@ -1353,6 +1343,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             }
 
             slot.SetQuantityVisible(false);
+            ApplyReadySlotLine(FindLineImage(slot.transform), slot.HasItem && slot.Quantity > 0);
             slot.SetSelected(false);
             slot.SetHovered(false);
         }
@@ -1394,6 +1385,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             }
 
             slot.SetQuantityVisible(true);
+            ApplyReadySlotLine(FindLineImage(slot.transform), slot.HasItem && slot.Quantity > 0);
             slot.SetSelected(false);
             slot.SetHovered(false);
         }
@@ -1733,12 +1725,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
                 bool hasRelic = !string.IsNullOrWhiteSpace(relicId);
 
-                if (!isRegistered)
-                {
-                    Image line = FindLineImage(relicRoot);
-                    if (line != null)
-                        line.color = InfoEquipmentLineDisabledColor;
-                }
+                ApplyReadySlotLine(FindLineImage(relicRoot), hasRelic, isRegistered && ShouldHighlightRelic());
 
                 // 유물이 해제된 상태에서는 Relic/Back을 반드시 기본 검정색으로 복원합니다.
                 if (!hasRelic)
@@ -1814,6 +1801,13 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         }
 
         return null;
+    }
+
+    internal static void ApplyReadySlotLine(Image line, bool filled, bool guide = false)
+    {
+        if (line == null) return;
+        float brightness = guide ? 0xDD / 255f : filled ? 0.7f : 0.3f;
+        line.color = new Color(brightness, brightness, brightness, line.color.a);
     }
 
     private static Image FindLineImage(Transform slotRoot)
@@ -1928,6 +1922,29 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
                IsEquipmentType(equippedItemId, isCompound);
     }
 
+    private bool relicGuideVisible;
+    private LobbyInfoPanelUI guidePanel;
+
+    private bool ShouldHighlightRelic()
+    {
+        if (LobbyReadyDragHoverGate.IsDragging)
+            return LobbyReadyDragHoverGate.AllowsEquipmentTargetHover(isCompound: false);
+        if (equipRect == null || !equipRect.gameObject.activeInHierarchy) return false;
+        if (guidePanel == null || guidePanel.transform != equipRect)
+            guidePanel = equipRect.GetComponent<LobbyInfoPanelUI>();
+        if (guidePanel != null && guidePanel.isActiveAndEnabled)
+            return guidePanel.ShowRelicGuide;
+
+        return readyDetailPinnedSlot != null && readyDetailPinnedSlot.HasItem &&
+               IsEquipmentType(readyDetailPinnedSlot.ItemId, isCompound: false);
+    }
+
+    private void LateUpdate()
+    {
+        if (relicGuideVisible != ShouldHighlightRelic())
+            UpdateInfoEquipmentSlotGuide();
+    }
+
     private void UpdateInfoEquipmentSlotGuide()
     {
         bool hasSelection = !equipmentDragFromInfo &&
@@ -1936,8 +1953,8 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
                             !string.IsNullOrWhiteSpace(readyDetailPinnedSlot.ItemId);
 
         bool highlightCompound = hasSelection && IsEquipmentType(readyDetailPinnedSlot.ItemId, isCompound: true);
-        bool highlightRelic = hasSelection && !highlightCompound &&
-                              IsEquipmentType(readyDetailPinnedSlot.ItemId, isCompound: false);
+        bool highlightRelic = ShouldHighlightRelic();
+        relicGuideVisible = highlightRelic;
 
         // 선택한 아이템과 같은 종류의 슬롯만 흰색으로 안내합니다.
         Color compoundLineColor = highlightCompound
@@ -1952,10 +1969,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
                 if (line == null)
                     continue;
 
-                Color normalColor = TryGetEquippedItemId(partyIndex, InfoPanelRelicSlotIndex + slotIndex, out _)
-                    ? InfoEquipmentLineNormalColor
-                    : InfoEquipmentLineDisabledColor;
-                line.color = highlightRelic ? InfoEquipmentLineHighlightColor : normalColor;
+                ApplyReadySlotLine(line, TryGetEquippedItemId(partyIndex, InfoPanelRelicSlotIndex + slotIndex, out _), highlightRelic);
             }
 
             Image compoundLine = infoCompoundTargetLines[partyIndex];
