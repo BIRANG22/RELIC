@@ -538,7 +538,7 @@ public class LobbyMainPanelKeyboardInputController : MonoBehaviour
 
         bool willOpen = !menuPanel.activeSelf;
         if (willOpen)
-            UIBlurBackground.EnsureForPanel(menuPanel);
+            BattleUIBlurRootCollector.ConfigureForMenuPanel(menuPanel);
 
         menuPanel.SetActive(willOpen);
     }

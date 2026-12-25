@@ -114,8 +114,35 @@ public class ButtonAnimationCoroutine :
         ForceClearState(false);
     }
 
+    private bool isMenuPanelButton;
+    private Graphic[] menuGraphics;
+
+    private void UpdateMenuHoverColor()
+    {
+        if (!isMenuPanelButton || buttonContent == null) return;
+
+        menuGraphics ??= buttonContent.GetComponentsInChildren<Graphic>(true);
+        float shade = (isPointerInside ? 0xDD : 0xCC) / 255f;
+        foreach (Graphic graphic in menuGraphics)
+        {
+            if (graphic == null || !(graphic is TMPro.TMP_Text ||
+                graphic.name == "arrow_L" || graphic.name == "arrow_R")) continue;
+
+            graphic.color = new Color(shade, shade, shade, graphic.color.a);
+        }
+    }
+
+    private bool IsInsideMenuPanel()
+    {
+        for (Transform parent = transform.parent; parent != null; parent = parent.parent)
+            if (parent.name == "MenuPanel" || parent.name == "MenuPanel(Clone)")
+                return true;
+        return false;
+    }
+
     private void OnEnable()
     {
+        isMenuPanelButton = IsInsideMenuPanel();
         ResolveHoverHitArea();
         CacheOriginValuesIfNeeded();
         CacheHoverRotationOriginIfNeeded();
@@ -228,7 +255,9 @@ public class ButtonAnimationCoroutine :
             return;
         }
 
-        CacheHoverScreenRect(eventData);
+        // Menu arrows use pointer events. A cached pre-zoom rect can disagree with the live hit area.
+        if (!isMenuPanelButton)
+            CacheHoverScreenRect(eventData);
         pointerOutsideTime = 0f;
 
         if (clearClickedStateWhenAnotherButtonHovered)
@@ -263,6 +292,12 @@ public class ButtonAnimationCoroutine :
     {
         if (IsInteractionBlocked())
         {
+            return;
+        }
+
+        if (isMenuPanelButton)
+        {
+            ApplyPointerExitState();
             return;
         }
 
@@ -598,6 +633,7 @@ public class ButtonAnimationCoroutine :
 
     private void StartVisualAnimationIfNeeded()
     {
+        UpdateMenuHoverColor();
         if (IsInteractionBlocked())
         {
             StopVisualAnimation();
@@ -632,6 +668,9 @@ public class ButtonAnimationCoroutine :
 
     private IEnumerator AnimateVisualState()
     {
+        Vector3 scaleFrom = buttonContent != null ? buttonContent.localScale : Vector3.one;
+        Vector3 scaleTarget = GetTargetButtonScale();
+        float scaleStart = Time.unscaledTime;
         while (true)
         {
             if (IsInteractionBlocked())
@@ -650,6 +689,7 @@ public class ButtonAnimationCoroutine :
             }
 
             float buttonT = GetFrameT(hoverDuration);
+            bool scaleComplete = true;
 
             if (buttonContent != null)
             {
@@ -663,12 +703,25 @@ public class ButtonAnimationCoroutine :
                         );
                 }
 
-                buttonContent.localScale =
-                    Vector3.Lerp(
-                        buttonContent.localScale,
-                        GetTargetButtonScale(),
-                        buttonT
-                    );
+                Vector3 target = GetTargetButtonScale();
+                if (isMenuPanelButton && hoverDuration > 0f)
+                {
+                    if (target != scaleTarget)
+                    {
+                        scaleFrom = buttonContent.localScale;
+                        scaleTarget = target;
+                        scaleStart = Time.unscaledTime;
+                    }
+
+                    float progress = (Time.unscaledTime - scaleStart) / hoverDuration;
+                    scaleComplete = progress >= 1f;
+                    buttonContent.localScale = Vector3.Lerp(scaleFrom, scaleTarget,
+                        Mathf.SmoothStep(0f, 1f, progress));
+                }
+                else
+                {
+                    buttonContent.localScale = Vector3.Lerp(buttonContent.localScale, target, buttonT);
+                }
             }
 
             if (UsesHoverZRotation())
@@ -682,7 +735,7 @@ public class ButtonAnimationCoroutine :
                     );
             }
 
-            if (HasReachedCurrentTarget())
+            if (scaleComplete && HasReachedCurrentTarget())
             {
                 ApplyVisualStateImmediately();
                 visualCoroutine = null;
@@ -744,6 +797,7 @@ public class ButtonAnimationCoroutine :
 
     private void ApplyVisualStateImmediately()
     {
+        UpdateMenuHoverColor();
         CacheOriginValuesIfNeeded();
         CacheHoverRotationOriginIfNeeded();
 

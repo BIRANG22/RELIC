@@ -106,15 +106,14 @@ public sealed class LobbyQuestManager : MonoBehaviour
         UpdateQuestCanvasSortingForLobbyPanelTransition();
     }
 
+    // The backdrop is a sibling of the label panel on a canvas above the shared blur.
+    // Capture both together so the unblurred backdrop cannot cover the blurred label.
+    internal GameObject QuestBlurRoot => questCanvas != null ? questCanvas.gameObject : questPanel?.gameObject;
+
     public void ConfigureQuestPanelBlur(UIBlurBackground blurBackground)
     {
-        if (blurBackground == null || questPanel == null)
-            return;
-
-        // CultureTank / RelicShop / ErosionSelect�� ���� ĸó�� QuestPanel�� �����մϴ�.
-        // ���� QuestPanel�� ������ ���� ���� UIBlurBackground�� ����Ƿ�
-        // �г� ���� ���� �������� �ʰ�, ĸó�� �帰 ��濡�� ���Դϴ�.
-        blurBackground.AddRuntimeBlurredUiRoot(questPanel.gameObject);
+        if (blurBackground != null)
+            blurBackground.AddRuntimeBlurredUiRoot(QuestBlurRoot);
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
