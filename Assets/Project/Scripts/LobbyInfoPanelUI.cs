@@ -43,6 +43,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     [Header("Tooltip")]
     [Tooltip("Info_Panel/TooltipPanel. ����θ� Info_Panel �Ʒ����� �ڵ����� ã���ϴ�.")]
     [SerializeField] private GameObject tooltipPanel;
+    [SerializeField] private UnitStatusEffectTooltipItemUI compoundEffectItemPrefab;
+    private readonly List<UnitStatusEffectTooltipItemUI> compoundEffectItems = new();
     [Tooltip("TooltipPanel/DetailNameText. ����θ� �ڵ����� ã���ϴ�.")]
     [SerializeField] private TMP_Text tooltipNameText;
     [Tooltip("TooltipPanel/DetailDescriptionText. ����θ� �ڵ����� ã���ϴ�.")]
@@ -608,6 +610,9 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
         ApplyTooltipRarityColor(rarity);
         SetTooltipAnchor(anchorRect);
+        RectTransform panel = (RectTransform)tooltipPanel.transform;
+        LobbySlotTooltipPosition.ShowLinkedEffects(panel, panel, isCompound ? tooltipDescriptionText : null,
+            compoundEffectItemPrefab, compoundEffectItems);
         StartTooltipFade(1f, tooltipFadeInDuration, false);
     }
 
@@ -743,7 +748,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             return;
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRect);
-        Bounds tooltipBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvasRect, tooltipRect);
+        Bounds tooltipBounds = LobbySlotTooltipPosition.GetRectBounds(canvasRect, tooltipRect);
 
         sourceRect.GetWorldCorners(tooltipAnchorCorners);
         Vector3 topLeft = canvasRect.InverseTransformPoint(tooltipAnchorCorners[1]);

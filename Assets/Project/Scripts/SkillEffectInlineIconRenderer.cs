@@ -15,8 +15,6 @@ namespace Relic.Gameplay.Data
     {
         private const string LinkPrefix = "effecticon:";
         private const float GlobalEffectIconScale = 1.6f;
-        internal const string DefaultEffectIconSpacingTag = "<space=1em>";
-        internal const string GlobalEffectIconSpacingTag = "<space=1.6em>";
         private TMP_Text targetText;
         private readonly List<Image> spawnedIcons = new();
         private string lastText = null;
@@ -203,36 +201,8 @@ namespace Relic.Gameplay.Data
 
     public static class SkillEffectInlineIconUtility
     {
-        public static void SetText(TMP_Text target, string text)
-        {
-            if (target == null)
-                return;
+        public static void SetText(TMP_Text target, string text) => SetTooltipTextWithoutIcons(target, text);
 
-            target.richText = true;
-
-            string formattedText = SkillDescriptionFormatter.FormatDisplayNumbers(text);
-            if (formattedText.Contains("effecticon:", StringComparison.Ordinal))
-            {
-                // 커진 인라인 효과 아이콘 크기에 맞춰 텍스트 간격도 함께 확장합니다.
-                // 일반 설명과 다른 UI에서도 효과 아이콘과 글자가 겹치지 않도록 간격을 조정합니다.
-                formattedText = formattedText.Replace(
-                    SkillEffectInlineIconRenderer.DefaultEffectIconSpacingTag,
-                    SkillEffectInlineIconRenderer.GlobalEffectIconSpacingTag,
-                    StringComparison.Ordinal);
-            }
-
-            EffectLinkUnderline.Bind(target);
-            target.text = formattedText;
-
-            SkillEffectInlineIconRenderer renderer = target.GetComponent<SkillEffectInlineIconRenderer>();
-            if (renderer == null)
-                renderer = target.gameObject.AddComponent<SkillEffectInlineIconRenderer>();
-
-            renderer.enabled = true;
-            renderer.Bind(target);
-        }
-
-        // Skill tooltip only: keep effect links underlined without spawning icon Images.
         public static void SetTooltipTextWithoutIcons(TMP_Text target, string text)
         {
             if (target == null)

@@ -104,14 +104,6 @@ public sealed class MonsterInfoSkillItemUI : MonoBehaviour
             RegexOptions.IgnoreCase);
     }
 
-    private static void EnsureInlineIcons(TMP_Text text)
-    {
-        if (text == null) return;
-        SkillEffectInlineIconRenderer renderer = text.GetComponent<SkillEffectInlineIconRenderer>();
-        if (renderer == null) renderer = text.gameObject.AddComponent<SkillEffectInlineIconRenderer>();
-        renderer.Bind(text);
-    }
-
     // These texts are filled from the selected monster skill, not a fixed UI key.
     // Keep their existing localization components from replacing runtime values.
     private void ProtectDynamicTexts()

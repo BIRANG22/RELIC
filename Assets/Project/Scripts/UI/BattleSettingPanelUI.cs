@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
@@ -1031,7 +1030,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
                 SkillDetailNumericLinkHandler.DetailedMode, string.Empty);
             int resolvedResourceCost = Mathf.Max(0, preview != null ? preview.PayAmount : skill.ResourceCostValue);
             detail = (detail ?? string.Empty).Replace("{ResourceCostValue}", SkillDescriptionFormatter.FormatDisplayNumbers(resolvedResourceCost.ToString()));
-            detail = Regex.Replace(detail, "(<link=\"effecticon:[^\"]+\">)(.*?)(</link>)", "$1<u>$2</u>$3", RegexOptions.Singleline);
             SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(skillTooltipDetail, detail);
         }
         for (int i = 0; i < skillTooltipEntries.Length; i++)

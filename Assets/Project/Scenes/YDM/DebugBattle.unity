@@ -42482,6 +42482,7 @@ MonoBehaviour:
   skillTooltipFadeOutDuration: 0.05
   skillReservationTooltipPause: 0.09
   equipmentTooltipUI: {fileID: 954523518}
+  compoundEffectItemPrefab: {fileID: 4954593663760763798, guid: 38ab076db77aff246b044db49b76eb1a, type: 3}
   equipmentTooltipNameText: {fileID: 670018449}
   equipmentTooltipDetailText: {fileID: 1636734311}
   equipmentTooltipLineImage: {fileID: 1378975494}
