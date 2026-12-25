@@ -49,6 +49,9 @@ public static class BattleUIBlurRootCollector
         AddTutorialPresentationRoots(roots, menuPanel.transform);
         // Include the active tutorial guide in the menu background blur capture.
         AddActivePanelRoots<TutorialGuideController>(roots, menuPanel.transform);
+        // Rebuilding the list replaces runtime registrations, including the persistent quest UI.
+        if (menuPanel.scene.name == SceneName.Lobby)
+            AddUniqueRoot(roots, LobbyQuestManager.Instance?.QuestBlurRoot, menuPanel.transform);
         blurBackground.SetRuntimeBlurredUiRoots(roots);
     }
 

@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class LobbyQuestPanel : MonoBehaviour
 {
     [SerializeField] private TMP_Text questText;
+    internal TMP_Text QuestText => questText;
 
     [Header("Automatic Size")]
     [SerializeField, Min(0f)] private float horizontalPadding = 28f;

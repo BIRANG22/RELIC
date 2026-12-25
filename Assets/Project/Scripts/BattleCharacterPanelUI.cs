@@ -557,6 +557,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Header("Rune / Artifact Tooltip")]
     [Tooltip("BattleCharacterPanel/TooltipUI를 자동 탐색합니다.")]
     [SerializeField] private GameObject equipmentTooltipUI;
+    [SerializeField] private UnitStatusEffectTooltipItemUI compoundEffectItemPrefab;
+    private readonly List<UnitStatusEffectTooltipItemUI> compoundEffectItems = new();
     [SerializeField] private TMP_Text equipmentTooltipNameText;
     [SerializeField] private TMP_Text equipmentTooltipDetailText;
     [SerializeField] private Image equipmentTooltipLineImage;
@@ -2067,7 +2069,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         ShowEquipmentTooltip(
             GameDataLocalization.CompoundName(compound),
             GameDataLocalization.CompoundEffectDescription(compound),
-            compound.Rarity);
+            compound.Rarity, isCompound: true);
     }
 
     // The simple button tooltips share TooltipUI with rune and artifact tooltips.
@@ -2104,7 +2106,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             SetImageColorPreserveAlpha(equipmentTooltipLineImage, skillTooltipCommonLineColor);
     }
 
-    private void ShowEquipmentTooltip(string displayName, string description, string rarity)
+    private void ShowEquipmentTooltip(string displayName, string description, string rarity, bool isCompound = false)
     {
         ResolveEquipmentTooltipReferences();
         if (equipmentTooltipUI == null)
@@ -2135,6 +2137,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         isEquipmentTooltipVisible = true;
         UpdateEquipmentTooltipPosition();
+        LobbySlotTooltipPosition.ShowLinkedEffects(equipmentTooltipRectTransform,
+            equipmentTooltipBackgroundRect != null ? equipmentTooltipBackgroundRect : equipmentTooltipRectTransform,
+            isCompound ? equipmentTooltipDetailText : null, compoundEffectItemPrefab, compoundEffectItems);
         StartEquipmentTooltipFade(1f, skillTooltipFadeInDuration, false);
     }
 
@@ -6121,18 +6126,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             tooltipDetail = (tooltipDetail ?? string.Empty).Replace(
                 "{ResourceCostValue}", SkillDescriptionFormatter.FormatDisplayNumbers(resolvedTooltipCost.ToString()));
 
-            // TooltipPanel의 Detail도 다른 스킬 설명 UI와 동일하게
-            // effecticon 링크를 실제 상태효과 아이콘 이미지로 렌더링합니다.
-            // Only this detail field receives underlined effect links; icon layout remains unchanged.
-            tooltipDetail = System.Text.RegularExpressions.Regex.Replace(
-                tooltipDetail,
-                "(<link=\"effecticon:[^\"]+\">)(.*?)(</link>)",
-                "$1<u>$2</u>$3",
-                System.Text.RegularExpressions.RegexOptions.Singleline);
             SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(skillTooltipDetailText, tooltipDetail);
-            SkillEffectInlineIconRenderer inlineRenderer = skillTooltipDetailText.GetComponent<SkillEffectInlineIconRenderer>();
-            if (inlineRenderer != null)
-                inlineRenderer.SetUnderlineIcons(true);
             HideSkillDetailEffectHover();
         }
 

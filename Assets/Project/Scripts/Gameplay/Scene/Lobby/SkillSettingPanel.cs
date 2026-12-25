@@ -10,7 +10,6 @@ using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 using UnityEngine.Serialization;
 using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 
 public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 {
@@ -65,7 +64,9 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
     [SerializeField, HideInInspector] private bool autoBindSkillInfoArea = true;
 
     [Header("Skill Tooltip")]
-    [Tooltip("Skill_TootipPanel 오브젝트입니다. 비어 있으면 이름으로 자동 탐색합니다.")]
+    [SerializeField] private GameObject skillTooltipPrefab;
+    [SerializeField] private UnitStatusEffectTooltipItemUI skillEffectItemPrefab;
+    private readonly List<UnitStatusEffectTooltipItemUI> skillEffectItems = new();
     [SerializeField] private GameObject skillTooltipPanel;
     [SerializeField] private Image skillTooltipRangeImage;
     [SerializeField] private Image skillTooltipResourceImage;
@@ -74,7 +75,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
     [SerializeField] private TMP_Text skillTooltipNameText;
     [SerializeField] private TMP_Text skillTooltipDescriptionText;
     [SerializeField] private TMP_Text skillTooltipTypeText;
-    [SerializeField] private Image skillTooltipLineImage;
     [SerializeField, Min(0f)] private float skillTooltipFadeInDuration = 0.25f;
     [SerializeField, Min(0f)] private float skillTooltipFadeOutDuration = 0.05f;
 
@@ -130,6 +130,14 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
         BindSkillIconButtonsIfNeeded();
         BindMainSkillImages();
+        if (skillTooltipPanel == null && skillTooltipPrefab != null)
+        {
+            Transform parent = transform.name == "Skill_Area" ? transform.parent : transform;
+            skillTooltipPanel = Instantiate(skillTooltipPrefab, parent, false);
+            skillTooltipPanel.name = skillTooltipPrefab.name;
+            skillTooltipPanel.SetActive(false);
+        }
+
         InitSkillIconButtons();
         BindSkillTooltipIfNeeded();
         HideSkillTooltipImmediate();
@@ -522,13 +530,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             if (child != null) skillTooltipDescriptionText = child.GetComponent<TMP_Text>();
         }
 
-        if (skillTooltipLineImage == null)
-        {
-            Transform child = tooltip.Find("Line");
-            if (child == null) child = FindChildByName(tooltip, "Line");
-            if (child != null) skillTooltipLineImage = child.GetComponent<Image>();
-        }
-
         if (skillTooltipTypeText == null)
         {
             Transform type = tooltip.Find("Type/Type_text");
@@ -569,7 +570,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             return;
 
         hoveredTooltipSource = sourceButton;
-        ApplySkillTooltipLineColor(skill.Rarity);
 
         int occupiedEntries = Mathf.Clamp(skill.Entry, 0, skillTooltipEntryBacks.Length);
         for (int i = 0; i < skillTooltipEntryBacks.Length; i++)
@@ -628,7 +628,11 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             SetPlainTmpText(skillTooltipResourceText, Mathf.Max(0, skill.ResourceCostValue).ToString());
         UpdateSkillTooltipType(skill.IsFastSkill == 1);
 
-        LobbySlotTooltipPosition.Place(skillTooltipPanel.transform as RectTransform, sourceButton.transform as RectTransform);
+        RectTransform panel = skillTooltipPanel.transform as RectTransform;
+        RectTransform body = panel.Find("BackGround") as RectTransform ?? panel;
+        LobbySlotTooltipPosition.Place(panel, sourceButton.transform as RectTransform, body);
+        LobbySlotTooltipPosition.ShowLinkedEffects(panel, body, skillTooltipDescriptionText,
+            skillEffectItemPrefab, skillEffectItems);
         StartSkillTooltipFade(1f, skillTooltipFadeInDuration, false);
     }
 
@@ -1873,17 +1877,18 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         namePosition.x = left - nameRect.rect.xMin;
         nameRect.localPosition = namePosition;
         skillTooltipNameText.textWrappingMode = TextWrappingModes.NoWrap;
+        // TMP can truncate the entire first line when the font metrics exceed the prefab height.
+        Vector2 nameSize = skillTooltipNameText.GetPreferredValues(skillTooltipNameText.text, Mathf.Infinity, Mathf.Infinity);
+        if (nameSize.y > nameRect.rect.height)
+            nameRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(nameSize.y));
         skillTooltipNameText.overflowMode = TextOverflowModes.Ellipsis;
 
         if (!isFastSkill)
             return;
 
-        string localeCode = LocalizationSettings.SelectedLocale?.Identifier.Code;
-        SetPlainTmpText(skillTooltipTypeText, string.IsNullOrEmpty(localeCode) || localeCode.StartsWith("ko", StringComparison.OrdinalIgnoreCase)
-            ? "\uC120\uC81C"
-            : GameLocalization.Get("ui.record.fast_skill", "Fast"));
+        SetPlainTmpText(skillTooltipTypeText, GameLocalization.Get("ui.record.fast_skill", "선행"));
 
-        float textWidth = Mathf.Min(nameWidth, skillTooltipNameText.GetPreferredValues(skillTooltipNameText.text, Mathf.Infinity, Mathf.Infinity).x);
+        float textWidth = Mathf.Min(nameWidth, nameSize.x);
         Vector3 badgePosition = skillTooltipTypeRoot.localPosition;
         badgePosition.x = left + textWidth + gap - skillTooltipTypeRoot.rect.xMin;
         badgePosition.y = namePosition.y + nameRect.rect.center.y - skillTooltipTypeRoot.rect.center.y;
@@ -1988,16 +1993,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             skillInfoRarityText.color = commonRarityColor;
     }
 
-
-    private void ApplySkillTooltipLineColor(SkillRarity rarity)
-    {
-        if (skillTooltipLineImage == null)
-            return;
-
-        Color color = GetSkillInfoRarityColor(rarity);
-        color.a = skillTooltipLineImage.color.a;
-        skillTooltipLineImage.color = color;
-    }
 
     private Color GetSkillInfoRarityColor(SkillRarity rarity)
     {

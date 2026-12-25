@@ -50,10 +50,12 @@ public class RuneSettingPanel : MonoBehaviour
     [SerializeField] private SettingWarningUI warningUI;
 
     [Header("Rune Tooltip")]
-    [SerializeField] private GameObject runeTooltipPanel;
+    [SerializeField] private GameObject runeTooltipPrefab;
+    [SerializeField] private UnitStatusEffectTooltipItemUI runeEffectItemPrefab;
+    private readonly List<UnitStatusEffectTooltipItemUI> runeEffectItems = new();
+    private GameObject runeTooltipPanel;
     [SerializeField] private TMP_Text runeTooltipNameText;
     [SerializeField] private TMP_Text runeTooltipDescriptionText;
-    [SerializeField] private Image runeTooltipLineImage;
     [SerializeField] private float runeTooltipFadeInDuration = 0.25f;
     [SerializeField] private float runeTooltipFadeOutDuration = 0.05f;
 
@@ -61,8 +63,6 @@ public class RuneSettingPanel : MonoBehaviour
     private Coroutine runeTooltipFadeCoroutine;
 
     private Setting settingController;
-    private Color runeTooltipDefaultLineColor;
-    private bool hasRuneTooltipDefaultLineColor;
     private string currentCharacterId;
     internal bool IsLockedPreview => LobbyCharacterAccess.IsLocked(currentCharacterId);
     private CharacterMasterData currentMasterData;
@@ -1903,8 +1903,11 @@ public class RuneSettingPanel : MonoBehaviour
         if (runeTooltipDescriptionText != null)
             SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(runeTooltipDescriptionText, BuildRuneEffectText(runeData));
 
-        ApplyRuneTooltipLineColor(runeData.Rarity);
-        LobbySlotTooltipPosition.Place(runeTooltipPanel.transform as RectTransform, tooltipSource);
+        RectTransform panel = runeTooltipPanel.transform as RectTransform;
+        RectTransform body = panel.Find("Background/Back") as RectTransform ?? panel;
+        LobbySlotTooltipPosition.Place(panel, tooltipSource, body, placeLeft: true);
+        LobbySlotTooltipPosition.ShowLinkedEffects(panel, body, runeTooltipDescriptionText,
+            runeEffectItemPrefab, runeEffectItems);
     }
 
     internal void RefreshRuneTooltip(RectTransform source, RuneData rune, bool hovered)
@@ -1942,13 +1945,17 @@ public class RuneSettingPanel : MonoBehaviour
     {
         if (runeTooltipPanel == null)
         {
-            Transform tooltipTransform = FindDeepChild(transform.root, "Rune_TooltipPanel");
-            if (tooltipTransform != null)
-                runeTooltipPanel = tooltipTransform.gameObject;
-        }
+            if (runeTooltipPrefab == null || !isActiveAndEnabled)
+                return;
 
-        if (runeTooltipPanel == null)
-            return;
+            Transform parent = transform;
+            while (parent != null && parent.name != "CharacterSettingPanel")
+                parent = parent.parent;
+            if (parent == null) parent = transform;
+            runeTooltipPanel = Instantiate(runeTooltipPrefab, parent, false);
+            runeTooltipPanel.name = runeTooltipPrefab.name;
+            runeTooltipPanel.SetActive(false);
+        }
 
         if (runeTooltipCanvasGroup == null)
         {
@@ -1972,19 +1979,6 @@ public class RuneSettingPanel : MonoBehaviour
             Transform descriptionTransform = FindDeepChild(runeTooltipPanel.transform, "DescriptionText");
             if (descriptionTransform != null)
                 runeTooltipDescriptionText = descriptionTransform.GetComponent<TMP_Text>();
-        }
-
-        if (runeTooltipLineImage == null)
-        {
-            Transform lineTransform = FindDeepChild(runeTooltipPanel.transform, "Line");
-            if (lineTransform != null)
-                runeTooltipLineImage = lineTransform.GetComponent<Image>();
-        }
-
-        if (runeTooltipLineImage != null && !hasRuneTooltipDefaultLineColor)
-        {
-            runeTooltipDefaultLineColor = runeTooltipLineImage.color;
-            hasRuneTooltipDefaultLineColor = true;
         }
 
         EnsureDynamicInfoTextOwnership(runeTooltipNameText);
@@ -2292,15 +2286,6 @@ public class RuneSettingPanel : MonoBehaviour
             return GameLocalization.Get(LocalizationKeys.FragmentRarity.Unique);
 
         return string.Empty;
-    }
-
-
-    private void ApplyRuneTooltipLineColor(string rarity)
-    {
-        if (runeTooltipLineImage == null)
-            return;
-
-        runeTooltipLineImage.color = LobbyTooltipRarityColor.Resolve(rarity, runeTooltipDefaultLineColor);
     }
 
 

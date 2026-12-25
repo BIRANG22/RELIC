@@ -327,7 +327,7 @@ namespace Relic.Gameplay.Data
                     return ColorEffectName(displayName, EffectType.Neutral);
 
                 string safeId = effectId.Replace("\"", string.Empty);
-                return $"<link=\"effecticon:{safeId}\">{ColorEffectName(displayName, effectType)}</link><space=1em>";
+                return $"<link=\"effecticon:{safeId}\"><u>{ColorEffectName(displayName, effectType)}</u></link>";
             });
         }
 

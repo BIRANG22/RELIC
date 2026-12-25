@@ -51,6 +51,63 @@ public sealed class LobbyCompoundReferenceUI : MonoBehaviour
     private string lastStateKey = string.Empty;
     private float nextRefreshAt;
 
+    [SerializeField] private GameObject recipeEffectPrefab;
+    [SerializeField] private UnitStatusEffectTooltipItemUI compoundEffectItemPrefab;
+    private readonly List<UnitStatusEffectTooltipItemUI> compoundEffectItems = new();
+    private RectTransform recipeEffectPanel;
+    private RectTransform recipeEffectBack;
+    private RectTransform hoveredCompound;
+    private Vector3 lastCompoundPosition;
+    private TMP_Text recipeEffectName;
+    private TMP_Text recipeEffectText;
+
+    internal void ShowRecipeEffect(RectTransform compoundSlot, CompoundData recipe)
+    {
+        if (recipeEffectPrefab == null) return;
+        if (recipeEffectPanel == null)
+        {
+            // MixButton is drawn after Reference, so the tooltip must share its parent.
+            var tank = GetComponentInParent<LobbyCultureTankPanelPresenter>();
+            Transform tooltipParent = tank != null ? tank.transform : transform;
+            recipeEffectPanel = (RectTransform)Instantiate(recipeEffectPrefab, tooltipParent, false).transform;
+            recipeEffectBack = recipeEffectPanel.Find("Background/Back") as RectTransform;
+            recipeEffectName = recipeEffectPanel.Find("NameText").GetComponent<TMP_Text>();
+            recipeEffectText = recipeEffectPanel.Find("DescriptionText").GetComponent<TMP_Text>();
+            LobbyCultureTankPanelPresenter.BindTooltipName(recipeEffectName);
+            LocalizedTMPText.ProtectDynamicOwnership(recipeEffectText);
+            foreach (Graphic graphic in recipeEffectPanel.GetComponentsInChildren<Graphic>(true))
+                graphic.raycastTarget = false;
+        }
+
+        hoveredCompound = compoundSlot;
+        lastCompoundPosition = compoundSlot.position;
+        recipeEffectPanel.SetAsLastSibling();
+        recipeEffectPanel.gameObject.SetActive(true);
+        LocaleTMPFontGuard.SetText(recipeEffectName, GameDataLocalization.CompoundName(recipe));
+        recipeEffectName.ForceMeshUpdate(true, true);
+        string text = GameDataLocalization.CompoundEffectDescription(recipe);
+        SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(recipeEffectText, text);
+        LobbySlotTooltipPosition.Place(recipeEffectPanel, compoundSlot, recipeEffectBack);
+        LobbySlotTooltipPosition.ShowLinkedEffects(recipeEffectPanel, recipeEffectBack, recipeEffectText,
+            compoundEffectItemPrefab, compoundEffectItems);
+    }
+
+    internal void HideRecipeEffect(RectTransform compoundSlot)
+    {
+        if (hoveredCompound != compoundSlot) return;
+        hoveredCompound = null;
+        if (recipeEffectPanel != null) recipeEffectPanel.gameObject.SetActive(false);
+    }
+
+    private void LateUpdate()
+    {
+        if (hoveredCompound != null && hoveredCompound.position != lastCompoundPosition)
+        {
+            LobbySlotTooltipPosition.Place(recipeEffectPanel, hoveredCompound, recipeEffectBack);
+            lastCompoundPosition = hoveredCompound.position;
+        }
+    }
+
     private void Awake()
     {
         ResolveReferenceTitle();
@@ -71,8 +128,15 @@ public sealed class LobbyCompoundReferenceUI : MonoBehaviour
         nextRefreshAt = Time.unscaledTime + refreshInterval;
     }
 
+    private void OnDestroy()
+    {
+        if (recipeEffectPanel != null && recipeEffectPanel.parent != transform)
+            Destroy(recipeEffectPanel.gameObject);
+    }
+
     private void OnDisable()
     {
+        HideRecipeEffect(hoveredCompound);
         if (nameTooltip != null)
             nameTooltip.Hide();
     }

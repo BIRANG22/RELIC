@@ -63,14 +63,9 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     [SerializeField] private TMP_Text clearErosionHint;
 
     [Header("Erosion Tooltip")]
-    [Tooltip("�� ħ�ĵ� Level�� ���콺�� �÷��� �� ǥ���� TooltipPanel�Դϴ�. ����θ� ������ �ڵ����� ã���ϴ�.")]
-    [SerializeField] private GameObject tooltipPanel;
-    [Tooltip("TooltipPanel �Ʒ����� ħ�� ȿ�� ������ ǥ���� ErosionText�Դϴ�. ����θ� �ڵ����� ã���ϴ�.")]
-    [SerializeField] private TMP_Text tooltipErosionText;
-    [Tooltip("ȣ���� ħ�ĵ� ������ ���� ���� X �������Դϴ�.")]
-    [SerializeField] private float tooltipOffsetX = 120f;
-    [Tooltip("ȣ���� ħ�ĵ� ������ ���� ���� Y �������Դϴ�.")]
-    [SerializeField] private float tooltipOffsetY = 0f;
+    [SerializeField] private GameObject tooltipPrefab;
+    private GameObject tooltipPanel;
+    private TMP_Text tooltipErosionText;
     [Tooltip("������ ��Ÿ���� ���̵� �ð��Դϴ�.")]
     [Min(0f)]
     [SerializeField] private float tooltipFadeInDuration = 0.12f;
@@ -427,40 +422,13 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         }
 
         tooltipAnchor = item.transform;
-        tooltipErosionText.text = effectText;
-        UpdateTooltipPosition(tooltipAnchor);
+        tooltipErosionText.text = SkillDescriptionFormatter.FormatDisplayNumbers(effectText);
         FadeTooltipToVisible();
-    }
 
-    private void UpdateTooltipPosition(Transform anchor)
-    {
-        if (tooltipPanel == null || anchor == null)
-            return;
-
-        RectTransform tooltipRect = tooltipPanel.transform as RectTransform;
-        RectTransform parentRect = tooltipRect != null ? tooltipRect.parent as RectTransform : null;
-        if (tooltipRect == null || parentRect == null)
-            return;
-
-        // Level01_1~8 / Level02_1~8 / Level03_1~8 ���� ���� Icon�� ���������� ����մϴ�.
-        // Screen ��ǥ�� ��ġ�� �ʰ� ���� Canvas ������ World -> Parent Local ��ǥ�� ���� ��ȯ�Ͽ�
-        // �ػ� �� CanvasScaler ������ �޶����� �����ܰ� ���� ������ UI ������ �����ϰ� �����մϴ�.
-        Transform iconTransform = FindTransformRecursive(anchor, "Icon");
-        RectTransform anchorRect = iconTransform as RectTransform ?? anchor as RectTransform;
-        if (anchorRect == null)
-            return;
-
-        Vector3[] corners = new Vector3[4];
-        anchorRect.GetWorldCorners(corners);
-
-        // Icon�� ������ �߾��� ���� ���������� ����մϴ�.
-        Vector3 anchorWorldPosition = (corners[2] + corners[3]) * 0.5f;
-        Vector3 anchorLocalPosition = parentRect.InverseTransformPoint(anchorWorldPosition);
-        anchorLocalPosition.x += tooltipOffsetX;
-        anchorLocalPosition.y += tooltipOffsetY;
-        anchorLocalPosition.z = tooltipRect.localPosition.z;
-
-        tooltipRect.localPosition = anchorLocalPosition;
+        RectTransform icon = FindTransformRecursive(tooltipAnchor, "Icon") as RectTransform
+            ?? tooltipAnchor as RectTransform;
+        RectTransform panel = tooltipPanel.transform as RectTransform;
+        LobbySlotTooltipPosition.Place(panel, icon, panel.Find("Back") as RectTransform);
     }
 
     internal void HideErosionTooltip(ErosionDifficultyLevelItemUI item)
@@ -602,17 +570,14 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     {
         if (tooltipPanel == null)
         {
-            Transform root = transform.root;
-            Transform found = FindTransformRecursive(root, "TooltipPanel");
-            if (found != null)
-                tooltipPanel = found.gameObject;
-        }
+            if (tooltipPrefab == null || !isActiveAndEnabled)
+                return;
 
-        if (tooltipErosionText == null && tooltipPanel != null)
-        {
-            Transform erosionText = FindTransformRecursive(tooltipPanel.transform, "ErosionText");
-            if (erosionText != null)
-                tooltipErosionText = erosionText.GetComponent<TMP_Text>() ?? erosionText.GetComponentInChildren<TMP_Text>(true);
+            Transform parent = FindNamedAncestor(transform, "ErosionSelectPanel");
+            tooltipPanel = Instantiate(tooltipPrefab, parent != null ? parent : transform, false);
+            tooltipPanel.name = tooltipPrefab.name;
+            tooltipPanel.SetActive(false);
+            tooltipErosionText = tooltipPanel.transform.Find("Text")?.GetComponent<TMP_Text>();
         }
 
         if (tooltipPanel != null && tooltipCanvasGroup == null)
@@ -1892,7 +1857,7 @@ public sealed class ErosionDifficultyLevelItemUI : MonoBehaviour,
 
         // 선택된 칸의 Line은 Selected Line Color를 사용합니다.
         Color lineColor = !isSelectable
-            ? UnavailableColor
+            ? new Color(0.3f, 0.3f, 0.3f, 1f)
             : isSelected && owner != null ? owner.SelectedLineColor : originalLineColor;
         ApplyRgbPreserveCurrentAlpha(lineGraphic, lineColor);
         ApplyRgbPreserveCurrentAlpha(iconGraphic, isSelectable ? originalIconColor : UnavailableColor);
