@@ -874,7 +874,7 @@ MonoBehaviour:
   maxIdleRepeat: 8
   minIdleStartDelay: 0
   maxIdleStartDelay: 4
-  useOnMouseDown: 1
+  useOnMouseDown: 0
   clickDelay: 1
 --- !u!61 &912735425361022620
 BoxCollider2D:

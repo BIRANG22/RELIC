@@ -100,14 +100,8 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
 
         bool highlightGuide = isActiveAndEnabled && panel != null && (LobbyReadyDragHoverGate.IsDragging
             ? LobbyReadyDragHoverGate.AllowsEquipmentTargetHover(isCompound: true)
-            : panel.IsSelectingConsumable);
-        if (line != null)
-        {
-            Color idleColor = string.IsNullOrWhiteSpace(displayedItemId)
-                ? LobbyEquipPanelUI.InfoEquipmentLineDisabledColor
-                : LobbyEquipPanelUI.InfoEquipmentLineNormalColor;
-            ApplyTint(line, highlightGuide ? LobbyEquipPanelUI.InfoEquipmentLineHighlightColor : idleColor);
-        }
+            : panel.ShowCompoundGuide);
+        LobbyEquipPanelUI.ApplyReadySlotLine(line, !string.IsNullOrWhiteSpace(displayedItemId), highlightGuide);
 
         if (placeholder != null)
         {

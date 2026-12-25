@@ -380,6 +380,7 @@ public sealed class SpawnGridUIWarpController : MonoBehaviour
                 Mathf.Max(1f, Mathf.Max(Mathf.Abs(bl.y - center.y), Mathf.Abs(br.y - center.y), Mathf.Abs(tl.y - center.y), Mathf.Abs(tr.y - center.y)) * 2f));
 
             if (warpBack) WarpVisual(rect, "Back", bl, br, tl, tr, center);
+            WarpVisual(rect, "GridLine", bl, br, tl, tr, center);
             if (warpSelect) WarpVisual(rect, "Select", bl, br, tl, tr, center);
             if (warpLine) WarpVisual(rect, "Line", bl, br, tl, tr, center);
 

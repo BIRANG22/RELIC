@@ -3,7 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using Relic.Gameplay.Data;
 
-public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
+public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, ICanvasRaycastFilter
 {
     [SerializeField] private Button button;
 
@@ -24,17 +24,14 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     [SerializeField] private Color occupiedColor = Color.red;
     [SerializeField] private Color selectedColor = Color.blue;
 
-    [Header("Ready Panel Occupied Back")]
-    [Tooltip("캐릭터가 배치된 Grid의 Back에 유지할 색상입니다.")]
-    [SerializeField] private Color occupiedBackColor = new Color32(0x3C, 0x44, 0x76, 0xFF);
+    private const float HighlightBackAlpha = 214f / 255f;
 
     private Image cellImage;
     private SpawnGridPanel owner;
     private int gridIndex;
     private readonly ReadyCharacterClipPlayer readyClipPlayer = new();
     private string currentReadyCharacterId;
-    private Color originalBackColor = Color.white;
-    private bool hasOriginalBackColor;
+    private Image gridLine;
     private bool isPointerHovering;
     private bool isGridDragging;
     private int suppressClickUntilFrame = -1;
@@ -49,7 +46,8 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         AutoBindReadyPanelHierarchy();
         cellImage = backImage != null ? backImage : GetComponent<Image>();
-        CacheOriginalBackColor();
+        characterArea = transform.Find("Char") as RectTransform;
+        floorQuad = backImage != null ? backImage.GetComponent<UIGridQuadMeshEffect>() : null;
         EnsureGridPointerRaycast();
 
         if (button == null)
@@ -69,8 +67,7 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         Refresh();
     }
 
-    // Keep the Ready grid itself as the pointer target. Decorative child images
-    // must not intercept clicks and drags intended for SpawnGridCell.
+    // Both the floor and the visible character route pointer events to this cell.
     private void EnsureGridPointerRaycast()
     {
         Image rootImage = GetComponent<Image>();
@@ -86,8 +83,38 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         {
             Graphic graphic = childGraphics[i];
             if (graphic != null && graphic.transform != transform)
-                graphic.raycastTarget = false;
+                graphic.raycastTarget = graphic == characterImage;
         }
+    }
+
+    private RectTransform characterArea;
+    private UIGridQuadMeshEffect floorQuad;
+    internal bool HasCharacter { get; private set; }
+
+    internal bool ContainsFloor(Vector2 point, Camera camera)
+    {
+        return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)transform, point, camera)
+            && (floorQuad == null || !floorQuad.isActiveAndEnabled || floorQuad.IsRaycastLocationValid(point, camera));
+    }
+
+    internal bool ContainsBody(Vector2 point, Camera camera)
+    {
+        // Use Char's width down to the feet, excluding the scaled animation padding.
+        return characterArea != null && characterImage != null && characterImage.isActiveAndEnabled
+            && RectTransformUtility.ScreenPointToLocalPointInRectangle(characterArea, point, camera, out Vector2 local)
+            && local.x >= characterArea.rect.xMin && local.x <= characterArea.rect.xMax
+            && local.y <= characterArea.rect.yMax && local.y >= characterArea.InverseTransformPoint(transform.position).y;
+    }
+
+    public bool IsRaycastLocationValid(Vector2 point, Camera camera)
+    {
+        if (owner == null) return true;
+        if (!owner.IsChoosingPlacementTarget)
+        {
+            SpawnGridCell source = owner.CharacterAtPointer(point, camera);
+            if (source != null) return source == this;
+        }
+        return ContainsFloor(point, camera);
     }
 
     private void OnDisable()
@@ -153,6 +180,7 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         int partySlotIndex = GetPartySlotIndexOnThisGrid();
         bool hasPartySlot = partySlotIndex >= 0;
+        HasCharacter = hasPartySlot;
         bool isSelected = owner != null && owner.IsSelectedGrid(gridIndex);
 
         // Info_Panel에서 캐릭터가 선택된 동안에는 캐릭터가 없는 Grid만 Select를 표시합니다.
@@ -162,7 +190,18 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         ApplyBackVisual(hasPartySlot, isSelected, canPlaceHere);
 
+        if (gridLine == null)
+            gridLine = transform.Find("GridLine")?.GetComponent<Image>();
+        if (gridLine != null)
+        {
+            float brightness = hasPartySlot ? 0.7f : 0.3f;
+            gridLine.color = new Color(brightness, brightness, brightness, gridLine.color.a);
+        }
+
         RefreshCharacterImage(partySlotIndex, hasPartySlot);
+        // During placement, let the pointer reach the floor behind tall sprites.
+        if (characterImage != null)
+            characterImage.raycastTarget = hasPartySlot && owner != null && !owner.IsChoosingPlacementTarget;
         RefreshOccupiedHoverLine(hasPartySlot);
     }
 
@@ -170,15 +209,29 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (LobbyReadyDragHoverGate.BlockHover(eventData) &&
-            !LobbyReadyDragHoverGate.AllowsGridTargetHover) return;
-        isPointerHovering = true;
-        RefreshBackVisualOnly();
-        RefreshOccupiedHoverLine(GetPartySlotIndexOnThisGrid() >= 0);
+            !LobbyReadyDragHoverGate.AllowsGridTargetHover &&
+            (owner == null || !owner.IsChoosingPlacementTarget)) return;
+        SetGridHover(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        isPointerHovering = false;
+        SetGridHover(false);
+    }
+
+    internal void ShowPlacementHover(bool hovered)
+    {
+        SetGridHover(hovered);
+        if (backImage != null)
+            SetBackAlpha(backImage, hovered && (HasCharacter || (owner != null && owner.IsPlacementCandidateGrid(gridIndex))));
+    }
+
+    internal bool IsGridHovered => isPointerHovering;
+
+    internal void SetGridHover(bool hovered)
+    {
+        if (isPointerHovering == hovered) return;
+        isPointerHovering = hovered;
         RefreshBackVisualOnly();
         RefreshOccupiedHoverLine(GetPartySlotIndexOnThisGrid() >= 0);
     }
@@ -208,7 +261,7 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (cellImage == null)
             return;
 
-        if (useLegacyCellColors)
+        if (useLegacyCellColors && backImage == null)
         {
             if (isSelected)
                 cellImage.color = selectedColor;
@@ -220,33 +273,22 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             return;
         }
 
-        CacheOriginalBackColor();
 
-        // 캐릭터가 배치된 Grid는 항상 선택 색을 유지합니다.
-        // 빈 Grid는 현재 배치 가능한 상태(Select 활성)일 때만 호버 색을 표시합니다.
-        bool showHighlight = hasPartySlot || (canPlaceHere && isPointerHovering);
-        Color target = showHighlight ? occupiedBackColor : originalBackColor;
-        cellImage.color = WithPreservedAlpha(target, cellImage.color.a);
+        bool showHighlight = isPointerHovering && (hasPartySlot || canPlaceHere);
+        SetBackAlpha(cellImage, showHighlight);
     }
 
-    private void CacheOriginalBackColor()
+    private static void SetBackAlpha(Image image, bool visible)
     {
-        if (hasOriginalBackColor)
-            return;
-
-        AutoBindReadyPanelHierarchy();
-        Image target = backImage != null ? backImage : GetComponent<Image>();
-        if (target == null)
-            return;
-
-        originalBackColor = target.color;
-        hasOriginalBackColor = true;
-    }
-
-    private static Color WithPreservedAlpha(Color color, float alpha)
-    {
-        color.a = alpha;
-        return color;
+        Color color = image.color;
+        color.a = visible ? HighlightBackAlpha : 0f;
+        image.color = color;
+        if (visible)
+        {
+            if (!image.gameObject.activeSelf) image.gameObject.SetActive(true);
+            if (!image.enabled) image.enabled = true;
+            if (image.canvasRenderer.GetAlpha() != 1f) image.canvasRenderer.SetAlpha(1f);
+        }
     }
 
     private void AutoBindReadyPanelHierarchy()
@@ -358,9 +400,11 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         PartyRuntimeStore partyStore = DataManager.Instance.PartyRuntimeStore;
 
+        if (partyStore == null) return -1;
+
         for (int i = 0; i < partyStore.MaxPartyCountValue; i++)
         {
-            if (partyStore.GetSpawnGridIndex(i) == gridIndex)
+            if (partyStore.GetSpawnGridIndex(i) == gridIndex && !string.IsNullOrWhiteSpace(partyStore.GetCharacterId(i)))
                 return i;
         }
 

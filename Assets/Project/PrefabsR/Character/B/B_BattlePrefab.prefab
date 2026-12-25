@@ -460,7 +460,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   timelineHoverHighlightObject: {fileID: 6719267343508331098}
-  playBattleReadyAnimationOnSelect: 1
+  playBattleReadyAnimationOnSelect: 0
   idleBackHoverFadeDuration: 0.18
   idleBackObject: {fileID: 0}
 --- !u!114 &5261978493215823975

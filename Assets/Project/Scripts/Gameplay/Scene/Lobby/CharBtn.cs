@@ -108,6 +108,11 @@ public class CharBtn : MonoBehaviour,
             if (line != null) characterHoverLine = line.GetComponent<Image>();
         }
         if (characterHoverLine == null) return;
+        if (IsInfoPanelPartyEditButton())
+        {
+            LobbyEquipPanelUI.ApplyReadySlotLine(characterHoverLine, infoPanelSelectedForParty);
+            return;
+        }
         Color color = hovering && !isLocked ? characterHoverLineColor : characterNormalLineColor;
         color.a = characterHoverLine.color.a;
         characterHoverLine.color = color;
@@ -146,6 +151,8 @@ public class CharBtn : MonoBehaviour,
     private bool hasInfoPanelHoverBackgroundOriginalColor;
     private readonly ReadyCharacterClipPlayer readyClipPlayer = new();
     private bool infoPanelSelectedForParty;
+    private bool infoPanelPlacementSelected;
+    private bool infoPanelPointerOver;
 
     public CharacterType CharacterType => characterType;
     public string CharacterId => characterId;
@@ -337,6 +344,7 @@ public class CharBtn : MonoBehaviour,
 
     private void OnDisable()
     {
+        infoPanelPointerOver = false;
         GamepadNavigationRouter.InputDeviceChanged -= OnInputDeviceChanged;
         UpdateCharacterHoverLine(false);
         ResetEquipmentSlotVisual(relicSlotVisual);
@@ -1215,15 +1223,23 @@ public class CharBtn : MonoBehaviour,
         hasInfoPanelHoverBackgroundOriginalColor = true;
     }
 
+    internal void SetReadyPlacementSelected(bool selected)
+    {
+        if (infoPanelPlacementSelected == selected) return;
+        infoPanelPlacementSelected = selected;
+        ApplyInfoPanelHoverBackground(infoPanelPointerOver);
+    }
+
     private void ApplyInfoPanelHoverBackground(bool hovered)
     {
+        infoPanelPointerOver = hovered;
         CacheInfoPanelHoverBackgroundColor();
         if (infoPanelHoverBackgroundImage == null)
             return;
 
         // 선택된 캐릭터는 포인터가 빠져도 Back의 선택 색상을 유지합니다.
         // 미선택 상태에서만 호버가 끝나면 원래 색으로 돌아갑니다.
-        Color target = (hovered || infoPanelSelectedForParty)
+        Color target = (hovered || infoPanelSelectedForParty || infoPanelPlacementSelected)
             ? infoPanelHoverBackgroundColor
             : infoPanelHoverBackgroundOriginalColor;
         infoPanelHoverBackgroundImage.color = WithPreservedAlpha(target, infoPanelHoverBackgroundImage.color.a);
@@ -1234,9 +1250,12 @@ public class CharBtn : MonoBehaviour,
         if (!IsInfoPanelPartyEditButton())
             return;
 
+        Transform charRoot = transform.Find("Char");
+        if (charRoot != null && charRoot.TryGetComponent<Image>(out var charHitArea))
+            charHitArea.raycastTarget = true;
+
         if (infoPanelCharacterImage == null)
         {
-            Transform charRoot = transform.Find("Char");
             Transform imageRoot = charRoot != null ? charRoot.Find("Image") : null;
             if (imageRoot == null)
                 imageRoot = transform.Find("Image");
@@ -1244,6 +1263,12 @@ public class CharBtn : MonoBehaviour,
             if (imageRoot != null)
                 infoPanelCharacterImage = imageRoot.GetComponent<Image>();
         }
+
+        AutoPrepareInfoPanelHoverBackground();
+        if (infoPanelHoverBackgroundImage != null)
+            infoPanelHoverBackgroundImage.raycastTarget = true;
+        if (infoPanelCharacterImage != null)
+            infoPanelCharacterImage.raycastTarget = false;
 
         if (infoPanelRelicRoot == null)
         {
@@ -1271,11 +1296,12 @@ public class CharBtn : MonoBehaviour,
         UpdateEquipmentSlotVisual(compoundSlotVisual, infoPanelCompoundRoot, isSelectedForParty);
 
         infoPanelSelectedForParty = isSelectedForParty;
+        UpdateCharacterHoverLine(false);
 
 
         // 선택/해제 직후 Back 색상도 즉시 동기화합니다.
         // 선택 중이면 3C4476(기본 선택/호버 색), 해제되면 원래 색으로 복귀합니다.
-        ApplyInfoPanelHoverBackground(false);
+        ApplyInfoPanelHoverBackground(infoPanelPointerOver);
 
         RefreshInfoPanelAnimation(isSelectedForParty);
     }

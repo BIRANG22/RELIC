@@ -156,7 +156,11 @@ public class CharPick : MonoBehaviour
     private void OnDisable()
     {
         foreach (CharBtn button in charBtns)
-            if (button != null) button.SetActionTargetHighlighted(false);
+            if (button != null)
+            {
+                button.SetActionTargetHighlighted(false);
+                if (actionTargetPlacementPanel != null) button.SetReadyPlacementSelected(false);
+            }
         characterPointerHeld = false;
         ReleaseEditorSelectionFromAllPreviews();
         ClearNetworkViewedCharacterOnDisable();
@@ -176,14 +180,19 @@ public class CharPick : MonoBehaviour
     {
         // Only the ready-panel picker has this explicit scene reference.
         if (actionTargetPlacementPanel == null) return;
-        CharBtn target = ResolveActionTarget();
+        string placingId = actionTargetPlacementPanel.ActionTargetCharacterId;
+        CharBtn target = ResolveActionTarget(placingId);
+        bool placing = !string.IsNullOrWhiteSpace(placingId);
         foreach (CharBtn button in charBtns)
-            if (button != null) button.SetActionTargetHighlighted(button == target);
+        {
+            if (button == null) continue;
+            button.SetActionTargetHighlighted(button == target);
+            button.SetReadyPlacementSelected(placing && button == target);
+        }
     }
 
-    private CharBtn ResolveActionTarget()
+    private CharBtn ResolveActionTarget(string placingId)
     {
-        string placingId = actionTargetPlacementPanel.ActionTargetCharacterId;
         if (!string.IsNullOrWhiteSpace(placingId))
         {
             foreach (CharBtn button in charBtns)
@@ -453,6 +462,15 @@ public class CharPick : MonoBehaviour
         }
 
         // A second click on an unregistered selection cancels selection.
+        if (actionTargetPlacementPanel != null && actionTargetPlacementPanel.isActiveAndEnabled)
+        {
+            if (actionTargetPlacementPanel.IsInfoCharacterSelectedForPlacement(btn))
+                actionTargetPlacementPanel.ClearInfoCharacterPlacementSelection(btn);
+            else
+                actionTargetPlacementPanel.SelectInfoCharacterForPlacement(btn);
+            return;
+        }
+
         if (IsInfoCharacterPendingForReadyPanelPlacement(btn))
         {
             ClearPendingReadyPanelInfoSelection(btn);

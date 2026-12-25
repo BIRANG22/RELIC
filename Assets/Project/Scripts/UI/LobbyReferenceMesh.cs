@@ -83,6 +83,23 @@ public sealed class LobbyReferenceMesh : BaseMeshEffect
     public override void ModifyMesh(VertexHelper vh)
     {
         if (!IsActive()) return;
+        // Keep the sprite UVs and tint while matching the platform beneath it.
+        if (shape == Shape.PlatformOutline && graphic is Image image &&
+            image.overrideSprite != null && image.type == Image.Type.Simple && vh.currentVertCount == 4)
+        {
+            Rect bounds = image.rectTransform.rect;
+            float inset = PlatformInset(bounds.width);
+            UIVertex vertex = default;
+            for (int i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref vertex, i);
+                if (vertex.position.y <= bounds.center.y) continue;
+                vertex.position.x += vertex.position.x < bounds.center.x ? inset : -inset;
+                vh.SetUIVertex(vertex, i);
+            }
+            return;
+        }
+
         mesh = vh;
         rect = graphic.rectTransform.rect;
         tint = graphic.color;
@@ -267,9 +284,11 @@ public sealed class LobbyReferenceMesh : BaseMeshEffect
         Line(a, b); Line(b, c); Line(c, d); Line(d, e); Line(e, f); Line(f, a);
     }
 
+    private static float PlatformInset(float width) => Mathf.Min(12f, width * 0.1f);
+
     private void Platform(bool outline)
     {
-        float inset = Mathf.Min(12f, rect.width * 0.1f);
+        float inset = PlatformInset(rect.width);
         Vector2 a = Point(0, 0), b = Point(0, 1) + Vector2.right * inset;
         Vector2 c = Point(1, 1) - Vector2.right * inset, d = Point(1, 0);
         if (!outline) Fill(a, b, c, d);
