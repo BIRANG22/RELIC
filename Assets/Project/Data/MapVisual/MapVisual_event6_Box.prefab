@@ -183,6 +183,11 @@ MonoBehaviour:
     ScaleTarget: {fileID: 5966491735064421265}
     ApplyLocalScale: 0
     LocalScale: {x: 1, y: 1, z: 1}
+    PositionTarget: {fileID: 0}
+    ApplyLocalPosition: 1
+    LocalPosition: {x: -0.1, y: 1.3, z: 0}
+    PositionDelay: 0
+    PositionDuration: 1
     ShakeTarget: {fileID: 810158886497711258}
     ApplyShake: 1
     ShakeDelay: 0
@@ -190,12 +195,20 @@ MonoBehaviour:
     ShakeStrength: 0.5
     ShakeFrequency: 15
     Activations:
+    - ActiveTarget: {fileID: 0}
+      ApplyActiveState: 1
+      ActiveState: 1
+      ActivationDelay: 0
+      DisableAfterDelay: 1
+      DisableDelay: 1
+      FadeOutDuration: 0.35
     - ActiveTarget: {fileID: 944043369255084510}
       ApplyActiveState: 1
       ActiveState: 1
       ActivationDelay: 0
       DisableAfterDelay: 1
       DisableDelay: 1
+      FadeOutDuration: 0.35
     DisableTargetsOnPlay:
     - {fileID: 0}
     DisableDelayOnPlay: 1
@@ -223,6 +236,11 @@ MonoBehaviour:
     ScaleTarget: {fileID: 5966491735064421265}
     ApplyLocalScale: 0
     LocalScale: {x: 1, y: 1, z: 1}
+    PositionTarget: {fileID: 0}
+    ApplyLocalPosition: 0
+    LocalPosition: {x: 0, y: 0, z: 0}
+    PositionDelay: 0
+    PositionDuration: 0
     ShakeTarget: {fileID: 810158886497711258}
     ApplyShake: 1
     ShakeDelay: 0
@@ -236,6 +254,7 @@ MonoBehaviour:
       ActivationDelay: 0
       DisableAfterDelay: 0
       DisableDelay: 0
+      FadeOutDuration: 0.35
     DisableTargetsOnPlay:
     - {fileID: 7296043784697598919}
     DisableDelayOnPlay: 0
@@ -263,6 +282,11 @@ MonoBehaviour:
     ScaleTarget: {fileID: 5966491735064421265}
     ApplyLocalScale: 0
     LocalScale: {x: 1, y: 1, z: 1}
+    PositionTarget: {fileID: 0}
+    ApplyLocalPosition: 1
+    LocalPosition: {x: -0.34, y: 1.3, z: 0}
+    PositionDelay: 0
+    PositionDuration: 1
     ShakeTarget: {fileID: 5966491735064421265}
     ApplyShake: 1
     ShakeDelay: 0
@@ -276,6 +300,14 @@ MonoBehaviour:
       ActivationDelay: 0
       DisableAfterDelay: 0
       DisableDelay: 0
+      FadeOutDuration: 0.35
+    - ActiveTarget: {fileID: 0}
+      ApplyActiveState: 1
+      ActiveState: 1
+      ActivationDelay: 0
+      DisableAfterDelay: 1
+      DisableDelay: 0
+      FadeOutDuration: 0.35
     DisableTargetsOnPlay:
     - {fileID: 0}
     DisableDelayOnPlay: 1
@@ -303,6 +335,11 @@ MonoBehaviour:
     ScaleTarget: {fileID: 5966491735064421265}
     ApplyLocalScale: 0
     LocalScale: {x: 1, y: 1, z: 1}
+    PositionTarget: {fileID: 0}
+    ApplyLocalPosition: 1
+    LocalPosition: {x: -0.1, y: 1.3, z: 0}
+    PositionDelay: 0
+    PositionDuration: 1
     ShakeTarget: {fileID: 3748801997826511202}
     ApplyShake: 1
     ShakeDelay: 0
@@ -316,6 +353,14 @@ MonoBehaviour:
       ActivationDelay: 0
       DisableAfterDelay: 0
       DisableDelay: 0
+      FadeOutDuration: 0.35
+    - ActiveTarget: {fileID: 0}
+      ApplyActiveState: 1
+      ActiveState: 1
+      ActivationDelay: 0
+      DisableAfterDelay: 1
+      DisableDelay: 0
+      FadeOutDuration: 0.35
     DisableTargetsOnPlay: []
     DisableDelayOnPlay: 1
     FadeOutOnDisable: 0
@@ -342,6 +387,11 @@ MonoBehaviour:
     ScaleTarget: {fileID: 5966491735064421265}
     ApplyLocalScale: 0
     LocalScale: {x: 1, y: 1, z: 1}
+    PositionTarget: {fileID: 0}
+    ApplyLocalPosition: 0
+    LocalPosition: {x: 0, y: 0, z: 0}
+    PositionDelay: 0
+    PositionDuration: 0
     ShakeTarget: {fileID: 0}
     ApplyShake: 1
     ShakeDelay: 0
@@ -375,6 +425,11 @@ MonoBehaviour:
     ScaleTarget: {fileID: 5966491735064421265}
     ApplyLocalScale: 0
     LocalScale: {x: 1, y: 1, z: 1}
+    PositionTarget: {fileID: 0}
+    ApplyLocalPosition: 0
+    LocalPosition: {x: 0, y: 0, z: 0}
+    PositionDelay: 0
+    PositionDuration: 0
     ShakeTarget: {fileID: 0}
     ApplyShake: 0
     ShakeDelay: 0
@@ -1019,8 +1074,8 @@ Transform:
   m_Children:
   - {fileID: 810158886497711258}
   - {fileID: 1468361805271370124}
-  - {fileID: 944043369255084505}
   - {fileID: 789371685380934649}
+  - {fileID: 944043369255084505}
   m_Father: {fileID: 6958128409961846811}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &5049785868678758554

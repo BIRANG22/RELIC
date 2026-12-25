@@ -4369,6 +4369,7 @@ public class EventRoomController : MonoBehaviour
         // ?? TITLE/NextButton? ???? ??? ??? ? ? ????
         // ??? NPC ?????? ??? ???? ??????.
         ReverseVisualActionById(closeVisualObjectId, closeVisualActionId);
+        PlayVisualActionById(closeVisualObjectId, nextEventId);
         SetNextButtonVisible(true);
 
         float duration = Mathf.Max(0.01f, event06EventUiFadeDuration);

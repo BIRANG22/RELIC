@@ -6,7 +6,9 @@ public enum BattleUiCornerFeedbackStyle
 {
     FourCorners,
     DiagonalStamp,
-    RadialBurst
+    RadialBurst,
+    LockIn,
+    SlotIn
 }
 
 [RequireComponent(typeof(CanvasRenderer))]
@@ -27,6 +29,14 @@ public sealed class BattleUiCornerFeedback : MaskableGraphic
     [SerializeField, Min(0.5f)] private float rayWidth = 3f;
     [SerializeField, Range(0f, 1f)] private float rayOuterAlpha;
 
+    [Header("Lock In (기억을 눌렀을 때)")]
+    [SerializeField, Min(0.01f), Tooltip("슬롯이 눌리는 속도(초). 약 1.8배 시간 동안 눌렸다가 돌아옵니다")] private float lockCloseDuration = 0.09f;
+    [SerializeField, Range(0.7f, 1f), Tooltip("슬롯이 눌릴 때 가장 작아지는 크기")] private float pressScale = 0.93f;
+
+    [Header("Slot In (타임라인에 장착될 때)")]
+    [SerializeField, Min(0f), Tooltip("아이콘이 내려오는 높이")] private float dropDistance = 32f;
+    [SerializeField, Min(0.01f), Tooltip("아이콘이 끼워지는 시간(초)")] private float dropDuration = 0.12f;
+
     [Header("Animation")]
     [SerializeField, Min(0.01f)] private float duration = 0.2f;
     [SerializeField, Min(0.01f)] private float startScale = 0.88f;
@@ -34,6 +44,14 @@ public sealed class BattleUiCornerFeedback : MaskableGraphic
     [SerializeField] private AnimationCurve scaleCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
     private bool destroyOnDisable;
+
+    // LockIn / SlotIn는 대상(슬롯, 아이콘)을 잠깐 움직이므로 원래 값을 기억했다가 되돌립니다.
+    private RectTransform movedTarget;
+    private Vector3 targetBaseScale;
+    private Vector2 targetBasePosition;
+    private CanvasRenderer targetRenderer;
+    private float targetBaseAlpha = 1f;
+    private float animationTime;
 
     public static void Spawn(BattleUiCornerFeedback prefab, RectTransform target)
     {
@@ -49,7 +67,10 @@ public sealed class BattleUiCornerFeedback : MaskableGraphic
         {
             BattleUiCornerFeedback existing = existingFeedbacks[i];
             if (existing != null && existing.transform.parent == target)
+            {
+                existing.RestoreTarget();
                 Destroy(existing.gameObject);
+            }
         }
 
         BattleUiCornerFeedback instance = Instantiate(prefab, target, false);
@@ -70,7 +91,11 @@ public sealed class BattleUiCornerFeedback : MaskableGraphic
         rect.sizeDelta = Vector2.zero;
         rect.SetAsLastSibling();
         instance.raycastTarget = false;
-        instance.StartCoroutine(instance.PlayRoutine());
+        if (instance.style == BattleUiCornerFeedbackStyle.LockIn ||
+            instance.style == BattleUiCornerFeedbackStyle.SlotIn)
+            instance.StartCoroutine(instance.PlayTargetRoutine(target));
+        else
+            instance.StartCoroutine(instance.PlayRoutine());
     }
 
     protected override void Awake()
@@ -83,6 +108,7 @@ public sealed class BattleUiCornerFeedback : MaskableGraphic
     protected override void OnDisable()
     {
         base.OnDisable();
+        RestoreTarget();
 
         // 부모 아이콘이 비활성화되면 코루틴이 끝까지 진행되지 못할 수 있습니다.
         // Spawn으로 생성된 일회성 피드백은 비활성화되는 즉시 제거해 잔상을 남기지 않습니다.
@@ -109,9 +135,83 @@ public sealed class BattleUiCornerFeedback : MaskableGraphic
         Destroy(gameObject);
     }
 
+    private IEnumerator PlayTargetRoutine(RectTransform target)
+    {
+        CaptureTarget(target);
+
+        canvasRenderer.SetAlpha(1f);
+        rectTransform.localScale = Vector3.one;
+        animationTime = 0f;
+        float safeDuration = Mathf.Max(0.01f, duration);
+
+        while (animationTime < safeDuration)
+        {
+            ApplyTargetMotion();
+            yield return null;
+            // 예약 직후 프레임이 끊겨도 연출이 건너뛰지 않게 합니다.
+            animationTime += Mathf.Min(Time.unscaledDeltaTime, 0.04f);
+        }
+
+        RestoreTarget();
+        Destroy(gameObject);
+    }
+
+    private void CaptureTarget(RectTransform target)
+    {
+        movedTarget = target;
+        targetBaseScale = target.localScale;
+        targetBasePosition = target.anchoredPosition;
+        targetRenderer = target.GetComponent<CanvasRenderer>();
+        targetBaseAlpha = targetRenderer != null ? targetRenderer.GetAlpha() : 1f;
+    }
+
+    private void RestoreTarget()
+    {
+        if (movedTarget == null)
+            return;
+
+        if (style == BattleUiCornerFeedbackStyle.LockIn)
+        {
+            movedTarget.localScale = targetBaseScale;
+        }
+        else
+        {
+            movedTarget.anchoredPosition = targetBasePosition;
+            if (targetRenderer != null)
+                targetRenderer.SetAlpha(targetBaseAlpha);
+        }
+
+        movedTarget = null;
+    }
+
+    private void ApplyTargetMotion()
+    {
+        if (movedTarget == null)
+            return;
+
+        if (style == BattleUiCornerFeedbackStyle.LockIn)
+        {
+            float press = Mathf.Sin(Mathf.PI * Mathf.Clamp01(animationTime / (lockCloseDuration * 1.8f)));
+            movedTarget.localScale = targetBaseScale * Mathf.Lerp(1f, pressScale, press);
+            return;
+        }
+
+        float landed = animationTime - dropDuration;
+        float offset = landed < 0f
+            ? dropDistance * (1f - Mathf.Pow(Mathf.Clamp01(animationTime / dropDuration), 2.2f))
+            : -3f * Mathf.Exp(-landed * 26f) * Mathf.Cos(landed * 60f);
+        movedTarget.anchoredPosition = targetBasePosition + new Vector2(0f, offset);
+        if (targetRenderer != null)
+            targetRenderer.SetAlpha(targetBaseAlpha * Mathf.SmoothStep(0f, 1f, animationTime / 0.05f));
+    }
+
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
+
+        // 대상만 움직이고 따로 그리는 것은 없습니다.
+        if (style == BattleUiCornerFeedbackStyle.LockIn || style == BattleUiCornerFeedbackStyle.SlotIn)
+            return;
 
         Rect rect = GetPixelAdjustedRect();
         rect.xMin -= padding;
