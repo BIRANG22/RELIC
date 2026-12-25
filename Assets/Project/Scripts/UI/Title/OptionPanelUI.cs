@@ -40,10 +40,22 @@ public partial class OptionPanelUI : MonoBehaviour
         [System.NonSerialized] public Color normalButtonColor;
         [System.NonSerialized] public Color normalTextColor;
         [System.NonSerialized] public bool colorsCaptured;
+        [System.NonSerialized] public Image lockIcon;
+
+        public void CaptureColors()
+        {
+            if (colorsCaptured || keyText == null)
+                return;
+
+            normalTextColor = keyText.color;
+            normalButtonColor = keyButton != null && keyButton.image != null ? keyButton.image.color : Color.white;
+            colorsCaptured = true;
+        }
     }
 
     [Header("Scene Shortcut Rows")]
     [SerializeField] private ShortcutRow[] shortcutRows;
+    [SerializeField] private Image controlLockTemplate;
     [SerializeField] private ShortcutRow confirmOrMenuGuide;
     [SerializeField] private ShortcutRow panelActionGuide;
     [SerializeField] private ShortcutRow escapeGuide;
@@ -125,10 +137,14 @@ public partial class OptionPanelUI : MonoBehaviour
     [SerializeField] private float saveToastDuration = 1.4f;
     [SerializeField] private int saveToastSortingOrder = 32100;
 
-    private readonly Dictionary<BattleShortcutAction, Button> shortcutButtons = new Dictionary<BattleShortcutAction, Button>();
-    private readonly Dictionary<BattleShortcutAction, TMP_Text> shortcutKeyTexts = new Dictionary<BattleShortcutAction, TMP_Text>();
-    private readonly Dictionary<BattleShortcutAction, TMP_Text> shortcutNameTexts = new Dictionary<BattleShortcutAction, TMP_Text>();
+    private readonly Dictionary<BattleShortcutAction, ShortcutRow> keyboardRows = new();
     private BattleShortcutAction? capturingShortcut;
+    private ShortcutRow reservationCancelRow;
+    private static int reservationMouseFrame = -1;
+    private bool IsCapturingReservation => capturingShortcut == BattleShortcutAction.Undo ||
+        capturingShortcut == BattleShortcutAction.CancelReservation;
+    internal static bool CapturingReservationMouseInput => reservationMouseFrame == Time.frameCount ||
+        (captureOwner != null && captureOwner.isActiveAndEnabled && captureOwner.IsCapturingReservation);
 
 
 #if UNITY_EDITOR
@@ -332,9 +348,13 @@ public partial class OptionPanelUI : MonoBehaviour
         }
         foreach (KeyCode key in System.Enum.GetValues(typeof(KeyCode)))
         {
-            if (key == KeyCode.None || key == KeyCode.Escape || (int)key >= (int)KeyCode.Mouse0 || !Input.GetKeyDown(key))
+            bool mouse = key >= KeyCode.Mouse0;
+            if (key == KeyCode.None || key == KeyCode.Escape ||
+                (mouse && (!IsCapturingReservation || key < KeyCode.Mouse1 || key > KeyCode.Mouse6)) ||
+                !Input.GetKeyDown(key))
                 continue;
 
+            if (mouse) reservationMouseFrame = Time.frameCount;
             BattleKeyboardShortcutBindings.Set(capturingShortcut.Value, key);
             capturingShortcut = null;
             RefreshShortcutRows();
@@ -917,35 +937,44 @@ public partial class OptionPanelUI : MonoBehaviour
     private void BindShortcutRows()
     {
         UnbindShortcutRows();
-        shortcutButtons.Clear();
-        shortcutKeyTexts.Clear();
-        shortcutNameTexts.Clear();
+        keyboardRows.Clear();
         if (shortcutRows != null)
         {
             foreach (ShortcutRow row in shortcutRows)
             {
-                if (row == null || row.keyButton == null || row.keyText == null || row.nameText == null)
-                    continue;
-                LocalizedTMPText.ProtectDynamicOwnership(row.nameText);
-                LocalizedTMPText.ProtectDynamicOwnership(row.keyText);
-                if (!row.colorsCaptured)
+                if (row == null) continue;
+                // Preserve serialized row IDs for gamepad navigation.
+                BattleShortcutAction keyboardAction = row.action switch
                 {
-                    row.normalButtonColor = row.keyButton.image != null ? row.keyButton.image.color : Color.white;
-                    row.normalTextColor = row.keyText.color;
-                    row.colorsCaptured = true;
-                }
-                BattleShortcutAction action = row.action;
-                row.listener = () => BeginShortcutCapture(action);
-                row.keyButton.onClick.AddListener(row.listener);
-                shortcutButtons[action] = row.keyButton;
-                shortcutNameTexts[action] = row.nameText;
-                shortcutKeyTexts[action] = row.keyText;
+                    BattleShortcutAction.Compound => BattleShortcutAction.Consumable01,
+                    BattleShortcutAction.Redo => BattleShortcutAction.Consumable02,
+                    BattleShortcutAction.LegacyTimelineSlot05 => BattleShortcutAction.Consumable03,
+                    _ => row.action
+                };
+                BindShortcutRow(row, keyboardAction);
             }
+        }
+        BindShortcutRow(fourthConsumableGuide, BattleShortcutAction.Consumable04);
+        if (keyboardRows.TryGetValue(BattleShortcutAction.Undo, out ShortcutRow undo))
+        {
+            if (reservationCancelRow == null)
+            {
+                var original = (RectTransform)undo.keyButton.transform;
+                Button extra = Instantiate(undo.keyButton, original.parent, false);
+                extra.name = "ReservationCancelKeyButton";
+                reservationCancelRow = new ShortcutRow
+                {
+                    action = BattleShortcutAction.CancelReservation,
+                    keyButton = extra,
+                    keyText = extra.GetComponentInChildren<TMP_Text>(true),
+                    nameText = undo.nameText
+                };
+            }
+            BindShortcutRow(reservationCancelRow, BattleShortcutAction.CancelReservation);
         }
         confirmOrMenuGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
         panelActionGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
         escapeGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
-        fourthConsumableGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
         if (shortcutResetButton != null)
             shortcutResetButton.onClick.AddListener(ResetSelectedDeviceBindings);
     }
@@ -956,24 +985,36 @@ public partial class OptionPanelUI : MonoBehaviour
             foreach (ShortcutRow row in shortcutRows)
                 if (row?.keyButton != null && row.listener != null)
                     row.keyButton.onClick.RemoveListener(row.listener);
+        if (reservationCancelRow?.keyButton != null && reservationCancelRow.listener != null)
+            reservationCancelRow.keyButton.onClick.RemoveListener(reservationCancelRow.listener);
         confirmOrMenuGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
         panelActionGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
         escapeGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
-        fourthConsumableGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
+        if (fourthConsumableGuide?.keyButton != null && fourthConsumableGuide.listener != null)
+            fourthConsumableGuide.keyButton.onClick.RemoveListener(fourthConsumableGuide.listener);
         if (shortcutResetButton != null)
             shortcutResetButton.onClick.RemoveListener(ResetSelectedDeviceBindings);
     }
 
-    private void BeginShortcutCapture(BattleShortcutAction action)
+    private void BindShortcutRow(ShortcutRow row, BattleShortcutAction keyboardAction)
     {
-        if (showPadBindings) { BeginPadCapture(action); return; }
-        if (GetConsumableGuideIndex(action) >= 0)
-        {
-            ShowFixedControlWarning();
+        if (row?.keyButton == null || row.keyText == null || row.nameText == null)
             return;
-        }
-        capturingShortcut = action;
-        RefreshShortcutRows();
+        LocalizedTMPText.ProtectDynamicOwnership(row.nameText);
+        LocalizedTMPText.ProtectDynamicOwnership(row.keyText);
+        row.CaptureColors();
+        row.listener = () =>
+        {
+            if (showPadBindings)
+            {
+                BeginPadCapture(row.action);
+                return;
+            }
+            capturingShortcut = keyboardAction;
+            RefreshShortcutRows();
+        };
+        row.keyButton.onClick.AddListener(row.listener);
+        keyboardRows[keyboardAction] = row;
     }
 
     private void OnShortcutChanged(BattleShortcutAction _) => RefreshShortcutRows();
@@ -999,69 +1040,82 @@ public partial class OptionPanelUI : MonoBehaviour
             LocalizedOptionText("좌클릭", "Left click", "左クリック", "鼠标左键", "滑鼠左鍵", "Clic izquierdo"));
         SetControlGuideRow(panelActionGuide, CancelControlLabel(),
             LocalizedOptionText("우클릭", "Right click", "右クリック", "鼠标右键", "滑鼠右鍵", "Clic derecho"));
-        SetControlGuideRow(escapeGuide, CancelControlLabel(), "ESC");
+        if (escapeGuide?.keyText != null)
+        {
+            LocalizedTMPText.ProtectDynamicOwnership(escapeGuide.keyText);
+            escapeGuide.keyText.text = "ESC";
+            PrepareOptionLocalizedText(escapeGuide.keyText);
+        }
 
         foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
         {
-            int consumableIndex = GetConsumableGuideIndex(action);
-            if (consumableIndex >= 0)
-            {
-                ShortcutRow consumableRow = System.Array.Find(shortcutRows, row => row != null && row.action == action);
-                SetKeyboardConsumableGuide(consumableRow, consumableIndex);
+            if (!keyboardRows.TryGetValue(action, out ShortcutRow row))
                 continue;
-            }
 
-            if (shortcutNameTexts.TryGetValue(action, out TMP_Text nameText))
+            TMP_Text keyText = row.keyText;
+            if (action != BattleShortcutAction.CancelReservation)
             {
-                nameText.text = GetShortcutActionName(action);
-                PrepareOptionLocalizedText(nameText);
+                row.nameText.text = GetShortcutActionName(action);
+                PrepareOptionLocalizedText(row.nameText);
             }
-            if (!shortcutKeyTexts.TryGetValue(action, out TMP_Text keyText))
-                continue;
+            if (action >= BattleShortcutAction.Consumable01 && action <= BattleShortcutAction.Consumable04)
+                row.nameText.transform.parent.SetAsLastSibling();
 
             bool duplicate = BattleKeyboardShortcutBindings.IsDuplicate(action);
-            keyText.text = capturingShortcut == action
-                ? "..."
-                : BattleKeyboardShortcutBindings.GetDisplayName(action);
-            if (capturingShortcut == action)
+            KeyCode key = BattleKeyboardShortcutBindings.Get(action);
+            keyText.text = capturingShortcut == action ? "..." : key switch
+            {
+                KeyCode.Mouse1 => LocalizedOptionText("우클릭", "Right click", "右クリック", "鼠标右键", "滑鼠右鍵", "Clic derecho"),
+                KeyCode.Mouse2 => LocalizedOptionText("휠 클릭", "Middle click", "中クリック", "鼠标中键", "滑鼠中鍵", "Clic central"),
+                _ => BattleKeyboardShortcutBindings.FormatKey(key)
+            };
+            if (capturingShortcut == action || key >= KeyCode.Mouse0)
                 PrepareOptionLocalizedText(keyText);
             else
                 LocaleTMPFontGuard.Prepare(keyText);
-            ShortcutRow row = System.Array.Find(shortcutRows, candidate => candidate != null && candidate.action == action);
             keyText.color = duplicate ? new Color(1f, 0.22f, 0.22f) : row.normalTextColor;
-            if (shortcutButtons.TryGetValue(action, out Button button) && button.image != null)
+            Button button = row.keyButton;
+            if (button.image != null)
                 button.image.color = duplicate ? new Color(0.48f, 0.05f, 0.05f, 0.98f) : row.normalButtonColor;
         }
-
-        SetKeyboardConsumableGuide(fourthConsumableGuide, 3);
     }
 
-    private static int GetConsumableGuideIndex(BattleShortcutAction action) => action switch
+    private static void PlaceSecondaryKey(RectTransform primary, RectTransform secondary)
     {
-        BattleShortcutAction.Compound => 0,
-        BattleShortcutAction.Redo => 1,
-        BattleShortcutAction.LegacyTimelineSlot05 => 2,
-        _ => -1
-    };
+        float spacing = (primary.rect.width + secondary.rect.width) * 0.5f + 16f;
+        secondary.anchoredPosition = primary.anchoredPosition + Vector2.right * spacing;
+    }
 
-    private void SetKeyboardConsumableGuide(ShortcutRow row, int index)
+    private void SetControlLock(ShortcutRow row, bool locked)
     {
-        if (row?.nameText == null)
+        if (row?.keyButton == null || controlLockTemplate == null)
             return;
 
-        string label = LocalizedOptionText("소모품 슬롯 {0}", "Consumable slot {0}", "消耗品枠 {0}",
-            "消耗品栏位 {0}", "消耗品欄位 {0}", "Ranura de consumibles {0}");
-        SetControlGuideRow(row, string.Format(label, index + 1),
-            BattleKeyboardShortcutBindings.FormatKey(BattleConsumablePanelUI.GetSlotShortcut(index)));
-        row.nameText.transform.parent.SetAsLastSibling();
+        if (locked && row.lockIcon == null)
+        {
+            row.lockIcon = Instantiate(controlLockTemplate, row.keyButton.transform.parent, false);
+            row.lockIcon.name = controlLockTemplate.name;
+        }
+        if (row.lockIcon != null)
+            row.lockIcon.gameObject.SetActive(locked);
     }
 
     private void ArrangeControlGuideRows()
     {
+        if (reservationCancelRow?.keyButton != null &&
+            keyboardRows.TryGetValue(BattleShortcutAction.Undo, out ShortcutRow undo))
+        {
+            var primary = (RectTransform)undo.keyButton.transform;
+            var secondary = (RectTransform)reservationCancelRow.keyButton.transform;
+            secondary.gameObject.SetActive(!showPadBindings);
+            PlaceSecondaryKey(primary, secondary);
+        }
+
         if (shortcutRows != null)
         {
             for (int i = 0; i < shortcutRows.Length; i++)
             {
+                SetControlLock(shortcutRows[i], showPadBindings && IsFixedPadRow(i));
                 TMP_Text label = shortcutRows[i]?.nameText;
                 if (label == null)
                     continue;
@@ -1073,6 +1127,8 @@ public partial class OptionPanelUI : MonoBehaviour
             }
         }
 
+        // The fixed confirm/menu row already owns the template in the prefab.
+        SetControlLock(panelActionGuide, !showPadBindings);
         Transform confirmGuide = confirmOrMenuGuide?.nameText != null ? confirmOrMenuGuide.nameText.transform.parent : null;
         Transform cancelGuide = panelActionGuide?.nameText != null ? panelActionGuide.nameText.transform.parent : null;
         if (showPadBindings)
@@ -1084,12 +1140,21 @@ public partial class OptionPanelUI : MonoBehaviour
         {
             confirmGuide?.SetSiblingIndex(0);
             cancelGuide?.SetSiblingIndex(1);
-            if (escapeGuide?.nameText != null)
-                escapeGuide.nameText.transform.parent.SetSiblingIndex(2);
+            if (cancelGuide != null && escapeGuide?.keyButton != null && panelActionGuide.keyButton != null)
+            {
+                var esc = (RectTransform)escapeGuide.keyButton.transform;
+                var mouse = (RectTransform)panelActionGuide.keyButton.transform;
+                if (esc.parent != cancelGuide)
+                {
+                    esc.SetParent(cancelGuide, false);
+                    esc.anchoredPosition = mouse.anchoredPosition;
+                    PlaceSecondaryKey(esc, mouse);
+                }
+            }
         }
 
-        if (escapeGuide?.nameText != null)
-            escapeGuide.nameText.transform.parent.gameObject.SetActive(!showPadBindings);
+        if (escapeGuide?.nameText != null && escapeGuide.nameText.transform.parent != cancelGuide)
+            escapeGuide.nameText.transform.parent.gameObject.SetActive(false);
         if (fourthConsumableGuide?.nameText != null)
             fourthConsumableGuide.nameText.transform.parent.gameObject.SetActive(!showPadBindings);
     }
@@ -1119,6 +1184,12 @@ public partial class OptionPanelUI : MonoBehaviour
 
     private static string GetShortcutActionName(BattleShortcutAction action)
     {
+        if (action >= BattleShortcutAction.Consumable01 && action <= BattleShortcutAction.Consumable04)
+        {
+            string label = LocalizedOptionText("소모품 슬롯 {0}", "Consumable slot {0}", "消耗品枠 {0}",
+                "消耗品栏位 {0}", "消耗品欄位 {0}", "Ranura de consumibles {0}");
+            return string.Format(label, (int)action - (int)BattleShortcutAction.Consumable01 + 1);
+        }
         switch (action)
         {
             case BattleShortcutAction.Move: return LocalizedOptionText("이동", "Move", "移動", "移动", "移動", "Mover");

@@ -264,23 +264,27 @@ public partial class OptionPanelUI
 
         LocalizedTMPText.ProtectDynamicOwnership(row.nameText);
         LocalizedTMPText.ProtectDynamicOwnership(row.keyText);
+        row.CaptureColors();
         row.nameText.transform.parent.gameObject.SetActive(true);
         row.nameText.text = label;
         if (showPadBindings)
             gamepadProfile.ApplyIcons(row.keyText, Gamepad.current);
         row.keyText.text = input;
-        row.keyText.color = row.colorsCaptured ? row.normalTextColor : Color.white;
-        if (row.colorsCaptured && row.keyButton?.image != null)
+        row.keyText.color = row.normalTextColor;
+        if (row.keyButton?.image != null)
             row.keyButton.image.color = row.normalButtonColor;
         PrepareOptionLocalizedText(row.nameText);
         PrepareOptionLocalizedText(row.keyText);
     }
 
+    private static bool IsFixedPadRow(int index) =>
+        index == (int)GamepadControlProfile.Binding.ChangeRegion || index >= PadBindingRowCount;
+
     private void BeginPadCapture(BattleShortcutAction action)
     {
         int index = Array.FindIndex(shortcutRows, row => row != null && row.action == action);
         // Battle area switching uses the physical L3 button.
-        if (index == (int)GamepadControlProfile.Binding.ChangeRegion || index >= PadBindingRowCount)
+        if (IsFixedPadRow(index))
         {
             ShowFixedControlWarning();
             return;

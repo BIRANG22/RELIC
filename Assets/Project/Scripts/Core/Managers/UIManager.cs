@@ -890,6 +890,9 @@ public class UIManager : Singleton<UIManager>
         if (!IsOptionPanelOpen)
             return false;
 
+        if (WasRightMousePressedThisFrame() && OptionPanelUI.CapturingReservationMouseInput)
+            return true;
+
         if (closedByEscape && WasEscapePressedThisFrame() &&
             optionPanelInstance.TryGetComponent(out OptionPanelUI options) && options.IsCapturingKeyboardShortcut)
         {

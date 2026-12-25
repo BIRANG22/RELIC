@@ -13,7 +13,8 @@ using UnityEngine.UI;
 public enum BattleShortcutAction
 {
     Move, Flip, Compound, Undo, Redo, Skill01, Skill02, Skill03, Skill04,
-    Character01, Character02, Character03, TimelineLeft, TimelineRight, LegacyTimelineSlot05, EndTurn
+    Character01, Character02, Character03, TimelineLeft, TimelineRight, LegacyTimelineSlot05, EndTurn,
+    Consumable01, Consumable02, Consumable03, Consumable04, CancelReservation
 }
 
 public static class BattleKeyboardShortcutBindings
@@ -25,6 +26,7 @@ public static class BattleKeyboardShortcutBindings
             { BattleShortcutAction.Move, KeyCode.F },
             { BattleShortcutAction.Flip, KeyCode.G },
             { BattleShortcutAction.Undo, KeyCode.Z },
+            { BattleShortcutAction.CancelReservation, KeyCode.Mouse1 },
             { BattleShortcutAction.Skill01, KeyCode.Q },
             { BattleShortcutAction.Skill02, KeyCode.W },
             { BattleShortcutAction.Skill03, KeyCode.E },
@@ -34,7 +36,11 @@ public static class BattleKeyboardShortcutBindings
             { BattleShortcutAction.Character03, KeyCode.Alpha3 },
             { BattleShortcutAction.TimelineLeft, KeyCode.A },
             { BattleShortcutAction.TimelineRight, KeyCode.D },
-            { BattleShortcutAction.EndTurn, KeyCode.Space }
+            { BattleShortcutAction.EndTurn, KeyCode.Space },
+            { BattleShortcutAction.Consumable01, KeyCode.F1 },
+            { BattleShortcutAction.Consumable02, KeyCode.F2 },
+            { BattleShortcutAction.Consumable03, KeyCode.F3 },
+            { BattleShortcutAction.Consumable04, KeyCode.F4 }
         };
 
     public static event System.Action<BattleShortcutAction> Changed;
@@ -3682,7 +3688,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo))
+        if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo) &&
+            UIManager.Instance?.IsOptionPanelOpen != true && UIManager.Instance?.IsRecordPanelOpen != true &&
+            !UIManager.WasModalPanelClosedByBackInputThisFrame &&
+            (BattleKeyboardShortcutBindings.Undo != KeyCode.Mouse1 || !BattleMonsterInfoCanvasUI.TryHandleRightClickIfOpen()))
             OnCancelButtonClicked();
 
         if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Move))

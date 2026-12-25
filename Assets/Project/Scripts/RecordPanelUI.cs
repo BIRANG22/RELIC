@@ -1427,12 +1427,11 @@ public sealed class RecordPanelUI : MonoBehaviour
             if (description != null)
             {
                 LocalizedTMPText.ProtectDynamicOwnership(description);
-                string name = SkillDescriptionFormatter.ColorEffectName(
-                    MonsterInfoDataNameResolver.ResolveEffectName(effect, effect.EffectId), effect.EffectType);
+                string name = $"<color=#DDDDDD>{MonsterInfoDataNameResolver.ResolveEffectName(effect, effect.EffectId)}</color>";
                 string effectDescription = RelicDescriptionFormatter.Format(GameDataLocalization.EffectTooltip(effect));
                 description.richText = true;
                 description.text = SkillDescriptionFormatter.FormatDisplayNumbers(
-                    string.IsNullOrWhiteSpace(effectDescription) ? name : $"{name} : <color=#DDDDDD>{effectDescription}</color>");
+                    string.IsNullOrWhiteSpace(effectDescription) ? name : $"{name} : <color=#B2B2B2>{effectDescription}</color>");
                 if (!description.TryGetComponent(out MonsterSkillEffectLinkTooltip link))
                     link = description.gameObject.AddComponent<MonsterSkillEffectLinkTooltip>();
                 link.UseRecordTooltip(monsterEffectTooltipPrefab != null ? this : null);
@@ -1846,6 +1845,17 @@ public sealed class RecordPanelUI : MonoBehaviour
             _ => skillInfoManaIcon
         };
         SetInfoPanelIcon(skillInfoResourceIcon, passive ? null : resourceIcon);
+        if (skillInfoResourceIcon != null)
+        {
+            Color tint = skill.ReferenceResource switch
+            {
+                ReferenceResource.HP => new Color32(0x71, 0x32, 0x33, 0xFF),
+                ReferenceResource.Cost => new Color32(0x3A, 0x4E, 0x74, 0xFF),
+                _ => Color.white
+            };
+            tint.a = skillInfoResourceIcon.color.a;
+            skillInfoResourceIcon.color = tint;
+        }
         if (skillInfoContinuation != null)
             skillInfoContinuation.SetActive(passive);
         if (skillInfoResourceValue != null)
