@@ -74,8 +74,7 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
             compoundQuestion,
             compoundDiscovered,
             compoundSprite,
-            compoundDiscovered ? () => GameDataLocalization.CompoundName(compound) : null,
-            tooltip);
+            null, null);
 
         bool material1Discovered = ApplyMaterial(dataManager, compound.MaterialId1, material1Icon, material1Question, tooltip);
         bool material2Discovered = ApplyMaterial(dataManager, compound.MaterialId2, material2Icon, material2Question, tooltip);
@@ -90,7 +89,7 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
         }
 
         Transform compoundRoot = transform.Find("Compound");
-        ConfigureCompoundInteraction(compoundRoot, compound, compoundDiscovered, tooltip);
+        ConfigureCompoundInteraction(compoundRoot, compound, compoundDiscovered);
 
         Transform materials = transform.Find("Materials");
         ConfigureMaterialInteraction(materials?.Find("Material1"), compound.MaterialId1, material1Discovered, material1Icon, tooltip, dataManager);
@@ -148,7 +147,7 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
         icon.preserveAspect = true;
 
         CompoundReferenceIconHover hover = icon.GetComponent<CompoundReferenceIconHover>();
-        if (!discovered)
+        if (!discovered || tooltip == null || displayNameProvider == null)
         {
             if (hover != null)
                 hover.Clear();
@@ -165,12 +164,12 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
     private void ConfigureCompoundInteraction(
         Transform compoundRoot,
         CompoundData compound,
-        bool discovered,
-        CompoundReferenceNameTooltip tooltip)
+        bool discovered)
     {
         if (compoundRoot == null || compound == null)
             return;
 
+        LobbyCultureTankPanelPresenter.ApplySlotLine(compoundRoot.Find("Line")?.GetComponent<Image>(), discovered);
         Image back = compoundRoot.Find("Back")?.GetComponent<Image>();
         if (back == null)
             back = compoundRoot.Find("back")?.GetComponent<Image>();
@@ -194,14 +193,10 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
             back,
             canRegisterRecipe,
             () => TryRegisterRecipeMaterials(materialId1, materialId2, materialId3),
-            tooltip,
-            discovered && compoundIcon != null && compoundIcon.gameObject.activeInHierarchy
-                ? compoundIcon.rectTransform : compoundRoot as RectTransform,
-            discovered ? () => GameDataLocalization.CompoundName(compound)
-                : () => GameLocalization.Get(LocalizationKeys.Record.Undiscovered, "\uBBF8\uBC1C\uACAC"),
+            null, null, null,
             () => cultureTankPresenter != null && cultureTankPresenter.IsRecipeMaterialSelected(materialId1) &&
                 cultureTankPresenter.IsRecipeMaterialSelected(materialId2) && cultureTankPresenter.IsRecipeMaterialSelected(materialId3),
-            compoundSelection, allowReadOnlyFocus: true);
+            compoundSelection, allowReadOnlyFocus: true, effectRecipe: discovered ? compound : null);
         ApplyMaterialColors(interaction);
     }
 
@@ -428,6 +423,8 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
     private bool clickCanceledByExit;
     private float confirmFlashEnd;
     private Action onClick;
+    private LobbyCompoundReferenceUI effectOwner;
+    private CompoundData effectRecipe;
     private CompoundReferenceNameTooltip nameTooltip;
     private RectTransform nameTarget;
     private System.Func<string> displayNameProvider;
@@ -458,8 +455,12 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         System.Func<string> nameProvider,
         System.Func<bool> isSelected = null,
         GameObject selection = null,
-        bool allowReadOnlyFocus = false)
+        bool allowReadOnlyFocus = false,
+        CompoundData effectRecipe = null)
     {
+        HideCompoundEffect();
+        this.effectRecipe = effectRecipe;
+        effectOwner = effectRecipe != null ? GetComponentInParent<LobbyCompoundReferenceUI>() : null;
         selectionBackground = selection;
         gamepadFocusIndicator = transform.Find("Select")?.gameObject;
         selectionProvider = isSelected;
@@ -483,14 +484,23 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         if (!GamepadInteractable)
             return;
 
+        if (effectOwner != null)
+            effectOwner.ShowRecipeEffect((RectTransform)transform, effectRecipe);
         pointerInside = true;
         ApplyRgb(hoverColor);
         if (nameTooltip != null && nameTarget != null && displayNameProvider != null)
             nameTooltip.Show(nameTarget, displayNameProvider);
     }
 
+    private void HideCompoundEffect()
+    {
+        if (effectOwner != null)
+            effectOwner.HideRecipeEffect((RectTransform)transform);
+    }
+
     public void OnPointerExit(PointerEventData eventData)
     {
+        HideCompoundEffect();
         pointerInside = false;
 
         // 누른 채 슬롯 밖으로 나간 클릭은 취소합니다.
@@ -534,6 +544,7 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
 
     private void OnDisable()
     {
+        HideCompoundEffect();
         confirmFlashEnd = 0f;
         pointerInside = false;
         pointerPressed = false;

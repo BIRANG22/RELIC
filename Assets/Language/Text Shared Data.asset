@@ -7107,6 +7107,10 @@ MonoBehaviour:
     m_Key: dialog.rune.activate_confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 31312692526686213
+    m_Key: dialog.character.growth_confirm
+    m_Metadata:
+      m_Items: []
   - m_Id: 31333427957702656
     m_Key: event.dice.success
     m_Metadata:

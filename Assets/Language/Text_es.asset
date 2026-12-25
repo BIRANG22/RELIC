@@ -4611,6 +4611,10 @@ MonoBehaviour:
     m_Localized: "\xBFQuieres comprar este artefacto?"
     m_Metadata:
       m_Items: []
+  - m_Id: 31312692526686213
+    m_Localized: "\xBFSubir de nivel a este mercenario?"
+    m_Metadata:
+      m_Items: []
   - m_Id: 31312692526686212
     m_Localized: "\xBFQuieres activar este fragmento?"
     m_Metadata:

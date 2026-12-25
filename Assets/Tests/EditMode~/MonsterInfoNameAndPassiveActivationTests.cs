@@ -10,6 +10,16 @@ using TMPro;
 public sealed class MonsterInfoNameAndPassiveActivationTests
 {
     [Test]
+    public void EffectLinks_AreUnderlinedOnceWithoutIconSpacing()
+    {
+        string text = SkillDescriptionFormatter.ReplaceEffectTokens("{E_Poison} {E_Bleed}");
+        Assert.That(text, Does.Contain("<link=\"effecticon:E_Poison\"><u>"));
+        Assert.That(text, Does.Contain("<link=\"effecticon:E_Bleed\"><u>"));
+        Assert.That(text, Does.Not.Contain("<space="));
+        Assert.That(MonsterInfoSkillItemUI.FormatDetailForEffectHover(text), Is.EqualTo(text));
+    }
+
+    [Test]
     public void MonsterInfoPanel_ActivationWriterCannotOverwriteCurrentMonsterBinding()
     {
         GameObject panel = new GameObject("MonsterInfoPanel", typeof(RectTransform));

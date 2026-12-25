@@ -4576,6 +4576,10 @@ MonoBehaviour:
     m_Localized: Do you want to purchase this Artifact?
     m_Metadata:
       m_Items: []
+  - m_Id: 31312692526686213
+    m_Localized: Level up this mercenary?
+    m_Metadata:
+      m_Items: []
   - m_Id: 31312692526686212
     m_Localized: Do you want to activate this Fragment?
     m_Metadata:

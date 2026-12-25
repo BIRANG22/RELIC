@@ -10,6 +10,13 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 {
+    internal static void ApplySlotLine(Image line, bool filled)
+    {
+        if (line == null) return;
+        float value = filled ? 0.7f : 0.3f;
+        line.color = new Color(value, value, value, line.color.a);
+    }
+
     private const int StorageMinimumSlotCount = 12;
     private const float PassiveRefreshInterval = 0.25f;
     private static readonly Color32 InactiveRegionLineColor = new Color32(0xA3, 0xA9, 0xB3, 0xFF);
@@ -28,11 +35,13 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     private Color[] referenceRegionOriginalColors;
     private Color[] storageRegionOriginalColors;
     [SerializeField] private GameObject storageEffectTooltipPrefab;
+    [SerializeField] private UnitStatusEffectTooltipItemUI compoundEffectItemPrefab;
+    private readonly List<UnitStatusEffectTooltipItemUI> compoundEffectItems = new();
     private RectTransform storageEffectTooltip;
     private TMP_Text storageEffectName;
     private TMP_Text storageEffectDescription;
-    private Image storageEffectLine;
-    private Color storageEffectDefaultLineColor;
+    private string lastStorageDescription;
+    private RectTransform storageEffectBody;
     private BattleBagItemSlotUI mouseHoveredStorageSlot;
     internal bool ShowingStorageEffects { get; private set; }
     [SerializeField] private TankRow[] rows = new TankRow[3];
@@ -200,10 +209,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             storageEffectTooltip = Instantiate(storageEffectTooltipPrefab, parent, false).GetComponent<RectTransform>();
             storageEffectName = storageEffectTooltip.Find("NameText")?.GetComponent<TMP_Text>();
             storageEffectDescription = storageEffectTooltip.Find("DescriptionText")?.GetComponent<TMP_Text>();
-            storageEffectLine = storageEffectTooltip.Find("Line")?.GetComponent<Image>();
-            if (storageEffectLine != null)
-                storageEffectDefaultLineColor = storageEffectLine.color;
-            LocalizedTMPText.ProtectDynamicOwnership(storageEffectName);
+            storageEffectBody = storageEffectTooltip.Find("Background/Back") as RectTransform;
+            BindTooltipName(storageEffectName);
             LocalizedTMPText.ProtectDynamicOwnership(storageEffectDescription);
             foreach (Graphic graphic in storageEffectTooltip.GetComponentsInChildren<Graphic>(true))
                 graphic.raycastTarget = false;
@@ -221,33 +228,28 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
         var item = data?.ItemDatabase?.Get(slot.ItemId);
         string name = slot.ItemId;
         string description = string.Empty;
-        string rarity = null;
         if (item != null)
         {
             name = GameDataLocalization.ItemName(item);
             description = GameDataLocalization.ItemDescription(item);
-            rarity = item.Rarity;
         }
         else if (data?.CompoundDatabase != null && data.CompoundDatabase.TryGet(slot.ItemId, out var compound))
         {
             name = GameDataLocalization.CompoundName(compound);
             description = GameDataLocalization.CompoundEffectDescription(compound);
-            rarity = compound.Rarity;
         }
 
-        if (storageEffectLine != null)
-            storageEffectLine.color = LobbyTooltipRarityColor.Resolve(rarity, storageEffectDefaultLineColor);
-
-        bool nameChanged = SetStorageEffectText(storageEffectName, name);
-        bool descriptionChanged = SetStorageEffectText(storageEffectDescription, description);
-        if (opening || nameChanged || descriptionChanged)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(storageEffectTooltip);
-
-        RectTransform anchor = slot.RectTransform;
-        Vector3 rightCenter = anchor.TransformPoint(new Vector3(anchor.rect.xMax, anchor.rect.center.y, 0f));
-        var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(storageEffectTooltip);
-        Vector3 tooltipLeftCenter = new Vector3(bounds.min.x, bounds.center.y, 0f);
-        storageEffectTooltip.position += rightCenter - storageEffectTooltip.TransformPoint(tooltipLeftCenter);
+        SetStorageEffectText(storageEffectName, name);
+        if (storageEffectDescription != null && (opening || lastStorageDescription != description))
+        {
+            lastStorageDescription = description;
+            LocaleTMPFontGuard.Prepare(storageEffectDescription);
+            SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(storageEffectDescription, description);
+            storageEffectDescription.ForceMeshUpdate();
+            LobbySlotTooltipPosition.ShowLinkedEffects(storageEffectTooltip, storageEffectBody, storageEffectDescription,
+                compoundEffectItemPrefab, compoundEffectItems);
+        }
+        LobbySlotTooltipPosition.Place(storageEffectTooltip, slot.TooltipAnchor, storageEffectBody, placeLeft: true);
     }
 
     internal void HideStorageEffects()
@@ -260,6 +262,18 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     {
         if (storageEffectTooltip != null)
             storageEffectTooltip.gameObject.SetActive(false);
+    }
+
+    internal static void BindTooltipName(TMP_Text label)
+    {
+        if (label == null) return;
+
+        // GameDataLocalization supplies the current item name on each hover.
+        if (!label.TryGetComponent<LocalizationAutoBindingIgnore>(out _))
+            label.gameObject.AddComponent<LocalizationAutoBindingIgnore>();
+        LocalizedTMPText.ProtectDynamicOwnership(label);
+        if (label.TryGetComponent<DynamicLocalizedTMPText>(out var writer))
+            writer.enabled = false;
     }
 
     private static bool SetStorageEffectText(TMP_Text label, string value)
@@ -922,6 +936,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
                 slot.Clear(OnStorageSlotFocus, OnStorageSlotExit, null);
             }
 
+            ApplySlotLine(slot.transform.Find("Line")?.GetComponent<Image>(), itemCount > 0);
+
             Button button = slot.GetComponent<Button>();
             CultureTankInventorySlotClickRelay relay =
                 slot.GetComponent<CultureTankInventorySlotClickRelay>() ??
@@ -1160,6 +1176,14 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     private void BindSceneObjects()
     {
+#if UNITY_EDITOR
+        // An already-open Lobby scene can still hold the legacy prefab during a script reload.
+        if (storageEffectTooltipPrefab != null && storageEffectTooltipPrefab.name == "TooltipPanel")
+        {
+            string path = UnityEditor.AssetDatabase.GUIDToAssetPath("a374b2ba1caf8ee4e9a6d7e8a9b727d9");
+            storageEffectTooltipPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+#endif
         if (panelRoot == null) panelRoot = gameObject;
         Transform root = panelRoot.transform;
         if (compoundTransferUiTarget == null)
@@ -1431,9 +1455,6 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     [Serializable]
     private sealed class TankRow
     {
-        private static readonly Color EmptyBacklineColor = new Color32(0x77, 0x77, 0x77, 0xFF);
-        private static readonly Color FilledBacklineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-
         [SerializeField] private GameObject root;
         [SerializeField] private Image background;
         [SerializeField] private Button button;
@@ -1520,7 +1541,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             if (!hasIngredient && hoverRelay != null)
                 hoverRelay.ResetHover();
 
-            SetBacklineRgb(hasIngredient ? FilledBacklineColor : EmptyBacklineColor);
+            ApplySlotLine(background, hasIngredient);
             SetHovered(hoverRelay != null && hoverRelay.IsHovered);
         }
 
@@ -1530,14 +1551,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
                 hoverBackground.color = filled && isHovered ? UIHoverColor.LobbyBackHighlight : normalBackgroundColor;
         }
 
-        private void SetBacklineRgb(Color rgb)
-        {
-            if (background == null)
-                return;
 
-            Color current = background.color;
-            background.color = new Color(rgb.r, rgb.g, rgb.b, current.a);
-        }
     }
 
 }
