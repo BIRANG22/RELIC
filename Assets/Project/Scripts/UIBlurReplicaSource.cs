@@ -8,6 +8,9 @@ public sealed class UIBlurReplicaSource
     private const string SettingUpperName = "Setting_upper";
 
     private readonly Transform sourceRoot;
+    private readonly TMP_Text questLabel;
+    private string laidOutQuestText;
+    private TMP_FontAsset laidOutQuestFont;
     private readonly RectTransform replicaRoot;
     private readonly List<GraphicPair> graphics = new();
     private readonly List<TransformPair> transforms = new();
@@ -18,6 +21,8 @@ public sealed class UIBlurReplicaSource
     public UIBlurReplicaSource(Transform sourceRoot, RectTransform parent, Camera replicaCamera, int layer)
     {
         this.sourceRoot = sourceRoot;
+        if (sourceRoot != null)
+            questLabel = sourceRoot.GetComponentInChildren<LobbyQuestPanel>(true)?.QuestText;
         replicaRoot = CloneTransformTree(sourceRoot, parent, replicaCamera, layer, true);
         SyncNow();
         CaptureHierarchy(sourceRoot);
@@ -141,6 +146,17 @@ public sealed class UIBlurReplicaSource
         if (sourceRoot == null || replicaRoot == null)
             return;
 
+        // The source HorizontalLayoutGroup sizes the label after LateUpdate.
+        // Resolve it before copying the hierarchy, which has no layout components.
+        if (questLabel != null && questLabel.isActiveAndEnabled &&
+            (laidOutQuestText != questLabel.text || laidOutQuestFont != questLabel.font ||
+             questLabel.rectTransform.rect.height <= 0f) && !CanvasUpdateRegistry.IsRebuildingLayout())
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)questLabel.transform.parent);
+            laidOutQuestText = questLabel.text;
+            laidOutQuestFont = questLabel.font;
+        }
+
         for (int i = 0; i < transforms.Count; i++)
             transforms[i].Sync();
 
@@ -212,7 +228,7 @@ public sealed class UIBlurReplicaSource
         {
             TMP_Text replicaText = replica.AddComponent<TextMeshProUGUI>();
             replicaText.raycastTarget = false;
-            graphics.Add(new TmpTextPair(sourceText, replicaText));
+            graphics.Add(new TmpTextPair(sourceText, replicaText, sourceText == questLabel));
         }
     }
 
@@ -532,8 +548,11 @@ public sealed class UIBlurReplicaSource
         private LocaleFontDatabase checkedDatabase;
         private bool fontChecked;
 
-        public TmpTextPair(TMP_Text source, TMP_Text replica) : base(source, replica)
+        private readonly bool isQuestLabel;
+
+        public TmpTextPair(TMP_Text source, TMP_Text replica, bool isQuestLabel) : base(source, replica)
         {
+            this.isQuestLabel = isQuestLabel;
             this.source = source;
             this.replica = replica;
             CacheSubMeshRenderers(source);
@@ -592,8 +611,17 @@ public sealed class UIBlurReplicaSource
                 replica.overflowMode = source.overflowMode;
             if (replica.textWrappingMode != source.textWrappingMode)
                 replica.textWrappingMode = source.textWrappingMode;
-            if (replica.margin != source.margin)
-                replica.margin = source.margin;
+            Vector4 margin = source.margin;
+            if (isQuestLabel && source.transform.parent is RectTransform panel)
+            {
+                // Keep the middle-aligned baseline and horizontal ellipsis. Give the
+                // blur copy the full panel height for fallback glyphs and rounding.
+                float extra = Mathf.Max(0f, panel.rect.height - source.rectTransform.rect.height) * 0.5f;
+                margin.y -= extra;
+                margin.w -= extra;
+            }
+            if (replica.margin != margin)
+                replica.margin = margin;
             if (replica.characterSpacing != source.characterSpacing)
                 replica.characterSpacing = source.characterSpacing;
             if (replica.wordSpacing != source.wordSpacing)
