@@ -43,28 +43,24 @@ public class GridEffectTooltipUI : MonoBehaviour
     private bool alignWorldAnchorToTopLeft;
     private Camera worldAnchorCamera;
 
-    /// <summary>
-    /// 씬에 사용자가 직접 배치한 GridEffectTooltipUI를 반환합니다.
-    /// UI를 런타임에 자동 생성하지 않습니다.
-    /// </summary>
     public static GridEffectTooltipUI GetOrCreate()
     {
         if (instance != null)
             return instance;
 
-        instance = FindFirstObjectByType<GridEffectTooltipUI>(FindObjectsInactive.Include);
+        var panel = FindFirstObjectByType<BattleCharacterPanelUI>(FindObjectsInactive.Include);
+        if (panel == null || panel.GridEffectTooltipPrefab == null)
+            return null;
 
-        if (instance != null)
-        {
-            instance.InitializeReferences();
-            return instance;
-        }
+        Canvas canvas = panel.GetComponentInParent<Canvas>(true);
+        if (canvas == null)
+            return null;
 
-        Debug.LogWarning(
-            "[GridEffectTooltipUI] 씬에서 GridEffectTooltipUI를 찾을 수 없습니다. " +
-            "전투 UI에 GridEffectTooltipUI 오브젝트를 만들고 스크립트를 연결해 주세요.");
-
-        return null;
+        var view = Instantiate(panel.GridEffectTooltipPrefab, canvas.rootCanvas.transform, false);
+        var presenter = view.AddComponent<GridEffectTooltipUI>();
+        LocalizedTMPText.ProtectDynamicOwnership(presenter.nameText);
+        LocalizedTMPText.ProtectDynamicOwnership(presenter.toolTipText);
+        return presenter;
     }
 
     private void Awake()
@@ -504,7 +500,12 @@ public class GridEffectTooltipUI : MonoBehaviour
             tooltipRect = transform as RectTransform;
 
         if (tooltipBackgroundRect == null && tooltipRect != null)
-            tooltipBackgroundRect = tooltipRect.Find("Background") as RectTransform;
+            tooltipBackgroundRect = (tooltipRect.Find("Back") ?? tooltipRect.Find("Background")) as RectTransform;
+
+        if (nameText == null)
+            nameText = transform.Find("NameText")?.GetComponent<TMP_Text>();
+        if (toolTipText == null)
+            toolTipText = transform.Find("DescText")?.GetComponent<TMP_Text>();
 
         if (canvasGroup == null)
             canvasGroup = GetComponent<CanvasGroup>();

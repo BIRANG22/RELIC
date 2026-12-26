@@ -15,7 +15,8 @@ public enum SkillEffectTooltipPlacement
     AboveLeft,
     Right,
     AboveRight,
-    BelowCenter
+    BelowCenter,
+    AboveLeftBackground
 }
 
 /// <summary>
@@ -31,11 +32,10 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
     [SerializeField] private RectTransform panelRect;
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private RectTransform itemRoot;
-    [Tooltip("EffectRoot 아래에 미리 배치한 UnitStatusEffectTooltipItemUI입니다. 비워두면 자동으로 찾습니다.")]
     [SerializeField] private UnitStatusEffectTooltipItemUI itemView;
 
-    [Header("Monster Status Tooltip Prefab")]
-    [Tooltip("월드 몬스터 호버 시 EffectRoot 아래에 생성할 UnitStatusEffectTooltipItemUI 프리팹입니다.")]
+    [Header("Status Tooltip Prefab")]
+    [Tooltip("Shared prefab for individual status effects and monster effect lists.")]
     [SerializeField] private UnitStatusEffectTooltipItemUI monsterItemPrefab;
     [Tooltip("몬스터 상태효과 툴팁 항목 사이의 세로 간격입니다.")]
     [SerializeField, Min(0f)] private float monsterItemVerticalSpacing = 8f;
@@ -123,11 +123,12 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
     internal UnitStatusEffectTooltipItemUI CreateStatusTooltipCard(Transform parent)
     {
         InitializeIfNeeded();
-        if (itemView == null || parent == null)
+        var template = StatusItemPrefab != null ? StatusItemPrefab : itemView;
+        if (template == null || parent == null)
             return null;
 
-        Vector2 size = itemView.GetComponent<RectTransform>().rect.size;
-        UnitStatusEffectTooltipItemUI card = Instantiate(itemView, parent, false);
+        Vector2 size = template.GetComponent<RectTransform>().rect.size;
+        UnitStatusEffectTooltipItemUI card = Instantiate(template, parent, false);
         if (!card.TryGetComponent(out LayoutElement layout))
             layout = card.gameObject.AddComponent<LayoutElement>();
         layout.ignoreLayout = true;
@@ -260,8 +261,10 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
 
     private readonly Vector3[] cursorTooltipCorners = new Vector3[4];
 
-    internal void ShowBesideAnchor(
-        Object owner, IReadOnlyList<StatusEffectRuntimeData> statusEffects, RectTransform anchor)
+    private bool pinnedStatusAboveCenter;
+
+    internal void ShowAtAnchor(
+        Object owner, IReadOnlyList<StatusEffectRuntimeData> statusEffects, RectTransform anchor, bool aboveCenter)
     {
         Show(owner, statusEffects, Vector2.zero, UnitStatusEffectTooltipSide.Right);
         if (currentOwner != owner || anchor == null)
@@ -269,6 +272,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
 
         pinnedToOwner = true;
         pinnedStatusAnchor = anchor;
+        pinnedStatusAboveCenter = aboveCenter;
         UpdateStatusAnchorPosition();
     }
 
@@ -279,8 +283,27 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
             ? anchorCanvas.worldCamera ?? Camera.main
             : null;
         Rect bounds = pinnedStatusAnchor.rect;
-        Vector3 topRight = pinnedStatusAnchor.TransformPoint(new Vector3(bounds.xMax, bounds.yMax));
-        PlaceItemTopLeft(RectTransformUtility.WorldToScreenPoint(camera, topRight));
+        if (itemView == null || itemRect == null || itemParentRect == null)
+            return;
+
+        Vector2 slotEdge = pinnedStatusAboveCenter
+            ? new Vector2(bounds.center.x, bounds.yMax)
+            : new Vector2(bounds.xMax, bounds.center.y);
+        Vector3 worldAnchor = pinnedStatusAnchor.TransformPoint(slotEdge);
+        Camera uiCamera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? rootCanvas.worldCamera ?? Camera.main : null;
+        if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(itemParentRect,
+            RectTransformUtility.WorldToScreenPoint(camera, worldAnchor), uiCamera, out Vector3 target))
+            return;
+
+        RectTransform back = itemView.BackgroundRect;
+        Vector2 tooltipEdge = pinnedStatusAboveCenter
+            ? new Vector2(back.rect.center.x, back.rect.yMin)
+            : new Vector2(back.rect.xMin, back.rect.center.y);
+        if (pinnedStatusAboveCenter)
+            target += itemParentRect.TransformVector(Vector3.up * 10f);
+        itemRect.position += target - back.TransformPoint(tooltipEdge);
+        ClampItemInsideCanvas();
     }
 
     // Only this owner's tooltip uses a fixed location; other status tooltips still follow the mouse.
@@ -441,7 +464,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         anchor.GetWorldCorners(anchorCorners);
         bool below = placement == SkillEffectTooltipPlacement.BelowCenter;
         Vector3 anchorPoint = below ? (anchorCorners[0] + anchorCorners[3]) * 0.5f :
-            anchorCorners[placement == SkillEffectTooltipPlacement.AboveLeft ? 1 : 2];
+            anchorCorners[placement == SkillEffectTooltipPlacement.AboveLeft || placement == SkillEffectTooltipPlacement.AboveLeftBackground ? 1 : 2];
         Vector3 targetWorld = anchorPoint + anchor.TransformVector(new Vector3(offset.x, offset.y, 0f));
         Vector2 anchorScreen = RectTransformUtility.WorldToScreenPoint(anchorCamera, targetWorld);
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
@@ -485,7 +508,8 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
             if (rect == null)
                 continue;
             LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-            RectTransform bounds = alignRight ? skillEffectItems[i].BackgroundRect : rect;
+            RectTransform bounds = alignRight || placement == SkillEffectTooltipPlacement.AboveLeftBackground
+                ? skillEffectItems[i].BackgroundRect : rect;
             bounds.GetWorldCorners(itemCorners);
             Vector3 bottomCorner = itemRoot.InverseTransformPoint(itemCorners[alignRight ? 3 : 0]);
             Vector3 topCorner = itemRoot.InverseTransformPoint(itemCorners[alignRight ? 2 : 1]);
@@ -988,6 +1012,9 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         targetRect.anchoredPosition += new Vector2(parentLocalCorrection.x, parentLocalCorrection.y);
     }
 
+    private UnitStatusEffectTooltipItemUI StatusItemPrefab =>
+        monsterItemPrefab != null ? monsterItemPrefab : skillEffectItemPrefab;
+
     private void InitializeIfNeeded()
     {
         if (panelRect == null)
@@ -1009,10 +1036,10 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
                 itemRoot = effectRoot as RectTransform;
         }
 
-        if (itemView == null)
+        if (itemView == null && itemRoot != null && StatusItemPrefab != null)
         {
-            Transform searchRoot = itemRoot != null ? itemRoot : transform;
-            itemView = searchRoot.GetComponentInChildren<UnitStatusEffectTooltipItemUI>(true);
+            itemView = Instantiate(StatusItemPrefab, itemRoot, false);
+            itemView.gameObject.SetActive(false);
         }
 
         itemRect = itemView != null ? itemView.transform as RectTransform : null;

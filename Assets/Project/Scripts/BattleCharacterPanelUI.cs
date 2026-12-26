@@ -465,7 +465,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private TMP_Text skillEffect03Value;
 
     [Header("Skill Tooltip")]
+    [SerializeField] private GameObject skillTooltipPrefab;
     [SerializeField] private GameObject skillTooltipPanel;
+    [SerializeField] private GameObject gridEffectTooltipPrefab;
+    internal GameObject GridEffectTooltipPrefab => gridEffectTooltipPrefab;
     [SerializeField] private TMP_Text skillTooltipNameText;
     [SerializeField] private TMP_Text skillTooltipTypeText;
     [SerializeField] private TMP_Text skillTooltipDetailText;
@@ -553,6 +556,14 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private RectTransform skillTooltipAnchor;
     private bool isPassiveSkillTooltip;
     private Button hoveredActiveSkillButton;
+
+    [SerializeField] private GameObject hudArtifactTooltipPrefab;
+    private RectTransform hudArtifactTooltip;
+    private RectTransform hudArtifactFrame;
+    private RectTransform hudArtifactOwner;
+    private TMP_Text hudArtifactTitle;
+    private TMP_Text hudArtifactDetail;
+    private readonly List<UnitStatusEffectTooltipItemUI> hudArtifactEffects = new();
 
     [Header("Rune / Artifact Tooltip")]
     [Tooltip("BattleCharacterPanel/TooltipUI를 자동 탐색합니다.")]
@@ -1262,7 +1273,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         if (skillTooltipPanel == null)
         {
-            Transform tooltip = FindDirectChild(transform, "TooltipPanel");
+            if (skillTooltipPrefab != null && Application.isPlaying)
+            {
+                skillTooltipPanel = Instantiate(skillTooltipPrefab, transform, false);
+                skillTooltipPanel.SetActive(false);
+            }
+            Transform tooltip = skillTooltipPanel == null ? FindDirectChild(transform, "TooltipPanel") : null;
             if (tooltip != null)
                 skillTooltipPanel = tooltip.gameObject;
         }
@@ -1282,7 +1298,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         if (skillTooltipNameText == null)
-            skillTooltipNameText = FindChildComponent<TMP_Text>(tooltipRoot, "Name");
+            skillTooltipNameText = FindChildComponent<TMP_Text>(tooltipRoot, "NameText")
+                ?? FindChildComponent<TMP_Text>(tooltipRoot, "Name");
 
         if (skillTooltipTypeText == null)
         {
@@ -1292,7 +1309,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         if (skillTooltipDetailText == null)
-            skillTooltipDetailText = FindChildComponent<TMP_Text>(tooltipRoot, "Detail");
+            skillTooltipDetailText = FindChildComponent<TMP_Text>(tooltipRoot, "DescriptionText")
+                ?? FindChildComponent<TMP_Text>(tooltipRoot, "Detail");
+
+        LocalizedTMPText.ProtectDynamicOwnership(skillTooltipNameText);
+        LocalizedTMPText.ProtectDynamicOwnership(skillTooltipTypeText);
 
         LocalizedTMPText.ProtectDynamicOwnership(skillTooltipDetailText);
 
@@ -1317,6 +1338,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         if (skillTooltipDurationText == null)
             skillTooltipDurationText = FindChildComponent<TMP_Text>(tooltipRoot, "Duration_Text");
+
+        LocalizedTMPText.ProtectDynamicOwnership(skillTooltipResourceValueText);
+        LocalizedTMPText.ProtectDynamicOwnership(skillTooltipDurationText);
 
         // 일반 스킬에서 사용할 기본 글자 크기와 자동 크기 설정을 보존합니다.
         if (skillTooltipResourceValueText != null &&
@@ -1969,11 +1993,85 @@ public class BattleCharacterPanelUI : MonoBehaviour
             ApplyPartySprite(slot.Artifacts[i], icon);
             if (slot.Artifacts[i] != null)
                 slot.Artifacts[i].color = isLocked ? lockedRelicSlotColor : Color.white;
-            ConfigurePartyEquipmentTooltip(slot.Artifacts[i], isLocked ? null : id, false);
+            if (partySlots == mapHudSlots || partySlots == restHudSlots)
+                ConfigureHudArtifact(slot.Artifacts[i], isLocked ? null : id);
+            else
+                ConfigurePartyEquipmentTooltip(slot.Artifacts[i], isLocked ? null : id, false);
         }
 
         RebuildPartyStatusIcons(slot, runtime.StatusEffects);
         slot.LastHash = CalculatePartyRuntimeHash(runtime);
+    }
+
+    private void ConfigureHudArtifact(Image icon, string id)
+    {
+        if (icon == null || icon.transform.parent is not RectTransform slot) return;
+        bool available = !string.IsNullOrWhiteSpace(id) && icon.enabled && icon.sprite != null;
+        icon.raycastTarget = available;
+        if (slot.Find("Back") is Transform back && back.TryGetComponent<Image>(out var background))
+            background.raycastTarget = available;
+        if (!slot.TryGetComponent<BattleEquipmentIconHoverTarget>(out var hover))
+            hover = slot.gameObject.AddComponent<BattleEquipmentIconHoverTarget>();
+        hover.Configure(available ? () => ShowHudArtifact(slot, id) : null,
+            () => HideHudArtifact(slot), slot, available);
+        if (!available) HideHudArtifact(slot);
+    }
+
+    private void ShowHudArtifact(RectTransform slot, string id)
+    {
+        if (hudArtifactTooltipPrefab == null || DataManager.Instance?.RelicDatabase == null ||
+            !DataManager.Instance.RelicDatabase.TryGet(id, out RelicData relic) || relic == null)
+            return;
+
+        ShowHudSlotTooltip(slot, GameDataLocalization.RelicName(relic),
+            GameDataLocalization.RelicEffectDescription(relic), false);
+    }
+
+    private void ShowHudSlotTooltip(RectTransform slot, string title, string detail, bool above)
+    {
+        if (hudArtifactTooltip == null)
+        {
+            var view = Instantiate(hudArtifactTooltipPrefab, transform, false);
+            hudArtifactTooltip = (RectTransform)view.transform;
+            hudArtifactFrame = view.transform.Find("Background/Back") as RectTransform ?? hudArtifactTooltip;
+            hudArtifactTitle = view.transform.Find("NameText").GetComponent<TMP_Text>();
+            hudArtifactDetail = view.transform.Find("DescriptionText").GetComponent<TMP_Text>();
+            LocalizedTMPText.ProtectDynamicOwnership(hudArtifactTitle);
+            LocalizedTMPText.ProtectDynamicOwnership(hudArtifactDetail);
+            if (!view.TryGetComponent<CanvasGroup>(out var group))
+                group = view.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+        }
+
+        hudArtifactOwner = slot;
+        hudArtifactTooltip.SetAsLastSibling();
+        hudArtifactTooltip.gameObject.SetActive(true);
+        hudArtifactTitle.text = title;
+        if (above)
+            SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(hudArtifactDetail, detail);
+        else
+            RelicDescriptionPresenter.Set(hudArtifactDetail, detail);
+        if (hudArtifactDetail.TryGetComponent<RelicEffectTooltipText>(out var autoHover))
+            autoHover.enabled = false;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(hudArtifactTooltip);
+        if (above)
+            BattleBagPanelUI.PlaceAboveSlot(slot, hudArtifactTooltip, hudArtifactFrame);
+        else
+        {
+            Vector3 right = slot.TransformPoint(new Vector2(slot.rect.xMax, slot.rect.yMax));
+            Vector3 left = hudArtifactFrame.TransformPoint(new Vector2(hudArtifactFrame.rect.xMin, hudArtifactFrame.rect.yMax));
+            hudArtifactTooltip.position += right - left + transform.TransformVector(Vector3.right * 10f);
+        }
+        LobbySlotTooltipPosition.ShowLinkedEffects(hudArtifactTooltip, hudArtifactFrame,
+            hudArtifactDetail, compoundEffectItemPrefab, hudArtifactEffects);
+    }
+
+    private void HideHudArtifact(RectTransform slot)
+    {
+        if (hudArtifactOwner != slot) return;
+        hudArtifactOwner = null;
+        if (hudArtifactTooltip != null) hudArtifactTooltip.gameObject.SetActive(false);
     }
 
     private void ConfigurePartyEquipmentTooltip(Image iconImage, string dataId, bool isRune)
@@ -2048,20 +2146,15 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (!isActiveAndEnabled || anchor == null || compound == null)
             return false;
 
-        equipmentTooltipAnchor = anchor;
-        topAlignedEquipmentTooltipAnchor = anchor;
-        ShowCompoundTooltip(compound);
-        return isEquipmentTooltipVisible;
+        if (hudArtifactTooltipPrefab == null) return false;
+        ShowHudSlotTooltip(anchor, GameDataLocalization.CompoundName(compound),
+            GameDataLocalization.CompoundEffectDescription(compound), true);
+        return hudArtifactOwner == anchor;
     }
 
     internal void HideConsumableTooltip(RectTransform anchor)
     {
-        if (anchor == null || topAlignedEquipmentTooltipAnchor != anchor)
-            return;
-
-        topAlignedEquipmentTooltipAnchor = null;
-        if (equipmentTooltipAnchor == anchor)
-            HideEquipmentTooltip();
+        HideHudArtifact(anchor);
     }
 
     private void ShowCompoundTooltip(CompoundData compound)
@@ -6182,7 +6275,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (label != null)
         {
             LocalizedTMPText.ProtectDynamicOwnership(label);
-            label.horizontalAlignment = HorizontalAlignmentOptions.Center;
             label.text = passive ? GameLocalization.Get("battle.skill.passive_duration", "지속") : resourceCost.ToString();
         }
 
@@ -6629,15 +6721,31 @@ public class BattleCharacterPanelUI : MonoBehaviour
         RectTransform sourceAnchor = isPassiveSkillTooltip
             ? (skillTooltipAnchor?.parent as RectTransform ?? skillTooltipAnchor)
             : GetSkillTooltipSourceRect() ?? skillTooltipActiveAnchor;
-        if (!TryGetTooltipAnchorPoint(sourceAnchor, parentRect, canvasCamera,
-                out Vector2 anchorLocalPoint, useRightEdge: isPassiveSkillTooltip, useTopEdge: true))
+        if (sourceAnchor == null || !sourceAnchor.gameObject.activeInHierarchy)
             return;
-
-        Vector2 offset = isPassiveSkillTooltip ? passiveTooltipButtonOffset : skillTooltipActiveOffset;
-        Vector2 targetLocalPoint = anchorLocalPoint + offset;
 
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(skillTooltipRectTransform);
+
+        Vector2 targetLocalPoint;
+        if (isPassiveSkillTooltip)
+        {
+            if (!TryGetTooltipAnchorPoint(sourceAnchor, parentRect, canvasCamera,
+                    out Vector2 point, useRightEdge: true, useTopEdge: true))
+                return;
+            targetLocalPoint = point + passiveTooltipButtonOffset;
+        }
+        else
+        {
+            // Measure both edges in MainPanel space, including the raised selection marker.
+            Vector2 SlotTop(RectTransform rect) => parentRect.InverseTransformPoint(
+                rect.TransformPoint(new Vector2(rect.rect.center.x, rect.rect.yMax)));
+            targetLocalPoint = SlotTop(sourceAnchor);
+            if (sourceAnchor.Find("Select") is RectTransform marker && marker.gameObject.activeInHierarchy)
+                targetLocalPoint.y = Mathf.Max(targetLocalPoint.y, SlotTop(marker).y);
+            targetLocalPoint.x += skillTooltipActiveOffset.x;
+            targetLocalPoint.y += Mathf.Max(10f, skillTooltipActiveOffset.y);
+        }
 
         RectTransform tooltipBack = GetSkillTooltipBackRect() ?? skillTooltipRectTransform;
         Vector3[] worldCorners = new Vector3[4];
@@ -6679,6 +6787,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
         else if (maxScreenY > Screen.height - paddingY)
             deltaScreenY = (Screen.height - paddingY) - maxScreenY;
 
+        if (!isPassiveSkillTooltip)
+            deltaScreenY = Mathf.Max(0f, deltaScreenY);
         if (Mathf.Approximately(deltaScreenX, 0f) && Mathf.Approximately(deltaScreenY, 0f))
             return;
 

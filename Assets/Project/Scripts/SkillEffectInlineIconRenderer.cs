@@ -141,6 +141,76 @@ namespace Relic.Gameplay.Data
         }
     }
 
+    internal static class EffectTextDimming
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Register()
+        {
+            TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(Apply);
+            TMPro_EventManager.TEXT_CHANGED_EVENT.Add(Apply);
+        }
+
+        private static void Apply(UnityEngine.Object changed)
+        {
+            if (!(changed is TMP_Text text) || !text || !text.richText || text.overrideColorTags)
+                return;
+
+            // TMP color tags replace the base RGB. Treat normal #CCC and brighter as full strength.
+            Color32 tint = text.color;
+            if (tint.r >= 204 || tint.r != tint.g || tint.r != tint.b)
+                return;
+
+            TMP_TextInfo info = text.textInfo;
+            if (info.characterCount == 0 || info.materialCount == 0)
+                return;
+
+            float factor = tint.r / 204f;
+            bool dirty = false;
+            int lastUnderline = -1;
+            for (int i = 0; i < info.characterCount; i++)
+            {
+                ref TMP_CharacterInfo ch = ref info.characterInfo[i];
+                if (!ch.isVisible || ch.elementType != TMP_TextElementType.Character)
+                    continue;
+
+                if (IsHighlight(ch.color))
+                    dirty |= Dim(info.meshInfo[ch.materialReferenceIndex], ch.vertexIndex, 4, factor);
+
+                if ((ch.style & FontStyles.Underline) != 0 && ch.underlineVertexIndex > lastUnderline &&
+                    IsHighlight(ch.underlineColor))
+                {
+                    lastUnderline = ch.underlineVertexIndex;
+                    dirty |= Dim(info.meshInfo[0], lastUnderline, 12, factor);
+                }
+            }
+
+            // TMP fires TEXT_CHANGED after uploading the freshly generated mesh.
+            if (dirty)
+                text.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
+        }
+
+        private static bool IsHighlight(Color32 color)
+        {
+            int rgb = (color.r << 16) | (color.g << 8) | color.b;
+            return rgb == 0x7295D6 || rgb == 0xD98A7E || rgb == 0xFFFFFF || rgb == 0xFFC978;
+        }
+
+        private static bool Dim(TMP_MeshInfo mesh, int start, int count, float factor)
+        {
+            if (start < 0 || start + count > mesh.vertexCount)
+                return false;
+
+            for (int i = start; i < start + count; i++)
+            {
+                ref Color32 color = ref mesh.colors32[i];
+                color.r = (byte)Mathf.RoundToInt(color.r * factor);
+                color.g = (byte)Mathf.RoundToInt(color.g * factor);
+                color.b = (byte)Mathf.RoundToInt(color.b * factor);
+            }
+            return true;
+        }
+    }
+
     internal static class EffectLinkUnderline
     {
         private const float ThicknessScale = 0.6f;

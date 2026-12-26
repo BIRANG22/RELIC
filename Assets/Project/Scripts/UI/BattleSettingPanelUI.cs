@@ -65,6 +65,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     private sealed class TooltipBinding
     {
         public RectTransform Target;
+        public RectTransform RelicLine;
         public Image Back;
         public TooltipKind Kind;
         public string DataId;
@@ -288,6 +289,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     private TooltipBinding activeTooltipBinding;
     private RectTransform displayedResourceTarget;
     [Header("Setting Skill Tooltip References")]
+    [SerializeField] private GameObject skillTooltipPrefab;
+    [SerializeField] private GameObject equipmentTooltipPrefab;
     [SerializeField] private GameObject skillTooltipPanel;
     private RectTransform skillTooltipRect;
     private RectTransform skillTooltipBackgroundRect;
@@ -301,21 +304,15 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     private bool skillTooltipResourceStyleCaptured;
     [SerializeField] private Image skillTooltipResourceIcon;
     [SerializeField] private Image skillTooltipRangeIcon;
-    [SerializeField] private Image skillTooltipLine;
     [SerializeField] private Image[] skillTooltipEntries = new Image[3];
     [Header("Setting Equipment Tooltip References")]
     [SerializeField] private GameObject equipmentTooltipPanel;
     private RectTransform equipmentTooltipRect;
+    private RectTransform equipmentTooltipBackgroundRect;
     [SerializeField] private TMP_Text equipmentTooltipName;
     [SerializeField] private TMP_Text equipmentTooltipDetail;
     [SerializeField] private Image equipmentTooltipLine;
 
-    [Header("Setting Tooltip Rarity Line Colors")]
-    [SerializeField] private Color tooltipCommonLineColor = new Color32(0xA9, 0xB1, 0xBE, 0xFF);
-    [SerializeField] private Color tooltipRareLineColor = new Color32(0x52, 0x86, 0xC7, 0xFF);
-    [SerializeField] private Color tooltipEpicLineColor = new Color32(0xA0, 0x72, 0xC2, 0xFF);
-    [SerializeField] private Color tooltipUniqueLineColor = new Color32(0xCD, 0xA4, 0x52, 0xFF);
-    [SerializeField] private Color tooltipExclusiveLineColor = Color.white;
     private UnitStatusEffectTooltipUI effectTooltip;
     private readonly List<StatusEffectRuntimeData> effectPreview = new List<StatusEffectRuntimeData>(1);
     private string activeEffectId;
@@ -711,6 +708,14 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             return;
 
         Transform root = panelRoot.transform;
+        if (Application.isPlaying)
+        {
+            if (skillTooltipPanel == null && skillTooltipPrefab != null)
+                skillTooltipPanel = Instantiate(skillTooltipPrefab, root, false);
+            if (equipmentTooltipPanel == null && equipmentTooltipPrefab != null)
+                equipmentTooltipPanel = Instantiate(equipmentTooltipPrefab, root, false);
+        }
+
         Transform skill = skillTooltipPanel != null ? skillTooltipPanel.transform : FindDirectChild(root, "Skill_TootipPanel")
             ?? FindDirectChild(root, "Skill_TooltipPanel")
             ?? FindDirectChild(root, "TooltipPanel");
@@ -720,8 +725,10 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             skillTooltipRect = skill as RectTransform;
             skillTooltipBackgroundRect = (FindPath(skill, "Background/Back")
                 ?? FindPath(skill, "BackGround/Back")) as RectTransform;
-            if (skillTooltipName == null) skillTooltipName = ResolveSkillTooltipField<TMP_Text>(skill, "Name", "Name");
-            if (skillTooltipDetail == null) skillTooltipDetail = ResolveSkillTooltipField<TMP_Text>(skill, "Detail", "Detail");
+            if (skillTooltipName == null) skillTooltipName = ResolveSkillTooltipField<TMP_Text>(skill, "NameText", "NameText")
+                ?? ResolveSkillTooltipField<TMP_Text>(skill, "Name", "Name");
+            if (skillTooltipDetail == null) skillTooltipDetail = ResolveSkillTooltipField<TMP_Text>(skill, "DescriptionText", "DescriptionText")
+                ?? ResolveSkillTooltipField<TMP_Text>(skill, "Detail", "Detail");
             if (skillTooltipType == null) skillTooltipType = ResolveSkillTooltipField<TMP_Text>(skill, "Type/Type_text", "Type_text");
             if (skillTooltipResourceValue == null)
                 skillTooltipResourceValue = ResolveSkillTooltipField<TMP_Text>(skill, "Resources_Text", "Resources_Text")
@@ -738,7 +745,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
                 skillTooltipResourceIcon = ResolveSkillTooltipField<Image>(skill, "Resources_Image", "Resources_Image")
                     ?? ResolveSkillTooltipField<Image>(skill, "Resources_Icon", "Resources_Icon");
             if (skillTooltipRangeIcon == null) skillTooltipRangeIcon = ResolveSkillTooltipField<Image>(skill, "Range", "Range");
-            if (skillTooltipLine == null) skillTooltipLine = ResolveSkillTooltipField<Image>(skill, "Background/Line", "Line");
             if (skillTooltipEntries == null || skillTooltipEntries.Length != 3)
                 Array.Resize(ref skillTooltipEntries, 3);
             for (int i = 0; i < skillTooltipEntries.Length; i++)
@@ -749,6 +755,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             LocalizedTMPText.ProtectDynamicOwnership(skillTooltipName);
             LocalizedTMPText.ProtectDynamicOwnership(skillTooltipType);
             LocalizedTMPText.ProtectDynamicOwnership(skillTooltipResourceValue);
+            LocalizedTMPText.ProtectDynamicOwnership(skillTooltipDurationText);
             skillTooltipFadeGroup = EnsureTooltipCanvasGroup(skillTooltipPanel);
             skillTooltipVisible = false;
             if (skillTooltipFadeGroup != null) skillTooltipFadeGroup.alpha = 0f;
@@ -760,9 +767,14 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         {
             equipmentTooltipPanel = equipment.gameObject;
             equipmentTooltipRect = equipment as RectTransform;
-            if (equipmentTooltipName == null) equipmentTooltipName = FindPath(equipment, "Name")?.GetComponent<TMP_Text>();
-            if (equipmentTooltipDetail == null) equipmentTooltipDetail = FindPath(equipment, "Detail")?.GetComponent<TMP_Text>();
+            equipmentTooltipBackgroundRect = FindPath(equipment, "Background/Back") as RectTransform;
+            if (equipmentTooltipName == null) equipmentTooltipName = FindPath(equipment, "NameText")?.GetComponent<TMP_Text>()
+                ?? FindPath(equipment, "Name")?.GetComponent<TMP_Text>();
+            if (equipmentTooltipDetail == null) equipmentTooltipDetail = FindPath(equipment, "DescriptionText")?.GetComponent<TMP_Text>()
+                ?? FindPath(equipment, "Detail")?.GetComponent<TMP_Text>();
             if (equipmentTooltipLine == null) equipmentTooltipLine = GetImage(FindPath(equipment, "Background/Line"));
+            LocalizedTMPText.ProtectDynamicOwnership(equipmentTooltipName);
+            LocalizedTMPText.ProtectDynamicOwnership(equipmentTooltipDetail);
             equipmentTooltipFadeGroup = EnsureTooltipCanvasGroup(equipmentTooltipPanel);
             equipmentTooltipVisible = false;
             if (equipmentTooltipFadeGroup != null) equipmentTooltipFadeGroup.alpha = 0f;
@@ -826,6 +838,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             tooltipBindings.Add(new TooltipBinding
             {
                 Target = icon.rectTransform,
+                RelicLine = kind == TooltipKind.Relic ? FindDirectChild(icon.transform.parent, "Line") as RectTransform : null,
                 Back = back,
                 Kind = kind,
                 DataId = dataId,
@@ -868,12 +881,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         }
 
         TooltipBinding hovered = usingPadFocus && !ShowingGamepadEffects ? null : FindHoveredBinding(tooltipBindings);
-        // When the pointer moves from an icon onto its description, keep that
-        // popup open so its underlined links can actually be hovered.
-        if (hovered == null && activeTooltipBinding != null &&
-            IsPointerInsideActiveTooltip(activeTooltipBinding))
-            hovered = activeTooltipBinding;
-
         if (hovered != activeTooltipBinding)
         {
             activeTooltipBinding = hovered;
@@ -887,25 +894,11 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             if (IsStatTooltip(activeTooltipBinding.Kind))
                 PositionStatNameTooltip(activeTooltipBinding.Target, activeTooltipBinding.Kind);
             else
-                PositionTooltip(activeTooltipBinding.Target,
+                PositionTooltip(activeTooltipBinding.RelicLine != null ? activeTooltipBinding.RelicLine : activeTooltipBinding.Target,
                     activeTooltipBinding.Kind == TooltipKind.Skill ? skillTooltipRect : equipmentTooltipRect,
                     kind: activeTooltipBinding.Kind);
             UpdateEffectLinkHover();
         }
-    }
-
-    private bool IsPointerInsideActiveTooltip(TooltipBinding binding)
-    {
-        if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer) return false;
-        if (binding == null) return false;
-        RectTransform popup = binding.Kind == TooltipKind.Skill ? skillTooltipRect : equipmentTooltipRect;
-        if (popup == null || !popup.gameObject.activeInHierarchy) return false;
-        Canvas canvas = popup.GetComponentInParent<Canvas>();
-        if (RectTransformUtility.RectangleContainsScreenPoint(popup, GamepadNavigationRouter.HoverScreenPosition, ResolveEventCamera(canvas)))
-            return true;
-        // Some prefab backgrounds extend outside the root rect.
-        Rect bounds = GetRenderedTooltipScreenBounds(popup, ResolveEventCamera(canvas));
-        return bounds.Contains(GamepadNavigationRouter.HoverScreenPosition);
     }
 
     internal void ResourcePointerEnter(RectTransform target, TooltipKind kind)
@@ -973,21 +966,21 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (binding.Kind == TooltipKind.Rune)
         {
             if (manager.RuneDatabase != null && manager.RuneDatabase.TryGet(binding.DataId, out RuneData rune) && rune != null)
-                ShowEquipmentTooltip(GameDataLocalization.RuneName(rune), GameDataLocalization.RuneEffectDescription(rune), rune.Rarity, false);
+                ShowEquipmentTooltip(GameDataLocalization.RuneName(rune), GameDataLocalization.RuneEffectDescription(rune), false);
             return;
         }
 
         if (binding.Kind == TooltipKind.Relic)
         {
             if (manager.RelicDatabase != null && manager.RelicDatabase.TryGet(binding.DataId, out RelicData relic) && relic != null)
-                ShowEquipmentTooltip(GameDataLocalization.RelicName(relic), GameDataLocalization.RelicEffectDescription(relic), relic.Rarity, false);
+                ShowEquipmentTooltip(GameDataLocalization.RelicName(relic), GameDataLocalization.RelicEffectDescription(relic), false);
             return;
         }
 
         if (binding.Kind == TooltipKind.Compound)
         {
             if (manager.CompoundDatabase != null && manager.CompoundDatabase.TryGet(binding.DataId, out CompoundData compound) && compound != null)
-                ShowEquipmentTooltip(GameDataLocalization.CompoundName(compound), GameDataLocalization.CompoundEffectDescription(compound), compound.Rarity, false);
+                ShowEquipmentTooltip(GameDataLocalization.CompoundName(compound), GameDataLocalization.CompoundEffectDescription(compound), false);
             return;
         }
 
@@ -1057,10 +1050,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
                     : Color.white;
             skillTooltipResourceIcon.color = new Color(tint.r, tint.g, tint.b, skillTooltipResourceIcon.color.a);
         }
-        if (skillTooltipLine != null)
-        {
-            ApplyTooltipRarityLineColor(skillTooltipLine, skill.Rarity.ToString());
-        }
         if (skillTooltipResourceValue != null)
         {
             if (passive && skillTooltipDurationText == null)
@@ -1081,7 +1070,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             Mathf.Max(0, resourcePreview != null ? resourcePreview.PayAmount : skill.ResourceCostValue));
     }
 
-    private void ShowEquipmentTooltip(string name, string detail, string rarity, bool nameOnly)
+    private void ShowEquipmentTooltip(string name, string detail, bool nameOnly)
     {
         if (equipmentTooltipPanel == null)
             return;
@@ -1095,42 +1084,18 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
                 RelicDescriptionPresenter.Set(equipmentTooltipDetail, detail ?? string.Empty);
                 RelicEffectTooltipText autoHover = equipmentTooltipDetail.GetComponent<RelicEffectTooltipText>();
                 if (autoHover != null) autoHover.enabled = false;
-                equipmentTooltipDetail.raycastTarget = true;
+                equipmentTooltipDetail.raycastTarget = false;
             }
         }
         if (equipmentTooltipLine != null)
         {
             equipmentTooltipLine.gameObject.SetActive(!nameOnly);
-            if (!nameOnly)
-            {
-                ApplyTooltipRarityLineColor(equipmentTooltipLine, rarity);
-            }
-        }
-    }
-
-    // Only Background/Line is tinted. Background/Line2 keeps its prefab color.
-    private void ApplyTooltipRarityLineColor(Image line, string rarity)
-    {
-        if (line == null) return;
-        Color color = GetTooltipRarityLineColor(rarity);
-        // Do not inherit the previous tooltip's alpha or a transparent prefab tint.
-        line.color = color;
-    }
-
-    private Color GetTooltipRarityLineColor(string rarity)
-    {
-        switch ((rarity ?? string.Empty).Trim().ToLowerInvariant())
-        {
-            case "rare": return tooltipRareLineColor;
-            case "epic": return tooltipEpicLineColor;
-            case "unique": case "legendary": return tooltipUniqueLineColor;
-            case "exclusive": return tooltipExclusiveLineColor;
-            default: return tooltipCommonLineColor;
         }
     }
 
     [Header("Setting Tooltip Position")]
     [SerializeField, Min(0f)] private float tooltipTopGap = 5f;
+    [SerializeField, Min(0f)] private float slotTooltipGap = 10f;
     [SerializeField, Min(0f)] private float tooltipScreenPadding = 8f;
 
     [Header("Setting Resource Tooltip Position Offsets (X / Y)")]
@@ -1172,7 +1137,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         source.GetWorldCorners(corners);
         Vector3 sourcePoint = (corners[1] + corners[2]) * 0.5f;
         Vector2 alignment = new Vector2(0.5f, 0f);
-        float gap = Mathf.Max(0f, tooltipTopGap);
+        bool useSlotGap = kind == TooltipKind.Skill || kind == TooltipKind.Relic || kind == TooltipKind.Rune;
+        float gap = Mathf.Max(0f, useSlotGap ? slotTooltipGap : tooltipTopGap);
         Vector2 gapOffset = new Vector2(0f, gap);
         switch (kind)
         {
@@ -1188,9 +1154,9 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
                 gapOffset = new Vector2(-gap, 0f);
                 break;
             case TooltipKind.Rune:
-                sourcePoint = (corners[0] + corners[3]) * 0.5f;
-                alignment = new Vector2(0.5f, 1f);
-                gapOffset = new Vector2(0f, -gap);
+                sourcePoint = (corners[1] + corners[2]) * 0.5f;
+                alignment = new Vector2(0.5f, 0f);
+                gapOffset = new Vector2(0f, gap);
                 break;
         }
         Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(sourceCamera, sourcePoint);
@@ -1201,13 +1167,23 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (tooltipOriginalScales.TryGetValue(tooltip, out Vector3 authoredScale))
             tooltip.localScale = authoredScale;
         LayoutRebuilder.ForceRebuildLayoutImmediate(tooltip);
-        Vector2 size = GetTooltipSizeInParent(tooltip, parent);
-        Vector2 target = new Vector2(
-            local.x + (tooltip.pivot.x - alignment.x) * size.x + gapOffset.x + positionOffset.x,
-            local.y + (tooltip.pivot.y - alignment.y) * size.y + gapOffset.y + positionOffset.y);
-        if (!kind.HasValue)
-            target.y = local.y + gap + (1f - tooltip.pivot.y) * size.y + positionOffset.y;
-        tooltip.localPosition = new Vector3(target.x, target.y, tooltip.localPosition.z);
+        // Match the visible frame, including its offset from the prefab root.
+        RectTransform frame = kind == TooltipKind.Skill ? skillTooltipBackgroundRect
+            : kind == TooltipKind.Relic || kind == TooltipKind.Rune ? equipmentTooltipBackgroundRect : null;
+        if (frame != null)
+        {
+            Vector2 edge = Rect.NormalizedToPoint(frame.rect, alignment);
+            Vector2 current = parent.InverseTransformPoint(frame.TransformPoint(edge));
+            tooltip.localPosition += (Vector3)(local + gapOffset + positionOffset - current);
+        }
+        else
+        {
+            Vector2 size = GetTooltipSizeInParent(tooltip, parent);
+            Vector2 target = local + Vector2.Scale(tooltip.pivot - alignment, size) + gapOffset + positionOffset;
+            if (!kind.HasValue)
+                target.y = local.y + gap + (1f - tooltip.pivot.y) * size.y + positionOffset.y;
+            tooltip.localPosition = new Vector3(target.x, target.y, tooltip.localPosition.z);
+        }
         ClampTooltipToScreen(tooltip, parent, tooltipCamera);
     }
 
@@ -1370,11 +1346,11 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         effectTooltip ??= UnitStatusEffectTooltipUI.GetOrCreate();
         if (effectTooltip == null) return;
 
-        SkillEffectTooltipPlacement placement = skill
+        SkillEffectTooltipPlacement placement = skill || activeTooltipBinding.Kind == TooltipKind.Relic
             ? SkillEffectTooltipPlacement.AboveRight
-            : SkillEffectTooltipPlacement.AboveLeft;
-        RectTransform effectAnchor = skill ? skillTooltipBackgroundRect : null;
-        Vector2 effectOffset = skill ? Vector2.zero : linkedEffectTooltipOffset;
+            : SkillEffectTooltipPlacement.AboveLeftBackground;
+        RectTransform effectAnchor = skill ? skillTooltipBackgroundRect : equipmentTooltipBackgroundRect;
+        Vector2 effectOffset = effectAnchor != null || skill ? Vector2.zero : linkedEffectTooltipOffset;
 
         if (activeEffectId != signature || activeEffectAnchor != anchor)
         {

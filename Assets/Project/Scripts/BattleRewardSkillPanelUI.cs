@@ -244,8 +244,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     [SerializeField] private PartyCardReferences[] partyCards = new PartyCardReferences[3];
 
     [Header("Equipped Skill Tooltip")]
+    [SerializeField] private GameObject equippedSkillTooltipPrefab;
     [SerializeField] private RectTransform equippedSkillTooltipPanel;
-    [SerializeField] private Vector2 equippedSkillTooltipOffset = new Vector2(0f, 30f);
+    [SerializeField, Min(0f)] private float equippedSkillTooltipGap = 10f;
+    [SerializeField, Min(0f)] private float equippedSkillEffectGap = 5f;
+    private RectTransform equippedSkillTooltipFrame;
     [SerializeField, Min(0f)] private float equippedSkillTooltipFadeIn = 0.12f;
     [SerializeField, Min(0f)] private float equippedSkillTooltipFadeOut = 0.08f;
     private CanvasGroup equippedSkillTooltipGroup;
@@ -1654,7 +1657,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     }
 
     internal void OnEquippedSkillHover(RectTransform anchor, string skillId, bool hovered,
-        bool showGamepadEffects = false)
+        bool showEffects = true)
     {
         if (!isActiveAndEnabled || !gameObject.activeInHierarchy)
         {
@@ -1675,17 +1678,31 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         }
         if (equippedSkillTooltipPanel == null)
         {
-            Transform found = FindChild(transform, "TooltipPanel");
+            if (equippedSkillTooltipPrefab != null)
+            {
+                var view = Instantiate(equippedSkillTooltipPrefab, transform, false);
+                equippedSkillTooltipPanel = (RectTransform)view.transform;
+                equippedSkillTooltipPanel.pivot = new Vector2(0.5f, 0.5f);
+                view.SetActive(false);
+            }
+            Transform found = equippedSkillTooltipPanel == null ? FindChild(transform, "TooltipPanel") : null;
             if (found != null) equippedSkillTooltipPanel = found as RectTransform;
         }
         if (equippedSkillTooltipPanel == null) return;
         equippedSkillTooltipAnchor = anchor;
+        if (equippedSkillTooltipFrame == null)
+            equippedSkillTooltipFrame = (equippedSkillTooltipPanel.Find("BackGround/Back") as RectTransform)
+                ?? (equippedSkillTooltipPanel.Find("Background/Back") as RectTransform)
+                ?? equippedSkillTooltipPanel;
         bool wasHidden = !equippedSkillTooltipPanel.gameObject.activeSelf;
         if (wasHidden)
             equippedSkillTooltipPanel.gameObject.SetActive(true);
-        SetText(equippedSkillTooltipPanel, "Name", GameDataLocalization.SkillName(skill));
+        equippedSkillTooltipPanel.SetAsLastSibling();
+        SetDynamicText(GetText(equippedSkillTooltipPanel, "NameText") ?? GetText(equippedSkillTooltipPanel, "Name"),
+            GameDataLocalization.SkillName(skill));
         SetText(equippedSkillTooltipPanel, "Type/Type_text", GetSkillTypeName(skill));
-        TMP_Text detail = GetText(equippedSkillTooltipPanel, "Detail");
+        TMP_Text detail = GetText(equippedSkillTooltipPanel, "DescriptionText")
+            ?? GetText(equippedSkillTooltipPanel, "Detail");
         if (detail != null)
         {
             DisableStaticLocalization(detail);
@@ -1696,7 +1713,8 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(skill.RangeId) && dm.SkillRangeIconDatabase != null)
             dm.SkillRangeIconDatabase.TryGetIcon(skill.RangeId.Trim(), out range);
         SetSprite(GetImage(equippedSkillTooltipPanel, "Range"), range);
-        Image resource = GetImage(equippedSkillTooltipPanel, "Resources_Icon");
+        Image resource = GetImage(equippedSkillTooltipPanel, "Resources_Image")
+            ?? GetImage(equippedSkillTooltipPanel, "Resources_Icon");
         if (resource != null)
         {
             Sprite icon = skill.ReferenceResource == ReferenceResource.HP ? hpIcon :
@@ -1711,10 +1729,16 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
                 skill.ReferenceResource == ReferenceResource.UniqueResource ? karmaColor : mpColor;
             resource.gameObject.SetActive(skill.Category != Category.Passive);
         }
-        TMP_Text resourceValue = GetText(equippedSkillTooltipPanel, "Resources_Value");
-        if (resourceValue != null)
-            SetDynamicText(resourceValue, skill.Category == Category.Passive ?
-                GameLocalization.Get("battle.skill.passive_duration") : GetResourceCostDisplayText(skill));
+        TMP_Text resourceValue = GetText(equippedSkillTooltipPanel, "Resources_Text")
+            ?? GetText(equippedSkillTooltipPanel, "Resources_Value");
+        TMP_Text duration = GetText(equippedSkillTooltipPanel, "Duration_Text");
+        bool passive = skill.Category == Category.Passive;
+        if (duration != null) duration.gameObject.SetActive(passive);
+        if (resourceValue != null) resourceValue.gameObject.SetActive(!passive || duration == null);
+        TMP_Text costLabel = passive && duration != null ? duration : resourceValue;
+        if (costLabel != null)
+            SetDynamicText(costLabel, passive ? GameLocalization.Get("battle.skill.passive_duration")
+                : GetResourceCostDisplayText(skill));
         for (int i = 0; i < 3; i++)
         {
             Image back = GetImage(equippedSkillTooltipPanel, "Entry_Slot/Entry0" + (i + 1) + "/Back");
@@ -1740,7 +1764,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         FadeEquippedSkillTooltip(1f, equippedSkillTooltipFadeIn);
 
         ClearEquippedSkillEffects();
-        if (!showGamepadEffects)
+        if (!showEffects)
             return;
 
         List<StatusEffectRuntimeData> effects = BuildEffectPreview(skill);
@@ -1752,11 +1776,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             return;
 
         equippedSkillEffectTooltip.ShowSkillEffectList(equippedSkillTooltipPanel, effects,
-            equippedSkillTooltipPanel, null, Vector2.zero, offeredSkillEffectTooltipVerticalSpacing,
+            equippedSkillTooltipPanel, equippedSkillTooltipFrame, Vector2.zero, equippedSkillEffectGap,
             placement: SkillEffectTooltipPlacement.AboveRight);
         showingEquippedSkillEffects = true;
-        equippedEffectAnchorMatrix = equippedSkillTooltipPanel.localToWorldMatrix;
-        equippedEffectAnchorRect = equippedSkillTooltipPanel.rect;
+        equippedEffectAnchorMatrix = equippedSkillTooltipFrame.localToWorldMatrix;
+        equippedEffectAnchorRect = equippedSkillTooltipFrame.rect;
     }
 
     private void RefreshEquippedSkillEffectPosition()
@@ -1764,15 +1788,15 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (!showingEquippedSkillEffects || equippedSkillEffectTooltip == null)
             return;
 
-        Matrix4x4 matrix = equippedSkillTooltipPanel.localToWorldMatrix;
-        Rect rect = equippedSkillTooltipPanel.rect;
+        Matrix4x4 matrix = equippedSkillTooltipFrame.localToWorldMatrix;
+        Rect rect = equippedSkillTooltipFrame.rect;
         if (matrix == equippedEffectAnchorMatrix && rect == equippedEffectAnchorRect)
             return;
 
         equippedEffectAnchorMatrix = matrix;
         equippedEffectAnchorRect = rect;
         equippedSkillEffectTooltip.UpdateSkillEffectListPosition(equippedSkillTooltipPanel,
-            equippedSkillTooltipPanel, null, Vector2.zero, offeredSkillEffectTooltipVerticalSpacing,
+            equippedSkillTooltipPanel, equippedSkillTooltipFrame, Vector2.zero, equippedSkillEffectGap,
             SkillEffectTooltipPlacement.AboveRight);
     }
 
@@ -1789,16 +1813,19 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         RectTransform parent = equippedSkillTooltipPanel.parent as RectTransform;
         if (parent == null) return;
         equippedSkillTooltipAnchor.GetWorldCorners(equippedSkillTooltipCorners);
-        Vector3 worldCenter = (equippedSkillTooltipCorners[0] + equippedSkillTooltipCorners[2]) * 0.5f;
+        Vector3 worldTop = (equippedSkillTooltipCorners[1] + equippedSkillTooltipCorners[2]) * 0.5f;
         Canvas canvas = equippedSkillTooltipAnchor.GetComponentInParent<Canvas>();
         Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(camera, worldCenter);
+        Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(camera, worldTop);
         Canvas tooltipCanvas = parent.GetComponentInParent<Canvas>();
         Camera tooltipCamera = tooltipCanvas != null && tooltipCanvas.renderMode != RenderMode.ScreenSpaceOverlay
             ? tooltipCanvas.worldCamera : null;
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPoint, tooltipCamera, out Vector2 local))
             return;
-        equippedSkillTooltipPanel.position = parent.TransformPoint((Vector3)(local + equippedSkillTooltipOffset));
+        equippedSkillTooltipFrame.GetWorldCorners(equippedSkillTooltipCorners);
+        Vector2 bottom = parent.InverseTransformPoint(
+            (equippedSkillTooltipCorners[0] + equippedSkillTooltipCorners[3]) * 0.5f);
+        equippedSkillTooltipPanel.localPosition += (Vector3)(local + Vector2.up * equippedSkillTooltipGap - bottom);
     }
 
     private void HideEquippedSkillTooltip()
@@ -3884,7 +3911,7 @@ public sealed class RewardSkillEquippedSlotClick : MonoBehaviour, IPointerClickH
         if (panel == null)
             return;
 
-        bool showEffects = gamepadFocused && panel.ShowingGamepadEffects;
+        bool showEffects = !gamepadFocused || panel.ShowingGamepadEffects;
         bool showTooltip = pointerInside && (!gamepadFocused || showEffects);
         panel.OnEquippedSkillHover(transform as RectTransform, tooltipSkillId, showTooltip, showEffects);
     }

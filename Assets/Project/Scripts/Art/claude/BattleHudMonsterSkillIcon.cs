@@ -94,7 +94,7 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
 
     private void RefreshHover()
     {
-        bool active = pointerInside || focused;
+        bool active = pointerInside || (focused && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer);
         if (hovered == active) return;
         hovered = active;
         ApplyLineColor();
@@ -104,8 +104,11 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
             if (tooltip != null && skill != null)
                 tooltip.Show(skill, transform as RectTransform);
         }
-        else if (monster != null)
-            monster.HideAttackRangePreviewFromTimeline();
+        else
+        {
+            if (tooltip != null) tooltip.FadeFrom(transform as RectTransform);
+            if (monster != null) monster.HideAttackRangePreviewFromTimeline();
+        }
     }
     private void Update()
     {

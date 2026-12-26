@@ -9,6 +9,7 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private RectTransform itemRoot;
     [SerializeField] private TimelineSkillHoverPopupView itemPrefab;
+    [SerializeField] private GameObject monsterTooltipPrefab;
 
     [Header("Position")]
     [SerializeField] private Vector2 screenOffset = new Vector2(0f, 70f);
@@ -257,6 +258,18 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
 
         if (spawnedItem != null)
             return spawnedItem;
+
+        if (monsterTooltipPrefab != null)
+        {
+            var view = Instantiate(monsterTooltipPrefab, panelRect, false);
+            var rect = (RectTransform)view.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            if (!view.TryGetComponent(out spawnedItem))
+                spawnedItem = view.AddComponent<TimelineSkillHoverPopupView>();
+            spawnedItem.UsePrefabLayout();
+            return spawnedItem;
+        }
 
         if (itemPrefab == null)
             return null;

@@ -47,7 +47,13 @@ public class StatusEffectIcon : MonoBehaviour,
         transform.localScale = next == target ? target : next;
     }
 
-    public void SetTooltipAnchor(RectTransform anchor) => tooltipAnchor = anchor;
+    private bool tooltipAboveCenter;
+
+    public void SetTooltipAnchor(RectTransform anchor, bool aboveCenter = false)
+    {
+        tooltipAnchor = anchor;
+        tooltipAboveCenter = aboveCenter;
+    }
 
     public void SetTooltipEnabled(bool enabled)
     {
@@ -170,7 +176,7 @@ public class StatusEffectIcon : MonoBehaviour,
 
         if (tooltipAnchor != null)
         {
-            statusTooltipUI.ShowBesideAnchor(this, tooltipStatusEffects, tooltipAnchor);
+            statusTooltipUI.ShowAtAnchor(this, tooltipStatusEffects, tooltipAnchor, tooltipAboveCenter);
             return;
         }
 

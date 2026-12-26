@@ -48,6 +48,14 @@ public class TimelineSkillHoverPopupView : MonoBehaviour
         AutoBindReferences();
     }
 
+    internal void UsePrefabLayout()
+    {
+        autoSizeToName = false;
+        AutoBindReferences();
+        LocalizedTMPText.ProtectDynamicOwnership(nameText);
+        LocalizedTMPText.ProtectDynamicOwnership(descriptionText);
+    }
+
     public void Set(string skillName, string effectDescription, Sprite rangeIcon = null)
     {
         if (!gameObject.activeSelf)
