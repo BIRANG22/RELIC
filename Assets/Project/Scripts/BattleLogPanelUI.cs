@@ -16,6 +16,24 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private GameObject logPrefab;
 
     private bool initialized;
+    private bool recording;
+    internal bool HasCompletedBattle => initialized && !recording && endRow != null;
+    private GameObject endRow;
+
+    internal void FinishBattle()
+    {
+        if (!recording) return;
+        endRow = Instantiate(turnPrefab, scroll.content, false);
+        var text = endRow.transform.Find("Text")?.GetComponent<TMP_Text>();
+        if (text != null)
+        {
+            LocalizedTMPText.ProtectDynamicOwnership(text);
+            LocaleTMPFontGuard.SetText(text, "End");
+        }
+        endRow.SetActive(true);
+        recording = false;
+        scrollToLatest = panel.activeSelf;
+    }
     private bool scrollToLatest;
     private readonly HashSet<List<TMP_Text>> pendingAlignment = new();
 
@@ -48,6 +66,8 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
     {
         Initialize();
         scrollToLatest = panel.activeSelf;
+        recording = true;
+        endRow = null;
         pendingAlignment.Clear();
         scroll.StopMovement();
         scroll.content.anchoredPosition = Vector2.zero;
@@ -60,7 +80,7 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
 
     internal void Append(int turnNumber, string label, Sprite icon, Color iconColor, Color? lineColor, BattleLogDetail detail)
     {
-        Initialize();
+        if (!recording) return;
         if (panel.activeInHierarchy && (scroll.content.rect.height <= scroll.viewport.rect.height ||
             scroll.verticalNormalizedPosition <= 0.001f))
             scrollToLatest = true;

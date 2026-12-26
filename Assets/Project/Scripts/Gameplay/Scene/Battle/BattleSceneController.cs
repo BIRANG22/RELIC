@@ -1188,6 +1188,7 @@ public class BattleSceneController : MonoBehaviour
             RectTransform map = (RectTransform)battleMapPanel.transform;
             SetSectionY(map, keepRoomPanelsRaised || keepingRoomPresentation || !waitForReveal ? VisiblePanelY : HiddenPanelY);
             battleMapPanel.Open(mapRuntime, waitForReveal);
+            ShowCompletedBattleLog();
             SetErosionSelectVisible(true);
         }
         finally
@@ -1196,9 +1197,19 @@ public class BattleSceneController : MonoBehaviour
         }
     }
 
+    private void ShowCompletedBattleLog()
+    {
+        if (battleLogRoot == null) return;
+        var log = battleLogRoot.GetComponentInChildren<BattleLogPanelUI>(true);
+        bool available = log != null && log.HasCompletedBattle;
+        if (available) battleLogRoot.transform.SetAsLastSibling();
+        battleLogRoot.SetActive(available);
+    }
+
     internal void ShowBattleRewardBag()
     {
-        SetCombatControlsVisible(false);
+        sharedTimelineBar?.SetCombatSlotsVisible(false);
+        ShowCompletedBattleLog();
         if (battleSection == null) return;
         SetActiveIfNotNull(characterHud, true);
         battleSection.SetActive(true);
@@ -1280,6 +1291,8 @@ public class BattleSceneController : MonoBehaviour
 
     private void HideMapPanelImmediate()
     {
+        if (battleMapPanel != null && battleMapPanel.gameObject.activeSelf)
+            SetActiveIfNotNull(battleLogRoot, false);
         if (battleMapPanel != null && battleMapPanel.gameObject.activeSelf)
             battleMapPanel.gameObject.SetActive(false);
 

@@ -87,9 +87,12 @@ public static class TimeAwareMovePathUtility
 
                 (Vector2Int coord, int time) key = (next, nextTime);
 
-                if (!visited.Add(key))
+                // A later arrival may be valid via another route, but do not spend
+                // movement revisiting a cell just to wait out a reservation.
+                if (visited.Contains(key) || WasOnRoute(current, next, parents))
                     continue;
 
+                visited.Add(key);
                 parents[key] = (current.Coord, current.Time);
                 steps[key] = step;
 
@@ -101,6 +104,19 @@ public static class TimeAwareMovePathUtility
         }
 
         return null;
+    }
+
+    private static bool WasOnRoute(
+        State current, Vector2Int next,
+        Dictionary<(Vector2Int coord, int time), (Vector2Int coord, int time)> parents)
+    {
+        var cursor = (coord: current.Coord, time: current.Time);
+        while (cursor.time > 0)
+        {
+            cursor = parents[cursor];
+            if (cursor.coord == next) return true;
+        }
+        return false;
     }
 
     private static bool HasTimedCollision(
