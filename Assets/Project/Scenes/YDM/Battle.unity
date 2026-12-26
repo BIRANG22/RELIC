@@ -122330,6 +122330,7 @@ GameObject:
   - component: {fileID: 1762500391}
   - component: {fileID: 1762500390}
   - component: {fileID: 8601200259030547}
+  - component: {fileID: 8601200259030548}
   m_Layer: 0
   m_Name: Button
   m_TagString: Untagged
@@ -158159,6 +158160,37 @@ MonoBehaviour:
   scroll: {fileID: 1542297488}
   turnPrefab: {fileID: 6245700040705100272, guid: 36f99e82b2cb029428dea593054fef46, type: 3}
   logPrefab: {fileID: 56571375784252168, guid: 5e1821b13e34fd744a012531174b40f0, type: 3}
+--- !u!114 &8601200259030548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1762500388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa9b19d30445e9c4f952d5b21bbf6629, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  startImageObject: {fileID: 0}
+  buttonContent: {fileID: 1762500389}
+  hoverButtonMoveOffset: {x: 0, y: 0, z: 0}
+  hoverButtonScale: {x: 1.1, y: 1.1, z: 1}
+  hoverDuration: 0.2
+  useHoverZRotation: 0
+  hoverRotationTarget: {fileID: 0}
+  hoverZRotationAngle: 5
+  hoverRotationDuration: 0.2
+  hoverScaleOnly: 0
+  toggleClickState: 1
+  keepClickedStateWhenPointerExit: 1
+  usePersistentClickedState: 0
+  clearClickedStateWhenAnotherButtonHovered: 1
+  usePressOnlyClickedState: 0
+  pressOnlyClickPulseDuration: 0
+  hoverHitArea: {fileID: 0}
+  hoverExitPadding: 4
+  hoverExitDelay: 0.05
 --- !u!198 &151107726015684146
 ParticleSystem:
   m_ObjectHideFlags: 56

@@ -475,8 +475,13 @@ public class MonsterSkillEffectService
             return;
         if (wild.Stack >= 3 && runtime.StatusEffects.Exists(status =>
                 status != null && status.EffectId == "E_Frenzy"))
+        {
+            int before = runtime.CurrentHP;
             BattleEffectUtility.HealMonster(caster, 2);
+            BattleEffectInfoFeed.LogMonsterTrait(runtime, "E_Frenzy", BattleLogDetail.Effect("E_Cure", runtime.CurrentHP - before));
+        }
         wild.Stack++;
+        BattleEffectInfoFeed.LogMonsterTrait(runtime, wild.EffectId, $"<color=#FFC978>+1</color>");
         BattleDamageTextPopupUI.ShowStatusChange(caster.transform, wild.EffectId, 1);
         caster.RefreshHUD();
     }

@@ -1319,7 +1319,7 @@ public class BattleActionRunner
             target.Add(index);
     }
 
-    private void TryPlaceResidue(int gridIndex)
+    private void TryPlaceResidue(int gridIndex, MonsterRuntimeData source)
     {
         if (gridIndex < 0)
             return;
@@ -1329,7 +1329,8 @@ public class BattleActionRunner
         if (controller == null)
             return;
 
-        controller.TryPlaceEffect(gridIndex, ResidueGridEffectId);
+        if (controller.TryPlaceEffect(gridIndex, ResidueGridEffectId))
+            BattleEffectInfoFeed.LogMonsterTrait(source, "E_Trail", gridEffect: ResidueGridEffectId);
     }
 
     private bool IsGridEffectBlocked(int gridIndex)
@@ -3119,6 +3120,8 @@ public class BattleActionRunner
             counterCommand.SetExplicitRangeResult(counterRange, counterRange);
 
             // Display reactive monster actions that are not on the timeline.
+            BattleEffectInfoFeed.LogMonsterTrait(draugr.RuntimeData, "E_Counter",
+                GameDataLocalization.MonsterSkillName(counterSkill));
             using var actionLog = BattleEffectInfoFeed.ShowMonster(counterCommand);
             yield return ExecuteMonsterSkill(counterCommand, isCounterAttack: true);
 
@@ -4470,6 +4473,8 @@ public class BattleActionRunner
 
             // 예약 후 다른 유닛이 경로를 막은 경우, 실제로 이동 가능한 지점까지 이동한 뒤
             // 막힌 유닛과 이동한 몬스터 양쪽에 충돌 피해를 적용합니다.
+            if (monster.MainGridIndex != currentGridIndex)
+                BattleEffectInfoFeed.LogExtraMove(monster.RuntimeData);
             ApplyMonsterMoveCrashAfterMovement(monster, moveResolution);
 
             // 블롭은 이동이 완료되면 이동 전 그리드에 잔여물을 남깁니다.
@@ -4477,7 +4482,7 @@ public class BattleActionRunner
             if (monster.RuntimeData != null &&
                 string.Equals(monster.RuntimeData.MonsterId, BlobMonsterId, System.StringComparison.Ordinal))
             {
-                TryPlaceResidue(currentGridIndex);
+                TryPlaceResidue(currentGridIndex, monster.RuntimeData);
             }
 
             hudService.RefreshHUDs();

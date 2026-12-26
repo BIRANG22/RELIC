@@ -185,6 +185,7 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
 // Results can arrive before or after the notification queue creates the row.
 internal sealed class BattleLogDetail
 {
+    internal Relic.Gameplay.Data.MonsterRuntimeData ResistanceSource;
     private readonly string actor;
     private readonly string ownerId;
     private sealed class TargetResult

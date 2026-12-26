@@ -7451,6 +7451,10 @@ MonoBehaviour:
     m_Key: battle.log.used
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215123
+    m_Key: battle.log.slot_locked
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

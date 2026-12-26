@@ -193,6 +193,23 @@ public static class BattleDamageModifierUtility
     internal static int GetWildDamageBonus(MonsterRuntimeData runtime) =>
         Mathf.Max(0, GetStatusStack(runtime?.StatusEffects, "E_Wild"));
 
+    internal static int GetResistanceBonus(MonsterRuntimeData runtime)
+    {
+        if (GetStatusStack(runtime.StatusEffects, "E_Resistance") > 0)
+        {
+            int livingMonsters = 0;
+            foreach (MonsterUnit monster in Object.FindObjectsByType<MonsterUnit>(
+                         FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (monster.RuntimeData != null && !monster.RuntimeData.IsDead)
+                    livingMonsters++;
+
+            if (livingMonsters == 1)
+                return 2;
+        }
+
+        return 0;
+    }
+
     private static float ApplyMonsterAttackerModifiers(
         float damage,
         MonsterRuntimeData runtime)
@@ -203,17 +220,7 @@ public static class BattleDamageModifierUtility
         damage += GetStatusStack(runtime.StatusEffects, "E_Boost");
         damage += GetWildDamageBonus(runtime);
 
-        if (GetStatusStack(runtime.StatusEffects, "E_Resistance") > 0)
-        {
-            int livingMonsters = 0;
-            foreach (MonsterUnit monster in Object.FindObjectsByType<MonsterUnit>(
-                         FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-                if (monster.RuntimeData != null && !monster.RuntimeData.IsDead)
-                    livingMonsters++;
-
-            if (livingMonsters == 1)
-                damage += 2;
-        }
+        damage += GetResistanceBonus(runtime);
 
         return ApplyAttackerModifiers(
             damage,
