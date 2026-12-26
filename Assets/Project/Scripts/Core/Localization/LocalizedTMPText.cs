@@ -52,8 +52,17 @@ public sealed class LocalizedTMPText : MonoBehaviour
             : GameLocalization.Get(key, koreanFallback);
     }
 
+    private object[] formatArguments;
+
+    public void SetFormatArguments(params object[] arguments)
+    {
+        formatArguments = arguments;
+        Refresh();
+    }
+
     public void Configure(string key, string fallback, bool registeredAutomatically)
     {
+        formatArguments = null;
         localizationKey = key ?? string.Empty;
         koreanSource = fallback ?? string.Empty;
         automaticallyRegistered = registeredAutomatically;
@@ -151,9 +160,10 @@ public sealed class LocalizedTMPText : MonoBehaviour
             return;
 
         LocaleTMPFontGuard.PrepareLocalized(target, locale);
-        target.text = string.IsNullOrWhiteSpace(localizationKey)
+        string template = string.IsNullOrWhiteSpace(localizationKey)
             ? koreanSource ?? string.Empty
             : GameLocalization.GetForLocale(localizationKey, koreanSource, locale);
+        target.text = formatArguments == null ? template : GameLocalization.ApplyFormatTemplate(template, formatArguments);
     }
 
     private void DisableLegacyWriter()

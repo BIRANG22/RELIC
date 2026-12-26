@@ -6391,6 +6391,18 @@ MonoBehaviour:
     m_Key: ui.option.frameratelabel.016a21b9
     m_Metadata:
       m_Items: []
+  - m_Id: 51281012765491203
+    m_Key: ui.option.display_mode.borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491204
+    m_Key: ui.option.display_mode.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491202
+    m_Key: ui.option.display_mode.windowed
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309840179228
     m_Key: ui.rewardslot.text.9db470bc
     m_Metadata:

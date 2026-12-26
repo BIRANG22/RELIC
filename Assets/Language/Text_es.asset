@@ -3404,7 +3404,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554328
-    m_Localized: "Restaura un 30 % de PV y reduce la Erosi\xF3n en 10."
+    m_Localized: "Restaura un {0} % de PV y reduce la Erosi\xF3n en {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554330
@@ -5291,6 +5291,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51281012765491201
     m_Localized: "No saldr\xE1s con vida. Que empiece la caza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491202
+    m_Localized: Ventana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491203
+    m_Localized: Sin bordes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491204
+    m_Localized: Pantalla completa
     m_Metadata:
       m_Items: []
   - m_Id: 34952599186939904

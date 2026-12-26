@@ -1352,7 +1352,7 @@ public class RestRoomController : MonoBehaviour
         RestHealTextHoverToggle hover = healButtonRoot.GetComponent<RestHealTextHoverToggle>();
         if (hover == null)
             hover = healButtonRoot.AddComponent<RestHealTextHoverToggle>();
-        hover.Configure(healTextRoot, hoverFadeDuration, meditationButtonRoot);
+        hover.Configure(healTextRoot, hoverFadeDuration, meditationButtonRoot, UpdateRestDescription);
     }
 
     private void SetHealTextVisibleImmediate(bool visible)
@@ -1429,9 +1429,15 @@ public class RestRoomController : MonoBehaviour
     {
         if (healTextRoot == null) return;
         // 회복량 증가 유물의 실제 계산 규칙과 동일하게 기준 생명력에 대한 증가율을 계산합니다.
-        string fallback = $"생명력을 {GetRestEffectiveHealPercentText()}% 회복하고 침식도가 {restErosionReduction} 감소합니다.";
         TMP_Text text = healTextRoot.GetComponentInChildren<TMP_Text>(true);
-        if (text != null) text.text = fallback;
+        if (text == null) return;
+
+        string percent = GetRestEffectiveHealPercentText();
+        if (text.TryGetComponent(out LocalizedTMPText binding) && binding.enabled)
+            binding.SetFormatArguments(percent, restErosionReduction);
+        else
+            text.text = GameLocalization.FormatWithFallback("ui.choicecanvas.heal_text.81a4ef2a",
+                "생명력을 {0}% 회복하고 침식도가 {1} 감소합니다.", percent, restErosionReduction);
     }
 
     public void OnMeditationButtonClicked()
@@ -1974,8 +1980,11 @@ public sealed class RestHealTextHoverToggle : MonoBehaviour, IPointerEnterHandle
     private GameObject otherRestButton;
     private float duration = 0.2f;
 
-    public void Configure(GameObject target, float fadeSeconds, GameObject otherButton)
+    private System.Action beforeShow;
+
+    public void Configure(GameObject target, float fadeSeconds, GameObject otherButton, System.Action refresh = null)
     {
+        beforeShow = refresh;
         if (target == null) return;
         if (!target.activeSelf) target.SetActive(true);
         group = target.GetComponent<CanvasGroup>();
@@ -1991,6 +2000,7 @@ public sealed class RestHealTextHoverToggle : MonoBehaviour, IPointerEnterHandle
         if (otherRestButton != null && otherRestButton.TryGetComponent(out RestHealTextHoverToggle otherHover))
             otherHover.HideImmediately();
 
+        beforeShow?.Invoke();
         FadeTo(1f);
     }
 
