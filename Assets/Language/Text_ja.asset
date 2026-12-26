@@ -7281,6 +7281,58 @@ MonoBehaviour:
     m_Localized: "\u3053\u306E\u6A5F\u80FD\u306F\u307E\u3060\u89E3\u653E\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215110
+    m_Localized: "ダメージ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215111
+    m_Localized: "回復"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215112
+    m_Localized: "追加ダメージ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215113
+    m_Localized: "カルマ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215114
+    m_Localized: "敵全体"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215115
+    m_Localized: "味方全体"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215116
+    m_Localized: "対象なし"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215117
+    m_Localized: "初回移動のマナ消費なし"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215118
+    m_Localized: "移動のマナ消費なし"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215119
+    m_Localized: "被ダメージ軽減"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215120
+    m_Localized: "追加発動"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215121
+    m_Localized: "発動"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215122
+    m_Localized: "使用"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -13,6 +13,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     [Header("Prefab / Parent")]
     [SerializeField] private GameObject battleEffectInfoPrefab;
     [SerializeField] private Transform contentRoot;
+    [SerializeField] private BattleLogPanelUI battleLog;
 
     [Header("Lifetime")]
     [SerializeField, Min(0.1f)] private float displaySeconds = 2f;
@@ -43,9 +44,11 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     [SerializeField] private Sprite turnStartIcon;
 
     // Priority: rune (0), relic (1), other notifications (2).
-    private readonly System.Collections.Generic.List<System.Tuple<string, Sprite, bool, bool, int>> queuedEntries =
-        new System.Collections.Generic.List<System.Tuple<string, Sprite, bool, bool, int>>();
-    private readonly System.Collections.Generic.Dictionary<System.Tuple<string, Sprite, bool, bool, int>, System.Collections.Generic.Queue<System.Action>> entryCallbacks = new();
+    private readonly System.Collections.Generic.List<(string Label, Sprite Icon, bool Enemy,
+        bool DefaultLine, int Priority, int Turn, BattleLogDetail Detail, System.Action Callback)> queuedEntries = new();
+    private BattleLogDetail currentAction;
+    private BattleLogDetail initialPassive;
+
     private Coroutine queueRoutine;
     private int activeEntryCount;
     private float nextEntryTime;
@@ -59,10 +62,8 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     private static bool capturePassiveEffects;
     private static readonly System.Collections.Generic.List<System.Action> pendingInitialActions = new();
     private static readonly System.Collections.Generic.List<int> pendingInitialPriorities = new System.Collections.Generic.List<int>();
-    private static readonly System.Collections.Generic.List<System.Tuple<string, Sprite, bool>> pendingInitialEffects =
-        new System.Collections.Generic.List<System.Tuple<string, Sprite, bool>>();
+    private static readonly System.Collections.Generic.List<(string Label, Sprite Icon, bool Enemy, BattleLogDetail Detail)> pendingInitialEffects = new();
 
-    // Queue an initial passive without applying it until its visible info entry is created.
     public static void ScheduleInitialPassive(SkillMasterData skill, System.Action apply)
     {
         if (apply == null) return;
@@ -77,31 +78,31 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (icon == null && manager?.SkillIconDatabase != null)
             manager.SkillIconDatabase.TryGetIcon(skill.SkillId, out icon);
         string label = GameDataLocalization.SkillName(skill);
+        var detail = new BattleLogDetail(BattleLogDetail.Character(skill.CharacterId), skill.CharacterId);
+        void ApplyPassive()
+        {
+            feed.initialPassive = detail;
+            try { apply(); }
+            finally { feed.initialPassive = null; }
+        }
         if (deferInitialEffects)
         {
-            pendingInitialEffects.Add(System.Tuple.Create(label, icon, false));
+            pendingInitialEffects.Add((label, icon, false, detail));
             pendingInitialPriorities.Add(2);
-            pendingInitialActions.Add(apply);
+            pendingInitialActions.Add(ApplyPassive);
         }
         else
-            feed.SpawnWithCallback(label, icon, false, 2, apply);
+            feed.SpawnWithCallback(label, icon, false, 2, ApplyPassive, detail);
     }
 
-    private void SpawnWithCallback(string label, Sprite icon, bool enemy, int priority, System.Action callback)
+    private void SpawnWithCallback(string label, Sprite icon, bool enemy, int priority, System.Action callback, BattleLogDetail detail)
     {
         if (battleEffectInfoPrefab == null)
         {
             callback?.Invoke();
             return;
         }
-        var entry = System.Tuple.Create(label, icon, enemy, false, priority);
-        if (!entryCallbacks.TryGetValue(entry, out var callbacks))
-        {
-            callbacks = new System.Collections.Generic.Queue<System.Action>();
-            entryCallbacks.Add(entry, callbacks);
-        }
-        callbacks.Enqueue(callback);
-        queuedEntries.Add(entry);
+        queuedEntries.Add((label, icon, enemy, false, priority, 0, detail, callback));
         if (queueRoutine == null && isActiveAndEnabled)
             queueRoutine = StartCoroutine(ProcessEntryQueue());
     }
@@ -110,29 +111,43 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     public static void EndPassiveCapture() { capturePassiveEffects = false; }
 
     // Use the originating skill rather than the status-effect icon/name.
-    public static void ShowPassiveGain(SkillMasterData skill, int amount, bool allies, bool enemies, bool entireGroup)
+    internal static void ShowPassiveGain(SkillMasterData skill, int amount, string owner, string effect, BattleLogDetail targets = null, bool enemies = false)
     {
-        if (!capturePassiveEffects || skill == null || amount <= 0) return;
+        if (skill == null || amount <= 0) return;
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null) return;
         Sprite icon = skill.Icon;
         DataManager manager = DataManager.Instance;
         if (icon == null && manager != null && manager.SkillIconDatabase != null)
             manager.SkillIconDatabase.TryGetIcon(skill.SkillId, out icon);
-        string name = GameDataLocalization.SkillName(skill);
-        feed.Spawn(name, icon, enemies);
+        if (feed.initialPassive == null && !capturePassiveEffects) return;
+        var detail = feed.initialPassive ?? new BattleLogDetail(BattleLogDetail.Character(owner), owner);
+        if (targets != null) detail.Merge(targets);
+        else detail.Add(owner, "", BattleLogDetail.Effect(effect, amount));
+        if (feed.initialPassive == null && capturePassiveEffects)
+            feed.Spawn(GameDataLocalization.SkillName(skill), icon, enemies, detail: detail);
     }
 
-    public static void ShowHealthRecovery(int amount, bool party = false)
+    public static void ShowHealthRecovery(int amount, Component target)
     {
         if (amount <= 0) return;
         BattleEffectInfoFeed feed = FindFeed();
+        Report(target, "회복", amount);
+        var monster = (target as Relic.Gameplay.Monster.MonsterUnit)?.RuntimeData;
+        var detail = new BattleLogDetail(monster?.GetDisplayName() ?? BattleLogDetail.Character((target as BattleCharacter)?.RuntimeData?.CharacterId));
+        detail.Add(null, "", BattleLogDetail.Effect("회복", amount));
         if (feed != null)
-            feed.Spawn(GameLocalization.Get("battle.effect_info.health_recovery", "?? ??"), feed.healthRecoveryIcon);
+            feed.Spawn(GameLocalization.Get("battle.effect_info.health_recovery", "체력 회복"), feed.healthRecoveryIcon, detail: detail);
     }
 
     public static void BeginInitialEffects()
     {
+        var feed = FindFeed();
+        if (feed != null)
+        {
+            feed.currentAction = null;
+            if (feed.battleLog != null) feed.battleLog.ResetBattle();
+        }
         shownEnemyRelicsByTurn.Clear();
         suppressedEquipmentStatuses.Clear();
         pendingInitialEffects.Clear();
@@ -159,9 +174,9 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
                     var entry = pendingInitialEffects[i];
                     System.Action callback = i < pendingInitialActions.Count ? pendingInitialActions[i] : null;
                     if (callback != null)
-                        feed.SpawnWithCallback(entry.Item1, entry.Item2, entry.Item3, priority, callback);
+                        feed.SpawnWithCallback(entry.Label, entry.Icon, entry.Enemy, priority, callback, entry.Detail);
                     else
-                        feed.Spawn(entry.Item1, entry.Item2, entry.Item3, false, priority);
+                        feed.Spawn(entry.Label, entry.Icon, entry.Enemy, false, priority, detail: entry.Detail);
                 }
             }
         }
@@ -184,6 +199,63 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
 
     private void OnEnable() => BattleRelicEffectEvents.Applied += ShowRelicResult;
 
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object,
+        System.Collections.Generic.Dictionary<(string, string), BattleLogDetail>> relicDetails = new();
+
+    private BattleLogDetail CollectRelicResult(BattleRelicEffectResult result, RelicData relic)
+    {
+        var activation = BattleRelicEffectEvents.CurrentActivation;
+        var entries = activation == null ? null : relicDetails.GetOrCreateValue(activation);
+        var key = (result.OwnerCharacterId, result.RelicId);
+        if (entries == null || !entries.TryGetValue(key, out var detail))
+        {
+            detail = new BattleLogDetail(BattleLogDetail.Character(result.OwnerCharacterId), result.OwnerCharacterId);
+            if (entries != null) entries[key] = detail;
+            if (result.Enemy)
+            {
+                int living = 0;
+                foreach (var monster in Object.FindObjectsByType<Relic.Gameplay.Monster.MonsterUnit>(FindObjectsSortMode.None))
+                    if (monster.RuntimeData != null && !monster.RuntimeData.IsDead) living++;
+                if (living > 1 || relic.EffectIds?.Contains("All_Enemy") == true)
+                    detail.Group(living, true);
+            }
+        }
+        detail.Add(result.TargetId, BattleLogDetail.Unit(result.TargetId, result.Enemy),
+            RelicResultText(relic, result));
+        return detail;
+    }
+
+    private static string RelicResultText(RelicData relic, BattleRelicEffectResult result)
+    {
+        if (result.EffectId == BattleEquipmentEffectService.FirstMoveFree)
+            return GameLocalization.Get("battle.log.first_move_free", "첫 이동 마나 소모 없음");
+        if (result.EffectId == BattleEquipmentEffectService.ExclusiveFreeMove)
+            return GameLocalization.Get("battle.log.free_move", "이동 마나 소모 없음");
+        if (result.EffectId == BattleEquipmentEffectService.FlatDamageReduction)
+            return GameLocalization.Get("battle.log.damage_reduced", "받는 피해 감소") +
+                $" <color=#FFC978>{result.SourceContribution}</color>";
+        if (result.EffectId == BattleEquipmentEffectService.Slot3Repeat)
+            return GameLocalization.Get("battle.log.repeat", "추가 발동") +
+                $" <color=#FFC978>{result.SourceContribution}</color>";
+        var effect = DataManager.Instance?.EffectDatabase?.Get(result.EffectId);
+        if (effect != null && (effect.Name == relic.Name ||
+            GameDataLocalization.EffectName(effect) == GameDataLocalization.RelicName(relic)))
+            return GameLocalization.Get("battle.log.triggered", "발동");
+        if (effect != null && result.EffectId is "E_Forced_Move_Immune" or "E_Crash_Damage_Immune" or
+            "E_Grid_Effect_Immune" or "E_Healing_Blocked")
+            return GameDataLocalization.EffectName(effect);
+        return BattleLogDetail.Effect(result.EffectId, result.SourceContribution);
+    }
+
+    internal static void LogConsumable(CompoundData item, BattleLogDetail detail)
+    {
+        var feed = FindFeed();
+        if (feed == null || feed.battleLog == null) return;
+        Sprite icon = null;
+        DataManager.Instance?.RelicIconDatabase?.TryGetIcon(item.CompoundId, out icon);
+        feed.battleLog.Append(0, GameDataLocalization.CompoundName(item), icon, Color.white, AllyLineColor, detail);
+    }
+
     private void ShowRelicResult(BattleRelicEffectResult result)
     {
         var manager = DataManager.Instance;
@@ -195,6 +267,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         explicitStatusAmounts.TryGetValue(statusKey, out int alreadyReported);
         explicitStatusAmounts[statusKey] = RuneEffectRules.SaturatingAdd(alreadyReported, Mathf.Max(0, result.SourceContribution));
         string label = GameDataLocalization.RelicName(relic);
+        var detail = CollectRelicResult(result, relic);
         bool damageRelic = IsDamageRelic(result.EffectId);
         // Keep per-effect status accounting above and numeric/icon callbacks below intact.
         bool nameOnly = !damageRelic && result.EffectId != "ManaRecovery" &&
@@ -238,16 +311,16 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             return;
         if (deferInitialEffects)
         {
-            pendingInitialEffects.Add(System.Tuple.Create(label, icon, result.Enemy));
+            pendingInitialEffects.Add((label, icon, result.Enemy, detail));
             pendingInitialPriorities.Add(1);
             pendingInitialActions.Add(play);
         }
         else if (damageRelic)
         {
             play();
-            Spawn(label, icon, result.Enemy, false, 1);
+            Spawn(label, icon, result.Enemy, false, 1, detail: detail);
         }
-        else SpawnWithCallback(label, icon, result.Enemy, 1, play);
+        else SpawnWithCallback(label, icon, result.Enemy, 1, play, detail);
     }
 
     private static bool IsDamageRelic(string effectId) =>
@@ -275,7 +348,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         BattleRelicEffectEvents.Applied -= ShowRelicResult;
         explicitStatusAmounts.Clear();
         queuedEntries.Clear();
-        entryCallbacks.Clear();
+        currentAction = null;
         queueRoutine = null;
         activeEntryCount = 0;
         nextEntryTime = 0f;
@@ -284,7 +357,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     private void OnDestroy()
     {
         queuedEntries.Clear();
-        entryCallbacks.Clear();
+        currentAction = null;
         if (instance == this) instance = null;
     }
 
@@ -304,31 +377,111 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         return null;
     }
 
-    public static void ShowPlayer(PlayerReservedCommand command)
+    // Unity interleaves simultaneous commands and their nested coroutines on the same thread.
+    // Restore the previous log context before yielding control, including on exceptions.
+    internal static IEnumerator TrackAction(IEnumerator routine, BattleLogDetail context = null)
     {
-        if (command == null) return;
-        BattleEffectInfoFeed feed = FindFeed();
-        if (feed == null) return;
+        while (routine != null)
+        {
+            var feed = instance;
+            var previous = feed != null ? feed.currentAction : null;
+            object step;
+            try
+            {
+                if (feed != null) feed.currentAction = context;
+                if (!routine.MoveNext()) yield break;
+                step = routine.Current;
+                if (feed != null) context = feed.currentAction;
+            }
+            finally
+            {
+                if (feed != null) feed.currentAction = previous;
+            }
+            yield return step is IEnumerator nested && !(step is CustomYieldInstruction)
+                ? TrackAction(nested, context) : step;
+        }
+    }
 
+    private sealed class ActionScope : System.IDisposable
+    {
+        private readonly BattleEffectInfoFeed feed;
+        private readonly BattleLogDetail parent;
+        private readonly BattleLogDetail detail;
+        private readonly bool attack;
+
+        internal ActionScope(BattleEffectInfoFeed feed, BattleLogDetail detail, bool attack)
+        {
+            this.feed = feed;
+            parent = feed.currentAction;
+            feed.currentAction = this.detail = detail;
+            this.attack = attack;
+        }
+
+        public void Dispose()
+        {
+            if (feed == null || feed.currentAction != detail) return;
+            feed.currentAction = parent;
+            if (attack) detail.FinishAttack();
+        }
+    }
+
+    internal static BattleLogDetail ActiveResult => instance != null ? instance.currentAction : null;
+
+    internal static void Report(Component unit, string effect, int amount)
+    {
+        if (instance == null || instance.currentAction == null || unit == null) return;
+        var player = (unit as BattleCharacter)?.RuntimeData;
+        var monster = (unit as Relic.Gameplay.Monster.MonsterUnit)?.RuntimeData;
+        if (player == null && monster == null) return;
+        string id = player?.CharacterId ?? monster.RuntimeId;
+        string target = monster?.GetDisplayName() ?? BattleLogDetail.Character(id);
+        instance.currentAction.Add(id, target, BattleLogDetail.Effect(effect, amount), effect == "피해");
+    }
+
+    internal static void ReportPeriodic(Component unit, string effectId, int damage)
+    {
+        var feed = instance;
+        if (feed == null || feed.battleLog == null || damage <= 0) return;
+        var monster = (unit as Relic.Gameplay.Monster.MonsterUnit)?.RuntimeData;
+        var player = (unit as BattleCharacter)?.RuntimeData;
+        string target = monster?.GetDisplayName() ?? BattleLogDetail.Character(player?.CharacterId);
+        var detail = new BattleLogDetail(target);
+        detail.Add(null, "", BattleLogDetail.Effect("피해", damage), true);
+        var manager = DataManager.Instance;
+        if (manager?.EffectDatabase == null || !manager.EffectDatabase.TryGet(effectId, out var effect) || effect == null) return;
+        Sprite icon = null;
+        manager.StatusEffectIconDatabase?.TryGetIcon(effectId, out icon);
+        try { feed.battleLog.Append(0, GameDataLocalization.EffectName(effect), icon, Color.white,
+            monster != null ? EnemyLineColor : AllyLineColor, detail); }
+        catch (System.Exception ex) { Debug.LogException(ex, feed); }
+    }
+
+    public static System.IDisposable ShowPlayer(PlayerReservedCommand command)
+    {
+        if (command == null) return null;
+        BattleEffectInfoFeed feed = FindFeed();
+        if (feed == null) return null;
+
+        var detail = new BattleLogDetail(BattleLogDetail.Character(command.CharacterId), command.CharacterId);
         // Facing flip is a separate action, even when its move index is populated.
         if (command.IsFacingFlipCommand)
         {
             Sprite flipActionIcon = feed.flipIcon;
             if (flipActionIcon == null && DataManager.Instance != null && DataManager.Instance.ActionTypeIconDatabase != null)
                 DataManager.Instance.ActionTypeIconDatabase.TryGetIcon("Flip", out flipActionIcon);
-            feed.Spawn(GameLocalization.Get("battle.action.flip.name", "??"), flipActionIcon);
-            return;
+            feed.Spawn(GameLocalization.Get("battle.action.flip.name", "전환"), flipActionIcon, detail: detail);
+            return null;
         }
 
         bool move = command.ReservedMoveGridIndex >= 0;
         if (move)
         {
-            feed.Spawn(GameLocalization.Get("common.move", "??"), feed.GetMoveIcon());
-            return;
+            feed.Spawn(GameLocalization.Get("common.move", "이동"), feed.GetMoveIcon(), detail: detail);
+            return null;
         }
 
         SkillMasterData skill = command.SkillData;
-        if (skill == null) return;
+        if (skill == null) return null;
         Sprite icon = skill.Icon;
         if (icon == null && DataManager.Instance != null &&
             DataManager.Instance.SkillIconDatabase != null)
@@ -336,14 +489,15 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
 
         string label = GameDataLocalization.SkillName(skill);
 
-        feed.Spawn(label, icon);
+        feed.Spawn(label, icon, detail: detail);
+        return new ActionScope(feed, detail, skill.TimelineNotation == TimelineActionType.Attack || skill.SkillType == SkillType.Attack);
     }
 
-    public static void ShowMonster(MonsterReservedCommand command)
+    public static System.IDisposable ShowMonster(MonsterReservedCommand command)
     {
-        if (command == null || command.SkillData == null) return;
+        if (command == null || command.SkillData == null) return null;
         BattleEffectInfoFeed feed = FindFeed();
-        if (feed == null) return;
+        if (feed == null) return null;
 
         MonsterSkillData skill = command.SkillData;
         bool move = skill.TimelineNotation == TimelineActionType.Move ||
@@ -357,9 +511,11 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (move && icon == null) icon = feed.GetMoveIcon();
 
         string label = move
-            ? GameLocalization.Get("common.move", "??")
+            ? GameLocalization.Get("common.move", "이동")
             : GameDataLocalization.MonsterSkillName(skill);
-        feed.Spawn(label, icon, true);
+        var detail = new BattleLogDetail(command.UserRuntime.GetDisplayName(), command.UserRuntime.RuntimeId);
+        feed.Spawn(label, icon, true, detail: detail);
+        return new ActionScope(feed, detail, skill.TimelineNotation == TimelineActionType.Attack);
     }
 
     [Header("Recovery Icons")]
@@ -377,20 +533,22 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null) return;
         string label = mana
-            ? GameLocalization.Get("battle.effect_info.mana_recovery", "?? ??")
+            ? GameLocalization.Get("battle.effect_info.mana_recovery", "마나 회복")
             : party
-                ? GameLocalization.Get("battle.effect_info.party_karma_recovery", "?? ??? ??")
-                : GameLocalization.Get("battle.effect_info.karma_recovery", "??? ??");
-        feed.Spawn(label, mana ? feed.manaRecoveryIcon : feed.karmaRecoveryIcon);
+                ? GameLocalization.Get("battle.effect_info.party_karma_recovery", "파티 카르마 회복")
+                : GameLocalization.Get("battle.effect_info.karma_recovery", "카르마 회복");
+        var detail = new BattleLogDetail(party ? GameLocalization.Get("battle.log.all_allies", "모든 아군") : "");
+        detail.Add(null, "", BattleLogDetail.Effect("회복", amount));
+        feed.Spawn(label, mana ? feed.manaRecoveryIcon : feed.karmaRecoveryIcon, detail: detail);
     }
 
-    public static void ShowErosionDamage()
+    internal static void ShowErosionDamage(BattleLogDetail detail)
     {
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null) return;
         feed.Spawn(
-            GameLocalization.Get("battle.effect_info.erosion_damage", "??? ??"),
-            feed.erosionDamageIcon, false, true, 4);
+            GameLocalization.Get("battle.effect_info.erosion_damage", "침식도 피해"),
+            feed.erosionDamageIcon, false, true, 4, detail: detail);
     }
 
     // Automatic mana regeneration is intentionally excluded from the feed.
@@ -400,7 +558,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         BattleEffectInfoFeed feed = FindFeed();
         if (feed != null)
             feed.Spawn(
-                GameLocalization.Get("battle.effect_info.party_karma_recovery", "?? ??? ??"),
+                GameLocalization.Get("battle.effect_info.party_karma_recovery", "파티 카르마 회복"),
                 feed.karmaRecoveryIcon);
     }
 
@@ -458,8 +616,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null) return;
         var after = CaptureStatusSnapshot(false);
-        var shownRunes = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
-        var shownRelics = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        var sources = new System.Collections.Generic.Dictionary<string, BattleLogDetail>(System.StringComparer.OrdinalIgnoreCase);
         foreach (var entry in after)
         {
             before.TryGetValue(entry.Key, out int oldValue);
@@ -471,20 +628,23 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             string effectId = entry.Key.Substring(separator + 1);
             if (IsEnemyStatusKey(entry.Key) && suppressedEquipmentStatuses.Contains(effectId))
                 continue;
-            string sourceRuneId = FindSourceRune(entry.Key, effectId);
-            if (!string.IsNullOrWhiteSpace(sourceRuneId))
+            string targetId = entry.Key.Substring(0, separator);
+            bool enemy = IsEnemyStatusKey(entry.Key);
+            string rune = FindSourceRune(entry.Key, effectId);
+            string source = !string.IsNullOrWhiteSpace(rune) ? rune : FindSourceRelic(entry.Key, effectId);
+            bool equipment = !string.IsNullOrWhiteSpace(source);
+            if (!equipment || !sources.TryGetValue(source, out var detail))
             {
-                if (shownRunes.Add(sourceRuneId))
-                    ShowRune(sourceRuneId, IsEnemyStatusKey(entry.Key));
-                continue;
+                detail = new BattleLogDetail();
+                if (equipment)
+                {
+                    sources.Add(source, detail);
+                    if (!string.IsNullOrWhiteSpace(rune)) ShowRune(source, enemy, detail);
+                    else ShowRelic(source, enemy, detail);
+                }
             }
-            string sourceRelicId = FindSourceRelic(entry.Key, effectId);
-            if (!string.IsNullOrWhiteSpace(sourceRelicId))
-            {
-                if (shownRelics.Add(sourceRelicId))
-                    ShowRelic(sourceRelicId, IsEnemyStatusKey(entry.Key));
-                continue;
-            }
+            detail.Add(targetId, BattleLogDetail.Unit(targetId, enemy), BattleLogDetail.Effect(effectId, gained));
+            if (equipment) continue;
             string effectName = effectId;
             Sprite icon = null;
             DataManager manager = DataManager.Instance;
@@ -496,7 +656,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
                 if (manager.StatusEffectIconDatabase != null)
                     manager.StatusEffectIconDatabase.TryGetIcon(effectId, out icon);
             }
-            feed.Spawn(effectName, icon, IsEnemyStatusKey(entry.Key));
+            feed.Spawn(effectName, icon, IsEnemyStatusKey(entry.Key), detail: detail);
         }
         suppressedEquipmentStatuses.Clear();
         feed.explicitStatusAmounts.Clear();
@@ -554,7 +714,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         return false;
     }
 
-    public static void ShowRune(string runeId, bool enemy = false)
+    internal static void ShowRune(string runeId, bool enemy = false, BattleLogDetail detail = null)
     {
         BattleEffectInfoFeed feed = FindFeed();
         DataManager manager = DataManager.Instance;
@@ -564,7 +724,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         Sprite icon = null;
         if (manager.RuneIconDatabase != null)
             manager.RuneIconDatabase.TryGetIcon(rune.RuneId, out icon);
-        feed.Spawn(GameDataLocalization.RuneName(rune), icon, enemy, false, 0);
+        feed.Spawn(GameDataLocalization.RuneName(rune), icon, enemy, false, 0, detail: detail);
     }
 
     // Identify the equipped relic only when the recorded source matches that relic.
@@ -608,7 +768,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         return null;
     }
 
-    public static void ShowRelic(string relicId, bool enemy = false)
+    internal static void ShowRelic(string relicId, bool enemy = false, BattleLogDetail detail = null)
     {
         BattleEffectInfoFeed feed = FindFeed();
         DataManager manager = DataManager.Instance;
@@ -618,7 +778,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         Sprite icon = null;
         if (manager.RelicIconDatabase != null)
             manager.RelicIconDatabase.TryGetIcon(relic.FragmentId, out icon);
-        feed.Spawn(GameDataLocalization.RelicName(relic), icon, enemy, false, 1);
+        feed.Spawn(GameDataLocalization.RelicName(relic), icon, enemy, false, 1, detail: detail);
     }
 
     private static bool IsEnemyStatusKey(string key)
@@ -645,11 +805,15 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
 
     /// <summary>?? ?? ??? ??? ?? Line ???? ?????.</summary>
     /// <summary>?? ?? ? ?? ??? ??? ?? ? ? ?????.</summary>
-    public static void ShowCollision(bool enemy)
+    public static System.IDisposable ShowCollision(bool enemy, Component moving)
     {
-        BattleEffectInfoFeed feed = FindFeed();
-        if (feed == null) return;
-        feed.Spawn(GameLocalization.Get("battle.effect_info.collision", "??"), feed.collisionIcon, enemy, false, 3);
+        var feed = FindFeed();
+        if (feed == null) return null;
+        var monster = (moving as Relic.Gameplay.Monster.MonsterUnit)?.RuntimeData;
+        string id = monster?.RuntimeId ?? (moving as BattleCharacter)?.RuntimeData?.CharacterId;
+        var detail = new BattleLogDetail(monster?.GetDisplayName() ?? BattleLogDetail.Character(id), id);
+        feed.Spawn(GameLocalization.Get("battle.effect_info.collision", "충돌"), feed.collisionIcon, enemy, false, 3, detail: detail);
+        return new ActionScope(feed, detail, false);
     }
 
     public static void ShowTurnStart(int turnNumber)
@@ -664,26 +828,26 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             feed.Spawn(
                 GameLocalization.FormatWithFallback(
                     "battle.effect_info.turn_start_format",
-                    "{0}?",
+                    "{0}턴",
                     turnNumber),
                 feed.turnStartIcon,
                 false,
-                true);
+                true, turnNumber: turnNumber);
         }
         finally { deferInitialEffects = wasDeferred; }
     }
 
-    private void Spawn(string label, Sprite icon, bool enemy = false, bool defaultLineColor = false, int initialPriority = 2)
+    private void Spawn(string label, Sprite icon, bool enemy = false, bool defaultLineColor = false, int initialPriority = 2, int turnNumber = 0, BattleLogDetail detail = null)
     {
         if (deferInitialEffects)
         {
-            pendingInitialEffects.Add(System.Tuple.Create(label, icon, enemy));
+            pendingInitialEffects.Add((label, icon, enemy, detail));
             pendingInitialPriorities.Add(initialPriority);
             pendingInitialActions.Add(null);
             return;
         }
         if (battleEffectInfoPrefab == null) return;
-        queuedEntries.Add(System.Tuple.Create(label, icon, enemy, defaultLineColor, initialPriority));
+        queuedEntries.Add((label, icon, enemy, defaultLineColor, initialPriority, turnNumber, detail, null));
         if (queueRoutine == null && isActiveAndEnabled)
             queueRoutine = StartCoroutine(ProcessEntryQueue());
     }
@@ -703,30 +867,25 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             // Reorder only pending equipment alerts. Already displayed entries
             // cannot be reordered, and unrelated actions retain FIFO order.
             int index = 0;
-            if (queuedEntries[0].Item5 <= 1)
+            if (queuedEntries[0].Priority <= 1)
             {
                 for (int i = 1; i < queuedEntries.Count; i++)
                 {
-                    if (queuedEntries[i].Item5 > 1) break;
-                    if (queuedEntries[i].Item5 < queuedEntries[index].Item5)
+                    if (queuedEntries[i].Priority > 1) break;
+                    if (queuedEntries[i].Priority < queuedEntries[index].Priority)
                         index = i;
                 }
             }
             var entry = queuedEntries[index];
             queuedEntries.RemoveAt(index);
-            CreateEntry(entry.Item1, entry.Item2, entry.Item3, entry.Item4, entry.Item5);
-            if (entryCallbacks.TryGetValue(entry, out var callbacks) && callbacks.Count > 0)
-            {
-                System.Action onShown = callbacks.Dequeue();
-                if (callbacks.Count == 0) entryCallbacks.Remove(entry);
-                onShown?.Invoke();
-            }
+            CreateEntry(entry.Label, entry.Icon, entry.Enemy, entry.DefaultLine, entry.Priority, entry.Turn, entry.Detail);
+            entry.Callback?.Invoke();
             nextEntryTime = Time.unscaledTime + entryInterval;
         }
         queueRoutine = null;
     }
 
-    private void CreateEntry(string label, Sprite icon, bool enemy, bool defaultLineColor, int category)
+    private void CreateEntry(string label, Sprite icon, bool enemy, bool defaultLineColor, int category, int turnNumber, BattleLogDetail detail)
     {
         Transform parent = contentRoot != null ? contentRoot : transform;
         GameObject item = Instantiate(battleEffectInfoPrefab, parent, false);
@@ -740,15 +899,17 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             Behaviour localized = nameTransform.GetComponent("LocalizedTMPText") as Behaviour;
             if (localized != null) localized.enabled = false;
         }
+        Color? lineColor = null;
         Transform lineTransform = FindChild(item.transform, "Line");
         if (lineTransform != null)
         {
             Graphic lineGraphic = lineTransform.GetComponent<Graphic>();
             if (lineGraphic != null && !defaultLineColor && category != 4)
-                lineGraphic.color = category == 0 ? runeLineColor
+                lineColor = category == 0 ? runeLineColor
                     : category == 1 ? relicLineColor
                     : category == 3 ? collisionLineColor
                     : enemy ? EnemyLineColor : AllyLineColor;
+            if (lineColor.HasValue) lineGraphic.color = lineColor.Value;
         }
         Transform iconTransform = FindChild(item.transform, "Icon");
         if (iconTransform != null)
@@ -761,8 +922,15 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
                 image.enabled = icon != null;
             }
         }
-        while (parent.childCount > maxVisibleEntries)
-            Destroy(parent.GetChild(0).gameObject);
+        // Destroy is deferred until end of frame. Bound the loop even during bursts.
+        int overflow = parent.childCount - maxVisibleEntries;
+        for (int i = 0; i < overflow; i++)
+            Destroy(parent.GetChild(i).gameObject);
+        if (battleLog != null)
+        {
+            try { battleLog.Append(turnNumber, label, icon, category == 4 ? erosionDamageIconColor : Color.white, lineColor, detail); }
+            catch (System.Exception ex) { Debug.LogException(ex, battleLog); }
+        }
         activeEntryCount++;
         StartCoroutine(AnimateLifetimeTracked(item));
     }

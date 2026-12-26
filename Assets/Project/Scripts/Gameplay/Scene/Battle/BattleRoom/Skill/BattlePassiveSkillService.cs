@@ -164,7 +164,7 @@ public class BattlePassiveSkillService
         {
             int beforeShield = runtime.CurrentShield;
             ApplyArmorToPlayer(runtime, runtime, passiveSkill, appliedValue);
-            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, runtime.CurrentShield - beforeShield, false, false, false);
+            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, runtime.CurrentShield - beforeShield, runtime.CharacterId, effectId);
             return;
         }
 
@@ -187,7 +187,7 @@ public class BattlePassiveSkillService
                     runtime.StatusEffects = new List<StatusEffectRuntimeData>();
                 BattleEffectUtility.AddOrStackStatus(runtime.StatusEffects, effectId, finalStack);
             }
-            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, false, false, false);
+            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, runtime.CharacterId, effectId);
             return;
         }
 
@@ -204,7 +204,7 @@ public class BattlePassiveSkillService
             runtime.StatusEffects = new System.Collections.Generic.List<StatusEffectRuntimeData>();
 
         runtime.StatusEffects.Add(status);
-        BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, false, false, false);
+        BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, runtime.CharacterId, effectId);
 
         RelicTrace.Log(
             $"[Passive] Status / Character:{runtime.CharacterId} / " +
@@ -232,6 +232,7 @@ public class BattlePassiveSkillService
             FindObjectsSortMode.None);
 
         int appliedCount = 0;
+        var targets = new BattleLogDetail();
         int livingCount = 0;
         for (int i = 0; i < monsters.Length; i++)
             if (monsters[i] != null && monsters[i].RuntimeData != null && !monsters[i].RuntimeData.IsDead) livingCount++;
@@ -241,7 +242,10 @@ public class BattlePassiveSkillService
             if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
                 continue;
 
+            int before = BattleEquipmentEffectService.RelicStatusStack(monster.RuntimeData.StatusEffects, effectId);
             BattleEffectUtility.AddStatusToMonster(monster, effectId, finalStack, 1, ownerRuntime);
+            int gain = BattleEquipmentEffectService.RelicStatusStack(monster.RuntimeData.StatusEffects, effectId) - before;
+            if (gain > 0) targets.Add(monster.RuntimeData.RuntimeId, monster.RuntimeData.GetDisplayName(), BattleLogDetail.Effect(effectId, gain));
             appliedCount++;
 
             RelicTrace.Log(
@@ -249,8 +253,9 @@ public class BattlePassiveSkillService
                 $"Target:{monster.RuntimeData.RuntimeId} / Skill:{passiveSkill.SkillId} / " +
                 $"Effect:{effectId} / Stack:{finalStack}");
         }
+        targets.Group(livingCount, true);
         if (appliedCount > 0)
-            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, false, true, appliedCount == livingCount);
+            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, ownerRuntime.CharacterId, effectId, targets, true);
     }
 
     private static void ApplyEffectToAllLivingPlayers(
@@ -264,6 +269,8 @@ public class BattlePassiveSkillService
             FindObjectsSortMode.None);
 
         int appliedCount = 0;
+        var targets = new BattleLogDetail();
+        int living = 0;
         int displayedGain = 0;
         for (int i = 0; i < characters.Length; i++)
         {
@@ -273,6 +280,7 @@ public class BattlePassiveSkillService
             if (targetRuntime == null || targetRuntime.IsDead)
                 continue;
 
+            living++;
             if (effectId == "E_Armor")
             {
                 int beforeShield = targetRuntime.CurrentShield;
@@ -281,6 +289,7 @@ public class BattlePassiveSkillService
                 if (gainedArmor > 0)
                 {
                     appliedCount++;
+                    targets.Add(targetRuntime.CharacterId, BattleLogDetail.Character(targetRuntime.CharacterId), BattleLogDetail.Effect(effectId, gainedArmor));
                     displayedGain = Mathf.Max(displayedGain, gainedArmor);
                 }
                 continue;
@@ -294,7 +303,10 @@ public class BattlePassiveSkillService
             if (finalStack <= 0)
                 continue;
 
+            int before = BattleEquipmentEffectService.RelicStatusStack(targetRuntime.StatusEffects, effectId);
             BattleEffectUtility.AddStatusToPlayer(character, effectId, finalStack, 1);
+            int gain = BattleEquipmentEffectService.RelicStatusStack(targetRuntime.StatusEffects, effectId) - before;
+            if (gain > 0) targets.Add(targetRuntime.CharacterId, BattleLogDetail.Character(targetRuntime.CharacterId), BattleLogDetail.Effect(effectId, gain));
             appliedCount++;
             displayedGain = Mathf.Max(displayedGain, finalStack);
         }
@@ -302,8 +314,9 @@ public class BattlePassiveSkillService
         // A party-wide passive is one activation, even when equipment modifies
         // the actual gain differently for each ally. Keep each target's effect
         // unchanged, but enqueue only one BattleEffectInfo notification.
+        targets.Group(living, false);
         if (appliedCount > 0)
-            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, displayedGain, true, false, true);
+            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, displayedGain, ownerRuntime.CharacterId, effectId, targets);
     }
 
     private static void ApplyArmorToPlayer(

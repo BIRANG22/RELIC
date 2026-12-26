@@ -171,8 +171,11 @@ public static class BattleEffectUtility
 
         int original = GetRepeatedValue(stack, count);
         int total = effectId == "E_Boost" ? BattleEquipmentEffectService.ModifyRelicAllyBoost(sourceOwner, target.RuntimeData, original) : original;
+        int prior = BattleEquipmentEffectService.RelicStatusStack(target.RuntimeData.StatusEffects, effectId);
         if (AddOrStackStatus(target.RuntimeData.StatusEffects, effectId, total, 1, sourceOwner?.CharacterId))
         {
+            int applied = BattleEquipmentEffectService.RelicStatusStack(target.RuntimeData.StatusEffects, effectId) - prior;
+            if (applied > 0) BattleEffectInfoFeed.Report(target, effectId, applied);
             BattleDamageTextPopupUI.ShowStatusChange(target.transform, effectId, total);
             if (effectId == "E_Boost") BattleEquipmentEffectService.RecordRelicAllyBoost(sourceOwner, target.RuntimeData, original, total);
             PlayStatusVfx(ResolveUnitAnimator(target), effectId);
@@ -218,6 +221,7 @@ public static class BattleEffectUtility
 
         if (applied)
         {
+            BattleEffectInfoFeed.Report(target, effectId, total);
             BattleDamageTextPopupUI.TryShowStatusChange(target.transform, effectId, total);
             PlayStatusVfx(ResolveUnitAnimator(target), effectId);
         }
@@ -232,7 +236,9 @@ public static class BattleEffectUtility
         int damage = BattleStatusEffectService.ConsumeBleedMoveStep(target.RuntimeData.StatusEffects);
         if (damage <= 0) return;
         BattleDamageTextPopupUI.ShowStatusChange(target.transform, "E_Bleed", -1);
+        int beforeBleed = target.RuntimeData.CurrentHP;
         StatusDamagePlayer(target, damage);
+        BattleEffectInfoFeed.ReportPeriodic(target, "E_Bleed", beforeBleed - target.RuntimeData.CurrentHP);
         if (target.RuntimeData.IsDead) ResolveUnitAnimator(target)?.PlayDead();
     }
 
@@ -243,7 +249,9 @@ public static class BattleEffectUtility
         int damage = BattleStatusEffectService.ConsumeBleedMoveStep(target.RuntimeData.StatusEffects);
         if (damage <= 0) return;
         BattleDamageTextPopupUI.ShowStatusChange(target.transform, "E_Bleed", -1);
+        int beforeBleed = target.RuntimeData.CurrentHP;
         StatusDamageMonster(target, damage);
+        BattleEffectInfoFeed.ReportPeriodic(target, "E_Bleed", beforeBleed - target.RuntimeData.CurrentHP);
         if (target.RuntimeData.IsDead) HandleRelicKill(BattleEquipmentEffectService.FindRelicOwner(source), target, true);
     }
 
@@ -347,6 +355,7 @@ public static class BattleEffectUtility
 
         if (target.RuntimeData.CurrentHP < hpBefore) target.RuntimeData.RelicLostHP = true;
         BattlePlayerIncapacitationService.Resolve(target.RuntimeData, hpBefore);
+        BattleEffectInfoFeed.Report(target, "피해", hpDamage + shieldDamage);
         BattleDamageTextPopupUI.ShowDamageWithArmorLoss(target.transform, hpDamage, shieldDamage);
 
         OnPlayerDamaged?.Invoke(target);
@@ -392,6 +401,7 @@ public static class BattleEffectUtility
         BossPhaseTransition.TryQueueIfDefeated(target);
 
         int hpDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
+        BattleEffectInfoFeed.Report(target, "피해", hpDamage + shieldDamage);
         BattleDamageTextPopupUI.ShowDamageWithArmorLoss(target.transform, hpDamage, shieldDamage, showDamagePopup);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
@@ -474,6 +484,7 @@ public static class BattleEffectUtility
 
         if (target.RuntimeData.CurrentHP < hpBefore) target.RuntimeData.RelicLostHP = true;
         BattlePlayerIncapacitationService.Resolve(target.RuntimeData, hpBefore);
+        BattleEffectInfoFeed.Report(target, "피해", shownDamage);
         BattleDamageTextPopupUI.Show(target.transform, shownDamage);
 
         OnPlayerDamaged?.Invoke(target);
@@ -510,6 +521,7 @@ public static class BattleEffectUtility
         BossPhaseTransition.TryQueueIfDefeated(target);
 
         int shownDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
+        BattleEffectInfoFeed.Report(target, "피해", shownDamage);
         BattleDamageTextPopupUI.Show(target.transform, shownDamage);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
@@ -538,6 +550,7 @@ public static class BattleEffectUtility
         if (!TryConsumeStatusStack(target.RuntimeData.StatusEffects, BarrierEffectId))
             return false;
 
+        BattleEffectInfoFeed.Report(target, "피해", 0);
         BattleDamageTextPopupUI.ShowStatusChange(target.transform, BarrierEffectId, -1);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
@@ -558,6 +571,7 @@ public static class BattleEffectUtility
         if (!TryConsumeStatusStack(target.RuntimeData.StatusEffects, BarrierEffectId))
             return false;
 
+        BattleEffectInfoFeed.Report(target, "피해", 0);
         BattleDamageTextPopupUI.ShowStatusChange(target.transform, BarrierEffectId, -1);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();
@@ -657,7 +671,10 @@ public static class BattleEffectUtility
         if (target.RuntimeData.CurrentHP < hpBefore) target.RuntimeData.RelicLostHP = true;
         BattlePlayerIncapacitationService.Resolve(target.RuntimeData, hpBefore);
         if (isPoison)
+        {
+            BattleEffectInfoFeed.ReportPeriodic(target, "E_Poison", shownDamage);
             BattleDamageTextPopupUI.ShowPoisonDamage(target.transform, shownDamage);
+        }
         else
             BattleDamageTextPopupUI.Show(target.transform, shownDamage);
 
@@ -699,7 +716,10 @@ public static class BattleEffectUtility
 
         int shownDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
         if (isPoison)
+        {
+            BattleEffectInfoFeed.ReportPeriodic(target, "E_Poison", shownDamage);
             BattleDamageTextPopupUI.ShowPoisonDamage(target.transform, shownDamage);
+        }
         else
             BattleDamageTextPopupUI.Show(target.transform, shownDamage, showDamagePopup);
 
@@ -835,7 +855,7 @@ public static class BattleEffectUtility
             {
                 PlayHealVfx(ResolveUnitAnimator(target));
                 BattleDamageTextPopupUI.ShowHealthRecovery(target.transform, healedValue);
-                BattleEffectInfoFeed.ShowHealthRecovery(healedValue);
+                BattleEffectInfoFeed.ShowHealthRecovery(healedValue, target);
             }
 
             OnPlayerHudRefreshRequested?.Invoke(target);
@@ -852,7 +872,7 @@ public static class BattleEffectUtility
         {
             PlayHealVfx(ResolveUnitAnimator(target));
             BattleDamageTextPopupUI.ShowHealthRecovery(target.transform, healedAmount);
-            BattleEffectInfoFeed.ShowHealthRecovery(healedAmount);
+            BattleEffectInfoFeed.ShowHealthRecovery(healedAmount, target);
         }
 
         OnPlayerHudRefreshRequested?.Invoke(target);
@@ -873,7 +893,7 @@ public static class BattleEffectUtility
         {
             PlayHealVfx(ResolveUnitAnimator(target));
             BattleDamageTextPopupUI.ShowHealthRecovery(target.transform, healedValue);
-            BattleEffectInfoFeed.ShowHealthRecovery(healedValue);
+            BattleEffectInfoFeed.ShowHealthRecovery(healedValue, target);
         }
 
         target.ShowTemporaryHUDForEffect();
@@ -892,6 +912,7 @@ public static class BattleEffectUtility
             return;
 
         shieldValue = Relic.Gameplay.Battle.BattleGainRules.AddShield(target.RuntimeData, shieldValue);
+        BattleEffectInfoFeed.Report(target, "E_Armor", shieldValue);
         BattleDamageTextPopupUI.ShowArmorGain(target.transform, shieldValue);
         PlayStatusVfx(ResolveUnitAnimator(target), "E_Armor");
         OnPlayerHudRefreshRequested?.Invoke(target);
@@ -908,6 +929,7 @@ public static class BattleEffectUtility
             return;
 
         target.RuntimeData.AddTemporaryShield(shieldValue);
+        BattleEffectInfoFeed.Report(target, "E_Armor", shieldValue);
         BattleDamageTextPopupUI.ShowArmorGain(target.transform, shieldValue);
         PlayStatusVfx(ResolveUnitAnimator(target), "E_Armor");
         target.ShowTemporaryHUDForEffect();

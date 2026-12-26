@@ -399,8 +399,20 @@ public class BattleGridEffectController : MonoBehaviour
         if (damage <= 0)
             return false;
 
+        var log = BattleEffectInfoFeed.ActiveResult;
+        int previousHp = 0;
+        GridEffectData obstacle = null;
+        if (log != null && state.TryGetHitPoints(gridIndex, out previousHp))
+            TryGetEffectData(gridIndex, out obstacle);
         if (!state.DamageHitPoints(gridIndex, damage, out destroyed))
             return false;
+
+        if (log != null && obstacle != null)
+        {
+            state.TryGetHitPoints(gridIndex, out int currentHp);
+            log.Add("grid:" + gridIndex, GameDataLocalization.GridEffectName(obstacle),
+                BattleLogDetail.Effect("피해", previousHp - Mathf.Max(0, currentHp)), true);
+        }
 
         if (!destroyed && hpUiByGridIndex.TryGetValue(gridIndex, out GridEffectHpUI hpUi) && hpUi != null)
             hpUi.ShowAfterDamage();
