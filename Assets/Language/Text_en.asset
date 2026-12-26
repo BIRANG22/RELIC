@@ -7630,6 +7630,10 @@ MonoBehaviour:
     m_Localized: "Used"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215123
+    m_Localized: "Slot {0} locked"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -76,6 +76,9 @@ public class BattleDeathService
         // ���� ���� �� ��� ó���� �Ϸ��� �� ������ �����մϴ�.
         bool animate = CoroutineHost.Instance != null && Application.isPlaying;
         List<MonsterUnit> spawned = SpawnBlobsFromMuck(muck);
+        string blobName = GameDataLocalization.MonsterName("Mon_02", "\uBE14\uB86D");
+        BattleEffectInfoFeed.LogMonsterTrait(muck.RuntimeData, SplitEffectId,
+            $"{blobName} <color=#FFC978>x{spawned.Count}</color>");
         float deathDuration = GetMonsterDeathDestroyDelay(muck);
         if (animate)
         {
@@ -282,6 +285,7 @@ public class BattleDeathService
                 status != null && status.EffectId == "E_Ember"))
             return;
 
+        using var emberLog = BattleEffectInfoFeed.BeginTrait(source.RuntimeData, "E_Ember");
         foreach (BattleCharacter player in Object.FindObjectsByType<BattleCharacter>(
                      FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID))
             if (player.RuntimeData != null && !player.RuntimeData.IsDead)

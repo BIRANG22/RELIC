@@ -35,6 +35,8 @@ public class BattleStatusEffectService
                 if (monster != null && !monster.RuntimeData.IsDead) animator.PlayIdle();
             }
             if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead) continue;
+            BattleEffectInfoFeed.LogMonsterTrait(monster.RuntimeData, FortressEffectId,
+                BattleLogDetail.Effect("E_Armor", entry.Result.ArmorAdded));
             BattleDamageTextPopupUI.ShowArmorGain(monster.transform, entry.Result.ArmorAdded);
             monster.ShowAndRefreshHUD();
         }
@@ -110,6 +112,7 @@ public class BattleStatusEffectService
         if (monster.MainGridIndex != landing)
             yield break;
 
+        BattleEffectInfoFeed.LogMonsterTrait(monster.RuntimeData, "E_Trace", GameLocalization.Get("common.move", "이동"));
         yield return PlayLycanTraceMovementRoutine(monster, grid.GetWorldPositionByIndex(landing));
         if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
             yield break;
@@ -289,6 +292,7 @@ public class BattleStatusEffectService
             }
 
             BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
+            BattleEffectInfoFeed.LogMonsterTrait(monster.RuntimeData, ArabellaWebTraitId, gridEffect: ArabellaWebGridEffectId);
             bool playedAnimation = animator != null &&
                 animator.TryPlayMonsterSkillAnimationOnly(ArabellaAI.SpawnEggSkillId);
 
@@ -321,6 +325,7 @@ public class BattleStatusEffectService
             string runtimeId = monster.RuntimeData.RuntimeId;
             if (!planner.ApplyNocturnPortalPresentationFacing(monster))
                 continue;
+            BattleEffectInfoFeed.LogMonsterTrait(monster.RuntimeData, "E_Ambush");
 
             BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
             if (animator != null)
@@ -762,7 +767,10 @@ public class BattleStatusEffectService
                     statuses.RemoveAt(i);
 
                     if (!monster.RuntimeData.IsDead)
+                    {
                         monster.RuntimeData.IsExplodeReady = true;
+                        BattleEffectInfoFeed.LogMonsterTrait(monster.RuntimeData, ExplodeEffectId);
+                    }
                 }
 
                 monster.ShowAndRefreshHUD();

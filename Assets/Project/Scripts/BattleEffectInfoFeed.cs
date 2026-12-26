@@ -146,6 +146,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (feed != null)
         {
             feed.currentAction = null;
+            feed.movedThisTurn.Clear();
             if (feed.battleLog != null) feed.battleLog.ResetBattle();
         }
         shownEnemyRelicsByTurn.Clear();
@@ -246,6 +247,59 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             return GameDataLocalization.EffectName(effect);
         return BattleLogDetail.Effect(result.EffectId, result.SourceContribution);
     }
+
+    private readonly System.Collections.Generic.HashSet<string> movedThisTurn = new();
+
+    internal static void LogExtraMove(MonsterRuntimeData unit)
+    {
+        if (instance == null || unit == null || instance.movedThisTurn.Add(unit.RuntimeId)) return;
+        foreach (var status in unit.StatusEffects)
+        {
+            if (status == null || status.EffectId is not ("E_DoubleMove" or "E_Frenzy")) continue;
+            LogMonsterTrait(unit, status.EffectId, GameLocalization.Get("common.move", "이동"));
+            break;
+        }
+    }
+
+    internal static void LogMonsterTrait(MonsterRuntimeData unit, string effectId,
+        string result = null, string gridEffect = null, BattleLogDetail targets = null)
+    {
+        try
+        {
+            var feed = FindFeed();
+            if (unit == null || feed == null || feed.battleLog == null) return;
+            var data = DataManager.Instance;
+            var effect = data?.EffectDatabase?.Get(effectId);
+            if (effect == null) return;
+            Sprite icon = null;
+            data.StatusEffectIconDatabase?.TryGetIcon(effectId, out icon);
+            var detail = targets ?? new BattleLogDetail(unit.GetDisplayName(), unit.RuntimeId);
+            if (targets == null)
+            {
+                if (gridEffect != null && data.GridEffectDatabase?.Get(gridEffect) is GridEffectData grid)
+                    result = GameDataLocalization.GridEffectName(grid);
+                detail.Add(unit.RuntimeId, "", result ?? GameLocalization.Get("battle.log.triggered", "발동"));
+            }
+            string label = GameDataLocalization.EffectName(effect);
+            // A trait triggered by a queued attack must follow that attack without adding a delay.
+            if (feed.queuedEntries.Count > 0)
+                feed.queuedEntries.Add((label, icon, true, false, TraitLogOnly, 0, detail, null));
+            else
+                feed.battleLog.Append(0, label, icon, Color.white, EnemyLineColor, detail);
+        }
+        catch (System.Exception ex) { Debug.LogException(ex); }
+    }
+
+    internal static System.IDisposable BeginTrait(MonsterRuntimeData source, string effectId)
+    {
+        var feed = FindFeed();
+        if (feed == null || source == null) return null;
+        var detail = new BattleLogDetail(source.GetDisplayName(), source.RuntimeId);
+        LogMonsterTrait(source, effectId, targets: detail);
+        return new ActionScope(feed, detail, false);
+    }
+
+    private const int TraitLogOnly = 5;
 
     internal static void LogConsumable(CompoundData item, BattleLogDetail detail)
     {
@@ -433,6 +487,12 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         var player = (unit as BattleCharacter)?.RuntimeData;
         var monster = (unit as Relic.Gameplay.Monster.MonsterUnit)?.RuntimeData;
         if (player == null && monster == null) return;
+        if (player != null && effect == "피해" && instance.currentAction.ResistanceSource is MonsterRuntimeData source)
+        {
+            instance.currentAction.ResistanceSource = null;
+            if (BattleDamageModifierUtility.GetResistanceBonus(source) > 0)
+                LogMonsterTrait(source, "E_Resistance");
+        }
         string id = player?.CharacterId ?? monster.RuntimeId;
         string target = monster?.GetDisplayName() ?? BattleLogDetail.Character(id);
         instance.currentAction.Add(id, target, BattleLogDetail.Effect(effect, amount), effect == "피해");
@@ -514,6 +574,8 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             ? GameLocalization.Get("common.move", "이동")
             : GameDataLocalization.MonsterSkillName(skill);
         var detail = new BattleLogDetail(command.UserRuntime.GetDisplayName(), command.UserRuntime.RuntimeId);
+        if (skill.TimelineNotation == TimelineActionType.Attack)
+            detail.ResistanceSource = command.UserRuntime;
         feed.Spawn(label, icon, true, detail: detail);
         return new ActionScope(feed, detail, skill.TimelineNotation == TimelineActionType.Attack);
     }
@@ -820,6 +882,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
     {
         BattleEffectInfoFeed feed = FindFeed();
         if (feed == null || turnNumber < 1) return;
+        feed.movedThisTurn.Clear();
         // Turn headings must not be captured as an initial passive effect.
         bool wasDeferred = deferInitialEffects;
         deferInitialEffects = false;
@@ -878,6 +941,15 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             }
             var entry = queuedEntries[index];
             queuedEntries.RemoveAt(index);
+            if (entry.Priority == TraitLogOnly)
+            {
+                if (battleLog != null)
+                {
+                    try { battleLog.Append(0, entry.Label, entry.Icon, Color.white, EnemyLineColor, entry.Detail); }
+                    catch (System.Exception ex) { Debug.LogException(ex, battleLog); }
+                }
+                continue;
+            }
             CreateEntry(entry.Label, entry.Icon, entry.Enemy, entry.DefaultLine, entry.Priority, entry.Turn, entry.Detail);
             entry.Callback?.Invoke();
             nextEntryTime = Time.unscaledTime + entryInterval;

@@ -7327,6 +7327,10 @@ MonoBehaviour:
     m_Localized: "使用"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215123
+    m_Localized: "锁定第{0}个槽位"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

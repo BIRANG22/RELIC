@@ -7725,6 +7725,10 @@ MonoBehaviour:
     m_Localized: "Usado"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215123
+    m_Localized: "Ranura {0} bloqueada"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -433,6 +433,8 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
         timelineController.AddMonsterCommand(entry.SlotIndex, entry.Command, refreshOnlyChangedSlot: true);
         ShowArabellaStigmaPreview(entry.Command);
+        if (entry.Command?.SkillId == ArabellaAI.LeapSkillId && entry.Command.RangeOriginGridIndex >= 0)
+            BattleEffectInfoFeed.LogMonsterTrait(entry.Command.UserRuntime, "E_Raid", gridEffect: ArabellaStigmaGridEffectId);
     }
 
     public bool ApplyNocturnPortalPresentationFacing(MonsterUnit monster)
@@ -601,6 +603,14 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
             monsterUnits,
             timelineController.SlotCount);
         timelineController.SetPlayerLockedSlot(lockedSlotIndex);
+        if (lockedSlotIndex >= 0)
+        {
+            var source = monsterUnits.Find(unit => unit != null && unit.RuntimeData != null &&
+                !unit.RuntimeData.IsDead && unit.RuntimeData.MonsterId == BossPhaseTransition.PhaseTwoMonsterId);
+            if (source != null)
+                BattleEffectInfoFeed.LogMonsterTrait(source.RuntimeData, "E_Entanglement",
+                    GameLocalization.FormatWithFallback("battle.log.slot_locked", "{0}번 슬롯 잠금", lockedSlotIndex + 1));
+        }
     }
     private List<MonsterReservedCommandPlan> BuildMonsterCommandPlans(List<MonsterUnit> monsterUnits)
     {

@@ -192,6 +192,8 @@ public static class MortNecromancyTracker
 
         // 부활 개체는 재처치해도 보상을 지급하지 않도록 런타임 ID를 기록합니다.
         revivedSoldierRuntimeIds.Add(result.RuntimeData.RuntimeId);
+        BattleEffectInfoFeed.LogMonsterTrait(mort.RuntimeData, "E_Necromancy",
+            result.RuntimeData.GetDisplayName() + " 쨌 " + BattleLogDetail.Effect("E_Revive", result.RuntimeData.CurrentHP));
         records.RemoveAt(recordIndex);
 
         if (records.Count == 0)
