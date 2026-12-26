@@ -198,7 +198,30 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         if (contentRoot == null) contentRoot = transform;
     }
 
-    private void OnEnable() => BattleRelicEffectEvents.Applied += ShowRelicResult;
+    private void OnEnable()
+    {
+        BattleRelicEffectEvents.Applied += ShowRelicResult;
+        BattleResultChecker.BattleFinished += FinishBattleLog;
+    }
+
+    private void FinishBattleLog()
+    {
+        if (battleLog == null || battleLog.HasCompletedBattle) return;
+        try
+        {
+            // Keep pending popups and their callbacks intact. The closed log ignores replay.
+            foreach (var entry in queuedEntries)
+            {
+                Color? line = entry.DefaultLine || entry.Priority == 4 ? (Color?)null
+                    : entry.Priority == 0 ? runeLineColor : entry.Priority == 1 ? relicLineColor
+                    : entry.Priority == 3 ? collisionLineColor : entry.Enemy ? EnemyLineColor : AllyLineColor;
+                battleLog.Append(entry.Turn, entry.Label, entry.Icon,
+                    entry.Priority == 4 ? erosionDamageIconColor : Color.white, line, entry.Detail);
+            }
+            battleLog.FinishBattle();
+        }
+        catch (System.Exception ex) { Debug.LogException(ex, battleLog); }
+    }
 
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object,
         System.Collections.Generic.Dictionary<(string, string), BattleLogDetail>> relicDetails = new();
@@ -399,6 +422,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
 
     private void OnDisable()
     {
+        BattleResultChecker.BattleFinished -= FinishBattleLog;
         BattleRelicEffectEvents.Applied -= ShowRelicResult;
         explicitStatusAmounts.Clear();
         queuedEntries.Clear();

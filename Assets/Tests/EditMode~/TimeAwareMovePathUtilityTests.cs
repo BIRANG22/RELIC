@@ -105,6 +105,34 @@ public class TimeAwareMovePathUtilityTests
         Assert.That(Sum(path), Is.EqualTo(new Vector2Int(2, 1)));
     }
 
+    [Test]
+    public void AdjacentFreeCell_UsesOneStep()
+    {
+        var path = TimeAwareMovePathUtility.FindShortestPath(
+            Vector2Int.zero, Vector2Int.up, 3, 2, 3, null,
+            new[] { new TimedMoveTransition(0, Vector2Int.right, new Vector2Int(2, 0)) });
+        CollectionAssert.AreEqual(new[] { Vector2Int.up }, path);
+    }
+
+    [Test]
+    public void TemporarilyOccupiedCell_DetoursWithoutReturningToStart()
+    {
+        var path = TimeAwareMovePathUtility.FindShortestPath(
+            Vector2Int.zero, Vector2Int.up, 2, 3, 3, null,
+            new[] { new TimedMoveTransition(0, new Vector2Int(0, 2), Vector2Int.up) });
+        CollectionAssert.AreEqual(new[] { Vector2Int.right, Vector2Int.up, Vector2Int.left }, path);
+    }
+
+    [Test]
+    public void NoDetour_DoesNotWalkOutAndBackToWait()
+    {
+        var path = TimeAwareMovePathUtility.FindShortestPath(
+            Vector2Int.zero, Vector2Int.up, 2, 3, 3,
+            new HashSet<Vector2Int> { new Vector2Int(1, 1) },
+            new[] { new TimedMoveTransition(0, new Vector2Int(0, 2), Vector2Int.up) });
+        Assert.That(path, Is.Null);
+    }
+
     private static Vector2Int Sum(IReadOnlyList<Vector2Int> path)
     {
         Vector2Int result = Vector2Int.zero;

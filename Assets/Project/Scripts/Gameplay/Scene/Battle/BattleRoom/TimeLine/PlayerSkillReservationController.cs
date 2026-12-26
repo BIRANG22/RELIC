@@ -2157,9 +2157,7 @@ public class PlayerSkillReservationController : MonoBehaviour
         if (commands == null)
             return result;
 
-        Dictionary<string, int> timeByCharacter = new();
-        Dictionary<string, Vector2Int> finalCoordByCharacter = new();
-
+        HashSet<string> processed = new();
         int insertionIndex = timelineController.GetPendingPlayerInsertionIndex(currentSlotIndex);
         int commandLimit = insertionIndex >= 0
             ? Mathf.Min(insertionIndex, commands.Count)
@@ -2175,76 +2173,22 @@ public class PlayerSkillReservationController : MonoBehaviour
                 continue;
             }
 
-            IReadOnlyList<Vector2Int> moveSteps = command.VisualMoveSteps;
-
-            if ((moveSteps == null || moveSteps.Count <= 0) &&
-                command.MoveOffset == Vector2Int.zero)
-            {
+            if (command.ReservedMoveGridIndex < 0 || !processed.Add(command.CharacterId))
                 continue;
-            }
 
+            // Earlier reservations finish before an intersecting route executes.
+            // Only their final cell stays occupied, regardless of this actor's step budget.
             int startIndex = timelineController.GetPreviewGridIndexBeforeCommand(
-                command.UserRuntime,
-                currentSlotIndex,
-                commandIndex);
-
-            if (!IsValidMoveDestinationGridIndex(startIndex))
+                command.UserRuntime, currentSlotIndex, commandIndex);
+            int endIndex = timelineController.GetPreviewGridIndexBeforeCommand(
+                command.UserRuntime, currentSlotIndex, commandLimit);
+            if (!IsValidMoveDestinationGridIndex(startIndex) || !IsValidMoveDestinationGridIndex(endIndex))
                 continue;
 
-            Vector2Int coord = gridManager.IndexToCoord(startIndex);
-            int time = timeByCharacter.TryGetValue(command.CharacterId, out int existingTime)
-                ? existingTime
-                : 0;
-
-            if (time == 0)
-                movingStartIndices.Add(startIndex);
-
-            List<Vector2Int> expandedSteps = ExpandMoveSteps(moveSteps, command.MoveOffset);
-
-            for (int i = 0; i < expandedSteps.Count && time < maxStepCount; i++)
-            {
-                Vector2Int next = coord + expandedSteps[i];
-                result.Add(new TimedMoveTransition(time, coord, next));
-                coord = next;
-                time++;
-            }
-
-            timeByCharacter[command.CharacterId] = time;
-            finalCoordByCharacter[command.CharacterId] = coord;
-        }
-
-        foreach (KeyValuePair<string, Vector2Int> pair in finalCoordByCharacter)
-        {
-            int time = timeByCharacter[pair.Key];
-
-            while (time < maxStepCount)
-            {
-                result.Add(new TimedMoveTransition(time, pair.Value, pair.Value));
-                time++;
-            }
-        }
-
-        return result;
-    }
-
-    private static List<Vector2Int> ExpandMoveSteps(
-        IReadOnlyList<Vector2Int> moveSteps,
-        Vector2Int fallbackOffset)
-    {
-        List<Vector2Int> result = new();
-
-        if (moveSteps != null && moveSteps.Count > 0)
-        {
-            for (int i = 0; i < moveSteps.Count; i++)
-            {
-                AddUnitAxisMoveSteps(result, moveSteps[i].x, true);
-                AddUnitAxisMoveSteps(result, moveSteps[i].y, false);
-            }
-        }
-        else
-        {
-            AddUnitAxisMoveSteps(result, fallbackOffset.x, true);
-            AddUnitAxisMoveSteps(result, fallbackOffset.y, false);
+            movingStartIndices.Add(startIndex);
+            Vector2Int destination = gridManager.IndexToCoord(endIndex);
+            for (int time = 0; time < maxStepCount; time++)
+                result.Add(new TimedMoveTransition(time, destination, destination));
         }
 
         return result;

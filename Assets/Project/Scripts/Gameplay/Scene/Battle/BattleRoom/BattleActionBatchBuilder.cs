@@ -124,6 +124,23 @@ public class BattleActionBatchBuilder
             next.ActorKey,
             minBatchIndex);
         int searchStartBatchIndex = Mathf.Max(minBatchIndex, actorBatchIndex);
+        // Do not fill an earlier gap ahead of a player whose route we cross.
+        if (next.IsMove)
+        {
+            for (int i = batches.Count - 1; i >= searchStartBatchIndex; i--)
+            {
+                var batch = batches[i];
+                if (!CanUseBatchForTimelineSlot(batch, timelineSlotIndex)) continue;
+                foreach (var prior in batch.PlayerCommands)
+                {
+                    var earlier = CreatePlayerActionInfo(prior);
+                    if (!earlier.IsMove || !HasMoveConflict(earlier, next)) continue;
+                    searchStartBatchIndex = i + 1;
+                    break;
+                }
+            }
+        }
+
 
         for (int i = searchStartBatchIndex; i < batches.Count; i++)
         {
@@ -334,6 +351,20 @@ public class BattleActionBatchBuilder
 
             if (command.EffectiveMoveGridIndex >= 0)
                 AddUnique(info.MoveTargetCells, command.EffectiveMoveGridIndex);
+
+            // Include intermediate cells so a follower cannot enter a crossing
+            // while the earlier player is still traversing it.
+            var steps = command.VisualMoveSteps;
+            if (gridManager != null && command.EffectiveVisualMoveGridIndex >= 0 && steps != null && steps.Count > 1)
+            {
+                Vector2Int cell = gridManager.IndexToCoord(command.EffectiveVisualMoveGridIndex);
+                for (int i = steps.Count - 1; i >= 0; i--)
+                {
+                    if (gridManager.IsValidCoord(cell))
+                        AddUnique(info.MoveTargetCells, gridManager.CoordToIndex(cell));
+                    cell -= steps[i];
+                }
+            }
         }
         else
         {
