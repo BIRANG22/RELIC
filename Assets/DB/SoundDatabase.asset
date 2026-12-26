@@ -724,9 +724,9 @@ MonoBehaviour:
     randomPitchMax: 1
   - id: skill.root
     aliases: []
-    clip: {fileID: 8300000, guid: 3eefd4351369d4c07a2a8c15f01c5b0a, type: 3}
-    volume: 0.7
-    pitch: 0.7
+    clip: {fileID: 8300000, guid: ca3b3e4f7c120454ca82321e3b517b60, type: 3}
+    volume: 1
+    pitch: 1
     loop: 0
     useRandomPitch: 1
     randomPitchMin: 1
@@ -988,6 +988,24 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 5ef5c35dbd346a24590a3bdf7cfb9a7e, type: 3}
     volume: 0.3
     pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: skill.charge.epic
+    aliases: []
+    clip: {fileID: 8300000, guid: c8bb42d3b6baa45f99b7d5e6789d688f, type: 3}
+    volume: 0.3
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: skill.charge.unique
+    aliases: []
+    clip: {fileID: 8300000, guid: c8bb42d3b6baa45f99b7d5e6789d688f, type: 3}
+    volume: 0.3
+    pitch: 0.8
     loop: 0
     useRandomPitch: 0
     randomPitchMin: 1
@@ -2244,10 +2262,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.3
-      pitch: 1.5
+      volume: 0.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -2269,10 +2287,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.3
-      pitch: 1.5
+      volume: 0.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -3307,10 +3325,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.3
-      pitch: 1.5
+      volume: 0.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -3343,10 +3361,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.3
-      pitch: 1.5
+      volume: 0.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -3379,10 +3397,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.3
-      pitch: 1.5
+      volume: 0.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -3415,10 +3433,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.3
-      pitch: 1.5
+      volume: 0.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -3534,10 +3552,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1.5
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.3
-      pitch: 1.5
+      volume: 0.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -3595,10 +3613,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
       volume: 0.5
-      pitch: 1.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -3692,10 +3710,10 @@ MonoBehaviour:
       spatialBlend: 0
       randomPitchMin: 1
       randomPitchMax: 1
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.3
-      pitch: 1.3
+      volume: 0.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -4362,10 +4380,10 @@ MonoBehaviour:
   - key: Character:S_Unique_302
     loopDuration: 2
     cues:
-    - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
+    - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
       volume: 0.5
-      pitch: 1.5
+      pitch: 1
       loop: 0
       playOncePerAction: 0
       useRandomPitch: 0
@@ -5674,6 +5692,294 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: 9941028263cee734cacbfc3397fc42eb, type: 3}
       delay: 0.1
       volume: 0.3
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+  - key: Character:S_Unique_203
+    loopDuration: 2
+    cues:
+    - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: bab4a55ee83d64dada13ea8bdc94fce2, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 1
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 0.9
+      randomPitchMax: 1.1
+    - clip: {fileID: 8300000, guid: 9578dd6db1e250a4c80088664e457414, type: 3}
+      delay: 0
+      volume: 0.3
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: eb4fed2bc599c4d51874a05d129e21f3, type: 3}
+      delay: 0.2
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+  - key: Character:S_Ability_203
+    loopDuration: 2
+    cues:
+    - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: cf61ffb1f8ecb496886da1d7eaeb3082, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 1
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 0.9
+      randomPitchMax: 1.1
+  - key: Character:S_Unique_102
+    loopDuration: 2
+    cues:
+    - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: 9f24e65fb42424c2d8f2f2cdb008e663, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: df9c9d7d8d8d244eabba63d237699203, type: 3}
+      delay: 0.1
+      volume: 0.3
+      pitch: 0.8
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+  - key: Character:S_Ability_103
+    loopDuration: 2
+    cues:
+    - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: 35c270cc2ac12ea4f9355b9df41b2437, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 1
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 0.9
+      randomPitchMax: 1.1
+    - clip: {fileID: 8300000, guid: 8a61b882716654b9aa3d20f57413cca1, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+  - key: Character:S_Ability_303
+    loopDuration: 2
+    cues:
+    - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1.5
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: dbfe8ee0c0b624f48a6c53a6be5aef28, type: 3}
+      delay: 0
+      volume: 0.3
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: 7a121435da2fee6479e5c533dd6604bc, type: 3}
+      delay: 0.1
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+  - key: Character:S_Unique_303
+    loopDuration: 2
+    cues:
+    - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1.5
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: c7bdc8104972b47359a60d473149fe98, type: 3}
+      delay: 0.2
+      volume: 0.4
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: ffed50ebe13e94753a7b51500f0a909f, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+  - key: Character:S_Ability_403
+    loopDuration: 2
+    cues:
+    - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: c98c96edf95f2456ca2d67683712cd46, type: 3}
+      delay: 0.1
+      volume: 0.3
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+  - key: Character:S_Unique_403
+    loopDuration: 2
+    cues:
+    - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
+      delay: 0
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      playOncePerAction: 1
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: 241d96029b46f41c1b741f6021b5a0e9, type: 3}
+      delay: 0
+      volume: 0.4
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: e74246c0fa1bfa24c84db0f5589eb8f1, type: 3}
+      delay: 0.05
+      volume: 0
+      pitch: 1
+      loop: 0
+      playOncePerAction: 0
+      useRandomPitch: 0
+      overrideSpatialBlend: 0
+      spatialBlend: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    - clip: {fileID: 8300000, guid: b0db38112f10a48e89e579032f3f2243, type: 3}
+      delay: 0.6
+      volume: 0.35
       pitch: 1
       loop: 0
       playOncePerAction: 0
