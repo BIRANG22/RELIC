@@ -74,6 +74,8 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     {
         if (!GamepadNavigationRouter.Dispatching)
             hovered = true;
+        if (!locked && panel != null && !LobbyReadyDragHoverGate.BlockHover(eventData))
+            panel.InfoPanel?.ShowEquippedTooltip(transform, displayedItemId, true);
         RefreshFeedback();
     }
 
@@ -83,6 +85,8 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
 
     private void ClearHover()
     {
+        if (panel != null && panel.InfoPanel != null)
+            panel.InfoPanel.HideEquippedTooltip(transform);
         hovered = false;
         RefreshFeedback();
     }

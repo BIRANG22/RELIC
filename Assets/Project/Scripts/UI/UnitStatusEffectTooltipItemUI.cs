@@ -15,6 +15,7 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text descriptionText;
 
+    internal TMP_Text DescriptionText => descriptionText;
     internal RectTransform BackgroundRect => backgroundImage != null
         ? backgroundImage.rectTransform
         : transform as RectTransform;

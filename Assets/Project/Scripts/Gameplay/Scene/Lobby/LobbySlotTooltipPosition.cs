@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
@@ -7,6 +8,20 @@ using UnityEngine.UI;
 internal static class LobbySlotTooltipPosition
 {
     private const float SlotGap = 12f;
+    private static readonly Regex MonsterLink = new(
+        @"<link\s*=\s*""(?:effecticon|gridicon):(?<id>[^""]+)""[^>]*>", RegexOptions.IgnoreCase);
+
+    private static List<string> MonsterLinkedIds(string text)
+    {
+        var ids = new List<string>();
+        var seen = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        foreach (Match link in MonsterLink.Matches(text ?? string.Empty))
+        {
+            string id = link.Groups["id"].Value.Trim();
+            if (seen.Add(id)) ids.Add(id);
+        }
+        return ids;
+    }
 
     internal static void Place(RectTransform tooltip, RectTransform slot, RectTransform panelBody = null, bool placeLeft = false)
     {
@@ -35,7 +50,7 @@ internal static class LobbySlotTooltipPosition
     }
 
     internal static void ShowLinkedEffects(RectTransform panel, RectTransform body, TMP_Text description,
-        UnitStatusEffectTooltipItemUI prefab, List<UnitStatusEffectTooltipItemUI> items)
+        UnitStatusEffectTooltipItemUI prefab, List<UnitStatusEffectTooltipItemUI> items, bool includeGridEffects = false)
     {
         int used = 0;
         var database = DataManager.Instance?.EffectDatabase;
@@ -45,17 +60,25 @@ internal static class LobbySlotTooltipPosition
             var corners = new Vector3[4];
             body.GetWorldCorners(corners);
             Vector3 next = corners[2] + panel.TransformVector(Vector3.up * gap);
-            List<string> ids = SkillDescriptionFormatter.ExtractLinkedEffectIds(description.text);
+            List<string> ids = includeGridEffects ? MonsterLinkedIds(description.text)
+                : SkillDescriptionFormatter.ExtractLinkedEffectIds(description.text);
+            var grids = includeGridEffects ? DataManager.Instance.GridEffectDatabase : null;
             for (int i = ids.Count - 1; i >= 0; i--)
             {
-                if (!database.TryGet(ids[i], out EffectMasterData effect) || effect == null)
+                GridEffectData grid = null;
+                if (ids[i].StartsWith("GR_", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    if (grids == null || !grids.TryGet(ids[i], out grid) || grid == null) continue;
+                }
+                else if (!database.TryGet(ids[i], out EffectMasterData effect) || effect == null)
                     continue;
 
                 if (used == items.Count)
                     items.Add(Object.Instantiate(prefab, panel, false));
 
                 UnitStatusEffectTooltipItemUI item = items[used++];
-                item.Set(new StatusEffectRuntimeData(ids[i], 1));
+                if (grid != null) item.SetGridEffect(grid);
+                else item.Set(new StatusEffectRuntimeData(ids[i], 1));
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)item.transform);
                 item.BackgroundRect.GetWorldCorners(corners);
                 item.transform.position += next - corners[3];

@@ -628,6 +628,7 @@ public class BattleGridEffectController : MonoBehaviour
 
         if (appliedDamage > 0)
         {
+            BattleEffectInfoFeed.LogGridDamage(character, result.GridEffectId, hpDamage, shieldDamage);
             BattleDamageTextPopupUI.ShowDamageWithArmorLoss(character.transform, hpDamage, shieldDamage);
             BattleEffectUtility.OnPlayerDamaged?.Invoke(character);
             BattleEffectUtility.OnPlayerHudRefreshRequested?.Invoke(character);
@@ -658,6 +659,7 @@ public class BattleGridEffectController : MonoBehaviour
         if (hpDamage > 0 || shieldDamage > 0)
         {
             BattleDamageTextPopupUI.PrepareTargetHud(monster.transform);
+            BattleEffectInfoFeed.LogGridDamage(monster, result.GridEffectId, hpDamage, shieldDamage);
             BattleDamageTextPopupUI.ShowDamageWithArmorLoss(monster.transform, hpDamage, shieldDamage);
         }
 

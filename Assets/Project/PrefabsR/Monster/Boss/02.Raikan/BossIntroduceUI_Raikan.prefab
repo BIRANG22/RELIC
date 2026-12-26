@@ -390,6 +390,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 7524058892495297741}
-  localizationKey: 
+  localizationKey: ui.bossintroduceui_raikan.name.530c7713
   koreanSource: "\uB77C\uC774\uCE78"
   automaticallyRegistered: 0

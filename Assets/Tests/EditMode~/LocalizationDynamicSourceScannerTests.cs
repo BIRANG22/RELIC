@@ -6,6 +6,33 @@ using NUnit.Framework;
 
 public sealed class LocalizationDynamicSourceScannerTests
 {
+    [TestCase("감소 조건")]
+    [TestCase("Trigger")]
+    public void EffectTrigger_HasItsOwnKey(string header)
+    {
+        Assert.That(LocalizationProjectScanner.ShouldCollectGameDataLocalizationValue("Effect", header, "피격 시 소멸"), Is.True);
+        Assert.That(LocalizationProjectScanner.ShouldCollectGameDataLocalizationValue("Effect", header, "0"), Is.False);
+        Assert.That(LocalizationProjectScanner.BuildGameDataKey("Effect", "E_Smite", header),
+            Is.EqualTo("data.effect.e_smite.trigger"));
+    }
+
+    [Test]
+    public void ProceedLabel_AllRoomSourcesScanAsKorean()
+    {
+        foreach (string path in new[]
+        {
+            "EventRoom/EventRoomController.cs",
+            "RestRoom/RestRoomController.cs",
+            "BattleRoom/Reward/BattleRewardPanelUI.cs"
+        })
+        {
+            string code = LocalizationProjectScanner.ReadScriptText("Assets/Project/Scripts/Gameplay/Scene/Battle/" + path);
+            var entry = LocalizationProjectScanner.FindExplicitLocalizationSources(code)
+                .Single(item => item.Key == "common.proceed");
+            Assert.That(entry.Korean, Is.EqualTo("진행"), path);
+        }
+    }
+
     [Test]
     public void ApplySourceUpdatesToRows_DoesNotPadUnchangedRows()
     {

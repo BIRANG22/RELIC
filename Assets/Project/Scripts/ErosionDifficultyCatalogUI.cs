@@ -1252,7 +1252,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
             LocaleTMPFontGuard.PrepareLocalized(erosionValueText, LocalizationSettings.SelectedLocale);
             erosionValueText.text = GameLocalization.FormatWithFallback(
                 "lobby.erosion.reward_bonus_format",
-                "��ȭ ȹ�淮 +{0}% / ����ġ ȹ�淮 +{1}%",
+                "재화 획득량 +{0}% / 경험치 획득량 +{1}%",
                 ErosionRewardBonus.CurrencyPercent(value), ErosionRewardBonus.ExperiencePercent(value));
         }
 

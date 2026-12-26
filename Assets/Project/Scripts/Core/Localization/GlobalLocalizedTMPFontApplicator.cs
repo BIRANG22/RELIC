@@ -82,6 +82,17 @@ public static class GlobalLocalizedTMPFontApplicator
         if (IsBlurReplica(text.transform))
             return false;
 
+        if (Application.isPlaying && text is TextMeshProUGUI && !text.enableAutoSizing &&
+            text.fontSize > 0f && !string.IsNullOrWhiteSpace(text.text) &&
+            !IsFixedNonLocalizedLabel(text.text) && !text.GetComponentInParent<TMP_InputField>(true))
+        {
+            // Capture the authored size once. TMP retries the maximum when the text or bounds change.
+            float maximum = text.fontSize;
+            text.fontSizeMax = maximum;
+            text.fontSizeMin = Mathf.Min(maximum, Mathf.Max(9f, maximum * 0.5f));
+            text.enableAutoSizing = true;
+        }
+
         int textId = text.GetInstanceID();
         if (!TrackedById.ContainsKey(textId))
         {

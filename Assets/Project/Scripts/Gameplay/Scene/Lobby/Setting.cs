@@ -48,7 +48,6 @@ public class Setting : MonoBehaviour
     [SerializeField] private Image expFill;
     [SerializeField] private Button expButton;
     private TMP_Text expButtonLabel;
-    private string growthButtonText;
 
     [Header("Character Level Number Change Effect")]
     [Tooltip("??/??? ??? ?? ? ?? ??? ? ??? ??? ???? ?????.")]
@@ -192,7 +191,8 @@ public class Setting : MonoBehaviour
         if (expButton != null)
         {
             expButtonLabel = expButton.transform.Find("Label")?.GetComponent<TMP_Text>();
-            growthButtonText = expButtonLabel != null ? expButtonLabel.text : string.Empty;
+            if (expButtonLabel != null) LocalizedTMPText.ProtectDynamicOwnership(expButtonLabel);
+            if (unlockConditionText != null) LocalizedTMPText.ProtectDynamicOwnership(unlockConditionText);
             expButton.onClick.AddListener(RequestGrowthOrUnlock);
         }
         InitTestLevelHoldButtons();
@@ -561,6 +561,7 @@ public class Setting : MonoBehaviour
 
     private void OnLocaleChanged(Locale _)
     {
+        RefreshGrowthLabels(currentRuntimeData != null && IsLockedPreview);
         if (characterNameText != null && currentMasterData != null)
             characterNameText.text = GameDataLocalization.CharacterName(currentMasterData);
 
@@ -1057,7 +1058,7 @@ public class Setting : MonoBehaviour
         currentRuntimeData = null;
         if (unlockChar != null) unlockChar.SetActive(false);
         if (expButton != null) expButton.interactable = false;
-        if (expButtonLabel != null) expButtonLabel.text = growthButtonText;
+        RefreshGrowthLabels(false);
         currentPartyIndex = -1;
 
         // ??? ??? ?? ?? ??? ???? ???? ??? ???
@@ -1190,28 +1191,31 @@ public class Setting : MonoBehaviour
         return false;
     }
 
+    private void RefreshGrowthLabels(bool locked)
+    {
+        if (expButtonLabel != null)
+            LocaleTMPFontGuard.SetText(expButtonLabel, GameLocalization.Get(locked
+                ? LocalizationKeys.CharacterSetting.Unlock
+                : LocalizationKeys.CharacterSetting.Growth));
+        if (!locked || unlockConditionText == null) return;
+
+        LobbyCharacterAccess.GetInesProgress(out int count);
+        string line = GameLocalization.Format(LocalizationKeys.CharacterSetting.UnlockLevel,
+            LobbyCharacterAccess.RequiredMercenaries, LobbyCharacterAccess.RequiredLevel, count);
+        unlockConditionText.richText = true;
+        unlockConditionText.overrideColorTags = false;
+        LocaleTMPFontGuard.SetText(unlockConditionText, count >= LobbyCharacterAccess.RequiredMercenaries
+            ? $"<color=#DDDDDD>{line}</color>" : line);
+        unlockConditionText.gameObject.SetActive(true);
+    }
+
     private void RefreshCharacterLevelInfo()
     {
         if (currentRuntimeData == null)
             return;
 
         bool locked = IsLockedPreview;
-        if (expButtonLabel != null)
-            expButtonLabel.text = locked ? "\uD574\uAE08" : growthButtonText;
-        if (locked)
-        {
-            LobbyCharacterAccess.GetInesProgress(out int count);
-            if (unlockConditionText != null)
-            {
-                unlockConditionText.richText = true;
-                unlockConditionText.overrideColorTags = false;
-                string levelLine = $"\uC6A9\uBCD1 {LobbyCharacterAccess.RequiredMercenaries}\uBA85\uC758 \uB808\uBCA8 {LobbyCharacterAccess.RequiredLevel} \uB2EC\uC131 ({count}/{LobbyCharacterAccess.RequiredMercenaries})";
-                if (count >= LobbyCharacterAccess.RequiredMercenaries)
-                    levelLine = $"<color=#DDDDDD>{levelLine}</color>";
-                unlockConditionText.text = levelLine;
-                unlockConditionText.gameObject.SetActive(true);
-            }
-        }
+        RefreshGrowthLabels(locked);
         if (expButton != null)
             expButton.interactable = locked || BattleStageClearExperienceService.GetGrowthCost(currentRuntimeData) > 0;
         if (unlockChar != null) unlockChar.SetActive(locked);

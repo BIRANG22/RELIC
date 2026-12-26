@@ -222,12 +222,17 @@ public static class LocalizationProjectScanner
         return IsPlayerFacingGameDataColumn(string.Empty, header);
     }
 
+    private static bool IsEffectTrigger(string sheet, string header) =>
+        string.Equals(sheet, "Effect", StringComparison.OrdinalIgnoreCase) &&
+        (header == "감소조건" || string.Equals(header, "Trigger", StringComparison.OrdinalIgnoreCase));
+
     public static bool IsPlayerFacingGameDataColumn(string sheetName, string header)
     {
         if (string.IsNullOrWhiteSpace(header))
             return false;
 
         string compactHeader = header.Replace(" ", string.Empty).Replace("\t", string.Empty);
+        if (IsEffectTrigger(sheetName, compactHeader)) return true;
         if (string.Equals(sheetName, "Event", StringComparison.OrdinalIgnoreCase) &&
             (string.Equals(compactHeader, "이벤트본문", StringComparison.Ordinal) ||
              string.Equals(compactHeader, "Detail", StringComparison.OrdinalIgnoreCase)))
@@ -344,6 +349,7 @@ public static class LocalizationProjectScanner
             return "text";
 
         string compactHeader = header.Replace(" ", string.Empty).Replace("\t", string.Empty);
+        if (IsEffectTrigger(sheetName, compactHeader)) return "trigger";
         if (string.Equals(sheetName, "Event", StringComparison.OrdinalIgnoreCase) &&
             (string.Equals(compactHeader, "이벤트본문", StringComparison.Ordinal) ||
              string.Equals(compactHeader, "Detail", StringComparison.OrdinalIgnoreCase)))
@@ -488,10 +494,34 @@ public static class LocalizationRuntimeSourceCatalog
     // Adding entries here makes Full Scan & Apply register them before synchronization.
     public static IReadOnlyList<LocalizationWorkbookEntry> RuntimeUiEntries { get; } = new[]
     {
+        Entry("ui.lobby.label.e8826a87", "성장"),
+        Entry("ui.info_panel.playtext.15409097", "전체 해제"),
+        Entry("lobby.character.unlock", "해금"),
+        Entry("lobby.character.unlock_level", "용병 {0}명이 레벨 {1} 달성 ({2}/{0})"),
+        Entry("lobby.erosion.current_level", "현재 침식도"),
+        Entry("battle.erosion.no_active_effects", "적용 중인 침식 효과가 없습니다."),
+        Entry("ui.battle.text2.22e0e76c", "전리품"),
+        Entry("ui.mainpanel.text1.a983bea1", "소모품"),
+        Entry("battle.log.first_move_free", "첫 이동 마나 소모 없음"),
+        Entry("battle.log.free_move", "이동 마나 소모 없음"),
+        Entry("battle.log.damage_reduced", "받는 피해 감소"),
+        Entry("battle.log.repeat", "추가 발동"),
+        Entry("battle.log.triggered", "발동"),
+        Entry("battle.log.all_allies", "모든 아군"),
+        Entry("battle.log.karma", "카르마"),
+        Entry("battle.log.damage", "피해"),
+        Entry("battle.log.heal", "회복"),
+        Entry("battle.log.bonus_damage", "추가 피해"),
+        Entry("battle.log.all_enemies", "모든 적"),
+        Entry("battle.log.no_target", "대상 없음"),
+        Entry("battle.log.used", "사용"),
+        Entry("battle.log.slot_locked", "{0}번 슬롯 잠금"),
         // BossSpawnPresentation dialogue entries store the localization key and Korean
         // fallback in separate serialized fields, so script-literal scanning misses them.
+        Entry("battle.boss.raikan.appear.01", "낯선 피냄새가 나는군."),
+        Entry("battle.boss.raikan.appear.02", "살아 나갈 생각은 마라. 사냥을 시작하지."),
         Entry("battle.boss.arabella.appear.01", "들리시나요? 이토록 아름다운 기도가..."),
-        Entry("battle.boss.arabella.appear.02", "고통은 잠시뿐입니다. 구원은 영원하니까요"),
+        Entry("battle.boss.arabella.appear.02", "고통은 잠시뿐입니다. 구원은 영원하니까요."),
         // Battle warnings are runtime strings, not static prefab TMP labels.
         Entry("warning.timeline.slot_action_limit", "슬롯 행동 제한을 초과했습니다."),
         Entry("warning.timeline.combined_action_limit", "해당 슬롯에 남은 칸이 부족합니다."),
@@ -499,16 +529,13 @@ public static class LocalizationRuntimeSourceCatalog
         Entry("warning.battle.karma_insufficient", "카르마가 부족합니다."),
         Entry("battle.resource.shortage", "{0}가 부족합니다. (필요 {1} / 보유 {2})"),
         Entry("lobby.quest.setup", "탐사 준비"),
-        Entry("lobby.quest.first_expedition", "첫 탐사 - 각성핵 회수 {Current}/{Target}"),
-        Entry("battle.intro.enter_battle_area", "전투 구역 진입"),
+        Entry("lobby.quest.first_expedition", "각성핵 회수 ({Current}/{Target})"),
+        Entry("battle.intro.enter_battle_area", "전투 구역"),
         Entry("battle.intro.battle_start", "전투 시작"),
-        Entry("battle.intro.rest_area", "휴식 구역 진입"),
+        Entry("battle.intro.rest_area", "휴식 구역"),
         // Passive skill type uses this key in battle, reward, and lobby skill tooltips.
         Entry("common.passive", "패시브"),
         // Fast skill type labels used by battle, lobby, and reward tooltips.
-        Entry("common.fast_attack", "속공"),
-        Entry("common.fast_buff", "속버프"),
-        Entry("common.fast_debuff", "속디버프"),
         // Event dice result texts are produced at runtime, not by prefab TMP labels.
         Entry("event.dice.success", "성공"),
         Entry("event.dice.failure", "실패"),
@@ -516,7 +543,11 @@ public static class LocalizationRuntimeSourceCatalog
         Entry("event.dice.judgement_failure", "판정 실패"),
         Entry("event.result.hp_recovery_amount", "생명력 {0} 회복"),
         Entry("event.result.max_hp_increase_amount", "최대 생명력 {0} 증가"),
-        Entry(LocalizationKeys.Lobby.PlayReady, "준비"),
+        Entry(LocalizationKeys.Lobby.PlayReady, "정비"),
+        Entry(LocalizationKeys.Lobby.PanelErosion, "침식"),
+        Entry(LocalizationKeys.Lobby.PanelCrafting, "제작"),
+        Entry("ui.exploration.result.monster_kills", "변이체 처치"),
+        Entry(LocalizationKeys.Warning.CompoundInvalidRecipe, "조합이 올바르지 않습니다."),
         // These dynamic confirmation messages are supplied by UIManager and other
         // controllers. They do not exist as literal TMP text in prefab assets.
         // Register them explicitly so Full Scan & Apply can create their workbook keys.

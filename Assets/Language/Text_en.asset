@@ -168,8 +168,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048994
-    m_Localized: At the end of the turn, gain 1 {E_Smite} if you have at least {ValueRate1}
-      {E_Armor}.
+    m_Localized: At turn end, gain 1 {E_Smite} with {ValueRate1}+ {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048995
@@ -552,8 +551,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631980
-    m_Localized: Increases attack damage by this effect's value. (Expires at the
-      end of the turn.)
+    m_Localized: +1 attack damage per stack.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631981
@@ -561,8 +559,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631982
-    m_Localized: Block damage up to the effect value. (Expires at the end of the
-      turn.)
+    m_Localized: Block damage equal to your Armor.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631983
@@ -570,8 +567,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631984
-    m_Localized: Restore HP equal to the effect value at the end of the turn. (Decreases
-      by 1 at the end of the turn.)
+    m_Localized: Heal 1 HP per stack at turn end.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631989
@@ -579,8 +575,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631990
-    m_Localized: Restore Mana equal to the effect value at the end of the turn. (Expires
-      at the end of the turn.)
+    m_Localized: Gain 1 Mana per stack at turn end.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631991
@@ -588,8 +583,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631992
-    m_Localized: Restore Karma equal to the effect value at the end of the turn.
-      (Expires at the end of the turn.)
+    m_Localized: Gain 1 Karma per stack at turn end.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631993
@@ -597,8 +591,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631994
-    m_Localized: Actions are prioritized at the front of the timeline slot. (Decreases
-      by 1 at the end of the turn.)
+    m_Localized: Act earlier in the same slot.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631995
@@ -606,8 +599,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631996
-    m_Localized: The first attack deals 50% more damage. (Decreases by 1 when applied
-      to an attack.)
+    m_Localized: The first attack each turn deals 50% more damage.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631997
@@ -615,8 +607,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631998
-    m_Localized: Restore HP equal to 30% of the damage dealt. (Decreases by 1 when
-      attacking.)
+    m_Localized: Heal for 30% of damage dealt.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631999
@@ -624,8 +615,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703632000
-    m_Localized: Deal counterattack damage equal to the effect value when hit. (Decreases
-      by 1 when hit.)
+    m_Localized: When hit, counter for 1 damage per stack.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703632001
@@ -641,8 +631,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826178
-    m_Localized: Negate incoming attack damage. Does not affect damage over time
-      such as poison or bleeding.
+    m_Localized: Blocks attack damage only.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826179
@@ -650,8 +639,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826180
-    m_Localized: Take damage equal to the effect value at the end of the turn. (Decreases
-      by 1 at the end of the turn.)
+    m_Localized: Take 1 damage per stack at turn end.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826181
@@ -659,8 +647,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826182
-    m_Localized: Take damage equal to the effect value for each tile moved. (Decreases
-      by 1 when moving.)
+    m_Localized: Take 1 damage per stack per tile moved.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826183
@@ -668,7 +655,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826184
-    m_Localized: Take 50% more damage. (Decreases by 1 when hit.)
+    m_Localized: Take 50% more damage.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826185
@@ -676,7 +663,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826186
-    m_Localized: Deal 30% less damage. (Decreases by 1 when attacking.)
+    m_Localized: Deal 30% less damage.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826187
@@ -692,16 +679,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826192
-    m_Localized: Split into 2 Blobs when the effect value reaches 0. (Decreases by
-      1 when hit.)
+    m_Localized: At 0, split into 2 Blobs.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826193
-    m_Localized: Explosion
+    m_Localized: Ignition
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826194
-    m_Localized: Decreases by 1 at the end of each turn. At 0, uses Massive Explosion.
+    m_Localized: At 0, queue Massive Explosion.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826219
@@ -1032,8 +1018,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797701
-    m_Localized: When you recover from maximum health, you gain armor proportional
-      to the amount recovered.
+    m_Localized: Healing at full HP grants Armor proportional to the heal amount.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797702
@@ -1274,11 +1259,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797794
-    m_Localized: Cocoon
+    m_Localized: Spawn Spider Egg
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797795
-    m_Localized: A Cinder hatches if the Cocoon is not destroyed.
+    m_Localized: Spawn a spider egg on the chosen nearby empty tile.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915737186360
@@ -2147,8 +2132,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423298
-    m_Localized: Deal 50% more damage when attacking from behind. (Decreases by 1
-      at the end of the turn.)
+    m_Localized: Rear attacks deal +30% damage.
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423301
@@ -2156,7 +2140,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423302
-    m_Localized: Deal 30% more damage. (Decreases by 1 at the end of the turn.)
+    m_Localized: Deal 30% more damage.
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423303
@@ -2164,8 +2148,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423304
-    m_Localized: Allies with Bond share incoming damage. (Decreases by 1 at the end
-      of the turn.)
+    m_Localized: Bonded allies share damage.
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423305
@@ -2181,7 +2164,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423308
-    m_Localized: Immediately gain Karma equal to the effect value.
+    m_Localized: Instantly restore Karma equal to the effect value.
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423309
@@ -2460,8 +2443,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626068
-    m_Localized: Reduce attack power by the effect value. (Expires at the end of
-      the turn.)
+    m_Localized: "\u22121 attack damage per stack."
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626077
@@ -2639,7 +2621,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164557
-    m_Localized: Attempting to move cancels the action. (Decreases by 1 when moving.)
+    m_Localized: Attempting to move cancels the action.
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164558
@@ -2665,7 +2647,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164563
-    m_Localized: Restore Mana based on the total number of successful hits.
+    m_Localized: Restore Mana equal to distinct targets hit plus total hits.
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164564
@@ -2792,13 +2774,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866581
-    m_Localized: Gain {E_Armor} equal to the actual {E_Poison} applied, including
-      extra poison from Infiltration and relics.
+    m_Localized: Gain {E_Armor} equal to the actual amount of {E_Poison} applied.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866582
-    m_Localized: Gain {E_Armor} equal to the actual {E_Poison} applied, including
-      extra poison from Infiltration and relics.
+    m_Localized: Gain {E_Armor} equal to the actual amount of {E_Poison} applied.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866583
@@ -2810,15 +2790,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866585
-    m_Localized: Whenever a memory or relic applies {E_Poison} to an enemy, apply
-      {ValueRate1} extra {E_Poison}. This extra poison does not trigger Infiltration
-      again.
+    m_Localized: Whenever a Memory or Relic applies {E_Poison} to an enemy, apply
+      {ValueRate1} more {E_Poison}.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866586
-    m_Localized: Whenever a memory or relic applies {E_Poison} to an enemy, apply
-      {ValueRate1} extra {E_Poison}. This extra poison does not trigger Infiltration
-      again.
+    m_Localized: Whenever a Memory or Relic applies {E_Poison} to an enemy, apply
+      {ValueRate1} more {E_Poison}.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866587
@@ -2850,13 +2828,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060867
-    m_Localized: When healing yourself while at 75% health or above before healing,
-      gain {E_Armor} equal to the health actually restored.
+    m_Localized: At 75% HP or above, self-healing grants {E_Armor} equal to HP actually
+      restored.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060868
-    m_Localized: When healing yourself while at 75% health or above before healing,
-      gain {E_Armor} equal to the health actually restored.
+    m_Localized: At 75% HP or above, self-healing grants {E_Armor} equal to HP actually
+      restored.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060869
@@ -2910,7 +2888,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975822
-    m_Localized: Fortress
+    m_Localized: Bulwark
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975823
@@ -3068,7 +3046,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26576882132820013
-    m_Localized: Offer your life as a price.
+    m_Localized: Offer your life.
     m_Metadata:
       m_Items: []
   - m_Id: 26576882132820015
@@ -3088,11 +3066,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27586697501728768
-    m_Localized: Tutorial (1 Blob)
+    m_Localized: Blob
     m_Metadata:
       m_Items: []
   - m_Id: 27586697539477504
-    m_Localized: Tutorial (Draugr, Lancer)
+    m_Localized: Draugr
     m_Metadata:
       m_Items: []
   - m_Id: 27586697539477505
@@ -3136,11 +3114,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3486522174964507701
-    m_Localized: "Manifest a random Common\u2013Rare Memory."
+    m_Localized: "Manifest a Common\u2013Rare Memory for one random mercenary."
     m_Metadata:
       m_Items: []
   - m_Id: 7971315337770440506
-    m_Localized: "Spend 30 Red Dustium\nManifest a random Epic\u2013Unique Memory"
+    m_Localized: "Spend 30 Red Dustium\nManifest an Epic\u2013Unique Memory for one
+      random mercenary."
     m_Metadata:
       m_Items: []
   - m_Id: 5870513392070568761
@@ -3312,18 +3291,6 @@ MonoBehaviour:
     m_Localized: Click anywhere to continue
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554321
-    m_Localized: Effect Description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554322
-    m_Localized: Effect Name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554323
-    m_Localized: Effect Description
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554325
     m_Localized: Action
     m_Metadata:
@@ -3374,10 +3341,6 @@ MonoBehaviour:
     m_Localized: Choose a mercenary to equip.
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554342
-    m_Localized: Effect Description
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554343
     m_Localized: Skip
     m_Metadata:
@@ -3392,14 +3355,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 29434412307554358
     m_Localized: Skip
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554359
-    m_Localized: Type
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554360
-    m_Localized: Effect Description
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554362
@@ -3481,15 +3436,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956228
-    m_Localized: Come back if you need anything else.
+    m_Localized: You have a good eye. Seems that piece was waiting for you, too.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956229
-    m_Localized: Do stop by again.
+    m_Localized: "A fine trade. I hope you\u2019ll treasure it for years to come."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956230
-    m_Localized: Well, I am not going to force you.
+    m_Localized: "Well, I won\u2019t press you. I\u2019ll have to find other owners
+      for these wares."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956231
@@ -3515,15 +3471,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956236
-    m_Localized: The faintly glowing traces slowly vanished.
+    m_Localized: The circle glowed faintly, and a forgotten Memory returned.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956237
-    m_Localized: The turbulent energy gradually subsided.
+    m_Localized: The circle flared red, awakening a long-dormant Memory.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956238
-    m_Localized: You leave without touching anything.
+    m_Localized: Empty eye sockets stared into the void.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956239
@@ -3576,15 +3532,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956251
-    m_Localized: A massive ore vein emits a faint glow.
+    m_Localized: A vast vein of ore shines with blinding light.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956252
-    m_Localized: Light continues to seep from deep within the vein.
+    m_Localized: The light fades where you dug, but the depths of the vein still
+      shine.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956253
-    m_Localized: Cracks spread throughout the vein.
+    m_Localized: Most of the vein has gone dark. What little light remains flickers
+      feebly.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956254
@@ -3628,23 +3586,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150532
-    m_Localized: A mysterious being offers a strange bargain.
+    m_Localized: Eyes smile in the darkness, and a hand reaches out.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150533
-    m_Localized: It gives a faint smile, seemingly pleased with the price.
+    m_Localized: The stranger grasped the warmth and smiled in satisfaction.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150534
-    m_Localized: It looks intrigued, as if impressed by your luck.
+    m_Localized: The stranger happily handed over the Relic.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150535
-    m_Localized: It lets out a quiet, mocking laugh, as though it expected this.
+    m_Localized: The stranger vanished, leaving only a low chuckle.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150536
-    m_Localized: It smiles with satisfaction at the aura of corruption.
+    m_Localized: The stranger watched in silence as Erosion seeped in.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150537
@@ -3840,23 +3798,24 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021699
-    m_Localized: 
+    m_Localized: Check the map, then select a flag on the right to enter the next
+      room.
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021700
-    m_Localized: 
+    m_Localized: Select a mercenary, choose Move, then select a destination.
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021701
-    m_Localized: 
+    m_Localized: Choose a Memory and a target to queue the action on the timeline.
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021702
-    m_Localized: 
+    m_Localized: Hover over an enemy action on the timeline to see what it will do.
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021703
-    m_Localized: 
+    m_Localized: Select an empty slot on a mercenary to equip the Relic.
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373570
@@ -4028,10 +3987,6 @@ MonoBehaviour:
     m_Localized: Place
     m_Metadata:
       m_Items: []
-  - m_Id: 31275309840179202
-    m_Localized: Effect Name
-    m_Metadata:
-      m_Items: []
   - m_Id: 31275309840179203
     m_Localized: Yes
     m_Metadata:
@@ -4109,7 +4064,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373511
-    m_Localized: Turn Around
+    m_Localized: Flip
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373512
@@ -4153,7 +4108,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373522
-    m_Localized: Currency Gain +{0}% / EXP Gain +{0}%
+    m_Localized: Currency +{0}% / EXP +{1}%
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373523
@@ -4847,18 +4802,6 @@ MonoBehaviour:
     m_Localized: Character Information
     m_Metadata:
       m_Items: []
-  - m_Id: 32962961515339776
-    m_Localized: Priority Attack
-    m_Metadata:
-      m_Items: []
-  - m_Id: 32962961553088512
-    m_Localized: Priority Buff
-    m_Metadata:
-      m_Items: []
-  - m_Id: 32962961553088513
-    m_Localized: Priority Debuff
-    m_Metadata:
-      m_Items: []
   - m_Id: 32976703032516608
     m_Localized: '{0} times'
     m_Metadata:
@@ -4868,8 +4811,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33021496949334016
-    m_Localized: Deal additional fixed damage equal to the effect value after consecutive
-      attacks. (Expires when attacking.)
+    m_Localized: Each hit from a Memory that strikes 2+ times deals extra damage
+      equal to the effect value.
     m_Metadata:
       m_Items: []
   - m_Id: 33785562196582403
@@ -5271,11 +5214,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33785562188193792
-    m_Localized: Tutorial (Murk, Blight)
+    m_Localized: Murk, Blight
     m_Metadata:
       m_Items: []
   - m_Id: 34952599136608256
     m_Localized: Can you hear it? Such a beautiful prayer...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491200
+    m_Localized: I smell unfamiliar blood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491201
+    m_Localized: "You won\u2019t escape alive. Let the hunt begin."
     m_Metadata:
       m_Items: []
   - m_Id: 34952599186939904
@@ -5468,7 +5419,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248597
-    m_Localized: Increases damage dealt by 100%.
+    m_Localized: Deal 100% more damage.
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248598
@@ -5476,7 +5427,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248599
-    m_Localized: Reduces damage taken by 50%.
+    m_Localized: Take 50% less damage.
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248600
@@ -5500,7 +5451,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248605
-    m_Localized: All damage taken this turn is reduced to 1.
+    m_Localized: Take only 1 damage per hit this turn.
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248606
@@ -7579,59 +7530,392 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215110
-    m_Localized: "Damage"
+    m_Localized: Damage
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215111
-    m_Localized: "Healing"
+    m_Localized: Healing
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215112
-    m_Localized: "Bonus damage"
+    m_Localized: Bonus damage
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215113
-    m_Localized: "Karma"
+    m_Localized: Karma
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215114
-    m_Localized: "All enemies"
+    m_Localized: All enemies
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215115
-    m_Localized: "All allies"
+    m_Localized: All allies
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215116
-    m_Localized: "No target"
+    m_Localized: No target
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215117
-    m_Localized: "First move costs no mana"
+    m_Localized: First move costs no mana
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215118
-    m_Localized: "Movement costs no mana"
+    m_Localized: Movement costs no mana
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215119
-    m_Localized: "Damage reduced"
+    m_Localized: Damage reduced
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215120
-    m_Localized: "Extra activation"
+    m_Localized: Extra activation
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215121
-    m_Localized: "Triggered"
+    m_Localized: Triggered
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215122
-    m_Localized: "Used"
+    m_Localized: Used
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215123
-    m_Localized: "Slot {0} locked"
+    m_Localized: Slot {0} locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807818
+    m_Localized: Loot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807827
+    m_Localized: Growth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807829
+    m_Localized: Unequip All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215125
+    m_Localized: Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215126
+    m_Localized: Reach level {1} with {0} mercenaries ({2}/{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215127
+    m_Localized: No active Erosion effects.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49755864084750338
+    m_Localized: Consumables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002114
+    m_Localized: You cannot discard the Awakening Core.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002115
+    m_Localized: In multiplayer, only the host can discard items from the bag.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002116
+    m_Localized: Select an item to discard first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002117
+    m_Localized: The selected item is not in the bag.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303283957760
+    m_Localized: Blob, Blob
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232448
+    m_Localized: Blob, Murk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232449
+    m_Localized: Blob, Blight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232450
+    m_Localized: Blob, Lancer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232451
+    m_Localized: Murk, Cinder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232452
+    m_Localized: Vespa, Vespa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232453
+    m_Localized: Vespa, Cinder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232454
+    m_Localized: Draugr, Draugr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232455
+    m_Localized: Draugr, Barrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232456
+    m_Localized: Barrow, Barrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232457
+    m_Localized: Murk, Cinder, Blight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232458
+    m_Localized: Murk, Cinder, Lancer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232459
+    m_Localized: Rook, Blight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232460
+    m_Localized: Rook, Lancer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232461
+    m_Localized: Nocturne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232462
+    m_Localized: Mort, Draugr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232463
+    m_Localized: Mort, Barrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232464
+    m_Localized: Arabella
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232465
+    m_Localized: Lycan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49030961253556224
+    m_Localized: "Moves 1\u20132 tiles toward the nearest character."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807816
+    m_Localized: Status Ailments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807819
+    m_Localized: Manifest one Memory for a random party member.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518721
+    m_Localized: Phase 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518722
+    m_Localized: Phase 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807814
+    m_Localized: Item Drops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518720
+    m_Localized: Monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807828
+    m_Localized: Unique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002112
+    m_Localized: 'Thank you for playing Dustium!
+
+
+      Your journey in the demo
+      ends here.
+
+      You can keep exploring as often as you like
+
+      to train
+      your mercenaries and try new strategies.
+
+
+      We hope to see you in the
+      full game!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576256
+    m_Localized: Exploration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576257
+    m_Localized: Continue Exploration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576258
+    m_Localized: Abandon Exploration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576259
+    m_Localized: Logbook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576260
+    m_Localized: Prepare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518724
+    m_Localized: Skill Effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518723
+    m_Localized: Skill Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518725
+    m_Localized: Monsters Defeated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807809
+    m_Localized: Input Device
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807810
+    m_Localized: Controller Vibration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807811
+    m_Localized: Frame Rate Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396541059072
+    m_Localized: Savage Warden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467927216128
+    m_Localized: Lycan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807822
+    m_Localized: '/ : Toggle this panel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002113
+    m_Localized: Unlock requirements not met.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215217
+    m_Localized: "\u22121 at turn end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215219
+    m_Localized: "\u22121 per hit taken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215215
+    m_Localized: Expires at turn end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215224
+    m_Localized: "\u22121 per attack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215210
+    m_Localized: Expires at turn end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215222
+    m_Localized: "\u22121 per hit taken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215206
+    m_Localized: Expires at turn end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215223
+    m_Localized: Expires when hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215205
+    m_Localized: "\u22121 per move attempt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215212
+    m_Localized: "\u22121 at turn end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215204
+    m_Localized: "\u22121 at turn end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215211
+    m_Localized: Expires at turn end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215202
+    m_Localized: "\u22121 per tile moved"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215221
+    m_Localized: "\u22121 at turn end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215218
+    m_Localized: "\u22121 on first attack/turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215216
+    m_Localized: "\u22121 per attack hit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215200
+    m_Localized: Expires at turn end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215203
+    m_Localized: "\u22121 per rear hit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215201
+    m_Localized: "\u22121 per hit taken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215209
+    m_Localized: "\u22121 at turn end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215207
+    m_Localized: Expires at turn end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215213
+    m_Localized: "\u22121 at turn end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215214
+    m_Localized: "\u22121 at turn end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215220
+    m_Localized: "\u22121 at turn end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215208
+    m_Localized: Expires after 2+ hits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49770002550857728
+    m_Localized: Current Erosion
     m_Metadata:
       m_Items: []
   references:

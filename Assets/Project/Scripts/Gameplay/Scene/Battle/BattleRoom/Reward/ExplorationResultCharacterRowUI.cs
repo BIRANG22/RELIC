@@ -316,7 +316,7 @@ public sealed class ExplorationResultCharacterRowUI : MonoBehaviour
         if (statistics == null)
             return string.Empty;
 
-        return $"{GameLocalization.Get("ui.exploration.result.monster_kills", "몬스터 처치")}  {Mathf.Max(0, statistics.KillCount)}\n" +
+        return $"{GameLocalization.Get("ui.exploration.result.monster_kills", "변이체 처치")}  {Mathf.Max(0, statistics.KillCount)}\n" +
                $"{GameLocalization.Get("ui.exploration.result.damage_dealt", "입힌 피해량")}  {Mathf.Max(0, statistics.DamageDealt)}\n" +
                $"{GameLocalization.Get("ui.exploration.result.damage_taken", "받은 피해량")}  {Mathf.Max(0, statistics.DamageTaken)}\n" +
                $"{GameLocalization.Get("ui.exploration.result.buffs_applied", "버프 부여량")}  {Mathf.Max(0, statistics.BuffApplied)}\n" +

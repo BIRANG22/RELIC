@@ -318,7 +318,7 @@ public static class LocalizationSyncCommand
         E(LocalizationKeys.Common.None,"없음"), E(LocalizationKeys.Resource.Hp,"생명력"), E(LocalizationKeys.Resource.Mana,"마나"), E(LocalizationKeys.Resource.Karma,"카르마"), E(LocalizationKeys.Resource.Move,"이동"), E(LocalizationKeys.Target.Self,"자신"), E(LocalizationKeys.Target.Grid,"그리드"),
         E(LocalizationKeys.Range.Direction,"시전자 위치"), E(LocalizationKeys.Range.Selection,"그리드 선택"), E(LocalizationKeys.Range.Passive,"카르마 최대 시 지속"),
         E(LocalizationKeys.Record.UnlockCharacterLevel,"획득 조건 : 캐릭터 Lv.{0} 도달"), E(LocalizationKeys.Record.UnlockBlueDustium,"획득 조건 : 블루 더스티움 {0}"), E(LocalizationKeys.Record.Method,"방식 : {0}"), E(LocalizationKeys.Record.Consumption,"소모 : {0}"), E(LocalizationKeys.Record.Effect,"효과 : {0}"), E(LocalizationKeys.Record.UseTarget,"사용 대상 : {0}"), E(LocalizationKeys.Record.UseCount,"사용 가능 횟수 : {0}"), E(LocalizationKeys.Record.NoConsumption,"소모 없음"), E(LocalizationKeys.Record.UnknownDescription,"아직 기록되지 않았습니다"), E(LocalizationKeys.Record.UnknownMethod,"방식 : ???"), E(LocalizationKeys.Record.UnknownConsumption,"소모 : ???"), E(LocalizationKeys.Record.UnknownEffect,"효과 : ???"), E(LocalizationKeys.Record.UnknownUseTarget,"사용 대상 : ???"), E(LocalizationKeys.Record.UnknownUseCount,"사용 가능 횟수 : ???"), E(LocalizationKeys.Record.Undiscovered,"미발견"),
-        E(LocalizationKeys.MemoryRarity.Exclusive,"고유 기억"), E(LocalizationKeys.MemoryRarity.Common,"일반 기억"), E(LocalizationKeys.MemoryRarity.Rare,"레어 기억"), E(LocalizationKeys.MemoryRarity.Epic,"에픽 기억"), E(LocalizationKeys.MemoryRarity.Unique,"유니크 기억"), E(LocalizationKeys.FragmentRarity.Exclusive,"고유 파편"), E(LocalizationKeys.FragmentRarity.Common,"각인 파편"), E(LocalizationKeys.FragmentRarity.Rare,"일반 파편"), E(LocalizationKeys.FragmentRarity.Unique,"축복 파편"), E(LocalizationKeys.ItemRarity.Common,"일반 재료"), E(LocalizationKeys.ItemRarity.Rare,"레어 재료"), E(LocalizationKeys.ItemRarity.Epic,"에픽 재료"), E(LocalizationKeys.CompoundRarity.Common,"일반 연성제"), E(LocalizationKeys.CompoundRarity.Rare,"레어 연성제"), E(LocalizationKeys.CompoundRarity.Epic,"에픽 연성제"), E(LocalizationKeys.RelicRarity.Common,"일반 유물"), E(LocalizationKeys.RelicRarity.Rare,"레어 유물"), E(LocalizationKeys.RelicRarity.Epic,"에픽 유물"), E(LocalizationKeys.RelicRarity.Unique,"유니크 유물"),
+        E(LocalizationKeys.MemoryRarity.Exclusive,"고유 기억"), E(LocalizationKeys.MemoryRarity.Common,"일반 기억"), E(LocalizationKeys.MemoryRarity.Rare,"레어 기억"), E(LocalizationKeys.MemoryRarity.Epic,"에픽 기억"), E(LocalizationKeys.MemoryRarity.Unique,"유니크 기억"), E(LocalizationKeys.FragmentRarity.Exclusive,"고유 파편"), E(LocalizationKeys.FragmentRarity.Common,"각인 파편"), E(LocalizationKeys.FragmentRarity.Rare,"일반 파편"), E(LocalizationKeys.FragmentRarity.Unique,"축복 파편"), E(LocalizationKeys.ItemRarity.Common,"일반 재료"), E(LocalizationKeys.ItemRarity.Rare,"레어 재료"), E(LocalizationKeys.ItemRarity.Epic,"에픽 재료"), E(LocalizationKeys.CompoundRarity.Common,"일반 소모품"), E(LocalizationKeys.CompoundRarity.Rare,"레어 소모품"), E(LocalizationKeys.CompoundRarity.Epic,"에픽 소모품"), E(LocalizationKeys.RelicRarity.Common,"일반 유물"), E(LocalizationKeys.RelicRarity.Rare,"레어 유물"), E(LocalizationKeys.RelicRarity.Epic,"에픽 유물"), E(LocalizationKeys.RelicRarity.Unique,"유니크 유물"),
     };
     private static IReadOnlyList<LocalizationWorkbookEntry> TutorialEntries() => new[]
     {
@@ -333,11 +333,11 @@ public static class LocalizationSyncCommand
         E(LocalizationKeys.Tutorial.FirstExpedition01, "\uC900\uBE44\uB97C \uB9C8\uCE58\uC168\uAD70\uC694."),
         E(LocalizationKeys.Tutorial.FirstExpedition02, "\uCCAB \uD0D0\uC0AC\uC9C0\uB294 \uB85C\uB370\uB978 \uD3D0\uD5C8\uC785\uB2C8\uB2E4."),
         E(LocalizationKeys.Tutorial.FirstExpedition03, "\uADF8\uACF3\uC5D0\uC11C \uC5F0\uAD6C\uC5D0 \uD544\uC694\uD55C \uC7AC\uB8CC\uB97C \uD655\uBCF4\uD574 \uC640 \uC8FC\uC138\uC694."),
-        E(LocalizationKeys.Tutorial.BattleGuide01, string.Empty),
-        E(LocalizationKeys.Tutorial.BattleGuide02, string.Empty),
-        E(LocalizationKeys.Tutorial.BattleGuide03, string.Empty),
-        E(LocalizationKeys.Tutorial.BattleGuide04, string.Empty),
-        E(LocalizationKeys.Tutorial.BattleGuide05, string.Empty),
+        E(LocalizationKeys.Tutorial.BattleGuide01, "지도를 확인하고 오른쪽 깃발을 선택해 다음 방으로 이동하세요."),
+        E(LocalizationKeys.Tutorial.BattleGuide02, "용병을 선택하고 이동 버튼을 누른 뒤 목적지를 선택하세요."),
+        E(LocalizationKeys.Tutorial.BattleGuide03, "기억을 선택하고 대상을 지정하면 타임라인에 행동이 예약됩니다."),
+        E(LocalizationKeys.Tutorial.BattleGuide04, "타임라인의 적 행동 아이콘에 마우스를 올려 예정된 행동을 확인하세요."),
+        E(LocalizationKeys.Tutorial.BattleGuide05, "유물을 장착할 용병의 빈 슬롯을 선택하세요."),
     }.Concat(LocalizationRuntimeSourceCatalog.AllEntries).ToArray();
     private static IReadOnlyList<LocalizationWorkbookEntry> SkillSettingEntries() => new[]
     {
@@ -348,9 +348,9 @@ public static class LocalizationSyncCommand
     };
     private static IReadOnlyList<LocalizationWorkbookEntry> CharacterSettingEntries() => new[]
     {
-        E(LocalizationKeys.CharacterSetting.PreviewInfo, "파편/스킬의 정보가 표시된다."),
-        E(LocalizationKeys.CharacterSetting.SkillInfoTitle, "스킬정보"),
-        E(LocalizationKeys.CharacterSetting.SkillInfoEmpty, "스킬의 정보가 표시된다."),
+        E(LocalizationKeys.CharacterSetting.PreviewInfo, "파편/기억의 정보가 표시된다."),
+        E(LocalizationKeys.CharacterSetting.SkillInfoTitle, "기억정보"),
+        E(LocalizationKeys.CharacterSetting.SkillInfoEmpty, "기억의 정보가 표시된다."),
         E(LocalizationKeys.CharacterSetting.RuneInfoTitle, "파편정보"),
         E(LocalizationKeys.CharacterSetting.RuneInfoEmpty, "파편의 정보가 표시된다."),
         E(LocalizationKeys.CharacterSetting.CharacterIntro, "카르마 획득 설명 & 스텟설명"),

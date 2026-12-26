@@ -474,8 +474,8 @@ public sealed class LobbyWorldObjectHoverName : MonoBehaviour
     {
         return type switch
         {
-            HoverNameType.Research => "\uC5F0\uC131",
-            HoverNameType.Exploration => "\uCE68\uC2DD\uB3C4",
+            HoverNameType.Research => "\uC81C\uC791",
+            HoverNameType.Exploration => "\uCE68\uC2DD",
             HoverNameType.Resonance => "\uACF5\uBA85",
             HoverNameType.Npc => "\uC5D8\uB9AD",
             HoverNameType.Storage => "\uBCF4\uAD00\uD568",

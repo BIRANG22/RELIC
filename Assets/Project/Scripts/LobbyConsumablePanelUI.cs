@@ -8,6 +8,7 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
 {
     [SerializeField] private LobbyEquipPanelUI equipPanel;
     [SerializeField] private LobbyInfoPanelUI infoPanel;
+    internal LobbyInfoPanelUI InfoPanel => infoPanel;
     [SerializeField] private LobbyConsumableSlotUI[] slots;
 
     [SerializeField] private TMP_Text equippedCountText;

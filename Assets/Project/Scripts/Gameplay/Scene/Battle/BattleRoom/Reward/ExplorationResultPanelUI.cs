@@ -1308,7 +1308,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             FindChildRecursive(root, "Deaths") == null)
             return false;
 
-        SetStatisticsOverlayEntry(root, "Kill_count", "ui.exploration.result.monster_kills", "몬스터 처치", data.KillCount);
+        SetStatisticsOverlayEntry(root, "Kill_count", "ui.exploration.result.monster_kills", "변이체 처치", data.KillCount);
         SetStatisticsOverlayEntry(root, "Damage_dealt", "ui.exploration.result.damage_dealt", "입힌 피해량", data.DamageDealt);
         SetStatisticsOverlayEntry(root, "Damage_taken", "ui.exploration.result.damage_taken", "받은 피해량", data.DamageTaken);
         SetStatisticsOverlayEntry(root, "Buff_amount", "ui.exploration.result.buffs_applied", "버프 부여량", data.BuffApplied);

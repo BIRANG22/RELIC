@@ -166,6 +166,17 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
             if (entry == null || entry.iconButton == null)
                 continue;
 
+            // The shortcut caption is separate from the active panel title.
+            if (!string.IsNullOrWhiteSpace(entry.localizationKey) &&
+                entry.iconButton.transform.Find("Text (TMP)") is Transform caption &&
+                caption.TryGetComponent(out TMP_Text label))
+            {
+                string fallback = label.text;
+                if (!caption.TryGetComponent(out LocalizedTMPText binding))
+                    binding = caption.gameObject.AddComponent<LocalizedTMPText>();
+                binding.Configure(entry.localizationKey, fallback, false);
+            }
+
             UnityAction listener = () => OpenTargetPanel(entry);
             entry.iconButton.onClick.AddListener(listener);
             boundListeners[entry.iconButton] = listener;

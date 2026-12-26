@@ -46,7 +46,7 @@ public sealed class ArabellaSpawnPresentationTests
         Assert.That(ArabellaSpawnPresentation.FirstDialogueFallback,
             Is.EqualTo("들리시나요? 이토록 아름다운 기도가..."));
         Assert.That(ArabellaSpawnPresentation.SecondDialogueFallback,
-            Is.EqualTo("고통은 잠시뿐입니다. 구원은 영원하니까요"));
+            Is.EqualTo("고통은 잠시뿐입니다. 구원은 영원하니까요."));
     }
 
     [Test]

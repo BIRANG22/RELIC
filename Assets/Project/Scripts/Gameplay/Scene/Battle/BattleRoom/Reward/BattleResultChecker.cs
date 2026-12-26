@@ -431,6 +431,8 @@ public class BattleResultChecker : MonoBehaviour
             BattleRewardSkillPanelUI.PrepareBattleSkillReward(reward);
 
         ResumeData resume = CreateBattleRewardResume(rewards);
+        var scene = Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
+        scene?.CaptureRewardLog(resume);
         SaveSystem.Instance?.SaveCheckpoint(resume);
         bool isFinalTutorialBattle =
             DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
@@ -438,7 +440,7 @@ public class BattleResultChecker : MonoBehaviour
         rewardPanel.SetTutorialArrivalLabel(isFinalTutorialBattle);
         rewardPanel.SetContinueWithGainButton(requireContinueButton);
         SetNextButtonVisible(false);
-        Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include)?.ShowBattleRewardBag();
+        scene?.ShowBattleRewardBag();
         rewardPanel.Open(rewards, () => OnBattleRewardPanelCompleted(onRewardFlowCompleted), resume);
         return true;
     }

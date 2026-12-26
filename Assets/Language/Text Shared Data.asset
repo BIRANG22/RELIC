@@ -111,18 +111,6 @@ MonoBehaviour:
     m_Key: common.confirm_quit_game
     m_Metadata:
       m_Items: []
-  - m_Id: 32962961515339776
-    m_Key: common.fast_attack
-    m_Metadata:
-      m_Items: []
-  - m_Id: 32962961553088512
-    m_Key: common.fast_buff
-    m_Metadata:
-      m_Items: []
-  - m_Id: 32962961553088513
-    m_Key: common.fast_debuff
-    m_Metadata:
-      m_Items: []
   - m_Id: 62491206725861377
     m_Key: common.cancel
     m_Metadata:
@@ -137,6 +125,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31275309844373522
     m_Key: lobby.erosion.reward_bonus_format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49770002550857728
+    m_Key: lobby.erosion.current_level
     m_Metadata:
       m_Items: []
   - m_Id: 31275494251143170
@@ -169,6 +161,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43935528613290007
     m_Key: lobby.cannot_combine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215125
+    m_Key: lobby.character.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215126
+    m_Key: lobby.character.unlock_level
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100729
@@ -343,6 +343,14 @@ MonoBehaviour:
     m_Key: battle.boss.arabella.appear.02
     m_Metadata:
       m_Items: []
+  - m_Id: 51281012765491200
+    m_Key: battle.boss.raikan.appear.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491201
+    m_Key: battle.boss.raikan.appear.02
+    m_Metadata:
+      m_Items: []
   - m_Id: 9164888147097975888
     m_Key: battle.confirm_discard_item
     m_Metadata:
@@ -361,6 +369,82 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9164888147097975892
     m_Key: battle.region.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215117
+    m_Key: battle.log.first_move_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215118
+    m_Key: battle.log.free_move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215119
+    m_Key: battle.log.damage_reduced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215120
+    m_Key: battle.log.repeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215121
+    m_Key: battle.log.triggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215115
+    m_Key: battle.log.all_allies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215113
+    m_Key: battle.log.karma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215110
+    m_Key: battle.log.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215111
+    m_Key: battle.log.heal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215112
+    m_Key: battle.log.bonus_damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215114
+    m_Key: battle.log.all_enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215116
+    m_Key: battle.log.no_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215122
+    m_Key: battle.log.used
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215123
+    m_Key: battle.log.slot_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215127
+    m_Key: battle.erosion.no_active_effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002114
+    m_Key: battle.cannot_discard_awakening_core
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002115
+    m_Key: battle.host_only_bag_change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002116
+    m_Key: battle.select_item_to_discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002117
+    m_Key: battle.selected_item_not_found
     m_Metadata:
       m_Items: []
   - m_Id: 41385915657494528
@@ -1203,6 +1287,10 @@ MonoBehaviour:
     m_Key: data.effect.e_bondage.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215205
+    m_Key: data.effect.e_bondage.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 20540429581164558
     m_Key: data.effect.e_poison_by_target_poison.name
     m_Metadata:
@@ -1483,12 +1571,20 @@ MonoBehaviour:
     m_Key: data.effect.e_boost.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215206
+    m_Key: data.effect.e_boost.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915703631981
     m_Key: data.effect.e_armor.name
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631982
     m_Key: data.effect.e_armor.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215200
+    m_Key: data.effect.e_armor.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631983
@@ -1499,12 +1595,20 @@ MonoBehaviour:
     m_Key: data.effect.e_heal.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215214
+    m_Key: data.effect.e_heal.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915703631989
     m_Key: data.effect.e_charge.name
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631990
     m_Key: data.effect.e_charge.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215207
+    m_Key: data.effect.e_charge.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631991
@@ -1515,12 +1619,20 @@ MonoBehaviour:
     m_Key: data.effect.e_focus.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215211
+    m_Key: data.effect.e_focus.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915703631993
     m_Key: data.effect.e_swift.name
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631994
     m_Key: data.effect.e_swift.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215221
+    m_Key: data.effect.e_swift.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631995
@@ -1531,6 +1643,10 @@ MonoBehaviour:
     m_Key: data.effect.e_smite.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215218
+    m_Key: data.effect.e_smite.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915703631997
     m_Key: data.effect.e_lifesteal.name
     m_Metadata:
@@ -1539,12 +1655,20 @@ MonoBehaviour:
     m_Key: data.effect.e_lifesteal.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215216
+    m_Key: data.effect.e_lifesteal.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915703631999
     m_Key: data.effect.e_ward.name
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703632000
     m_Key: data.effect.e_ward.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215223
+    m_Key: data.effect.e_ward.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703632001
@@ -1563,12 +1687,20 @@ MonoBehaviour:
     m_Key: data.effect.e_barrier.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215201
+    m_Key: data.effect.e_barrier.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915707826179
     m_Key: data.effect.e_poison.name
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826180
     m_Key: data.effect.e_poison.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215217
+    m_Key: data.effect.e_poison.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826181
@@ -1579,6 +1711,10 @@ MonoBehaviour:
     m_Key: data.effect.e_bleed.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215202
+    m_Key: data.effect.e_bleed.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915707826183
     m_Key: data.effect.e_vulnerable.name
     m_Metadata:
@@ -1587,12 +1723,20 @@ MonoBehaviour:
     m_Key: data.effect.e_vulnerable.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215222
+    m_Key: data.effect.e_vulnerable.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915707826185
     m_Key: data.effect.e_weaken.name
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826186
     m_Key: data.effect.e_weaken.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215224
+    m_Key: data.effect.e_weaken.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826187
@@ -1611,12 +1755,20 @@ MonoBehaviour:
     m_Key: data.effect.e_split.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215219
+    m_Key: data.effect.e_split.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 41385915707826193
     m_Key: data.effect.e_explode.name
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826194
     m_Key: data.effect.e_explode.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215209
+    m_Key: data.effect.e_explode.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797795
@@ -1635,6 +1787,10 @@ MonoBehaviour:
     m_Key: data.effect.e_blindside.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215203
+    m_Key: data.effect.e_blindside.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 17507550995423301
     m_Key: data.effect.e_grit.name
     m_Metadata:
@@ -1643,12 +1799,20 @@ MonoBehaviour:
     m_Key: data.effect.e_grit.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215212
+    m_Key: data.effect.e_grit.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 17507550995423303
     m_Key: data.effect.e_bond.name
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423304
     m_Key: data.effect.e_bond.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215204
+    m_Key: data.effect.e_bond.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423305
@@ -1697,6 +1861,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17531528627626068
     m_Key: data.effect.e_fatigue.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215210
+    m_Key: data.effect.e_fatigue.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626077
@@ -1819,6 +1987,10 @@ MonoBehaviour:
     m_Key: data.effect.e_elasticity.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215208
+    m_Key: data.effect.e_elasticity.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 39235268020248596
     m_Key: data.effect.e_strength.name
     m_Metadata:
@@ -1827,12 +1999,20 @@ MonoBehaviour:
     m_Key: data.effect.e_strength.tooltip
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215220
+    m_Key: data.effect.e_strength.trigger
+    m_Metadata:
+      m_Items: []
   - m_Id: 39235268020248598
     m_Key: data.effect.e_hardening.name
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248599
     m_Key: data.effect.e_hardening.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215213
+    m_Key: data.effect.e_hardening.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248600
@@ -1857,6 +2037,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 39235268020248605
     m_Key: data.effect.e_invulnerable.tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215215
+    m_Key: data.effect.e_invulnerable.trigger
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248606
@@ -3763,6 +3947,82 @@ MonoBehaviour:
     m_Key: data.battle_map.battlemap_t_03.description
     m_Metadata:
       m_Items: []
+  - m_Id: 45739303283957760
+    m_Key: data.battle_map.battlemap_001.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232448
+    m_Key: data.battle_map.battlemap_002.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232449
+    m_Key: data.battle_map.battlemap_003.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232450
+    m_Key: data.battle_map.battlemap_004.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232451
+    m_Key: data.battle_map.battlemap_005.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232452
+    m_Key: data.battle_map.battlemap_006.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232453
+    m_Key: data.battle_map.battlemap_007.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232454
+    m_Key: data.battle_map.battlemap_008.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232455
+    m_Key: data.battle_map.battlemap_009.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232456
+    m_Key: data.battle_map.battlemap_010.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232457
+    m_Key: data.battle_map.battlemap_011.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232458
+    m_Key: data.battle_map.battlemap_012.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232459
+    m_Key: data.battle_map.battlemap_101.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232460
+    m_Key: data.battle_map.battlemap_102.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232461
+    m_Key: data.battle_map.battlemap_103.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232462
+    m_Key: data.battle_map.battlemap_104.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232463
+    m_Key: data.battle_map.battlemap_105.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232464
+    m_Key: data.battle_map.battlemap_201.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232465
+    m_Key: data.battle_map.battlemap_202.description
+    m_Metadata:
+      m_Items: []
   - m_Id: 25428606029373440
     m_Key: data.grid_effect.gr_skull_bone.name
     m_Metadata:
@@ -4129,6 +4389,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 42478822842671115
     m_Key: data.monster_skill.s_monster_48.effect_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49030961253556224
+    m_Key: data.monster_skill.s_monster_42.effect_description
     m_Metadata:
       m_Items: []
   - m_Id: 41385915691048991
@@ -5367,6 +5631,18 @@ MonoBehaviour:
     m_Key: ui.battle.dialog.4548eb4a
     m_Metadata:
       m_Items: []
+  - m_Id: 49396396578807818
+    m_Key: ui.battle.text2.22e0e76c
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807816
+    m_Key: ui.battle.text3.f3be3857
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807819
+    m_Key: ui.battle.meditation_text.d070e286
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309794041856
     m_Key: ui.record.method
     m_Metadata:
@@ -5393,6 +5669,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43935528613289995
     m_Key: ui.record.name.400c3b61
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518721
+    m_Key: ui.record.name.dd50c9b9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518722
+    m_Key: ui.record.name.7842e08b
     m_Metadata:
       m_Items: []
   - m_Id: 31275475401940993
@@ -5551,6 +5835,14 @@ MonoBehaviour:
     m_Key: ui.record.entry_text.b221e5a3
     m_Metadata:
       m_Items: []
+  - m_Id: 49396396578807814
+    m_Key: ui.record.owneditems.9962e156
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518720
+    m_Key: ui.record.text.73a07ba3
+    m_Metadata:
+      m_Items: []
   - m_Id: 11938458548838477
     m_Key: ui.help.shortcut_title
     m_Metadata:
@@ -5667,8 +5959,16 @@ MonoBehaviour:
     m_Key: ui.lobby.text_tmp.40ebd6d6
     m_Metadata:
       m_Items: []
+  - m_Id: 49396396578807828
+    m_Key: ui.lobby.text_tmp.1bd973ec
+    m_Metadata:
+      m_Items: []
   - m_Id: 43935528613290001
     m_Key: ui.lobby.label.3ae4a507
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807827
+    m_Key: ui.lobby.label.e8826a87
     m_Metadata:
       m_Items: []
   - m_Id: 43935528613290005
@@ -5677,6 +5977,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 11938458548839771
     m_Key: ui.lobby.gamepad.open_selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002112
+    m_Key: ui.lobby.demoendingmessage.3a0e42a4
     m_Metadata:
       m_Items: []
   - m_Id: 17041964720988228
@@ -5721,26 +6025,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31275309844373536
     m_Key: ui.exploration.result.elapsed_time
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554359
-    m_Key: ui.tooltippanel.type_text.14af3e4f
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554360
-    m_Key: ui.tooltippanel.detail.2e409def
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554321
-    m_Key: ui.battlecharacterpanel.detail.44bf3f83
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554322
-    m_Key: ui.battlehudcanvas.nametext.0756f1e0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554323
-    m_Key: ui.battlehudcanvas.tooltiptext.79b4ed33
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554325
@@ -5795,6 +6079,26 @@ MonoBehaviour:
     m_Key: ui.canvas.text.0f87cf8b
     m_Metadata:
       m_Items: []
+  - m_Id: 49759467956576256
+    m_Key: ui.canvas.text.cbef7693
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576257
+    m_Key: ui.canvas.text.6ef5a2a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576258
+    m_Key: ui.canvas.text.8ee7f010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576259
+    m_Key: ui.canvas.text.120fcfce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576260
+    m_Key: ui.canvas.label.6cf92383
+    m_Metadata:
+      m_Items: []
   - m_Id: 29434412307554337
     m_Key: ui.battlerewardcanvas.text_tmp.20a196e6
     m_Metadata:
@@ -5811,10 +6115,6 @@ MonoBehaviour:
     m_Key: ui.relic_panel.detail.b23a5e3c
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554342
-    m_Key: ui.relic_panel.detail.609ca819
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554343
     m_Key: ui.relic_panel.text_tmp.caf525d8
     m_Metadata:
@@ -5823,12 +6123,20 @@ MonoBehaviour:
     m_Key: ui.skill_panel.detail.34249b98
     m_Metadata:
       m_Items: []
+  - m_Id: 49396491487518724
+    m_Key: ui.skill_panel.detail.8ec410ae
+    m_Metadata:
+      m_Items: []
   - m_Id: 29434412307554347
     m_Key: ui.skill_panel.type_text.74765663
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554358
     m_Key: ui.skill_panel.text_tmp.db744c26
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518723
+    m_Key: ui.skill_panel.name.624ec342
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554362
@@ -5849,6 +6157,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43935609466888192
     m_Key: ui.explorationresultpanel.erosioniconlabel.4c515cd2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518725
+    m_Key: ui.explorationresultpanel.kill_count.6833788c
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554376
@@ -5877,10 +6189,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 29434412307554380
     m_Key: ui.ready_panel.playtext.fbc84ad2
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309840179202
-    m_Key: ui.battleeffectinfo.name.d98b42f7
     m_Metadata:
       m_Items: []
   - m_Id: 31275309840179203
@@ -6071,6 +6379,18 @@ MonoBehaviour:
     m_Key: ui.option.gamepadbindinghelp.7145ca61
     m_Metadata:
       m_Items: []
+  - m_Id: 49396396578807809
+    m_Key: ui.option.controldevice.cb3fe8d6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807810
+    m_Key: ui.option.gamepadvibration.f4bdd0a4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807811
+    m_Key: ui.option.frameratelabel.016a21b9
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309840179228
     m_Key: ui.rewardslot.text.9db470bc
     m_Metadata:
@@ -6189,6 +6509,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 43935528613290002
     m_Key: ui.culturetankpanel.nametext.d7f4c86c
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807829
+    m_Key: ui.info_panel.playtext.15409097
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49755864084750338
+    m_Key: ui.mainpanel.text1.a983bea1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396541059072
+    m_Key: ui.bossintroduceui_raikan.boss.585672fc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467927216128
+    m_Key: ui.bossintroduceui_raikan.name.530c7713
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807822
+    m_Key: ui.debugshortcuthelpcanvas.debugshortcuthelphint.5f570cf1
     m_Metadata:
       m_Items: []
   - m_Id: 10999245246570496
@@ -6775,6 +7115,26 @@ MonoBehaviour:
     m_Key: tutorial.core_return.05
     m_Metadata:
       m_Items: []
+  - m_Id: 31275482117021699
+    m_Key: tutorial.battle_guide.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021700
+    m_Key: tutorial.battle_guide.02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021701
+    m_Key: tutorial.battle_guide.03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021702
+    m_Key: tutorial.battle_guide.04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31275482117021703
+    m_Key: tutorial.battle_guide.05
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309844373538
     m_Key: skill.sentence.special.missing_hp
     m_Metadata:
@@ -6889,6 +7249,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31941125527019545
     m_Key: warning.character.position_missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002113
+    m_Key: warning.character.unlock_requirements
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825222
@@ -7201,258 +7565,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31947563796242436
     m_Key: system.expedition.missing
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021699
-    m_Key: tutorial.battle_guide.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021700
-    m_Key: tutorial.battle_guide.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021701
-    m_Key: tutorial.battle_guide.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021702
-    m_Key: tutorial.battle_guide.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275482117021703
-    m_Key: tutorial.battle_guide.05
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303283957760
-    m_Key: data.battle_map.battlemap_001.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232448
-    m_Key: data.battle_map.battlemap_002.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232449
-    m_Key: data.battle_map.battlemap_003.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232450
-    m_Key: data.battle_map.battlemap_004.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232451
-    m_Key: data.battle_map.battlemap_005.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232452
-    m_Key: data.battle_map.battlemap_006.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232453
-    m_Key: data.battle_map.battlemap_007.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232454
-    m_Key: data.battle_map.battlemap_008.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232455
-    m_Key: data.battle_map.battlemap_009.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232456
-    m_Key: data.battle_map.battlemap_010.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232457
-    m_Key: data.battle_map.battlemap_011.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232458
-    m_Key: data.battle_map.battlemap_012.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232459
-    m_Key: data.battle_map.battlemap_101.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232460
-    m_Key: data.battle_map.battlemap_102.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232461
-    m_Key: data.battle_map.battlemap_103.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232462
-    m_Key: data.battle_map.battlemap_104.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232463
-    m_Key: data.battle_map.battlemap_105.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232464
-    m_Key: data.battle_map.battlemap_201.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303376232465
-    m_Key: data.battle_map.battlemap_202.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49030961253556224
-    m_Key: data.monster_skill.s_monster_42.effect_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396541059072
-    m_Key: ui.bossintroduceui_raikan.boss.585672fc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807809
-    m_Key: ui.option.controldevice.cb3fe8d6
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807810
-    m_Key: ui.option.gamepadvibration.f4bdd0a4
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807811
-    m_Key: ui.option.frameratelabel.016a21b9
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807814
-    m_Key: ui.record.owneditems.9962e156
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807816
-    m_Key: ui.battle.text3.f3be3857
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807818
-    m_Key: ui.battle.text2.22e0e76c
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807819
-    m_Key: ui.battle.meditation_text.d070e286
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807822
-    m_Key: ui.debugshortcuthelpcanvas.debugshortcuthelphint.5f570cf1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807827
-    m_Key: ui.lobby.label.e8826a87
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807828
-    m_Key: ui.lobby.text_tmp.1bd973ec
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396578807829
-    m_Key: ui.info_panel.playtext.15409097
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396583002112
-    m_Key: ui.lobby.demoendingmessage.3a0e42a4
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396583002113
-    m_Key: warning.character.unlock_requirements
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396583002114
-    m_Key: battle.cannot_discard_awakening_core
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396583002115
-    m_Key: battle.host_only_bag_change
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396583002116
-    m_Key: battle.select_item_to_discard
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396396583002117
-    m_Key: battle.selected_item_not_found
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396491487518720
-    m_Key: ui.record.text.73a07ba3
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396491487518721
-    m_Key: ui.record.name.dd50c9b9
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396491487518722
-    m_Key: ui.record.name.7842e08b
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396491487518723
-    m_Key: ui.skill_panel.name.624ec342
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396491487518724
-    m_Key: ui.skill_panel.detail.8ec410ae
-    m_Metadata:
-      m_Items: []
-  - m_Id: 49396491487518725
-    m_Key: ui.explorationresultpanel.kill_count.6833788c
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215110
-    m_Key: battle.log.damage
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215111
-    m_Key: battle.log.heal
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215112
-    m_Key: battle.log.bonus_damage
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215113
-    m_Key: battle.log.karma
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215114
-    m_Key: battle.log.all_enemies
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215115
-    m_Key: battle.log.all_allies
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215116
-    m_Key: battle.log.no_target
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215117
-    m_Key: battle.log.first_move_free
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215118
-    m_Key: battle.log.free_move
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215119
-    m_Key: battle.log.damage_reduced
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215120
-    m_Key: battle.log.repeat
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215121
-    m_Key: battle.log.triggered
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215122
-    m_Key: battle.log.used
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366215123
-    m_Key: battle.log.slot_locked
     m_Metadata:
       m_Items: []
   m_Metadata:

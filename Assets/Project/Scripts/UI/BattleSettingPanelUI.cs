@@ -546,11 +546,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (skill.Category == Category.Passive)
             return "common.passive";
         if (skill.IsFastSkill == 1)
-        {
-            if (skill.SkillType == SkillType.Buff) return "common.fast_buff";
-            if (skill.SkillType == SkillType.Debuff) return "common.fast_debuff";
-            if (skill.SkillType == SkillType.Attack) return "common.fast_attack";
-        }
+            return "ui.record.fast_skill";
         if (skill.SkillType == SkillType.Buff) return "common.buff";
         if (skill.SkillType == SkillType.Debuff) return "common.debuff";
         if (skill.SkillType == SkillType.Attack) return "common.attack";

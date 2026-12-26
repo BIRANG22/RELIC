@@ -187,7 +187,7 @@ public sealed class BossSpawnPresentation : MonoBehaviour
     private List<TimedDialogue> timedDialogues = new()
     {
         new TimedDialogue { displayDuration = 2.5f, localizationKey = "battle.boss.arabella.appear.01", fallbackText = "들리시나요? 이토록 아름다운 기도가..." },
-        new TimedDialogue { displayDuration = 0f, localizationKey = "battle.boss.arabella.appear.02", fallbackText = "고통은 잠시뿐입니다. 구원은 영원하니까요" }
+        new TimedDialogue { displayDuration = 0f, localizationKey = "battle.boss.arabella.appear.02", fallbackText = "고통은 잠시뿐입니다. 구원은 영원하니까요." }
     };
     private Coroutine dialogueCoroutine;
     private bool dialogueTimelineCompleted = true;

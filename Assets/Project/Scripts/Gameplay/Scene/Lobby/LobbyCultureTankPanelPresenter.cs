@@ -644,7 +644,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             string warningMessage = invalidRecipe
                 ? GameLocalization.Get(
                     LocalizationKeys.Warning.CompoundInvalidRecipe,
-                    "조합식이 올바르지 않습니다.")
+                    "조합이 올바르지 않습니다.")
                 : GameLocalization.Get("lobby.cannot_combine");
 
             ShowCraftWarning(warningMessage);

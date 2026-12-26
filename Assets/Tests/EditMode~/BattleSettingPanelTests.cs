@@ -128,8 +128,9 @@ public sealed class BattleSettingPanelTests
 
     [TestCase(Category.Passive, SkillType.Attack, 0, SkillRarity.Common, "common.passive")]
     [TestCase(Category.Core, SkillType.Attack, 0, SkillRarity.Common, "common.attack")]
-    [TestCase(Category.Core, SkillType.Buff, 1, SkillRarity.Common, "common.fast_buff")]
-    [TestCase(Category.Core, SkillType.Debuff, 1, SkillRarity.Common, "common.fast_debuff")]
+    [TestCase(Category.Core, SkillType.Attack, 1, SkillRarity.Common, "ui.record.fast_skill")]
+    [TestCase(Category.Core, SkillType.Buff, 1, SkillRarity.Common, "ui.record.fast_skill")]
+    [TestCase(Category.Core, SkillType.Debuff, 1, SkillRarity.Common, "ui.record.fast_skill")]
     [TestCase(Category.Move, SkillType.Attack, 0, SkillRarity.Move, "common.move")]
     public void GetSkillTypeLocalizationKey_MatchesBattleSkillTooltip(
         Category category,

@@ -562,8 +562,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631980
-    m_Localized: "Aumenta el da\xF1o de ataque seg\xFAn el valor del efecto. (Desaparece
-      al final del turno)."
+    m_Localized: "Aumenta el da\xF1o de ataque seg\xFAn el valor del efecto."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631981
@@ -571,8 +570,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631982
-    m_Localized: "Bloquea una cantidad de da\xF1o igual al valor del efecto. (Desaparece
-      al final del turno)."
+    m_Localized: "Bloquea tanto da\xF1o como armadura tengas."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631983
@@ -580,8 +578,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631984
-    m_Localized: Recupera PV iguales al valor del efecto al final del turno. (Disminuye
-      en 1 al final del turno).
+    m_Localized: Recupera PV iguales al valor del efecto al final del turno.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631989
@@ -589,8 +586,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631990
-    m_Localized: "Recupera man\xE1 igual al valor del efecto al final del turno.
-      (Desaparece al final del turno)."
+    m_Localized: "Recupera man\xE1 igual al valor del efecto al final del turno."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631991
@@ -598,8 +594,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631992
-    m_Localized: Recupera karma igual al valor del efecto al final del turno. (Desaparece
-      al final del turno).
+    m_Localized: Recupera karma igual al valor del efecto al final del turno.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631993
@@ -607,8 +602,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631994
-    m_Localized: "Las acciones se colocan con prioridad al inicio de la ranura de
-      la l\xEDnea de tiempo. (Disminuye en 1 al final del turno)."
+    m_Localized: "Act\xFAa antes en la misma ranura."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631995
@@ -616,8 +610,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631996
-    m_Localized: "El primer ataque inflige un 50% m\xE1s de da\xF1o. (Disminuye en
-      1 al aplicarse a un ataque)."
+    m_Localized: "El primer ataque de cada turno inflige un 50% m\xE1s de da\xF1o."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631997
@@ -625,8 +618,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631998
-    m_Localized: "Recupera PV equivalentes al 30% del da\xF1o infligido. (Disminuye
-      en 1 al atacar)."
+    m_Localized: "Recupera PV equivalentes al 30% del da\xF1o infligido."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631999
@@ -635,7 +627,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 41385915703632000
     m_Localized: "Al recibir un golpe, inflige da\xF1o de contraataque igual al valor
-      del efecto. (Disminuye en 1 al recibir un golpe)."
+      del efecto."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703632001
@@ -660,8 +652,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826180
-    m_Localized: "Recibe da\xF1o igual al valor del efecto al final del turno. (Disminuye
-      en 1 al final del turno)."
+    m_Localized: "Recibe da\xF1o igual al valor del efecto al final del turno."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826181
@@ -669,8 +660,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826182
-    m_Localized: "Recibe da\xF1o igual al valor del efecto por cada casilla recorrida.
-      (Disminuye en 1 al moverse)."
+    m_Localized: "Recibe da\xF1o igual al valor del efecto por cada casilla recorrida."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826183
@@ -678,8 +668,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826184
-    m_Localized: "El da\xF1o recibido aumenta un 50%. (Disminuye en 1 al recibir
-      un golpe)."
+    m_Localized: "El da\xF1o recibido aumenta un 50%."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826185
@@ -687,7 +676,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826186
-    m_Localized: "El da\xF1o infligido disminuye un 30%. (Disminuye en 1 al atacar)."
+    m_Localized: "El da\xF1o infligido disminuye un 30%."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826187
@@ -703,17 +692,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826192
-    m_Localized: Cuando el valor del efecto llega a 0, se divide en 2 Blobs. (Disminuye
-      en 1 al recibir un golpe).
+    m_Localized: Cuando el valor del efecto llega a 0, se divide en 2 Blobs.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826193
-    m_Localized: "Explosi\xF3n"
+    m_Localized: "Ignici\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826194
-    m_Localized: "Se reduce en 1 al final de cada turno. Al llegar a 0, usa Gran
-      Explosi\xF3n."
+    m_Localized: "Al llegar a 0, pone Gran Explosi\xF3n en cola."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826219
@@ -1055,8 +1042,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797701
-    m_Localized: "Cuando te recuperas de la salud m\xE1xima, obtienes armadura proporcional
-      a la cantidad recuperada."
+    m_Localized: "Al recibir curaci\xF3n con los PV al m\xE1ximo, obtienes armadura
+      proporcional a la curaci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797702
@@ -1301,11 +1288,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797794
-    m_Localized: Capullo
+    m_Localized: "Crear huevo de ara\xF1a"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797795
-    m_Localized: Si el capullo no se destruye, eclosiona un Ceniza.
+    m_Localized: "Crea un huevo de ara\xF1a en la casilla vac\xEDa cercana elegida."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915737186360
@@ -1602,18 +1589,6 @@ MonoBehaviour:
     m_Localized: Omitir tutorial
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554321
-    m_Localized: "Descripci\xF3n del efecto"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554322
-    m_Localized: Nombre del efecto
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554323
-    m_Localized: "Descripci\xF3n del efecto"
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554325
     m_Localized: "Acci\xF3n"
     m_Metadata:
@@ -1638,20 +1613,8 @@ MonoBehaviour:
     m_Localized: Obtener
     m_Metadata:
       m_Items: []
-  - m_Id: 29434412307554342
-    m_Localized: "Descripci\xF3n del efecto"
-    m_Metadata:
-      m_Items: []
   - m_Id: 29434412307554347
     m_Localized: Tipo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554359
-    m_Localized: Tipo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29434412307554360
-    m_Localized: "Descripci\xF3n del efecto"
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554365
@@ -2392,8 +2355,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423298
-    m_Localized: "El da\xF1o infligido aumenta un 50% al atacar por detr\xE1s. (Disminuye
-      en 1 al final del turno)."
+    m_Localized: "Los ataques por la espalda infligen un 30% m\xE1s de da\xF1o."
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423301
@@ -2401,8 +2363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423302
-    m_Localized: "El da\xF1o infligido aumenta un 30%. (Disminuye en 1 al final del
-      turno)."
+    m_Localized: "El da\xF1o infligido aumenta un 30%."
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423303
@@ -2410,8 +2371,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423304
-    m_Localized: "Los aliados con V\xEDnculo comparten el da\xF1o recibido. (Disminuye
-      en 1 al final del turno)."
+    m_Localized: "Los aliados con V\xEDnculo comparten el da\xF1o recibido."
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423306
@@ -2419,7 +2379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423308
-    m_Localized: Obtienes inmediatamente karma igual al valor del efecto.
+    m_Localized: Recupera al instante tanto karma como indique el efecto.
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423309
@@ -2688,8 +2648,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626068
-    m_Localized: "Reduce el valor de ataque seg\xFAn el valor del efecto. (Desaparece
-      al final del turno)."
+    m_Localized: "Reduce el da\xF1o de ataque seg\xFAn el valor del efecto."
     m_Metadata:
       m_Items: []
   - m_Id: 17531528627626077
@@ -2789,7 +2748,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164557
-    m_Localized: "Intentar moverse cancela la acci\xF3n. (Disminuye en 1 al moverse)."
+    m_Localized: "Intentar moverse cancela la acci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164558
@@ -2815,7 +2774,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164563
-    m_Localized: "Recupera man\xE1 seg\xFAn el n\xFAmero total de impactos acertados."
+    m_Localized: "Recupera man\xE1 por la suma de objetivos distintos alcanzados
+      y golpes acertados."
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164564
@@ -2949,13 +2909,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866581
-    m_Localized: "Obt\xE9n {E_Armor} igual al {E_Poison} aplicado realmente, incluido
-      el adicional de Infiltraci\xF3n y reliquias."
+    m_Localized: "Obt\xE9n tanto {E_Armor} como {E_Poison} hayas aplicado realmente."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866582
-    m_Localized: "Obt\xE9n {E_Armor} igual al {E_Poison} aplicado realmente, incluido
-      el adicional de Infiltraci\xF3n y reliquias."
+    m_Localized: "Obt\xE9n tanto {E_Armor} como {E_Poison} hayas aplicado realmente."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866583
@@ -2969,13 +2927,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866585
-    m_Localized: "Cada vez que una memoria o reliquia aplique {E_Poison} a un enemigo,
-      aplica {ValueRate1} adicional. Este extra no vuelve a activar Infiltraci\xF3n."
+    m_Localized: "Cada vez que un Recuerdo o una reliquia aplique {E_Poison} a un
+      enemigo, aplica {ValueRate1} m\xE1s de {E_Poison}."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866586
-    m_Localized: "Cada vez que una memoria o reliquia aplique {E_Poison} a un enemigo,
-      aplica {ValueRate1} adicional. Este extra no vuelve a activar Infiltraci\xF3n."
+    m_Localized: "Cada vez que un Recuerdo o una reliquia aplique {E_Poison} a un
+      enemigo, aplica {ValueRate1} m\xE1s de {E_Poison}."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866587
@@ -3007,13 +2965,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060867
-    m_Localized: "Al curarte con al menos un 75% de vida antes de la curaci\xF3n,
-      obt\xE9n {E_Armor} igual a la vida realmente recuperada."
+    m_Localized: "Al curarte con un 75% de PV o m\xE1s, obt\xE9n {E_Armor} igual
+      a los PV recuperados."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060868
-    m_Localized: "Al curarte con al menos un 75% de vida antes de la curaci\xF3n,
-      obt\xE9n {E_Armor} igual a la vida realmente recuperada."
+    m_Localized: "Al curarte con un 75% de PV o m\xE1s, obt\xE9n {E_Armor} igual
+      a los PV recuperados."
     m_Metadata:
       m_Items: []
   - m_Id: 21894353345060869
@@ -3069,7 +3027,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975822
-    m_Localized: Fortaleza
+    m_Localized: Baluarte
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975823
@@ -3224,7 +3182,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26576882132820013
-    m_Localized: Ofrecer la vida como pago.
+    m_Localized: Ofrece tu vida.
     m_Metadata:
       m_Items: []
   - m_Id: 26576882132820015
@@ -3244,11 +3202,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27586697501728768
-    m_Localized: Tutorial (1 Blob)
+    m_Localized: Blob
     m_Metadata:
       m_Items: []
   - m_Id: 27586697539477504
-    m_Localized: Tutorial (Draugr, Lancero)
+    m_Localized: Draugr
     m_Metadata:
       m_Items: []
   - m_Id: 27586697539477505
@@ -3292,12 +3250,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3486522174964507701
-    m_Localized: "Manifiesta un Recuerdo aleatorio de calidad com\xFAn a rara."
+    m_Localized: "Manifiesta un Recuerdo de com\xFAn a raro para un mercenario al
+      azar."
     m_Metadata:
       m_Items: []
   - m_Id: 7971315337770440506
-    m_Localized: "Gasta 30 de Dustium rojo\nManifiesta un Recuerdo aleatorio de calidad
-      \xE9pica a \xFAnica."
+    m_Localized: "Gasta 30 de Dustium rojo\nManifiesta un Recuerdo de \xE9pico a
+      \xFAnico para un mercenario al azar."
     m_Metadata:
       m_Items: []
   - m_Id: 5870513392070568761
@@ -3512,15 +3471,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956228
-    m_Localized: "\xABVuelve si necesitas algo m\xE1s\xBB."
+    m_Localized: "Tienes buen ojo. Parece que ese objeto tambi\xE9n te esperaba."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956229
-    m_Localized: "\xABEspero que vuelvas a visitarme\xBB."
+    m_Localized: "Un buen trato. Espero que lo conserves muchos a\xF1os."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956230
-    m_Localized: "\xABBueno, no pienso obligarte\xBB."
+    m_Localized: "Bueno, no voy a insistir. Tendr\xE9 que buscar otros due\xF1os
+      para estas mercanc\xEDas."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956231
@@ -3546,15 +3506,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956236
-    m_Localized: Los rastros que brillaban tenuemente desaparecen poco a poco.
+    m_Localized: "El c\xEDrculo brill\xF3 tenuemente y volvi\xF3 un Recuerdo olvidado."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956237
-    m_Localized: "La energ\xEDa agitada se calma lentamente."
+    m_Localized: "El c\xEDrculo ardi\xF3 en rojo y despert\xF3 un Recuerdo que dorm\xEDa
+      profundamente."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956238
-    m_Localized: Te marchas sin tocar nada.
+    m_Localized: "Las cuencas vac\xEDas miraban al vac\xEDo."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956239
@@ -3610,15 +3571,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956251
-    m_Localized: "Un enorme fil\xF3n de mineral emite un tenue resplandor."
+    m_Localized: Una enorme veta de mineral emite una luz cegadora.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956252
-    m_Localized: "La luz sigue filtr\xE1ndose desde las profundidades del fil\xF3n."
+    m_Localized: "La luz se aten\xFAa donde excavaste, pero la veta a\xFAn brilla
+      en lo profundo."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956253
-    m_Localized: "Aparecen grietas por todo el fil\xF3n."
+    m_Localized: "Casi toda la veta se ha apagado. La poca luz que queda parpadea
+      d\xE9bilmente."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956254
@@ -3663,24 +3626,24 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150532
-    m_Localized: "Un ser misterioso propone un trato extra\xF1o."
+    m_Localized: "Unos ojos sonr\xEDen en la oscuridad y una mano se tiende hacia
+      ti."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150533
-    m_Localized: Esboza una leve sonrisa, aparentemente satisfecho con el precio.
+    m_Localized: "El forastero atrap\xF3 el calor entre las manos y sonri\xF3 satisfecho."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150534
-    m_Localized: "Muestra una expresi\xF3n intrigada, como si le sorprendiera tu
-      suerte."
+    m_Localized: "El forastero entreg\xF3 la reliquia con alegr\xEDa."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150535
-    m_Localized: Suelta una breve risa burlona, como si ya lo hubiera previsto.
+    m_Localized: "El forastero desapareci\xF3. Solo qued\xF3 una risa grave."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150536
-    m_Localized: "Sonr\xEDe satisfecho al contemplar la energ\xEDa de la erosi\xF3n."
+    m_Localized: "El forastero observ\xF3 en silencio c\xF3mo se infiltraba la Erosi\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150537
@@ -3876,23 +3839,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021699
-    m_Localized: 
+    m_Localized: Consulta el mapa y elige una bandera a la derecha para entrar en
+      la siguiente sala.
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021700
-    m_Localized: 
+    m_Localized: Elige un mercenario, pulsa Mover y selecciona el destino.
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021701
-    m_Localized: 
+    m_Localized: "Elige un Recuerdo y un objetivo para a\xF1adir la acci\xF3n a la
+      l\xEDnea de tiempo."
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021702
-    m_Localized: 
+    m_Localized: "Pasa el cursor sobre una acci\xF3n enemiga en la l\xEDnea de tiempo
+      para ver qu\xE9 har\xE1 el enemigo."
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021703
-    m_Localized: 
+    m_Localized: "Selecciona una ranura vac\xEDa de un mercenario para equipar la
+      reliquia."
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373570
@@ -4042,11 +4009,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275494246948866
-    m_Localized: "Aqu\xED se muestra la informaci\xF3n de el recuerdo."
+    m_Localized: "Aqu\xED se muestra la informaci\xF3n del Recuerdo."
     m_Metadata:
       m_Items: []
   - m_Id: 31275494246948865
-    m_Localized: "Informaci\xF3n de el recuerdo"
+    m_Localized: "Informaci\xF3n del Recuerdo"
     m_Metadata:
       m_Items: []
   - m_Id: 31271136499310592
@@ -4067,10 +4034,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31271136545447937
     m_Localized: Colocar
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309840179202
-    m_Localized: Nombre del efecto
     m_Metadata:
       m_Items: []
   - m_Id: 31275309840179203
@@ -4194,7 +4157,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373522
-    m_Localized: "Obtenci\xF3n de recursos +{0}% / Obtenci\xF3n de EXP +{0}%"
+    m_Localized: Recursos +{0}% / EXP +{1}%
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373523
@@ -4887,18 +4850,6 @@ MonoBehaviour:
     m_Localized: ({0} veces)
     m_Metadata:
       m_Items: []
-  - m_Id: 32962961515339776
-    m_Localized: Ataque Prioritario
-    m_Metadata:
-      m_Items: []
-  - m_Id: 32962961553088512
-    m_Localized: Mejora Prioritaria
-    m_Metadata:
-      m_Items: []
-  - m_Id: 32962961553088513
-    m_Localized: "Debilitaci\xF3n Prioritaria"
-    m_Metadata:
-      m_Items: []
   - m_Id: 32976703032516608
     m_Localized: '{0} veces'
     m_Metadata:
@@ -4908,8 +4859,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33021496949334016
-    m_Localized: "Tras realizar ataques consecutivos, inflige da\xF1o fijo adicional
-      igual al valor del efecto. (Desaparece al atacar)."
+    m_Localized: "Cada impacto de un Recuerdo de 2 o m\xE1s golpes inflige da\xF1o
+      adicional seg\xFAn el valor del efecto."
     m_Metadata:
       m_Items: []
   - m_Id: 33785562196582403
@@ -5327,11 +5278,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33785562188193792
-    m_Localized: Tutorial (Murk, Ruina)
+    m_Localized: Murk, Ruina
     m_Metadata:
       m_Items: []
   - m_Id: 34952599136608256
     m_Localized: "\xBFLo oyen? Qu\xE9 hermosa plegaria..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491200
+    m_Localized: Huelo sangre desconocida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491201
+    m_Localized: "No saldr\xE1s con vida. Que empiece la caza."
     m_Metadata:
       m_Items: []
   - m_Id: 34952599186939904
@@ -7674,59 +7633,387 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215110
-    m_Localized: "Daño"
+    m_Localized: "Da\xF1o"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215111
-    m_Localized: "Curación"
+    m_Localized: "Curaci\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215112
-    m_Localized: "Daño adicional"
+    m_Localized: "Da\xF1o adicional"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215113
-    m_Localized: "Karma"
+    m_Localized: Karma
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215114
-    m_Localized: "Todos los enemigos"
+    m_Localized: Todos los enemigos
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215115
-    m_Localized: "Todos los aliados"
+    m_Localized: Todos los aliados
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215116
-    m_Localized: "Sin objetivo"
+    m_Localized: Sin objetivo
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215117
-    m_Localized: "Primer movimiento sin coste de maná"
+    m_Localized: "Primer movimiento sin coste de man\xE1"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215118
-    m_Localized: "Movimiento sin coste de maná"
+    m_Localized: "Movimiento sin coste de man\xE1"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215119
-    m_Localized: "Daño reducido"
+    m_Localized: "Da\xF1o reducido"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215120
-    m_Localized: "Activación adicional"
+    m_Localized: "Activaci\xF3n adicional"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215121
-    m_Localized: "Activado"
+    m_Localized: Activado
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215122
-    m_Localized: "Usado"
+    m_Localized: Usado
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366215123
-    m_Localized: "Ranura {0} bloqueada"
+    m_Localized: Ranura {0} bloqueada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807818
+    m_Localized: "Bot\xEDn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807827
+    m_Localized: Crecimiento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807829
+    m_Localized: Desequipar todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215125
+    m_Localized: Desbloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215126
+    m_Localized: Alcanza el nivel {1} con {0} mercenarios ({2}/{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215127
+    m_Localized: "No hay efectos de erosi\xF3n activos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49755864084750338
+    m_Localized: Consumibles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002114
+    m_Localized: "No puedes descartar el N\xFAcleo del Despertar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002115
+    m_Localized: "En multijugador, solo el anfitri\xF3n puede descartar objetos de
+      la bolsa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002116
+    m_Localized: Primero selecciona el objeto que quieres descartar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002117
+    m_Localized: "El objeto seleccionado no est\xE1 en la bolsa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303283957760
+    m_Localized: Blob, Blob
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232448
+    m_Localized: Blob, Murk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232449
+    m_Localized: Blob, Ruina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232450
+    m_Localized: Blob, Lancero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232451
+    m_Localized: Murk, Ceniza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232452
+    m_Localized: Vespa, Vespa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232453
+    m_Localized: Vespa, Ceniza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232454
+    m_Localized: Draugr, Draugr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232455
+    m_Localized: Draugr, Barrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232456
+    m_Localized: Barrow, Barrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232457
+    m_Localized: Murk, Ceniza, Ruina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232458
+    m_Localized: Murk, Ceniza, Lancero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232459
+    m_Localized: Rook, Ruina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232460
+    m_Localized: Rook, Lancero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232461
+    m_Localized: Nocturno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232462
+    m_Localized: Mort, Draugr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232463
+    m_Localized: Mort, Barrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232464
+    m_Localized: Arabella
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45739303376232465
+    m_Localized: "Lic\xE1ntropo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49030961253556224
+    m_Localized: "Se acerca 1 o 2 casillas al personaje m\xE1s cercano."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807816
+    m_Localized: Estados alterados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807819
+    m_Localized: Manifiesta un Recuerdo de un miembro del grupo al azar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518721
+    m_Localized: Fase 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518722
+    m_Localized: Fase 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807814
+    m_Localized: Objetos que suelta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518720
+    m_Localized: Monstruos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807828
+    m_Localized: Exclusivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002112
+    m_Localized: "\xA1Gracias por jugar a Dustium!\n\nAqu\xED termina el viaje de
+      la demo.\nPuedes seguir explorando cuantas veces quieras\npara entrenar a tus
+      mercenarios y probar nuevas estrategias.\n\n\xA1Te esperamos en la versi\xF3n
+      completa para continuar el viaje!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576256
+    m_Localized: "Exploraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576257
+    m_Localized: "Continuar la exploraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576258
+    m_Localized: "Abandonar la exploraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576259
+    m_Localized: Registro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467956576260
+    m_Localized: Preparar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518724
+    m_Localized: Efecto de la habilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518723
+    m_Localized: Nombre de la habilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396491487518725
+    m_Localized: Monstruos derrotados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807809
+    m_Localized: Dispositivo de entrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807810
+    m_Localized: "Vibraci\xF3n del mando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807811
+    m_Localized: "L\xEDmite de FPS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396541059072
+    m_Localized: Alcaide feroz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49759467927216128
+    m_Localized: "Lic\xE1ntropo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396578807822
+    m_Localized: '/ : Abrir o cerrar este panel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49396396583002113
+    m_Localized: No cumples los requisitos de desbloqueo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215217
+    m_Localized: Disminuye en 1 al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215219
+    m_Localized: Disminuye en 1 por cada golpe recibido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215215
+    m_Localized: Desaparece al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215224
+    m_Localized: Disminuye en 1 al atacar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215210
+    m_Localized: Desaparece al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215222
+    m_Localized: Disminuye en 1 por cada golpe recibido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215206
+    m_Localized: Desaparece al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215223
+    m_Localized: Desaparece al recibir un golpe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215205
+    m_Localized: Disminuye en 1 al intentar moverse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215212
+    m_Localized: Disminuye en 1 al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215204
+    m_Localized: Disminuye en 1 al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215211
+    m_Localized: Desaparece al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215202
+    m_Localized: Disminuye en 1 por cada casilla recorrida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215221
+    m_Localized: Disminuye en 1 al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215218
+    m_Localized: Disminuye en 1 con el primer ataque de cada turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215216
+    m_Localized: Disminuye en 1 al acertar un ataque.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215200
+    m_Localized: Desaparece al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215203
+    m_Localized: Disminuye en 1 al acertar un ataque por la espalda.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215201
+    m_Localized: Disminuye en 1 por cada golpe recibido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215209
+    m_Localized: Disminuye en 1 al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215207
+    m_Localized: Desaparece al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215213
+    m_Localized: Disminuye en 1 al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215214
+    m_Localized: Disminuye en 1 al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215220
+    m_Localized: Disminuye en 1 al final del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215208
+    m_Localized: "Desaparece al asestar 2 o m\xE1s golpes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215301
+    m_Localized: "Erosi\xF3n actual"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49770002550857728
+    m_Localized: "Erosi\xF3n actual"
     m_Metadata:
       m_Items: []
   references:

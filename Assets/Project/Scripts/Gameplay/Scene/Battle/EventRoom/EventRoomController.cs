@@ -1713,8 +1713,7 @@ public class EventRoomController : MonoBehaviour
             return;
         }
 
-        // Execute? ??? ???? ??·??·?? ??? Runtime? ???? ??.
-        // checkpoint? ???? ?? ?? presentation? ??? ???? ???.
+        // Persist the event result before starting its presentation.
         PersistEventRuntime();
 
         bool playSkillAwakenResult =
@@ -7069,7 +7068,7 @@ public class EventRoomController : MonoBehaviour
                     // The caption is controlled by the active screen. A static localizer
                     // must not restore the reward label after the event sets 'Continue'.
                     DisableStaticLocalizedText(label);
-                    label.text = GameLocalization.Get("common.proceed", "??");
+                    label.text = GameLocalization.Get("common.proceed", "ì§„í–‰");
                 }
                 BattleRewardPanelUI.UnlockNextButtonVisual(nextButton);
                 nextButton.interactable = true;
