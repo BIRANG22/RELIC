@@ -82,8 +82,11 @@ public sealed class LobbyBattleRuntimeTransferService
         lobby.SkillInventoryIds.Clear();
         lobby.PendingCultureTankBattleStartEffects.Clear();
         PartyConsumableRuntime.NormalizeLobby(lobby);
-        for (int i = 0; i < PartyConsumableRuntime.SlotCount; i++)
-            lobby.EquippedConsumableIds[i] = null;
+        if (!PartyConsumableRuntime.IsEquipBlocked(lobby))
+        {
+            for (int i = 0; i < PartyConsumableRuntime.SlotCount; i++)
+                lobby.EquippedConsumableIds[i] = null;
+        }
         ClearLobbyEquippedRelics(lobby.CharacterLoadouts);
     }
 

@@ -100,6 +100,10 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     }
 
     private CanvasGroup tooltipGroup;
+    [SerializeField] private GameObject mapTooltipPrefab;
+    private RectTransform mapTooltipFrame;
+    private Image hoveredLine;
+    private Color originalLineColor;
     private Entry hoveredEntry;
     private float tooltipAlpha;
     private bool tooltipVisible;
@@ -437,6 +441,13 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
                 entry.origins[i] = visual.anchoredPosition;
 
             }
+            if (HasMapTabs)
+            {
+                SetEntry(entry, Vector2.zero, 1f);
+                entry.group.blocksRaycasts = true;
+                entry.group.interactable = true;
+                continue;
+            }
             Entry previous = index > 0 ? entries[index - 1] : null;
             entry.appearanceOffset = IsLobbySelect
                 ? GetReadyAppearanceOffset(entry, previous)
@@ -445,7 +456,8 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         }
         isOpen = true;
         RefreshBattleSelectLine();
-        animationRoutine = StartCoroutine(AnimateShow());
+        if (!HasMapTabs)
+            animationRoutine = StartCoroutine(AnimateShow());
     }
 
 
@@ -621,6 +633,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void ResetList()
     {
+        HideTooltip(true);
         isOpen = false;
         RefreshBattleSelectLine();
         foreach (Entry entry in entries)
@@ -645,6 +658,16 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         }
         if (erosionLevelPrefab != null && erosionLevelPrefab.scene.IsValid())
             erosionLevelPrefab.SetActive(false);
+        if (HasMapTabs && erosionTooltip == null && mapTooltipPrefab != null)
+        {
+            var view = Instantiate(mapTooltipPrefab, transform, false);
+            erosionTooltip = (RectTransform)view.transform;
+            mapTooltipFrame = view.transform.Find("Background/Back") as RectTransform ?? erosionTooltip;
+            tooltipName = view.transform.Find("NameText")?.GetComponent<TMP_Text>();
+            tooltipDetail = view.transform.Find("DescriptionText")?.GetComponent<TMP_Text>();
+            LocalizedTMPText.ProtectDynamicOwnership(tooltipName);
+            LocalizedTMPText.ProtectDynamicOwnership(tooltipDetail);
+        }
         if (erosionTooltip == null)
         {
             Transform root = transform.parent != null ? transform.parent : transform;
@@ -713,10 +736,20 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         }
         if (target != hoveredEntry)
         {
+            HideTooltip(false);
             hoveredEntry = target;
-            if (target == null) HideTooltip(false);
-            else
+            if (target != null)
             {
+                if (mapTooltipFrame != null)
+                {
+                    erosionTooltip.SetAsLastSibling();
+                    hoveredLine = target.rect.Find("Line")?.GetComponent<Image>();
+                    if (hoveredLine != null)
+                    {
+                        originalLineColor = hoveredLine.color;
+                        hoveredLine.color = new Color32(0x4E, 0x66, 0xDF, 0xFF);
+                    }
+                }
                 tooltipVisible = true;
                 erosionTooltip.gameObject.SetActive(true);
                 // Populate after activation so fixed localizers and enable hooks cannot
@@ -730,7 +763,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         {
             // Protect dynamically generated tooltip text from late localization
             // initialization while keeping locale changes handled normally.
-            SetTooltipText(hoveredEntry.data);
+            if (mapTooltipFrame == null) SetTooltipText(hoveredEntry.data);
             PositionTooltip(hoveredEntry.rect);
         }
     }
@@ -746,12 +779,22 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         if (tier < 1 || tier > 3) tier = data.Tier;
         string roman = tier == 1 ? "I" : tier == 2 ? "II" : tier == 3 ? "III" : string.Empty;
         if (tooltipName != null) tooltipName.text = string.IsNullOrEmpty(roman) ? name : name.Trim() + " " + roman;
-        if (tooltipDetail != null) tooltipDetail.text = GameDataLocalization.ErosionDescription(data);
+        if (tooltipDetail != null)
+        {
+            string description = GameDataLocalization.ErosionDescription(data);
+            tooltipDetail.text = mapTooltipFrame != null
+                ? SkillDescriptionFormatter.FormatDisplayNumbers(description) : description;
+        }
     }
 
     private void PositionTooltip(RectTransform source)
     {
         if (source == null || erosionTooltip == null) return;
+        if (mapTooltipFrame != null)
+        {
+            BattleBagPanelUI.PlaceAboveSlot(source, erosionTooltip, mapTooltipFrame);
+            return;
+        }
         RectTransform parent = erosionTooltip.parent as RectTransform;
         if (parent == null) return;
         Canvas sourceCanvas = source.GetComponentInParent<Canvas>();
@@ -769,6 +812,8 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void HideTooltip(bool immediate)
     {
+        if (hoveredLine != null) hoveredLine.color = originalLineColor;
+        hoveredLine = null;
         hoveredEntry = null;
         tooltipVisible = false;
         if (immediate)

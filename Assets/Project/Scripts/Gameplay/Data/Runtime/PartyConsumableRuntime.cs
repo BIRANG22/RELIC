@@ -44,8 +44,13 @@ namespace Relic.Gameplay.Data
             }
         }
 
+        public static bool IsEquipBlocked(LobbyRuntimeData lobby) =>
+            BattleErosionEffectService.ResolveValue(lobby?.SelectedErosionDifficultyIds,
+                DataManager.Instance?.ErosionDatabase, BattleErosionEffectService.CompoundUseLimit) > 0;
+
         public static bool TryEquip(LobbyRuntimeData lobby, int slotIndex, string itemId)
         {
+            if (IsEquipBlocked(lobby)) return false;
             NormalizeLobby(lobby);
             string normalized = NormalizeId(itemId);
             if (lobby == null || slotIndex < 0 || slotIndex >= SlotCount || string.IsNullOrEmpty(normalized)) return false;
@@ -108,9 +113,10 @@ namespace Relic.Gameplay.Data
         {
             NormalizeLobby(lobby);
             if (lobby == null || battle == null) return;
+            bool blocked = IsEquipBlocked(lobby);
             battle.ConsumableSlots = new List<BattleConsumableSlotRuntimeData>(SlotCount);
             for (int i = 0; i < SlotCount; i++)
-                battle.ConsumableSlots.Add(new BattleConsumableSlotRuntimeData { ItemId = NormalizeId(lobby.EquippedConsumableIds[i]), IsUsed = false });
+                battle.ConsumableSlots.Add(new BattleConsumableSlotRuntimeData { ItemId = blocked ? null : NormalizeId(lobby.EquippedConsumableIds[i]), IsUsed = false });
             battle.ConsumablesSettled = false;
         }
 

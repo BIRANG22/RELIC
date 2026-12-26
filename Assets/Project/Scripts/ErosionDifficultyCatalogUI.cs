@@ -1179,6 +1179,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
             lobbyData.SelectedErosionDifficultyIds.Add(item.DifficultyId.Trim());
         }
+        LobbyConsumablePanelUI.ReturnRestrictedItems(lobbyData);
     }
 
     private void RecalculateTargetScore(bool animate)
