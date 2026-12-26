@@ -253,7 +253,27 @@ public class GridEffectHoverTarget : MonoBehaviour
             return transform.position;
 
         Bounds bounds = hoverCollider.bounds;
-        return new Vector3(bounds.max.x, bounds.max.y, bounds.center.z);
+        // Perspective can put the highest and rightmost edges at different corners.
+        float z = hoverCollider.transform.position.z;
+        Vector3 topRight = new(bounds.max.x, bounds.max.y, z);
+        if (mainCamera == null)
+            return topRight;
+
+        Vector3 screen = mainCamera.WorldToScreenPoint(topRight);
+        if (screen.z <= 0f)
+            return topRight;
+
+        for (int corner = 0; corner < 3; corner++)
+        {
+            Vector3 point = new((corner & 1) == 0 ? bounds.min.x : bounds.max.x,
+                                (corner & 2) == 0 ? bounds.min.y : bounds.max.y, z);
+            Vector3 projected = mainCamera.WorldToScreenPoint(point);
+            if (projected.z <= 0f) continue;
+            screen.x = Mathf.Max(screen.x, projected.x);
+            screen.y = Mathf.Max(screen.y, projected.y);
+        }
+
+        return mainCamera.ScreenToWorldPoint(screen);
     }
 
     private void HideTooltip()
@@ -270,7 +290,7 @@ public class GridEffectHoverTarget : MonoBehaviour
             return false;
 
         Ray ray = mainCamera.ScreenPointToRay(GamepadNavigationRouter.HoverScreenPosition);
-        Plane plane = new(Vector3.forward, transform.position);
+        Plane plane = new(Vector3.forward, hoverCollider.transform.position);
 
         if (!plane.Raycast(ray, out float enter))
             return false;

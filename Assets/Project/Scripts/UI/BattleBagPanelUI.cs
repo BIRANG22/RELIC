@@ -59,6 +59,7 @@ public class BattleBagPanelUI : MonoBehaviour
     [SerializeField] private Button discardButton;
 
     [Header("Detail Panel")]
+    [SerializeField] private GameObject bagTooltipPrefab;
     [SerializeField] private GameObject detailPanel;
     [SerializeField] private Image detailIconImage;
     [SerializeField] private TMP_Text detailNameText;
@@ -273,6 +274,16 @@ public class BattleBagPanelUI : MonoBehaviour
                 compoundButton = compoundButtonTransform.GetComponent<Button>();
         }
 
+        if (detailPanel == null && bagTooltipPrefab != null && Application.isPlaying)
+        {
+            detailPanel = Instantiate(bagTooltipPrefab, transform, false);
+            detailPanel.SetActive(false);
+            detailPanelBackground = detailPanel.transform.Find("Background/Back") as RectTransform;
+            detailNameText = detailPanel.transform.Find("NameText").GetComponent<TMP_Text>();
+            detailDescriptionText = detailPanel.transform.Find("DescriptionText").GetComponent<TMP_Text>();
+            LocalizedTMPText.ProtectDynamicOwnership(detailNameText);
+            LocalizedTMPText.ProtectDynamicOwnership(detailDescriptionText);
+        }
         if (detailPanel == null)
         {
             Transform tooltip = transform.Find("TooltipPanel");
@@ -299,7 +310,7 @@ public class BattleBagPanelUI : MonoBehaviour
             if (detailValueText == null)
                 detailValueText = FindChildText(detailPanel.transform, "Value", "Price", "Gold", "ValueText");
 
-            if (detailLineImage == null)
+            if (detailLineImage == null && bagTooltipPrefab == null)
             {
                 Transform line = FindDeepChild(detailPanel.transform, "Line");
                 if (line != null)
@@ -818,6 +829,8 @@ public class BattleBagPanelUI : MonoBehaviour
         }
 
         ShowDetail(slot.ItemId);
+        if (bagTooltipPrefab != null && detailPanel != null)
+            detailPanel.transform.SetAsLastSibling();
         PositionDetailPanel(slot);
     }
 
@@ -944,8 +957,21 @@ public class BattleBagPanelUI : MonoBehaviour
         return Color.white;
     }
 
+    internal static void PlaceAboveSlot(RectTransform slot, RectTransform panel, RectTransform frame)
+    {
+        if (slot == null || panel == null || frame == null) return;
+        Vector3 top = slot.TransformPoint(new Vector2(slot.rect.center.x, slot.rect.yMax));
+        Vector3 bottom = frame.TransformPoint(new Vector2(frame.rect.center.x, frame.rect.yMin));
+        panel.position += top - bottom + panel.parent.TransformVector(Vector3.up * 10f);
+    }
+
     private void PositionDetailPanel(BattleBagItemSlotUI slot)
     {
+        if (bagTooltipPrefab != null && detailPanel != null && slot != null)
+        {
+            PlaceAboveSlot(slot.transform as RectTransform, detailPanel.transform as RectTransform, detailPanelBackground);
+            return;
+        }
         if (detailPanelBackground == null)
         {
             MoveDetailPanelToRightOfSlot(slot);

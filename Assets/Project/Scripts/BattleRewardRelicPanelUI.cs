@@ -68,9 +68,10 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     public float RewardEffectCursorTopOffset => rewardEffectCursorTopOffset;
 
     [Header("Equipped Relic Tooltip")]
+    [SerializeField] private GameObject relicTooltipPrefab;
     [SerializeField] private RectTransform tooltipUI;
-    [SerializeField] private Vector2 tooltipOffset = new Vector2(170f, 0f);
-    [SerializeField] private bool tooltipUseSlotRightEdge = true;
+    [SerializeField, Min(0f)] private float tooltipSlotGap = 10f;
+    private RectTransform tooltipFrame;
     [SerializeField, Min(0f)] private float tooltipScreenEdgePadding = 12f;
     [Header("Tooltip Fade")]
     [SerializeField, Min(0f)] private float tooltipFadeInDuration = 0.2f;
@@ -1047,6 +1048,13 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         // 이전 프리팹에서 직렬화된 참조가 남아 있을 수 있어 현재 하이어라키를 우선합니다.
         Transform currentContent = transform.Find("content") ?? transform.Find("Contant") ?? transform.Find("Content");
         if (currentContent != null) content = currentContent;
+        if (tooltipUI == null && relicTooltipPrefab != null && Application.isPlaying)
+        {
+            var view = Instantiate(relicTooltipPrefab, transform, false);
+            tooltipUI = (RectTransform)view.transform;
+            tooltipUI.pivot = new Vector2(0.5f, 0.5f);
+            view.SetActive(false);
+        }
         if (tooltipUI == null)
             tooltipUI = transform.Find("TooltipUI") as RectTransform;
         if (tooltipUI != null)
@@ -1379,8 +1387,10 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         if (string.IsNullOrWhiteSpace(relicEffect))
             relicEffect = relic.EffectDesc ?? string.Empty;
 
+        SetTooltipText("NameText", relicName);
         SetTooltipText("Name", relicName);
         SetTooltipText("Rarity", GameDataLocalization.RelicRarity(relic));
+        SetTooltipText("DescriptionText", relicEffect);
         SetTooltipText("Detail", relicEffect);
         SetTooltipText("Effect", relicEffect);
         Sprite sprite = null;
@@ -1506,18 +1516,14 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
         Vector3[] corners = new Vector3[4];
         activeTooltipSlot.GetWorldCorners(corners);
-        Vector3 worldAnchor = tooltipUseSlotRightEdge
-            ? (corners[2] + corners[3]) * 0.5f
-            : (corners[0] + corners[1]) * 0.5f;
-        Vector2 localAnchor = parentRect.InverseTransformPoint(worldAnchor);
-        Vector2 anchorReference = new Vector2(
-            Mathf.Lerp(parentRect.rect.xMin, parentRect.rect.xMax, tooltipUI.anchorMin.x),
-            Mathf.Lerp(parentRect.rect.yMin, parentRect.rect.yMax, tooltipUI.anchorMin.y));
-        tooltipUI.anchoredPosition = localAnchor - anchorReference + tooltipOffset;
+        Vector2 slotTop = parentRect.InverseTransformPoint((corners[1] + corners[2]) * 0.5f);
+        if (tooltipFrame == null)
+            tooltipFrame = (tooltipUI.Find("Background/Back") as RectTransform) ?? tooltipUI;
+        tooltipFrame.GetWorldCorners(corners);
+        Vector2 frameBottom = parentRect.InverseTransformPoint((corners[0] + corners[3]) * 0.5f);
+        tooltipUI.localPosition += (Vector3)(slotTop + Vector2.up * tooltipSlotGap - frameBottom);
 
-        // Calculate actual visual bounds, including pivot, scale and descendants.
-        // Clamp in root Canvas units so CanvasScaler / resolution changes are safe.
-        tooltipUI.GetWorldCorners(corners);
+        tooltipFrame.GetWorldCorners(corners);
         float minX = float.PositiveInfinity, minY = float.PositiveInfinity;
         float maxX = float.NegativeInfinity, maxY = float.NegativeInfinity;
         for (int i = 0; i < corners.Length; i++)
@@ -1610,7 +1616,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         LocalizeStringEvent stringEvent = label.GetComponent<LocalizeStringEvent>();
         if (stringEvent != null) stringEvent.enabled = false;
 
-        if ((value ?? string.Empty).Contains("effecticon:"))
+        if (childName == "DescriptionText" || (value ?? string.Empty).Contains("effecticon:"))
             RelicDescriptionPresenter.Set(label, value);
         else
             label.text = value ?? string.Empty;

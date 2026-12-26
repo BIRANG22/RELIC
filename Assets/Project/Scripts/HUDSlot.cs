@@ -50,6 +50,7 @@ public class HUDSlot : MonoBehaviour
     private Collider2D followCollider2D;
     // Store the HUD anchor once. Animated/disabled colliders can change bounds during movement and death.
     private Vector3 stableColliderWorldOffset;
+    private float stableColliderHalfHeight;
     private bool hasStableColliderWorldOffset;
     private readonly List<StatusEffectIcon> spawnedStatusIcons = new();
 
@@ -191,6 +192,11 @@ public class HUDSlot : MonoBehaviour
 
         if (hasStableColliderWorldOffset)
         {
+            // With a tilted perspective camera, the top and body project to different screen X values.
+            Vector3 body = cam.WorldToScreenPoint(followWorldPosition - Vector3.up * stableColliderHalfHeight);
+            if (body.z <= 0f)
+                return false;
+            screenPos.x = body.x - rectTransform.rect.center.x * rectTransform.lossyScale.x;
             float pivotOffset = rectTransform.rect.height * rectTransform.lossyScale.y * rectTransform.pivot.y;
             screenPos.y += pivotOffset + colliderTopScreenPadding;
         }
@@ -212,6 +218,7 @@ public class HUDSlot : MonoBehaviour
             return;
 
         Bounds bounds = followCollider2D.bounds;
+        stableColliderHalfHeight = bounds.extents.y;
         stableColliderWorldOffset = new Vector3(
             bounds.center.x - followTarget.position.x,
             bounds.max.y - followTarget.position.y,

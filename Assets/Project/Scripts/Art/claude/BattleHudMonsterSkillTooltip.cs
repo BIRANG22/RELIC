@@ -3,10 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD 몬스터 탭 전용 스킬 툴팁입니다.
-// 캐릭터 Skill_TootipPanel을 복제한 패널에 붙어서 몬스터 스킬의 이름/타입/범위/설명을 채웁니다.
-// 스킬 아이콘(BattleHudMonsterSkillIcon)에 마우스를 올리면 아이콘 위에 나타나고,
-// 마우스가 아이콘과 툴팁 밖으로 나가면 사라집니다. (설명 안 상태이상 링크도 호버 가능)
 [DisallowMultipleComponent]
 public class BattleHudMonsterSkillTooltip : MonoBehaviour
 {
@@ -27,15 +23,11 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
     [Header("Timing")]
     [SerializeField] private float fadeInDuration = 0.12f;
     [SerializeField] private float fadeOutDuration = 0.1f;
-    [Tooltip("아이콘에서 툴팁으로 마우스를 옮길 때 사라지지 않도록 기다리는 시간")]
-    [SerializeField] private float hideDelay = 0.08f;
 
     private CanvasGroup canvasGroup;
     private RectTransform rectTransform;
     private RectTransform source;
-    private MonsterSkillEffectLinkTooltip linkTooltip;
     private bool visible;
-    private float outsideTime;
 
     public RectTransform Source => source;
 
@@ -64,7 +56,6 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
         transform.SetAsLastSibling();
         source = sourceRect;
         visible = true;
-        outsideTime = 0f;
         Fill(skill);
         UpdatePosition();
     }
@@ -79,8 +70,6 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
     {
         visible = false;
         source = null;
-        if (linkTooltip != null)
-            linkTooltip.ClearHover();
         EnsureReferences();
         if (canvasGroup != null)
             canvasGroup.alpha = 0f;
@@ -88,20 +77,22 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
             gameObject.SetActive(false);
     }
 
+    internal void FadeFrom(RectTransform sourceRect)
+    {
+        if (sourceRect != null && sourceRect == source)
+            Hide();
+    }
+
     private void Hide()
     {
         visible = false;
         source = null;
-        if (linkTooltip != null)
-            linkTooltip.ClearHover();
     }
 
     private void OnDisable()
     {
         visible = false;
         source = null;
-        if (linkTooltip != null)
-            linkTooltip.ClearHover();
     }
 
     private void Update()
@@ -114,19 +105,8 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
             bool sourceGone = source == null || !source.gameObject.activeInHierarchy;
             // 패드 십자패드 이동 중에는 포커스가 그 아이콘에 있는 동안 유지합니다.
             bool padFocus = GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
-            bool keep = padFocus
-                ? GamepadNavigationRouter.IsGamepadFocused(source)
-                : IsPointerOver(source) || IsPointerOver(GetBackRect());
-            if (sourceGone || !keep)
-            {
-                outsideTime += Time.unscaledDeltaTime;
-                if (sourceGone || outsideTime >= hideDelay)
-                    Hide();
-            }
-            else
-            {
-                outsideTime = 0f;
-            }
+            if (sourceGone || !(padFocus ? GamepadNavigationRouter.IsGamepadFocused(source) : IsPointerOver(source)))
+                Hide();
         }
 
         float target = visible ? 1f : 0f;
@@ -171,11 +151,8 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
             descriptionText.richText = true;
             LocaleTMPFontGuard.SetText(descriptionText, MonsterInfoSkillItemUI.FormatDetailForEffectHover(formatted));
 
-            if (linkTooltip == null)
-                linkTooltip = descriptionText.GetComponent<MonsterSkillEffectLinkTooltip>();
-            if (linkTooltip == null)
-                linkTooltip = descriptionText.gameObject.AddComponent<MonsterSkillEffectLinkTooltip>();
-            linkTooltip.Bind(descriptionText);
+            EffectLinkUnderline.Bind(descriptionText);
+            descriptionText.raycastTarget = false;
         }
     }
 
@@ -250,10 +227,20 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
     {
         if (rectTransform == null)
             rectTransform = transform as RectTransform;
+        if (nameText == null)
+            nameText = transform.Find("NameText")?.GetComponent<TMP_Text>();
+        if (descriptionText == null)
+            descriptionText = transform.Find("DescriptionText")?.GetComponent<TMP_Text>();
+        if (rangeImage == null)
+            rangeImage = transform.Find("Range")?.GetComponent<Image>();
+        if (backRect == null)
+            backRect = transform.Find("BackGround/Back") as RectTransform;
         if (canvasGroup == null)
             canvasGroup = GetComponent<CanvasGroup>();
         if (canvasGroup == null)
             canvasGroup = gameObject.AddComponent<CanvasGroup>();
+        canvasGroup.blocksRaycasts = false;
+        canvasGroup.interactable = false;
     }
 
     private static Sprite ResolveRangeIcon(string rangeId)

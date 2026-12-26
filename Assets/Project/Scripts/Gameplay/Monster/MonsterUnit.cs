@@ -688,7 +688,6 @@ namespace Relic.Gameplay.Monster
                 if (hud != null)
                     hud.Show();
 
-                ShowStatusHoverTooltip();
                 return;
             }
 
@@ -702,13 +701,10 @@ namespace Relic.Gameplay.Monster
                 hud.Show();
             }
 
-            ShowStatusHoverTooltip();
         }
 
         private void HideWorldPointerHover()
         {
-            HideStatusHoverTooltip();
-
             if (UIPanelButton.IsMenuPanelOpen)
                 return;
 

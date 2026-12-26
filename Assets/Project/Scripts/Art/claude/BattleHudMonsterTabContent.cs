@@ -23,7 +23,9 @@ public class BattleHudMonsterTabContent : MonoBehaviour
     [Tooltip("비워 두면 Image만 있는 기본 아이콘을 만듭니다.")]
     [SerializeField] private BattleHudMonsterSkillIcon skillIconPrefab;
     [SerializeField] private Vector2 skillIconSize = new Vector2(64f, 64f);
+    [SerializeField] private GameObject monsterSkillTooltipPrefab;
     [SerializeField] private BattleHudMonsterSkillTooltip skillTooltip;
+    private BattleHudMonsterSkillTooltip spawnedSkillTooltip;
 
     [Header("Monster Traits")]
     [SerializeField] private RectTransform specialIconContainer;
@@ -41,6 +43,25 @@ public class BattleHudMonsterTabContent : MonoBehaviour
     private int lastStatusSignature = int.MinValue;
 
     public MonsterUnit BoundMonster => boundMonster;
+
+    private void EnsureSkillTooltip()
+    {
+        if (skillTooltip != null || monsterSkillTooltipPrefab == null) return;
+
+        var hud = GetComponentInParent<BattleCharacterPanelUI>(true);
+        Transform parent = hud != null ? hud.transform : transform;
+        var view = Instantiate(monsterSkillTooltipPrefab, parent, false);
+        if (!view.TryGetComponent(out skillTooltip))
+            skillTooltip = view.AddComponent<BattleHudMonsterSkillTooltip>();
+        spawnedSkillTooltip = skillTooltip;
+        skillTooltip.HideImmediate();
+    }
+
+    private void OnDestroy()
+    {
+        if (spawnedSkillTooltip != null)
+            Destroy(spawnedSkillTooltip.gameObject);
+    }
 
     private void OnEnable()
     {
@@ -158,6 +179,9 @@ public class BattleHudMonsterTabContent : MonoBehaviour
                 skills.Add(data);
         }
 
+        if (skills.Count > 0)
+            EnsureSkillTooltip();
+
         for (int i = 0; i < skills.Count; i++)
         {
             if (i >= skillIcons.Count)
@@ -236,7 +260,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
                 icon = Instantiate(prefab, container, false);
                 icon.gameObject.name = StatusIconPrefix + effect.EffectId;
                 icon.EnableHoverScale(1.05f);
-                icon.SetTooltipAnchor(icon.transform as RectTransform);
+                icon.SetTooltipAnchor(icon.transform as RectTransform, aboveCenter: true);
             }
             else
             {
