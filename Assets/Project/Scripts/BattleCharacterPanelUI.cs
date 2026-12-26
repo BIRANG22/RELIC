@@ -210,6 +210,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         public bool RunePositionCaptured;
         public readonly Image[] Runes = new Image[6];
         public readonly Image[] Artifacts = new Image[6];
+        public readonly Image[] ArtifactLines = new Image[6];
         public CharacterRuntimeData Runtime;
         public int LastHash = int.MinValue;
         public readonly List<StatusEffectIcon> SpawnedStatusIcons = new();
@@ -1757,8 +1758,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
         for (int i = 0; i < view.Runes.Length; i++)
             view.Runes[i] = GetImage(FindPath(root, $"Rune/Rune0{i + 1}/Icon"));
         for (int i = 0; i < view.Artifacts.Length; i++)
-            view.Artifacts[i] = GetImage(FindPath(root, $"Artifact/Content/Artifact0{i + 1}/Icon"))
-                ?? GetImage(FindPath(root, $"Artifact/Artifact0{i + 1}/Icon"));
+        {
+            Transform artifact = FindPath(root, $"Artifact/Content/Artifact0{i + 1}")
+                ?? FindPath(root, $"Artifact/Artifact0{i + 1}");
+            view.Artifacts[i] = GetImage(artifact?.Find("Icon"));
+            view.ArtifactLines[i] = GetImage(artifact?.Find("Line"));
+        }
 
         return view;
     }
@@ -1991,6 +1996,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
             if (slot.Artifacts[i] != null)
                 slot.Artifacts[i].gameObject.SetActive(icon != null);
             ApplyPartySprite(slot.Artifacts[i], icon);
+            if (slot.ArtifactLines[i] != null)
+                slot.ArtifactLines[i].color = isLocked || string.IsNullOrWhiteSpace(id)
+                    ? new Color32(0x77, 0x77, 0x77, 0xFF)
+                    : new Color32(0xA9, 0xB1, 0xBE, 0xFF);
             if (slot.Artifacts[i] != null)
                 slot.Artifacts[i].color = isLocked ? lockedRelicSlotColor : Color.white;
             if (partySlots == mapHudSlots || partySlots == restHudSlots)

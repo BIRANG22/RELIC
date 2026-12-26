@@ -882,13 +882,17 @@ public sealed class RecordPanelUI : MonoBehaviour
         }
     }
 
+    private static bool IsSkillVisibleInRecord(DataManager data, SkillMasterData skill) =>
+        skill.Category is Category.Passive or Category.Unique or Category.Ability ||
+        RecordDiscoveryService.IsSkillDiscovered(data, skill.SkillId);
+
     private void AddMemorySlot(DataManager data, RectTransform parent, SkillMasterData skill)
     {
         Sprite icon = skill.Icon;
         if (icon == null)
             data.SkillIconDatabase?.TryGetIcon(skill.SkillId, out icon);
 
-        bool discovered = debugRevealAll || RecordDiscoveryService.IsSkillDiscovered(data, skill.SkillId);
+        bool discovered = debugRevealAll || IsSkillVisibleInRecord(data, skill);
         RecordIconSlotUI slot = AddSlot(icon, RecordDisplayNameResolver.SkillName(skill), discovered,
             SkillRarityUtility.GetCanonicalName(skill.Rarity), parent: parent);
         if (discovered && slot != null)
@@ -980,9 +984,8 @@ public sealed class RecordPanelUI : MonoBehaviour
     {
         Sprite icon = null;
         data.RuneIconDatabase?.TryGetIcon(rune.RuneId, out icon);
-        bool discovered = debugRevealAll || RecordDiscoveryService.IsRuneDiscovered(data, rune.RuneId);
-        RecordIconSlotUI slot = AddSlot(icon, RecordDisplayNameResolver.RuneName(rune), discovered, rune.Rarity, parent: parent);
-        if (discovered && slot != null)
+        RecordIconSlotUI slot = AddSlot(icon, RecordDisplayNameResolver.RuneName(rune), true, rune.Rarity, parent: parent);
+        if (slot != null)
             runesBySlot[slot] = (data, rune, icon);
     }
 
@@ -1701,17 +1704,12 @@ public sealed class RecordPanelUI : MonoBehaviour
                         if (skill == null || skill.Category == Category.Move)
                             continue;
                         total++;
-                        if (RecordDiscoveryService.IsSkillDiscovered(data, skill.SkillId)) discovered++;
+                        if (IsSkillVisibleInRecord(data, skill)) discovered++;
                     }
                 break;
             case RecordTab.Fragment:
                 if (data.RuneDatabase != null)
-                    foreach (RuneData rune in data.RuneDatabase.GetAll())
-                    {
-                        if (rune == null) continue;
-                        total++;
-                        if (RecordDiscoveryService.IsRuneDiscovered(data, rune.RuneId)) discovered++;
-                    }
+                    discovered = total = data.RuneDatabase.GetAll().Count(rune => rune != null);
                 break;
             case RecordTab.Relic:
                 if (data.RelicDatabase != null)

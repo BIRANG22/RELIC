@@ -11,6 +11,7 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     [SerializeField] private Image placeholder;
     [SerializeField] private Image line;
     private string displayedItemId;
+    private bool locked;
 
     [Header("Back Colors")]
     [Tooltip("평소 Back 색입니다. 알파는 패널 페이드가 조절하므로 RGB만 적용됩니다.")]
@@ -88,7 +89,7 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
 
     private void RefreshFeedback()
     {
-        bool canHighlight = isActiveAndEnabled &&
+        bool canHighlight = !locked && isActiveAndEnabled &&
             (hovered || GamepadNavigationRouter.IsGamepadFocused(transform));
         if (zoneMesh != null)
             zoneMesh.SetFillHighlight(canHighlight ? backHoverColor : (Color?)null);
@@ -98,7 +99,7 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
             ApplyTint(back, tint);
         }
 
-        bool highlightGuide = isActiveAndEnabled && panel != null && (LobbyReadyDragHoverGate.IsDragging
+        bool highlightGuide = !locked && isActiveAndEnabled && panel != null && (LobbyReadyDragHoverGate.IsDragging
             ? LobbyReadyDragHoverGate.AllowsEquipmentTargetHover(isCompound: true)
             : panel.ShowCompoundGuide);
         LobbyEquipPanelUI.ApplyReadySlotLine(line, !string.IsNullOrWhiteSpace(displayedItemId), highlightGuide);
@@ -129,30 +130,31 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
             panel?.UseSlot(this, eventData.button == PointerEventData.InputButton.Right);
     }
 
-    internal void Refresh(string itemId)
+    internal void Refresh(string itemId, bool blocked, Sprite lockedIcon)
     {
-        string normalized = itemId ?? string.Empty;
-        if (displayedItemId == normalized)
+        string normalized = blocked ? string.Empty : itemId ?? string.Empty;
+        if (displayedItemId == normalized && locked == blocked)
         {
             RefreshFeedback();
             return;
         }
 
+        locked = blocked;
         displayedItemId = normalized;
         bool equipped = !string.IsNullOrWhiteSpace(normalized);
-        Sprite sprite = null;
+        Sprite sprite = locked ? lockedIcon : null;
         if (equipped)
             DataManager.Instance?.RelicIconDatabase?.TryGetIcon(normalized, out sprite);
 
         if (icon != null)
         {
             icon.sprite = sprite;
-            ApplyTint(icon, Color.white);
-            icon.enabled = equipped && sprite != null;
-            icon.gameObject.SetActive(equipped);
+            ApplyTint(icon, locked ? new Color32(0x77, 0x77, 0x77, 255) : Color.white);
+            icon.enabled = sprite != null;
+            icon.gameObject.SetActive(locked || equipped);
         }
         if (placeholder != null)
-            placeholder.gameObject.SetActive(!equipped);
+            placeholder.gameObject.SetActive(!locked && !equipped);
 
         ClearHover();
     }

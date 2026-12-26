@@ -12,6 +12,26 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
 
     [SerializeField] private TMP_Text equippedCountText;
 
+    [SerializeField] private Sprite lockedIcon;
+    private readonly List<string> cachedSelection = new();
+    private ErosionDatabase cachedDatabase;
+    private bool blocked;
+
+    private void RefreshRestriction(LobbyRuntimeData lobby)
+    {
+        var ids = lobby?.SelectedErosionDifficultyIds;
+        var database = DataManager.Instance?.ErosionDatabase;
+        int count = ids?.Count ?? 0;
+        bool changed = cachedDatabase != database || cachedSelection.Count != count;
+        for (int i = 0; !changed && i < count; i++)
+            changed = cachedSelection[i] != ids[i];
+        if (!changed) return;
+        cachedSelection.Clear();
+        if (ids != null) cachedSelection.AddRange(ids);
+        cachedDatabase = database;
+        blocked = PartyConsumableRuntime.IsEquipBlocked(lobby);
+    }
+
     public static string FormatEquippedCount(IReadOnlyList<string> itemIds)
     {
         int count = 0;
@@ -20,7 +40,31 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
         return $"{count}/{PartyConsumableRuntime.SlotCount}";
     }
 
-    private void OnEnable() => Refresh();
+    private void OnEnable()
+    {
+        // Recover loadouts saved before the restriction returned equipped items.
+        ReturnRestrictedItems(DataManager.Instance?.LobbyRuntimeStore?.Get());
+        Refresh();
+    }
+
+    internal static void ReturnRestrictedItems(LobbyRuntimeData lobby)
+    {
+        if (!PartyConsumableRuntime.IsEquipBlocked(lobby)) return;
+        var network = SteamLobbySharedStateSynchronizer.Instance;
+        bool online = network != null && network.IsNetworkSharedStateActive;
+        bool changed = false;
+        for (int i = 0; i < PartyConsumableRuntime.SlotCount; i++)
+        {
+            var ids = lobby.EquippedConsumableIds;
+            if (ids == null || i >= ids.Length || string.IsNullOrWhiteSpace(ids[i])) continue;
+            changed |= online ? network.RequestUnequipConsumable(i) : PartyConsumableRuntime.TryUnequip(lobby, i);
+        }
+        if (!changed) return;
+        LobbyEquipPanelUI.RefreshAllCharacterData();
+        RelicEquipPanelUI.RefreshAll();
+        if (!online) SaveSystem.Instance?.SaveCurrentProgress();
+    }
+
     private void LateUpdate() => Refresh();
 
     private bool TryGetSelection(out string itemId)
@@ -36,6 +80,7 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
 
     internal bool CanUseSlot(string equippedItemId)
     {
+        if (blocked) return false;
         if (LobbyReadyDragHoverGate.IsDragging)
             return LobbyReadyDragHoverGate.AllowsEquipmentTargetHover(isCompound: true);
 
@@ -88,6 +133,7 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
         var data = DataManager.Instance;
         var lobby = data?.LobbyRuntimeStore?.GetOrCreate();
         if (lobby == null) return false;
+        if (PartyConsumableRuntime.IsEquipBlocked(lobby)) return false;
         var network = SteamLobbySharedStateSynchronizer.Instance;
         bool online = network != null && network.IsNetworkSharedStateActive;
         bool changed;
@@ -124,9 +170,10 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
     public void Refresh()
     {
         var lobby = DataManager.Instance?.LobbyRuntimeStore?.Get();
+        RefreshRestriction(lobby);
         if (equippedCountText != null)
         {
-            string count = FormatEquippedCount(lobby?.EquippedConsumableIds);
+            string count = blocked ? "0/0" : FormatEquippedCount(lobby?.EquippedConsumableIds);
             if (equippedCountText.text != count) equippedCountText.text = count;
         }
         if (slots == null) return;
@@ -134,7 +181,7 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
         {
             string itemId = lobby?.EquippedConsumableIds != null && i < lobby.EquippedConsumableIds.Length
                 ? lobby.EquippedConsumableIds[i] : null;
-            slots[i]?.Refresh(itemId);
+            slots[i]?.Refresh(itemId, blocked, lockedIcon);
         }
     }
 }

@@ -56491,6 +56491,7 @@ MonoBehaviour:
   - {fileID: 1422521141}
   - {fileID: 221385551}
   - {fileID: 1426827440}
+  lockedIcon: {fileID: 21300000, guid: 5886e3c9d8b74c549b0fe52bbafa7147, type: 3}
   equippedCountText: {fileID: 441593970}
 --- !u!114 &880000003
 MonoBehaviour:
