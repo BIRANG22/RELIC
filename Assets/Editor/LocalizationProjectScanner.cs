@@ -518,6 +518,9 @@ public static class LocalizationRuntimeSourceCatalog
         Entry("battle.log.slot_locked", "{0}번 슬롯 잠금"),
         // BossSpawnPresentation dialogue entries store the localization key and Korean
         // fallback in separate serialized fields, so script-literal scanning misses them.
+        Entry("ui.option.display_mode.windowed", "창화면"),
+        Entry("ui.option.display_mode.borderless", "테두리 없는 화면"),
+        Entry("ui.option.display_mode.fullscreen", "전체화면"),
         Entry("battle.boss.raikan.appear.01", "낯선 피냄새가 나는군."),
         Entry("battle.boss.raikan.appear.02", "살아 나갈 생각은 마라. 사냥을 시작하지."),
         Entry("battle.boss.arabella.appear.01", "들리시나요? 이토록 아름다운 기도가..."),

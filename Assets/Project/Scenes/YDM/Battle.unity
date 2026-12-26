@@ -25366,7 +25366,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: "생명력을 {0}% 회복하고 침식도가 {1} 감소합니다."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
   m_sharedMaterial: {fileID: -7133732941862592188, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
@@ -25479,8 +25479,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 345718674}
   localizationKey: ui.choicecanvas.heal_text.81a4ef2a
-  koreanSource: "\uC0DD\uBA85\uB825\uC744 30% \uD68C\uBCF5\uD558\uACE0 \uCE68\uC2DD\uB3C4\uAC00
-    10 \uAC10\uC18C\uD569\uB2C8\uB2E4."
+  koreanSource: "생명력을 {0}% 회복하고 침식도가 {1} 감소합니다."
   automaticallyRegistered: 1
 --- !u!1 &346318129
 GameObject:

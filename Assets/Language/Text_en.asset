@@ -3296,7 +3296,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554328
-    m_Localized: Restore 30% HP and reduce Erosion by 10.
+    m_Localized: Restore {0}% HP and reduce Erosion by {1}.
     m_Metadata:
       m_Items: []
   - m_Id: 29434412307554330
@@ -5227,6 +5227,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51281012765491201
     m_Localized: "You won\u2019t escape alive. Let the hunt begin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491202
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491203
+    m_Localized: Borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491204
+    m_Localized: Fullscreen
     m_Metadata:
       m_Items: []
   - m_Id: 34952599186939904

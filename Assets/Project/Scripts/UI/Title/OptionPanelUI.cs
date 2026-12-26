@@ -592,6 +592,7 @@ public partial class OptionPanelUI : MonoBehaviour
     private void OnSelectedLanguageChanged(Locale _)
     {
         RefreshLanguageLabel();
+        RefreshDisplayModeLabels();
         RefreshShortcutRows();
     }
 
