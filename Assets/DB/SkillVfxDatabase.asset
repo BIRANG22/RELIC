@@ -99,7 +99,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
   - SkillId: S_Unique_102
     Vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 1287562293919709045, guid: 0e0ccbf09826a9b4fa867c0c5803c6c4, type: 3}
       flipType: 0
       renderMode: 2
       proxyBlendMode: 1
@@ -225,7 +225,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
   - SkillId: S_Unique_203
     Vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 297195098732930930, guid: 89a377dedfbbe564c939afb458411e56, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 0
@@ -351,7 +351,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
   - SkillId: S_Unique_303
     Vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 297195098732930930, guid: 38cbde9bc399de742ba2881e8f514a5b, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 1
@@ -477,7 +477,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
   - SkillId: S_Unique_403
     Vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 2009170080550647580, guid: 7486c1db6864f474886d2961b1722591, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 1
@@ -503,7 +503,7 @@ MonoBehaviour:
       launchOffset: {x: 0, y: 0, z: 0}
       impactOffset: {x: 0, y: 1, z: 0}
     TargetUnitVfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 3706440195011212639, guid: 93847c2ea28eed645ad62e13814e8037, type: 3}
       flipType: 0
       renderMode: 2
       proxyBlendMode: 0
@@ -561,7 +561,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
   - SkillId: S_Ability_103
     Vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 4079185543512091720, guid: 91522e110f7708e4ebd8e08f7c725289, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 0
@@ -729,7 +729,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
   - SkillId: S_Ability_203
     Vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 1168237980052451367, guid: 35e0f4d7b2fb05f4499be2103a591e61, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 0
@@ -855,7 +855,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
   - SkillId: S_Ability_303
     Vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 297195098732930930, guid: 5b385898f98ebbc48ae088fca16ced1b, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 1
@@ -981,7 +981,7 @@ MonoBehaviour:
       proxyYMultiplier: 100
   - SkillId: S_Ability_403
     Vfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 1286908985426435038, guid: 9a9308fce5eef9a47b7fad3bbbf5fad4, type: 3}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 1

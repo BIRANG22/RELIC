@@ -28563,17 +28563,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &614907114 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 816470280455645892, guid: 350eccea08b631a4087047fb0b3fb710, type: 3}
-  m_PrefabInstance: {fileID: 614907106}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &614907115 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7095686962767776801, guid: 350eccea08b631a4087047fb0b3fb710, type: 3}
@@ -29417,7 +29406,7 @@ MonoBehaviour:
   skillTooltipRangeImage: {fileID: 614907111}
   skillTooltipResourceIconImage: {fileID: 614907110}
   skillTooltipResourceValueText: {fileID: 614907109}
-  skillTooltipLineImage: {fileID: 614907114}
+  skillTooltipLineImage: {fileID: 0}
   skillTooltipManaResourceColor: {r: 0.24705884, g: 0.43529412, b: 0.73333335, a: 1}
   skillTooltipHpResourceColor: {r: 0.73333335, g: 0.24313727, b: 0.24705884, a: 1}
   skillTooltipDefaultResourceColor: {r: 1, g: 1, b: 1, a: 1}
@@ -29438,6 +29427,7 @@ MonoBehaviour:
   skillTooltipFadeOutDuration: 0.05
   skillReservationTooltipPause: 0.09
   equipmentTooltipUI: {fileID: 145918977}
+  compoundEffectItemPrefab: {fileID: 0}
   equipmentTooltipNameText: {fileID: 959695162}
   equipmentTooltipDetailText: {fileID: 1351540581}
   equipmentTooltipLineImage: {fileID: 142865373}
