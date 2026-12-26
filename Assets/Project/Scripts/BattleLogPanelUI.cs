@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using Relic.Gameplay.Data;
 using TMPro;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -14,6 +17,87 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private ScrollRect scroll;
     [SerializeField] private GameObject turnPrefab;
     [SerializeField] private GameObject logPrefab;
+
+    private readonly List<BattleLogRowSaveData> history = new();
+    private readonly List<System.Action> refreshRows = new();
+    private readonly Dictionary<string, Dictionary<string, string>> translations = new();
+    private string displayLocale;
+    private static string CurrentLocale => LocalizationSettings.SelectedLocale?.Identifier.Code ?? "ko";
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += RefreshLanguage;
+        if (displayLocale != CurrentLocale) RefreshLanguage(LocalizationSettings.SelectedLocale);
+    }
+
+    private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= RefreshLanguage;
+
+    private void RefreshLanguage(Locale locale)
+    {
+        displayLocale = locale?.Identifier.Code;
+        translations.Clear();
+        foreach (var refresh in refreshRows) refresh();
+    }
+
+    // Records can outlive the actors and the locale in which they were produced.
+    // Match complete labels only, leaving TMP markup, amounts and hit counts intact.
+    private static readonly Regex LogWords = new(@"<[^>]+>|[\p{L}\p{M}]+(?:[ '\-’]+[\p{L}\p{M}]+)*");
+    private string Translate(string value, string source)
+    {
+        if (string.IsNullOrEmpty(value)) return "";
+        var target = LocalizationSettings.SelectedLocale;
+        if (target == null) return value;
+        if (source == target.Identifier.Code)
+        {
+            if (source.StartsWith("ko") || !Regex.IsMatch(value, "[가-힣]")) return value;
+            source = "ko";
+        }
+        if (!translations.TryGetValue(source, out var words))
+        {
+            words = new Dictionary<string, string>();
+            var from = LocalizationSettings.AvailableLocales.GetLocale(new LocaleIdentifier(source));
+            var db = LocalizationSettings.StringDatabase;
+            var original = from == null ? null : db.GetTable(GameLocalization.TableName, from);
+            var current = db.GetTable(GameLocalization.TableName, target);
+            if (original == null || current == null) return value;
+            foreach (var entry in original.Values)
+            {
+                string key = entry.Key;
+                if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(entry.Value)) continue;
+                if (!(key.StartsWith("data.") && key.EndsWith(".name")) &&
+                    !key.StartsWith("battle.") && key != "common.move") continue;
+                string translated = current.GetEntry(entry.KeyId)?.Value;
+                if (!string.IsNullOrWhiteSpace(translated)) words[entry.Value] = translated;
+            }
+            translations[source] = words;
+        }
+        if (words.TryGetValue(value, out var full)) return full;
+        return LogWords.Replace(value, m => m.Value[0] != '<' && words.TryGetValue(m.Value, out var word) ? word : m.Value);
+    }
+
+    internal void CaptureRewardLog(ResumeData resume)
+    {
+        if (resume == null || !HasCompletedBattle) return;
+        resume.BattleLog = new List<BattleLogRowSaveData>(history);
+        resume.BattleLogOpen = panel.activeSelf;
+    }
+
+    internal void RestoreRewardLog(ResumeData resume)
+    {
+        if (resume?.BattleLog == null || resume.BattleLog.Count == 0) return;
+        ResetBattle();
+        var sprites = new Dictionary<string, Sprite>();
+        foreach (var sprite in Resources.FindObjectsOfTypeAll<Sprite>())
+            if (sprite != null) sprites[sprite.name] = sprite;
+        foreach (var row in resume.BattleLog)
+        {
+            if (row == null) continue;
+            sprites.TryGetValue(row.Icon ?? "", out var icon);
+            Append(row.Turn, row.Label, icon, row.IconColor, row.HasLineColor ? row.LineColor : null, null, row);
+        }
+        SetOpen(resume.BattleLogOpen);
+        FinishBattle();
+    }
 
     private bool initialized;
     private bool recording;
@@ -66,6 +150,8 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
     {
         Initialize();
         scrollToLatest = panel.activeSelf;
+        history.Clear();
+        refreshRows.Clear();
         recording = true;
         endRow = null;
         pendingAlignment.Clear();
@@ -78,13 +164,20 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    internal void Append(int turnNumber, string label, Sprite icon, Color iconColor, Color? lineColor, BattleLogDetail detail)
+    internal void Append(int turnNumber, string label, Sprite icon, Color iconColor, Color? lineColor, BattleLogDetail detail, BattleLogRowSaveData saved = null)
     {
         if (!recording) return;
         if (panel.activeInHierarchy && (scroll.content.rect.height <= scroll.viewport.rect.height ||
             scroll.verticalNormalizedPosition <= 0.001f))
             scrollToLatest = true;
 
+        var record = saved ?? new BattleLogRowSaveData
+        {
+            Turn = turnNumber, Label = label, Locale = CurrentLocale,
+            Icon = icon != null ? icon.name : "", IconColor = iconColor,
+            HasLineColor = lineColor.HasValue, LineColor = lineColor.GetValueOrDefault()
+        };
+        history.Add(record);
         bool heading = turnNumber > 0;
         GameObject row = Instantiate(heading ? turnPrefab : logPrefab, scroll.content, false);
         TMP_Text text = heading ? row.GetComponentInChildren<TMP_Text>(true)
@@ -95,11 +188,15 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
             if (!heading)
             {
                 text.textWrappingMode = TextWrappingModes.NoWrap;
+                text.overflowMode = TextOverflowModes.Ellipsis;
                 text.enableAutoSizing = true;
                 text.fontSizeMax = 20;
                 text.fontSizeMin = 10;
             }
-            LocaleTMPFontGuard.SetText(text, heading ? turnNumber.ToString("00") : label);
+            void SetLabel() => LocaleTMPFontGuard.SetText(text, heading ? turnNumber.ToString("00") :
+                Translate(label, record.Locale ?? "ko"));
+            SetLabel();
+            if (!heading) refreshRows.Add(SetLabel);
         }
         if (!heading)
         {
@@ -137,11 +234,20 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
                         Destroy(last);
                     }
                     for (int i = 0; i < values.Length; i++)
-                        if (views[i].text != values[i]) LocaleTMPFontGuard.SetText(views[i], values[i]);
+                    {
+                        string localized = Translate(values[i], record.Locale ?? "ko");
+                        if (views[i].text != localized) LocaleTMPFontGuard.SetText(views[i], localized);
+                    }
                     if (views.Count > 1) pendingAlignment.Add(views);
                 }
-                if (detail != null) detail.Bind(Render);
-                else body.text = string.Empty;
+                void RefreshDetail()
+                {
+                    if (record.Details is { Length: > 0 }) Render(record.Details);
+                    else body.text = string.Empty;
+                }
+                refreshRows.Add(RefreshDetail);
+                if (detail != null) detail.Bind(values => { record.Details = values; RefreshDetail(); });
+                else RefreshDetail();
             }
             Image image = row.transform.Find("Icon")?.GetComponent<Image>();
             if (image != null)
@@ -160,6 +266,7 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
     {
         LocalizedTMPText.ProtectDynamicOwnership(body);
         body.textWrappingMode = TextWrappingModes.NoWrap;
+        body.overflowMode = TextOverflowModes.Ellipsis;
         body.enableAutoSizing = true;
         body.fontSizeMax = 15;
         body.fontSizeMin = 9;

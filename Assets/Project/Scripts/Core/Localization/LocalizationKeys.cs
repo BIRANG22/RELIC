@@ -197,6 +197,9 @@ public static class LocalizationKeys
 
     public static class CharacterSetting
     {
+        public const string Growth = "ui.lobby.label.e8826a87";
+        public const string Unlock = "lobby.character.unlock";
+        public const string UnlockLevel = "lobby.character.unlock_level";
         public const string PreviewInfo = "ui.character_setting.preview_info";
         public const string SkillInfoTitle = "ui.character_setting.skill_info_title";
         public const string SkillInfoEmpty = "ui.character_setting.skill_info_empty";

@@ -7,7 +7,7 @@ namespace Relic.Gameplay.Data
 {
     /// <summary>
     /// SkillMaster.Details의 ValueRate/CountRate/ScalingValue 토큰을 표시용 값으로 치환합니다.
-    /// ScalingValue는 전투 외 UI에서 계산식의 의미(예: 잃은 체력의 50%)를 표시합니다.
+    /// ScalingValue는 전투 외 UI에서 계산식의 의미(예: 잃은 생명력의 50%)를 표시합니다.
     /// </summary>
     public static class SkillDescriptionFormatter
     {
@@ -276,7 +276,7 @@ namespace Relic.Gameplay.Data
         /// <summary>
         /// EffectId 토큰을 표시용 텍스트로 변환합니다.
         /// E_MissingHPStrike는 상태효과명이 아니라 계산식 표현이므로 ValueRate를 이용해
-        /// 언어별 "잃은 체력의 {0}%" 형태로 표시하고 별도 아이콘은 붙이지 않습니다.
+        /// 언어별 "잃은 생명력의 {0}%" 형태로 표시하고 별도 아이콘은 붙이지 않습니다.
         /// </summary>
         public static string ReplaceEffectTokens(string source, string valueRate)
         {
@@ -305,7 +305,7 @@ namespace Relic.Gameplay.Data
                     }
                     return global::GameLocalization.FormatWithFallback(
                         "skill.effect.missing_hp_strike.value_format",
-                        "잃은 체력의 {0}%",
+                        "\uC783\uC740 \uC0DD\uBA85\uB825\uC758 {0}%",
                         FormatDisplayNumbers(GetDisplayValue(missingHpRate)));
                 }
 
@@ -375,7 +375,7 @@ namespace Relic.Gameplay.Data
             {
                 return global::GameLocalization.FormatWithFallback(
                     "skill.scaling.missing_hp",
-                    "잃은 체력의 {0}%",
+                    "\uC783\uC740 \uC0DD\uBA85\uB825\uC758 {0}%",
                     displayValue);
             }
 

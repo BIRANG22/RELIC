@@ -2567,6 +2567,8 @@ public class BattleActionRunner
         if (elasticityTargets.Count > 0 && elasticityDamage > 0)
         {
             int consumedElasticity = ConsumeElasticityOnAttack(caster.RuntimeData);
+            var elasticityLog = BattleEffectInfoFeed.LogConsumedEffect(
+                caster.RuntimeData.CharacterId, ElasticityEffectId, consumedElasticity);
             BattleDamageTextPopupUI.ShowStatusChange(caster.transform, ElasticityEffectId, -consumedElasticity);
             foreach (MonsterUnit monster in monsterTargets)
             {
@@ -2578,6 +2580,8 @@ public class BattleActionRunner
                 int hpBefore = monster.RuntimeData.CurrentHP;
                 BattleEffectUtility.StatusDamageMonster(monster, elasticityDamage);
                 int dealtDamage = Mathf.Max(0, hpBefore - monster.RuntimeData.CurrentHP);
+                elasticityLog?.Add(monster.RuntimeData.RuntimeId, monster.RuntimeData.GetDisplayName(),
+                    BattleLogDetail.Effect("피해", dealtDamage), true);
                 if (dealtDamage > 0)
                 {
                     bool killed = monster.RuntimeData.IsDead && !BossPhaseTransition.IsPhaseOneBoss(monster.RuntimeData.MonsterId);

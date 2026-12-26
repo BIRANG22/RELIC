@@ -39,6 +39,8 @@ public class ResumeData
     public List<BattleRoomMonsterCommandSaveData> InitialMonsterCommands = new();
 
     public List<BattleRewardSaveData> PendingRewards = new();
+    public List<BattleLogRowSaveData> BattleLog;
+    public bool BattleLogOpen;
     public List<EventChoiceReferenceSaveData> VisibleChoices = new();
     // 이전 저장 파일과의 호환용이며 새 checkpoint에는 쓰지 않는다.
     public List<BattleRewardSaveData> ClaimedRewards = new();
@@ -80,4 +82,14 @@ public class BattleRewardSaveData
     public string RewardId;
     public string SourceKey;
     public int Amount;
+}
+
+[Serializable]
+public sealed class BattleLogRowSaveData
+{
+    public int Turn;
+    public string Label, Icon, Locale;
+    public UnityEngine.Color IconColor, LineColor;
+    public bool HasLineColor;
+    public string[] Details;
 }

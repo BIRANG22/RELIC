@@ -2234,12 +2234,12 @@ MonoBehaviour:
   dialogueRect: {fileID: 1519148043039275958}
   dialogueLocalPosition: {x: 0, y: 16, z: 0}
   timedDialogues:
-  - localizationKey: 
+  - localizationKey: battle.boss.raikan.appear.01
     fallbackText: "\uB0AF\uC120 \uD53C\uB0C4\uC0C8\uAC00 \uB098\uB294\uAD70."
     displayDuration: 2
     sfxId: boss_text
     sfxVolume: 1
-  - localizationKey: 
+  - localizationKey: battle.boss.raikan.appear.02
     fallbackText: "\uC0B4\uC544 \uB098\uAC08 \uC0DD\uAC01\uC740 \uB9C8\uB77C. \uC0AC\uB0E5\uC744
       \uC2DC\uC791\uD558\uC9C0."
     displayDuration: 2

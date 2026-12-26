@@ -289,10 +289,26 @@ namespace Relic.Gameplay.Data
                 : ResolveLocalizedOrSource(
                     GameLocalization.GetData("Effect", data.EffectId, "name", data.Name), data.Name);
 
-        public static string EffectTooltip(EffectMasterData data) =>
-            data == null
-                ? string.Empty
-                : EffectDescriptionTemplate(data.ToolTip, GameLocalization.GetData("Effect", data.EffectId, "tooltip", data.ToolTip));
+        public static string EffectTrigger(EffectMasterData data)
+        {
+            string trigger = data?.Trigger?.Trim();
+            if (string.IsNullOrEmpty(trigger) || trigger == "0" || trigger == "-")
+                return string.Empty;
+            return GameLocalization.GetData("Effect", data.EffectId, "trigger", trigger);
+        }
+
+        public static string EffectTooltip(EffectMasterData data)
+        {
+            if (data == null) return string.Empty;
+            string body = EffectDescriptionTemplate(data.ToolTip,
+                GameLocalization.GetData("Effect", data.EffectId, "tooltip", data.ToolTip));
+            string trigger = EffectTrigger(data);
+            if (string.IsNullOrWhiteSpace(trigger)) return body;
+            string locale = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code;
+            return locale?.StartsWith("zh") == true || locale?.StartsWith("ja") == true
+                ? $"{body}（{trigger}）"
+                : $"{body} ({trigger})";
+        }
 
         public static string ErosionName(ErosionData data) =>
             data == null

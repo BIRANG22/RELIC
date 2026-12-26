@@ -198,7 +198,7 @@ S_Monster_29,그림자 소용돌이,PlayerParty,1,E_Strike;E_Grab,2;1,1,0,Range_
 S_Monster_30,이동,Self,1,E_Move,0,1,0,Range_18,Move,가장 가까운 캐릭터에게서 1칸 멀어진다.,icon_mon_skill_001,
 S_Monster_31,망령쇄도,PlayerParty,1,E_Pierce,9,1,0,Range_06,Attack,전방에 {ValueRate1}의 {E_Pierce}를 준다.,icon_mon_skill_021,
 S_Monster_32,혼령폭발,PlayerParty,1,E_Strike,12,1,0,Range_m_02,Attack,가장 먼 대상의 위치에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_022,
-S_Monster_33,피의저주,PlayerParty,1,E_Bleed,3,1,0,Range_m_02,Debuff,가장 가까운 대상의 위치에 {E_Bleed}을 {ValueRate1} 부여한다.,icon_mon_skill_023,
+S_Monster_33,피의 저주,PlayerParty,1,E_Bleed,3,1,0,Range_m_02,Debuff,가장 가까운 대상의 위치에 {E_Bleed}을 {ValueRate1} 부여한다.,icon_mon_skill_023,
 S_Monster_34,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 1~2칸 멀어진다.,icon_mon_skill_001,
 S_Monster_35,사냥 표식,PlayerParty,1,E_Strike,6,1,0,Range_m_01,Attack,"모든 용병의 시작 위치를 지정하고, 해당 위치에 {ValueRate1}의 {E_Strike}를 준다.",icon_mon_skill_024,
 S_Monster_36,사방 찢기,PlayerParty,1,E_Strike,10,1,0,Range_18,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_025,
@@ -241,16 +241,16 @@ E_Karma,카르마,Neutral,0,0,카르마를 수치만큼 즉시 회복한다.,0
 E_Move,이동,Neutral,0,0,지정한 위치로 이동한다.,0
 E_Strike,피해,Neutral,0,0,대상에게 피해를 준다. 방어도가 있으면 방어도부터 감소한다.,1
 E_Pierce,관통피해,Neutral,0,0,방어도를 무시하고 생명력에 직접 피해를 준다.,1
-E_Rush,돌진,Neutral,0,0,지정한 칸까지 전진한다. 대상과 충돌하면 그 앞에서 멈춘다.,1
+E_Rush,돌진,Neutral,0,0,"지정된 칸까지 전진하며, 충돌 시 대상 앞에서 멈춘다.",1
 E_Crash,충돌,Neutral,0,0,이동 중 유닛이나 장애물에 막히면 고정 피해를 받는다.,1
 E_Knockback,넉백,Neutral,0,0,대상을 시전자에게서 멀어지는 방향으로 밀어낸다.,1
 E_Grab,그랩,Neutral,0,0,대상을 시전자 쪽으로 끌어당긴다.,1
-E_Boost,증폭,Beneficial,Remove,턴 종료 시 소멸,공격 피해량이 수치만큼 증가한다.,1
+E_Boost,증폭,Beneficial,Remove,턴 종료 시 소멸,수치만큼 공격의 피해량이 증가한다.,1
 E_Smite,강타,Beneficial,DecreaseOnTrigger,매 턴 첫 공격 시 1 감소,매 턴 첫 공격의 피해량이 50% 증가한다.,1
 E_Blindside,기습,Beneficial,DecreaseOnTrigger,후방 공격 적중 시 1 감소,후방 공격의 피해량이 30% 증가한다.,1
 E_Grit,투지,Beneficial,Decrease,턴 종료 시 1 감소,주는 피해량이 30% 증가한다.,1
 E_Strength,힘,Beneficial,Decrease,턴 종료 시 1 감소,주는 피해량이 100% 증가한다.,1
-E_Elasticity,탄력,Beneficial,DecreaseOnTrigger,2회 이상 타격 시 소멸,2회 이상 타격하는 기억 적중 시 수치만큼 고정 피해를 추가로 준다.,1
+E_Elasticity,탄력,Beneficial,DecreaseOnTrigger,2회 이상 타격 시 소멸,2회 이상 타격하는 기억 적중 시 수치만큼 피해를 추가로 준다.,1
 E_Armor,방어도,Beneficial,Remove,턴 종료 시 소멸,보유한 방어도만큼 피해를 막는다.,1
 E_Cure,치유,Neutral,0,0,생명력을 수치만큼 즉시 회복한다.,1
 E_Heal,재생,Beneficial,Decrease,턴 종료 시 1 감소,턴 종료 시 생명력을 수치만큼 회복한다.,1
@@ -259,8 +259,8 @@ E_Hardening,경화,Beneficial,Decrease,턴 종료 시 1 감소,받는 피해량�
 E_Charge,충전,Beneficial,Remove,턴 종료 시 소멸,턴 종료 시 마나를 수치만큼 회복한다.,1
 E_Focus,집중,Beneficial,Remove,턴 종료 시 소멸,턴 종료 시 카르마를 수치만큼 회복한다.,1
 E_Swift,신속,Beneficial,Decrease,턴 종료 시 1 감소,같은 슬롯에서 행동 순서가 앞당겨진다.,1
-E_Lifesteal,흡혈,Beneficial,DecreaseOnTrigger,공격 적중 시 1 감소,공격 적중 시 준 피해의 30%만큼 생명력을 회복한다.,1
-E_Ward,가시,Beneficial,DecreaseOnTrigger,피격 시 소멸,피격 시 공격자에게 수치만큼 반격 피해를 준다.,1
+E_Lifesteal,흡혈,Beneficial,DecreaseOnTrigger,공격 적중 시 1 감소,준 피해의 30%만큼 생명력을 회복한다.,1
+E_Ward,가시,Beneficial,DecreaseOnTrigger,피격 시 소멸,피격 시 수치만큼 반격 피해를 준다.,1
 E_Invulnerable,불가침,Neutral,Remove,턴 종료 시 소멸,이번 턴에 받는 모든 피해가 1이 된다.,1
 E_Revive,부활,Neutral,0,0,전투불능 상태인 대상이 최대 생명력의 지정 비율로 부활한다.,1
 E_Poison,중독,Harmful,Decrease,턴 종료 시 1 감소,턴 종료 시 수치만큼 피해를 받는다.,1
@@ -268,8 +268,8 @@ E_Bleed,출혈,Harmful,DecreaseOnTrigger,1칸마다 1 감소,1칸 이동할 때�
 E_Vulnerable,취약,Harmful,DecreaseOnTrigger,피격마다 1 감소,받는 피해량이 50% 증가한다.,1
 E_Weaken,약화,Harmful,DecreaseOnTrigger,공격 시 1 감소,주는 피해량이 30% 감소한다.,1
 E_Fatigue,쇠약,Harmful,Remove,턴 종료 시 소멸,공격 피해량이 수치만큼 감소한다.,1
-E_Bondage,속박,Harmful,DecreaseOnTrigger,이동 시도 시 1 감소,이동을 시도하면 해당 행동이 취소된다.,1
-E_Grudge,원한,Beneficial,Maintain,0,공격 피해량이 수치만큼 증가한다.,1
+E_Bondage,속박,Harmful,DecreaseOnTrigger,이동 시도 시 1 감소,이동을 시도하면 행동이 취소된다.,1
+E_Grudge,원한,Beneficial,Maintain,0,수치만큼 공격 피해량이 증가한다.,1
 E_Corrosion,침식,Harmful,Maintain,0,받는 피해량이 수치만큼 증가한다.,1
 E_Barrier,장막,Beneficial,DecreaseOnTrigger,피격마다 1 감소,공격으로 받는 피해를 무효화한다. 중독·출혈 등 지속 피해에는 적용되지 않는다.,1
 E_Split,분열,Neutral,DecreaseOnTrigger,피격마다 1 감소,수치가 0이 되면 블롭 2마리로 분열한다.,1
@@ -294,15 +294,15 @@ E_UniqueResource_Max_Skill_Cost_Delta,고유자원 최대 스킬 코스트 변�
 E_First_Move_Cost_Delta,첫 이동 코스트 변화,Neutral,0,0,첫 이동의 마나 사용량을 수치만큼 변화시킨다.,0
 E_Attack_Cost_Delta,공격 스킬 코스트 변화,Neutral,0,0,공격타입 기억의 마나 사용량을 수치만큼 변화시킨다.,0
 E_Debuff_Cost_Delta,디버프 스킬 코스트 변화,Neutral,0,0,디버프타입 기억의 마나 사용량을 수치만큼 변화시킨다.,0
-E_Move_Cost_Zero,이동 코스트 제거,Neutral,0,0,이동이 코스트를 소모하지 않는다.,0
+E_Move_Cost_Zero,이동 코스트 제거,Neutral,0,0,이동 시 마나를 소모하지 않는다.,0
 E_Blocked_Slot_Mask,등록 금지 슬롯 마스크,Neutral,0,0,마스크에 포함된 슬롯에 기억을 등록할 수 없다.,0
 E_Max_Registrable_Slot_Count,등록 가능 슬롯 수 제한,Neutral,0,0,기억을 등록할 수 있는 슬롯 수를 수치로 제한한다.,0
 E_No_Move_In_Slot_Buff_Cost_Delta,이동 없음 슬롯 버프 코스트 변화,Neutral,0,0,해당 슬롯에서 이동하지 않았다면 버프타입 기억의 마나 사용량을 수치만큼 변화시킨다.,0
 E_After_Move_Debuff_Cost_Delta,이동 후 디버프 코스트 변화,Neutral,0,0,해당 슬롯에서 이동한 뒤 등록하는 디버프타입 기억의 마나 사용량을 수치만큼 변화시킨다.,0
 E_Slot1_First_Skill_Cost_Delta,1번 슬롯 첫 스킬 코스트 변화,Neutral,0,0,1번 슬롯에 등록하는 첫 기억의 마나 사용량을 수치만큼 변화시킨다.,0
 E_Slot5_Skill_Cost_Delta,5번 슬롯 스킬 코스트 변화,Neutral,0,0,5번 슬롯에 등록하는 모든 기억의 마나 사용량을 수치만큼 변화시킨다.,0
-E_Low_HP_Skill_Cost_Delta,낮은 체력 스킬 코스트 변화,Neutral,0,0,현재 체력이 30% 이하라면 기억의 마나 사용량을 수치만큼 변화시킨다.,0
-E_High_HP_Cost_Recovery_Delta,높은 체력 코스트 회복 변화,Neutral,0,0,현재 체력이 90% 이상이라면 마나 재생량을 수치만큼 변화시킨다.,0
+E_Low_HP_Skill_Cost_Delta,낮은 체력 스킬 코스트 변화,Neutral,0,0,현재 생명력이 30% 이하라면 기억의 마나 사용량을 수치만큼 변화시킨다.,0
+E_High_HP_Cost_Recovery_Delta,높은 체력 코스트 회복 변화,Neutral,0,0,현재 생명력이 90% 이상이라면 마나 재생량을 수치만큼 변화시킨다.,0
 E_High_HP_First_Memory_Per_Turn_Cost_Delta,활력의 지팡이,Neutral,0,0,"생명력이 90% 이상일 때, 매 턴 처음 사용하는 기억의 마나 소모량이 {ValueRate1} 감소한다.",0
 E_Attack_Value_Delta,공격 스킬 피해량 변화,Neutral,0,0,공격타입 기억의 피해량을 수치만큼 변화시킨다.,0
 E_Attack_Count_Delta,공격 스킬 횟수 변화,Neutral,0,0,공격타입 기억의 피해 횟수를 수치만큼 변화시킨다.,0
@@ -317,14 +317,14 @@ E_After_Move_Attack_Value_Per_Cost,이동 후 공격 소모 코스트 비례 피
 E_Slot1_Attack_Value_Delta,1번 슬롯 공격 수치 변화,Neutral,0,0,1번 슬롯 공격타입 기억의 피해량을 수치만큼 변화시킨다.,0
 E_Slot1_Buff_Value_Delta,1번 슬롯 버프 수치 변화,Neutral,0,0,1번 슬롯 버프타입 기억의 효과수치를 수치만큼 변화시킨다.,0
 E_Slot5_Attack_Value_Delta,5번 슬롯 공격 수치 변화,Neutral,0,0,5번 슬롯 공격타입 기억의 피해량을 수치만큼 변화시킨다.,0
-E_Low_HP_Attack_Value_Delta,낮은 체력 공격 피해 변화,Neutral,0,0,현재 체력이 30% 이하라면 공격타입 기억의 피해량을 수치만큼 변화시킨다.,0
+E_Low_HP_Attack_Value_Delta,낮은 체력 공격 피해 변화,Neutral,0,0,현재 생명력이 30% 이하라면 공격타입 기억의 피해량을 수치만큼 변화시킨다.,0
 E_Self_Buff_Blocked_Buff_Value_Delta,자신 버프 차단 버프 수치 변화,Neutral,0,0,자신에게 버프를 부여할 수 없는 대신 버프타입 기억의 효과수치를 수치만큼 증가시킨다.,0
-E_Full_HP_Buff_Value_Delta,최대 체력 버프 수치 변화,Neutral,0,0,체력이 최대라면 버프타입 기억의 효과수치를 수치만큼 변화시킨다.,0
+E_Full_HP_Buff_Value_Delta,최대 체력 버프 수치 변화,Neutral,0,0,생명력이 최대라면 버프타입 기억의 효과수치를 수치만큼 변화시킨다.,0
 E_Unique_Skill_Value_Percent,발현 기억 수치 퍼센트 변화,Neutral,0,0,발현 기억의 효과 수치를 퍼센트로 변화시킨다.,0
 E_Unique_Skill_Count_Delta,발현 기억 횟수 변화,Neutral,0,0,발현 기억의 횟수를 수치만큼 변화시킨다.,0
-E_Slot5_Attack_Pierce,5번 슬롯 공격 관통 변경,Neutral,0,0,5번 슬롯 공격타입 기억의의 피해를 관통 피해로 변경한다.,0
+E_Slot5_Attack_Pierce,5번 슬롯 공격 관통 변경,Neutral,0,0,5번 슬롯 공격타입 기억의 피해를 관통 피해로 변경한다.,0
 E_Slot1_Attack_Kill_Focus,1번 슬롯 공격 처치 집중,Neutral,0,0,1번 슬롯 공격타입 기억으로 적 처치 시 집중을 수치만큼 얻는다.,0
-E_Slot5_Attack_Kill_Cost_Refund,5번 슬롯 공격 처치 코스트 반환,Neutral,0,0,5번 슬롯 공격타입 기억으로 적 처치 시 해당 스킬 사용 마나를 돌려받는다.,0
+E_Slot5_Attack_Kill_Cost_Refund,5번 슬롯 공격 처치 코스트 반환,Neutral,0,0,5번 슬롯 공격타입 기억으로 적 처치 시 소모한 마나를 돌려받는다.,0
 E_Unique_Skill_Kill_Focus,발현 기억 처치 집중,Neutral,0,0,발현 기억으로 적 처치 시 집중을 수치만큼 얻는다.,0
 E_Poison_Apply_Value_Delta,독주사기,Neutral,0,0,"{E_Poison}을 부여할 때, {E_Poison}을 {ValueRate1} 추가로 부여한다.",0
 E_Knockback_Bleeding_Enemy_Bleed,톱니 단검,Neutral,0,0,{E_Bleed} 상태인 적을 {E_Knockback}시키면 {E_Bleed}을 {ValueRate1} 부여한다.,0
@@ -332,12 +332,12 @@ E_Damage_Vulnerable_Armor,취약 대상 피해 방어도 획득,Neutral,0,0,취�
 E_Damage_Weakened_Armor,약화 대상 피해 방어도 획득,Neutral,0,0,약화가 부여된 적에게 피해를 주면 방어도를 수치만큼 얻는다.,0
 E_Damage_Non_Poisoned_Apply_Poison,비중독 대상 피해 중독 부여,Neutral,0,0,중독이 부여되지 않은 적에게 피해를 주면 중독을 수치만큼 부여한다.,0
 E_Heal_Other_Ally_Mana_Recovery,까마귀의 깃,Neutral,0,0,다른 아군의 생명력을 회복시키면 마나를 {ValueRate1} 회복한다.,0
-E_Low_HP_Damage_Reduction_Percent,낮은 체력 피해 감소,Neutral,0,0,현재 체력이 30% 이하라면 받는 피해를 퍼센트로 감소시킨다.,0
+E_Low_HP_Damage_Reduction_Percent,낮은 체력 피해 감소,Neutral,0,0,현재 생명력이 30% 이하라면 받는 피해를 퍼센트로 감소시킨다.,0
 E_Forced_Move_Immune,강제이동 면역,Neutral,0,0,넉백과 그랩으로 이동하지 않는다.,0
 E_Crash_Damage_Immune,충돌 피해 면역,Neutral,0,0,충돌로 인한 피해를 받지 않는다.,0
 E_Grid_Effect_Immune,그리드 효과 면역,Neutral,0,0,그리드 효과를 받지 않는다.,0
-E_Overheal_To_Armor,최대 체력 회복 방어도 전환,Neutral,0,0,최대 체력에서 회복되면 회복량에 비례해 방어도를 얻는다.,0
-E_Healing_Blocked,회복 차단,Neutral,0,0,체력을 회복할 수 없다.,0
+E_Overheal_To_Armor,최대 체력 회복 방어도 전환,Neutral,0,0,최대 생명력에서 회복되면 회복량에 비례해 방어도를 얻는다.,0
+E_Healing_Blocked,회복 차단,Neutral,0,0,생명력을 회복할 수 없다.,0
 E_No_Damage_Previous_Turn_Smite,피해 없음 다음 턴 강타,Neutral,0,0,이전 턴 동안 피해를 받지 않았다면 턴 시작 시 강타를 수치만큼 얻는다.,0
 E_Once_Battle_End_Turn_Zero_Cost_Charge,턴 종료 마나 0 회복,Neutral,0,0,턴 종료 시 남은 마나가 0이면 마나를 수치만큼 회복한다.,0
 E_Once_Battle_Attack_Miss_Charge,공격 실패 마나 회복,Neutral,0,0,공격이 적중하지 않았을 때마다 마나를 수치만큼 회복한다.,0
@@ -365,7 +365,7 @@ E_Collision_Kill_Focus,충돌 처치 집중,Neutral,0,0,자신과 충돌한 상�
 E_Rest_Heal_Percent_Bonus,휴식 회복량 증가,Neutral,0,0,휴식으로 회복하는 회복량을 퍼센트로 증가시킨다.,0
 E_Shop_Price_Discount_Percent,상점 가격 할인,Neutral,0,0,상점 판매 가격을 퍼센트로 감소시킨다.,0
 E_Battle_Reward_Currency_Percent,전투 보상 재화 증가,Neutral,0,0,전투 보상 재화 획득량을 퍼센트로 증가시킨다.,0
-E_Battle_End_Heal,전투 종료 회복,Neutral,0,0,전투 종료 후 체력을 수치만큼 회복한다.,0
+E_Battle_End_Heal,전투 종료 회복,Neutral,0,0,전투 종료 후 생명력을 수치만큼 회복한다.,0
 E_Exploration_Start_Unique_Resource,탐사 시작 카르마 회복,Neutral,0,0,탐사 시작 시 1회 카르마를 수치만큼 회복한다.,0
 E_Unique_Resource_Max_Reached_Boost,카르마 최대 도달 증폭,Neutral,0,0,카르마가 최대치에 도달하면 다음 턴 시작 시 증폭을 수치만큼 얻는다.,0
 E_Unique_Resource_Max_Reached_Smite,카르마 최대 도달 강타,Neutral,0,0,카르마가 최대치에 도달하면 다음 턴 시작 시 강타를 수치만큼 얻는다.,0
@@ -380,19 +380,19 @@ E_Rune_Target_Boost_Value_Delta,룬 대상 기억 증폭 변화,Neutral,0,0,룬�
 E_Rune_Target_Heal_Value_Delta,룬 대상 기억 치유 변화,Neutral,0,0,룬의 대상 기억이 회복하는 생명력을 수치만큼 변화시킨다.,0
 E_Rune_Target_Knockback_Value_Delta,룬 대상 기억 넉백 변화,Neutral,0,0,룬의 대상 기억이 부여하는 넉백 거리를 수치만큼 변화시킨다.,0
 E_Rune_Target_Range_Expand,룬 대상 기억 범위 확장,Neutral,0,0,룬의 대상 기억 범위를 한 단계 확장한다.,0
-E_MissingHPStrike,잃은 생명력의 {ValueRate}%,Neutral,0,0,잃은 체력의 ValueRate%만큼 피해 계산,0
+E_MissingHPStrike,잃은 생명력의 {ValueRate}%,Neutral,0,0,잃은 생명력의 ValueRate%만큼 피해 계산,0
 E_PoisonTrigger,중독 즉시 발동,Neutral,0,0,중독을 ValueRate 부여한 뒤 중독 효과를 즉시 1회 발동,0
 E_DebuffIncrease,디버프 수치 증가,Neutral,0,0,대상이 현재 보유한 모든 Harmful 디버프 수치를 ValueRate만큼 증가,0
 E_DebuffDouble,디버프 증폭,Neutral,0,0,대상이 보유한 디버프 중 현재 수치가 가장 높은 1종의 수치를 2배,0
 E_RemoveArmor,방어도 제거,Neutral,0,0,현재 방어도와 동일한 양의 방어도 피해를 주어 방어도를 0으로 만듦,0
 E_ArmorStrike,보유한 방어도,Neutral,0,0,시전자의 현재 방어도에 수치계수를 곱한 피해를 준다.,0
 E_MissSelfDamage,빗나감 자해,Neutral,0,0,유효한 적을 맞히지 못하면 자신에게 수치만큼 피해를 준다.,0
-E_ValueUpOnKill,처치 시 영구 피해 증가,Neutral,0,0,이 스킬로 처치한 적 하나당 다음 사용부터 피해 수치가 증가한다.,0
+E_ValueUpOnKill,처치 시 영구 피해 증가,Neutral,0,0,이 기억으로 처치한 적 하나당 다음 사용부터 피해 수치가 증가한다.,0
 E_ValueUpOnHit,명중 시 전투 피해 증가,Neutral,0,0,성공한 타격마다 이 전투 동안 다음 사용부터 피해 수치가 증가한다.,0
 E_DamageUpIfBleeding,출혈 대상 피해 증가,Neutral,0,0,출혈이 있는 대상에게 주는 피해가 50% 증가한다.,0
 E_PoisonByTargetPoison,중독 비례 중독,Harmful,0,0,대상의 중독 수치를 수치계수로 나눈 몫만큼 중독을 추가한다.,0
 E_TriggerPoison,중독 즉시 발동,Neutral,0,0,현재 중독 수치만큼 즉시 피해를 주고 중독 수치를 1 감소시킨다.,0
-E_RestoreManaPerHitTarget,타격당 마나 회복,Neutral,0,0,서로 다른 적중 대상 수와 총 적중 횟수의 합에 비례하여 마나를 회복한다.,0
+E_RestoreManaPerHitTarget,타격당 마나 회복,Neutral,0,0,서로 다른 적중 대상 수와 총 적중 횟수의 합만큼 마나를 회복한다.,0
 E_RandomStrike,무작위 연속 타격,Neutral,0,0,범위 내 살아 있는 적을 매 타격마다 다시 추첨해 피해를 준다.,0
 E_StrikeByVulnerable,취약 비례 피해,Neutral,0,0,기본 피해에 대상 취약 수치와 횟수계수의 곱을 더한다.,0
 E_StrikeCountByBuff,버프 종류 비례 타격,Neutral,0,0,시전자의 서로 다른 이로운 효과 종류 수만큼 타격 횟수가 증가한다.,0
@@ -400,20 +400,20 @@ E_StrikeCountByDebuff,디버프 종류 비례 타격,Neutral,0,0,대상의 서�
 E_StrikeByTargetPoison,중독 비례 피해,Neutral,0,0,대상이 보유한 중독 수치만큼 피해를 준다.,0
 E_Rune_Turn1_Ward,1턴 시작 시 장막을 수치 획득한다.,Neutral,0,0,1턴 시작 시 장막을 {ValueRate1} 획득한다.,0
 E_Rune_Armor10_Smite,턴 시작 시 방어도가 수치 이상이라면 강타 1을 획득한다.,Neutral,0,0,턴 시작 시 방어도가 {ValueRate1} 이상이라면 강타 1을 획득한다.,0
-E_Rune_Turn_Start_Lose_HP_Boost,매 턴 시작 시 생명력 3을 잃고 증폭 수치을 획득한다.,Neutral,0,0,매 턴 시작 시 생명력 3을 잃고 증폭 {ValueRate1}을 획득한다.,0
+E_Rune_Turn_Start_Lose_HP_Boost,매 턴 시작 시 생명력 3을 잃고 증폭 수치를 획득한다.,Neutral,0,0,매 턴 시작 시 생명력 3을 잃고 증폭 {ValueRate1}을 획득한다.,0
 E_Rune_Low_HP_Damage_Percent,현재 생명력이 50% 이하라면 주는 피해가 수치% 증가한다.,Neutral,0,0,현재 생명력이 50% 이하라면 주는 피해가 {ValueRate1}% 증가한다.,0
 E_Rune_First_Registered_Skill_Attack_Count,전투에서 처음 등록한 공격 기억의 공격 횟수가 수치회 증가한다.,Neutral,0,0,전투에서 처음 등록한 공격 기억의 공격 횟수가 {ValueRate1}회 증가한다.,0
 E_Rune_Consecutive_Attack_Final_Pierce,연속 등록한 공격 수만큼 마지막 공격 뒤에 관통 피해를 준다.,Neutral,0,0,연속 등록한 공격 수만큼 마지막 공격 뒤에 관통 피해를 준다.,0
 E_Rune_Multi_Hit_Damage_Delta,공격 횟수가 횟수회 이상인 기억의 피해가 수치 증가한다.,Neutral,0,0,공격 횟수가 {CountRate1}회 이상인 기억의 피해가 {ValueRate1} 증가한다.,0
 E_Rune_Pierce_Hit_Bleed,관통 피해 적중 시 대상에게 출혈을 수치 부여한다.,Neutral,0,0,관통 피해 적중 시 대상에게 출혈을 {ValueRate1} 부여한다.,0
 E_Rune_Single_Target_Damage_Delta,살아 있는 적이 하나일 때 공격 피해량이 증가한다.,Neutral,0,0,살아 있는 적이 하나일 때 공격 피해량이 증가한다.,0
-E_Rune_Status_Apply_Armor,침투와 유물의 추가분을 포함해 실제 부여한 중독 수치만큼 방어도를 얻는다.,Neutral,0,0,침투와 유물의 추가분을 포함해 실제 부여한 중독 수치만큼 방어도를 얻는다.,0
-E_Rune_Adjacent_Ally_Buff_Delta,인접한 아군에게 부여하는 증폭 또는 강타의 수치가 증가한다.,Neutral,0,0,인접한 아군에게 부여하는 증폭 또는 강타의 수치가 증가한다.,0
-E_Rune_Debuff_Apply_Poison,기억 또는 유물로 중독을 부여할 때마다 중독을 추가한다. 자체 추가분은 다시 발동하지 않는다.,Neutral,0,0,기억 또는 유물로 중독을 부여할 때마다 중독을 추가한다. 자체 추가분은 다시 발동하지 않는다.,0
-E_Rune_Zero_Mana_Next_First_Skill_Free,턴 종료 시 마나가 0이면 다음 턴 첫 등록 기억의 마나 소모가 0이 된다.,Neutral,0,0,턴 종료 시 마나가 0이면 다음 턴 첫 등록 기억의 마나 소모가 0이 된다.,0
+E_Rune_Status_Apply_Armor,{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다.,Neutral,0,0,{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다.,0
+E_Rune_Adjacent_Ally_Buff_Delta,인접한 아군에게 부여하는 {E_Boost} 또는 {E_Smite}의 수치가 {ValueRate1} 증가한다.,Neutral,0,0,인접한 아군에게 부여하는 {E_Boost} 또는 {E_Smite}의 수치가 {ValueRate1} 증가한다.,0
+E_Rune_Debuff_Apply_Poison,기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다.,Neutral,0,0,기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다.,0
+E_Rune_Zero_Mana_Next_First_Skill_Free,턴 종료 시 마나가 0이면 다음 턴 첫 예약 기억의 마나 소모가 0이 된다.,Neutral,0,0,턴 종료 시 마나가 0이면 다음 턴 첫 예약 기억의 마나 소모가 0이 된다.,0
 E_Rune_Turn_Start_Adjacent_Ally_Heal,매 턴 시작 시 인접한 아군에게 재생을 수치 부여한다.,Neutral,0,0,매 턴 시작 시 인접한 아군에게 재생을 {ValueRate1} 부여한다.,0
 E_Rune_Kill_Unique_Resource,처치한 적 1명당 카르마를 수치 획득한다.,Neutral,0,0,처치한 적 1명당 카르마를 {ValueRate1} 획득한다.,0
-E_Rune_High_HP_Heal_Remove_First_Debuff,회복 전 생명력이 75% 이상일 때 스스로 실제 회복한 생명력만큼 방어도를 얻는다.,Neutral,0,0,회복 전 생명력이 75% 이상일 때 스스로 실제 회복한 생명력만큼 방어도를 얻는다.,0
+E_Rune_High_HP_Heal_Remove_First_Debuff,"생명력 75% 이상에서 스스로 생명력을 회복하면, 실제 회복한 수치만큼 {E_Armor}를 얻는다.",Neutral,0,0,"생명력 75% 이상에서 스스로 생명력을 회복하면, 실제 회복한 수치만큼 {E_Armor}를 얻는다.",0
 E_Rune_Vulnerable_Bonus_Percent,자신이 공격할 때 취약의 피해 증가율이 수치%로 증가한다.,Neutral,0,0,자신이 공격할 때 취약의 피해 증가율이 {ValueRate1}%로 증가한다.,0
 E_Rune_Max_Unique_Resource_All_Enemy_Vulnerable,카르마가 최대치에 도달하면 모든 적에게 취약을 수치 부여한다.,Neutral,0,0,카르마가 최대치에 도달하면 모든 적에게 취약을 {ValueRate1} 부여한다.,0
 E_PoisonEqualTargetPoison,대상 중독만큼 중독 부여,Harmful,0,0,대상이 보유한 중독 수치만큼 중독을 추가로 부여한다.,0
@@ -1044,7 +1044,7 @@ Erosion_02_04,불길한 징후,Level02_4,2,0,Group_04,Exclusive,0,,,0,난이도 
 Erosion_02_05,메마른 보급,Level02_5,2,2,Group_05,Exclusive,상점 가격 +30%,ShopPricePercent,30,1,상점 가격이 30% 증가한다.
 Erosion_02_06,뒤틀린 운명,Level02_6,2,2,Group_06,Exclusive,주사위 난이도 +1	,DiceDifficultyAdd,1,1,주사위 판정 난이도가 1 증가한다.
 Erosion_02_07,레어도 감소,Level02_7,2,2,Erosion_02_07,Independent,고등급 등장 확률 감소,RarityChanceReduction,1,1,높은 레어도의 등장 확률이 감소한다.
-Erosion_02_08,연성제 제한,Level02_8,2,2,Erosion_02_08,Independent,연성제 사용 불가,CompoundUseLimit,1,1,연성제를 사용할 수 없다.
+Erosion_02_08,소모품 제한,Level02_8,2,2,Erosion_02_08,Independent,연성제 사용 불가,CompoundUseLimit,1,1,소모품을 사용할 수 없다.
 Erosion_03_01,강인한 변이체,Level03_1,3,3,Group_01,Exclusive,변이체 최대 생명력 +30%,MonsterMaxHPPercent,30,1,변이체의 최대 생명력이 30% 증가한다.
 Erosion_03_02,흉포한 변이체,Level03_2,3,0,Group_02,Exclusive,0,,,0,난이도 없음
 Erosion_03_03,쇠약한 육체,Level03_3,3,3,Group_03,Exclusive,캐릭터 최대 생명력 -15%,PartyMaxHPPercent,-15,1,모든 캐릭터의 최대 생명력이 15% 감소한다.

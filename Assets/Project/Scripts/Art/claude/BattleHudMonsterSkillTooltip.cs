@@ -1,4 +1,5 @@
 using Relic.Gameplay.Data;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,6 +29,7 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
     private RectTransform rectTransform;
     private RectTransform source;
     private bool visible;
+    private readonly List<UnitStatusEffectTooltipItemUI> linkedSkillItems = new();
 
     public RectTransform Source => source;
 
@@ -58,6 +60,9 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
         visible = true;
         Fill(skill);
         UpdatePosition();
+        var tooltips = UnitStatusEffectTooltipUI.GetOrCreate();
+        LobbySlotTooltipPosition.ShowLinkedEffects(rectTransform, GetBackRect(), descriptionText,
+            tooltips != null ? tooltips.StatusItemPrefab : null, linkedSkillItems, includeGridEffects: true);
     }
 
     public void HideFrom(RectTransform sourceRect)

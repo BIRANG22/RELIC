@@ -3208,17 +3208,10 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private static string GetSkillTypeName(SkillMasterData skill)
     {
-        return skill.TimelineNotation == TimelineActionType.Move
-            ? GameLocalization.Get("common.move")
-            : skill.Category == Category.Passive
-                ? GameLocalization.Get("common.passive")
-                : skill.SkillType == SkillType.Buff
-                    ? GameLocalization.Get(skill.IsFastSkill == 1 ? "common.fast_buff" : "common.buff")
-                    : skill.SkillType == SkillType.Debuff
-                        ? GameLocalization.Get(skill.IsFastSkill == 1 ? "common.fast_debuff" : "common.debuff")
-                        : skill.SkillType == SkillType.Attack
-                            ? GameLocalization.Get(skill.IsFastSkill == 1 ? "common.fast_attack" : "common.attack")
-                            : GameLocalization.Get("common.passive");
+        if (skill.TimelineNotation == TimelineActionType.Move)
+            return GameLocalization.Get("common.move");
+        string key = BattleSettingPanelUI.GetSkillTypeLocalizationKey(skill);
+        return GameLocalization.Get(string.IsNullOrEmpty(key) ? "common.passive" : key);
     }
 
     private void RefreshPanelTitle()

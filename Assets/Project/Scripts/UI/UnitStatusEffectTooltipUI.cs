@@ -217,6 +217,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         currentSide = UnitStatusEffectTooltipSide.Right;
         cursorRightGapOverride = -1f;
         cursorTopOffsetOverride = float.NaN;
+        ClearLinkedStatusItems();
         itemView.SetGridEffect(gridEffect);
         if (!itemView.gameObject.activeSelf)
             itemView.gameObject.SetActive(true);
@@ -262,6 +263,15 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
     private readonly Vector3[] cursorTooltipCorners = new Vector3[4];
 
     private bool pinnedStatusAboveCenter;
+    private readonly List<UnitStatusEffectTooltipItemUI> linkedStatusItems = new();
+
+    private void ClearLinkedStatusItems()
+    {
+        foreach (var item in linkedStatusItems)
+            if (item != null && item.gameObject.activeSelf)
+                item.gameObject.SetActive(false);
+    }
+
 
     internal void ShowAtAnchor(
         Object owner, IReadOnlyList<StatusEffectRuntimeData> statusEffects, RectTransform anchor, bool aboveCenter)
@@ -274,6 +284,9 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         pinnedStatusAnchor = anchor;
         pinnedStatusAboveCenter = aboveCenter;
         UpdateStatusAnchorPosition();
+        if (aboveCenter && itemView != null)
+            LobbySlotTooltipPosition.ShowLinkedEffects(itemRect, itemView.BackgroundRect,
+                itemView.DescriptionText, StatusItemPrefab, linkedStatusItems, includeGridEffects: true);
     }
 
     private void UpdateStatusAnchorPosition()
@@ -370,6 +383,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         currentOwner = owner;
         currentSide = side;
 
+        ClearLinkedStatusItems();
         itemView.Set(data);
         if (!itemView.gameObject.activeSelf)
             itemView.gameObject.SetActive(true);
@@ -1012,7 +1026,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         targetRect.anchoredPosition += new Vector2(parentLocalCorrection.x, parentLocalCorrection.y);
     }
 
-    private UnitStatusEffectTooltipItemUI StatusItemPrefab =>
+    internal UnitStatusEffectTooltipItemUI StatusItemPrefab =>
         monsterItemPrefab != null ? monsterItemPrefab : skillEffectItemPrefab;
 
     private void InitializeIfNeeded()

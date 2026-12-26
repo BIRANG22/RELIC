@@ -137,7 +137,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         var detail = new BattleLogDetail(monster?.GetDisplayName() ?? BattleLogDetail.Character((target as BattleCharacter)?.RuntimeData?.CharacterId));
         detail.Add(null, "", BattleLogDetail.Effect("회복", amount));
         if (feed != null)
-            feed.Spawn(GameLocalization.Get("battle.effect_info.health_recovery", "체력 회복"), feed.healthRecoveryIcon, detail: detail);
+            feed.Spawn(GameLocalization.Get("battle.effect_info.health_recovery", "생명력 회복"), feed.healthRecoveryIcon, detail: detail);
     }
 
     public static void BeginInitialEffects()
@@ -303,12 +303,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
                     result = GameDataLocalization.GridEffectName(grid);
                 detail.Add(unit.RuntimeId, "", result ?? GameLocalization.Get("battle.log.triggered", "발동"));
             }
-            string label = GameDataLocalization.EffectName(effect);
-            // A trait triggered by a queued attack must follow that attack without adding a delay.
-            if (feed.queuedEntries.Count > 0)
-                feed.queuedEntries.Add((label, icon, true, false, TraitLogOnly, 0, detail, null));
-            else
-                feed.battleLog.Append(0, label, icon, Color.white, EnemyLineColor, detail);
+            feed.AppendEffectLog(GameDataLocalization.EffectName(effect), icon, true, detail);
         }
         catch (System.Exception ex) { Debug.LogException(ex); }
     }
@@ -322,7 +317,35 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         return new ActionScope(feed, detail, false);
     }
 
-    private const int TraitLogOnly = 5;
+    private const int EffectLogOnly = 5;
+
+    private void AppendEffectLog(string label, Sprite icon, bool enemy, BattleLogDetail detail)
+    {
+        // Log triggered effects after their source without delaying the popup queue.
+        if (queuedEntries.Count > 0)
+            queuedEntries.Add((label, icon, enemy, false, EffectLogOnly, 0, detail, null));
+        else
+            battleLog.Append(0, label, icon, Color.white, enemy ? EnemyLineColor : AllyLineColor, detail);
+    }
+
+    internal static BattleLogDetail LogConsumedEffect(string characterId, string effectId, int consumed)
+    {
+        var feed = instance;
+        if (feed == null || feed.battleLog == null || consumed <= 0) return null;
+        try
+        {
+            var data = DataManager.Instance;
+            var effect = data?.EffectDatabase?.Get(effectId);
+            if (effect == null) return null;
+            Sprite icon = null;
+            data.StatusEffectIconDatabase?.TryGetIcon(effectId, out icon);
+            var detail = new BattleLogDetail(BattleLogDetail.Character(characterId) +
+                $" <color=#FFC978>(-{consumed})</color>", characterId);
+            feed.AppendEffectLog(GameDataLocalization.EffectName(effect), icon, false, detail);
+            return detail;
+        }
+        catch (System.Exception ex) { Debug.LogException(ex, feed); return null; }
+    }
 
     internal static void LogConsumable(CompoundData item, BattleLogDetail detail)
     {
@@ -505,7 +528,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
 
     internal static BattleLogDetail ActiveResult => instance != null ? instance.currentAction : null;
 
-    internal static void Report(Component unit, string effect, int amount)
+    internal static void Report(Component unit, string effect, int amount, int armorLost = 0)
     {
         if (instance == null || instance.currentAction == null || unit == null) return;
         var player = (unit as BattleCharacter)?.RuntimeData;
@@ -519,7 +542,40 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
         }
         string id = player?.CharacterId ?? monster.RuntimeId;
         string target = monster?.GetDisplayName() ?? BattleLogDetail.Character(id);
-        instance.currentAction.Add(id, target, BattleLogDetail.Effect(effect, amount), effect == "피해");
+        string result = BattleLogDetail.Effect(effect, amount);
+        if (armorLost > 0)
+            result = BattleLogDetail.Effect("E_Armor", -armorLost) + ", " + result;
+        instance.currentAction.Add(id, target, result, effect == "피해");
+    }
+
+    internal static void LogGridDamage(Component unit, string gridId, int hpLost, int armorLost)
+    {
+        if (string.IsNullOrEmpty(gridId) || (hpLost <= 0 && armorLost <= 0)) return;
+        var feed = FindFeed();
+        if (feed == null || feed.battleLog == null) return;
+        try
+        {
+            var data = DataManager.Instance;
+            var grid = data?.GridEffectDatabase?.Get(gridId);
+            if (grid == null) return;
+            var monster = (unit as Relic.Gameplay.Monster.MonsterUnit)?.RuntimeData;
+            var player = (unit as BattleCharacter)?.RuntimeData;
+            string target = monster?.GetDisplayName() ?? BattleLogDetail.Character(player?.CharacterId);
+            var detail = new BattleLogDetail(target);
+            string damage = BattleLogDetail.Effect("피해", hpLost);
+            if (armorLost > 0)
+                damage = BattleLogDetail.Effect("E_Armor", -armorLost) + ", " + damage;
+            detail.Add(null, "", damage, true);
+
+            Sprite icon = null;
+            if (gridId == "GR_Residue")
+                data.StatusEffectIconDatabase?.TryGetIcon("E_Trail", out icon);
+            if (icon == null && data.GridEffectSpriteDatabase != null &&
+                data.GridEffectSpriteDatabase.TryGetPrefab(gridId, out var prefab) && prefab != null)
+                icon = prefab.GetComponentInChildren<SpriteRenderer>(true)?.sprite;
+            feed.AppendEffectLog(GameDataLocalization.GridEffectName(grid), icon, monster != null, detail);
+        }
+        catch (System.Exception ex) { Debug.LogException(ex, feed); }
     }
 
     internal static void ReportPeriodic(Component unit, string effectId, int damage)
@@ -965,11 +1021,11 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
             }
             var entry = queuedEntries[index];
             queuedEntries.RemoveAt(index);
-            if (entry.Priority == TraitLogOnly)
+            if (entry.Priority == EffectLogOnly)
             {
                 if (battleLog != null)
                 {
-                    try { battleLog.Append(0, entry.Label, entry.Icon, Color.white, EnemyLineColor, entry.Detail); }
+                    try { battleLog.Append(0, entry.Label, entry.Icon, Color.white, entry.Enemy ? EnemyLineColor : AllyLineColor, entry.Detail); }
                     catch (System.Exception ex) { Debug.LogException(ex, battleLog); }
                 }
                 continue;

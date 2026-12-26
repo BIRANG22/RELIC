@@ -355,7 +355,7 @@ public static class BattleEffectUtility
 
         if (target.RuntimeData.CurrentHP < hpBefore) target.RuntimeData.RelicLostHP = true;
         BattlePlayerIncapacitationService.Resolve(target.RuntimeData, hpBefore);
-        BattleEffectInfoFeed.Report(target, "피해", hpDamage + shieldDamage);
+        BattleEffectInfoFeed.Report(target, "피해", hpDamage, shieldDamage);
         BattleDamageTextPopupUI.ShowDamageWithArmorLoss(target.transform, hpDamage, shieldDamage);
 
         OnPlayerDamaged?.Invoke(target);
@@ -401,7 +401,7 @@ public static class BattleEffectUtility
         BossPhaseTransition.TryQueueIfDefeated(target);
 
         int hpDamage = Mathf.Max(0, hpBefore - target.RuntimeData.CurrentHP);
-        BattleEffectInfoFeed.Report(target, "피해", hpDamage + shieldDamage);
+        BattleEffectInfoFeed.Report(target, "피해", hpDamage, shieldDamage);
         BattleDamageTextPopupUI.ShowDamageWithArmorLoss(target.transform, hpDamage, shieldDamage, showDamagePopup);
 
         BattleUnitAnimator animator = target.GetComponent<BattleUnitAnimator>();

@@ -158,6 +158,7 @@ public class BattleSceneController : MonoBehaviour
             SetCombatControlsVisible(false);
         }
         bossCinematicUiBlocker = gameObject.AddComponent<BossCinematicUiRaycastBlocker>();
+        bossCinematicUiBlocker.BattleLogRoot = battleLogRoot;
         HideSharedNextButtonOnSceneStart();
         AutoFindRoomRootIfNeeded();
         AutoFindSharedRoomPresentationIfNeeded();
@@ -762,6 +763,7 @@ public class BattleSceneController : MonoBehaviour
             return false;
         }
 
+        battleLogRoot?.GetComponentInChildren<BattleLogPanelUI>(true)?.RestoreRewardLog(resume);
         PrepareBattleRewardResumePresentation(rewardPanel);
         rewardPanel.SetContinueWithGainButton(false);
         bool memoryOffersUpdated = rewardPanel.OpenSavedRewards(resume, RestoreBattleRewardCompletionPresentation);
@@ -1155,7 +1157,7 @@ public class BattleSceneController : MonoBehaviour
         battleMapPanel.RevealChoices();
     }
 
-    private void OpenMapPanelImmediate(bool waitForReveal = false)
+    private void OpenMapPanelImmediate(bool waitForReveal = false, bool fromBattle = false)
     {
         SaveSystem.Instance?.CompleteCheckpointAutosaveRestore();
         if (battleMapPanel == null)
@@ -1174,12 +1176,12 @@ public class BattleSceneController : MonoBehaviour
         RefreshBack2LocationName(MapRuntimeProgressUtility.FindCurrentNode(mapRuntime));
 
         SetActiveIfNotNull(characterHud, true);
-        ShowMapUi(waitForReveal);
+        ShowMapUi(waitForReveal, fromBattle);
         sharedRoomPresentationController?.RefreshForMapSelection(
             MapRuntimeProgressUtility.FindCurrentNode(mapRuntime)?.MapId);
     }
 
-    private void ShowMapUi(bool waitForReveal)
+    private void ShowMapUi(bool waitForReveal, bool fromBattle)
     {
         SetCombatControlsVisible(false);
         isOpeningMapFromController = true;
@@ -1188,13 +1190,18 @@ public class BattleSceneController : MonoBehaviour
             RectTransform map = (RectTransform)battleMapPanel.transform;
             SetSectionY(map, keepRoomPanelsRaised || keepingRoomPresentation || !waitForReveal ? VisiblePanelY : HiddenPanelY);
             battleMapPanel.Open(mapRuntime, waitForReveal);
-            ShowCompletedBattleLog();
+            if (fromBattle) ShowCompletedBattleLog();
             SetErosionSelectVisible(true);
         }
         finally
         {
             isOpeningMapFromController = false;
         }
+    }
+
+    internal void CaptureRewardLog(ResumeData resume)
+    {
+        battleLogRoot?.GetComponentInChildren<BattleLogPanelUI>(true)?.CaptureRewardLog(resume);
     }
 
     private void ShowCompletedBattleLog()
@@ -1262,7 +1269,7 @@ public class BattleSceneController : MonoBehaviour
             }
             keepingRoomPresentation = true;
             sharedRoomPresentationController?.KeepCurrentPresentationForMap();
-            ShowMapUi(waitForReveal: true);
+            ShowMapUi(waitForReveal: true, fromBattle: fromBattle);
             RevealMapChoices();
         }
         finally
@@ -2327,7 +2334,7 @@ public class BattleSceneController : MonoBehaviour
             }
 
             PrepareRoomForMapSelection(roomToKeepVisible);
-            OpenMapPanelImmediate(waitForReveal: true);
+            OpenMapPanelImmediate(waitForReveal: true, fromBattle: fromBattleReward);
         });
 
         UpdateLastActiveRoomState();
@@ -2432,7 +2439,8 @@ public class BattleSceneController : MonoBehaviour
             isAutoReturningToMap = false;
             autoReturnRoomToKeepVisible = null;
             PrepareRoomForMapSelection(roomToKeepVisible);
-            OpenMapPanelImmediate(waitForReveal: true);
+            OpenMapPanelImmediate(waitForReveal: true,
+                fromBattle: battleRoom != null && roomToKeepVisible == battleRoom);
         });
 
         isAutoReturningToMap = false;
@@ -2464,7 +2472,8 @@ public class BattleSceneController : MonoBehaviour
         {
             GameObject roomToKeepVisible = FindActiveRoomObject() ?? lastActiveRoomLastFrame;
             PrepareRoomForMapSelection(roomToKeepVisible);
-            OpenMapPanelImmediate(waitForReveal: true);
+            OpenMapPanelImmediate(waitForReveal: true,
+                fromBattle: battleRoom != null && roomToKeepVisible == battleRoom);
         });
 
         UpdateLastActiveRoomState();
@@ -3932,6 +3941,8 @@ public static class BattleBossCinematicInputGate
 // Blocks battle controls and hides selected HUD panels during boss cinematics.
 public sealed class BossCinematicUiRaycastBlocker : MonoBehaviour
 {
+    internal GameObject BattleLogRoot { private get; set; }
+
     private sealed class Entry
     {
         public CanvasGroup Group;
@@ -3970,6 +3981,9 @@ public sealed class BossCinematicUiRaycastBlocker : MonoBehaviour
 
     private void CaptureControls()
     {
+        // Hide the whole log without changing the panel toggle or interrupting recording.
+        if (BattleLogRoot != null) Add(BattleLogRoot, hideDuringCinematic: true);
+
         BattleCharacterPanelUI[] panels = Object.FindObjectsByType<BattleCharacterPanelUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (BattleCharacterPanelUI panel in panels)
             if (panel != null) Add(panel.gameObject, hideDuringCinematic: false);

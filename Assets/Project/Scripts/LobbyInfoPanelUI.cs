@@ -41,18 +41,14 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     [SerializeField] private LobbyConsumablePanelUI consumablePanel;
 
     [Header("Tooltip")]
-    [Tooltip("Info_Panel/TooltipPanel. ����θ� Info_Panel �Ʒ����� �ڵ����� ã���ϴ�.")]
-    [SerializeField] private GameObject tooltipPanel;
+    [SerializeField] private GameObject readyTooltipPrefab;
+    private GameObject tooltipPanel;
+    private TMP_Text tooltipNameText;
+    private TMP_Text tooltipDescriptionText;
     [SerializeField] private UnitStatusEffectTooltipItemUI compoundEffectItemPrefab;
     private readonly List<UnitStatusEffectTooltipItemUI> compoundEffectItems = new();
-    [Tooltip("TooltipPanel/DetailNameText. ����θ� �ڵ����� ã���ϴ�.")]
-    [SerializeField] private TMP_Text tooltipNameText;
-    [Tooltip("TooltipPanel/DetailDescriptionText. ����θ� �ڵ����� ã���ϴ�.")]
-    [SerializeField] private TMP_Text tooltipDescriptionText;
-    [Tooltip("TooltipPanel/Line. ����θ� �ڵ����� ã���ϴ�.")]
-    [SerializeField] private Image tooltipLineImage;
     [Tooltip("수평 간격입니다. 왼쪽에 표시할 때도 같은 간격을 사용합니다.")]
-    [Min(0f)][SerializeField] private float tooltipOffsetX = 12f;
+    [Min(0f)][SerializeField] private float tooltipOffsetX = 8f;
     [Tooltip("아이콘 윗변을 기준으로 한 세로 오프셋입니다.")]
     [SerializeField] private float tooltipOffsetY = 0f;
     [Header("Tooltip Screen Bounds")]
@@ -76,8 +72,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     private string tooltipOwnerKey;
     private RectTransform tooltipAnchor;
     private ScrollRect tooltipScroll;
-    private readonly Vector3[] tooltipAnchorCorners = new Vector3[4];
-    private Color? tooltipLineDefaultColor;
+    private RectTransform tooltipBody;
+    private Canvas readyTooltipLayer;
 
     // Relic/Compound Content�� ������ Info_Panel�� ���� �ڿ��� ��Ÿ�ӿ� ���� ������ �� �ֽ��ϴ�.
     // �� ������ ������ ���� �����Ӻ��� �ٷ� Hover/Click relay�� �����ϱ� ���� ���� ��ȭ�� ��� Ȯ���մϴ�.
@@ -88,7 +84,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     {
         ResolveReferences();
         EnsureCharacterSelectActive();
-        BindTooltipIfNeeded();
         HideTooltipImmediate();
         BindInventorySelectionTargets();
         BindCharacterEquipmentTargets();
@@ -98,7 +93,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     {
         ResolveReferences();
         EnsureCharacterSelectActive();
-        BindTooltipIfNeeded();
         HideTooltipImmediate();
         RefreshCharacterData();
     }
@@ -107,6 +101,12 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     {
         ShowingGamepadEffects = false;
         HideTooltipImmediate();
+    }
+
+    private void OnDestroy()
+    {
+        if (readyTooltipLayer != null)
+            Destroy(readyTooltipLayer.gameObject);
     }
 
     private void Start()
@@ -504,6 +504,26 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         HideTooltipImmediate();
     }
 
+    internal void ShowEquippedRelicTooltip(CharBtn button, Transform slot)
+    {
+        if (TryGetCharacterRuntime(button, out CharacterRuntimeData runtime) && HasEquippedItem(runtime, false))
+            ShowEquippedTooltip(slot, runtime.EquippedRelicIds[LobbyEquipPanelUI.InfoPanelRelicSlotIndex], false);
+    }
+
+    internal void ShowEquippedTooltip(Transform slot, string itemId, bool isCompound)
+    {
+        if (slot == null || LobbyReadyDragHoverGate.IsDragging || string.IsNullOrWhiteSpace(itemId))
+            return;
+
+        ShowTooltipForItem(itemId.Trim(), isCompound, slot as RectTransform, $"equipped:{slot.GetInstanceID()}");
+    }
+
+    internal void HideEquippedTooltip(Transform slot)
+    {
+        if (slot != null && tooltipOwnerKey == $"equipped:{slot.GetInstanceID()}")
+            HideTooltip();
+    }
+
     internal void ShowInventoryTooltip(BattleBagItemSlotUI slot, bool isCompound)
     {
         if (slot == null || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
@@ -513,7 +533,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (!IsMatchingItemType(itemId, isCompound))
             return;
 
-        ShowTooltipForItem(itemId, isCompound, slot.TooltipAnchor, $"inventory:{itemId}:{slot.GetInstanceID()}");
+        ShowTooltipForItem(itemId, isCompound, slot.transform as RectTransform ?? slot.TooltipAnchor, $"inventory:{itemId}:{slot.GetInstanceID()}");
     }
 
     internal void HideInventoryTooltip(BattleBagItemSlotUI slot)
@@ -553,7 +573,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
         string displayName = itemId;
         string description = string.Empty;
-        string rarity = string.Empty;
 
         if (isCompound)
         {
@@ -566,7 +585,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
             displayName = GameDataLocalization.CompoundName(compound);
             description = RelicDescriptionFormatter.Format(GameDataLocalization.CompoundEffectDescription(compound));
-            rarity = compound.Rarity;
         }
         else
         {
@@ -578,11 +596,11 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             }
 
             displayName = GameDataLocalization.RelicName(relic);
-            description = GameDataLocalization.RelicEffectDescription(relic);
-            rarity = relic.Rarity;
+            description = RelicDescriptionFormatter.Format(GameDataLocalization.RelicEffectDescription(relic));
         }
 
         tooltipOwnerKey = ownerKey;
+        tooltipPanel.transform.SetAsLastSibling();
 
         // TooltipPanel�� ���� Ȱ��ȭ�� �� ���� �ؽ�Ʈ�� ����մϴ�.
         // ��Ȱ�� ���¿��� ���� ����ϸ� Ȱ��ȭ �� Localization ������Ʈ�� ���� ������ �ٽ� ��� �� �ֽ��ϴ�.
@@ -610,10 +628,9 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             tooltipDescriptionText.ForceMeshUpdate();
         }
 
-        ApplyTooltipRarityColor(rarity);
         SetTooltipAnchor(anchorRect);
         RectTransform panel = (RectTransform)tooltipPanel.transform;
-        LobbySlotTooltipPosition.ShowLinkedEffects(panel, panel, isCompound ? tooltipDescriptionText : null,
+        LobbySlotTooltipPosition.ShowLinkedEffects(panel, tooltipBody, tooltipDescriptionText,
             compoundEffectItemPrefab, compoundEffectItems);
         StartTooltipFade(1f, tooltipFadeInDuration, false);
     }
@@ -660,7 +677,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     internal void HideTooltipImmediate()
     {
-        BindTooltipIfNeeded();
         tooltipOwnerKey = null;
         SetTooltipAnchor(null);
 
@@ -682,35 +698,43 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (root == null)
             return;
 
-        if (tooltipPanel == null || !tooltipPanel.transform.IsChildOf(root.transform))
-        {
-            Transform found = root.transform.Find("TooltipPanel") ?? FindChildRecursive(root.transform, "TooltipPanel");
-            tooltipPanel = found != null ? found.gameObject : null;
-        }
-
         if (tooltipPanel == null)
-            return;
-
-        if (tooltipNameText == null)
         {
-            Transform found = FindChildRecursive(tooltipPanel.transform, "DetailNameText");
-            tooltipNameText = found != null ? found.GetComponent<TMP_Text>() : null;
+            if (readyTooltipPrefab == null || !isActiveAndEnabled)
+                return;
+
+            Canvas infoCanvas = root.GetComponentInParent<Canvas>(true);
+            if (infoCanvas == null)
+                return;
+
+            // Keep an active sorting layer outside both Ready panels, just below the drag ghost.
+            if (readyTooltipLayer == null)
+            {
+                Canvas rootCanvas = infoCanvas.rootCanvas;
+                var layer = new GameObject("ReadyTooltipLayer", typeof(RectTransform), typeof(Canvas));
+                layer.layer = rootCanvas.gameObject.layer;
+                var rect = (RectTransform)layer.transform;
+                rect.SetParent(rootCanvas.transform, false);
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                readyTooltipLayer = layer.GetComponent<Canvas>();
+                readyTooltipLayer.overrideSorting = true;
+                readyTooltipLayer.sortingLayerID = rootCanvas.sortingLayerID;
+                readyTooltipLayer.sortingOrder = 10009;
+                readyTooltipLayer.additionalShaderChannels = rootCanvas.additionalShaderChannels;
+            }
+
+            tooltipPanel = Instantiate(readyTooltipPrefab, readyTooltipLayer.transform, false);
+            tooltipBody = tooltipPanel.transform.Find("Background") as RectTransform
+                ?? (RectTransform)tooltipPanel.transform;
+            tooltipPanel.SetActive(false);
+            tooltipNameText = FindChildRecursive(tooltipPanel.transform, "NameText")?.GetComponent<TMP_Text>();
+            tooltipDescriptionText = FindChildRecursive(tooltipPanel.transform, "DescriptionText")?.GetComponent<TMP_Text>();
         }
 
-        if (tooltipDescriptionText == null)
-        {
-            Transform found = FindChildRecursive(tooltipPanel.transform, "DetailDescriptionText");
-            tooltipDescriptionText = found != null ? found.GetComponent<TMP_Text>() : null;
-        }
-
-        if (tooltipLineImage == null)
-        {
-            Transform found = tooltipPanel.transform.Find("Line") ?? FindChildRecursive(tooltipPanel.transform, "Line");
-            tooltipLineImage = found != null ? found.GetComponent<Image>() : null;
-        }
-
-        if (tooltipCanvasGroup == null)
-            tooltipCanvasGroup = tooltipPanel.GetComponent<CanvasGroup>() ?? tooltipPanel.AddComponent<CanvasGroup>();
+        if (tooltipCanvasGroup == null && !tooltipPanel.TryGetComponent(out tooltipCanvasGroup))
+            tooltipCanvasGroup = tooltipPanel.AddComponent<CanvasGroup>();
 
         tooltipCanvasGroup.interactable = false;
         tooltipCanvasGroup.blocksRaycasts = false;
@@ -750,14 +774,10 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             return;
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(tooltipRect);
-        Bounds tooltipBounds = LobbySlotTooltipPosition.GetRectBounds(canvasRect, tooltipRect);
-
-        sourceRect.GetWorldCorners(tooltipAnchorCorners);
-        Vector3 topLeft = canvasRect.InverseTransformPoint(tooltipAnchorCorners[1]);
-        Vector3 topRight = canvasRect.InverseTransformPoint(tooltipAnchorCorners[2]);
-        float gap = Mathf.Max(0f, tooltipOffsetX);
-        float x = topRight.x + gap - tooltipBounds.min.x;
-        float y = topRight.y + tooltipOffsetY - tooltipBounds.max.y;
+        Bounds tooltipBounds = LobbySlotTooltipPosition.GetRectBounds(canvasRect, tooltipBody);
+        Bounds slotBounds = LobbySlotTooltipPosition.GetRectBounds(canvasRect, sourceRect);
+        float x = slotBounds.min.x - Mathf.Max(0f, tooltipOffsetX) - tooltipBounds.max.x;
+        float y = slotBounds.max.y + tooltipOffsetY - tooltipBounds.max.y;
 
         if (keepTooltipInsideScreen)
         {
@@ -766,12 +786,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             float right = view.xMax - tooltipScreenPadding;
             float bottom = view.yMin + tooltipScreenPadding;
             float top = view.yMax - tooltipScreenPadding;
-            if (tooltipBounds.max.x + x > right)
-            {
-                x = topLeft.x - gap - tooltipBounds.max.x;
-                y = topLeft.y + tooltipOffsetY - tooltipBounds.max.y;
-            }
-
             x = ClampTooltipOffset(x, tooltipBounds.min.x, tooltipBounds.max.x, left, right);
             y = ClampTooltipOffset(y, tooltipBounds.min.y, tooltipBounds.max.y, bottom, top);
         }
@@ -787,20 +801,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         return Mathf.Clamp(offset, viewMin - min, viewMax - max);
     }
 
-    private void ApplyTooltipRarityColor(string rarity)
-    {
-        if (tooltipLineImage == null)
-            return;
-
-        tooltipLineDefaultColor ??= tooltipLineImage.color;
-        Color defaultColor = tooltipLineDefaultColor.Value;
-        defaultColor.a = tooltipLineImage.color.a;
-        tooltipLineImage.color = LobbyTooltipRarityColor.Resolve(rarity, defaultColor);
-    }
-
     private void StartTooltipFade(float targetAlpha, float duration, bool deactivateAfterFade)
     {
-        BindTooltipIfNeeded();
         if (tooltipCanvasGroup == null)
             return;
 
@@ -1144,6 +1146,9 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
         if (LobbyReadyDragHoverGate.BlockHover(eventData) &&
             !LobbyReadyDragHoverGate.AllowsEquipmentTargetHover(isCompound)) return;
 
+        if (!isCompound && owner != null && !LobbyReadyDragHoverGate.BlockHover(eventData))
+            owner.ShowEquippedRelicTooltip(charButton, slotRoot);
+
         if (backImage == null || owner == null || !owner.CanUseEquipmentTarget(charButton, isCompound))
             return;
 
@@ -1151,7 +1156,11 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
         backImage.color = hover;
     }
 
-    public void OnPointerExit(PointerEventData eventData) => RestoreColor();
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (owner != null) owner.HideEquippedTooltip(slotRoot);
+        RestoreColor();
+    }
 
     public void OnPointerClick(PointerEventData eventData)
     {
@@ -1161,6 +1170,7 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
         if (owner == null || !owner.CanUseEquipmentTarget(charButton, isCompound))
             return;
 
+        owner.HideEquippedTooltip(slotRoot);
         owner.HandleEquipmentTargetClick(charButton, isCompound);
         RestoreColor();
     }
