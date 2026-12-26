@@ -119,6 +119,7 @@ public static class BattleErosionRuntimeService
             FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         var processed = new System.Collections.Generic.HashSet<CharacterRuntimeData>();
         bool healthChanged = false;
+        var detail = new BattleLogDetail();
 
         foreach (BattleCharacter character in characters)
         {
@@ -150,11 +151,12 @@ public static class BattleErosionRuntimeService
 
             BattleEffectUtility.OnPlayerDamaged?.Invoke(character);
             BattleEffectUtility.OnPlayerHudRefreshRequested?.Invoke(character);
+            detail.Add(data.CharacterId, BattleLogDetail.Character(data.CharacterId), BattleLogDetail.Effect("피해", loss), true);
             healthChanged = true;
         }
 
         if (healthChanged)
-            BattleEffectInfoFeed.ShowErosionDamage();
+            BattleEffectInfoFeed.ShowErosionDamage(detail);
 
         if (healthChanged)
             RelicTrace.Log("[BattleErosion] Max erosion: -10 HP to each living party member at turn start.");

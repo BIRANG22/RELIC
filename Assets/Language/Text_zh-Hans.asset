@@ -7275,6 +7275,58 @@ MonoBehaviour:
     m_Localized: "\u6B64\u529F\u80FD\u5C1A\u672A\u89E3\u9501\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215110
+    m_Localized: "伤害"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215111
+    m_Localized: "恢复"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215112
+    m_Localized: "额外伤害"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215113
+    m_Localized: "业力"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215114
+    m_Localized: "所有敌人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215115
+    m_Localized: "所有友军"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215116
+    m_Localized: "无目标"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215117
+    m_Localized: "首次移动不消耗法力"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215118
+    m_Localized: "移动不消耗法力"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215119
+    m_Localized: "受到的伤害减少"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215120
+    m_Localized: "额外触发"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215121
+    m_Localized: "触发"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215122
+    m_Localized: "使用"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

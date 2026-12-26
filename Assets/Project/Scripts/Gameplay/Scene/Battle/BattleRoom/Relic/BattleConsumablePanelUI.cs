@@ -548,12 +548,13 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
             return;
         }
 
+        var usage = ConsumableLog.Capture(itemId);
         UseConsumableResult result = BattleConsumableService.TryUseParty(
             battle, command,
             BattleConsumableService.GetPartyMembers(DataManager.Instance.PartyRuntimeStore, DataManager.Instance.CharacterRuntimeStore),
             reservationPhase, effectService);
-        if (!result.Succeeded)
-            BattleWarningUI.ShowMessage(GameLocalization.Get("battle.network_command_failed"));
+        if (result.Succeeded) usage?.Commit();
+        else BattleWarningUI.ShowMessage(GameLocalization.Get("battle.network_command_failed"));
         RefreshAfterUse();
     }
 }

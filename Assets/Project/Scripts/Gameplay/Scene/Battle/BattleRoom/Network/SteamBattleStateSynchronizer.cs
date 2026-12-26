@@ -1093,6 +1093,7 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
             RequestId = command.requestId, TargetCharacterId = command.targetCharacterId,
             SlotIndex = command.slotIndex, ItemId = command.itemId, TargetGridIndex = command.selectedGridIndex
         };
+        var usage = ConsumableLog.Capture(request.ItemId);
         var result = BattleConsumableService.TryUseParty(
             data.BattleRuntimeStore?.GetOrCreate(), request,
             BattleConsumableService.GetPartyMembers(data.PartyRuntimeStore, data.CharacterRuntimeStore),
@@ -1101,6 +1102,7 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
             UnityEngine.Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include), data.PartyRuntimeStore);
         if (!result.Succeeded) return BattleNetworkRejectReason.RejectedByService;
         acceptedConsumableRequests.Add(requestKey);
+        usage?.Commit();
         RefreshRuntimeViews();
         return BattleNetworkRejectReason.None;
     }
@@ -2447,12 +2449,15 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
             ApplyBattleSceneMapRuntime(snapshot.map);
         }
 
+        var usages = ConsumableLog.CaptureRemote(DataManager.Instance.BattleRuntimeStore.Get(), snapshot.battle);
         if (snapshot.battle != null)
             DataManager.Instance.BattleRuntimeStore.Set(Clone(snapshot.battle));
 
         ApplyPartySlots(snapshot.partySlots);
         ApplyCharacters(snapshot.characters);
         ApplyMonsters(snapshot.monsters);
+        if (usages != null)
+            foreach (var usage in usages) usage.Commit();
         RefreshRuntimeViews();
     }
 

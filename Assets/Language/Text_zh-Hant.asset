@@ -7275,6 +7275,58 @@ MonoBehaviour:
     m_Localized: "\u6B64\u529F\u80FD\u5C1A\u672A\u89E3\u9396\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215110
+    m_Localized: "傷害"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215111
+    m_Localized: "恢復"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215112
+    m_Localized: "額外傷害"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215113
+    m_Localized: "業力"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215114
+    m_Localized: "所有敵人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215115
+    m_Localized: "所有友軍"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215116
+    m_Localized: "無目標"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215117
+    m_Localized: "首次移動不消耗魔力"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215118
+    m_Localized: "移動不消耗魔力"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215119
+    m_Localized: "受到的傷害減少"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215120
+    m_Localized: "額外觸發"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215121
+    m_Localized: "觸發"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215122
+    m_Localized: "使用"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -142,6 +142,7 @@ public class BattleSceneController : MonoBehaviour
     private BattleTimelineBarUI sharedTimelineBar;
     private Coroutine sectionEntrance;
     [SerializeField] private GameObject battleSection;
+    [SerializeField] private GameObject battleLogRoot;
     [SerializeField] private GameObject shopSection;
     [SerializeField] private GameObject characterHud;
 
@@ -154,7 +155,7 @@ public class BattleSceneController : MonoBehaviour
         if (mainPanel != null)
         {
             sharedTimelineBar = mainPanel.GetComponentInChildren<BattleTimelineBarUI>(true);
-            sharedTimelineBar?.SetCombatSlotsVisible(false);
+            SetCombatControlsVisible(false);
         }
         bossCinematicUiBlocker = gameObject.AddComponent<BossCinematicUiRaycastBlocker>();
         HideSharedNextButtonOnSceneStart();
@@ -1180,7 +1181,7 @@ public class BattleSceneController : MonoBehaviour
 
     private void ShowMapUi(bool waitForReveal)
     {
-        sharedTimelineBar?.SetCombatSlotsVisible(false);
+        SetCombatControlsVisible(false);
         isOpeningMapFromController = true;
         try
         {
@@ -1197,7 +1198,7 @@ public class BattleSceneController : MonoBehaviour
 
     internal void ShowBattleRewardBag()
     {
-        sharedTimelineBar?.SetCombatSlotsVisible(false);
+        SetCombatControlsVisible(false);
         if (battleSection == null) return;
         SetActiveIfNotNull(characterHud, true);
         battleSection.SetActive(true);
@@ -1205,11 +1206,18 @@ public class BattleSceneController : MonoBehaviour
         RaiseSection(battleSection.transform as RectTransform);
     }
 
+    private void SetCombatControlsVisible(bool visible)
+    {
+        sharedTimelineBar?.SetCombatSlotsVisible(visible);
+        SetActiveIfNotNull(battleLogRoot, visible);
+    }
+
     private void HideBattleForMap()
     {
         StopSectionEntrance();
         BattleRoomCleaner cleaner = Object.FindFirstObjectByType<BattleRoomCleaner>(FindObjectsInactive.Include);
         cleaner?.FinishBattleKeepingActors();
+        SetActiveIfNotNull(battleLogRoot, false);
         SetActiveIfNotNull(battleSection, false);
         // Disabling BattleRoom would also disable BattleView and its characters.
         Transform hud = battleRoom.transform.Find("BattleHUDCanvas");
@@ -3165,7 +3173,7 @@ public class BattleSceneController : MonoBehaviour
         }
 
         SetActiveIfNotNull(characterHud, isBattleRoom || isRestRoom);
-        sharedTimelineBar?.SetCombatSlotsVisible(isBattleRoom);
+        SetCombatControlsVisible(isBattleRoom);
         SetActiveIfNotNull(battleSection, isBattleRoom);
         roomObject.SetActive(true);
 
@@ -3567,7 +3575,7 @@ public class BattleSceneController : MonoBehaviour
     {
         if (restRoom != null)
             restRoom.GetComponentInChildren<RestRoomController>(true)?.ReleaseKeptSpawnRoot();
-        sharedTimelineBar?.SetCombatSlotsVisible(false);
+        SetCombatControlsVisible(false);
         // Direct room changes can bypass the normal covered transition callback.
         if (keepingBattleActors) CleanupCompletedBattleRoom();
         StopSectionEntrance();

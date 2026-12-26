@@ -8275,6 +8275,58 @@ MonoBehaviour:
     m_Localized: "\uBAAC\uC2A4\uD130 \uCC98\uCE58"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215110
+    m_Localized: "피해"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215111
+    m_Localized: "회복"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215112
+    m_Localized: "추가 피해"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215113
+    m_Localized: "카르마"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215114
+    m_Localized: "모든 적"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215115
+    m_Localized: "모든 아군"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215116
+    m_Localized: "대상 없음"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215117
+    m_Localized: "첫 이동 마나 소모 없음"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215118
+    m_Localized: "이동 마나 소모 없음"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215119
+    m_Localized: "받는 피해 감소"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215120
+    m_Localized: "추가 발동"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215121
+    m_Localized: "발동"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215122
+    m_Localized: "사용"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

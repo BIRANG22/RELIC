@@ -7578,6 +7578,58 @@ MonoBehaviour:
     m_Localized: This feature is not unlocked yet.
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215110
+    m_Localized: "Damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215111
+    m_Localized: "Healing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215112
+    m_Localized: "Bonus damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215113
+    m_Localized: "Karma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215114
+    m_Localized: "All enemies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215115
+    m_Localized: "All allies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215116
+    m_Localized: "No target"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215117
+    m_Localized: "First move costs no mana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215118
+    m_Localized: "Movement costs no mana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215119
+    m_Localized: "Damage reduced"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215120
+    m_Localized: "Extra activation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215121
+    m_Localized: "Triggered"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215122
+    m_Localized: "Used"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

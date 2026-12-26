@@ -33,6 +33,7 @@ public static class BattleRelicEffectEvents
     // have their own scope, even when they occur in the same frame.
     [ThreadStatic] private static Activation activation;
 
+    internal static object CurrentActivation => activation;
     public static IDisposable BeginActivation() => new Activation();
 
     private sealed class Activation : IDisposable

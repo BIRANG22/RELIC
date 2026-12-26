@@ -7399,6 +7399,58 @@ MonoBehaviour:
     m_Key: ui.explorationresultpanel.kill_count.6833788c
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215110
+    m_Key: battle.log.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215111
+    m_Key: battle.log.heal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215112
+    m_Key: battle.log.bonus_damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215113
+    m_Key: battle.log.karma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215114
+    m_Key: battle.log.all_enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215115
+    m_Key: battle.log.all_allies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215116
+    m_Key: battle.log.no_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215117
+    m_Key: battle.log.first_move_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215118
+    m_Key: battle.log.free_move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215119
+    m_Key: battle.log.damage_reduced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215120
+    m_Key: battle.log.repeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215121
+    m_Key: battle.log.triggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215122
+    m_Key: battle.log.used
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

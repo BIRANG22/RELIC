@@ -360,7 +360,7 @@ public class BattleActionRunner
         }
 
         ApplyFlipBeforePlayerAction(command);
-        BattleEffectInfoFeed.ShowPlayer(command);
+        using var actionLog = BattleEffectInfoFeed.ShowPlayer(command);
 
         bool consumeSmiteAfterAttack = ShouldConsumeSmite(command);
 
@@ -405,7 +405,7 @@ public class BattleActionRunner
             yield break;
 
         ApplyFlipBeforeMonsterAction(command);
-        BattleEffectInfoFeed.ShowMonster(command);
+        using var actionLog = BattleEffectInfoFeed.ShowMonster(command);
         yield return ExecuteMonsterCommand(command);
     }
 
@@ -756,7 +756,7 @@ public class BattleActionRunner
         return new ActionRoutine
         {
             Label = label,
-            Routine = routine,
+            Routine = routine == null ? null : BattleEffectInfoFeed.TrackAction(routine),
             PresentationInfo = presentationInfo.GroupSize > 0
                 ? presentationInfo
                 : BattleConsecutiveActionInfo.Single
@@ -3119,7 +3119,7 @@ public class BattleActionRunner
             counterCommand.SetExplicitRangeResult(counterRange, counterRange);
 
             // Display reactive monster actions that are not on the timeline.
-            BattleEffectInfoFeed.ShowMonster(counterCommand);
+            using var actionLog = BattleEffectInfoFeed.ShowMonster(counterCommand);
             yield return ExecuteMonsterSkill(counterCommand, isCounterAttack: true);
 
             if (caster.RuntimeData.IsDead)
@@ -4713,7 +4713,7 @@ public class BattleActionRunner
         if (moveResolution.BlockedByGridEffect &&
             moveResolution.BlockingGridEffectGridIndex >= 0)
         {
-            BattleEffectInfoFeed.ShowCollision(true);
+            using var collisionLog = BattleEffectInfoFeed.ShowCollision(true, monster);
             ApplyCrashToMonster(monster);
 
             BattleGridEffectController controller = ResolveGridEffectController();
@@ -5007,7 +5007,7 @@ public class BattleActionRunner
                 out BattleCharacter blockingCharacter,
                 movingCharacterId))
         {
-            BattleEffectInfoFeed.ShowCollision(movingMonster != null);
+            using var collisionLog = BattleEffectInfoFeed.ShowCollision(movingMonster != null, (Component)movingMonster ?? movingCharacter);
             int damageToMovingUnit = baseCrashDamage +
                 BattleEquipmentEffectService.GetCollisionTargetDamageDelta(blockingCharacter.RuntimeData);
             int damageToBlockingCharacter = baseCrashDamage +
@@ -5040,7 +5040,7 @@ public class BattleActionRunner
                 out MonsterUnit blockingMonster,
                 movingMonster))
         {
-            BattleEffectInfoFeed.ShowCollision(movingMonster != null);
+            using var collisionLog = BattleEffectInfoFeed.ShowCollision(movingMonster != null, (Component)movingMonster ?? movingCharacter);
             int damageToBlockingMonster = baseCrashDamage +
                 BattleEquipmentEffectService.GetCollisionTargetDamageDelta(
                     movingCharacter != null ? movingCharacter.RuntimeData : null);

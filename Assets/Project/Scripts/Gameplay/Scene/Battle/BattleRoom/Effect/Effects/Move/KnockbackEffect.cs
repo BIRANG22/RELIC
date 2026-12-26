@@ -41,7 +41,7 @@ public class KnockbackEffect : BattleEffectBase
                         context.GridManager,
                         out int blockingUnitGridIndex))
                 {
-                    BattleEffectInfoFeed.ShowCollision(context.MonsterCaster != null);
+                    using var collisionLog = BattleEffectInfoFeed.ShowCollision(context.MonsterCaster != null, playerTarget);
                     if (blockingUnitGridIndex >= 0)
                         HandlePlayerUnitCollision(playerTarget, blockingUnitGridIndex, context.GridManager, context);
                     else
@@ -63,7 +63,7 @@ public class KnockbackEffect : BattleEffectBase
                         context.GridManager,
                         out int blockingUnitGridIndex))
                 {
-                    BattleEffectInfoFeed.ShowCollision(context.MonsterCaster != null || context.PlayerCaster == null);
+                    using var collisionLog = BattleEffectInfoFeed.ShowCollision(context.MonsterCaster != null || context.PlayerCaster == null, monsterTarget);
                     if (blockingUnitGridIndex >= 0)
                         HandleMonsterUnitCollision(monsterTarget, blockingUnitGridIndex, context.GridManager, context);
                     else
