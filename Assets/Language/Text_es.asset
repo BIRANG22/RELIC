@@ -1414,7 +1414,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542018
-    m_Localized: "He preparado algunas runas que podr\xEDan serles \xFAtiles."
+    m_Localized: "He preparado algunos fragmentos que podr\xEDan serles \xFAtiles."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542019
@@ -1806,74 +1806,74 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510667
-    m_Localized: "Cambio de da\xF1o del Recuerdo vinculado a una runa"
+    m_Localized: "Cambio de da\xF1o del Recuerdo vinculado a un fragmento"
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510668
     m_Localized: "Modifica seg\xFAn el valor indicado el da\xF1o que inflige el Recuerdo
-      vinculado a la runa."
+      vinculado al fragmento."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510669
-    m_Localized: Cambio de ataques del Recuerdo vinculado a una runa
+    m_Localized: Cambio de ataques del Recuerdo vinculado a un fragmento
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510670
     m_Localized: "Modifica seg\xFAn el valor indicado el n\xFAmero de ataques del
-      Recuerdo vinculado a la runa."
+      Recuerdo vinculado al fragmento."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510671
-    m_Localized: "Cambio de coste de Man\xE1 del Recuerdo vinculado a una runa"
+    m_Localized: "Cambio de coste de Man\xE1 del Recuerdo vinculado a un fragmento"
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510672
     m_Localized: "Modifica seg\xFAn el valor indicado el coste de Man\xE1 del Recuerdo
-      vinculado a la runa."
+      vinculado al fragmento."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510673
-    m_Localized: Multiplicador de Armadura del Recuerdo vinculado a una runa
+    m_Localized: Multiplicador de Armadura del Recuerdo vinculado a un fragmento
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510674
     m_Localized: Aplica el multiplicador indicado a la Armadura que otorga el Recuerdo
-      vinculado a la runa.
+      vinculado al fragmento.
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510675
-    m_Localized: "Cambio de Amplificaci\xF3n del Recuerdo vinculado a una runa"
+    m_Localized: "Cambio de Amplificaci\xF3n del Recuerdo vinculado a un fragmento"
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510676
     m_Localized: "Modifica seg\xFAn el valor indicado la Amplificaci\xF3n que otorga
-      el Recuerdo vinculado a la runa."
+      el Recuerdo vinculado al fragmento."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510677
-    m_Localized: "Cambio de curaci\xF3n del Recuerdo vinculado a una runa"
+    m_Localized: "Cambio de curaci\xF3n del Recuerdo vinculado a un fragmento"
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510678
     m_Localized: "Modifica seg\xFAn el valor indicado los PV que restaura el Recuerdo
-      vinculado a la runa."
+      vinculado al fragmento."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510679
-    m_Localized: Cambio de empuje del Recuerdo vinculado a una runa
+    m_Localized: Cambio de empuje del Recuerdo vinculado a un fragmento
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510680
     m_Localized: "Modifica seg\xFAn el valor indicado la distancia de empuje del
-      Recuerdo vinculado a la runa."
+      Recuerdo vinculado al fragmento."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510681
-    m_Localized: "Ampliaci\xF3n de alcance del Recuerdo vinculado a una runa"
+    m_Localized: "Ampliaci\xF3n de alcance del Recuerdo vinculado a un fragmento"
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510682
-    m_Localized: "Ampl\xEDa un nivel el alcance del Recuerdo vinculado a la runa."
+    m_Localized: "Ampl\xEDa un nivel el alcance del Recuerdo vinculado al fragmento."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510725
@@ -3694,6 +3694,138 @@ MonoBehaviour:
     m_Localized: Fragmento grabado
     m_Metadata:
       m_Items: []
+  - m_Id: 51281012765491205
+    m_Localized: Fragmento exclusivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493000
+    m_Localized: "Cambiar pesta\xF1a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493001
+    m_Localized: Elegir objetivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493002
+    m_Localized: Preparar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493003
+    m_Localized: "Mant\xE9n para terminar turno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493004
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493005
+    m_Localized: Ocultar efectos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493006
+    m_Localized: Ver efectos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493007
+    m_Localized: "Men\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493008
+    m_Localized: Usar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493009
+    m_Localized: Cambiar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493010
+    m_Localized: Deseleccionar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493011
+    m_Localized: "Deshacer acci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493012
+    m_Localized: Desplazar mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493013
+    m_Localized: Cambiar nodo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493014
+    m_Localized: "Ver erosi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493015
+    m_Localized: Cambiar personaje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493016
+    m_Localized: Cambiar reliquia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493017
+    m_Localized: Cambiar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493018
+    m_Localized: Cambiar zona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493019
+    m_Localized: Panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493020
+    m_Localized: Cambiar ranura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493021
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493022
+    m_Localized: "Mant\xE9n para ver estados"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493023
+    m_Localized: Terminar trato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493024
+    m_Localized: Restablecer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493025
+    m_Localized: Omitir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493026
+    m_Localized: Extraer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493027
+    m_Localized: Partir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493028
+    m_Localized: "\xBFOmitir esta elecci\xF3n?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493029
+    m_Localized: "\xBFContinuar con \xAB{0}\xBB?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493030
+    m_Localized: Sustituir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491206
+    m_Localized: Fragmento compartido
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275475406135306
     m_Localized: Fragmento exclusivo
     m_Metadata:
@@ -4581,51 +4713,51 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825232
-    m_Localized: Las ranuras de runas se desbloquean en el nivel {0}.
+    m_Localized: Las ranuras de fragmentos se desbloquean en el nivel {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825239
-    m_Localized: Otro personaje tiene equipada esta runa.
+    m_Localized: Otro personaje tiene equipado este fragmento.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825230
-    m_Localized: "No hay ranuras de runas vac\xEDas."
+    m_Localized: "No hay ranuras de fragmentos vac\xEDas."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825233
-    m_Localized: No hay ninguna runa que quitar.
+    m_Localized: "No hay ning\xFAn fragmento que quitar."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825229
-    m_Localized: Esta runa no se puede usar.
+    m_Localized: Este fragmento no se puede usar.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825234
-    m_Localized: "Esta runa no est\xE1 equipada."
+    m_Localized: "Este fragmento no est\xE1 equipado."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825228
-    m_Localized: No hay ninguna runa seleccionada.
+    m_Localized: "No hay ning\xFAn fragmento seleccionado."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825231
-    m_Localized: No tienes el nivel necesario para usar esta runa.
+    m_Localized: Tu nivel es insuficiente para usar este fragmento.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825238
-    m_Localized: "Esta runa est\xE1 bloqueada."
+    m_Localized: "Este fragmento est\xE1 bloqueado."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825236
-    m_Localized: "Esta ranura de runa est\xE1 bloqueada."
+    m_Localized: "Esta ranura de fragmento est\xE1 bloqueada."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825235
-    m_Localized: "La ranura de runa no est\xE1 conectada."
+    m_Localized: "La ranura de fragmento no est\xE1 conectada."
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825237
-    m_Localized: Puedes usar ranuras de runas a partir del nivel {0}.
+    m_Localized: Puedes usar ranuras de fragmentos a partir del nivel {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019526
@@ -5072,8 +5204,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34940494119411749
-    m_Localized: "Puedes consultar sus habilidades \xFAnicas y los efectos de estado
-      activos."
+    m_Localized: Puedes consultar los efectos exclusivos del mutante y sus efectos
+      de estado activos.
     m_Metadata:
       m_Items: []
   - m_Id: 34940494119411750
@@ -5338,11 +5470,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34955383101693957
-    m_Localized: "El panel muestra las runas y artefactos equipados, los recursos
-      y los efectos de estado.<br><br>1,2. Runas y artefactos: Consulta los efectos
-      de las runas y artefactos equipados.<br>3. Recursos: Muestra los PV, el man\xE1
-      y el karma.<br>4. Efectos de estado: Muestra los efectos beneficiosos y perjudiciales
-      activos."
+    m_Localized: "El panel muestra los fragmentos y artefactos equipados, los recursos
+      y los efectos de estado.<br><br>1,2. Fragmentos y artefactos: Consulta los
+      efectos de los fragmentos y artefactos equipados.<br>3. Recursos: Muestra los
+      PV, el man\xE1 y el karma.<br>4. Efectos de estado: Muestra los efectos beneficiosos
+      y perjudiciales activos."
     m_Metadata:
       m_Items: []
   - m_Id: 34955383101693956
@@ -7846,7 +7978,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49396491487518720
-    m_Localized: Monstruos
+    m_Localized: Mutantes
     m_Metadata:
       m_Items: []
   - m_Id: 49396396578807828
@@ -7889,7 +8021,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49396491487518725
-    m_Localized: Monstruos derrotados
+    m_Localized: Mutantes derrotados
     m_Metadata:
       m_Items: []
   - m_Id: 49396396578807809

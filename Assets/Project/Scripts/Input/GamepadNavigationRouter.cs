@@ -161,11 +161,14 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     protected override void OnEnable()
     {
         base.OnEnable();
+        ResetPromptLabels(null);
+        LocalizationRuntimeRefreshCoordinator.LocaleTableReady += ResetPromptLabels;
         if (battleScene != null) activeBattleScene = battleScene;
     }
 
     protected override void OnDisable()
     {
+        LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= ResetPromptLabels;
         base.OnDisable();
         if (activeBattleScene == battleScene) activeBattleScene = null;
         HideGamepadPointer();
@@ -708,7 +711,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             }
             else if (!scope.CancelInner())
             {
-                if (scope.cancelButton != null) RequestButton(scope.cancelButton, scope.confirmCancel, "선택을 건너뛸까요?");
+                if (scope.cancelButton != null) RequestButton(scope.cancelButton, scope.confirmCancel, PadLabel("선택을 건너뛸까요?"));
                 else scope.onCancel.Invoke();
             }
             RefreshOverlay(pad); return;
@@ -778,7 +781,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 RefreshOverlay(pad);
                 return;
             }
-            string message = scope.secondaryLabel + "을 진행할까요?";
+            string message = ActionQuestion(scope.secondaryLabel);
             if (scope.relicShop != null || cultureTank != null ||
                 (button.IsInteractable() && button.TryGetComponent<HoverClickObjectToggle>(out _)))
                 RequestButtonWithFeedback(button, scope.confirmSecondary, message);
@@ -817,7 +820,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
         if (scope.primaryUsesCancel && profile.Pressed(pad, GetPrimaryActionButton(scope)))
         {
-            if (scope.cancelButton != null) RequestButton(scope.cancelButton, scope.confirmCancel, "선택을 건너뛸까요?");
+            if (scope.cancelButton != null) RequestButton(scope.cancelButton, scope.confirmCancel, PadLabel("선택을 건너뛸까요?"));
             else { scope.onCancel.Invoke(); transitionFrame = Time.frameCount; }
             RefreshOverlay(pad); return;
         }
@@ -828,7 +831,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         {
             Button button = scope.primaryButton;
             bool confirm = scope.confirmPrimary;
-            string message = scope.primaryLabel + "을 진행할까요?";
+            string message = ActionQuestion(scope.primaryLabel);
             if (options != null && options.IsGamepadControlTab)
                 RequestButtonWithFeedback(button, confirm, message);
             else
@@ -866,9 +869,9 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 return;
             }
             if (scope.selected == (scope.primaryButton != null ? scope.primaryButton.gameObject : null) && scope.confirmPrimary)
-                RequestButton(scope.primaryButton, true, scope.primaryLabel + "을 진행할까요?");
+                RequestButton(scope.primaryButton, true, ActionQuestion(scope.primaryLabel));
             else if (scope.selected == (scope.cancelButton != null ? scope.cancelButton.gameObject : null) && scope.confirmCancel)
-                RequestButton(scope.cancelButton, true, "선택을 건너뛸까요?");
+                RequestButton(scope.cancelButton, true, PadLabel("선택을 건너뛸까요?"));
             else
             {
                 bool hadSelection = HasInnerSelection();
@@ -1343,12 +1346,12 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     string BattleHudShortcutPromptText(Gamepad pad, bool includeEndTurnHold = false)
     {
         if (BattleHudTabGroup.Current == null) return string.Empty;
-        string text = "   " + profile.Icon(GamepadButton.LeftStick, pad) + " 탭 전환" +
-            "   " + profile.Icon(GamepadButton.LeftTrigger, pad) + "/" + profile.Icon(GamepadButton.RightTrigger, pad) + " 대상 선택";
+        string text = "   " + profile.Icon(GamepadButton.LeftStick, pad) + " " + PadLabel("탭 전환") +
+            "   " + profile.Icon(GamepadButton.LeftTrigger, pad) + "/" + profile.Icon(GamepadButton.RightTrigger, pad) + " " + PadLabel("대상 선택");
         if (settingButton != null && GamepadNavigationScope.IsUsable(settingButton.gameObject))
-            text += "   " + profile.Icon(GamepadButton.Select, pad) + " 세팅";
+            text += "   " + profile.Icon(GamepadButton.Select, pad) + " " + PadLabel("세팅");
         if (includeEndTurnHold && cachedBattleNavigation != null && cachedBattleNavigation.CanHoldEndTurn)
-            text += "   " + profile.Icon(profile.MainAction, pad) + " 홀드 턴 종료";
+            text += "   " + profile.Icon(profile.MainAction, pad) + " " + PadLabel("홀드 턴 종료");
         return text;
     }
 
@@ -1491,8 +1494,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     private void RefreshBattleMenuPrompt(Gamepad pad)
     {
         string movement = profile.LeftStickMovementIcon(pad) + " / " + profile.DpadHorizontalIcon(pad);
-        SetHint(prompt, true, movement + " 이동   " + profile.Icon(profile.Confirm, pad) + " 열기   " +
-            profile.Icon(profile.Cancel, pad) + " 나가기", pad, allowFade: false);
+        SetHint(prompt, true, movement + " " + PadLabel("이동") + "   " + profile.Icon(profile.Confirm, pad) + " " + PadLabel("열기") + "   " +
+            profile.Icon(profile.Cancel, pad) + " " + PadLabel("나가기"), pad, allowFade: false);
     }
 
     private void SetBattleMenuFocus(int index)
@@ -2774,13 +2777,82 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
     }
 
+    // Scene scopes store Korean action labels. Resolve only the label, never the sprite markup.
+    private readonly Dictionary<string, string> promptLabels = new();
+    private UnityEngine.Localization.Locale promptLocale;
+
+    private void ResetPromptLabels(UnityEngine.Localization.Locale locale)
+    {
+        promptLocale = locale;
+        promptLabels.Clear();
+    }
+
+    private string PadLabel(string source)
+    {
+        if (string.IsNullOrEmpty(source)) return source;
+        var locale = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale;
+        if (locale == null) return source;
+        if (promptLocale != locale) ResetPromptLabels(locale);
+        if (promptLabels.TryGetValue(source, out string cached)) return cached;
+
+        string key = source switch
+        {
+            "탭 전환" => "ui.gamepad.switch_tab",
+            "대상 선택" => "ui.gamepad.target",
+            "세팅" => "ui.gamepad.setup",
+            "홀드 턴 종료" => "ui.gamepad.hold_end_turn",
+            "나가기" => "ui.gamepad.exit",
+            "효과 끄기" => "ui.gamepad.effects_off",
+            "효과 보기" => "ui.gamepad.effects_on",
+            "메뉴" => "ui.gamepad.menu",
+            "사용" => "ui.gamepad.use",
+            "변경" => "ui.gamepad.change",
+            "해제" => "ui.gamepad.deselect",
+            "예약 취소" => "ui.gamepad.undo",
+            "지도 스크롤" => "ui.gamepad.scroll_map",
+            "노드 이동" => "ui.gamepad.move_node",
+            "침식도 보기" => "ui.gamepad.erosion",
+            "캐릭터 이동" => "ui.gamepad.move_character",
+            "유물 이동" => "ui.gamepad.move_relic",
+            "전환" => "ui.gamepad.switch",
+            "영역 전환" => "ui.gamepad.switch_area",
+            "패널" => "ui.gamepad.panel",
+            "슬롯 이동" => "ui.gamepad.move_slot",
+            "돌아가기" => "ui.gamepad.back",
+            "홀드 상태 효과" => "ui.gamepad.hold_status",
+            "거래 종료" => "ui.gamepad.end_trade",
+            "기본값 초기화" => "ui.gamepad.reset",
+            "넘기기" => "ui.gamepad.skip",
+            "추출" => "ui.gamepad.extract",
+            "출정" => "ui.gamepad.depart",
+            "선택을 건너뛸까요?" => "ui.gamepad.skip_question",
+            "{0}을 진행할까요?" => "ui.gamepad.action_question",
+            "교체" => "common.replace",
+            "확인" => "common.confirm",
+            "버리기" => "common.discard",
+            "이동" => "common.move",
+            "취소" => "common.cancel",
+            "열기" => "ui.lobby.gamepad.open_selected",
+            "예" => "ui.check.text_tmp.0d532a5c",
+            "아니오" => "ui.check.text_tmp.22fa1548",
+            "선택" => "ui.check.selectlabel.2220e9be",
+            "턴 종료" => "ui.option.actionlabel.58d3a3b9",
+            _ => null
+        };
+        if (key == null) return source;
+        return promptLabels[source] = GameLocalization.Get(key, source);
+    }
+
+    private string ActionQuestion(string action) =>
+        GameLocalization.ApplyFormatTemplate(PadLabel("{0}을 진행할까요?"), PadLabel(action));
+
     void SetHint(TMP_Text label, bool visible, string value, Gamepad pad, bool allowFade = true)
     {
         if (label == null) return;
         SetHintVisibility(label.gameObject, visible, allowFade);
         if (!visible) return;
         profile.ApplyIcons(label, pad);
-        if (label.text != value) label.text = value;
+        if (label.text != value) LocaleTMPFontGuard.SetText(label, value);
     }
     void SetCharacterTriggerHints(Gamepad pad, bool visible)
     {
@@ -2823,7 +2895,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         SetHint(scope.primaryHint, showHints && scope.WestActionButton != null,
             profile.Icon(profile.MainAction, pad), pad, allowFade: false);
         SetHint(prompt, showHints && report.CanToggleGamepadStatistics,
-            profile.Icon(profile.EffectAction, pad) + (report.ShowingGamepadStatistics ? " 효과 끄기" : " 효과 보기"),
+            profile.Icon(profile.EffectAction, pad) + (report.ShowingGamepadStatistics ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기")),
             pad, allowFade: false);
         SetHint(menuButtonHint, false, string.Empty, pad, allowFade: false);
         SetHint(characterHint, false, string.Empty, pad, allowFade: false);
@@ -2935,7 +3007,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             bool visible = pendingConfirmation == null && !scope.directConfirmation && focusedLobbyIcon == null &&
                 scope.primaryButton != null && scope.primaryButton.isActiveAndEnabled;
             SetHint(scope.primaryHint, visible,
-                profile.Icon(profile.EffectAction, pad) + " " + scope.primaryLabel, pad);
+                profile.Icon(profile.EffectAction, pad) + " " + PadLabel(scope.primaryLabel), pad);
         }
         if (scope.secondaryHint != null)
         {
@@ -2943,7 +3015,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 scope.secondaryButton != null && scope.secondaryButton.isActiveAndEnabled;
             string icon = profile.Icon(profile.MainAction, pad);
             SetHint(scope.secondaryHint, visible,
-                string.IsNullOrEmpty(scope.secondaryLabel) ? icon : icon + " " + scope.secondaryLabel, pad);
+                string.IsNullOrEmpty(scope.secondaryLabel) ? icon : icon + " " + PadLabel(scope.secondaryLabel), pad);
         }
         var lobbyIconBar = scope.lobbyIconBar;
         var hintScope = lobbyIconBar != null ? lobbyIconBar : scope;
@@ -2995,12 +3067,12 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             else if (IsInBattleMenu)
                 RefreshBattleMenuPrompt(pad);
             else if (showPrompt && onlyBattleMenuHint)
-                SetHint(prompt, true, menuIcon + " 메뉴", pad, allowFade: false);
+                SetHint(prompt, true, menuIcon + " " + PadLabel("메뉴"), pad, allowFade: false);
             else if (showPrompt && lobbyHome)
             {
-                string openLabel = GameLocalization.Get("ui.lobby.gamepad.open_selected", "열기");
+                string openLabel = PadLabel("열기");
                 string homePrompt = profile.Icon(profile.EffectAction, pad) + " " + openLabel + "   " +
-                    profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Menu), pad) + " 메뉴";
+                    profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Menu), pad) + " " + PadLabel("메뉴");
                 SetHint(prompt, true, homePrompt, pad, allowFade: false);
             }
             else
@@ -3042,7 +3114,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             if (pendingConfirmation == null && scope.battleSetting != null)
             {
                 if (scope.primaryHint == null)
-                    text += profile.Icon(profile.MainAction, pad) + " 확인";
+                    text += profile.Icon(profile.MainAction, pad) + " " + PadLabel("확인");
             }
             else if (pendingConfirmation != null ||
                 (options == null && hasConfirmTarget && !isMonsterTab && !IsEquippedRelicFocus &&
@@ -3052,7 +3124,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 string confirmLabel = pendingConfirmation != null ? "예" :
                     controlTab ? "변경" : focusedLobbyIcon != null ? "선택" :
                     isBattleBag ? bagSelectionLabel : isMap ? "선택" :
-                    replacingSkill ? BattleRewardSkillPanelUI.GetReplacementActionLabel() :
+                    replacingSkill ? "교체" :
                     string.IsNullOrEmpty(scope.confirmLabel) ? "확인" : scope.confirmLabel;
                 if (pendingConfirmation == null && inErosionRegion)
                 {
@@ -3068,11 +3140,11 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                     confirmLabel = registered ? "해제" : "선택";
                 }
                 GamepadButton selectionButton = pendingConfirmation != null ? profile.Confirm : GetSelectionButton(scope);
-                text += profile.Icon(selectionButton, pad) + " " + confirmLabel;
+                text += profile.Icon(selectionButton, pad) + " " + PadLabel(confirmLabel);
             }
             else if (options != null)
             {
-                text += profile.DpadHorizontalIcon(pad) + " 변경";
+                text += profile.DpadHorizontalIcon(pad) + " " + PadLabel("변경");
             }
             string cancelLabel = pendingConfirmation != null ? "아니오" :
                 scope.battle != null && !scope.battle.Targeting ? "예약 취소" : "취소";
@@ -3083,24 +3155,24 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                   record.GamepadCategories.Contains(category))))))
                 cancelLabel = "나가기";
             if (pendingConfirmation != null || (CanCancelCurrentScope && !isBattleBag))
-                text += (text.Length > 0 ? "   " : "") + profile.Icon(profile.Cancel, pad) + " " + cancelLabel;
+                text += (text.Length > 0 ? "   " : "") + profile.Icon(profile.Cancel, pad) + " " + PadLabel(cancelLabel);
             if (pendingConfirmation == null)
             {
                 if (isMap)
                 {
-                    text += "   " + profile.DpadHorizontalIcon(pad) + " 지도 스크롤";
+                    text += "   " + profile.DpadHorizontalIcon(pad) + " " + PadLabel("지도 스크롤");
                     if (targets.Count > 0)
-                        text += "   " + profile.DpadVerticalIcon(pad) + " 노드 이동";
+                        text += "   " + profile.DpadVerticalIcon(pad) + " " + PadLabel("노드 이동");
                     if (scope.CanToggleMapErosionList)
-                        text += "   " + profile.Icon(profile.EffectAction, pad) + " 침식도 보기";
+                        text += "   " + profile.Icon(profile.EffectAction, pad) + " " + PadLabel("침식도 보기");
                 }
                 else if (scope.relicRewardPanel != null)
                 {
-                    text += "   " + profile.DpadVerticalIcon(pad) + " 캐릭터 이동";
-                    text += "   " + profile.DpadHorizontalIcon(pad) + " 유물 이동";
+                    text += "   " + profile.DpadVerticalIcon(pad) + " " + PadLabel("캐릭터 이동");
+                    text += "   " + profile.DpadHorizontalIcon(pad) + " " + PadLabel("유물 이동");
                 }
                 else if (options != null)
-                    text += "   " + profile.DpadVerticalIcon(pad) + " 이동";
+                    text += "   " + profile.DpadVerticalIcon(pad) + " " + PadLabel("이동");
                 else if ((targets.Count > 1 || (inErosionRegion && scope.regionIndex == 1 && targets.Count == 1)) &&
                          scope != lobbyIconBar && focusedLobbyIcon == null)
                 {
@@ -3109,73 +3181,73 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                         : scope.showHorizontalDpadHint || replacingSkill || IsChoosingReadyEquipmentTarget()
                         ? profile.DpadHorizontalIcon(pad)
                         : scope.showVerticalDpadHint ? profile.DpadVerticalIcon(pad) : profile.MovementIcon(pad);
-                    text += "   " + movementIcon + " 이동";
+                    text += "   " + movementIcon + " " + PadLabel("이동");
                 }
                 if (scope.battle == null && (lobbyIconBar == null || !lobbyIconBar.Visible) &&
                     ((scope.tabs.Length > 0 && !hasTabHints) ||
                      (scope.readyPanel == null && scope.erosionCatalog == null && !scope.switchRegionsWithLeftStick && scope.regions.Length > 1)))
-                    text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Previous), pad) + "/" + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Next), pad) + " 전환";
+                    text += "   " + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Previous), pad) + "/" + profile.Icon(profile.GetBinding(GamepadControlProfile.Binding.Next), pad) + " " + PadLabel("전환");
                 if (scope.battle == null && !isBattleBag && scope.readyPanel == null && scope.primaryHint == null && (scope.primaryUsesCancel ||
                     (!showResetHint && scope.primaryButton != null && GamepadNavigationScope.IsUsable(scope.primaryButton.gameObject))))
                 {
-                    text += "   " + profile.Icon(GetPrimaryActionButton(scope), pad) + " " + scope.primaryLabel;
+                    text += "   " + profile.Icon(GetPrimaryActionButton(scope), pad) + " " + PadLabel(scope.primaryLabel);
                 }
                 if (scope.battle == null && scope.secondaryHint == null && scope.secondaryButton != null &&
                     GamepadNavigationScope.IsUsable(scope.secondaryButton.gameObject))
-                    text += "   " + profile.Icon(profile.MainAction, pad) + " " + scope.secondaryLabel;
+                    text += "   " + profile.Icon(profile.MainAction, pad) + " " + PadLabel(scope.secondaryLabel);
                 if (inErosionRegion || (scope.switchRegionsWithLeftStick && focusedLobbyIcon == null))
-                    text += "   " + profile.Icon(GamepadButton.LeftStick, pad) + " 영역 전환";
-                if (canUseModifierShortcuts) text += "   " + profile.Icon(modifier, pad) + " 패널";
+                    text += "   " + profile.Icon(GamepadButton.LeftStick, pad) + " " + PadLabel("영역 전환");
+                if (canUseModifierShortcuts) text += "   " + profile.Icon(modifier, pad) + " " + PadLabel("패널");
             }
             if (menuButtonHint == null && showMenuHint)
-                text += (text.Length > 0 ? "   " : "") + menuIcon + " 메뉴";
+                text += (text.Length > 0 ? "   " : "") + menuIcon + " " + PadLabel("메뉴");
             if (pendingConfirmation == null && record != null)
-                text += "   " + profile.Icon(profile.EffectAction, pad) + (record.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                text += "   " + profile.Icon(profile.EffectAction, pad) + (record.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && scope.readyPanel != null && scope.equipmentSelection != null)
-                text += "   " + profile.Icon(profile.EffectAction, pad) + (scope.equipmentSelection.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                text += "   " + profile.Icon(profile.EffectAction, pad) + (scope.equipmentSelection.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && inErosionRegion)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (erosion.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                    (erosion.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && focusedLobbyIcon == null && relicShop != null)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (relicShop.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                    (relicShop.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && focusedLobbyIcon == null && cultureTankPanel != null)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (cultureTankPanel.ShowingStorageEffects ? " 효과 끄기" : " 효과 보기");
+                    (cultureTankPanel.ShowingStorageEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && scope.eventShop != null && targets.Count > 0)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (scope.eventShop.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                    (scope.eventShop.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && isBattleBag)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (bag.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                    (bag.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && (isBattleBag || isMonsterTab))
                 text += BattleHudShortcutPromptText(pad, includeEndTurnHold: true);
             if (pendingConfirmation == null && scope.relicRewardPanel != null)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (scope.relicRewardPanel.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                    (scope.relicRewardPanel.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && rewardSkills != null)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (rewardSkills.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                    (rewardSkills.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && scope.battleSetting != null)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (scope.battleSetting.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                    (scope.battleSetting.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && focusedLobbyIcon == null && scope.characterSetting != null)
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (scope.characterSetting.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기");
+                    (scope.characterSetting.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기"));
             if (pendingConfirmation == null && scope.battle != null)
             {
                 string horizontalMovement = profile.LeftStickMovementIcon(pad) + " / " + profile.DpadHorizontalIcon(pad);
                 if (scope.battle.IsSelectingConsumable)
-                    text = horizontalMovement + " 이동   " + profile.Icon(profile.Confirm, pad) + " 사용";
+                    text = horizontalMovement + " " + PadLabel("이동") + "   " + profile.Icon(profile.Confirm, pad) + " " + PadLabel("사용");
                 else if (scope.battle.IsInspectingTimelineOrders)
-                    text = horizontalMovement + " 슬롯 이동   " +
-                        profile.Icon(GamepadButton.LeftStick, pad) + " 영역 전환   " + profile.Icon(profile.Cancel, pad) + " 돌아가기";
+                    text = horizontalMovement + " " + PadLabel("슬롯 이동") + "   " +
+                        profile.Icon(GamepadButton.LeftStick, pad) + " " + PadLabel("영역 전환") + "   " + profile.Icon(profile.Cancel, pad) + " " + PadLabel("돌아가기");
                 if (!scope.battle.IsSelectingConsumable && !scope.battle.Targeting)
                     text += BattleHudShortcutPromptText(pad);
                 text += "   " + profile.Icon(profile.EffectAction, pad) +
-                    (scope.battle.ShowingGamepadEffects ? " 효과 끄기" : " 효과 보기") + " / 홀드 상태 효과";
+                    (scope.battle.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기")) + " / " + PadLabel("홀드 상태 효과");
             }
-            if (prompt.text != text) prompt.text = text;
+            if (prompt.text != text) LocaleTMPFontGuard.SetText(prompt, text);
         }
         if (focusFrame == null) return;
         if (!profile.showFocusFrame || UsingGamepadPointer || scope.eventShop != null)

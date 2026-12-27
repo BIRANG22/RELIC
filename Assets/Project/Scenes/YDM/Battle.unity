@@ -8985,7 +8985,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBAAC\uC2A4\uD130 \uCC98\uCE58"
+  m_text: "\uBCC0\uC774\uCCB4 \uCC98\uCE58"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
   m_sharedMaterial: {fileID: -7133732941862592188, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
@@ -9079,7 +9079,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 107941653}
   localizationKey: ui.explorationresultpanel.kill_count.6833788c
-  koreanSource: "\uBAAC\uC2A4\uD130 \uCC98\uCE58"
+  koreanSource: "\uBCC0\uC774\uCCB4 \uCC98\uCE58"
   automaticallyRegistered: 1
 --- !u!1 &109870297
 GameObject:

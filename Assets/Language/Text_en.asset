@@ -83,8 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915678466048
-    m_Localized: "\u201CThey say it's crawling with powerful enemies? Then I have
-      to go!\u201D"
+    m_Localized: "\u201CI hear it\u2019s full of tough enemies. Count me in!\u201D"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915678466049
@@ -1387,7 +1386,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542018
-    m_Localized: I've prepared a few runes to help you.
+    m_Localized: I've prepared a few fragments to help you.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542019
@@ -1577,71 +1576,74 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510667
-    m_Localized: Rune Target Memory Damage Change
+    m_Localized: 'Fragment: Linked Memory Damage'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510668
-    m_Localized: Changes the damage inflicted by the target Memory of the rune by
-      a numerical value.
+    m_Localized: "Changes the linked Memory\u2019s damage by the Fragment\u2019s
+      value."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510669
-    m_Localized: Rune Target Memory Attack Count Change
+    m_Localized: 'Fragment: Linked Memory Hit Count'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510670
-    m_Localized: Changes the number of target Memory attacks of the rune by the number.
+    m_Localized: "Changes the linked Memory\u2019s hit count by the Fragment\u2019s
+      value."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510671
-    m_Localized: Rune Target Memory Mana Consumption Change
+    m_Localized: 'Fragment: Linked Memory Mana Cost'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510672
-    m_Localized: Changes the rune's target Memory Mana consumption by the value.
+    m_Localized: "Changes the linked Memory\u2019s Mana cost by the Fragment\u2019s
+      value."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510673
-    m_Localized: Rune Target Memory Armor Multiplier
+    m_Localized: 'Fragment: Linked Memory Armor Multiplier'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510674
-    m_Localized: The armor provided by the target Memory of the rune is applied as
-      a numerical multiplier.
+    m_Localized: "Multiplies the Armor granted by the linked Memory by the Fragment\u2019s
+      value."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510675
-    m_Localized: Rune Target Memory Amplification Change
+    m_Localized: 'Fragment: Linked Memory Amplification'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510676
-    m_Localized: Changes the Amplification granted by the target Memory of the rune
-      by the value.
+    m_Localized: "Changes the Amplification granted by the linked Memory by the Fragment\u2019s
+      value."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510677
-    m_Localized: Rune Target Memory Healing Changes
+    m_Localized: 'Fragment: Linked Memory Healing'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510678
-    m_Localized: The target Memory of the rune changes the recovered HP by the value.
+    m_Localized: "Changes the HP restored by the linked Memory by the Fragment\u2019s
+      value."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510679
-    m_Localized: Rune Target Memory Knockback Change
+    m_Localized: 'Fragment: Linked Memory Knockback'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510680
-    m_Localized: Changes the knockback distance given by the rune's target Memory
-      by the value.
+    m_Localized: "Changes the linked Memory\u2019s knockback distance by the Fragment\u2019s
+      value."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510681
-    m_Localized: Rune Target Memory Range Expansion
+    m_Localized: 'Fragment: Linked Memory Range'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510682
-    m_Localized: Expands the target Memory range of the rune by one level.
+    m_Localized: "This Fragment extends the linked Memory\u2019s range by one level."
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510725
@@ -3653,6 +3655,138 @@ MonoBehaviour:
     m_Localized: Engraved Fragment
     m_Metadata:
       m_Items: []
+  - m_Id: 51281012765491205
+    m_Localized: Exclusive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493000
+    m_Localized: Switch tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493001
+    m_Localized: Select target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493002
+    m_Localized: Setup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493003
+    m_Localized: Hold to end turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493004
+    m_Localized: Exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493005
+    m_Localized: Hide effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493006
+    m_Localized: Show effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493007
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493008
+    m_Localized: Use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493009
+    m_Localized: Change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493010
+    m_Localized: Deselect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493011
+    m_Localized: Undo action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493012
+    m_Localized: Scroll map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493013
+    m_Localized: Switch node
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493014
+    m_Localized: View Erosion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493015
+    m_Localized: Switch character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493016
+    m_Localized: Switch relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493017
+    m_Localized: Switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493018
+    m_Localized: Switch area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493019
+    m_Localized: Panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493020
+    m_Localized: Switch slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493021
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493022
+    m_Localized: Hold for status effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493023
+    m_Localized: End trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493024
+    m_Localized: Reset defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493025
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493026
+    m_Localized: Extract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493027
+    m_Localized: Depart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493028
+    m_Localized: Skip this choice?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493029
+    m_Localized: "Proceed with \u201C{0}\u201D?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493030
+    m_Localized: Replace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491206
+    m_Localized: Shared
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275475406135306
     m_Localized: Exclusive Fragment
     m_Metadata:
@@ -4533,51 +4667,51 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825232
-    m_Localized: Rune slots unlock at level {0}.
+    m_Localized: Fragment slots unlock at level {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825239
-    m_Localized: This rune is equipped by another character.
+    m_Localized: This fragment is equipped by another character.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825230
-    m_Localized: No empty rune slots available.
+    m_Localized: No empty fragment slots available.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825233
-    m_Localized: No rune to remove.
+    m_Localized: No fragment to remove.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825229
-    m_Localized: This rune cannot be used.
+    m_Localized: This fragment cannot be used.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825234
-    m_Localized: This rune is not equipped.
+    m_Localized: This fragment is not equipped.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825228
-    m_Localized: No rune selected.
+    m_Localized: No fragment selected.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825231
-    m_Localized: Your level is too low to use this rune.
+    m_Localized: Your level is too low to use this fragment.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825238
-    m_Localized: This rune is locked.
+    m_Localized: This fragment is locked.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825236
-    m_Localized: This rune slot is locked.
+    m_Localized: This fragment slot is locked.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825235
-    m_Localized: Rune slot is not connected.
+    m_Localized: Fragment slot is not connected.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825237
-    m_Localized: Rune slots can be used starting at level {0}.
+    m_Localized: Fragment slots can be used starting at level {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 31941125527019526
@@ -5272,10 +5406,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34955383101693957
-    m_Localized: 'The character panel shows equipped Runes and Artifacts, resources,
-      and status effects.<br><br>1,2. Runes and Artifacts: Check the effects of equipped
-      Runes and Artifacts.<br>3. Character Resources: Displays HP, Mana, and Karma.<br>4.
-      Status Effects: Displays active buffs and debuffs.'
+    m_Localized: 'The character panel shows equipped Fragments and Artifacts, resources,
+      and status effects.<br><br>1,2. Fragments and Artifacts: Check the effects
+      of equipped Fragments and Artifacts.<br>3. Character Resources: Displays HP,
+      Mana, and Karma.<br>4. Status Effects: Displays active buffs and debuffs.'
     m_Metadata:
       m_Items: []
   - m_Id: 34955383101693956
@@ -5493,7 +5627,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671120
-    m_Localized: Raid
+    m_Localized: Assault
     m_Metadata:
       m_Items: []
   - m_Id: 42478822842671121
@@ -7116,7 +7250,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39639440863502357
-    m_Localized: Common
+    m_Localized: Shared
     m_Metadata:
       m_Items: []
   - m_Id: 43935528613290001
@@ -7742,11 +7876,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49396491487518720
-    m_Localized: Monsters
+    m_Localized: Mutants
     m_Metadata:
       m_Items: []
   - m_Id: 49396396578807828
-    m_Localized: Unique
+    m_Localized: Exclusive
     m_Metadata:
       m_Items: []
   - m_Id: 49396396583002112
@@ -7795,7 +7929,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49396491487518725
-    m_Localized: Monsters Defeated
+    m_Localized: Mutants Defeated
     m_Metadata:
       m_Items: []
   - m_Id: 49396396578807809
