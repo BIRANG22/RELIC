@@ -759,7 +759,7 @@ MonoBehaviour:
     randomPitchMax: 1.3
   - id: skill.equip
     aliases: []
-    clip: {fileID: 8300000, guid: 93268fbceed07284e8fc26a0294b9741, type: 3}
+    clip: {fileID: 8300000, guid: 0597ce1353470d345aebff425eb2e925, type: 3}
     volume: 0.5
     pitch: 1
     loop: 0

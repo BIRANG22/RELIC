@@ -800,7 +800,7 @@ MonoBehaviour:
   hoverScale: 1.1
   clickedScale: 1.15
   scaleTransitionSpeed: 12
-  equippedSkillVfxPrefab: {fileID: 1109628685404032482, guid: 6eb23a553b952fa4f85901181c51265e, type: 3}
+  equippedSkillVfxPrefab: {fileID: 1109628685404032482, guid: 055582ed9ee13d6438b286ff1bb79f77, type: 3}
   equippedSkillVfxOffset: {x: 0, y: 0, z: 0}
   equippedSkillVfxScale: {x: 1, y: 1, z: 1}
   skillSlotPreviewVfxPrefab: {fileID: 6098138470776478749, guid: 0ed11a54c1d2ce34e8809e3d7e9b485a, type: 3}
@@ -2366,6 +2366,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -5961,6 +5962,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -6142,6 +6144,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -7985,7 +7988,7 @@ MonoBehaviour:
   useSkillMask: 1
   maskImage: {fileID: 570592058}
   maskGraphic: {fileID: 0}
-  skillMaskMaterial: {fileID: 2100000, guid: 24c09bef40f83dd45b44b27abee090d8, type: 2}
+  skillMaskMaterial: {fileID: 2100000, guid: 87cae74befb1b30419600a2b6d13b96f, type: 2}
   useUnscaledTime: 1
   maskCurve:
     serializedVersion: 2
@@ -8019,11 +8022,11 @@ MonoBehaviour:
   positionBHoldDelay: 0.5
   positionBToCDelay: 0
   positionBToCDuration: 0.5
-  maskHeightA: 0
-  maskHeightB: 200
+  maskHeightA: 14
+  maskHeightB: 260
   maskHeightC: 0
-  heightAToBDelay: 0
-  heightAToBDuration: 0.5
+  heightAToBDelay: 0.1
+  heightAToBDuration: 0.4
   heightBHoldDelay: 0.8
   heightBToCDelay: 0
   heightBToCDuration: 0.3
@@ -18267,6 +18270,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -21664,6 +21668,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -27046,6 +27051,7 @@ MonoBehaviour:
   soundId: ui.party.click
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -28175,6 +28181,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -40975,6 +40982,7 @@ GameObject:
   - component: {fileID: 570592060}
   - component: {fileID: 570592059}
   - component: {fileID: 570592061}
+  - component: {fileID: 570592062}
   m_Layer: 5
   m_Name: MaskImage
   m_TagString: Untagged
@@ -41014,7 +41022,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 24c09bef40f83dd45b44b27abee090d8, type: 2}
+  m_Material: {fileID: 2100000, guid: 87cae74befb1b30419600a2b6d13b96f, type: 2}
   m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -41054,6 +41062,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Padding: {x: 0, y: 0, z: 0, w: 0}
   m_Softness: {x: 0, y: 0}
+--- !u!114 &570592062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 570592057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b38947f305a88642a1ced44e9dbc06c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  openWidth: 2000
+  openDuration: 0.2
+  useUnscaledTime: 1
+  bottomEdge: 0.26
+  topEdge: 0.29
 --- !u!1 &571530326
 GameObject:
   m_ObjectHideFlags: 0
@@ -41891,6 +41916,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -53260,6 +53286,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -53817,6 +53844,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -62246,6 +62274,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -67928,6 +67957,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -81752,6 +81782,8 @@ MonoBehaviour:
   shopAngle: 229.5
   restAngle: 301.5
   rotateDuration: 0.4
+  rotateSfxId: battle.timeline.slot.rotate
+  rotateSfxVolume: 0.5
 --- !u!1 &1141022575
 GameObject:
   m_ObjectHideFlags: 0
@@ -82029,6 +82061,8 @@ MonoBehaviour:
   playTransitionSound: 1
   transitionSfx: scene.transition
   transitionSfxVolumeMultiplier: 1
+  uncoverSfx: scene.lobby.transition.open
+  uncoverSfxVolumeMultiplier: 0.5
 --- !u!1 &1141610037
 GameObject:
   m_ObjectHideFlags: 0
@@ -112401,6 +112435,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -118130,6 +118165,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -118627,6 +118663,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -123679,6 +123716,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -125395,6 +125433,7 @@ MonoBehaviour:
   soundId: fire.heal
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -133436,6 +133475,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -148557,6 +148597,8 @@ MonoBehaviour:
   hiddenX: 1600
   visibleX: 850
   entranceDuration: 0.5
+  entranceSfx: scene.lobby.transition.close
+  entranceSfxVolumeMultiplier: 0.5
 --- !u!222 &2147000006
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -172681,6 +172723,8 @@ MonoBehaviour:
   arabellaPhaseTwoState: 18
   arabellaPhaseTwoFadeOutDuration: 0.5
   arabellaPhaseTwoFadeInDuration: 0.5
+  lycanPhaseOneState: 20
+  lycanPhaseTwoState: 21
   roomBgmBindings:
   - stage: Stage1
     roomType: Common
@@ -173917,6 +173961,7 @@ MonoBehaviour:
   soundId: menu.open
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -174682,6 +174727,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -180724,6 +180770,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
   hoverSoundId: ui.title.hover
@@ -188261,6 +188308,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
   hoverSoundId: ui.title.hover
@@ -189540,6 +189588,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
   hoverSoundId: ui.title.hover

@@ -100,6 +100,7 @@ MonoBehaviour:
   soundId: relic.equip
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click

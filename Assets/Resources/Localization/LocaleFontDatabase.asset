@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   profiles:
   - localeCode: ko
-    defaultFont: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
+    defaultFont: {fileID: 11400000, guid: 7354644903c36ff469f6521afd3aa144, type: 2}
     roleFonts: []
   - localeCode: en
-    defaultFont: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
+    defaultFont: {fileID: 11400000, guid: 0055d61c754bd0f4e98359f7f8dcdb4c, type: 2}
     roleFonts: []
   - localeCode: es
-    defaultFont: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
+    defaultFont: {fileID: 11400000, guid: 0055d61c754bd0f4e98359f7f8dcdb4c, type: 2}
     roleFonts: []
   - localeCode: ja
-    defaultFont: {fileID: 11400000, guid: 94a332bcf922c644ca9c354a5a38ab30, type: 2}
+    defaultFont: {fileID: 11400000, guid: daaab3e749be284488ae0ba04eff9770, type: 2}
     roleFonts: []
   - localeCode: zh-Hans
     defaultFont: {fileID: 11400000, guid: 48aa939b7a788574fb5c8ca4a89cd40c, type: 2}
