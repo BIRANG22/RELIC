@@ -32,7 +32,4 @@ MonoBehaviour:
     defaultFont: {fileID: 11400000, guid: 239ed67f0b574d64fa120c44657172a5, type: 2}
     roleFonts: []
   commonNumberFont: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
-  sourceFontRoles:
-  - sourceFont: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
-    roleId: number
-    preserveSourceFont: 1
+  sourceFontRoles: []

@@ -12,6 +12,8 @@ public class GridEffectTooltipUI : MonoBehaviour
 
     internal static bool IsDisplayBlocked =>
         BattleBossCinematicInputGate.IsBlocked ||
+        UIPanelButton.IsMenuPanelOpen ||
+        UIManager.Instance?.IsOptionPanelOpen == true ||
         UIManager.Instance?.IsConfirmDialogOpen == true ||
         (BattleResultChecker.Instance != null && BattleResultChecker.Instance.BattleEnded);
 
@@ -184,7 +186,7 @@ public class GridEffectTooltipUI : MonoBehaviour
         worldAnchorCamera = null;
         lastScreenPosition = screenPosition;
 
-        nameText.text = GameDataLocalization.GridEffectName(data);
+        LocaleTMPFontGuard.SetText(nameText, GameDataLocalization.GridEffectName(data));
         SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(toolTipText, FormatToolTip(data, remainingDuration));
 
         BringToFront();

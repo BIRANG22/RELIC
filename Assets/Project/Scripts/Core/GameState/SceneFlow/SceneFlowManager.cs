@@ -73,12 +73,26 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
     // Direct callers have no transition canvas to cover the wait.
     internal static async Task LoadDirectAsync(string sceneName)
     {
+        double start = Time.realtimeSinceStartupAsDouble;
         using var indicator = SceneLoadingIndicator.Show();
         await Awaitable.NextFrameAsync();
+        double loadStart = Time.realtimeSinceStartupAsDouble;
         var operation = SceneManager.LoadSceneAsync(sceneName);
         if (operation == null)
             throw new System.InvalidOperationException($"Cannot load scene {sceneName}.");
         await operation;
+        double end = Time.realtimeSinceStartupAsDouble;
+        LogSceneTiming(sceneName, start, start, loadStart, end, end, end, end);
+    }
+
+    [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+    private static void LogSceneTiming(string scene, double start, double closed, double loadStart,
+        double loaded, double held, double revealed, double end)
+    {
+        Debug.Log($"[SceneTiming] {scene} total={(end - start) * 1000:F0}ms " +
+            $"close={(closed - start) * 1000:F0}ms prepare={(loadStart - closed) * 1000:F0}ms " +
+            $"load={(loaded - loadStart) * 1000:F0}ms hold={(held - loaded) * 1000:F0}ms " +
+            $"stabilize={(revealed - held) * 1000:F0}ms open={(end - revealed) * 1000:F0}ms");
     }
 
     public async Task LoadSceneAsync(string sceneName)
@@ -122,6 +136,7 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
 
             bool shouldPlayTransition = continueFromClosedTransition || ShouldPlayTransition(transition);
 
+            double start = Time.realtimeSinceStartupAsDouble;
             if (shouldPlayTransition && !continueFromClosedTransition)
             {
                 StartupDiagnostics.Begin($"Scene.Transition.Close target={sceneName}");
@@ -131,8 +146,10 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
             }
 
             StartupDiagnostics.Begin($"Scene.Load target={sceneName} current={CurrentScene}");
+            double closed = Time.realtimeSinceStartupAsDouble;
             using var indicator = SceneLoadingIndicator.Show();
             await Awaitable.NextFrameAsync();
+            double loadStart = Time.realtimeSinceStartupAsDouble;
             AsyncOperation loadOperation = SceneManager.LoadSceneAsync(sceneName);
 
             if (loadOperation == null)
@@ -157,14 +174,22 @@ public class SceneFlowManager : Singleton<SceneFlowManager>
             hasLoadedSceneOnce = true;
             StartupDiagnostics.Success($"Scene.Load target={sceneName} active={CurrentScene}");
 
+            double loaded = Time.realtimeSinceStartupAsDouble;
+            double held = loaded, revealed = loaded;
             if (shouldPlayTransition)
             {
                 StartupDiagnostics.Begin($"Scene.Transition.Open target={sceneName}");
                 await transition.HoldClosedAsync();
-                await transition.PlayOpenAsync(indicator.Dispose);
+                held = Time.realtimeSinceStartupAsDouble;
+                await transition.PlayOpenAsync(() =>
+                {
+                    revealed = Time.realtimeSinceStartupAsDouble;
+                    indicator.Dispose();
+                });
                 StartupDiagnostics.Success($"Scene.Transition.Open target={sceneName}");
             }
 
+            LogSceneTiming(sceneName, start, closed, loadStart, loaded, held, revealed, Time.realtimeSinceStartupAsDouble);
             RelicTrace.Log($"[SceneFlowManager] Loaded scene: {sceneName}");
         }
         catch (System.Exception exception)

@@ -7,6 +7,35 @@ using UnityEngine.Localization;
 
 public sealed class LocaleFontDatabaseTests
 {
+    [TestCase("ja", "持続")]
+    [TestCase("zh-Hans", "持续")]
+    [TestCase("zh-Hant", "持續")]
+    public void ProjectFonts_SharedNumberFontDoesNotLockLocalizedBody(string code, string value)
+    {
+        var db = LocaleFontDatabaseProvider.LoadDefault();
+        var locale = Locale.CreateLocale(code);
+        var root = new GameObject("Reusable tooltip", typeof(RectTransform));
+        root.SetActive(false);
+        try
+        {
+            var text = root.AddComponent<TextMeshProUGUI>();
+            text.font = db.CommonNumberFont;
+            Assert.IsTrue(db.TryResolve(code, LocaleFontDatabase.BodyRoleId, out var body));
+            Assert.AreNotSame(db.CommonNumberFont, body);
+            foreach (var content in new[] { value, "12", value })
+            {
+                text.text = content;
+                Assert.IsTrue(GlobalLocalizedTMPFontApplicator.ApplyToText(text, db, locale));
+                Assert.AreSame(content == value ? body : db.CommonNumberFont, text.font);
+            }
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(root);
+            UnityEngine.Object.DestroyImmediate(locale);
+        }
+    }
+
     private LocaleFontDatabase database;
     private TMP_FontAsset koreanBody;
     private TMP_FontAsset englishBody;
