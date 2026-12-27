@@ -346,6 +346,12 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             return;
         }
         Transform root = placement != null && placement.GamepadHasSelection && placementRoot != null ? placementRoot : CurrentRoot;
+        // NextNodeSelectionRoot is a sibling of MainPanel, outside the Map scope.
+        if (mapScroll != null && root != null && root.TryGetComponent(out BattleNextNodeSelectionPanel nodes))
+        {
+            nodes.CollectGamepadChoices(targets);
+            return;
+        }
         if (root == null) return;
         foreach (var dropdown in GetComponentsInChildren<TMPro.TMP_Dropdown>())
         {

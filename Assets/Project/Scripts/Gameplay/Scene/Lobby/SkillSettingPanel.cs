@@ -559,7 +559,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
     public void ShowSkillTooltip(SkillIconButton sourceButton, SkillMasterData skill)
     {
-        if (GamepadNavigationRouter.Dispatching && settingController != null && !settingController.ShowingGamepadEffects)
+        if (settingController != null && settingController.SuppressGamepadTooltip)
             return;
 
         if (sourceButton == null || skill == null)

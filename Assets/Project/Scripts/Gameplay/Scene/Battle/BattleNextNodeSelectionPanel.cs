@@ -112,6 +112,18 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
     public IReadOnlyList<int> VisibleNodeIndices => visibleNodeIndices;
     public bool IsInputLocked => isInputLocked;
 
+    internal void CollectGamepadChoices(List<GameObject> targets)
+    {
+        if (!isActiveAndEnabled || isInputLocked || choices == null) return;
+
+        // Bind assigns the visible choices in map order, from top to bottom.
+        foreach (var choice in choices)
+        {
+            if (choice != null && choice.isActiveAndEnabled && GamepadNavigationScope.IsUsable(choice.gameObject))
+                targets.Add(choice.gameObject);
+        }
+    }
+
     private void Awake()
     {
         EnsureInputCanvasGroup();
