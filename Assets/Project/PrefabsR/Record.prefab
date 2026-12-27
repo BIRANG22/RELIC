@@ -523,6 +523,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -863,6 +864,7 @@ MonoBehaviour:
   soundId: option.open
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -1272,6 +1274,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -1375,8 +1378,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2650,7 +2653,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 25}
-  m_SizeDelta: {x: 350, y: 30}
+  m_SizeDelta: {x: 350, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2847501247966460218
 CanvasRenderer:
@@ -2712,7 +2715,7 @@ MonoBehaviour:
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 35
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -2844,8 +2847,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4119,8 +4122,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4479,6 +4482,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -5283,6 +5287,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -7295,6 +7300,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -7963,8 +7969,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -8342,6 +8348,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -10111,6 +10118,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -10202,7 +10210,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 25}
-  m_SizeDelta: {x: 350, y: 30}
+  m_SizeDelta: {x: 350, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6427885856072840859
 CanvasRenderer:
@@ -10264,7 +10272,7 @@ MonoBehaviour:
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 35
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -12071,6 +12079,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -13380,7 +13389,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 25}
-  m_SizeDelta: {x: 350, y: 30}
+  m_SizeDelta: {x: 350, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9139394858712539274
 CanvasRenderer:
@@ -13442,7 +13451,7 @@ MonoBehaviour:
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 35
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -13781,6 +13790,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -15382,7 +15392,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 25}
-  m_SizeDelta: {x: 350, y: 44}
+  m_SizeDelta: {x: 350, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5593155547743634992
 CanvasRenderer:
@@ -15439,12 +15449,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 35
+  m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 12
-  m_fontSizeMax: 30
+  m_fontSizeMax: 35
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
