@@ -484,15 +484,21 @@ internal sealed class CompoundRecipeMaterialInteraction : MonoBehaviour,
         if (!GamepadInteractable)
             return;
 
-        if (effectOwner != null)
-            effectOwner.ShowRecipeEffect((RectTransform)transform, effectRecipe);
+        if (!GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.UsingGamepadPointer)
+            ShowCompoundEffect();
         pointerInside = true;
         ApplyRgb(hoverColor);
         if (nameTooltip != null && nameTarget != null && displayNameProvider != null)
             nameTooltip.Show(nameTarget, displayNameProvider);
     }
 
-    private void HideCompoundEffect()
+    internal void ShowCompoundEffect()
+    {
+        if (isActiveAndEnabled && effectOwner != null && effectRecipe != null)
+            effectOwner.ShowRecipeEffect((RectTransform)transform, effectRecipe);
+    }
+
+    internal void HideCompoundEffect()
     {
         if (effectOwner != null)
             effectOwner.HideRecipeEffect((RectTransform)transform);

@@ -23,7 +23,7 @@ internal static class LobbySlotTooltipPosition
         return ids;
     }
 
-    internal static void Place(RectTransform tooltip, RectTransform slot, RectTransform panelBody = null, bool placeLeft = false)
+    internal static void Place(RectTransform tooltip, RectTransform slot, RectTransform panelBody = null, bool placeLeft = false, bool keepOnScreen = true)
     {
         if (tooltip == null || slot == null)
             return;
@@ -40,12 +40,16 @@ internal static class LobbySlotTooltipPosition
         Rect screen = canvasRect.rect;
 
         float x = slotBounds.max.x + SlotGap;
-        if (placeLeft || x + tooltipBounds.size.x > screen.xMax)
+        float y = slotBounds.max.y;
+        if (placeLeft || (keepOnScreen && x + tooltipBounds.size.x > screen.xMax))
             x = slotBounds.min.x - SlotGap - tooltipBounds.size.x;
 
-        x = Mathf.Clamp(x, screen.xMin, Mathf.Max(screen.xMin, screen.xMax - tooltipBounds.size.x));
-        float minTop = Mathf.Min(screen.yMin + tooltipBounds.size.y, screen.yMax);
-        float y = Mathf.Clamp(slotBounds.max.y, minTop, screen.yMax);
+        if (keepOnScreen)
+        {
+            x = Mathf.Clamp(x, screen.xMin, Mathf.Max(screen.xMin, screen.xMax - tooltipBounds.size.x));
+            float minTop = Mathf.Min(screen.yMin + tooltipBounds.size.y, screen.yMax);
+            y = Mathf.Clamp(y, minTop, screen.yMax);
+        }
         tooltip.position += canvasRect.TransformVector(new Vector3(x - tooltipBounds.min.x, y - tooltipBounds.max.y, 0f));
     }
 

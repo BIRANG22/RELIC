@@ -43,6 +43,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     private string lastStorageDescription;
     private RectTransform storageEffectBody;
     private BattleBagItemSlotUI mouseHoveredStorageSlot;
+    private CompoundRecipeMaterialInteraction focusedRecipeSlot;
     internal bool ShowingStorageEffects { get; private set; }
     [SerializeField] private TankRow[] rows = new TankRow[3];
     [SerializeField] private Button combineButton;
@@ -182,17 +183,29 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
             return;
         }
 
-        if (storageEffectTooltipPrefab == null)
-            return;
-
         ShowingStorageEffects = true;
         UpdateStorageEffects(selection);
     }
 
     internal void UpdateStorageEffects(GameObject selection)
     {
-        if (ShowingStorageEffects)
-            ShowStorageEffects(selection);
+        if (!ShowingStorageEffects) return;
+
+        var next = selection != null ? selection.GetComponentInParent<CompoundRecipeMaterialInteraction>() : null;
+        if (focusedRecipeSlot != next)
+        {
+            if (focusedRecipeSlot != null) focusedRecipeSlot.HideCompoundEffect();
+            focusedRecipeSlot = next;
+        }
+
+        if (focusedRecipeSlot != null)
+        {
+            HideStorageEffectTooltip();
+            focusedRecipeSlot.ShowCompoundEffect();
+            return;
+        }
+
+        ShowStorageEffects(selection);
     }
 
     private void ShowStorageEffects(GameObject selection)
@@ -255,6 +268,8 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     internal void HideStorageEffects()
     {
         ShowingStorageEffects = false;
+        if (focusedRecipeSlot != null) focusedRecipeSlot.HideCompoundEffect();
+        focusedRecipeSlot = null;
         HideStorageEffectTooltip();
     }
 

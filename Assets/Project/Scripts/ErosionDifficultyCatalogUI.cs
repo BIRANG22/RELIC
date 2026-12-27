@@ -428,7 +428,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
         RectTransform icon = FindTransformRecursive(tooltipAnchor, "Icon") as RectTransform
             ?? tooltipAnchor as RectTransform;
         RectTransform panel = tooltipPanel.transform as RectTransform;
-        LobbySlotTooltipPosition.Place(panel, icon, panel.Find("Back") as RectTransform);
+        LobbySlotTooltipPosition.Place(panel, icon, panel.Find("Back") as RectTransform, keepOnScreen: false);
     }
 
     internal void HideErosionTooltip(ErosionDifficultyLevelItemUI item)
