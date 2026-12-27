@@ -111,11 +111,8 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
         DisableRaycastTargets();
         if (iconImage != null)
         {
-            // Residue uses the status icon. Other supported grid effects use prefab sprites.
-            Sprite gridIcon = null;
-            if (string.Equals(data.GridEffectID, "GR_Residue", StringComparison.OrdinalIgnoreCase))
-                gridIcon = GetIcon("E_Trail");
-            else if (string.Equals(data.GridEffectID, "GR_Skull_bone", StringComparison.OrdinalIgnoreCase))
+            Sprite gridIcon = DataManager.Instance?.GridEffectSpriteDatabase?.GetIcon(data.GridEffectID);
+            if (string.Equals(data.GridEffectID, "GR_Skull_bone", StringComparison.OrdinalIgnoreCase))
                 gridIcon = skullBoneGridIcon;
             else if (string.Equals(data.GridEffectID, "GR_spider_web", StringComparison.OrdinalIgnoreCase))
                 gridIcon = spiderWebGridIcon;

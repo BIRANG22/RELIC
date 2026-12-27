@@ -12,11 +12,22 @@ public class GridEffectSpriteDatabase : ScriptableObject
     {
         public string gridEffectId;
         public GameObject prefab;
+        public Sprite icon;
     }
 
     [SerializeField] private List<Entry> entries = new();
 
     private Dictionary<string, GameObject> prefabMap;
+
+    public Sprite GetIcon(string gridEffectId)
+    {
+        if (string.IsNullOrWhiteSpace(gridEffectId)) return null;
+        string id = gridEffectId.Trim();
+        foreach (var entry in entries)
+            if (entry != null && string.Equals(entry.gridEffectId?.Trim(), id, System.StringComparison.OrdinalIgnoreCase))
+                return entry.icon;
+        return null;
+    }
 
     public void Initialize()
     {
