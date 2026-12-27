@@ -285,7 +285,7 @@ namespace Relic.Gameplay.Data
             if (renderer != null)
                 renderer.enabled = false; // OnDisable clears icons previously spawned.
             EffectLinkUnderline.Bind(target);
-            target.text = formatted;
+            LocaleTMPFontGuard.SetText(target, formatted);
         }
     }
 }

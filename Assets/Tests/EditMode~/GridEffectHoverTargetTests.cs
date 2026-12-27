@@ -4,6 +4,55 @@ using UnityEngine;
 
 public class GridEffectHoverTargetTests
 {
+    [TestCase(true)]
+    [TestCase(false)]
+    public void OpeningMenuOrOptions_BlocksGridTooltipAndClearsExistingHover(bool openMenu)
+    {
+        var menuCache = typeof(UIPanelButton).GetField("cachedMenuPanel",
+            BindingFlags.Static | BindingFlags.NonPublic);
+        var previousMenu = menuCache.GetValue(null);
+        var menu = new GameObject("MenuPanel");
+        menu.SetActive(false);
+        var previous = UIManager.Instance;
+        var instance = typeof(Singleton<UIManager>).GetProperty("Instance");
+        var host = new GameObject("UI manager");
+        host.SetActive(false);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        try
+        {
+            var ui = host.AddComponent<UIManager>();
+            instance.SetValue(null, ui);
+            otherTarget = new GameObject("Options");
+            otherTarget.SetActive(false);
+            menuCache.SetValue(null, menu);
+            typeof(UIManager).GetField("optionPanelInstance", flags).SetValue(ui, otherTarget);
+            var blocked = typeof(GridEffectTooltipUI).GetProperty("IsDisplayBlocked",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsFalse((bool)blocked.GetValue(null));
+            menu.SetActive(openMenu);
+            otherTarget.SetActive(!openMenu);
+            Assert.IsTrue((bool)blocked.GetValue(null));
+            target = new GameObject("Grid effect");
+            var hover = target.AddComponent<GridEffectHoverTarget>();
+            var hovered = typeof(GridEffectHoverTarget).GetField("isHovered", flags);
+            hovered.SetValue(hover, true);
+            typeof(GridEffectHoverTarget).GetMethod("Update", flags).Invoke(hover, null);
+            Assert.IsFalse((bool)hovered.GetValue(hover));
+            otherTarget.SetActive(true);
+            menu.SetActive(false);
+            Assert.IsTrue((bool)blocked.GetValue(null));
+            otherTarget.SetActive(false);
+            Assert.IsFalse((bool)blocked.GetValue(null));
+        }
+        finally
+        {
+            menuCache.SetValue(null, previousMenu);
+            Object.DestroyImmediate(menu);
+            instance.SetValue(null, previous);
+            Object.DestroyImmediate(host);
+        }
+    }
+
     private GameObject target;
     private GameObject otherTarget;
 

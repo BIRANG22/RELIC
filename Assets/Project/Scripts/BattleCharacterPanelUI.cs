@@ -833,6 +833,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         ResolvePartyReferences();
         RefreshPartyFromRuntimeStore();
+        // A disabled HUD may have missed LocaleTableReady with the same party.
+        RefreshPartyNames();
         RefreshPartySelectPortraits(battleTimelineController != null ? battleTimelineController.SelectedCharacter : null);
         ApplyCurrentBattlePhasePositionImmediate();
         BindReservationHistoryButtons();
@@ -1929,12 +1931,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             DataManager.Instance.CharacterIconDatabase.TryGetIcon(runtime.CharacterId, out characterIcon);
         ApplyPartySprite(slot.CharacterIcon, characterIcon);
 
-        if (slot.NameText != null)
-        {
-            slot.NameText.text = master != null && !string.IsNullOrWhiteSpace(master.Name)
-                ? GameDataLocalization.CharacterName(master)
-                : runtime.CharacterId;
-        }
+        SetPartyName(slot.NameText, runtime, master);
 
         Sprite passiveIcon = null;
         if (!string.IsNullOrWhiteSpace(runtime.PassiveSkillId) && DataManager.Instance?.SkillIconDatabase != null)
@@ -2059,7 +2056,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         hudArtifactOwner = slot;
         hudArtifactTooltip.SetAsLastSibling();
         hudArtifactTooltip.gameObject.SetActive(true);
-        hudArtifactTitle.text = title;
+        LocaleTMPFontGuard.SetText(hudArtifactTitle, title);
         if (above)
             SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(hudArtifactDetail, detail);
         else
@@ -2226,7 +2223,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         equipmentTooltipUI.SetActive(true);
 
         if (equipmentTooltipNameText != null)
-            equipmentTooltipNameText.text = displayName ?? string.Empty;
+            LocaleTMPFontGuard.SetText(equipmentTooltipNameText, displayName ?? string.Empty);
         if (equipmentTooltipDetailText != null)
             RelicDescriptionPresenter.Set(equipmentTooltipDetailText, description ?? string.Empty);
 
@@ -6213,11 +6210,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
                 ? GameDataLocalization.SkillName(skillData)
                 : skillData.SkillId;
 
-            skillTooltipNameText.SetText(localizedSkillName);
+            LocaleTMPFontGuard.SetText(skillTooltipNameText, localizedSkillName);
         }
 
         if (skillTooltipTypeText != null)
-            skillTooltipTypeText.text = GetSkillTooltipTypeDisplayName(skillData);
+            LocaleTMPFontGuard.SetText(skillTooltipTypeText, GetSkillTooltipTypeDisplayName(skillData));
 
         if (skillTooltipDetailText != null)
         {
@@ -6293,7 +6290,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (label != null)
         {
             LocalizedTMPText.ProtectDynamicOwnership(label);
-            label.text = passive ? GameLocalization.Get("battle.skill.passive_duration", "지속") : resourceCost.ToString();
+            LocaleTMPFontGuard.SetText(label, passive ? GameLocalization.Get("battle.skill.passive_duration", "지속") : resourceCost.ToString());
         }
 
         if (durationText != null && durationText != resourceText)
@@ -6920,7 +6917,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (label != null)
         {
             LocalizedTMPText.ProtectDynamicOwnership(label);
-            label.text = GameLocalization.Get(key, fallback);
+            LocaleTMPFontGuard.SetText(label, GameLocalization.Get(key, fallback));
             return;
         }
         Text legacyLabel = FindChildComponent<Text>(button.transform, "Text");
@@ -6928,8 +6925,31 @@ public class BattleCharacterPanelUI : MonoBehaviour
             legacyLabel.text = GameLocalization.Get(key, fallback);
     }
 
+    private static void SetPartyName(TMP_Text label, CharacterRuntimeData runtime, CharacterMasterData master)
+    {
+        if (label == null) return;
+        LocaleTMPFontGuard.SetText(label, master != null && !string.IsNullOrWhiteSpace(master.Name)
+            ? GameDataLocalization.CharacterName(master)
+            : runtime.CharacterId);
+    }
+
+    private void RefreshPartyNames()
+    {
+        var database = DataManager.Instance?.CharacterDatabase;
+        if (database == null) return;
+        for (int i = 0; i < partySlots.Length; i++)
+        {
+            var runtime = partyRuntimes[i];
+            var label = partySlots[i]?.NameText;
+            if (runtime == null || label == null) continue;
+            database.TryGet(runtime.CharacterId, out var master);
+            SetPartyName(label, runtime, master);
+        }
+    }
+
     private void HandleLocaleTableReady(UnityEngine.Localization.Locale _)
     {
+        RefreshPartyNames();
         RefreshActionButtonLabels();
         if (isEquipmentTooltipVisible && equipmentTooltipAnchor != null &&
             itemButton != null && equipmentTooltipAnchor == itemButton.GetComponent<RectTransform>())
@@ -6989,7 +7009,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         CaptureSkillInfoRarityDefaultColors();
 
         if (skillInfoRarityText != null)
-            skillInfoRarityText.text = GetSkillRarityDisplayName(skillData);
+            LocaleTMPFontGuard.SetText(skillInfoRarityText, GetSkillRarityDisplayName(skillData));
 
         if (skillData == null)
         {
@@ -7046,7 +7066,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return;
 
         if (skillInfoCostNameText != null)
-            skillInfoCostNameText.text = GetResourceDisplayName(skillData.ReferenceResource);
+            LocaleTMPFontGuard.SetText(skillInfoCostNameText, GetResourceDisplayName(skillData.ReferenceResource));
 
         if (skillInfoCostValueText != null)
         {
@@ -7150,7 +7170,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return;
 
         if (effectText != null)
-            effectText.text = GetEffectDisplayName(entry);
+            LocaleTMPFontGuard.SetText(effectText, GetEffectDisplayName(entry));
 
         if (effectValue != null)
             effectValue.text = GetEffectDisplayValue(entry).ToString();
