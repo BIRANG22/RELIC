@@ -1523,9 +1523,12 @@ public class BattleUnitAnimator : MonoBehaviour
     private bool IsPhaseTwoIdleVfx()
     {
         MonsterUnit monster = ResolvePersistentIdleOwnerMonster();
-        return monster != null && monster.RuntimeData != null &&
-            string.Equals(monster.RuntimeData.MonsterId,
-                BossPhaseTransition.PhaseTwoMonsterId, System.StringComparison.Ordinal);
+        if (monster == null || monster.RuntimeData == null)
+            return false;
+
+        string monsterId = monster.RuntimeData.MonsterId;
+        return string.Equals(monsterId, BossPhaseTransition.PhaseTwoMonsterId, System.StringComparison.Ordinal) ||
+            string.Equals(monsterId, BossPhaseTransition.LycanPhaseTwoMonsterId, System.StringComparison.Ordinal);
     }
 
     private MonsterUnit ResolvePersistentIdleOwnerMonster()
@@ -1582,7 +1585,8 @@ public class BattleUnitAnimator : MonoBehaviour
             if (!phaseTwoIdleVfxFirstSpawnScheduled)
             {
                 phaseTwoIdleVfxFirstSpawnScheduled = true;
-                phaseTwoIdleVfxFirstSpawnTime = Time.time + Mathf.Max(0f, phaseTwoIdleVfxFirstSpawnDelay);
+                phaseTwoIdleVfxFirstSpawnTime = Time.time +
+                    BattleConsecutiveActionPresentationContext.ScaleDuration(phaseTwoIdleVfxFirstSpawnDelay);
             }
 
             if (Time.time < phaseTwoIdleVfxFirstSpawnTime)

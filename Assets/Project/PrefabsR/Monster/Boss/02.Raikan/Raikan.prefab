@@ -798,8 +798,6 @@ MonoBehaviour:
   autoAddClickCollider2D: 1
   fallbackColliderSize: {x: 1, y: 1}
   timelineHoverHighlightObject: {fileID: 1406436411425870436}
-  showAttackRangeOnHover: 1
-  showAttackRangeOnPointerHover: 0
   dimMonsterDuringMoveTargetSelection: 1
   reservationAlpha: 0.45
   disableInteractionDuringReservationVisual: 1
@@ -942,7 +940,7 @@ MonoBehaviour:
     proxySortingWorldYOffset: 0
     proxyYMultiplier: 100
   phaseTwoIdleVfx:
-    prefab: {fileID: 4603137440868227362, guid: 26fb88ff39331de438842e7c8833ef36, type: 3}
+    prefab: {fileID: 4603137440868227362, guid: 9e98c2ac12000154d89acaba7f5e9bfe, type: 3}
     flipType: 0
     renderMode: 2
     proxyBlendMode: 0
@@ -956,6 +954,9 @@ MonoBehaviour:
     proxySortingOrderOffset: 0
     proxySortingWorldYOffset: 0
     proxyYMultiplier: 100
+  phaseTwoIdleVfxAnchor: {fileID: 0}
+  phaseTwoRightFacingChildPath: 
+  phaseTwoRightFacingChildX: 0
   phaseTwoIdleVfxFirstSpawnDelay: 6
   idleVfxSpriteRootOrder: 1
   phaseTwoIdleVfxSpriteRootOrder: -1
@@ -2001,6 +2002,7 @@ MonoBehaviour:
   deadAnimationDuration: 0.6
   forceAnimatorUpdate: 1
   autoFindAnimatorInChildren: 1
+  lobbyVfxLayerName: 
 --- !u!114 &7122032290357765688
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2020,8 +2022,8 @@ MonoBehaviour:
     sfxId: 
     sfxVolume: 1
     overrideLightIntensity: 1
-    lightIntensity: 0.1
-    offset: {x: -1.29, y: 1.1672}
+    lightIntensity: 0.3
+    offset: {x: 0, y: 1.2}
     zPosition: -5.3307
     orthographicSize: 3.7
     duration: 1.5
@@ -2059,7 +2061,7 @@ MonoBehaviour:
     sfxVolume: 1
     overrideLightIntensity: 0
     lightIntensity: 0.8
-    offset: {x: -1.29, y: 1.1672}
+    offset: {x: 0, y: 1.2}
     zPosition: -5.3307
     orthographicSize: 3.7
     duration: 0
@@ -2095,12 +2097,12 @@ MonoBehaviour:
   - enabled: 1
     sfxId: 
     sfxVolume: 1
-    overrideLightIntensity: 0
-    lightIntensity: 0.8
-    offset: {x: -1.29, y: 1.1672}
-    zPosition: -5.3307
+    overrideLightIntensity: 1
+    lightIntensity: 0.45
+    offset: {x: 0, y: 1.3}
+    zPosition: -4.5
     orthographicSize: 3.7
-    duration: 0
+    duration: 0.3
     curve:
       serializedVersion: 2
       m_Curve:
@@ -2129,16 +2131,16 @@ MonoBehaviour:
     shakeDuration: 0.15
     shakeStrength: 0.2
     shakeFrequency: 20
-    holdDuration: 1.5
+    holdDuration: 1.2
   - enabled: 1
     sfxId: 
     sfxVolume: 1
     overrideLightIntensity: 1
     lightIntensity: 0.8
-    offset: {x: -1.29, y: 1.1672}
-    zPosition: -5.3307
+    offset: {x: 0, y: 1.3}
+    zPosition: -6
     orthographicSize: 3.7
-    duration: 0
+    duration: 0.15
     curve:
       serializedVersion: 2
       m_Curve:
@@ -2167,7 +2169,7 @@ MonoBehaviour:
     shakeDuration: 0.5
     shakeStrength: 0.3
     shakeFrequency: 20
-    holdDuration: 1
+    holdDuration: 0.85
   autoReturnAfterSteps: 0
   returnDuration: 0.3
   returnCurve:
@@ -2227,7 +2229,7 @@ MonoBehaviour:
   animationSpeed: 1
   animationStartDelay: 1
   animationStepTimingMigrated: 1
-  firstDialogueStartDelay: 3.2
+  firstDialogueStartDelay: 1.9
   dialogueBetweenDelay: 0.25
   dialogueRoot: {fileID: 402383351934465345}
   dialogueText: {fileID: 1501986859144293049}
@@ -2245,7 +2247,7 @@ MonoBehaviour:
     displayDuration: 2
     sfxId: boss_text
     sfxVolume: 1
-  objectRevealStartDelay: 8
+  objectRevealStartDelay: 6.2
   hideUntilAppearance: 1
   hiddenUntilAppearance: []
   introduceUiPrefab: {fileID: 7691515314187541557, guid: 712f67888048299479f41a0cbc762435, type: 3}
@@ -2280,7 +2282,7 @@ MonoBehaviour:
       m_RotationOrder: 4
     startDelay: 1
     duration: 2
-    targetOffset: {x: 1.755, y: 1.0835948, z: -8.16534}
+    targetOffset: {x: 2.31, y: 1.1671897, z: -7.5}
     shakeStrength: 0
     shakeFrequency: 0
     fadeOutShake: 0
@@ -2322,7 +2324,7 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
     startDelay: 0
-    duration: 2.5
+    duration: 4
     targetOffset: {x: 1.2, y: 1.2, z: -13}
     shakeStrength: 0
     shakeFrequency: 0
@@ -2408,7 +2410,7 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
     startDelay: 0
-    duration: 2.45
+    duration: 2
     targetOffset: {x: 1.2, y: 1.2, z: -13}
     shakeStrength: 0
     shakeFrequency: 0
@@ -2452,7 +2454,7 @@ MonoBehaviour:
       m_RotationOrder: 4
     startDelay: 0
     duration: 0.1
-    targetOffset: {x: 2.31, y: 1.1671897, z: -5.330682}
+    targetOffset: {x: 2.31, y: 1.1671897, z: -7.5}
     shakeStrength: 0
     shakeFrequency: 0
     fadeOutShake: 0
@@ -2494,7 +2496,7 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
     startDelay: 0
-    duration: 3.1
+    duration: 0.5
     targetOffset: {x: 2.31, y: 1.1671897, z: -5.330682}
     shakeStrength: 0
     shakeFrequency: 0

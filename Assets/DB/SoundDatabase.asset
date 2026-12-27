@@ -80,8 +80,8 @@ MonoBehaviour:
     ambienceClips: []
   - state: 9
     mainClip:
-      clip: {fileID: 8300000, guid: a780cc8449a1da94d81effa165ba3e9d, type: 3}
-      volume: 0.6
+      clip: {fileID: 8300000, guid: 050a36fed46d0694cb888a363cfca879, type: 3}
+      volume: 0.5
       pitch: 1
       loop: 1
       useLoopRegion: 0
@@ -93,8 +93,8 @@ MonoBehaviour:
     ambienceClips: []
   - state: 18
     mainClip:
-      clip: {fileID: 8300000, guid: 050a36fed46d0694cb888a363cfca879, type: 3}
-      volume: 0.5
+      clip: {fileID: 8300000, guid: a780cc8449a1da94d81effa165ba3e9d, type: 3}
+      volume: 0.66
       pitch: 1
       loop: 1
       useLoopRegion: 0
@@ -110,6 +110,32 @@ MonoBehaviour:
       volume: 0.5
       pitch: 1
       loop: 0
+      useLoopRegion: 0
+      loopStartSeconds: 0
+      loopEndSeconds: 0
+      useRandomPitch: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    ambienceClips: []
+  - state: 20
+    mainClip:
+      clip: {fileID: 8300000, guid: 6f5a1349efc44bf4fa85aa007e7c3829, type: 3}
+      volume: 0.58
+      pitch: 1
+      loop: 1
+      useLoopRegion: 0
+      loopStartSeconds: 0
+      loopEndSeconds: 0
+      useRandomPitch: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    ambienceClips: []
+  - state: 21
+    mainClip:
+      clip: {fileID: 8300000, guid: 6e606cdad3841bb459966861a0495136, type: 3}
+      volume: 0.89
+      pitch: 1
+      loop: 1
       useLoopRegion: 0
       loopStartSeconds: 0
       loopEndSeconds: 0
@@ -994,7 +1020,7 @@ MonoBehaviour:
     randomPitchMax: 1
   - id: skill.charge.epic
     aliases: []
-    clip: {fileID: 8300000, guid: c8bb42d3b6baa45f99b7d5e6789d688f, type: 3}
+    clip: {fileID: 8300000, guid: ec26f121419304c98983c59863328b0d, type: 3}
     volume: 0.3
     pitch: 1
     loop: 0
@@ -1003,9 +1029,27 @@ MonoBehaviour:
     randomPitchMax: 1
   - id: skill.charge.unique
     aliases: []
-    clip: {fileID: 8300000, guid: c8bb42d3b6baa45f99b7d5e6789d688f, type: 3}
+    clip: {fileID: 8300000, guid: ec26f121419304c98983c59863328b0d, type: 3}
     volume: 0.3
     pitch: 0.8
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: appear.raikan
+    aliases: []
+    clip: {fileID: 8300000, guid: 3f1609789f1675b4f9d1d9e0ccf6f971, type: 3}
+    volume: 0.3
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: raikan.2phase.grow
+    aliases: []
+    clip: {fileID: 8300000, guid: 7e2addabb6ecba24fa9a89d537bad707, type: 3}
+    volume: 0.3
+    pitch: 1
     loop: 0
     useRandomPitch: 0
     randomPitchMin: 1

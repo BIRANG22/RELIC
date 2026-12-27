@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -24,6 +24,10 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
     [Tooltip("사운드를 재생하기 전 대기 시간입니다. 0이면 즉시 재생합니다.")]
     [SerializeField, Min(0f)]
     private float playDelay = 0f;
+
+    [Tooltip("켜면 재생 전 대기 시간이 전투 배속을 따릅니다. 전투 VFX 프리팹에서 파티클과 소리 시점을 맞출 때 사용합니다.")]
+    [SerializeField]
+    private bool followBattleSpeed = false;
 
     [Tooltip("오브젝트가 활성화될 때 기본 Sound의 사운드를 자동으로 재생합니다.")]
     [SerializeField]
@@ -92,7 +96,8 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
 
     private void OnEnable()
     {
-        if (playOnEnable)
+        // 씬을 불러오는 중(scene.isLoaded == false)에 켜진 오브젝트는 처음부터 켜져 있던 것이므로 재생하지 않습니다.
+        if (playOnEnable && gameObject.scene.isLoaded)
             Play();
     }
 
@@ -233,7 +238,11 @@ public class DBAudioSource : MonoBehaviour, IPointerEnterHandler, IPointerClickH
 
     private IEnumerator PlayDelayedRoutine(string targetSoundId, float targetVolume)
     {
-        yield return new WaitForSecondsRealtime(playDelay);
+        // 파티클과 애니메이터는 배속이 적용된 게임 시간으로 재생되므로 같은 기준으로 기다립니다.
+        if (followBattleSpeed)
+            yield return new WaitForSeconds(BattleConsecutiveActionPresentationContext.ScaleDuration(playDelay));
+        else
+            yield return new WaitForSecondsRealtime(playDelay);
         delayedPlayCoroutine = null;
         if (interactionEnabled) PlayImmediate(targetSoundId, targetVolume);
     }

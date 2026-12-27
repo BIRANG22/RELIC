@@ -106,7 +106,11 @@ public class BattleState : BaseGameState
                 case "shop": desired = BgmState.Stage1Shop; break;
                 case "rest": desired = BgmState.Stage1Rest; break;
                 case "elite": desired = BgmState.Stage1Elite; break;
-                case "boss": desired = BgmState.Stage1Boss; break;
+                case "boss":
+                    desired = BattleBgmDirector.IsLycanBossRoom(runtime) &&
+                        audio.IsBgmConfigured(BgmState.LycanPhase1)
+                        ? BgmState.LycanPhase1 : BgmState.Stage1Boss;
+                    break;
             }
         }
 

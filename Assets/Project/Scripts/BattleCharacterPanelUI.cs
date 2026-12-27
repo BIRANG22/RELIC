@@ -997,6 +997,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void HandleBattleExecutionStarted()
     {
+        battleSlotLoweredByExecution = true;
         isBattleExecutionInProgress = true;
         RefreshShortcutKeyLabels();
         MovePanelToY(executionPositionY);
@@ -1028,6 +1029,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         MoveBattleSlotToDefaultThenReservation();
     }
 
+    private bool battleSlotLoweredByExecution;
     private bool battleFinished;
     private bool showingRewardBag;
     private bool endButtonWasActive;
@@ -1081,6 +1083,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void HandleBattleFinished()
     {
         // Rewards can open several seconds after the final action.
+        battleSlotLoweredByExecution = false;
         battleFinished = true;
         isBattleExecutionInProgress = false;
         StopSelectionPanelPositionRefresh();
@@ -3333,6 +3336,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void HandleBattleRoomIntroStarted()
     {
+        battleSlotLoweredByExecution = false;
         battleFinished = false;
         // 새 전투방 입장 인트로는 이전 전투 진행 상태를 종료하고
         // BattleSlot을 기본 위치와 크기로 초기화합니다.
@@ -3665,6 +3669,11 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         if (isMovingToReservation)
         {
+            // 전투 입장이나 보스 등장 연출 뒤의 상승이 아니라, 전투 실행으로 내려갔다가 복귀할 때만 재생합니다.
+            if (!battleSlotLoweredByExecution)
+                return;
+
+            battleSlotLoweredByExecution = false;
             PlayBattleSlotMoveSfx(
                 playBattleSlotUpSfx,
                 battleSlotUpSfxId,

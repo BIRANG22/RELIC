@@ -29,7 +29,9 @@ public enum BgmState
     Stage1Defeat = 16,
     Stage1TutorialEvent = 17,
     ArabellaPhase2 = 18,
-    Stage1BossVictory = 19
+    Stage1BossVictory = 19,
+    LycanPhase1 = 20,
+    LycanPhase2 = 21
 }
 
 [AttributeUsage(AttributeTargets.Field)]

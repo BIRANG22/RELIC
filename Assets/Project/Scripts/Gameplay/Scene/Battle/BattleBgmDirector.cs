@@ -89,10 +89,14 @@ public class BattleBgmDirector : MonoBehaviour
     [SerializeField] private BgmState arabellaPhaseTwoState = BgmState.ArabellaPhase2;
     [SerializeField, Min(0f)] private float arabellaPhaseTwoFadeOutDuration = 0.5f;
     [SerializeField, Min(0f)] private float arabellaPhaseTwoFadeInDuration = 0.5f;
+    [Header("Lycan BGM")]
+    [SerializeField] private BgmState lycanPhaseOneState = BgmState.LycanPhase1;
+    [SerializeField] private BgmState lycanPhaseTwoState = BgmState.LycanPhase2;
     [SerializeField] private List<RoomBgmBinding> roomBgmBindings = new();
 
     private string currentStage;
     private string currentRoomType;
+    private bool currentIsLycanRoom;
     private bool currentHasBattleMap;
     private bool bossIntroPlaying;
     private bool defeatPlaying;
@@ -132,6 +136,7 @@ public class BattleBgmDirector : MonoBehaviour
         currentStage = stage;
         currentRoomType = roomType;
         currentHasBattleMap = hasBattleMap;
+        currentIsLycanRoom = IsLycanBossRoom(DataManager.Instance?.MapRuntimeStore?.Get());
         bossIntroPlaying = false;
         defeatPlaying = false;
         victoryFinished = false;
@@ -166,6 +171,25 @@ public class BattleBgmDirector : MonoBehaviour
             !resume.ExplorationResultDefeat;
     }
 
+    // 현재 노드가 라이칸 보스방인지 배치된 몬스터 ID로 판정합니다.
+    public static bool IsLycanBossRoom(MapRuntimeData runtime)
+    {
+        GeneratedMapNodeData node = MapRuntimeProgressUtility.FindCurrentNode(runtime);
+        DataManager data = DataManager.Instance;
+        if (node == null || data?.MapDatabase == null || data.BattleMapDatabase == null ||
+            !string.Equals(node.Type, "Boss", StringComparison.OrdinalIgnoreCase) ||
+            !data.MapDatabase.TryGet(node.MapId, out MapData map) ||
+            string.IsNullOrWhiteSpace(map?.BattleMapId))
+            return false;
+
+        foreach (BattleMapData spawn in data.BattleMapDatabase.GetSpawns(map.BattleMapId))
+        {
+            if (spawn?.MonsterId?.Trim() == BossPhaseTransition.LycanPhaseOneMonsterId)
+                return true;
+        }
+        return false;
+    }
+
     public void RestoreBossVictoryBgm()
     {
         victoryFinished = true;
@@ -196,18 +220,12 @@ public class BattleBgmDirector : MonoBehaviour
     private void OnPlayerDamaged(BattleCharacter _) => Refresh();
     private void OnArabellaPhaseTwoPresentationStarted()
     {
-        // 라이칸 2페이즈는 BGM을 바꾸지 않고 현재 곡을 유지합니다.
-        if (BossPhaseTransition.IsLycanPhaseTwoPresentation)
-            return;
-
+        // 아라벨라와 라이칸 모두 연출 시작에 곡을 끄고, 연출이 끝나면 2페이즈 곡을 재생합니다.
         AudioManager.Instance?.FadeOutBgm(arabellaPhaseTwoFadeOutDuration);
     }
 
     private void OnArabellaPhaseTwoPresentationCompleted()
     {
-        if (BossPhaseTransition.IsLycanPhaseTwoPresentation)
-            return;
-
         arabellaPhaseTwoPlaying = true;
         Refresh(0f, arabellaPhaseTwoFadeInDuration);
     }
@@ -246,6 +264,8 @@ public class BattleBgmDirector : MonoBehaviour
             currentStage, currentRoomType, currentHasBattleMap, out BgmState configuredRoomState)
             ? configuredRoomState
             : null;
+        if (currentIsLycanRoom && audio.IsBgmConfigured(lycanPhaseOneState))
+            roomState = lycanPhaseOneState;
         BgmState? resolved = BattleBgmPolicy.ResolveBattleState(
             defeatPlaying,
             bossIntroPlaying,
@@ -253,7 +273,7 @@ public class BattleBgmDirector : MonoBehaviour
             IsPartyLowHealth(),
             defeatState,
             bossIntroState,
-            arabellaPhaseTwoState,
+            BossPhaseTransition.IsLycanPhaseTwoPresentation ? lycanPhaseTwoState : arabellaPhaseTwoState,
             lowHealthState,
             roomState,
             audio.IsBgmConfigured);
