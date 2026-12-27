@@ -609,7 +609,7 @@ public partial class OptionPanelUI : MonoBehaviour
         if (languageValueText == null) return;
         Locale locale = pendingLanguage ?? LocalizationSettings.SelectedLocale;
         languageValueText.text = locale == null ? string.Empty : GetLanguageDisplayName(locale);
-        PrepareOptionLocalizedText(languageValueText);
+        LocaleTMPFontGuard.PrepareLocalized(languageValueText, locale);
         languageValueText.ForceMeshUpdate();
     }
 
@@ -718,8 +718,9 @@ public partial class OptionPanelUI : MonoBehaviour
         if (languageValueText == null) return;
         // LocalizationIgnore alone permits a dynamic writer to remember "한국어"
         // and replay its translation on reopen. This value is already a locale name.
-        if (languageValueText.GetComponent<LocalizationAutoBindingIgnore>() == null)
-            languageValueText.gameObject.AddComponent<LocalizationAutoBindingIgnore>();
+        if (!languageValueText.TryGetComponent<LocalizationAutoBindingIgnore>(out var binding))
+            binding = languageValueText.gameObject.AddComponent<LocalizationAutoBindingIgnore>();
+        binding.PresenterControlsFont = true;
         LocalizedTMPText.ProtectDynamicOwnership(languageValueText);
         DynamicLocalizedTMPText dynamicWriter = languageValueText.GetComponent<DynamicLocalizedTMPText>();
         if (dynamicWriter != null)

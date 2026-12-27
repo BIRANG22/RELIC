@@ -2,6 +2,7 @@ using System.Reflection;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.Localization.Components;
 
 public sealed class OptionLanguageValueOwnershipTests
@@ -57,6 +58,42 @@ public sealed class OptionLanguageValueOwnershipTests
         finally
         {
             Object.DestroyImmediate(root);
+        }
+    }
+
+    [TestCase("ja", "日本語")]
+    [TestCase("zh-Hans", "简体中文")]
+    [TestCase("zh-Hant", "繁體中文")]
+    public void PendingLanguage_KeepsOwnFontDuringKoreanRefresh(string code, string name)
+    {
+        var root = new GameObject("Option", typeof(RectTransform));
+        root.SetActive(false);
+        var pending = Locale.CreateLocale(new LocaleIdentifier(code));
+        var korean = Locale.CreateLocale(new LocaleIdentifier("ko"));
+        try
+        {
+            var panel = root.AddComponent<OptionPanelUI>();
+            var text = root.AddComponent<TextMeshProUGUI>();
+            var database = LocaleFontDatabaseProvider.LoadDefault();
+            Assert.IsTrue(database.TryResolve(code, LocaleFontDatabase.BodyRoleId, out var expected));
+            Assert.IsTrue(database.TryResolve("ko", LocaleFontDatabase.BodyRoleId, out var initial));
+            text.font = initial;
+            SetField(panel, "languageValueText", text);
+            SetField(panel, "languageReady", true);
+            SetField(panel, "pendingLanguage", pending);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(OptionPanelUI).GetMethod("ProtectLanguageValueOwnership", flags).Invoke(panel, null);
+            typeof(OptionPanelUI).GetMethod("RefreshLanguageLabel", flags).Invoke(panel, null);
+            Assert.AreEqual(name, text.text);
+            Assert.AreSame(expected, text.font);
+            Assert.IsFalse(GlobalLocalizedTMPFontApplicator.ApplyToText(text, database, korean));
+            Assert.AreSame(expected, text.font);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+            Object.DestroyImmediate(pending);
+            Object.DestroyImmediate(korean);
         }
     }
 

@@ -22354,7 +22354,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   highlightRect: {fileID: 7884435026564549705}
-  matchWidth: 1
+  matchWidth: 0
   matchHeight: 1
   sizeOffset: {x: 0, y: 0}
   positionOffset: {x: 0, y: 0}
