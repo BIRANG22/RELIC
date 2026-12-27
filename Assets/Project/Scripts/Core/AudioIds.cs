@@ -6,6 +6,8 @@ public static class AudioIds
         public const string NormalButtonClick = "ui.normal.click";
         public const string SceneTransition = "scene.transition";
         public const string LobbyPanelTransition = "scene.lobby.transition";
+        public const string LobbyPanelTransitionOpen = "scene.lobby.transition.open";
+        public const string LobbyPanelTransitionClose = "scene.lobby.transition.close";
         public const string TitleButtonHover = "ui.title.hover";
         public const string TitleButtonClick = "ui.title.click";
         public const string LogoButtonClick = "ui.logo.click";

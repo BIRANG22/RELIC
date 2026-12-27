@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 // MainPanel/Background/Gear:
@@ -36,6 +36,11 @@ public sealed class PanelBackgroundGearIcon : MonoBehaviour
     [Header("Rotation")]
     [Tooltip("패널이 바뀔 때 반시계 방향으로 회전하는 시간(초)입니다. 0이면 바로 맞춥니다.")]
     [SerializeField, Min(0f)] private float rotateDuration = 0.4f;
+
+    [Header("Rotation SFX")]
+    [Tooltip("기어가 회전을 시작할 때 한 번 재생할 SFX입니다. 비어 있으면 재생하지 않습니다.")]
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string rotateSfxId = AudioIds.Sfx.BattleTimelineSlotRotate;
+    [SerializeField, Range(0f, 1f)] private float rotateSfxVolume = 1f;
 
     private PanelKind currentKind = PanelKind.None;
     private bool initialized;
@@ -92,6 +97,8 @@ public sealed class PanelBackgroundGearIcon : MonoBehaviour
         rotateElapsed = delta > 0.001f ? 0f : -1f;
         if (rotateElapsed < 0f)
             SetAngle(target);
+        else
+            PlayRotateSfx();
     }
 
     private void Update()
@@ -116,6 +123,14 @@ public sealed class PanelBackgroundGearIcon : MonoBehaviour
 
         rotateElapsed = -1f;
         SetAngle(Mathf.Repeat(endAngle, 360f));
+    }
+
+    private void PlayRotateSfx()
+    {
+        if (string.IsNullOrWhiteSpace(rotateSfxId) || AudioManager.Instance == null)
+            return;
+
+        AudioManager.Instance.PlaySfx(rotateSfxId, rotateSfxVolume);
     }
 
     private float ResolveAngle(PanelKind kind)

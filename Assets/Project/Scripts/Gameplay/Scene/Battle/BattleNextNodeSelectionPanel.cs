@@ -100,6 +100,8 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
     [SerializeField] private float visibleX = 850f;
     [Tooltip("선택지가 화면 밖에서 들어오는 시간(초)입니다. 작을수록 빠릅니다. 들어오기가 끝나야 선택할 수 있습니다.")]
     [SerializeField, Min(0f)] private float entranceDuration = 0.35f;
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string entranceSfx = AudioIds.Sfx.LobbyPanelTransitionClose;
+    [SerializeField, Min(0f)] private float entranceSfxVolumeMultiplier = 1f;
     private Coroutine entranceRoutine;
     private bool waitingForReveal;
 
@@ -216,7 +218,16 @@ public class BattleNextNodeSelectionPanel : MonoBehaviour
             return;
 
         waitingForReveal = false;
+        PlayEntranceSound();
         entranceRoutine = StartCoroutine(SlideIn());
+    }
+
+    private void PlayEntranceSound()
+    {
+        if (string.IsNullOrWhiteSpace(entranceSfx) || AudioManager.Instance == null)
+            return;
+
+        AudioManager.Instance.PlaySfx(entranceSfx, entranceSfxVolumeMultiplier);
     }
 
     private IEnumerator SlideIn()

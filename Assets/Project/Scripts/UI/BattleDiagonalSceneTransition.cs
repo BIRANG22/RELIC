@@ -52,6 +52,8 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
     [SerializeField] private bool playTransitionSound = true;
     [SerializeField, SoundId(SoundCategory.Sfx)] private string transitionSfx = AudioIds.Sfx.SceneTransition;
     [SerializeField] private float transitionSfxVolumeMultiplier = 1f;
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string uncoverSfx = AudioIds.Sfx.LobbyPanelTransitionOpen;
+    [SerializeField, Min(0f)] private float uncoverSfxVolumeMultiplier = 1f;
 
     private bool isInitialized;
     private bool isPlaying;
@@ -123,6 +125,7 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
             if (coveredHoldDuration > 0f)
                 await WaitUnscaledAsync(coveredHoldDuration);
 
+            PlayUncoverSound();
             onUncoverStarted?.Invoke();
 
             await AnimateProgressAsync(
@@ -184,6 +187,7 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
             if (coveredHoldDuration > 0f)
                 await WaitUnscaledAsync(coveredHoldDuration);
 
+            PlayUncoverSound();
             onUncoverStarted?.Invoke();
 
             await AnimateProgressAsync(
@@ -514,5 +518,13 @@ public class BattleDiagonalSceneTransition : MonoBehaviour
         AudioManager.Instance.PlaySfx(
             transitionSfx,
             transitionSfxVolumeMultiplier);
+    }
+
+    private void PlayUncoverSound()
+    {
+        if (!playTransitionSound || string.IsNullOrWhiteSpace(uncoverSfx) || AudioManager.Instance == null)
+            return;
+
+        AudioManager.Instance.PlaySfx(uncoverSfx, uncoverSfxVolumeMultiplier);
     }
 }
