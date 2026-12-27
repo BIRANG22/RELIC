@@ -567,9 +567,7 @@ public sealed class BattleEffectInfoFeed : MonoBehaviour
                 damage = BattleLogDetail.Effect("E_Armor", -armorLost) + ", " + damage;
             detail.Add(null, "", damage, true);
 
-            Sprite icon = null;
-            if (gridId == "GR_Residue")
-                data.StatusEffectIconDatabase?.TryGetIcon("E_Trail", out icon);
+            Sprite icon = data.GridEffectSpriteDatabase?.GetIcon(gridId);
             if (icon == null && data.GridEffectSpriteDatabase != null &&
                 data.GridEffectSpriteDatabase.TryGetPrefab(gridId, out var prefab) && prefab != null)
                 icon = prefab.GetComponentInChildren<SpriteRenderer>(true)?.sprite;
