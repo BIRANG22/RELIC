@@ -628,14 +628,14 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             button.interactable = cardInteractionReady[i] && !string.IsNullOrEmpty(characterIds[i]) &&
                 BattleRewardEquipSelectionPolicy.CanEquipRewardSkill(choice, characterIds[i]) &&
                 true;
-            Transform select = FindChild(card, "Mask/Skill/Select") ?? FindChild(card, "Skill/Select") ?? FindChild(card, "Select");
+            Transform select = FindChild(card, "explanation/Select") ?? FindChild(card, "Mask/Skill/Select") ?? FindChild(card, "Skill/Select") ?? FindChild(card, "Select");
             if (select == null && SkillRef(i)?.select != null) select = SkillRef(i).select.transform;
             if (select != null)
                 select.gameObject.SetActive(false);
 
             RewardSkillCardHover hover = card.GetComponent<RewardSkillCardHover>();
             if (hover == null) hover = card.gameObject.AddComponent<RewardSkillCardHover>();
-            hover.Configure(null, this, i);
+            hover.Configure(FindChild(card, "explanation/BackGround")?.GetComponent<Image>(), select, this, i);
         }
         // 패널에 표시할 캐릭터(첫 번째 카드의 캐릭터)를 알립니다. SkillPanelCharacterView가 사용합니다.
         SetDisplayCharacterId(ResolveDisplayCharacterId());
@@ -3066,7 +3066,8 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             originalRarityImageColors[image] = original;
         }
 
-        Color tint = RarityColor(rarity);
+        if (!RecordPanelUI.TryGetCachedRarityDisplayColor(SkillRarityUtility.GetCanonicalName(rarity), out Color tint))
+            tint = rarity == SkillRarity.Exclusive ? exclusiveTooltipLineColor : RarityColor(rarity);
         image.color = new Color(tint.r, tint.g, tint.b, original.a);
     }
 
@@ -3707,16 +3708,35 @@ public sealed class RewardSkillCardHover : MonoBehaviour, IPointerEnterHandler, 
     private float hoverYRotation;
     private Canvas hoverCanvas;
 
-    public void Configure(Image target, BattleRewardSkillPanelUI owner, int index)
+    private Transform selectIndicator;
+
+    public void Configure(Image target, Transform select, BattleRewardSkillPanelUI owner, int index)
     {
         ClearHover();
         background = target;
+        selectIndicator = select;
         panel = owner;
         cardIndex = index;
         hoverYRotation = 0f;
     }
 
-    public void ClearHover() => SetHovered(false);
+    public void ClearHover()
+    {
+        SetHovered(false);
+        SetFocusIndicator(false);
+    }
+
+    private void LateUpdate()
+    {
+        SetFocusIndicator(panel != null && panel.IsCardInteractionReady(cardIndex) &&
+            GamepadNavigationRouter.IsGamepadFocused(transform));
+    }
+
+    private void SetFocusIndicator(bool visible)
+    {
+        if (selectIndicator != null && selectIndicator.gameObject.activeSelf != visible)
+            selectIndicator.gameObject.SetActive(visible);
+    }
 
     // Refresh both input modes when a card unlocks under an existing pointer or focus.
     public void RefreshPointerAfterUnlock()

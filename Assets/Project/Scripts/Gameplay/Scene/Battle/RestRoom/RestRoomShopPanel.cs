@@ -87,7 +87,7 @@ public class RestRoomShopPanel : MonoBehaviour
             return;
 
         gamepadEffectTooltip.ShowSkillEffectList(this, gamepadEffects, anchor, null,
-            Vector2.zero, GamepadEffectSpacing, placement: SkillEffectTooltipPlacement.BelowCenter);
+            Vector2.zero, GamepadEffectSpacing, placement: SkillEffectTooltipPlacement.AboveCenter);
         shownGamepadEffectAnchor = anchor;
         shownGamepadEffectAnchorMatrix = anchor.localToWorldMatrix;
         shownGamepadEffectAnchorRect = anchor.rect;
@@ -156,7 +156,7 @@ public class RestRoomShopPanel : MonoBehaviour
         shownGamepadEffectAnchorMatrix = matrix;
         shownGamepadEffectAnchorRect = rect;
         gamepadEffectTooltip.UpdateSkillEffectListPosition(this, anchor, null, Vector2.zero,
-            GamepadEffectSpacing, SkillEffectTooltipPlacement.BelowCenter);
+            GamepadEffectSpacing, SkillEffectTooltipPlacement.AboveCenter);
     }
 
     private void RefreshRemainingPrices()

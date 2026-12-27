@@ -16,7 +16,8 @@ public enum SkillEffectTooltipPlacement
     Right,
     AboveRight,
     BelowCenter,
-    AboveLeftBackground
+    AboveLeftBackground,
+    AboveCenter
 }
 
 /// <summary>
@@ -477,7 +478,9 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         Vector3[] anchorCorners = new Vector3[4];
         anchor.GetWorldCorners(anchorCorners);
         bool below = placement == SkillEffectTooltipPlacement.BelowCenter;
+        bool aboveCenter = placement == SkillEffectTooltipPlacement.AboveCenter;
         Vector3 anchorPoint = below ? (anchorCorners[0] + anchorCorners[3]) * 0.5f :
+            aboveCenter ? (anchorCorners[1] + anchorCorners[2]) * 0.5f :
             anchorCorners[placement == SkillEffectTooltipPlacement.AboveLeft || placement == SkillEffectTooltipPlacement.AboveLeftBackground ? 1 : 2];
         Vector3 targetWorld = anchorPoint + anchor.TransformVector(new Vector3(offset.x, offset.y, 0f));
         Vector2 anchorScreen = RectTransformUtility.WorldToScreenPoint(anchorCamera, targetWorld);
@@ -522,11 +525,13 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
             if (rect == null)
                 continue;
             LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-            RectTransform bounds = alignRight || placement == SkillEffectTooltipPlacement.AboveLeftBackground
+            RectTransform bounds = aboveCenter || alignRight || placement == SkillEffectTooltipPlacement.AboveLeftBackground
                 ? skillEffectItems[i].BackgroundRect : rect;
             bounds.GetWorldCorners(itemCorners);
-            Vector3 bottomCorner = itemRoot.InverseTransformPoint(itemCorners[alignRight ? 3 : 0]);
-            Vector3 topCorner = itemRoot.InverseTransformPoint(itemCorners[alignRight ? 2 : 1]);
+            Vector3 bottomCorner = itemRoot.InverseTransformPoint(aboveCenter
+                ? (itemCorners[0] + itemCorners[3]) * 0.5f : itemCorners[alignRight ? 3 : 0]);
+            Vector3 topCorner = itemRoot.InverseTransformPoint(aboveCenter
+                ? (itemCorners[1] + itemCorners[2]) * 0.5f : itemCorners[alignRight ? 2 : 1]);
             float height = topCorner.y - bottomCorner.y;
             Vector3 delta = itemRoot.TransformVector(new Vector3(
                 anchorX - bottomCorner.x, bottomY - bottomCorner.y, 0f));

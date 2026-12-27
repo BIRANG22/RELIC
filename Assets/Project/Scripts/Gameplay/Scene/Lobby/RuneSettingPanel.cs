@@ -1867,7 +1867,7 @@ public class RuneSettingPanel : MonoBehaviour
 
     public void ShowRuneTooltip(RuneData runeData, RectTransform sourceRect)
     {
-        if (GamepadNavigationRouter.Dispatching && settingController != null && !settingController.ShowingGamepadEffects)
+        if (settingController != null && settingController.SuppressGamepadTooltip)
             return;
 
         if (runeData == null)

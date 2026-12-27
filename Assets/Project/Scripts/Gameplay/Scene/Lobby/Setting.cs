@@ -723,6 +723,11 @@ public class Setting : MonoBehaviour
 
     internal bool ShowingGamepadEffects { get; private set; }
 
+    // Character changes can rebuild the focused slot outside pointer event dispatch.
+    internal bool SuppressGamepadTooltip => !ShowingGamepadEffects &&
+        (GamepadNavigationRouter.Dispatching ||
+         (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer));
+
     internal void ResetGamepadEffects() => ShowingGamepadEffects = false;
 
     internal void ToggleGamepadEffects(GameObject selection)

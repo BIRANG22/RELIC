@@ -168,7 +168,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     protected override void OnDisable()
     {
-        foreach (var hint in lobbyButtonHints.Values) hint.Restore();
+        foreach (var hint in inlineButtonHints.Values) hint.Restore();
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= ResetPromptLabels;
         base.OnDisable();
         if (activeBattleScene == battleScene) activeBattleScene = null;
@@ -2344,7 +2344,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     void LateUpdate()
     {
-        foreach (var hint in lobbyButtonHints.Values) hint.UpdateLayout();
+        foreach (var hint in inlineButtonHints.Values) hint.UpdateLayout();
         if (HideHintsDuringSceneTransition()) return;
 
         if (deferHoverUntilLateUpdate)
@@ -2873,8 +2873,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     private string ActionQuestion(string action) =>
         GameLocalization.ApplyFormatTemplate(PadLabel("{0}을 진행할까요?"), PadLabel(action));
 
-    // Lobby hints share the button's local coordinates. Keep hold rings around their glyph.
-    sealed class LobbyButtonHint
+    // Inline hints share the button's local coordinates. Keep hold rings around their glyph.
+    sealed class InlineButtonHint
     {
         readonly TMP_Text caption, icon;
         readonly RectTransform root;
@@ -2882,7 +2882,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         Vector4 originalMargin;
         bool applied;
 
-        public LobbyButtonHint(TMP_Text caption, TMP_Text icon, RectTransform root)
+        public InlineButtonHint(TMP_Text caption, TMP_Text icon, RectTransform root)
         {
             this.caption = caption;
             this.icon = icon;
@@ -2929,24 +2929,25 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
     }
 
-    readonly Dictionary<TMP_Text, LobbyButtonHint> lobbyButtonHints = new();
+    readonly Dictionary<TMP_Text, InlineButtonHint> inlineButtonHints = new();
 
-    void RegisterLobbyHint(TMP_Text icon)
+    void RegisterInlineButtonHint(TMP_Text icon)
     {
-        if (lobbyReadyHint == null || lobbyButtonHints.ContainsKey(icon)) return;
+        if (inlineButtonHints.ContainsKey(icon)) return;
         RectTransform root = icon.rectTransform;
         if (root.name == "HoldButtonIcon")
             root = (RectTransform)root.parent;
+        if (lobbyReadyHint == null && root.name is not ("SkipButtonHint" or "RelicExtractHint" or "RollButtonHint")) return;
         string captionName = root.name switch
         {
             "ExplorationHint" or "ClearErosionHint" or "GrowthHint" => "Label",
             "DepartureHoldHint" or "UnequipHoldHint" => "PlayText",
-            "RelicRefreshHint" => "Text",
-            "MixButtonHint" => "Text (TMP)",
+            "RelicRefreshHint" or "RelicExtractHint" or "RollButtonHint" => "Text",
+            "MixButtonHint" or "SkipButtonHint" => "Text (TMP)",
             _ => null
         };
         if (captionName != null && root.parent.Find(captionName)?.GetComponent<TMP_Text>() is TMP_Text caption)
-            lobbyButtonHints.Add(icon, new LobbyButtonHint(caption, icon, root));
+            inlineButtonHints.Add(icon, new InlineButtonHint(caption, icon, root));
     }
 
 
@@ -2955,7 +2956,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (label == null) return;
         SetHintVisibility(label.gameObject, visible, allowFade);
         if (!visible) return;
-        RegisterLobbyHint(label);
+        RegisterInlineButtonHint(label);
         profile.ApplyIcons(label, pad);
         if (label.text != value) LocaleTMPFontGuard.SetText(label, value);
     }
