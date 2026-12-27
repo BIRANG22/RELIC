@@ -169,7 +169,6 @@ public sealed class RecordPanelUI : MonoBehaviour
     private GameObject monsterDetails;
     private GameObject[] monsterUnknownIndicators;
     private UnitStatusEffectTooltipItemUI monsterEffectTooltip;
-    private RectTransform monsterGamepadTooltipContent;
     private MonsterSkillEffectLinkTooltip monsterEffectTooltipOwner;
     private readonly List<(MonsterSkillEffectLinkTooltip Owner, int LinkIndex)> gamepadEffectLinks = new();
     private readonly ReusableComponentPool<UnitStatusEffectTooltipItemUI> gamepadEffectTooltips = new();
@@ -486,7 +485,6 @@ public sealed class RecordPanelUI : MonoBehaviour
             monsterActionRoot ??= monsterRoot.Find("Content/Action") as RectTransform;
             monsterCharacteristicRoot ??= monsterRoot.Find("Content/Characteristic") as RectTransform;
             monsterGamepadTooltipRoot ??= monsterRoot.Find("Content/TooltipUI") as RectTransform;
-            monsterGamepadTooltipContent ??= monsterGamepadTooltipRoot?.Find("Text01") as RectTransform;
             monsterPhaseOneButton ??= monsterRoot.Find("Content/Charbutton01")?.GetComponent<Button>();
             monsterPhaseTwoButton ??= monsterRoot.Find("Content/Charbutton02")?.GetComponent<Button>();
             if (monsterPhaseOneButton != null)
@@ -918,7 +916,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             return;
         }
 
-        Button exclusiveButton = CreateFragmentCategoryButton(data, "전용파편", true);
+        Button exclusiveButton = CreateFragmentCategoryButton(data, "고유파편", true);
         CreateFragmentCategoryButton(data, "공용파편", false);
         ShowFragmentCategory(data, true, exclusiveButton);
     }
@@ -928,7 +926,12 @@ public sealed class RecordPanelUI : MonoBehaviour
         Button button = Instantiate(memoryCharacterButtonPrefab, fragmentCategoryButtons, false);
         TMP_Text nameLabel = button.transform.Find("Name")?.GetComponent<TMP_Text>();
         if (nameLabel != null)
-            nameLabel.text = label;
+        {
+            string key = exclusive ? "ui.record.fragment.exclusive" : "ui.record.fragment.shared";
+            if (!nameLabel.TryGetComponent(out LocalizedTMPText binding))
+                binding = nameLabel.gameObject.AddComponent<LocalizedTMPText>();
+            binding.Configure(key, label, false);
+        }
 
         button.onClick.AddListener(() => ShowFragmentCategory(data, exclusive, button));
         button.gameObject.SetActive(true);
@@ -1453,7 +1456,7 @@ public sealed class RecordPanelUI : MonoBehaviour
            (currentTab == RecordTab.Skill && skillInfoRoot != null && skillInfoRoot.gameObject.activeInHierarchy))));
 
     public bool HasGamepadEffectLinks => gamepadEffectLinks.Count > 0 && CanShowMonsterEffectTooltip &&
-        (currentTab != RecordTab.Monster || monsterGamepadTooltipContent != null);
+        (currentTab != RecordTab.Monster || monsterGamepadTooltipRoot != null);
 
     public void ToggleGamepadEffectTooltips()
     {
@@ -1514,7 +1517,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             monsterGamepadTooltipRoot.gameObject.SetActive(true);
 
         var pool = isMonster ? monsterGamepadEffectTooltips : gamepadEffectTooltips;
-        Transform parent = isMonster ? monsterGamepadTooltipContent : transform;
+        Transform parent = isMonster ? monsterGamepadTooltipRoot : transform;
         pool.Prepare(effects.Count, () => CreateEffectTooltipItem(parent));
         for (int i = 0; i < effects.Count; i++)
             BindEffectTooltip(pool[i], effects[i].EffectId, effects[i].Grid);
@@ -1941,7 +1944,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         string ownerId = rune.TargetCharacterId?.Trim() ?? string.Empty;
         string ownerName = ownerId;
         if (string.Equals(ownerId, "All", StringComparison.OrdinalIgnoreCase))
-            ownerName = "공용";
+            ownerName = GameLocalization.Get("ui.lobby.text_tmp.40ebd6d6", "공용");
         else if (ownerId.Length > 0 && data.CharacterDatabase != null &&
             data.CharacterDatabase.TryGet(ownerId, out CharacterMasterData character))
             ownerName = GameDataLocalization.CharacterName(character);
@@ -2003,7 +2006,7 @@ public sealed class RecordPanelUI : MonoBehaviour
             return;
 
         LocalizedTMPText.ProtectDynamicOwnership(title);
-        title.text = displayName;
+        LocaleTMPFontGuard.SetText(title, displayName);
         title.ForceMeshUpdate();
     }
 

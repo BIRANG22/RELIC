@@ -372,14 +372,14 @@ E_Unique_Resource_Max_Reached_Smite,카르마 최대 도달 강타,Neutral,0,0,�
 E_Unique_Resource_Max_Reached_Cost_Recovery,카르마 최대 도달 마나 회복,Neutral,0,0,카르마가 최대치에 도달하면 다음 턴 시작 시 마나를 수치만큼 회복한다.,0
 E_Unique_Resource_Max_Reached_Armor,카르마 최대 도달 방어도,Neutral,0,0,카르마가 최대치에 도달하면 다음 턴 시작 시 방어도를 수치만큼 얻는다.,0
 E_Unique_Resource_Max_Reached_Self_Lowest_Ally_Armor,카르마 최대 도달 아군 방어도,Neutral,0,0,카르마가 최대치에 도달하면 다음 턴 시작 시 자신과 생명력 비율이 가장 낮은 다른 아군에게 방어도를 수치만큼 부여한다.,0
-E_Rune_Target_Damage_Value_Delta,룬 대상 기억 피해 변화,Neutral,0,0,룬의 대상 기억이 주는 피해를 수치만큼 변화시킨다.,0
-E_Rune_Target_Attack_Count_Delta,룬 대상 기억 공격 횟수 변화,Neutral,0,0,룬의 대상 기억 공격 횟수를 수치만큼 변화시킨다.,0
-E_Rune_Target_Skill_Cost_Delta,룬 대상 기억 마나 소모 변화,Neutral,0,0,룬의 대상 기억 마나 소모량을 수치만큼 변화시킨다.,0
-E_Rune_Target_Armor_Multiplier,룬 대상 기억 방어도 배율,Neutral,0,0,룬의 대상 기억이 부여하는 방어도를 수치 배율로 적용한다.,0
-E_Rune_Target_Boost_Value_Delta,룬 대상 기억 증폭 변화,Neutral,0,0,룬의 대상 기억이 부여하는 증폭을 수치만큼 변화시킨다.,0
-E_Rune_Target_Heal_Value_Delta,룬 대상 기억 치유 변화,Neutral,0,0,룬의 대상 기억이 회복하는 생명력을 수치만큼 변화시킨다.,0
-E_Rune_Target_Knockback_Value_Delta,룬 대상 기억 넉백 변화,Neutral,0,0,룬의 대상 기억이 부여하는 넉백 거리를 수치만큼 변화시킨다.,0
-E_Rune_Target_Range_Expand,룬 대상 기억 범위 확장,Neutral,0,0,룬의 대상 기억 범위를 한 단계 확장한다.,0
+E_Rune_Target_Damage_Value_Delta,파편 대상 기억 피해 변화,Neutral,0,0,파편의 대상 기억이 주는 피해를 수치만큼 변화시킨다.,0
+E_Rune_Target_Attack_Count_Delta,파편 대상 기억 공격 횟수 변화,Neutral,0,0,파편의 대상 기억 공격 횟수를 수치만큼 변화시킨다.,0
+E_Rune_Target_Skill_Cost_Delta,파편 대상 기억 마나 소모 변화,Neutral,0,0,파편의 대상 기억 마나 소모량을 수치만큼 변화시킨다.,0
+E_Rune_Target_Armor_Multiplier,파편 대상 기억 방어도 배율,Neutral,0,0,파편의 대상 기억이 부여하는 방어도를 수치 배율로 적용한다.,0
+E_Rune_Target_Boost_Value_Delta,파편 대상 기억 증폭 변화,Neutral,0,0,파편의 대상 기억이 부여하는 증폭을 수치만큼 변화시킨다.,0
+E_Rune_Target_Heal_Value_Delta,파편 대상 기억 치유 변화,Neutral,0,0,파편의 대상 기억이 회복하는 생명력을 수치만큼 변화시킨다.,0
+E_Rune_Target_Knockback_Value_Delta,파편 대상 기억 넉백 변화,Neutral,0,0,파편의 대상 기억이 부여하는 넉백 거리를 수치만큼 변화시킨다.,0
+E_Rune_Target_Range_Expand,파편 대상 기억 범위 확장,Neutral,0,0,파편의 대상 기억 범위를 한 단계 확장한다.,0
 E_MissingHPStrike,잃은 생명력의 {ValueRate}%,Neutral,0,0,잃은 생명력의 ValueRate%만큼 피해 계산,0
 E_PoisonTrigger,중독 즉시 발동,Neutral,0,0,중독을 ValueRate 부여한 뒤 중독 효과를 즉시 1회 발동,0
 E_DebuffIncrease,디버프 수치 증가,Neutral,0,0,대상이 현재 보유한 모든 Harmful 디버프 수치를 ValueRate만큼 증가,0
@@ -1148,9 +1148,9 @@ Index01,2,tutorial.guide.index01.name,전투 인터페이스 ,tutorial.guide.ind
 1. 순서 : 1번부터 5번까지 총 5개의 슬롯으로 구성되며, 순서대로 행동이 실행됩니다.
 2. 예약 : 각 슬롯은 5칸으로 구성되며, 행동마다 1~3칸을 차지합니다.
 3. 참여 : 각 슬롯에는 아군과 변이체가 각각 한 명씩 행동을 예약할 수 있습니다."
-Index01,3,tutorial.guide.index01.name,전투 인터페이스 ,tutorial.guide.index01.page03.name,캐릭터 정보,tutorial.guide.index01.page03.explanation,"캐릭터 정보창에서는 장착한 룬과 유물, 보유 자원 및 상태 효과를 확인할 수 있습니다.
+Index01,3,tutorial.guide.index01.name,전투 인터페이스 ,tutorial.guide.index01.page03.name,캐릭터 정보,tutorial.guide.index01.page03.explanation,"캐릭터 정보창에서는 장착한 파편과 유물, 보유 자원 및 상태 효과를 확인할 수 있습니다.
 
-1,2. 룬과 유물 : 장착한 룬과 유물의 효과를 확인할 수 있습니다.
+1,2. 파편과 유물 : 장착한 파편과 유물의 효과를 확인할 수 있습니다.
 3. 캐릭터 자원 : 생명력, 마나, 카르마가 표시됩니다.
 4. 상태 효과 : 현재 적용된 강화 및 약화 효과가 표시됩니다."
 Index01,4,tutorial.guide.index01.name,전투 인터페이스 ,tutorial.guide.index01.page04.name,행동 선택,tutorial.guide.index01.page04.explanation,"행동 선택창에서는 행동을 선택하고 예약을 관리할 수 있습니다.

@@ -115,6 +115,10 @@ MonoBehaviour:
     m_Key: common.cancel
     m_Metadata:
       m_Items: []
+  - m_Id: 51281012765493030
+    m_Key: common.replace
+    m_Metadata:
+      m_Items: []
   - m_Id: 41387432259100721
     m_Key: lobby.invite
     m_Metadata:
@@ -5843,6 +5847,14 @@ MonoBehaviour:
     m_Key: ui.record.text.73a07ba3
     m_Metadata:
       m_Items: []
+  - m_Id: 51281012765491205
+    m_Key: ui.record.fragment.exclusive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765491206
+    m_Key: ui.record.fragment.shared
+    m_Metadata:
+      m_Items: []
   - m_Id: 11938458548838477
     m_Key: ui.help.shortcut_title
     m_Metadata:
@@ -6541,6 +6553,126 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49396396578807822
     m_Key: ui.debugshortcuthelpcanvas.debugshortcuthelphint.5f570cf1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493000
+    m_Key: ui.gamepad.switch_tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493001
+    m_Key: ui.gamepad.target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493002
+    m_Key: ui.gamepad.setup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493003
+    m_Key: ui.gamepad.hold_end_turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493004
+    m_Key: ui.gamepad.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493005
+    m_Key: ui.gamepad.effects_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493006
+    m_Key: ui.gamepad.effects_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493007
+    m_Key: ui.gamepad.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493008
+    m_Key: ui.gamepad.use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493009
+    m_Key: ui.gamepad.change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493010
+    m_Key: ui.gamepad.deselect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493011
+    m_Key: ui.gamepad.undo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493012
+    m_Key: ui.gamepad.scroll_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493013
+    m_Key: ui.gamepad.move_node
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493014
+    m_Key: ui.gamepad.erosion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493015
+    m_Key: ui.gamepad.move_character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493016
+    m_Key: ui.gamepad.move_relic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493017
+    m_Key: ui.gamepad.switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493018
+    m_Key: ui.gamepad.switch_area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493019
+    m_Key: ui.gamepad.panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493020
+    m_Key: ui.gamepad.move_slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493021
+    m_Key: ui.gamepad.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493022
+    m_Key: ui.gamepad.hold_status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493023
+    m_Key: ui.gamepad.end_trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493024
+    m_Key: ui.gamepad.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493025
+    m_Key: ui.gamepad.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493026
+    m_Key: ui.gamepad.extract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493027
+    m_Key: ui.gamepad.depart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493028
+    m_Key: ui.gamepad.skip_question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493029
+    m_Key: ui.gamepad.action_question
     m_Metadata:
       m_Items: []
   - m_Id: 10999245246570496

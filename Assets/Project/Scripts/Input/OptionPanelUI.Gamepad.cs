@@ -144,11 +144,7 @@ public partial class OptionPanelUI
     }
     private void RefreshVibrationLabels()
     {
-        if (vibrationLabel != null)
-        {
-            vibrationLabel.text = LocalizedOptionText("패드 진동", "Gamepad vibration", "ゲームパッド振動", "手柄振动", "控制器震動", "Vibración del mando");
-            PrepareOptionLocalizedText(vibrationLabel);
-        }
+        PrepareOptionLocalizedText(vibrationLabel);
         if (vibrationValue != null)
         {
             if (vibrationValue.GetComponent<LocalizationAutoBindingIgnore>() == null)
@@ -164,11 +160,7 @@ public partial class OptionPanelUI
     {
         ControlDeviceMode selectedMode = pendingControlDeviceMode ?? controlDeviceMode;
         RefreshVibrationLabels();
-        if (controlDeviceLabel != null)
-        {
-            controlDeviceLabel.text = LocalizedOptionText("컨트롤러", "Controller", "コントローラー", "控制方式", "控制方式", "Controlador");
-            PrepareOptionLocalizedText(controlDeviceLabel);
-        }
+        PrepareOptionLocalizedText(controlDeviceLabel);
         if (controlDeviceValue != null)
         {
             if (controlDeviceValue.GetComponent<LocalizationAutoBindingIgnore>() == null)
@@ -432,8 +424,8 @@ public partial class OptionPanelUI
             LocalizedOptionText("커서 이동 / 클릭(R3)", "Move cursor / Click (R3)", "カーソル移動 / クリック(R3)", "移动光标 / 点击(R3)", "移動游標 / 點擊(R3)", "Mover cursor / Clic (R3)"),
             TimelineChangeLabel(),
 
-            LocalizedOptionText("전투 탭 전환 (배틀 / 가방 / 몬스터)", "Switch battle tabs (Battle / Bag / Monster)", "戦闘タブ切替 (バトル / バッグ / モンスター)", "切换战斗标签（战斗 / 背包 / 怪物）", "切換戰鬥分頁（戰鬥 / 背包 / 怪物）", "Cambiar pestañas (Combate / Bolsa / Monstruo)"),
-            LocalizedOptionText("캐릭터 / 몬스터 선택 (그리드 왼쪽 ↔ 오른쪽)", "Select character / monster (grid left ↔ right)", "キャラ / モンスター選択 (グリッド左 ↔ 右)", "选择角色 / 怪物（网格左 ↔ 右）", "選擇角色 / 怪物（網格左 ↔ 右）", "Elegir personaje / monstruo (cuadrícula izq. ↔ der.)") };
+            LocalizedOptionText("전투 탭 전환 (배틀 / 가방 / 변이체)", "Switch battle tabs (Battle / Bag / Mutant)", "戦闘タブ切替 (バトル / バッグ / 変異体)", "切换战斗标签（战斗 / 背包 / 变异体）", "切換戰鬥分頁（戰鬥 / 背包 / 變異體）", "Cambiar pestañas (Combate / Bolsa / Mutante)"),
+            LocalizedOptionText("캐릭터 / 변이체 선택 (그리드 왼쪽 ↔ 오른쪽)", "Select character / mutant (grid left ↔ right)", "キャラ / 変異体選択 (グリッド左 ↔ 右)", "选择角色 / 变异体（网格左 ↔ 右）", "選擇角色 / 變異體（網格左 ↔ 右）", "Elegir personaje / mutante (cuadrícula izq. ↔ der.)") };
         string[] guideInputs = {
             directions,
             directions,

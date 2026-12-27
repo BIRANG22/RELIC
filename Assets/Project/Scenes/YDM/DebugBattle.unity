@@ -5902,7 +5902,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBAAC\uC2A4\uD130 \uCC98\uCE58"
+  m_text: "\uBCC0\uC774\uCCB4 \uCC98\uCE58"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: badcbc82805d1f342a431daf8589608c, type: 2}
   m_sharedMaterial: {fileID: -7555710420834941891, guid: 561f3002d19400a47bae19552e5b0ed5, type: 2}
@@ -5995,8 +5995,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   target: {fileID: 107941653}
-  localizationKey: ui.exploration_result.monster_kills
-  koreanSource: "\uBAAC\uC2A4\uD130 \uCC98\uCE58"
+  localizationKey: ui.exploration.result.monster_kills
+  koreanSource: "\uBCC0\uC774\uCCB4 \uCC98\uCE58"
   automaticallyRegistered: 1
 --- !u!1 &108605209
 GameObject:

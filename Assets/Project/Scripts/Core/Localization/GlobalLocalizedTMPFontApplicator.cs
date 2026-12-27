@@ -14,6 +14,7 @@ public static class GlobalLocalizedTMPFontApplicator
     private static readonly HashSet<int> ProcessingTextIds = new();
     private static readonly HashSet<TMP_Text> PendingTexts = new();
     private static readonly List<TMP_Text> PendingBatch = new();
+    private static readonly List<TMP_Text> FirstMeshBatch = new();
     private sealed class TrackedText
     {
         public TMP_Text Text;
@@ -46,6 +47,7 @@ public static class GlobalLocalizedTMPFontApplicator
         ProcessingTextIds.Clear();
         PendingTexts.Clear();
         PendingBatch.Clear();
+        FirstMeshBatch.Clear();
         TrackedById.Clear();
         TrackedTexts.Clear();
         defaultDatabase = null;
@@ -61,11 +63,28 @@ public static class GlobalLocalizedTMPFontApplicator
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextChanged);
         Canvas.preWillRenderCanvases += OnCanvasPreRender;
+        // Register after the UI layout/graphics pass, even when the first scene has no UI yet.
+        _ = UnityEngine.UI.CanvasUpdateRegistry.instance;
+        Canvas.willRenderCanvases += FitNewMeshes;
 
         RefreshAll(LocalizationSettings.SelectedLocale);
     }
 
     public static bool ShouldProcessRuntimeCallback(bool isPlaying) => isPlaying;
+
+    internal static void PrepareAutoSize(TMP_Text text, string value)
+    {
+        if (Application.isPlaying && text is TextMeshProUGUI && !text.enableAutoSizing &&
+            text.fontSize > 0f && !string.IsNullOrWhiteSpace(value) &&
+            !IsFixedNonLocalizedLabel(value) && !text.GetComponentInParent<TMP_InputField>(true))
+        {
+            // Capture the authored size once. TMP retries the maximum when the text or bounds change.
+            float maximum = text.fontSize;
+            text.fontSizeMax = maximum;
+            text.fontSizeMin = Mathf.Min(maximum, Mathf.Max(9f, maximum * 0.5f));
+            text.enableAutoSizing = true;
+        }
+    }
 
     public static bool ApplyToText(TMP_Text text, LocaleFontDatabase database, Locale locale)
     {
@@ -82,16 +101,7 @@ public static class GlobalLocalizedTMPFontApplicator
         if (IsBlurReplica(text.transform))
             return false;
 
-        if (Application.isPlaying && text is TextMeshProUGUI && !text.enableAutoSizing &&
-            text.fontSize > 0f && !string.IsNullOrWhiteSpace(text.text) &&
-            !IsFixedNonLocalizedLabel(text.text) && !text.GetComponentInParent<TMP_InputField>(true))
-        {
-            // Capture the authored size once. TMP retries the maximum when the text or bounds change.
-            float maximum = text.fontSize;
-            text.fontSizeMax = maximum;
-            text.fontSizeMin = Mathf.Min(maximum, Mathf.Max(9f, maximum * 0.5f));
-            text.enableAutoSizing = true;
-        }
+        PrepareAutoSize(text, text.text);
 
         int textId = text.GetInstanceID();
         if (!TrackedById.ContainsKey(textId))
@@ -200,6 +210,38 @@ public static class GlobalLocalizedTMPFontApplicator
         RefreshExistingTexts();
     }
 
+    // Direct TMP writes on runtime clones may first be reported during the graphics pass.
+    // Snapshot candidates because ForceMeshUpdate raises another text-changed event.
+    private static void FitNewMeshes()
+    {
+        if (!Application.isPlaying || PendingTexts.Count == 0 || FirstMeshBatch.Count != 0 ||
+            UnityEngine.UI.CanvasUpdateRegistry.IsRebuildingGraphics() ||
+            UnityEngine.UI.CanvasUpdateRegistry.IsRebuildingLayout())
+            return;
+
+        foreach (TMP_Text text in PendingTexts)
+            if (text is TextMeshProUGUI && text != null && text.isActiveAndEnabled &&
+                !text.enableAutoSizing && !string.IsNullOrWhiteSpace(text.text) &&
+                !IsFixedNonLocalizedLabel(text.text))
+                FirstMeshBatch.Add(text);
+
+        try
+        {
+            foreach (TMP_Text text in FirstMeshBatch)
+            {
+                if (text == null || !text.isActiveAndEnabled || text.enableAutoSizing)
+                    continue;
+                ApplySafely(text, GetDefaultDatabase(), LocalizationSettings.SelectedLocale);
+                if (text != null && text.enableAutoSizing && text.isActiveAndEnabled)
+                    text.ForceMeshUpdate();
+            }
+        }
+        finally
+        {
+            FirstMeshBatch.Clear();
+        }
+    }
+
     private static void RefreshExistingTexts()
     {
         if (!ShouldProcessRuntimeCallback(Application.isPlaying))
@@ -247,6 +289,7 @@ public static class GlobalLocalizedTMPFontApplicator
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged);
         Canvas.preWillRenderCanvases -= OnCanvasPreRender;
+        Canvas.willRenderCanvases -= FitNewMeshes;
     }
 
     // Fixed numeric/shortcut labels are not translation targets. In particular,
@@ -283,7 +326,7 @@ public static class GlobalLocalizedTMPFontApplicator
         return numericOnly && containsDigit;
     }
 
-    private static bool IsBlurReplica(Transform transform)
+    internal static bool IsBlurReplica(Transform transform)
     {
         for (Transform current = transform; current != null; current = current.parent)
         {

@@ -197,7 +197,7 @@ public static class LocalizationSyncCommand
         Debug.Log(result.ToLog());
     }
 
-    [MenuItem("Tools/Localization/고급 기능/룬 장착 번역 동기화 (관련 UI 키 생성)")]
+    [MenuItem("Tools/Localization/고급 기능/파편 장착 번역 동기화 (관련 UI 키 생성)")]
     public static void SyncRuneInstallationLocalizationFromMenu()
     {
         LocalizationSyncResult result = Sync("Rune Installation Localization", RuneInstallationEntries(), Array.Empty<string>());
@@ -325,7 +325,7 @@ public static class LocalizationSyncCommand
         E(LocalizationKeys.Tutorial.SpeakerElric, "\uC5D8\uB9AD"),
         E(LocalizationKeys.Tutorial.Intro01, "\uB4DC\uB514\uC5B4 \uBAA8\uB450 \uB3C4\uCC29\uD558\uC168\uAD70\uC694. \uAE30\uB2E4\uB9AC\uACE0 \uC788\uC5C8\uC2B5\uB2C8\uB2E4."),
         E(LocalizationKeys.Tutorial.Intro02, "\uD604\uC7AC \uCE68\uC2DD \uAD6C\uC5ED\uC5D0 \uB300\uD55C \uC870\uC0AC\uAC00 \uD544\uC694\uD55C \uC0C1\uD669\uC785\uB2C8\uB2E4."),
-        E(LocalizationKeys.Tutorial.Intro03, "\uC6B0\uC120 \uAC01 \uC9C0\uC5ED\uC744 \uD0D0\uC0AC\uD558\uBA70 \uC6D0\uC778\uC744 \uD30C\uC545\uD560 \uB2E8\uC11C\uB97C \uBAA8\uC544\uC57C \uD569\uB2C8\uB2E4."),
+        E(LocalizationKeys.Tutorial.Intro03, "도움이 될 수 있도록 몇 가지 파편을 준비해 두었습니다."),
         E(LocalizationKeys.Tutorial.Intro04, "\uD0D0\uC0AC\uC5D0 \uC55E\uC11C \uC5EC\uB7EC\uBD84\uC5D0\uAC8C \uB3C4\uC6C0\uC774 \uB420 \uBB3C\uAC74\uC744 \uC900\uBE44\uD574 \uB450\uC5C8\uC2B5\uB2C8\uB2E4."),
         E(LocalizationKeys.Tutorial.Intro05, "\uC774 \uD30C\uD3B8\uB4E4\uC740 \uAC01\uC790\uC758 \uB2A5\uB825\uC744 \uAC15\uD654\uD558\uB294 \uB370 \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."),
         E(LocalizationKeys.Tutorial.Intro06, "\uC798 \uD65C\uC6A9\uD55C\uB2E4\uBA74 \uC55E\uC73C\uB85C\uC758 \uD0D0\uC0AC\uC5D0 \uD070 \uB3C4\uC6C0\uC774 \uB420 \uAC81\uB2C8\uB2E4."),

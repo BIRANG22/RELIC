@@ -72,7 +72,7 @@ public static class LocaleTMPFontGuard
     }
 
     // Explicit localization writes must not wait for TMP's render callback.
-    public static void PrepareLocalized(TMP_Text target, Locale locale)
+    public static void PrepareLocalized(TMP_Text target, Locale locale, string incomingText = null)
     {
         if (target == null || locale == null)
             return;
@@ -80,6 +80,9 @@ public static class LocaleTMPFontGuard
         DirectTemplateDropdown selector = target.GetComponentInParent<DirectTemplateDropdown>(true);
         if (selector != null && selector.OwnsFont(target))
             return;
+
+        if (!IsFixedTimelineTurnFont(target) && !GlobalLocalizedTMPFontApplicator.IsBlurReplica(target.transform))
+            GlobalLocalizedTMPFontApplicator.PrepareAutoSize(target, incomingText ?? target.text);
 
         LocaleFontDatabase database = LocaleFontDatabaseProvider.LoadDefault();
         if (database == null ||

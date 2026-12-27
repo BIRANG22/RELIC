@@ -151,7 +151,7 @@ public sealed class LocalizationManagerWindow : EditorWindow
         RunSpecializedSync("스킬 설정", LocalizationSyncCommand.SyncSkillSettingLocalizationFromMenu, ref succeeded, ref failed);
         RunSpecializedSync("캐릭터 설정", LocalizationSyncCommand.SyncCharacterSettingLocalizationFromMenu, ref succeeded, ref failed);
         RunSpecializedSync("유물 상점", LocalizationSyncCommand.ValidateRelicShopRarityLocalizationFromMenu, ref succeeded, ref failed);
-        RunSpecializedSync("룬 장착", LocalizationSyncCommand.SyncRuneInstallationLocalizationFromMenu, ref succeeded, ref failed);
+        RunSpecializedSync("파편 장착", LocalizationSyncCommand.SyncRuneInstallationLocalizationFromMenu, ref succeeded, ref failed);
         Debug.Log($"[Localization Manager] 전용 데이터 일괄 동기화 종료: 실행 완료 {succeeded}개, 예외 발생 {failed}개. 각 단계의 상세 결과를 Console에서 확인하세요.");
     }
 
@@ -325,7 +325,7 @@ public sealed class LocalizationManagerWindow : EditorWindow
         AddRuntimeUiCandidate("battle.skill_rarity.rare_memory", "레어기억", knownKoreanByKey, knownKeys);
         AddRuntimeUiCandidate("battle.skill_rarity.epic_memory", "에픽기억", knownKoreanByKey, knownKeys);
         AddRuntimeUiCandidate("battle.skill_rarity.unique", "유니크기억", knownKoreanByKey, knownKeys);
-        AddRuntimeUiCandidate("battle.skill_rarity.exclusive", "전용기억", knownKoreanByKey, knownKeys);
+        AddRuntimeUiCandidate("battle.skill_rarity.exclusive", "고유기억", knownKoreanByKey, knownKeys);
         foreach (LocalizationWorkbookEntry entry in LocalizationRuntimeSourceCatalog.AllEntries)
             AddRuntimeUiCandidate(entry.Key, entry.Korean, knownKoreanByKey, knownKeys);
     }

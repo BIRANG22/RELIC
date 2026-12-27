@@ -100,11 +100,12 @@ public sealed class DynamicLocalizedTMPText : MonoBehaviour
         IsApplyingLocalization = true;
         try
         {
-            LocaleTMPFontGuard.PrepareLocalized(target, locale);
-            target.text = GameLocalization.GetForLocale(
+            string value = GameLocalization.GetForLocale(
                 sourceState.LocalizationKey,
                 sourceState.KoreanSource,
                 locale);
+            LocaleTMPFontGuard.PrepareLocalized(target, locale, value);
+            target.text = value;
         }
         finally
         {

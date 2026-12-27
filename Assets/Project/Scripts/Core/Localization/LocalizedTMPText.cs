@@ -159,11 +159,12 @@ public sealed class LocalizedTMPText : MonoBehaviour
         if (!ShouldManageText(target))
             return;
 
-        LocaleTMPFontGuard.PrepareLocalized(target, locale);
         string template = string.IsNullOrWhiteSpace(localizationKey)
             ? koreanSource ?? string.Empty
             : GameLocalization.GetForLocale(localizationKey, koreanSource, locale);
-        target.text = formatArguments == null ? template : GameLocalization.ApplyFormatTemplate(template, formatArguments);
+        string value = formatArguments == null ? template : GameLocalization.ApplyFormatTemplate(template, formatArguments);
+        LocaleTMPFontGuard.PrepareLocalized(target, locale, value);
+        target.text = value;
     }
 
     private void DisableLegacyWriter()
