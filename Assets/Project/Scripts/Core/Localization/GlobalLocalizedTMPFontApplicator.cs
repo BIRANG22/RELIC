@@ -91,6 +91,9 @@ public static class GlobalLocalizedTMPFontApplicator
         if (text == null || locale == null || LocaleTMPFontGuard.IsFixedTimelineTurnFont(text))
             return false;
 
+        if (text.TryGetComponent<LocalizationAutoBindingIgnore>(out var binding) && binding.PresenterControlsFont)
+            return false;
+
         // A language selector shows multiple languages at once. Let its
         // DirectTemplateDropdown assign a font per option; never overwrite it
         // with the selected locale's global font.

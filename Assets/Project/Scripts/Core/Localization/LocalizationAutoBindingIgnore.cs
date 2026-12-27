@@ -7,4 +7,5 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class LocalizationAutoBindingIgnore : MonoBehaviour
 {
+    public bool PresenterControlsFont { get; set; }
 }
