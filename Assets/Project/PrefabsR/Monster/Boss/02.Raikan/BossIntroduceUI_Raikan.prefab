@@ -211,7 +211,7 @@ MonoBehaviour:
     moveDelay: 2
     moveTargetLocalPosition: {x: -1800, y: 400, z: 0}
     moveDuration: 0.5
-    revealSoundId: battle.boss.reveal.impact.low
+    revealSoundId: 
     soundVolumeMultiplier: 0.6
     useCameraShake: 1
     shakeDuration: 0.2
@@ -223,7 +223,7 @@ MonoBehaviour:
     moveDelay: 1
     moveTargetLocalPosition: {x: 1800, y: -400, z: 0}
     moveDuration: 0.5
-    revealSoundId: battle.boss.reveal.impact.low
+    revealSoundId: 
     soundVolumeMultiplier: 0.6
     useCameraShake: 1
     shakeDuration: 0.2

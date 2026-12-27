@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2983263509297550436}
   - component: {fileID: 3041363111727303256}
   - component: {fileID: 9219981258804280436}
+  - component: {fileID: 2294856497824776449}
   m_Layer: 0
   m_Name: Vfx_arabella_idle
   m_TagString: 
@@ -2393,6 +2394,85 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &2294856497824776449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4473044640437507891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd85dc1b7339ac14cacfed44a32e810b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 3163284810822520274}
+  followTime: 0.1
+  frames:
+  - spriteName: Mon_B_01_appear01_0
+    pixelOffset: {x: 0, y: 0}
+  - spriteName: Mon_B_01_appear01_1
+    pixelOffset: {x: 0, y: -1}
+  - spriteName: Mon_B_01_appear01_2
+    pixelOffset: {x: 0, y: -3}
+  - spriteName: Mon_B_01_appear01_3
+    pixelOffset: {x: 0, y: -7}
+  - spriteName: Mon_B_01_appear01_4
+    pixelOffset: {x: 0, y: -11}
+  - spriteName: Mon_B_01_appear01_5
+    pixelOffset: {x: 0, y: -15}
+  - spriteName: Mon_B_01_appear01_6
+    pixelOffset: {x: 0, y: -17}
+  - spriteName: Mon_B_01_appear01_7
+    pixelOffset: {x: 0, y: -17}
+  - spriteName: Mon_B_01_appear01_8
+    pixelOffset: {x: 0, y: -17}
+  - spriteName: Mon_B_01_appear01_9
+    pixelOffset: {x: 0, y: -17}
+  - spriteName: Mon_B_01_appear01_10
+    pixelOffset: {x: 0, y: -17}
+  - spriteName: Mon_B_01_appear01_11
+    pixelOffset: {x: 0, y: -17}
+  - spriteName: Mon_B_01_appear01_12
+    pixelOffset: {x: 5, y: 20}
+  - spriteName: Mon_B_01_appear01_13
+    pixelOffset: {x: 17, y: 130}
+  - spriteName: Mon_B_01_appear01_14
+    pixelOffset: {x: 36, y: 228}
+  - spriteName: Mon_B_01_appear01_15
+    pixelOffset: {x: 40, y: 255}
+  - spriteName: Mon_B_01_appear02_0
+    pixelOffset: {x: 40, y: 255}
+  - spriteName: Mon_B_01_appear02_1
+    pixelOffset: {x: 40, y: 255}
+  - spriteName: Mon_B_01_appear02_2
+    pixelOffset: {x: 40, y: 255}
+  - spriteName: Mon_B_01_appear02_3
+    pixelOffset: {x: 40, y: 255}
+  - spriteName: Mon_B_01_appear02_4
+    pixelOffset: {x: 40, y: 255}
+  - spriteName: Mon_B_01_appear02_5
+    pixelOffset: {x: 40, y: 255}
+  - spriteName: Mon_B_01_appear02_6
+    pixelOffset: {x: 38, y: 244}
+  - spriteName: Mon_B_01_appear02_7
+    pixelOffset: {x: 33, y: 212}
+  - spriteName: Mon_B_01_appear02_8
+    pixelOffset: {x: 27, y: 167}
+  - spriteName: Mon_B_01_appear02_9
+    pixelOffset: {x: 19, y: 118}
+  - spriteName: Mon_B_01_appear02_10
+    pixelOffset: {x: 19, y: 65}
+  - spriteName: Mon_B_01_appear02_11
+    pixelOffset: {x: 7, y: 31}
+  - spriteName: Mon_B_01_appear02_12
+    pixelOffset: {x: 0, y: 10}
+  - spriteName: Mon_B_01_appear02_13
+    pixelOffset: {x: 0, y: 0}
+  - spriteName: Mon_B_01_appear02_14
+    pixelOffset: {x: 0, y: 0}
+  - spriteName: Mon_B_01_appear02_15
+    pixelOffset: {x: 0, y: 0}
 --- !u!1 &8377589247633608850
 GameObject:
   m_ObjectHideFlags: 0
