@@ -64,6 +64,9 @@ public sealed class LobbyCompoundReferenceUI : MonoBehaviour
     internal void ShowRecipeEffect(RectTransform compoundSlot, CompoundData recipe)
     {
         if (recipeEffectPrefab == null) return;
+        // Gamepad focus is refreshed every frame. LateUpdate tracks scrolling.
+        if (hoveredCompound == compoundSlot && recipeEffectPanel != null && recipeEffectPanel.gameObject.activeSelf)
+            return;
         if (recipeEffectPanel == null)
         {
             // MixButton is drawn after Reference, so the tooltip must share its parent.

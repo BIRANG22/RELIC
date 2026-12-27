@@ -168,6 +168,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     protected override void OnDisable()
     {
+        foreach (var hint in lobbyButtonHints.Values) hint.Restore();
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= ResetPromptLabels;
         base.OnDisable();
         if (activeBattleScene == battleScene) activeBattleScene = null;
@@ -404,7 +405,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (restoredReservationFocus) SetHover(null);
         if (resumeAfterTransition || !wasUsingGamepad || isTransitionFrame || restoredReservationFocus)
             SetHover(scope.battle != null && scope.battle.Targeting ? null : scope.selected);
-        Button westAction = scope.WestActionButton;
+        Button westAction = AvailableWestAction;
         if (pendingConfirmation == null && westAction != null && profile.Pressed(pad, profile.MainAction))
         {
             RequestButton(westAction, false, string.Empty);
@@ -474,7 +475,12 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (scope.characterSetting != null && pendingConfirmation == null && focusedLobbyIcon == null &&
             characterDirection != 0)
         {
-            scope.characterSetting.CycleGamepadCharacter(characterDirection);
+            if (scope.characterSetting.CycleGamepadCharacter(characterDirection) != null)
+            {
+                var hint = characterDirection < 0 ? scope.characterPreviousHint : scope.characterNextHint;
+                if (hint != null)
+                    hint.GetComponentInParent<ButtonAnimationCoroutine>()?.PlayClickFeedback();
+            }
             scope.Collect(targets);
             if (!targets.Contains(scope.selected))
                 scope.selected = targets.Count > 0 ? targets[0] : null;
@@ -501,7 +507,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
 
         if (IsLobbyHome && pendingConfirmation == null && profile.Pressed(pad, profile.EffectAction) &&
-            GamepadNavigationScope.IsUsable(scope.selected) && scope.selected.TryGetComponent(out Button lobbyIcon))
+            LobbyResumeIcon(scope) is Button lobbyIcon)
         {
             OpenLobbyIcon(lobbyIcon);
             if (openingLobbyPanelIcon == null)
@@ -716,7 +722,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             }
             RefreshOverlay(pad); return;
         }
-        if (tab != 0 && !IsLobbyHome && scope.readyPanel == null)
+        if (tab != 0 && scope.readyPanel == null)
         {
             if (CanSwitchLobbyPanels)
             {
@@ -1246,9 +1252,12 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     private bool IsEquippedRelicFocus => scope.relicRewardPanel != null && scope.selected != null &&
         scope.selected.TryGetComponent<BattleRelicSlotTooltipHover>(out _);
 
+    Button AvailableWestAction => scope.characterSetting != null && (focusedLobbyIcon != null || UsingGamepadPointer)
+        ? null : scope.WestActionButton;
+
     private bool CanCancelCurrentScope => !scope.disableCancel && scope.mapScroll == null &&
         scope.eventShop == null && !scope.useWestForSkip &&
-        (!scope.useWestForPrimary || scope.cancelButton != null) &&
+        (!scope.useWestForPrimary || scope.characterSetting != null || scope.cancelButton != null) &&
         (scope.eventRoom == null || (scope.cancelButton != null && GamepadNavigationScope.IsUsable(scope.cancelButton.gameObject)));
 
     bool HasInnerSelection() => (scope.placement != null && scope.placement.GamepadHasSelection) ||
@@ -1517,6 +1526,21 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (value.sqrMagnitude < deadzone * deadzone) return Vector2Int.zero;
         return Mathf.Abs(value.x) > Mathf.Abs(value.y) ? new Vector2Int(value.x > 0 ? 1 : -1, 0) : new Vector2Int(0, value.y > 0 ? 1 : -1);
     }
+    static bool CanOpenLobbyIcon(Button icon)
+    {
+        if (icon == null || !GamepadNavigationScope.IsUsable(icon.gameObject)) return false;
+        var shortcuts = icon.GetComponentInParent<LobbyPositionPanelShortcutUI>();
+        return shortcuts != null && shortcuts.CanOpenShortcut(icon);
+    }
+
+    static Button LobbyResumeIcon(GamepadNavigationScope bar)
+    {
+        var shortcuts = bar.GetComponentInChildren<LobbyPositionPanelShortcutUI>(true);
+        if (shortcuts != null && CanOpenLobbyIcon(shortcuts.LastOpenedIcon))
+            return shortcuts.LastOpenedIcon;
+        return System.Array.Find(bar.tabs, CanOpenLobbyIcon);
+    }
+
     void PressLobbyTab(int delta)
     {
         GamepadNavigationScope bar = scope.lobbyIconBar;
@@ -1537,6 +1561,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (icons.Length == 0) return;
 
         Button current = openingLobbyPanelIcon != null ? openingLobbyPanelIcon :
+            IsLobbyHome ? LobbyResumeIcon(bar) :
             focusedLobbyIcon != null ? focusedLobbyIcon : scope.lobbyPanelIcon;
         int index = current != null
             ? System.Array.IndexOf(icons, current)
@@ -1546,7 +1571,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         {
             index = (index + delta + icons.Length) % icons.Length;
             Button icon = icons[index];
-            if (icon == null || !GamepadNavigationScope.IsUsable(icon.gameObject)) continue;
+            if (!CanOpenLobbyIcon(icon)) continue;
 
             if (bar.tabsSelectImmediately)
             {
@@ -1564,6 +1589,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     void OpenLobbyIcon(Button icon)
     {
+        if (!CanOpenLobbyIcon(icon)) return;
         if (openingLobbyPanelIcon != null || scope.lobbyPanelIcon != icon)
         {
             openingLobbyPanelIcon = icon;
@@ -2318,6 +2344,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     void LateUpdate()
     {
+        foreach (var hint in lobbyButtonHints.Values) hint.UpdateLayout();
         if (HideHintsDuringSceneTransition()) return;
 
         if (deferHoverUntilLateUpdate)
@@ -2663,7 +2690,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     }
     bool IsLobbyHome => scope != null && scope == scope.lobbyIconBar;
 
-    bool CanSwitchLobbyPanels => scope != null && !IsLobbyHome &&
+    bool CanSwitchLobbyPanels => scope != null &&
         scope.lobbyIconBar != null && scope.lobbyIconBar.Visible;
 
     void UpdateLobbyArrowBar()
@@ -2846,11 +2873,89 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     private string ActionQuestion(string action) =>
         GameLocalization.ApplyFormatTemplate(PadLabel("{0}을 진행할까요?"), PadLabel(action));
 
+    // Lobby hints share the button's local coordinates. Keep hold rings around their glyph.
+    sealed class LobbyButtonHint
+    {
+        readonly TMP_Text caption, icon;
+        readonly RectTransform root;
+        readonly bool hasHoldRing;
+        Vector4 originalMargin;
+        bool applied;
+
+        public LobbyButtonHint(TMP_Text caption, TMP_Text icon, RectTransform root)
+        {
+            this.caption = caption;
+            this.icon = icon;
+            this.root = root;
+            hasHoldRing = root.Find("HoldRingTrack") != null;
+        }
+
+        public void Restore()
+        {
+            if (applied && caption != null)
+                caption.margin = originalMargin;
+            applied = false;
+        }
+
+        public void UpdateLayout()
+        {
+            if (icon == null || !icon.isActiveAndEnabled || !caption.isActiveAndEnabled)
+            {
+                Restore();
+                return;
+            }
+
+            if (!applied)
+                originalMargin = caption.margin;
+
+            if (!applied || icon.havePropertiesChanged)
+                icon.ForceMeshUpdate();
+            float width = (hasHoldRing ? root.rect.width : icon.textBounds.size.x) * root.localScale.x;
+            var textRect = caption.rectTransform;
+            var button = (RectTransform)root.parent;
+            float inset = Mathf.Max(0f, (textRect.rect.width - button.rect.width) * 0.5f);
+            var margin = originalMargin;
+            margin.x += inset + width + 8f;
+            margin.z += inset;
+            if (caption.margin != margin)
+                caption.margin = margin;
+            if (!applied || caption.havePropertiesChanged)
+                caption.ForceMeshUpdate();
+            applied = true;
+
+            Vector3 position = textRect.localPosition;
+            position.x += caption.textBounds.min.x * textRect.localScale.x - 8f - width * 0.5f;
+            root.localPosition = position;
+        }
+    }
+
+    readonly Dictionary<TMP_Text, LobbyButtonHint> lobbyButtonHints = new();
+
+    void RegisterLobbyHint(TMP_Text icon)
+    {
+        if (lobbyReadyHint == null || lobbyButtonHints.ContainsKey(icon)) return;
+        RectTransform root = icon.rectTransform;
+        if (root.name == "HoldButtonIcon")
+            root = (RectTransform)root.parent;
+        string captionName = root.name switch
+        {
+            "ExplorationHint" or "ClearErosionHint" or "GrowthHint" => "Label",
+            "DepartureHoldHint" or "UnequipHoldHint" => "PlayText",
+            "RelicRefreshHint" => "Text",
+            "MixButtonHint" => "Text (TMP)",
+            _ => null
+        };
+        if (captionName != null && root.parent.Find(captionName)?.GetComponent<TMP_Text>() is TMP_Text caption)
+            lobbyButtonHints.Add(icon, new LobbyButtonHint(caption, icon, root));
+    }
+
+
     void SetHint(TMP_Text label, bool visible, string value, Gamepad pad, bool allowFade = true)
     {
         if (label == null) return;
         SetHintVisibility(label.gameObject, visible, allowFade);
         if (!visible) return;
+        RegisterLobbyHint(label);
         profile.ApplyIcons(label, pad);
         if (label.text != value) LocaleTMPFontGuard.SetText(label, value);
     }
@@ -2999,7 +3104,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         else if (scope.rewardPanel != null || scope.useWestForPrimary)
         {
             bool visible = !UsingGamepadPointer && !IsInBattleMenu && pendingConfirmation == null &&
-                scope.WestActionButton != null;
+                AvailableWestAction != null;
             SetHint(scope.primaryHint, visible, profile.Icon(profile.MainAction, pad), pad, allowFade: false);
         }
         else if (scope.primaryHint != null)
@@ -3063,7 +3168,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (prompt != null)
         {
             if (scope.confirmOnly)
-                SetHint(prompt, scope.Visible && !scope.hidePrompt, profile.Icon(profile.Confirm, pad), pad, allowFade: false);
+                SetHint(prompt, scope.Visible && !scope.hidePrompt, profile.Icon(profile.Confirm, pad) + " " + PadLabel("확인"), pad, allowFade: false);
             else if (IsInBattleMenu)
                 RefreshBattleMenuPrompt(pad);
             else if (showPrompt && onlyBattleMenuHint)

@@ -68,6 +68,16 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     private bool previouslyUnlockedByDebug;
     private bool previouslyUnlockedCrafting;
     private GameObject selectedTargetPanel;
+    internal Button LastOpenedIcon { get; private set; }
+
+    internal bool CanOpenShortcut(Button icon)
+    {
+        if (icon == null || shortcuts == null) return false;
+        foreach (var entry in shortcuts)
+            if (entry != null && entry.iconButton == icon)
+                return entry.targetPanel != null && LobbyFeatureLocks.IsUnlocked(entry.feature);
+        return false;
+    }
     private bool readySelected;
 
     private void OnEnable()
@@ -335,6 +345,8 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
                     LocalizationSettings.SelectedLocale);
             }
 
+            if (LobbyPositionSharedModalBackground.IsPanelPresented(targetPanel))
+                LastOpenedIcon = entry.iconButton;
             selectedTargetPanel = targetPanel;
             RefreshShortcutVisuals(true);
             return;
