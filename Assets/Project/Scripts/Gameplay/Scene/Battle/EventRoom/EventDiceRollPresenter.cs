@@ -47,7 +47,8 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private Coroutine rollRoutine;
     private Coroutine presenterFadeRoutine;
-    private Vector3? presenterBaseScale;
+    // RollButton을 제외한 직계 자식의 원래 위치와 크기. 등장/퇴장 스케일 연출에만 쓴다.
+    private List<(Transform target, Vector3 position, Vector3 scale)> scaledChildren;
     [SerializeField, Range(0.5f, 1f)] private float hiddenScaleRatio = 0.85f;
     private CanvasGroup rollButtonCanvasGroup;
     private CanvasGroup presenterCanvasGroup;
@@ -682,9 +683,34 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
             return;
 
         presenterCanvasGroup.alpha = Mathf.Clamp01(alpha);
+        ApplyContentScale(Mathf.Lerp(hiddenScaleRatio, 1f, alpha));
+    }
+
+    // 패널 중심을 기준으로 내용만 확대/축소하고, RollButton은 제자리에 둔다.
+    private void ApplyContentScale(float ratio)
+    {
         // 비활성 패널은 Awake 전에 HideImmediate가 호출될 수 있다.
-        presenterBaseScale ??= transform.localScale;
-        transform.localScale = presenterBaseScale.Value * Mathf.Lerp(hiddenScaleRatio, 1f, alpha);
+        if (scaledChildren == null)
+        {
+            EnsureReferences();
+            scaledChildren = new List<(Transform target, Vector3 position, Vector3 scale)>();
+            foreach (Transform child in transform)
+            {
+                if (rollButton != null && rollButton.transform.IsChildOf(child))
+                    continue;
+
+                scaledChildren.Add((child, child.localPosition, child.localScale));
+            }
+        }
+
+        foreach ((Transform target, Vector3 position, Vector3 scale) in scaledChildren)
+        {
+            if (target == null)
+                continue;
+
+            target.localPosition = position * ratio;
+            target.localScale = scale * ratio;
+        }
     }
 
     private void EnsureParentHierarchyActive()

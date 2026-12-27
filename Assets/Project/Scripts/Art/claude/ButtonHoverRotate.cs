@@ -23,6 +23,9 @@ public class ButtonHoverRotate : MonoBehaviour, IPointerEnterHandler, IPointerEx
     [Tooltip("패드 턴 종료 홀드 진행도에 맞춰 돌립니다.")]
     [SerializeField] private bool followGamepadEndTurnHold = true;
 
+    [Tooltip("패드 홀드 게이지 이미지입니다. 연결하면 채워진 만큼 돌아갑니다. (비워 두면 사용 안 함)")]
+    [SerializeField] private Image gamepadHoldFill;
+
     private Button button;
     private GamepadBattleNavigation battleNavigation;
     private float[] baseAngles;
@@ -61,6 +64,9 @@ public class ButtonHoverRotate : MonoBehaviour, IPointerEnterHandler, IPointerEx
             if (battleNavigation != null)
                 holdProgress = battleNavigation.EndTurnHoldProgress;
         }
+
+        if (gamepadHoldFill != null && GamepadNavigationRouter.UsingGamepad)
+            holdProgress = Mathf.Max(holdProgress, gamepadHoldFill.fillAmount);
 
         if (holdProgress > 0f)
         {

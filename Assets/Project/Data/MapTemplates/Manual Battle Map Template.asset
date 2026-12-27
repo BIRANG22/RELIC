@@ -326,8 +326,8 @@ MonoBehaviour:
       LayerBackgrounds: []
     recoveryItemId: Item_101
     firstRecoveryBoss:
-      MapId: Map_119
+      MapId: Map_118
       Weight: 50
-      Background: {fileID: 6709005105554407538, guid: b2914920172680f41b0e9e128c99b97d, type: 3}
+      Background: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
     demoLastVisibleLayer: 8
     demoLastPlayableLayer: 8
