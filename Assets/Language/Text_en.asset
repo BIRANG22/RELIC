@@ -546,7 +546,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631979
-    m_Localized: Amplification
+    m_Localized: Boost
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631980
@@ -1097,12 +1097,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797724
-    m_Localized: Amplification for specified turn
+    m_Localized: Boost for specified turn
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797725
     m_Localized: At the start of the specified turn, gain the specified amount of
-      Amplification.
+      Boost.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797726
@@ -1133,30 +1133,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797732
-    m_Localized: Amplification if designated slots are empty
+    m_Localized: Boost if designated slots are empty
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797733
     m_Localized: If all slots included in the mask are empty, gain the specified
-      amount of Amplification.
+      amount of Boost.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797734
-    m_Localized: Amplification with only one Attack Memory
+    m_Localized: Boost with only one Attack Memory
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797735
     m_Localized: If there is only one registered attack type Memory, you will receive
-      Amplification equal to the value.
+      Boost equal to the value.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797736
-    m_Localized: Attack count condition amplification
+    m_Localized: Attack count condition Boost
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797737
     m_Localized: If the number of registered attack-type Memories meets or exceeds
-      the threshold, gain the specified amount of Amplification.
+      the threshold, gain the specified amount of Boost.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915728797738
@@ -1531,12 +1531,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510657
-    m_Localized: Amplification at maximum Karma
+    m_Localized: Boost at maximum Karma
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510658
-    m_Localized: When Karma reaches the maximum, you gain Amplification equal to
-      the value at the start of the next turn.
+    m_Localized: When Karma reaches the maximum, you gain Boost equal to the value
+      at the start of the next turn.
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510659
@@ -1612,11 +1612,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510675
-    m_Localized: 'Fragment: Linked Memory Amplification'
+    m_Localized: 'Fragment: Linked Memory Boost'
     m_Metadata:
       m_Items: []
   - m_Id: 10185974310510676
-    m_Localized: "Changes the Amplification granted by the linked Memory by the Fragment\u2019s
+    m_Localized: "Changes the Boost granted by the linked Memory by the Fragment\u2019s
       value."
     m_Metadata:
       m_Items: []
@@ -2130,7 +2130,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423297
-    m_Localized: Backstab
+    m_Localized: Blindside
     m_Metadata:
       m_Items: []
   - m_Id: 17507550995423298
@@ -2715,11 +2715,11 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 21894353340866567
     m_Localized: Lose 3 HP at the start of each turn and gain the specified amount
-      of Amplification.
+      of Boost.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866568
-    m_Localized: At the start of each turn, lose 3 HP and gain {ValueRate1} Amplification.
+    m_Localized: At the start of each turn, lose 3 HP and gain {ValueRate1} Boost.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866569
@@ -5283,7 +5283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34940494127800340
-    m_Localized: Amplify increases the damage of attack memories by its value.
+    m_Localized: Boost increases the damage of attack memories by its value.
     m_Metadata:
       m_Items: []
   - m_Id: 34940494127800341
