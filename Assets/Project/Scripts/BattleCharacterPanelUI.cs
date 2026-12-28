@@ -955,9 +955,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
         for (int i = 0; i < PartySlotCount && i < partyChoiceImages.Length; i++)
             BindShortcutKeyLabel(partyChoiceImages[i]?.transform, BattleKeyboardShortcutBindings.GetCharacterAction(i));
 
-        // CharHUD/Char0N/Choice 바로 아래로 옮겨진 Key/KeyText도 캐릭터 단축키(1~3) 표시에 연결합니다.
+        // 지도와 휴식 HUD로 전환해도 전투 단축키는 전투 HUD에 연결해 둔다.
         for (int i = 0; i < PartySlotCount; i++)
-            BindShortcutKeyLabel(FindPath(partySlots[i]?.Root, "Choice"), BattleKeyboardShortcutBindings.GetCharacterAction(i));
+        {
+            Transform choice = battleHudRoot?.Find($"Char0{i + 1}/Choice") ?? FindPath(partySlots[i]?.Root, "Choice");
+            BindShortcutKeyLabel(choice, BattleKeyboardShortcutBindings.GetCharacterAction(i));
+        }
     }
 
     private void BindShortcutKeyLabel(Transform root, BattleShortcutAction action)
@@ -969,6 +972,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void RefreshShortcutKeyLabels()
     {
+        hintsDuringExecution = isBattleExecutionInProgress;
         bool usingGamepad = GamepadNavigationRouter.UsingGamepad;
         bool hideGamepadHints = usingGamepad && GamepadNavigationRouter.AreControlHintsSuppressed;
         var pad = UnityEngine.InputSystem.Gamepad.current;
@@ -985,6 +989,29 @@ public class BattleCharacterPanelUI : MonoBehaviour
             if (keyGroup.activeSelf != showKey) keyGroup.SetActive(showKey);
 
             string label = usingGamepad ? string.Empty : BattleKeyboardShortcutBindings.GetDisplayName(pair.Value);
+            int partyIndex = (int)pair.Value - (int)BattleShortcutAction.Character01;
+            if (partyIndex >= 0 && partyIndex < PartySlotCount)
+            {
+                Texture2D texture = usingGamepad && profile != null ? profile.PartyDirection(pad, partyIndex) : null;
+                Transform icon = keyGroup.transform.Find("PartyDirection");
+                if (texture != null && icon == null)
+                {
+                    var image = new GameObject("PartyDirection", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                    image.gameObject.layer = pair.Key.gameObject.layer;
+                    image.raycastTarget = false;
+                    image.rectTransform.SetParent(keyGroup.transform, false);
+                    image.rectTransform.anchoredPosition = pair.Key.rectTransform.localPosition;
+                    image.rectTransform.sizeDelta = new Vector2(26f, 26f);
+                    icon = image.transform;
+                }
+                if (icon != null)
+                {
+                    icon.gameObject.SetActive(texture != null);
+                    if (texture != null) icon.GetComponent<RawImage>().texture = texture;
+                }
+                if (usingGamepad && texture == null)
+                    label = partyIndex == 0 ? "←" : partyIndex == 1 ? "↑" : "→";
+            }
             if (usingGamepad && timelineArrow)
             {
                 GamepadButton button = timelineLeft ? GamepadButton.LeftShoulder : GamepadButton.RightShoulder;
@@ -1746,7 +1773,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             ?? FindPath(root, "Resources/Name/Nametext")?.GetComponent<TMP_Text>()
             ?? FindPath(root, "Resources/Name/NameText")?.GetComponent<TMP_Text>();
         view.StatusContent = FindPath(root, "Resources/StatusEffect/Content");
-        view.StatusBack = FindDirectChild(root, "Back") as RectTransform;
+        view.StatusBack = (FindDirectChild(root, "Background") ?? FindDirectChild(root, "Back")) as RectTransform;
         Transform runeRoot = FindDirectChild(root, "Rune");
         view.RuneRoot = runeRoot as RectTransform;
         view.RuneCanvasGroup = runeRoot != null ? runeRoot.GetComponent<CanvasGroup>() : null;
@@ -3731,6 +3758,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
     }
 
     private bool hintsUsingGamepad;
+    private bool hintsDuringExecution;
+    private GamepadControlProfile hintProfile;
     private bool gamepadHintsSuppressed;
     private UnityEngine.InputSystem.Gamepad hintGamepad;
 
@@ -3756,9 +3785,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
         bool usingGamepad = GamepadNavigationRouter.UsingGamepad;
         bool suppressed = usingGamepad && GamepadNavigationRouter.AreControlHintsSuppressed;
         var pad = usingGamepad ? UnityEngine.InputSystem.Gamepad.current : null;
-        if (hintsUsingGamepad == usingGamepad && gamepadHintsSuppressed == suppressed && hintGamepad == pad)
+        var profile = usingGamepad ? GamepadNavigationRouter.ActiveProfile : null;
+        if (hintsUsingGamepad == usingGamepad && gamepadHintsSuppressed == suppressed && hintGamepad == pad &&
+            hintsDuringExecution == isBattleExecutionInProgress && hintProfile == profile)
             return;
 
+        hintProfile = profile;
         hintsUsingGamepad = usingGamepad;
         gamepadHintsSuppressed = suppressed;
         hintGamepad = pad;

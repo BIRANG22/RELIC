@@ -136,7 +136,13 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         if (eventData.button == PointerEventData.InputButton.Left)
-            SetOpen(!panel.activeSelf);
+            ToggleLog();
+    }
+
+    internal void ToggleLog()
+    {
+        Initialize();
+        SetOpen(!panel.activeSelf);
     }
 
     private void SetOpen(bool open)

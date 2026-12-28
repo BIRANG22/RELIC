@@ -244,6 +244,12 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         RefreshSlotTooltip();
     }
 
+    internal void SetGamepadTooltipVisible(bool visible)
+    {
+        suppressHoveredTooltip = !visible;
+        RefreshSlotTooltip();
+    }
+
     private void RefreshSlotTooltip()
     {
         string itemId = hoveredSlot?.TooltipItemId;

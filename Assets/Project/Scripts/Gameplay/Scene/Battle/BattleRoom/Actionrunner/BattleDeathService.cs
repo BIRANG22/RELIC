@@ -112,8 +112,32 @@ public class BattleDeathService
             spawned[i].transform.position = origins[i];
         }
 
+        // Keep grid occupancy and animation updates active during the split windup.
         if (emergeDelay > 0f)
-            yield return new WaitForSeconds(emergeDelay);
+        {
+            var hidden = new List<Renderer>();
+            try
+            {
+                foreach (MonsterUnit blob in spawned)
+                {
+                    if (blob == null) continue;
+                    if (blob.WorldHUD != null) blob.WorldHUD.ForceHideImmediately();
+                    foreach (Renderer part in blob.GetComponentsInChildren<Renderer>(true))
+                    {
+                        if (part.forceRenderingOff) continue;
+                        hidden.Add(part);
+                        part.forceRenderingOff = true;
+                    }
+                }
+                yield return new WaitForSeconds(emergeDelay);
+            }
+            finally
+            {
+                // Restore before the first arc step, without an extra visible frame.
+                foreach (Renderer part in hidden)
+                    if (part != null) part.forceRenderingOff = false;
+            }
+        }
 
         float elapsed = 0f;
         while (elapsed < travelDuration)

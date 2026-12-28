@@ -136,6 +136,19 @@ public class BattleRewardPanelUI : MonoBehaviour
         // Keeping the Inspector-defined transition intact preserves white hover.
     }
 
+    internal void CollectGamepadRewards(List<GameObject> targets)
+    {
+        if (!IsGamepadRewardFlowActive || autoGaining || pendingEquipmentReward || tutorialRewardIntroPending)
+            return;
+        foreach (var slot in activeSlots)
+        {
+            if (slot == null || slot.Reward == null || claimedRewards.Contains(slot.Reward)) continue;
+            var button = slot.GetComponentInChildren<Button>();
+            if (button != null && GamepadNavigationScope.IsUsable(button.gameObject))
+                targets.Add(button.gameObject);
+        }
+    }
+
     public Button SharedNextButton => gainButton;
     internal bool IsGamepadRewardFlowActive => rewardFlowActive && isActiveAndEnabled;
     internal Button GamepadNextButton => IsGamepadRewardFlowActive &&
