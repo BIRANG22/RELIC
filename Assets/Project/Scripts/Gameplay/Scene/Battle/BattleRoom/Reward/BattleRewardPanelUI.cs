@@ -1083,7 +1083,8 @@ public class BattleRewardPanelUI : MonoBehaviour
                         runtimeReward.SourceKey = BattleRewardResolver.GetLegacyBattleMemorySourceKey(
                             resume.MapId, runtimeReward.RewardId);
 
-                    BattleRewardSkillPanelUI.PrepareBattleSkillReward(runtimeReward);
+                    using (BattleNodeRandom.Rewards(map))
+                        SkillRewardRoller.PrepareBattleSkillReward(runtimeReward);
                     if (!string.Equals(reward.SourceKey, runtimeReward.SourceKey, StringComparison.Ordinal))
                     {
                         reward.SourceKey = runtimeReward.SourceKey;

@@ -1588,7 +1588,7 @@ public class BattleSceneController : MonoBehaviour
             mapRuntime.VisitedMapIds.Add(nodeKey);
 
         mapRuntimeStore.Set(mapRuntime);
-        CaptureRoomEntrySaveCheckpoint();
+        CaptureNewRoomEntry(entryNode);
         HideMapPanelImmediate();
 
         PrepareStageEntryPositionPanel();
@@ -2123,7 +2123,7 @@ public class BattleSceneController : MonoBehaviour
             mapRuntime.VisitedMapIds.Add(nodeKey);
 
         mapRuntimeStore.Set(mapRuntime);
-        CaptureRoomEntrySaveCheckpoint();
+        CaptureNewRoomEntry(nodeData);
 
         RelicTrace.Log(
             $"[BattleSceneController] Map Selected: " +
@@ -2234,7 +2234,7 @@ public class BattleSceneController : MonoBehaviour
             mapRuntime.VisitedMapIds.Add(nodeKey);
 
         mapRuntimeStore.Set(mapRuntime);
-        CaptureRoomEntrySaveCheckpoint();
+        CaptureNewRoomEntry(nextNode);
         HideMapPanelImmediate();
 
         RelicTrace.Log(
@@ -2769,7 +2769,7 @@ public class BattleSceneController : MonoBehaviour
             if (currentNode != null)
             {
                 forceNextBattleRoomLoad = IsBattleNode(currentNode);
-                CaptureRoomEntrySaveCheckpoint();
+                CaptureNewRoomEntry(currentNode);
                 if (keepingBattleActors) CleanupCompletedBattleRoom();
                 HideMapPanelImmediate();
                 HandleSelectedMap(currentNode);
@@ -2785,6 +2785,13 @@ public class BattleSceneController : MonoBehaviour
         CloseAllRooms();
         OpenMapPanelImmediate();
         UpdateLastActiveRoomState();
+    }
+
+    private void CaptureNewRoomEntry(GeneratedMapNodeData node)
+    {
+        if (IsBattleNode(node))
+            BattleNodeRandom.BeginCombat(mapRuntime);
+        CaptureRoomEntrySaveCheckpoint();
     }
 
     private void CaptureRoomEntrySaveCheckpoint()

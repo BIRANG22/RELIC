@@ -29,6 +29,19 @@ namespace Relic.Gameplay.Data
         public bool HasMapSeed;
         public int MapSeedId;
         public EventNodeRandomState EventRandom;
+        public RoomRandomState RoomRandom;
+
+        public RoomRandomState GetRoomRandom()
+        {
+            if (!HasMapSeed)
+                return null;
+
+            // The start room can open before a node has been selected.
+            if (RoomRandom == null || RoomRandom.NodeIndex != CurrentNodeIndex ||
+                RoomRandom.Shop == null || RoomRandom.Shop.State == 0)
+                RoomRandom = new RoomRandomState(MapSeedId, CurrentNodeIndex);
+            return RoomRandom;
+        }
 
         public EventNodeRandomState GetEventRandom()
         {
@@ -55,6 +68,65 @@ namespace Relic.Gameplay.Data
         public ExpeditionRouteState ExpeditionRoute;
     }
 
+    [Serializable]
+    public sealed class RoomRandomState
+    {
+        public int NodeIndex;
+        public BattleRandomState Shop = new();
+        public BattleRandomState Meditation = new();
+        public BattleRandomState FillSlots = new();
+        public BattleRandomState StartRelics = new();
+        public BattleRandomState StartSkills = new();
+        public BattleRandomState StartCards = new();
+        public BattleRandomState ShopCards = new();
+
+        public RoomRandomState() { }
+
+        public RoomRandomState(int mapSeed, int nodeIndex)
+        {
+            NodeIndex = nodeIndex;
+            Shop.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x53484F50u));
+            Meditation.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x4D454449u));
+            FillSlots.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x46494C4Cu));
+            StartRelics.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x5352454Cu));
+            StartSkills.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x53534B4Cu));
+            StartCards.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x53435244u));
+            ShopCards.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x53484344u));
+        }
+    }
+
+    public static class BattleNodeRandom
+    {
+        internal static int Seed(int mapSeed, int nodeIndex, uint stream)
+        {
+            uint key = unchecked((uint)mapSeed + (uint)nodeIndex * 0x9E3779B9u);
+            return Mix(key ^ stream);
+        }
+
+        // Mix nearby node IDs before the first xorshift draw.
+        private static int Mix(uint value)
+        {
+            unchecked
+            {
+                value = (value ^ (value >> 16)) * 0x7FEB352Du;
+                value = (value ^ (value >> 15)) * 0x846CA68Bu;
+                return (int)(value ^ (value >> 16));
+            }
+        }
+
+        // Only on a new entry. Continue restores the checkpoint's full random state.
+        public static void BeginCombat(MapRuntimeData map)
+        {
+            if (map?.HasMapSeed == true && map.CurrentNodeIndex >= 0)
+                BattleRandom.SetSeed(Seed(map.MapSeedId, map.CurrentNodeIndex, 0x46494748u));
+        }
+
+        public static BattleRandom.MapScope Rewards(MapRuntimeData map) =>
+            map?.HasMapSeed == true && map.CurrentNodeIndex >= 0
+                ? new BattleRandom.MapScope(Seed(map.MapSeedId, map.CurrentNodeIndex, 0x4C4F4F54u))
+                : default;
+    }
+
     // The route only advances. Chained choices on the same node share these saved streams.
     [Serializable]
     public sealed class EventNodeRandomState
@@ -71,22 +143,10 @@ namespace Relic.Gameplay.Data
         public EventNodeRandomState(int mapSeed, int nodeIndex)
         {
             NodeIndex = nodeIndex;
-            uint key = unchecked((uint)mapSeed + (uint)nodeIndex * 0x9E3779B9u);
-            Rewards.Reset(Mix(key ^ 0x52455744u));
-            Dice.Reset(Mix(key ^ 0x44494345u));
-            Coin.Reset(Mix(key ^ 0x434F494Eu));
-            Chance.Reset(Mix(key ^ 0x52415445u));
-        }
-
-        // Mix nearby node IDs before the first xorshift draw.
-        private static int Mix(uint value)
-        {
-            unchecked
-            {
-                value = (value ^ (value >> 16)) * 0x7FEB352Du;
-                value = (value ^ (value >> 15)) * 0x846CA68Bu;
-                return (int)(value ^ (value >> 16));
-            }
+            Rewards.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x52455744u));
+            Dice.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x44494345u));
+            Coin.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x434F494Eu));
+            Chance.Reset(BattleNodeRandom.Seed(mapSeed, nodeIndex, 0x52415445u));
         }
 
         public static int RewardIndex(MapRuntimeData map, int count) =>

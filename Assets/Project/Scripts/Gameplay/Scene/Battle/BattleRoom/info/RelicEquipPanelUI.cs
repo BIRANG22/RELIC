@@ -197,7 +197,8 @@ public class RelicEquipPanelUI : MonoBehaviour
             DataManager.Instance.RelicDatabase
         );
 
-        if (service.EquipRelic(characterId, relicSlotIndex, relicId))
+        var map = context.IsLobby ? null : DataManager.Instance.MapRuntimeStore?.Get();
+        if (service.EquipRelic(characterId, relicSlotIndex, relicId, map))
         {
             ResetSelectionState();
             Refresh();

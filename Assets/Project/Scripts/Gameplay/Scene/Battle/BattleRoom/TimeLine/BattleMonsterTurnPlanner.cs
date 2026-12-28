@@ -1898,11 +1898,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
 
     private BattleDirection GetDirectionToNearestPlayer(int originGridIndex)
     {
-        BattleCharacter[] players =
-            Object.FindObjectsByType<BattleCharacter>(
-                FindObjectsInactive.Exclude,
-                FindObjectsSortMode.None
-            );
+        BattleCharacter[] players = MonsterAIBase.FindPlayersInStableOrder();
 
         if (players == null || players.Length <= 0)
             return BattleDirection.Left;
@@ -1948,11 +1944,7 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
     }
     private BattleDirection GetDirectionToNearestPlayer(MonsterUnit monsterUnit)
     {
-        BattleCharacter[] players =
-            Object.FindObjectsByType<BattleCharacter>(
-                FindObjectsInactive.Exclude,
-                FindObjectsSortMode.None
-            );
+        BattleCharacter[] players = MonsterAIBase.FindPlayersInStableOrder();
 
         if (players == null || players.Length <= 0)
             return BattleDirection.Left;

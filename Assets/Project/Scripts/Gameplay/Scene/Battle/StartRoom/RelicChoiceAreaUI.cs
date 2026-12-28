@@ -493,9 +493,11 @@ public class RelicChoiceAreaUI : MonoBehaviour
             return false;
         }
 
+        var room = DataManager.Instance.MapRuntimeStore?.Get()?.GetRoomRandom();
+        var random = new BattleSkillRewardRandom(room?.StartSkills);
         for (int i = 0; i < rewardCount; i++)
         {
-            int selectedIndex = BattleRandom.Range(0, candidates.Count);
+            int selectedIndex = random.Range(0, candidates.Count);
             SkillMasterData skill = candidates[selectedIndex];
             candidates.RemoveAt(selectedIndex);
 
@@ -503,7 +505,9 @@ public class RelicChoiceAreaUI : MonoBehaviour
                 continue;
 
             string skillId = skill.SkillId.Trim();
-            rewards.Add(CreateSkillReward(skill, GetSkillSprite(skillId, skill)));
+            var reward = CreateSkillReward(skill, GetSkillSprite(skillId, skill));
+            SkillRewardRoller.PrepareRoomOffers(reward, room?.StartCards);
+            rewards.Add(reward);
             StartRoomSkillRewardSelectionUtility.AddSkillAndPair(unavailableSkillIds, skillId);
         }
 
@@ -710,9 +714,10 @@ public class RelicChoiceAreaUI : MonoBehaviour
 
     private void Shuffle(List<string> list)
     {
+        var random = new BattleSkillRewardRandom(DataManager.Instance?.MapRuntimeStore?.Get()?.GetRoomRandom()?.StartRelics);
         for (int i = 0; i < list.Count; i++)
         {
-            int randomIndex = Relic.Gameplay.Battle.BattleRandom.Range(i, list.Count);
+            int randomIndex = random.Range(i, list.Count);
             (list[i], list[randomIndex]) = (list[randomIndex], list[i]);
         }
     }

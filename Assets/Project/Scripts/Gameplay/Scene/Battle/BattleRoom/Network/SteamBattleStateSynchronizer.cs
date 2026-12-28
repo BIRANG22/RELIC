@@ -1126,7 +1126,8 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
                 DataManager.Instance.RelicDatabase).EquipRelic(
                     command.characterId,
                     command.slotIndex,
-                    command.itemId),
+                    command.itemId,
+                    DataManager.Instance.MapRuntimeStore?.Get()),
             BattleNetworkCommandType.UnequipRelic => new RelicEquipService(
                 DataManager.Instance.CharacterRuntimeStore,
                 battleRuntime.OwnedRelicIds,

@@ -428,9 +428,6 @@ public class BattleResultChecker : MonoBehaviour
 
         RelicTrace.Log($"[BattleResultChecker] ResolvedRewardCount:{rewards.Count}");
 
-        foreach (BattleRewardData reward in rewards)
-            BattleRewardSkillPanelUI.PrepareBattleSkillReward(reward);
-
         ResumeData resume = CreateBattleRewardResume(rewards);
         var scene = Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
         scene?.CaptureRewardLog(resume);

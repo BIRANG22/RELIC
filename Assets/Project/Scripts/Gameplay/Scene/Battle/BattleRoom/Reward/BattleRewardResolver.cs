@@ -9,6 +9,8 @@ public class BattleRewardResolver : MonoBehaviour
 {
     public List<BattleRewardData> Resolve(IReadOnlyList<MonsterRuntimeData> monsters)
     {
+        // Resolve drops and their playable card choices before saving or showing the panel.
+        using var rewardRandom = BattleNodeRandom.Rewards(DataManager.Instance?.MapRuntimeStore?.Get());
         List<BattleRewardData> rewards = new();
 
         RelicTrace.Log($"[BattleRewardResolver] Resolve Start / MonsterCount:{monsters?.Count ?? 0}");
@@ -66,6 +68,8 @@ public class BattleRewardResolver : MonoBehaviour
         MergeDuplicateItemRewards(rewards);
         AddQuestClearRewards(rewards);
         NormalizeQuestItemRewards(rewards);
+        foreach (BattleRewardData reward in rewards)
+            SkillRewardRoller.PrepareBattleSkillReward(reward);
 
         return rewards;
     }

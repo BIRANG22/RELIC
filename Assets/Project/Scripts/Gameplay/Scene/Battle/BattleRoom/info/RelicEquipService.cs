@@ -28,7 +28,7 @@ namespace Relic.Gameplay.Data
             this.relicDatabase = relicDatabase;
         }
 
-        public bool EquipRelic(string characterId, int slotIndex, string relicId)
+        public bool EquipRelic(string characterId, int slotIndex, string relicId, MapRuntimeData map = null)
         {
             if (string.IsNullOrWhiteSpace(characterId))
                 return false;
@@ -69,7 +69,7 @@ namespace Relic.Gameplay.Data
 
             character.EquippedRelicIds[slotIndex] = relicId;
             RemoveAllOwnedRelic(relicId);
-            FillEmptySlotsOnEquip(character, relicId, relicDatabase);
+            FillEmptySlotsOnEquip(character, relicId, relicDatabase, map);
 
             if (slotIndex == ActiveRelicRuntimeUtility.ActiveRelicSlotIndex)
                 ResetActiveRelicUsesForEquippedRelic(character, relicId);
@@ -77,7 +77,8 @@ namespace Relic.Gameplay.Data
             return true;
         }
 
-        public static void FillEmptySlotsOnEquip(CharacterRuntimeData character, string relicId, RelicDatabase relicDatabase)
+        public static void FillEmptySlotsOnEquip(CharacterRuntimeData character, string relicId,
+            RelicDatabase relicDatabase, MapRuntimeData map = null)
         {
             if (character == null || relicDatabase == null || !relicDatabase.TryGet(relicId, out RelicData equipped)) return;
             EnsureRelicSlots(character);
@@ -93,12 +94,13 @@ namespace Relic.Gameplay.Data
                 candidates.Add(relic.FragmentId);
             }
             candidates.Sort(System.StringComparer.Ordinal);
+            var random = new BattleSkillRewardRandom(map?.GetRoomRandom()?.FillSlots);
             for (int slot = 0; slot < character.EquippedRelicIds.Length && candidates.Count > 0; slot++)
             {
                 if (slot == ActiveRelicRuntimeUtility.ActiveRelicSlotIndex ||
                     global::BattleErosionEffectService.IsRelicSlotLocked(slot) ||
                     !string.IsNullOrWhiteSpace(character.EquippedRelicIds[slot])) continue;
-                int index = Relic.Gameplay.Battle.BattleRandom.Range(0, candidates.Count);
+                int index = random.Range(0, candidates.Count);
                 character.EquippedRelicIds[slot] = candidates[index];
                 candidates.RemoveAt(index);
             }
