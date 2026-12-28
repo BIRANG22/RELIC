@@ -691,7 +691,7 @@ public class SkillUpgradePanel : MonoBehaviour
         string safeName = string.IsNullOrWhiteSpace(upgradedSkillName)
             ? GameLocalization.Get("common.skill")
             : upgradedSkillName;
-        BattleWarningUI.ShowMessage(GameLocalization.Format("battle.skill_upgraded", safeName));
+        BattleWarningUI.ShowNotice(GameLocalization.Format("battle.skill_upgraded", safeName));
     }
 
     private void ClearSkillInfoTexts()

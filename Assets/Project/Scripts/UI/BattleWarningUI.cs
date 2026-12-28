@@ -107,6 +107,23 @@ public class BattleWarningUI : MonoBehaviour
         if (SettingWarningUI.ShowMessage(message, DefaultShowDuration))
             return;
 
+        ShowFallback(message);
+    }
+
+    // 경고가 아닌 안내 문구를 경고음 없이 표시합니다.
+    public static void ShowNotice(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return;
+
+        if (SettingWarningUI.ShowNotice(message, DefaultShowDuration))
+            return;
+
+        ShowFallback(message);
+    }
+
+    private static void ShowFallback(string message)
+    {
         BattleWarningUI warningUI = Instance;
 
         if (warningUI == null)
