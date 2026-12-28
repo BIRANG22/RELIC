@@ -34,7 +34,6 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     [SerializeField] private bool enableRightTriggerBattleMenu = false;
     private GamepadBattleNavigation cachedBattleNavigation;
     private TMP_Text partyPreviousHint, partyNextHint;
-    private float pendingPartyLeft = -1f;
 
     [System.Serializable]
     private sealed class BattleMenuTarget
@@ -427,20 +426,17 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             return;
         }
 
-        bool scrollingLog = leftTriggerHeld && CanScrollBattleLog;
-        if (scrollingLog && Mathf.Abs(stickInput.y) > profile.deadzone)
-            pendingPartyLeft = -1f;
+        bool scrollingLog = CanScrollBattleLog;
         if (scrollingLog)
         {
             battleLog.ScrollWithStick(stickInput.y, profile.deadzone);
-            // Reserve the stick for the log while keeping D-pad shortcuts available.
-            stickInput = Vector2.zero;
-            moveInput = dpadInput;
+            stickInput.y = 0f;
+            moveInput = stickInput + dpadInput;
             horizontalInput = moveInput.x;
             direction = Quantize(moveInput, profile.deadzone);
         }
 
-        if (HandleBattleHudShortcuts(pad, triggerPressed ? characterDirection : 0, scrollingLog))
+        if (HandleBattleHudShortcuts(pad, triggerPressed ? characterDirection : 0))
         {
             RefreshBattleMenuHint(pad);
             return;
@@ -458,7 +454,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             if (scope.mapScroll != null)
             {
                 horizontalInput = stickInput.x;
-                direction = Quantize(stickInput, profile.deadzone);
+                direction = Quantize(new Vector2(stickInput.x, scrollingLog ? dpadInput.y : stickInput.y), profile.deadzone);
             }
             else if (scope.TryGetComponent<BattleHudMonsterTabContent>(out _))
                 direction.y = 0;
@@ -1426,7 +1422,6 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         HideLocalHints();
         focusedLobbyIcon = null;
         SetHover(null);
-        pendingPartyLeft = -1f;
         setupHeldSince = -1f;
         scope = nextScope;
         pendingConfirmation = null;
@@ -1460,7 +1455,6 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     {
         bool visible = UsingGamepad && !UsingGamepadPointer && !AreControlHintsSuppressed &&
             Gamepad.current != null && !OptionPanelUI.BlockGamepadNavigation && CanCycleParty;
-        if (!visible) pendingPartyLeft = -1f;
         UpdatePartyHint(ref partyPreviousHint, true, visible);
         UpdatePartyHint(ref partyNextHint, false, visible);
     }
@@ -1487,7 +1481,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         SetHint(hint, visible, visible ? profile.Icon(trigger, Gamepad.current) : "", Gamepad.current, allowFade: false);
     }
 
-    bool HandleBattleHudShortcuts(Gamepad pad, int triggerDirection, bool scrollingLog)
+    bool HandleBattleHudShortcuts(Gamepad pad, int triggerDirection)
     {
         BattleHudTabGroup hudTabs = BattleHudTabGroup.Current;
         if (pad == null || hudTabs == null || !hudTabs.isActiveAndEnabled) return false;
@@ -1499,28 +1493,12 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             cachedBattleNavigation = FindFirstObjectByType<GamepadBattleNavigation>();
         GamepadBattleNavigation battleNav = cachedBattleNavigation;
         bool targeting = battleNav != null && battleNav.Targeting;
-        if (CanCycleParty)
+        if (CanCycleParty && triggerDirection != 0)
         {
-            // With the log open, defer LT until release so scrolling never changes the party.
-            if (triggerDirection < 0 && CanScrollBattleLog)
-            {
-                pendingPartyLeft = scrollingLog && Mathf.Abs(pad.leftStick.ReadValue().y) > profile.deadzone
-                    ? -1f : Time.unscaledTime;
-                triggerDirection = 0;
-            }
-            if (triggerDirection > 0) pendingPartyLeft = -1f;
-            if (pendingPartyLeft >= 0f && !leftTriggerHeld)
-            {
-                if (Time.unscaledTime - pendingPartyLeft < 0.3f) triggerDirection = -1;
-                pendingPartyLeft = -1f;
-            }
-            if (triggerDirection != 0)
-            {
-                HideGamepadPointer();
-                if (battleNav.characters.SelectNextPartyCharacter(triggerDirection) && hudTabs.CurrentIndex != 0)
-                    hudTabs.Show(0);
-                return true;
-            }
+            HideGamepadPointer();
+            if (battleNav.characters.SelectNextPartyCharacter(triggerDirection) && hudTabs.CurrentIndex != 0)
+                hudTabs.Show(0);
+            return true;
         }
         if (scope != null && scope.battle == null && battleNav != null &&
             !(UsingGamepadPointer && pad.rightStickButton.wasPressedThisFrame) &&
@@ -1704,25 +1682,21 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     private bool HandleRoomShortcuts(Gamepad pad)
     {
-        bool menuPressed = profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu));
-        if (!menuPressed)
+        var key = pad[profile.SetupAction];
+        bool menuPressed = key.wasPressedThisFrame;
+        bool canHold = RoomShortcutsAvailable && battleSettingButton != null &&
+            GamepadNavigationScope.IsUsable(battleSettingButton.gameObject) && !BattleSettingPanelUI.IsAnyPanelOpen();
+        if (canHold && menuPressed) setupHeldSince = Time.unscaledTime;
+        if (canHold && setupHeldSince >= 0f)
         {
-            if (!RoomShortcutsAvailable || battleSettingButton == null ||
-                !GamepadNavigationScope.IsUsable(battleSettingButton.gameObject) || BattleSettingPanelUI.IsAnyPanelOpen())
-            {
-                setupHeldSince = -1f;
-                return false;
-            }
-            var key = pad[profile.SetupAction];
-            if (key.wasPressedThisFrame) setupHeldSince = Time.unscaledTime;
-            if (setupHeldSince < 0f) return false;
             bool held = Time.unscaledTime - setupHeldSince >= SetupHoldDuration;
-            profile.ResolveSetupInput(!held && !key.isPressed);
-            if (!held)
-            {
-                if (!key.isPressed) setupHeldSince = -1f;
-                return false;
-            }
+            if (!held && key.isPressed) return false;
+            menuPressed = !held;
+        }
+        else if (!menuPressed)
+        {
+            setupHeldSince = -1f;
+            return false;
         }
         setupHeldSince = -1f;
         bool closingMenu = menuPressed && UIPanelButton.IsMenuPanelOpen &&
@@ -3348,7 +3322,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             focusFrame.gameObject.SetActive(false);
     }
 
-    private bool CanScrollBattleLog => !IsInBattleMenu && CanToggleBattleLog && battleLog.IsLogOpen;
+    private bool CanScrollBattleLog => !IsInBattleMenu && CanToggleBattleLog && battleLog.CanScroll;
 
     private bool CanToggleBattleLog =>
         battleLog != null && battleLog.isActiveAndEnabled && scope != null && scope.Visible &&
@@ -3639,7 +3613,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 {
                     text += "   " + profile.LeftStickHorizontalIcon(pad) + " " + PadLabel("지도 이동");
                     if (targets.Count > 0)
-                        text += "   " + profile.LeftStickVerticalIcon(pad) + " " + PadLabel("노드 선택");
+                        text += "   " + (CanScrollBattleLog ? profile.DpadVerticalIcon(pad) : profile.LeftStickVerticalIcon(pad)) + " " + PadLabel("노드 선택");
                     if (scope.CanToggleMapErosionList)
                         text += "   " + profile.Icon(profile.RegionAction, pad) + " " + PadLabel(scope.mapErosionList.IsErosionOpen ? "지도 보기" : "침식도 보기");
                 }
@@ -3656,7 +3630,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                     string movementIcon = isMonsterTab
                         ? profile.LeftStickHorizontalIcon(pad) + " / " + profile.DpadHorizontalIcon(pad)
                         : isBattleBag || scope.battle != null
-                        ? profile.LeftStickMovementIcon(pad) + " / " + profile.MovementIcon(pad)
+                        ? (CanScrollBattleLog ? profile.LeftStickHorizontalIcon(pad) : profile.LeftStickMovementIcon(pad)) + " / " + profile.MovementIcon(pad)
                         : scope.showHorizontalDpadHint || replacingSkill || IsChoosingReadyEquipmentTarget()
                         ? profile.DpadHorizontalIcon(pad)
                         : scope.showVerticalDpadHint ? profile.DpadVerticalIcon(pad) : profile.MovementIcon(pad);
@@ -3730,8 +3704,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                     (scope.battle.ShowingGamepadEffects ? " " + PadLabel("효과 끄기") : " " + PadLabel("효과 보기")) + StatusHoldPrompt(pad);
             }
             if (CanScrollBattleLog)
-                text += "   " + profile.Icon(GamepadButton.LeftTrigger, pad) + " + " +
-                    profile.LeftStickVerticalIcon(pad) + " " + PadLabel("로그 스크롤");
+                text += "   " + profile.LeftStickVerticalIcon(pad) + " " + PadLabel("로그 스크롤");
             if (prompt.text != text) LocaleTMPFontGuard.SetText(prompt, text);
         }
         if (focusFrame == null) return;

@@ -81,6 +81,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
     private readonly CanvasGroup[] ownerFadeGroups = new CanvasGroup[4];
     private readonly Vector3[] ownerRestScales = new Vector3[4];
     private float ownerVisibility = 1f;
+    private readonly bool[] ownerPulsing = new bool[4];
     private bool ownerIconsSuppressed;
     private GameObject ownerIconContainer;
     private bool ExecutionLocked => (cachedTurnExecutor != null && cachedTurnExecutor.IsExecuting) ||
@@ -161,6 +162,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
     private void OnEnable()
     {
+        Canvas.willRenderCanvases += UpdateOwnerPulse;
         BattleResultChecker.BattleFinished -= HandleBattleFinished;
         BattleResultChecker.BattleFinished += HandleBattleFinished;
         BattleTurnExecutor.BattleExecutionStarted += BeginOwnerFadeOut;
@@ -1183,6 +1185,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
 
     private void OnDisable()
     {
+        Canvas.willRenderCanvases -= UpdateOwnerPulse;
         BattleTurnExecutor.BattleExecutionStarted -= BeginOwnerFadeOut;
         BattleTurnExecutor.PlayerTurnReturned -= BeginOwnerFadeIn;
         if (cancelledOrderRoutine != null)
@@ -2577,7 +2580,7 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             {
                 GameObject root = ownerIconRootImages[i].gameObject;
                 ownerRestScales[i] = root.transform.localScale;
-                ownerFadeGroups[i] = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+                ownerFadeGroups[i] = root.TryGetComponent<CanvasGroup>(out var existing) ? existing : root.AddComponent<CanvasGroup>();
             }
             if (ownerIconImages[i] == null)
             {
@@ -2638,6 +2641,27 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             BeginOwnerFadeIn();
 
         AdvanceOwnerFade(Time.unscaledDeltaTime);
+    }
+
+    private void UpdateOwnerPulse()
+    {
+        var unit = BattleHudMonsterTabController.FocusedMonster;
+        var focused = unit != null && !ownerIconsSuppressed && !IsBattleEnded() ? unit.RuntimeData : null;
+        float scale = 1.125f - 0.125f * Mathf.Cos(Time.unscaledTime * (2f * Mathf.PI / 2.4f));
+        float fade = Mathf.Lerp(0.8f, 1f, Mathf.SmoothStep(0f, 1f, ownerVisibility));
+        for (int i = 0; i < ownerPulsing.Length; i++)
+        {
+            if (ownerIconRootImages == null || i >= ownerIconRootImages.Length) break;
+            var icon = ownerIconRootImages[i];
+            if (icon == null) continue;
+            var entry = i < ownerIconEntries.Count ? ownerIconEntries[i].Entry : null;
+            bool match = focused != null && !focused.IsDead && entry != null && entry.IsMonster &&
+                (ReferenceEquals(entry.MonsterRuntime, focused) ||
+                 (!string.IsNullOrEmpty(focused.RuntimeId) && entry.MonsterRuntimeId == focused.RuntimeId));
+            if (!match && !ownerPulsing[i]) continue;
+            ownerPulsing[i] = match;
+            icon.rectTransform.localScale = ownerRestScales[i] * (fade * (match ? scale : 1f));
+        }
     }
 
     private void AdvanceOwnerFade(float deltaTime)

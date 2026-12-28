@@ -452,10 +452,10 @@ public partial class OptionPanelUI
             capturingPadBinding == GamepadControlProfile.Binding.BattleLog ? "..." : gamepadProfile.Icon(gamepadProfile.LogAction, pad));
         SetControlGuideRow(panelActionGuide,
             LocalizedOptionText("로그 스크롤", "Scroll log", "ログスクロール", "滚动日志", "捲動紀錄", "Desplazar registro"),
-            gamepadProfile.Icon(GamepadButton.LeftTrigger, pad) + " + " + gamepadProfile.LeftStickVerticalIcon(pad));
+            gamepadProfile.LeftStickVerticalIcon(pad));
         SetControlGuideRow(fourthConsumableGuide,
             LocalizedOptionText("세팅 열기(홀드)", "Open setup (hold)", "編成を開く（長押し）", "打开配置（按住）", "開啟配置（按住）", "Abrir preparación (mantener)"),
-            capturingPadBinding == GamepadControlProfile.Binding.Cancel ? "..." : gamepadProfile.Icon(gamepadProfile.SetupAction, pad));
+            capturingPadBinding == GamepadControlProfile.Binding.Menu ? "..." : gamepadProfile.Icon(gamepadProfile.SetupAction, pad));
         if (shortcutRows != null)
         {
             for (int i = PadBindingRowCount + guideLabels.Length; i < shortcutRows.Length; i++)

@@ -27,11 +27,12 @@ public static class GamepadBindingPersistenceChecks
             Check(!profile.SetBinding(region, GamepadButton.LeftTrigger), "Log trigger conflict");
             profile.ResetBindings();
             Check(profile.GetBinding(region) == GamepadButton.LeftStick, "Region reset failed");
-            Check(profile.SetupAction == profile.Cancel, "Setup must use the cancel hold");
+            Check(profile.SetupAction == profile.GetBinding(GamepadControlProfile.Binding.Menu), "Setup must use menu hold");
             var log = GamepadControlProfile.Binding.BattleLog;
             var menu = GamepadControlProfile.Binding.Menu;
             Check(profile.SetBinding(log, GamepadButton.Start), "Log swap failed");
             Check(another.GetBinding(menu) == GamepadButton.Select && another.GetBinding(log) == GamepadButton.Start, "Menu swap did not persist");
+            Check(another.SetupAction == GamepadButton.Select, "Setup did not follow menu swap");
             Check(profile.SetBinding(menu, GamepadButton.Start), "Menu swap failed");
             Check(!profile.SetBinding(GamepadControlProfile.Binding.Menu, GamepadButton.LeftTrigger), "Log trigger was reassigned");
             profile.SetBinding(GamepadControlProfile.Binding.Confirm, GamepadButton.DpadUp);
