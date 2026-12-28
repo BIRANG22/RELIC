@@ -95,7 +95,7 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
     private int displayedScore;
     private Coroutine scoreRoutine;
     private Transform tooltipAnchor;
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects => GamepadNavigationRouter.LobbyEffectsEnabled;
     private CanvasGroup tooltipCanvasGroup;
     private Coroutine tooltipFadeRoutine;
 
@@ -354,15 +354,10 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     internal void ToggleGamepadEffects(GameObject selection)
     {
-        if (ShowingGamepadEffects)
-        {
-            ShowingGamepadEffects = false;
+        if (GamepadNavigationRouter.ToggleLobbyEffects())
+            UpdateGamepadEffects(selection);
+        else
             HideErosionTooltip();
-            return;
-        }
-
-        ShowingGamepadEffects = true;
-        UpdateGamepadEffects(selection);
     }
 
     internal void UpdateGamepadEffects(GameObject selection)
@@ -544,7 +539,6 @@ public sealed class ErosionDifficultyCatalogUI : MonoBehaviour
 
     private void HideErosionTooltipImmediate()
     {
-        ShowingGamepadEffects = false;
         tooltipAnchor = null;
 
         if (tooltipFadeRoutine != null)

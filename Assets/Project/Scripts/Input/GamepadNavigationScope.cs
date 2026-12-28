@@ -93,6 +93,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     {
         get
         {
+            // Reports cover battle tabs (80), but the pause menu (100) still takes precedence.
+            if (explorationResult != null) return Mathf.Max(priority, 90);
             if (HasActiveEventChoices)
                 foreach (var choice in eventChoiceRoot.GetComponentsInChildren<EventChoiceSlotUI>())
                     if (choice.GamepadButton != null && IsUsable(choice.GamepadButton.gameObject)) return eventChoicePriority;

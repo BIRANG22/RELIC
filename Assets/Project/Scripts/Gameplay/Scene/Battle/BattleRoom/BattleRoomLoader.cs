@@ -182,6 +182,14 @@ public class BattleRoomLoader : MonoBehaviour
         if (turnExecutor != null && !turnExecutor.CanAcceptPlayerInput)
             return;
 
+        KeyCode cycle = BattleKeyboardShortcutBindings.Get(BattleShortcutAction.CycleCharacter);
+        if (cycle != KeyCode.None && Input.GetKeyDown(cycle) && TutorialBattleSequence.IsBattleKeyboardInputAllowed(cycle))
+        {
+            EnsureBattleCharacterPanel();
+            if (battleCharacterPanel != null) battleCharacterPanel.SelectNextPartyCharacter();
+            return;
+        }
+
         for (int i = 0; i < 3; i++)
         {
             KeyCode key = BattleKeyboardShortcutBindings.GetCharacterKey(i);

@@ -302,7 +302,7 @@ public class Setting : MonoBehaviour
 
     private void OnDisable()
     {
-        ResetGamepadEffects();
+        HideGamepadEffects();
         if (characterSettingFadeCoroutine != null)
         {
             StopCoroutine(characterSettingFadeCoroutine);
@@ -721,26 +721,25 @@ public class Setting : MonoBehaviour
     internal GameObject GetAdjacentGamepadRune(IReadOnlyList<GameObject> targets, GameObject current, int direction)
         => runeSettingPanelScript != null ? runeSettingPanelScript.GetAdjacentGamepadRune(targets, current, direction) : null;
 
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects => GamepadNavigationRouter.LobbyEffectsEnabled;
 
     // Character changes can rebuild the focused slot outside pointer event dispatch.
     internal bool SuppressGamepadTooltip => !ShowingGamepadEffects &&
         (GamepadNavigationRouter.Dispatching ||
          (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer));
 
-    internal void ResetGamepadEffects() => ShowingGamepadEffects = false;
-
     internal void ToggleGamepadEffects(GameObject selection)
     {
-        ShowingGamepadEffects = !ShowingGamepadEffects;
-        if (ShowingGamepadEffects)
-        {
+        if (GamepadNavigationRouter.ToggleLobbyEffects())
             RefreshGamepadEffectTooltip(selection);
-            return;
-        }
+        else
+            HideGamepadEffects();
+    }
 
-        skillSettingPanelScript?.HideSkillTooltip(null);
-        runeSettingPanelScript?.HideRuneTooltip();
+    internal void HideGamepadEffects()
+    {
+        if (skillSettingPanelScript != null) skillSettingPanelScript.HideSkillTooltip(null);
+        if (runeSettingPanelScript != null) runeSettingPanelScript.HideRuneTooltip();
     }
 
     internal void RefreshGamepadEffectTooltip(GameObject selection)

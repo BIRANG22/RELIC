@@ -208,6 +208,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private GameObject activeSlotPreviewVfx;
     private int previewCharacterIndex = -1;
     private int previewSlotIndex = -1;
+    private BattleRelicSlotTooltipHover previewSelect;
 
 
 
@@ -1292,8 +1293,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         int selectedCharacter = -1;
         int selectedSlot = -1;
         if (current != null && !resolving && lockedEquipCharacterIndex < 0 &&
-            (itemIntroCoroutine == null || (firstTutorialRelicGuideActive && firstTutorialRelicEquipStep)) &&
-            slotPreviewVfxPrefab != null)
+            (itemIntroCoroutine == null || (firstTutorialRelicGuideActive && firstTutorialRelicEquipStep)))
         {
             for (int i = 0; i < entries.Length; i++)
             {
@@ -1323,12 +1323,18 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
             }
         }
 
-        if (selectedCharacter == previewCharacterIndex && selectedSlot == previewSlotIndex &&
-            activeSlotPreviewVfx != null)
-            return;
-
-        ClearSlotPreviewVfx();
+        bool sameSlot = selectedCharacter == previewCharacterIndex && selectedSlot == previewSlotIndex;
+        if (!sameSlot) ClearSlotPreviewVfx();
         if (selectedCharacter < 0 || selectedSlot < 0) return;
+
+        previewCharacterIndex = selectedCharacter;
+        previewSlotIndex = selectedSlot;
+        CharacterEntry target = entries[selectedCharacter];
+        previewSelect = target.tooltipHovers[selectedSlot];
+        if (previewSelect != null)
+            previewSelect.SetEquipPreview(GamepadNavigationRouter.IsGamepadFocused(target.root.transform));
+
+        if (slotPreviewVfxPrefab == null || activeSlotPreviewVfx != null) return;
         Transform slot = FindEquippedContentSlot(selectedCharacter, selectedSlot);
         if (slot == null) return;
         Canvas.ForceUpdateCanvases();
@@ -1341,12 +1347,12 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         activeSlotPreviewVfx.transform.localScale = slotPreviewVfxScale;
         activeSlotPreviewVfx.transform.SetAsLastSibling();
         activeSlotPreviewVfx.SetActive(true);
-        previewCharacterIndex = selectedCharacter;
-        previewSlotIndex = selectedSlot;
     }
 
     private void ClearSlotPreviewVfx()
     {
+        if (previewSelect != null) previewSelect.SetEquipPreview(false);
+        previewSelect = null;
         if (activeSlotPreviewVfx != null)
         {
             activeSlotPreviewVfx.SetActive(false);
@@ -1370,9 +1376,22 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         EquipTo(characterIndex);
     }
 
-    // 유물 슬롯 Line 색은 바꾸지 않습니다. (씬에 설정된 색을 그대로 씁니다.)
+    private Image focusedRelicLine;
+    private Color originalRelicLineColor;
+
     internal void SetGamepadRelicSlotHighlight(int characterIndex, int slotIndex, bool focused)
     {
+        if (characterIndex < 0 || characterIndex >= entries.Length) return;
+        var entry = entries[characterIndex];
+        if (entry == null || slotIndex < 0 || slotIndex >= entry.relicLines.Length) return;
+        Image line = entry.relicLines[slotIndex];
+        if (line == null) return;
+        if (focused ? focusedRelicLine == line : focusedRelicLine != line) return;
+        if (focusedRelicLine != null) focusedRelicLine.color = originalRelicLineColor;
+        focusedRelicLine = focused ? line : null;
+        if (!focused) return;
+        originalRelicLineColor = line.color;
+        line.color = new Color(1f, 1f, 1f, originalRelicLineColor.a);
     }
 
     internal void ShowEquippedRelicTooltip(RectTransform slot, string relicId)
@@ -1991,6 +2010,7 @@ public sealed class BattleRelicSlotTooltipHover : MonoBehaviour, IPointerEnterHa
     private string relicId;
     private bool isHovered;
     private bool hasGamepadFocus;
+    private GameObject slotSelect;
     private int characterIndex;
     private int slotIndex;
     public bool HasRelic => !string.IsNullOrWhiteSpace(relicId);
@@ -2001,12 +2021,30 @@ public sealed class BattleRelicSlotTooltipHover : MonoBehaviour, IPointerEnterHa
         characterIndex = character;
         slotIndex = index;
         slot = targetSlot;
+        slotSelect = slot.Find("Select")?.gameObject;
+        RefreshSlotSelect();
+    }
+
+    private bool equipPreview;
+
+    internal void SetEquipPreview(bool visible)
+    {
+        equipPreview = visible;
+        RefreshSlotSelect();
+    }
+
+    private void RefreshSlotSelect()
+    {
+        bool visible = HasRelic ? hasGamepadFocus : equipPreview;
+        if (slotSelect != null && slotSelect.activeSelf != visible)
+            slotSelect.SetActive(visible);
     }
 
     public void SetRelicId(string value)
     {
         if (string.Equals(relicId, value, StringComparison.Ordinal)) return;
         relicId = value;
+        RefreshSlotSelect();
         RefreshTooltip();
     }
 
@@ -2025,10 +2063,10 @@ public sealed class BattleRelicSlotTooltipHover : MonoBehaviour, IPointerEnterHa
     {
         isHovered = true;
         hasGamepadFocus = GamepadNavigationRouter.Dispatching && GamepadNavigationRouter.IsGamepadFocused(transform);
+        RefreshSlotSelect();
         if (hasGamepadFocus)
             panel?.SetGamepadRelicSlotHighlight(characterIndex, slotIndex, true);
-        else
-            panel?.SetRelicSlotHover(characterIndex, slotIndex, true);
+        panel?.SetRelicSlotHover(characterIndex, slotIndex, true);
         RefreshTooltip();
     }
 
@@ -2045,9 +2083,9 @@ public sealed class BattleRelicSlotTooltipHover : MonoBehaviour, IPointerEnterHa
         isHovered = false;
         if (hasGamepadFocus)
             panel?.SetGamepadRelicSlotHighlight(characterIndex, slotIndex, false);
-        else
-            panel?.SetRelicSlotHover(characterIndex, slotIndex, false);
+        panel?.SetRelicSlotHover(characterIndex, slotIndex, false);
         hasGamepadFocus = false;
+        RefreshSlotSelect();
         panel?.HideEquippedRelicTooltip();
     }
 

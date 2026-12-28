@@ -7,6 +7,7 @@ public class BattlePassiveSkillService
 {
     public static event System.Action<string, string> PassiveApplied;
 
+    private const string ElasticityId = "E_Elasticity";
     private const string PassiveLoseHpEffectId = "E_Passive_Lose_HP";
     private static readonly HashSet<string> appliedBattleStartPassives = new HashSet<string>();
 
@@ -187,6 +188,15 @@ public class BattlePassiveSkillService
                     runtime.StatusEffects = new List<StatusEffectRuntimeData>();
                 BattleEffectUtility.AddOrStackStatus(runtime.StatusEffects, effectId, finalStack);
             }
+            BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, runtime.CharacterId, effectId);
+            return;
+        }
+
+        // Unspent Elasticity survives passive refreshes until a qualifying multi-hit.
+        if (effectId == ElasticityId)
+        {
+            runtime.StatusEffects ??= new List<StatusEffectRuntimeData>();
+            BattleEffectUtility.AddOrStackStatus(runtime.StatusEffects, effectId, finalStack);
             BattleEffectInfoFeed.ShowPassiveGain(passiveSkill, finalStack, runtime.CharacterId, effectId);
             return;
         }
@@ -556,8 +566,13 @@ public class BattlePassiveSkillService
             if (status == null)
                 continue;
 
-            if (status.IsPassive)
-                runtime.StatusEffects.RemoveAt(i);
+            if (!status.IsPassive)
+                continue;
+
+            runtime.StatusEffects.RemoveAt(i);
+            // Migrate unspent stacks saved as temporary passives by older builds.
+            if (!runtime.IsDead && status.EffectId == ElasticityId && status.Stack > 0)
+                BattleEffectUtility.AddOrStackStatus(runtime.StatusEffects, ElasticityId, status.Stack);
         }
     }
 

@@ -1057,6 +1057,10 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
                 rect.pivot = new Vector2(0f, 0.5f);
             }
             slots.Add(slot);
+            // Leave room for the font ascender and descender on report tier labels.
+            if (ReferenceEquals(slots, hardModeSlots) &&
+                FindChildRecursive(slot.transform, "ValueText") is RectTransform tierLabel)
+                tierLabel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(25f, tierLabel.rect.height));
             if (ReferenceEquals(slots, acquiredItemSlots))
                 CacheAcquiredSlotImageColor(slot.transform, "Back");
         }
@@ -1239,8 +1243,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         int overlayIndex = 0;
         foreach (ExplorationResultCharacterRowUI row in characterRows)
         {
-            if (row == null || !row.isActiveAndEnabled || row.CurrentStatistics == null ||
-                row.StatisticsOverlayAnchor == null)
+            if (row == null || !row.isActiveAndEnabled || row.CurrentStatistics == null)
                 continue;
 
             if (overlayIndex == gamepadStatisticsOverlays.Count)
@@ -1259,7 +1262,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             if (!BindStatisticsOverlayValues(overlay, row.CurrentStatistics))
                 SetText(overlay.GetComponentInChildren<TMP_Text>(true),
                     ExplorationResultCharacterRowUI.BuildStatisticsTooltip(row.CurrentStatistics));
-            PositionStatisticsOverlay(overlay, row, row.StatisticsOverlayAnchor);
+            PositionStatisticsOverlay(overlay, row, row.StatisticsOverlayAnchor ?? (RectTransform)row.transform);
             overlay.SetAsLastSibling();
             overlay.gameObject.SetActive(true);
         }

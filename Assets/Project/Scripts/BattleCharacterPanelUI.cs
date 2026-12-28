@@ -14,7 +14,7 @@ public enum BattleShortcutAction
 {
     Move, Flip, Compound, Undo, Redo, Skill01, Skill02, Skill03, Skill04,
     Character01, Character02, Character03, TimelineLeft, TimelineRight, LegacyTimelineSlot05, EndTurn,
-    Consumable01, Consumable02, Consumable03, Consumable04, CancelReservation
+    Consumable01, Consumable02, Consumable03, Consumable04, CancelReservation, CycleCharacter
 }
 
 public static class BattleKeyboardShortcutBindings
@@ -31,6 +31,7 @@ public static class BattleKeyboardShortcutBindings
             { BattleShortcutAction.Skill02, KeyCode.W },
             { BattleShortcutAction.Skill03, KeyCode.E },
             { BattleShortcutAction.Skill04, KeyCode.R },
+            { BattleShortcutAction.CycleCharacter, KeyCode.None },
             { BattleShortcutAction.Character01, KeyCode.Alpha1 },
             { BattleShortcutAction.Character02, KeyCode.Alpha2 },
             { BattleShortcutAction.Character03, KeyCode.Alpha3 },
@@ -992,7 +993,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             int partyIndex = (int)pair.Value - (int)BattleShortcutAction.Character01;
             if (partyIndex >= 0 && partyIndex < PartySlotCount)
             {
-                Texture2D texture = usingGamepad && profile != null ? profile.PartyDirection(pad, partyIndex) : null;
+                Texture2D texture = usingGamepad && profile != null ? profile.PartyDirection(pad, profile.PartyDirectionIndex(partyIndex)) : null;
                 Transform icon = keyGroup.transform.Find("PartyDirection");
                 if (texture != null && icon == null)
                 {
@@ -1009,8 +1010,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
                     icon.gameObject.SetActive(texture != null);
                     if (texture != null) icon.GetComponent<RawImage>().texture = texture;
                 }
-                if (usingGamepad && texture == null)
-                    label = partyIndex == 0 ? "←" : partyIndex == 1 ? "↑" : "→";
+                if (usingGamepad && texture == null && profile != null)
+                {
+                    profile.ApplyIcons(pair.Key, pad);
+                    var binding = profile.PartyButton(partyIndex);
+                    label = binding == GamepadControlProfile.Unassigned ? string.Empty : profile.Icon(binding, pad);
+                }
             }
             if (usingGamepad && timelineArrow)
             {
@@ -1553,7 +1558,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
         return index >= 0 && SelectPartyIndex(index);
     }
 
-    internal void SelectNextPartyCharacter(CharacterRuntimeData selected)
+    internal bool SelectNextPartyCharacter()
+    {
+        ResolvePartyControllers();
+        return SelectNextPartyCharacter(battleTimelineController?.SelectedCharacter ?? boundRuntime);
+    }
+
+    internal bool SelectNextPartyCharacter(CharacterRuntimeData selected)
     {
         int currentIndex = Array.FindIndex(partyRuntimes, runtime =>
             runtime != null && runtime.CharacterId == selected?.CharacterId);
@@ -1561,16 +1572,16 @@ public class BattleCharacterPanelUI : MonoBehaviour
         for (int offset = 1; offset <= partyRuntimes.Length; offset++)
         {
             int nextIndex = (currentIndex + offset) % partyRuntimes.Length;
-            if (nextIndex == currentIndex) return;
+            if (nextIndex == currentIndex) return false;
 
             CharacterRuntimeData candidate = partyRuntimes[nextIndex];
             if (candidate == null || candidate.IsDead ||
                 !SteamBattleStateSynchronizer.CanLocalPlayerControlCharacter(candidate.CharacterId))
                 continue;
 
-            SelectPartyIndex(nextIndex);
-            return;
+            return SelectPartyIndex(nextIndex);
         }
+        return false;
     }
 
     public bool SelectPartyIndex(int index)

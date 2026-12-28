@@ -26,7 +26,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     private int returnRegion;
     private GameObject returnTarget;
     internal bool IsSelectingConsumable => scope.regionIndex == ConsumableRegion;
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects => BattleHudTabGroup.ShowingGamepadEffects;
     private bool reservationFocusPending = true;
     private bool reservationInputWasActive;
 
@@ -127,9 +127,9 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             targets.Add(group.gameObject);
     }
 
-    internal bool ToggleTimelineOrderFocus(Gamepad pad)
+    internal bool ToggleTimelineOrderFocus(Gamepad pad, GamepadControlProfile profile)
     {
-        if (!leftStickTimelineFocus || !pad.leftStickButton.wasPressedThisFrame || !IsReservationInputActive ||
+        if (!leftStickTimelineFocus || !profile.Pressed(pad, profile.RegionAction) || !IsReservationInputActive ||
             Targeting || IsSelectingConsumable)
             return false;
 
@@ -284,16 +284,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         wasTargeting = false;
         if (IsSelectingConsumable)
             return HandleConsumableSelection(pad, profile, direction.x);
-        if (UsesPartyDirections)
-        {
-            int index = pad.dpad.left.wasPressedThisFrame ? 0 :
-                pad.dpad.up.wasPressedThisFrame ? 1 : pad.dpad.right.wasPressedThisFrame ? 2 : -1;
-            if (index >= 0)
-            {
-                characters.SelectPartyIndex(index);
-                return true;
-            }
-        }
+        if (UsesPartyDirections && HandlePartyDirection(pad, null, profile)) return true;
         if (IsInspectingTimelineOrders && (profile.Pressed(pad, profile.Confirm) || profile.Pressed(pad, profile.Cancel)))
         {
             ExitTimelineOrderFocus();
@@ -301,15 +292,47 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         }
         if (HandleMainAction(pad[profile.MainAction]))
             return true;
-        if (pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame)
-        {
-            int delta = pad.leftShoulder.wasPressedThisFrame ? -1 : 1;
-            MoveTimelineSlot(delta, focusLastOrder: false);
-            return true;
-        }
+        if (HandleTimelineShoulders(pad)) return true;
         if (profile.Pressed(pad, profile.Cancel)) { timeline.CancelLatestPlayerReservation(); return true; }
         if (!IsInspectingTimelineOrders) return false;
         if (direction.x != 0) MoveTimelineOrderFocus(direction.x);
+        return true;
+    }
+
+    internal bool HandleOtherHudTabInput(Gamepad pad, BattleHudTabGroup tabs, GamepadControlProfile profile)
+    {
+        if (!CanUseBattleShortcuts || Targeting) return false;
+        if (!tabs.Locked && characters != null && HandlePartyDirection(pad, tabs, profile)) return true;
+        return HandleTimelineShoulders(pad);
+    }
+
+    private bool HandlePartyDirection(Gamepad pad, BattleHudTabGroup tabs, GamepadControlProfile profile)
+    {
+        var cycle = profile.GetBinding(GamepadControlProfile.Binding.CycleCharacter);
+        if (cycle != GamepadControlProfile.Unassigned && pad[cycle].wasPressedThisFrame)
+        {
+            if (characters.SelectNextPartyCharacter() && tabs != null && tabs.CurrentIndex != 0)
+                tabs.Show(0);
+            return true;
+        }
+        int index = -1;
+        for (int i = 0; i < 3; i++)
+        {
+            var button = profile.PartyButton(i);
+            if (button == GamepadControlProfile.Unassigned || !pad[button].wasPressedThisFrame) continue;
+            index = i;
+            break;
+        }
+        if (index < 0) return false;
+        if (characters.SelectPartyIndex(index) && tabs != null && tabs.CurrentIndex != 0)
+            tabs.Show(0);
+        return true;
+    }
+
+    private bool HandleTimelineShoulders(Gamepad pad)
+    {
+        if (!pad.leftShoulder.wasPressedThisFrame && !pad.rightShoulder.wasPressedThisFrame) return false;
+        MoveTimelineSlot(pad.leftShoulder.wasPressedThisFrame ? -1 : 1, focusLastOrder: false);
         return true;
     }
 
@@ -390,7 +413,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         ResetEffectHold();
         if (isHold || !button.wasReleasedThisFrame) return false;
 
-        ShowingGamepadEffects = !ShowingGamepadEffects;
+        BattleHudTabGroup.ToggleGamepadEffects();
         return true;
     }
 
