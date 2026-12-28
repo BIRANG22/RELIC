@@ -15,6 +15,8 @@ public static class LobbyBattleStartSerialization
         public long requiredSharedStateRevision;
         public string battleSessionId;
         public int battleSeed;
+        public bool hasMapSeed;
+        public int mapSeedId;
         public string chapterId;
         public string stageId;
     }
@@ -32,6 +34,8 @@ public static class LobbyBattleStartSerialization
             requiredSharedStateRevision = command.RequiredSharedStateRevision,
             battleSessionId = command.BattleSessionId,
             battleSeed = command.BattleSeed,
+            hasMapSeed = command.MapSeedId.HasValue,
+            mapSeedId = command.MapSeedId.GetValueOrDefault(),
             chapterId = command.ChapterId,
             stageId = command.StageId
         };
@@ -70,7 +74,8 @@ public static class LobbyBattleStartSerialization
                 dto.battleSessionId,
                 dto.battleSeed,
                 dto.chapterId,
-                dto.stageId);
+                dto.stageId,
+                dto.hasMapSeed ? dto.mapSeedId : (int?)null);
             return true;
         }
         catch (ArgumentException)

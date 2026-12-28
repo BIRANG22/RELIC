@@ -130,7 +130,8 @@ public sealed class SteamLobbyBattleStartSynchronizer : MonoBehaviour
     public bool TryBroadcastBattleStart(
         LobbySharedStateSnapshot sharedSnapshot,
         MapRuntimeData mapRuntime,
-        out LobbyBattleStartCommand command)
+        out LobbyBattleStartCommand command,
+        int? fixedMapSeedId = null)
     {
         command = null;
 
@@ -155,7 +156,8 @@ public sealed class SteamLobbyBattleStartSynchronizer : MonoBehaviour
             Guid.NewGuid().ToString("N"),
             Guid.NewGuid().GetHashCode(),
             mapRuntime.SelectedChapterId.Trim(),
-            mapRuntime.CurrentStage.Trim());
+            mapRuntime.CurrentStage.Trim(),
+            fixedMapSeedId ?? Guid.NewGuid().GetHashCode());
 
         string commandJson = LobbyBattleStartSerialization.SerializeCommand(command);
         bool dataDelivered = SteamMatchmaking.SetLobbyData(

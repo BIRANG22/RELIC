@@ -66,7 +66,7 @@ public static class ChestRelicRewardService
         if (candidates.Count == 0)
             return false;
 
-        RelicData selected = candidates[BattleRandom.Range(0, candidates.Count)];
+        RelicData selected = candidates[EventNodeRandomState.RewardIndex(dataManager.MapRuntimeStore?.Get(), candidates.Count)];
         if (selected == null || !RelicRarityUtility.TryParseChestRarity(selected.Rarity, out RelicRarity rarity))
             return false;
 

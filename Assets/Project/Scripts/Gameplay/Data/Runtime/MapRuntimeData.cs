@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Relic.Gameplay.Battle;
 
 namespace Relic.Gameplay.Data
 {
@@ -22,9 +23,83 @@ namespace Relic.Gameplay.Data
         public bool IsManualMapTemplate;
         public string ManualMapTemplateKey;
         public string MapGenerationKey;
+#if UNITY_EDITOR
+        [NonSerialized] public ManualBattleMapTemplate SeedSource;
+#endif
+        public bool HasMapSeed;
+        public int MapSeedId;
+        public EventNodeRandomState EventRandom;
+
+        public EventNodeRandomState GetEventRandom()
+        {
+            if (!HasMapSeed || CurrentNodeIndex < 0)
+                return null;
+
+            if (EventRandom == null || EventRandom.NodeIndex != CurrentNodeIndex ||
+                EventRandom.Rewards == null || EventRandom.Rewards.State == 0 ||
+                EventRandom.Dice == null || EventRandom.Coin == null || EventRandom.Chance == null)
+                EventRandom = new EventNodeRandomState(MapSeedId, CurrentNodeIndex);
+            return EventRandom;
+        }
+
+        public void InitializeMapSeed(int? fixedSeed)
+        {
+            if (HasMapSeed)
+                return;
+
+            MapSeedId = fixedSeed ?? Guid.NewGuid().GetHashCode();
+            HasMapSeed = true;
+        }
 
         public List<GeneratedMapNodeData> GeneratedNodes = new();
         public ExpeditionRouteState ExpeditionRoute;
+    }
+
+    // The route only advances. Chained choices on the same node share these saved streams.
+    [Serializable]
+    public sealed class EventNodeRandomState
+    {
+        public int NodeIndex;
+        public BattleRandomState Rewards = new();
+        public BattleRandomState Dice = new();
+        public BattleRandomState Coin = new();
+        public BattleRandomState Chance = new();
+
+        // Serializers populate the stored stream states without reseeding them.
+        public EventNodeRandomState() { }
+
+        public EventNodeRandomState(int mapSeed, int nodeIndex)
+        {
+            NodeIndex = nodeIndex;
+            uint key = unchecked((uint)mapSeed + (uint)nodeIndex * 0x9E3779B9u);
+            Rewards.Reset(Mix(key ^ 0x52455744u));
+            Dice.Reset(Mix(key ^ 0x44494345u));
+            Coin.Reset(Mix(key ^ 0x434F494Eu));
+            Chance.Reset(Mix(key ^ 0x52415445u));
+        }
+
+        // Mix nearby node IDs before the first xorshift draw.
+        private static int Mix(uint value)
+        {
+            unchecked
+            {
+                value = (value ^ (value >> 16)) * 0x7FEB352Du;
+                value = (value ^ (value >> 15)) * 0x846CA68Bu;
+                return (int)(value ^ (value >> 16));
+            }
+        }
+
+        public static int RewardIndex(MapRuntimeData map, int count) =>
+            map?.GetEventRandom()?.Rewards.Range(0, count) ?? BattleRandom.Range(0, count);
+
+        public static int Die(MapRuntimeData map) =>
+            map?.GetEventRandom()?.Dice.Range(1, 7) ?? BattleRandom.Range(1, 7);
+
+        public static bool Heads(MapRuntimeData map) =>
+            (map?.GetEventRandom()?.Coin.Range(0, 2) ?? BattleRandom.Range(0, 2)) == 0;
+
+        public static float ChanceValue(MapRuntimeData map) =>
+            map?.GetEventRandom()?.Chance.Value() ?? BattleRandom.Value();
     }
 
     public static class BattleMapRuntimeGenerationPolicy

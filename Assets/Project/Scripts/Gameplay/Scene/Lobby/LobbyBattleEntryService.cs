@@ -65,6 +65,8 @@ public static class LobbyBattleEntryService
 
         mapStore.Set(new MapRuntimeData
         {
+            HasMapSeed = command.MapSeedId.HasValue || command.HostSteamId != 0,
+            MapSeedId = command.MapSeedId ?? command.BattleSeed,
             SelectedChapterId = command.ChapterId.Trim(),
             CurrentStage = command.StageId.Trim(),
             CurrentMapId = string.Empty,

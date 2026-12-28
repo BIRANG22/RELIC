@@ -29,6 +29,7 @@ namespace Relic.Gameplay.Data
             if (selectedNode == null || runtime == null || mapPool == null)
                 return null;
 
+            using var random = RoomRandom(runtime, selectedNode.NodeIndex);
             string stage = (selectedNode.StageId ?? runtime.CurrentStage)?.Trim() ?? string.Empty;
 
             if (selectedNode.IsMapIdOverride)
@@ -94,6 +95,14 @@ namespace Relic.Gameplay.Data
             return existing ?? PickByWeight(candidates);
         }
 
+        private static BattleRandom.MapScope RoomRandom(MapRuntimeData runtime, int nodeIndex)
+        {
+            // A stable stream per node keeps previews and visits independent of combat draws.
+            return runtime.HasMapSeed
+                ? new BattleRandom.MapScope(unchecked(runtime.MapSeedId + (nodeIndex + 1) * -1640531527))
+                : default;
+        }
+
         public static void PrepareExpeditionChoices(MapRuntimeData runtime, IReadOnlyList<MapData> pool)
         {
             if (runtime?.ExpeditionRoute == null || pool == null)
@@ -105,6 +114,7 @@ namespace Relic.Gameplay.Data
                 if (candidate.IsMapIdOverride)
                     continue;
 
+                using var random = RoomRandom(runtime, candidate.NodeIndex);
                 MapData map = ResolveExpeditionRoom(candidate, runtime, pool,
                     candidate.StageId ?? runtime.CurrentStage, offeredMapIds);
                 if (map != null)

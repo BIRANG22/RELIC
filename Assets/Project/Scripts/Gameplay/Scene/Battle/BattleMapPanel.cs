@@ -147,6 +147,9 @@ public class BattleMapPanel : MonoBehaviour
             battleRuntime,
             manualMapTemplate,
             demoManualMapTemplate);
+#if UNITY_EDITOR
+        runtime.SeedSource = selectedMapTemplate;
+#endif
         string manualTemplateKey = selectedMapTemplate != null
             ? selectedMapTemplate.GetRuntimeKey()
             : string.Empty;
@@ -160,6 +163,8 @@ public class BattleMapPanel : MonoBehaviour
             return;
         }
 
+        runtime.InitializeMapSeed(selectedMapTemplate?.FixedSeedId);
+        using var mapRandom = new Relic.Gameplay.Battle.BattleRandom.MapScope(runtime.MapSeedId);
         List<MapData> mapPool = DataManager.Instance.MapDatabase.GetAll();
 
         RelicTrace.Log($"[BattleMapPanel] Stage: {runtime.CurrentStage}");

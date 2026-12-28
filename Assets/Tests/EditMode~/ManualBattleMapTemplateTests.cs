@@ -2,11 +2,108 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Relic.Gameplay.Data;
+using Relic.Gameplay.Battle;
 using UnityEditor;
 using UnityEngine;
 
 public sealed class ManualBattleMapTemplateTests
 {
+    [TestCase(0)]
+    [TestCase(int.MinValue)]
+    public void RandomMapSeed_CanBeReplayedWithoutChangingCombatState(int hostSeed)
+    {
+        var runtime = new MapRuntimeData();
+        runtime.InitializeMapSeed(null);
+        var replay = new MapRuntimeData();
+        replay.InitializeMapSeed(runtime.MapSeedId);
+        var host = new MapRuntimeData();
+        host.InitializeMapSeed(hostSeed);
+        host.InitializeMapSeed(99);
+        Assert.That(host.MapSeedId, Is.EqualTo(hostSeed));
+
+        var original = BattleRandom.IsSeeded ? BattleRandom.Capture() : null;
+        try
+        {
+            BattleRandom.ClearSeed();
+            int[] first;
+            using (new BattleRandom.MapScope(runtime.MapSeedId))
+                first = Enumerable.Range(0, 16).Select(_ => BattleRandom.Range(0, 10000)).ToArray();
+            Assert.That(BattleRandom.IsSeeded, Is.False);
+            BattleRandom.SetSeed(708);
+            using (new BattleRandom.MapScope(replay.MapSeedId))
+                CollectionAssert.AreEqual(first, Enumerable.Range(0, 16).Select(_ => BattleRandom.Range(0, 10000)).ToArray());
+            Assert.That(BattleRandom.Capture().Seed, Is.EqualTo(708));
+        }
+        finally { BattleRandom.Restore(original); }
+    }
+
+    [TestCase("Common")]
+    [TestCase("Special")]
+    public void SeededVisit_IsIndependentOfCombatDraws(string type)
+    {
+        var runtime = new MapRuntimeData { CurrentStage = "Stage1" };
+        runtime.InitializeMapSeed(-123);
+        var node = new GeneratedMapNodeData { NodeIndex = 4, LayerIndex = 1, Type = type };
+        var pool = Enumerable.Range(1, 6).Select(i => new MapData
+        {
+            MapId = $"Map_{i}", Stage = "Stage1", Type = type, BattleGroup = "Weak",
+            EventId = $"Event_0{i}", SpawnWeight = 1
+        }).ToList();
+
+        var original = BattleRandom.IsSeeded ? BattleRandom.Capture() : null;
+        try
+        {
+            BattleRandom.SetSeed(77);
+            var first = MapRoomSelectionResolver.ResolveForVisit(node, runtime, pool);
+            Assert.That(first, Is.Not.Null);
+            for (int i = 0; i < 12; i++)
+            {
+                BattleRandom.Value();
+                var before = BattleRandom.Capture();
+                Assert.That(MapRoomSelectionResolver.ResolveForVisit(node, runtime, pool), Is.SameAs(first));
+                var after = BattleRandom.Capture();
+                Assert.That(after.State, Is.EqualTo(before.State));
+                Assert.That(after.DrawCount, Is.EqualTo(before.DrawCount));
+                Assert.That(after.Seed, Is.EqualTo(before.Seed));
+            }
+        }
+        finally { BattleRandom.Restore(original); }
+    }
+
+    [TestCase(0)]
+    [TestCase(int.MinValue)]
+    public void HostMapSeed_SurvivesCommandAndSaveAndOverridesLocalTemplate(int seed)
+    {
+        var command = new LobbyBattleStartCommand("request", 42, 1, "session", 123, "Chapter1", "Stage1", seed);
+        string json = LobbyBattleStartSerialization.SerializeCommand(command);
+        Assert.That(LobbyBattleStartSerialization.TryDeserializeCommand(json, out var received), Is.True);
+        var store = new MapRuntimeStore();
+        Assert.That(LobbyBattleEntryService.ApplyBattleStartMapRuntime(store, received), Is.True);
+        var restored = JsonUtility.FromJson<MapRuntimeData>(JsonUtility.ToJson(store.Get()));
+        restored.InitializeMapSeed(55);
+        Assert.That(restored.MapSeedId, Is.EqualTo(seed));
+        Assert.That(received.BattleSeed, Is.EqualTo(123));
+    }
+
+    [Test]
+    public void FixedSeed_OnlyAppliesWhenEnabled()
+    {
+        var template = ScriptableObject.CreateInstance<ManualBattleMapTemplate>();
+        try
+        {
+            var settings = new SerializedObject(template);
+            settings.FindProperty("fixedSeedId").intValue = 123456;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            Assert.That(template.FixedSeedId, Is.Null);
+            settings.FindProperty("useFixedSeedId").boolValue = true;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            var runtime = new MapRuntimeData();
+            runtime.InitializeMapSeed(template.FixedSeedId);
+            Assert.That(runtime.MapSeedId, Is.EqualTo(123456));
+        }
+        finally { Object.DestroyImmediate(template); }
+    }
+
     private const string DemoTemplatePath =
         "Assets/Project/Data/MapTemplates/Test Manual Battle Map Template Demo.asset";
 

@@ -119,6 +119,7 @@ namespace Relic.Gameplay.Data
         public Func<int[]> RollDiceFaces;
         public Func<int> RollThreeDice;
         public Func<float> RollChanceValue;
+        public MapRuntimeData MapRuntime;
         public bool? FixedCoinHeads;
         public bool? PredictedCoinHeads;
         public EventChoiceRewardGrant GrantRandomRelic;
@@ -351,7 +352,7 @@ namespace Relic.Gameplay.Data
             }
             else if (IsToken(choice.ChoiceType, "Coin"))
             {
-                bool heads = context.FixedCoinHeads ?? (BattleRandom.Range(0, 2) == 0);
+                bool heads = context.FixedCoinHeads ?? EventNodeRandomState.Heads(context.MapRuntime);
                 success = IsToken(choice.SuccessCondition, "PlayerChoice")
                     ? context.PredictedCoinHeads.HasValue && heads == context.PredictedCoinHeads.Value
                     : heads == IsToken(choice.SuccessCondition, "Heads");
@@ -1215,9 +1216,9 @@ namespace Relic.Gameplay.Data
             if (context.RollThreeDice != null)
                 return context.RollThreeDice();
 
-            return BattleRandom.Range(1, 7) +
-                   BattleRandom.Range(1, 7) +
-                   BattleRandom.Range(1, 7);
+            return EventNodeRandomState.Die(context.MapRuntime) +
+                   EventNodeRandomState.Die(context.MapRuntime) +
+                   EventNodeRandomState.Die(context.MapRuntime);
         }
 
         private static IReadOnlyList<int> RollDiceFaces(EventChoiceExecutionContext context)
@@ -1225,7 +1226,7 @@ namespace Relic.Gameplay.Data
             if (context.RollDiceFaces != null)
             {
                 int[] provided = context.RollDiceFaces();
-                return NormalizeDiceFaces(provided);
+                return NormalizeDiceFaces(provided, context);
             }
 
             if (context.RollThreeDice != null)
@@ -1233,13 +1234,13 @@ namespace Relic.Gameplay.Data
 
             return new[]
             {
-                BattleRandom.Range(1, 7),
-                BattleRandom.Range(1, 7),
-                BattleRandom.Range(1, 7)
+                EventNodeRandomState.Die(context.MapRuntime),
+                EventNodeRandomState.Die(context.MapRuntime),
+                EventNodeRandomState.Die(context.MapRuntime)
             };
         }
 
-        private static int[] NormalizeDiceFaces(IReadOnlyList<int> diceFaces)
+        private static int[] NormalizeDiceFaces(IReadOnlyList<int> diceFaces, EventChoiceExecutionContext context)
         {
             int count = Mathf.Max(3, diceFaces?.Count ?? 0);
             int[] normalized = new int[count];
@@ -1248,7 +1249,7 @@ namespace Relic.Gameplay.Data
             {
                 int value = diceFaces != null && i < diceFaces.Count
                     ? diceFaces[i]
-                    : BattleRandom.Range(1, 7);
+                    : EventNodeRandomState.Die(context.MapRuntime);
                 normalized[i] = Mathf.Clamp(value, 1, 6);
             }
 
@@ -1289,7 +1290,7 @@ namespace Relic.Gameplay.Data
 
             float value = context.RollChanceValue != null
                 ? context.RollChanceValue()
-                : BattleRandom.Value();
+                : EventNodeRandomState.ChanceValue(context.MapRuntime);
 
             return value <= rate;
         }

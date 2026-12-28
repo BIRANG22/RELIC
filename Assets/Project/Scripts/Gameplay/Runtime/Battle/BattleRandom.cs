@@ -35,6 +35,24 @@ namespace Relic.Gameplay.Battle
         // Runtime ownership belongs to DataManager. Detached state supports pure tests/bootstrap.
         private static BattleRandomState detached = new BattleRandomState();
         private static BattleRandomState Current => DataManager.Instance != null ? DataManager.Instance.RandomState : detached;
+        // Only for synchronous map operations. Never hold this scope across a frame.
+        public readonly struct MapScope : IDisposable
+        {
+            private readonly BattleRandomState previous;
+
+            public MapScope(int seed)
+            {
+                previous = Current.Copy();
+                SetSeed(seed);
+            }
+
+            public void Dispose()
+            {
+                if (previous != null)
+                    Restore(previous);
+            }
+        }
+
         public static bool IsSeeded => Current.State != 0;
         private static void EnsureSeed() { if (!IsSeeded) SetSeed(Guid.NewGuid().GetHashCode()); }
         public static void SetSeed(int seed) => Current.Reset(seed);

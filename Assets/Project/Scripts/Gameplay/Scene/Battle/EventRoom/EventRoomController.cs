@@ -202,6 +202,7 @@ public class EventRoomController : MonoBehaviour
     private string pendingEvent04ResultEventId;
     private string pendingEvent04ResultMessage;
     private EventData activeRewardChoice;
+    private static MapRuntimeData EventMap => DataManager.Instance?.MapRuntimeStore?.Get();
     private CanvasGroup eventTitleCanvasGroup;
     private Coroutine eventChoiceScrollMoveRoutine;
     private Coroutine eventEntranceTitleRoutine;
@@ -2420,7 +2421,7 @@ public class EventRoomController : MonoBehaviour
     {
         yield return FadeOutEventChoiceUiForDice();
         if (choice == null || coinFlipPresenter == null) yield break;
-        bool heads = BattleRandom.Range(0, 2) == 0;
+        bool heads = EventNodeRandomState.Heads(EventMap);
         if (SameToken(choice.SuccessCondition, "PlayerChoice"))
         {
             coinFlipPresenter.ShowPrediction(heads, (actualHeads, selectedHeads) =>
@@ -4449,6 +4450,7 @@ public class EventRoomController : MonoBehaviour
             BattleRuntime = battleRuntime,
             PartyCharacters = CollectPartyCharacters(),
             SessionState = eventChoiceSessionState,
+            MapRuntime = EventMap,
             RollDiceFaces = forcedDiceFaces != null ? () => forcedDiceFaces : null,
             FixedCoinHeads = forcedCoinHeads,
             PredictedCoinHeads = predictedCoinHeads,
@@ -5058,7 +5060,7 @@ public class EventRoomController : MonoBehaviour
         {
             var owners = EligibleCoreOwners(candidates, count);
             if (owners.Count == 0) return false;
-            characterId = owners[BattleRandom.Range(0, owners.Count)];
+            characterId = owners[EventNodeRandomState.RewardIndex(EventMap, owners.Count)];
             candidates.RemoveAll(skill => !SkillOwnershipPolicy.CanEquip(skill, characterId));
         }
         count = Mathf.Min(count, candidates.Count);
@@ -5071,7 +5073,7 @@ public class EventRoomController : MonoBehaviour
             foreach (KeyValuePair<SkillRarity, int> weight in weights)
                 if (eligible.Exists(skill => skill.Rarity == weight.Key)) total += weight.Value;
             if (total <= 0) return false;
-            int roll = BattleRandom.Range(0, total);
+            int roll = EventNodeRandomState.RewardIndex(EventMap, total);
             SkillRarity selectedRarity = SkillRarity.None;
             foreach (KeyValuePair<SkillRarity, int> entry in weights)
             {
@@ -5081,7 +5083,7 @@ public class EventRoomController : MonoBehaviour
             }
             List<SkillMasterData> rarityCandidates = eligible.FindAll(skill => skill.Rarity == selectedRarity);
             if (rarityCandidates.Count == 0) return false;
-            SkillMasterData selected = rarityCandidates[BattleRandom.Range(0, rarityCandidates.Count)];
+            SkillMasterData selected = rarityCandidates[EventNodeRandomState.RewardIndex(EventMap, rarityCandidates.Count)];
             chosen.Add(selected);
             candidates.Remove(selected);
         }
@@ -5132,7 +5134,7 @@ public class EventRoomController : MonoBehaviour
             foreach (var item in choices) total += item.weight;
             if (total > 0)
             {
-                int roll = BattleRandom.Range(0, total);
+                int roll = EventNodeRandomState.RewardIndex(EventMap, total);
                 foreach (var item in choices)
                 {
                     roll -= item.weight;
@@ -5248,7 +5250,7 @@ public class EventRoomController : MonoBehaviour
 
         for (int i = 0; i < rewardCount; i++)
         {
-            int selectedIndex = BattleRandom.Range(0, candidates.Count);
+            int selectedIndex = EventNodeRandomState.RewardIndex(EventMap, candidates.Count);
             SkillMasterData skill = candidates[selectedIndex];
             candidates.RemoveAt(selectedIndex);
 
@@ -5347,7 +5349,7 @@ public class EventRoomController : MonoBehaviour
             return false;
         }
 
-        OwnedSkillReference selected = candidates[BattleRandom.Range(0, candidates.Count)];
+        OwnedSkillReference selected = candidates[EventNodeRandomState.RewardIndex(EventMap, candidates.Count)];
 
         if (!SkillRarityUtility.TryGetPairedVariantId(selected.SkillId, out string upgradeId) ||
             string.IsNullOrWhiteSpace(upgradeId))
@@ -5394,7 +5396,7 @@ public class EventRoomController : MonoBehaviour
         if (candidates.Count == 0)
             return false;
 
-        RelicData selected = candidates[BattleRandom.Range(0, candidates.Count)];
+        RelicData selected = candidates[EventNodeRandomState.RewardIndex(EventMap, candidates.Count)];
         if (selected == null || !RelicRarityUtility.TryParseChestRarity(selected.Rarity, out RelicRarity selectedRarity))
             return false;
 
@@ -5410,7 +5412,7 @@ public class EventRoomController : MonoBehaviour
         if (candidates.Count == 0)
             return false;
 
-        selectedSkill = candidates[BattleRandom.Range(0, candidates.Count)];
+        selectedSkill = candidates[EventNodeRandomState.RewardIndex(EventMap, candidates.Count)];
         return selectedSkill != null;
     }
 
@@ -5695,6 +5697,7 @@ public class EventRoomController : MonoBehaviour
             }
         }
 
+        SkillRewardRoller.PrepareEventOffers(reward, EventMap);
         pendingEventRewards.Add(reward);
     }
 
@@ -6022,18 +6025,18 @@ public class EventRoomController : MonoBehaviour
 
     private int RollThreeSixSidedDice()
     {
-        return BattleRandom.Range(1, 7) +
-               BattleRandom.Range(1, 7) +
-               BattleRandom.Range(1, 7);
+        return EventNodeRandomState.Die(EventMap) +
+               EventNodeRandomState.Die(EventMap) +
+               EventNodeRandomState.Die(EventMap);
     }
 
     private int[] RollThreeSixSidedDiceFaces()
     {
         return new[]
         {
-            BattleRandom.Range(1, 7),
-            BattleRandom.Range(1, 7),
-            BattleRandom.Range(1, 7)
+            EventNodeRandomState.Die(EventMap),
+            EventNodeRandomState.Die(EventMap),
+            EventNodeRandomState.Die(EventMap)
         };
     }
 
@@ -6042,7 +6045,8 @@ public class EventRoomController : MonoBehaviour
         if (!TryParsePercentage(successRate, out float rate))
             rate = 1f;
 
-        return BattleRandom.Range(0, 10000) < Mathf.RoundToInt(rate * 10000f);
+        int roll = EventMap?.GetEventRandom()?.Chance.Range(0, 10000) ?? BattleRandom.Range(0, 10000);
+        return roll < Mathf.RoundToInt(rate * 10000f);
     }
 
     private bool IsDiceSuccess(int diceRoll, string condition)
