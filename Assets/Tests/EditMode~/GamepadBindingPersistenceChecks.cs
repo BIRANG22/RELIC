@@ -27,23 +27,9 @@ public static class GamepadBindingPersistenceChecks
             Check(!profile.SetBinding(region, GamepadButton.LeftTrigger), "Log trigger conflict");
             profile.ResetBindings();
             Check(profile.GetBinding(region) == GamepadButton.LeftStick, "Region reset failed");
-            var cycle = GamepadControlProfile.Binding.CycleCharacter;
-            Check((int)profile.GetBinding(cycle) == -1, "Cycle should start unbound");
-            Check(profile.SetBinding(cycle, GamepadButton.DpadLeft), "Cycle assignment failed");
-            Check((int)another.GetBinding(GamepadControlProfile.Binding.Character1) == -1, "Party key should be unbound");
-            Check(another.GetBinding(cycle) == GamepadButton.DpadLeft, "Cycle did not persist");
-            profile.ResetBindings();
-            Check((int)profile.GetBinding(cycle) == -1, "Cycle reset failed");
-            Check(profile.SetBinding(cycle, GamepadButton.RightStick), "R3 assignment failed");
-            Check(profile.GetBinding(GamepadControlProfile.Binding.Character1) == GamepadButton.DpadLeft, "R3 changed party keys");
-            Check(profile.SetBinding(GamepadControlProfile.Binding.Character1, GamepadButton.DpadUp), "Party swap failed");
-            Check(another.GetBinding(GamepadControlProfile.Binding.Character2) == GamepadButton.DpadLeft, "Party swap did not persist");
-            var setup = GamepadControlProfile.Binding.OpenSetup;
+            Check(profile.SetupAction == profile.Cancel, "Setup must use the cancel hold");
             var log = GamepadControlProfile.Binding.BattleLog;
             var menu = GamepadControlProfile.Binding.Menu;
-            Check(profile.SetBinding(setup, GamepadButton.DpadRight), "Setup swap failed");
-            Check(another.GetBinding(setup) == GamepadButton.DpadRight &&
-                  another.GetBinding(GamepadControlProfile.Binding.Character3) == GamepadButton.DpadDown, "Setup swap did not persist");
             Check(profile.SetBinding(log, GamepadButton.Start), "Log swap failed");
             Check(another.GetBinding(menu) == GamepadButton.Select && another.GetBinding(log) == GamepadButton.Start, "Menu swap did not persist");
             Check(profile.SetBinding(menu, GamepadButton.Start), "Menu swap failed");

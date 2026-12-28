@@ -56,7 +56,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     readonly List<GameObject> regionTargets = new List<GameObject>();
     private readonly List<TimelineOrderClickTarget> timelineOrders = new List<TimelineOrderClickTarget>();
     public bool Targeting => reservation != null && reservation.IsGridSelectionActive();
-    internal bool UsesPartyDirections => CanUseBattleShortcuts && characters != null &&
+    internal bool CanCycleCharacters => CanUseBattleShortcuts && characters != null &&
         !Targeting && !IsSelectingConsumable && !IsInspectingTimelineOrders;
 
     internal bool IsMoveTargeting => Targeting && reservation.IsMoveSkillSelectionActive();
@@ -284,7 +284,6 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         wasTargeting = false;
         if (IsSelectingConsumable)
             return HandleConsumableSelection(pad, profile, direction.x);
-        if (UsesPartyDirections && HandlePartyDirection(pad, null, profile)) return true;
         if (IsInspectingTimelineOrders && (profile.Pressed(pad, profile.Confirm) || profile.Pressed(pad, profile.Cancel)))
         {
             ExitTimelineOrderFocus();
@@ -299,35 +298,8 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         return true;
     }
 
-    internal bool HandleOtherHudTabInput(Gamepad pad, BattleHudTabGroup tabs, GamepadControlProfile profile)
-    {
-        if (!CanUseBattleShortcuts || Targeting) return false;
-        if (!tabs.Locked && characters != null && HandlePartyDirection(pad, tabs, profile)) return true;
-        return HandleTimelineShoulders(pad);
-    }
-
-    private bool HandlePartyDirection(Gamepad pad, BattleHudTabGroup tabs, GamepadControlProfile profile)
-    {
-        var cycle = profile.GetBinding(GamepadControlProfile.Binding.CycleCharacter);
-        if (cycle != GamepadControlProfile.Unassigned && pad[cycle].wasPressedThisFrame)
-        {
-            if (characters.SelectNextPartyCharacter() && tabs != null && tabs.CurrentIndex != 0)
-                tabs.Show(0);
-            return true;
-        }
-        int index = -1;
-        for (int i = 0; i < 3; i++)
-        {
-            var button = profile.PartyButton(i);
-            if (button == GamepadControlProfile.Unassigned || !pad[button].wasPressedThisFrame) continue;
-            index = i;
-            break;
-        }
-        if (index < 0) return false;
-        if (characters.SelectPartyIndex(index) && tabs != null && tabs.CurrentIndex != 0)
-            tabs.Show(0);
-        return true;
-    }
+    internal bool HandleOtherHudTabInput(Gamepad pad) =>
+        CanUseBattleShortcuts && !Targeting && HandleTimelineShoulders(pad);
 
     private bool HandleTimelineShoulders(Gamepad pad)
     {

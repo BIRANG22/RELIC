@@ -21,7 +21,7 @@ public partial class OptionPanelUI
     [SerializeField] private Button vibrationNextButton;
     [SerializeField] private TMP_Text vibrationLabel;
     [SerializeField] private TMP_Text vibrationValue;
-    private const int PadBindingRowCount = (int)GamepadControlProfile.Binding.Character3 + 1;
+    private const int PadBindingRowCount = (int)GamepadControlProfile.Binding.Menu + 1;
     private const float PadCaptureCancelHoldDuration = 0.5f;
     private const string ControlDevicePreferenceKey = "Option.ControlDevice";
 
@@ -281,9 +281,7 @@ public partial class OptionPanelUI
             return;
         }
 
-        bool cycle = action == BattleShortcutAction.CycleCharacter;
-        if (!cycle && index < 0) return;
-        BeginPadBinding(cycle ? GamepadControlProfile.Binding.CycleCharacter : (GamepadControlProfile.Binding)index);
+        if (index >= 0) BeginPadBinding((GamepadControlProfile.Binding)index);
     }
 
     private void OnConfirmOrLogGuideClicked()
@@ -325,10 +323,7 @@ public partial class OptionPanelUI
         if (pad == null || controlContent == null || !controlContent.activeInHierarchy ||
             Time.unscaledTime >= padCaptureDeadline || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false))
         { EndPadCapture(); return true; }
-        var captureButtons = capturingPadBinding.Value is GamepadControlProfile.Binding.Character1 or
-            GamepadControlProfile.Binding.Character2 or GamepadControlProfile.Binding.Character3 or
-            GamepadControlProfile.Binding.CycleCharacter or GamepadControlProfile.Binding.OpenSetup
-            ? GamepadControlProfile.PartyButtons : GamepadControlProfile.RebindableButtons;
+        var captureButtons = GamepadControlProfile.RebindableButtons;
         if (!padCaptureArmed)
         {
             foreach (var button in captureButtons)
@@ -399,27 +394,6 @@ public partial class OptionPanelUI
         else BattleKeyboardShortcutBindings.ResetAll();
         RefreshShortcutRows();
     }
-    private static string CharacterControlLabel(int index) =>
-        LocalizedOptionText("캐릭터", "Character", "キャラクター", "角色", "角色", "Personaje") + " " + index;
-
-    private static void SetDirectionIcon(ShortcutRow row, Texture2D texture)
-    {
-        if (row?.keyText == null) return;
-        if (row.directionIcon == null && texture != null)
-        {
-            var image = new GameObject("DirectionIcon", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-            image.gameObject.layer = row.keyText.gameObject.layer;
-            image.rectTransform.SetParent(row.keyText.transform, false);
-            image.rectTransform.sizeDelta = new Vector2(35f, 35f);
-            image.raycastTarget = false;
-            row.directionIcon = image;
-        }
-        if (row.directionIcon == null) return;
-        row.directionIcon.texture = texture;
-        row.directionIcon.gameObject.SetActive(texture != null);
-        if (texture != null) row.keyText.text = string.Empty;
-    }
-
     private void RefreshPadRows()
     {
         RefreshDeviceLabels();
@@ -444,25 +418,14 @@ public partial class OptionPanelUI
                 "Acción secundaria · Mostrar u ocultar efectos / Estados (mantener)"),
             LocalizedOptionText("영역 전환", "Switch area", "エリア切替", "切换区域", "切換區域", "Cambiar zona"),
             LocalizedOptionText("메뉴", "Menu", "メニュー", "菜单", "選單", "Menú"),
-            CharacterControlLabel(1), CharacterControlLabel(2), CharacterControlLabel(3) };
+            };
         Gamepad pad = Gamepad.current;
         for (int i = 0; shortcutRows != null && i < Mathf.Min(bindingLabels.Length, shortcutRows.Length); i++)
         {
             var binding = (GamepadControlProfile.Binding)i;
             string icon = capturingPadBinding == binding ? "..." : gamepadProfile.Icon(gamepadProfile.GetBinding(binding), pad);
-            bool party = i >= (int)GamepadControlProfile.Binding.Character1;
             SetControlGuideRow(shortcutRows[i], bindingLabels[i], icon);
-            if (party)
-                SetDirectionIcon(shortcutRows[i], capturingPadBinding == binding ? null :
-                    gamepadProfile.PartyDirection(pad, gamepadProfile.PartyDirectionIndex(i - (int)GamepadControlProfile.Binding.Character1)));
         }
-
-        var cycle = GamepadControlProfile.Binding.CycleCharacter;
-        var cycleButton = gamepadProfile.GetBinding(cycle);
-        SetControlGuideRow(cycleCharacterRow, GetShortcutActionName(BattleShortcutAction.CycleCharacter),
-            capturingPadBinding == cycle ? "..." : gamepadProfile.Icon(cycleButton, pad));
-        SetDirectionIcon(cycleCharacterRow, capturingPadBinding == cycle ? null :
-            gamepadProfile.PartyDirection(pad, GamepadControlProfile.DirectionIndex(cycleButton)));
 
         string directions = gamepadProfile.LeftStickMovementIcon(pad) + " / " +
             (gamepadProfile.Icons(pad) != null ? "<sprite name=\"Dpad\">" : "D-pad");
@@ -491,10 +454,8 @@ public partial class OptionPanelUI
             LocalizedOptionText("로그 스크롤", "Scroll log", "ログスクロール", "滚动日志", "捲動紀錄", "Desplazar registro"),
             gamepadProfile.Icon(GamepadButton.LeftTrigger, pad) + " + " + gamepadProfile.LeftStickVerticalIcon(pad));
         SetControlGuideRow(fourthConsumableGuide,
-            LocalizedOptionText("세팅 열기", "Open setup", "編成を開く", "打开配置", "開啟配置", "Abrir preparación"),
-            capturingPadBinding == GamepadControlProfile.Binding.OpenSetup ? "..." : gamepadProfile.Icon(gamepadProfile.SetupAction, pad));
-        SetDirectionIcon(fourthConsumableGuide, capturingPadBinding == GamepadControlProfile.Binding.OpenSetup ? null :
-            gamepadProfile.PartyDirection(pad, GamepadControlProfile.DirectionIndex(gamepadProfile.SetupAction)));
+            LocalizedOptionText("세팅 열기(홀드)", "Open setup (hold)", "編成を開く（長押し）", "打开配置（按住）", "開啟配置（按住）", "Abrir preparación (mantener)"),
+            capturingPadBinding == GamepadControlProfile.Binding.Cancel ? "..." : gamepadProfile.Icon(gamepadProfile.SetupAction, pad));
         if (shortcutRows != null)
         {
             for (int i = PadBindingRowCount + guideLabels.Length; i < shortcutRows.Length; i++)
