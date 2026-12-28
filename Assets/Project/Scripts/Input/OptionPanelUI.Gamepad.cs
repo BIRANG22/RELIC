@@ -420,7 +420,7 @@ public partial class OptionPanelUI
             (gamepadProfile.Icons(pad) != null ? "<sprite name=\"Dpad\">" : "D-pad");
         string[] guideLabels = {
             LocalizedOptionText("메뉴 / 전투 행동 이동", "Navigate menus / battle actions", "メニュー / 戦闘行動の移動", "菜单 / 战斗行动导航", "選單 / 戰鬥行動導覽", "Moverse por menús / acciones"),
-            LocalizedOptionText("지도 스크롤(좌우) / 다음 노드 이동(상하)", "Scroll map (left/right) / Move between nodes (up/down)", "マップ横スクロール / 次のノードを上下移動", "地图左右滚动 / 上下移动节点", "地圖左右捲動 / 上下移動節點", "Desplazar mapa (↔) / Moverse entre nodos (↕)"),
+            LocalizedOptionText("지도 이동(좌우) / 노드 선택(상하)", "Scroll map (left/right) / Move between nodes (up/down)", "マップ横スクロール / 次のノードを上下移動", "地图左右滚动 / 上下移动节点", "地圖左右捲動 / 上下移動節點", "Desplazar mapa (↔) / Moverse entre nodos (↕)"),
             LocalizedOptionText("커서 이동 / 클릭(R3)", "Move cursor / Click (R3)", "カーソル移動 / クリック(R3)", "移动光标 / 点击(R3)", "移動游標 / 點擊(R3)", "Mover cursor / Clic (R3)"),
             TimelineChangeLabel(),
 
@@ -428,7 +428,7 @@ public partial class OptionPanelUI
             LocalizedOptionText("캐릭터 / 변이체 선택 (그리드 왼쪽 ↔ 오른쪽)", "Select character / mutant (grid left ↔ right)", "キャラ / 変異体選択 (グリッド左 ↔ 右)", "选择角色 / 变异体（网格左 ↔ 右）", "選擇角色 / 變異體（網格左 ↔ 右）", "Elegir personaje / mutante (cuadrícula izq. ↔ der.)") };
         string[] guideInputs = {
             directions,
-            directions,
+            gamepadProfile.LeftStickHorizontalIcon(pad) + " / " + gamepadProfile.LeftStickVerticalIcon(pad),
             gamepadProfile.Icons(pad) != null ? "<sprite name=\"R_2D\">" : "RS",
             gamepadProfile.Icon(GamepadButton.LeftShoulder, pad) + " / " + gamepadProfile.Icon(GamepadButton.RightShoulder, pad),
 
@@ -438,8 +438,8 @@ public partial class OptionPanelUI
             SetControlGuideRow(shortcutRows[i + PadBindingRowCount], guideLabels[i], guideInputs[i]);
 
         SetControlGuideRow(confirmOrMenuGuide,
-            LocalizedOptionText("세팅 열기 (전투)", "Open settings (battle)", "設定を開く (戦闘)",
-                "打开设置（战斗）", "開啟設定（戰鬥）", "Abrir ajustes (combate)"),
+            LocalizedOptionText("전투 로그 열기/닫기", "Toggle battle log", "戦闘ログの表示切替",
+                "切换战斗日志", "切換戰鬥紀錄", "Mostrar/ocultar registro de combate"),
             gamepadProfile.Icon(GamepadButton.Select, pad));
         if (panelActionGuide?.nameText != null)
             panelActionGuide.nameText.transform.parent.gameObject.SetActive(false);

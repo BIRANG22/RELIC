@@ -44,6 +44,108 @@ public class BattleHudMonsterTabContent : MonoBehaviour
 
     public MonsterUnit BoundMonster => boundMonster;
 
+    internal void CollectGamepadActions(List<GameObject> targets)
+    {
+        foreach (var icon in skillIcons)
+            if (icon != null && icon.isActiveAndEnabled)
+                targets.Add(icon.gameObject);
+    }
+
+    [SerializeField] private RectTransform statusPreviewLine;
+    private readonly List<UnitStatusEffectTooltipItemUI> traitCards = new();
+    private readonly List<UnitStatusEffectTooltipItemUI> statusCards = new();
+    private float holdStart = -1f;
+    internal float StatusHoldProgress => holdStart < 0f ? 0f : Mathf.Clamp01((Time.unscaledTime - holdStart) / 0.5f);
+    private bool showingColumns;
+    internal bool ShowingGamepadEffects { get; private set; }
+
+    internal void ResetStatusHold()
+    {
+        holdStart = -1f;
+        if (!showingColumns) return;
+        showingColumns = false;
+        foreach (var card in traitCards) card.gameObject.SetActive(false);
+        foreach (var card in statusCards) card.gameObject.SetActive(false);
+    }
+
+    internal bool HandleStatusHold(UnityEngine.InputSystem.Controls.ButtonControl button)
+    {
+        if (button.wasPressedThisFrame) holdStart = Time.unscaledTime;
+        if (holdStart < 0f) return false;
+        bool held = StatusHoldProgress >= 1f;
+        if (!button.isPressed)
+        {
+            bool toggle = !held && !showingColumns && button.wasReleasedThisFrame;
+            ResetStatusHold();
+            if (toggle)
+            {
+                ShowingGamepadEffects = !ShowingGamepadEffects;
+                if (skillTooltip != null)
+                {
+                    skillTooltip.ShowGamepadEffects = ShowingGamepadEffects;
+                    if (!ShowingGamepadEffects)
+                        skillTooltip.HideImmediate();
+                    else
+                    {
+                        foreach (var icon in skillIcons)
+                        {
+                            if (icon == null || !icon.isActiveAndEnabled ||
+                                !GamepadNavigationRouter.IsGamepadFocused(icon.transform)) continue;
+                            skillTooltip.Show(icon.Skill, (RectTransform)icon.transform);
+                            break;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+        if (!held || statusPreviewLine == null || boundMonster == null) return false;
+        if (!showingColumns)
+        {
+            showingColumns = true;
+            if (skillTooltip != null) skillTooltip.HideImmediate();
+            RefreshColumns(boundMonster.RuntimeData);
+        }
+        return true;
+    }
+
+    private void RefreshColumns(MonsterRuntimeData runtime)
+    {
+        if (!showingColumns || runtime == null) return;
+        var source = UnitStatusEffectTooltipUI.GetOrCreate();
+        if (source == null) return;
+        ShowColumn(source, traitCards, BuildDisplayStatuses(runtime.StatusEffects, true), 0.25f);
+        ShowColumn(source, statusCards, BuildDisplayStatuses(runtime.StatusEffects, false), 0.75f);
+    }
+
+    private void ShowColumn(UnitStatusEffectTooltipUI source, List<UnitStatusEffectTooltipItemUI> cards,
+        List<StatusEffectRuntimeData> effects, float fraction)
+    {
+        Rect line = statusPreviewLine.rect;
+        Vector3 gap = statusPreviewLine.TransformVector(Vector3.up * 6f);
+        Vector3 next = statusPreviewLine.TransformPoint(new Vector3(line.xMin + line.width * fraction, line.yMax)) + gap;
+        for (int i = effects.Count; i < cards.Count; i++) cards[i].gameObject.SetActive(false);
+        for (int i = 0; i < effects.Count; i++)
+        {
+            if (i == cards.Count)
+            {
+                var created = source.CreateStatusTooltipCard(transform);
+                if (created == null) break;
+                cards.Add(created);
+            }
+            var card = cards[i];
+            card.transform.SetAsLastSibling();
+            card.transform.localScale = Vector3.one;
+            card.Set(effects[i]);
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)card.transform);
+            RectTransform back = card.BackgroundRect;
+            Rect bounds = back.rect;
+            card.transform.position += next - back.TransformPoint(new Vector3(bounds.center.x, bounds.yMin));
+            next = back.TransformPoint(new Vector3(bounds.center.x, bounds.yMax)) + gap;
+        }
+    }
+
+
     private void EnsureSkillTooltip()
     {
         if (skillTooltip != null || monsterSkillTooltipPrefab == null) return;
@@ -54,6 +156,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
         if (!view.TryGetComponent(out skillTooltip))
             skillTooltip = view.AddComponent<BattleHudMonsterSkillTooltip>();
         spawnedSkillTooltip = skillTooltip;
+        skillTooltip.ShowGamepadEffects = ShowingGamepadEffects;
         skillTooltip.HideImmediate();
     }
 
@@ -73,6 +176,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
 
     private void OnDisable()
     {
+        ResetStatusHold();
         LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         if (skillTooltip != null)
             skillTooltip.HideImmediate();
@@ -88,6 +192,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
 
     public void Clear()
     {
+        ResetStatusHold();
         boundMonster = null;
         lastStatusSignature = int.MinValue;
         SetName(string.Empty);
@@ -216,6 +321,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
     // 캐릭터 HUD 상태 아이콘과 같은 방식: 같은 EffectId 아이콘은 재사용해서 툴팁이 깜빡이지 않게 합니다.
     private void RebuildStatusEffects(MonsterRuntimeData runtime)
     {
+        RefreshColumns(runtime);
         RefreshIconRow(specialIcons, specialIconContainer, specialIconPrefab,
             BuildDisplayStatuses(runtime.StatusEffects, true));
         RefreshIconRow(statusIcons, statusIconContainer, statusIconPrefab,

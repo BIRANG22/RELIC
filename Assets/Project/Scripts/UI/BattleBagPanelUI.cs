@@ -656,9 +656,7 @@ public class BattleBagPanelUI : MonoBehaviour
 
         hoveredSlot = slot;
         slot.SetHovered(true);
-        bool isBattleBagGamepadFocus = slot.AllowEmptyInteraction &&
-            GamepadNavigationRouter.Dispatching && GamepadNavigationRouter.IsGamepadFocused(slot.transform);
-        if (!isBattleBagGamepadFocus || ShowingGamepadEffects)
+        if (!GamepadNavigationRouter.SuppressBattleFocusTooltip)
             ShowDetail(slot);
         else
             HideDetail();
@@ -679,8 +677,15 @@ public class BattleBagPanelUI : MonoBehaviour
     internal void ToggleGamepadEffects(GameObject focused)
     {
         ShowingGamepadEffects = !ShowingGamepadEffects;
-        if (ShowingGamepadEffects && focused != null &&
-            focused.TryGetComponent(out BattleBagItemSlotUI slot) && slot.HasItem)
+        var consumables = focused != null ? focused.GetComponentInParent<BattleConsumablePanelUI>() : null;
+        if (consumables != null)
+        {
+            HideDetail();
+            consumables.SetGamepadTooltipVisible(ShowingGamepadEffects);
+            return;
+        }
+        var slot = focused != null ? focused.GetComponentInParent<BattleBagItemSlotUI>() : null;
+        if (ShowingGamepadEffects && slot != null && slot.HasItem)
         {
             hoveredSlot = slot;
             ShowDetail(slot);

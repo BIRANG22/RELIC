@@ -75,6 +75,7 @@ public class BattleRoomLoader : MonoBehaviour
     [SerializeField, Min(1f)] private float tutorialTimelineMaximumWait = 6f;
 
     private readonly List<MonsterUnit> spawnedMonsterUnits = new();
+    internal IReadOnlyList<MonsterUnit> SpawnedMonsterUnits => spawnedMonsterUnits;
     private readonly List<PlayerHUDSlot> playerHudSlots = new();
     private readonly List<PlayerHUDSlot> playerHudNumberOrder = new();
     private readonly List<CharacterRuntimeData> playerPartyRuntimes = new();

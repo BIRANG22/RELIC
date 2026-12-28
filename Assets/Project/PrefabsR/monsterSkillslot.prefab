@@ -325,7 +325,7 @@ MonoBehaviour:
   iconImage: {fileID: 98849650157972637}
   lineImage: {fileID: 5814358089770293196}
   changeLineColorOnHover: 1
-  hoverLineColor: {r: 0.26666668, g: 0.40784314, b: 0.62352943, a: 1}
+  hoverLineColor: {r: 1, g: 1, b: 1, a: 1}
   hoverScale: 1.05
   scaleLerpSpeed: 14
 --- !u!1 &7295602554241382750

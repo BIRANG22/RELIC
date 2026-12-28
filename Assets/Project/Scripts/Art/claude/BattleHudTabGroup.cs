@@ -66,7 +66,13 @@ public class BattleHudTabGroup : MonoBehaviour
         {
             int index = i;
             if (tabs[i] != null && tabs[i].button != null && tabs[i].clickable)
-                tabs[i].button.onClick.AddListener(() => Show(index));
+                tabs[i].button.onClick.AddListener(() =>
+                {
+                    if (Locked && index != currentIndex) return;
+                    if (TryGetComponent(out BattleHudMonsterTabController monsters) &&
+                        monsters.TryHandleTabClick(index)) return;
+                    Show(index);
+                });
         }
     }
 

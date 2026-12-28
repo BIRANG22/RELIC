@@ -24,6 +24,20 @@ public sealed class GamepadControlProfile : ScriptableObject
     public TMPro.TMP_SpriteAsset playStation4Icons;
     public TMPro.TMP_SpriteAsset playStation5Icons;
     public TMPro.TMP_SpriteAsset switchIcons;
+    [SerializeField] private Texture2D[] xboxPartyDirections;
+    [SerializeField] private Texture2D[] playStation4PartyDirections;
+    [SerializeField] private Texture2D[] playStation5PartyDirections;
+    [SerializeField] private Texture2D[] switchPartyDirections;
+
+    internal Texture2D PartyDirection(Gamepad pad, int index)
+    {
+        var icons = Icons(pad);
+        var directions = icons == playStation5Icons ? playStation5PartyDirections :
+            icons == playStation4Icons ? playStation4PartyDirections :
+            icons == switchIcons ? switchPartyDirections : xboxPartyDirections;
+        return directions != null && index >= 0 && index < directions.Length ? directions[index] : null;
+    }
+
     public TMPro.TMP_SpriteAsset Icons(Gamepad pad)
     {
         string device = pad == null ? "" : (pad.layout + " " + pad.description.product + " " + pad.description.manufacturer).ToLowerInvariant();
@@ -45,6 +59,8 @@ public sealed class GamepadControlProfile : ScriptableObject
         return Icons(pad) != null && index >= 0 ? "<sprite index=" + index + ">" : Label(button, pad);
     }
     public string MovementIcon(Gamepad pad) => Icons(pad) != null ? "<sprite index=12>" : "↔";
+    public string LeftStickHorizontalIcon(Gamepad pad) => Icons(pad) != null ? "<sprite name=\"L_X\">" : "LS ↔";
+    public string LeftStickVerticalIcon(Gamepad pad) => Icons(pad) != null ? "<sprite name=\"L_Y\">" : "LS ↕";
     public string LeftStickMovementIcon(Gamepad pad) => Icons(pad) != null ? "<sprite name=\"L_2D\">" : "LS";
     public string DpadHorizontalIcon(Gamepad pad) => Icons(pad) != null
         ? "<sprite name=\"Dpad_X\">"

@@ -16,7 +16,7 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
     [Tooltip("비워 두면 자식 Line 이미지를 찾습니다.")]
     [SerializeField] private Image lineImage;
     [SerializeField] private bool changeLineColorOnHover = true;
-    [SerializeField] private Color hoverLineColor = new Color32(0x44, 0x68, 0x9F, 0xFF);
+    [SerializeField] private Color hoverLineColor = Color.white;
     [SerializeField, Min(1f)] private float hoverScale = 1.05f;
     [SerializeField, Min(0f)] private float scaleLerpSpeed = 14f;
 
@@ -25,6 +25,7 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
     private MonsterUnit monster;
     private bool pointerInside;
     private bool focused;
+    private GameObject selectIndicator;
     private bool hovered;
     private bool baseCaptured;
     private Vector3 normalScale = Vector3.one;
@@ -35,6 +36,8 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
     private void Awake()
     {
         ResolveReferences();
+        selectIndicator = transform.Find("Select")?.gameObject;
+        RefreshHover();
         CaptureBase();
     }
 
@@ -64,7 +67,8 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
             iconImage.raycastTarget = true;
         }
 
-        if (tooltip != null && tooltip.Source == transform as RectTransform)
+        if (tooltip != null && (tooltip.Source == transform as RectTransform ||
+            (changed && hovered && GamepadNavigationRouter.IsGamepadFocused(transform))))
             tooltip.Show(skill, transform as RectTransform);
     }
 
@@ -94,7 +98,10 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
 
     private void RefreshHover()
     {
-        bool active = pointerInside || (focused && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer);
+        bool gamepadFocus = focused && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
+        if (selectIndicator != null && selectIndicator.activeSelf != gamepadFocus)
+            selectIndicator.SetActive(gamepadFocus);
+        bool active = pointerInside || gamepadFocus;
         if (hovered == active) return;
         hovered = active;
         ApplyLineColor();
@@ -112,6 +119,7 @@ public class BattleHudMonsterSkillIcon : MonoBehaviour, IPointerEnterHandler, IP
     }
     private void Update()
     {
+        if (focused) RefreshHover();
         if (!baseCaptured)
             return;
         Vector3 target = hovered ? normalScale * hoverScale : normalScale;

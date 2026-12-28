@@ -72,6 +72,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public ExplorationResultPanelUI explorationResult;
     public int eventChoicePriority = 46;
     public BattleRewardPanelUI rewardPanel;
+    public bool stageChoiceShortcuts;
     public RestRoomController restRoom;
     public BattleRewardRelicPanelUI relicRewardPanel;
     internal Button WestActionButton
@@ -300,6 +301,11 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             if (cancelButton != null && IsUsable(cancelButton.gameObject)) targets.Add(cancelButton.gameObject);
             return;
         }
+        if (TryGetComponent(out BattleHudMonsterTabContent monsterTab))
+        {
+            monsterTab.CollectGamepadActions(targets);
+            return;
+        }
         if (battle != null && battle.IsInspectingTimelineOrders)
         { battle.CollectTimelineTargets(targets); return; }
         if (battle != null && battle.IsSelectingConsumable)
@@ -307,6 +313,11 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         if (battleSetting != null)
         {
             battleSetting.CollectGamepadTargets(targets, selected);
+            return;
+        }
+        if (rewardPanel != null)
+        {
+            rewardPanel.CollectGamepadRewards(targets);
             return;
         }
         if (relicRewardPanel != null)
@@ -405,7 +416,11 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 !(component is CompoundRecipeMaterialInteraction) &&
                 !(includeHoverTargets && component is IPointerEnterHandler)) continue;
             if (!component.isActiveAndEnabled || targets.Contains(component.gameObject)) continue;
-            if (component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
+            // Active lives under MainPanel, outside the BattleHUDCanvas scope.
+            bool directBattleAction = battleActionFocus && root == CurrentRoot &&
+                component.transform.parent == root && component is Button &&
+                component.TryGetComponent<BattleCharacterSkillHoverUI>(out _);
+            if (!directBattleAction && component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
             // Ready 패널: 캐릭터가 장착한 유물 칸(CharBtn/Relic 아래)은 이동 대상에서 뺍니다. (빈 유물 칸은 포함)
             if (readyPanel != null && IsInsideCharacterRelicSlot(component.transform)) continue;
             if (switchRegionsWithLeftStick && characterSetting == null &&

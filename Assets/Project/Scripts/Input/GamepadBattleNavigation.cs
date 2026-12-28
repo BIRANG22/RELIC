@@ -40,6 +40,8 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
 
     [SerializeField, Min(0.1f)] private float statusEffectHoldDuration = 0.5f;
     private float effectHoldStartedAt = -1f;
+    internal float StatusHoldProgress => effectHoldStartedAt < 0f ? 0f :
+        Mathf.Clamp01((Time.unscaledTime - effectHoldStartedAt) / Mathf.Max(0.1f, statusEffectHoldDuration));
 
     private bool CanUseBattleShortcuts => IsReservationInputActive && !UIPanelButton.IsMenuPanelOpen &&
         !TutorialGuideController.IsModalOpen && UIManager.Instance?.IsConfirmDialogOpen != true;
@@ -54,6 +56,9 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     readonly List<GameObject> regionTargets = new List<GameObject>();
     private readonly List<TimelineOrderClickTarget> timelineOrders = new List<TimelineOrderClickTarget>();
     public bool Targeting => reservation != null && reservation.IsGridSelectionActive();
+    internal bool UsesPartyDirections => CanUseBattleShortcuts && characters != null &&
+        !Targeting && !IsSelectingConsumable && !IsInspectingTimelineOrders;
+
     internal bool IsMoveTargeting => Targeting && reservation.IsMoveSkillSelectionActive();
     private void OnEnable()
     {
@@ -146,6 +151,33 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             ? lastTimelineTarget
             : regionTargets.Count > 0 ? regionTargets[0] : null;
         return true;
+    }
+
+    // Active has a vertical command column and a horizontal skill row.
+    // A missing edge keeps focus in place instead of falling back to spatial navigation.
+    internal GameObject GetActiveNeighbor(Vector2Int direction, List<GameObject> targets)
+    {
+        GameObject current = scope.selected;
+        if (current == null || scope.CurrentRoot == null) return null;
+        string next = (current.name, direction.x, direction.y) switch
+        {
+            ("Move", 0, -1) => "Flip",
+            ("Flip", 0, 1) => "Move",
+            ("Flip", 0, -1) => "Cancel",
+            ("Cancel", 0, 1) => "Flip",
+            ("Move" or "Flip" or "Cancel", 1, 0) => "Skill01",
+            ("Skill01", -1, 0) => "Move",
+            ("Skill01", 1, 0) => "Skill02",
+            ("Skill02", -1, 0) => "Skill01",
+            ("Skill02", 1, 0) => "Skill03",
+            ("Skill03", -1, 0) => "Skill02",
+            ("Skill03", 1, 0) => "Ultimate",
+            ("Ultimate", -1, 0) => "Skill03",
+            _ => null
+        };
+        if (next == null) return null;
+        Transform target = scope.CurrentRoot.Find(next);
+        return target != null && targets.Contains(target.gameObject) ? target.gameObject : null;
     }
 
     private void MoveTimelineOrderFocus(int delta)
@@ -252,6 +284,16 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         wasTargeting = false;
         if (IsSelectingConsumable)
             return HandleConsumableSelection(pad, profile, direction.x);
+        if (UsesPartyDirections)
+        {
+            int index = pad.dpad.left.wasPressedThisFrame ? 0 :
+                pad.dpad.up.wasPressedThisFrame ? 1 : pad.dpad.right.wasPressedThisFrame ? 2 : -1;
+            if (index >= 0)
+            {
+                characters.SelectPartyIndex(index);
+                return true;
+            }
+        }
         if (IsInspectingTimelineOrders && (profile.Pressed(pad, profile.Confirm) || profile.Pressed(pad, profile.Cancel)))
         {
             ExitTimelineOrderFocus();
@@ -319,66 +361,6 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     internal float EndTurnHoldProgress => endTurnHoldStartedAt < 0f || !endTurnHoldCanComplete ? 0f
         : Mathf.Clamp01((Time.unscaledTime - endTurnHoldStartedAt) / Mathf.Max(0.1f, endTurnHoldDuration));
 
-    private struct GridUnitEntry
-    {
-        public BattleCharacter Character;
-        public Relic.Gameplay.Monster.MonsterUnit Monster;
-        public int GridIndex;
-    }
-    private readonly List<GridUnitEntry> gridUnitBuffer = new List<GridUnitEntry>();
-
-    // LT / RT: 살아 있는 캐릭터와 몬스터를 현재 그리드 위치 기준 왼쪽→오른쪽(같은 열은 위→아래)으로 줄 세워
-    // 지금 선택된 대상의 이전/다음 대상을 선택합니다. 끝에서는 반대쪽 끝으로 넘어갑니다.
-    internal void CycleGridUnitSelection(int step)
-    {
-        if (grid == null || step == 0) return;
-        gridUnitBuffer.Clear();
-        foreach (BattleCharacter character in FindObjectsByType<BattleCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-            if (character != null && character.RuntimeData != null && !character.RuntimeData.IsDead && character.CurrentGridIndex >= 0)
-                gridUnitBuffer.Add(new GridUnitEntry { Character = character, GridIndex = character.CurrentGridIndex });
-        foreach (Relic.Gameplay.Monster.MonsterUnit monster in FindObjectsByType<Relic.Gameplay.Monster.MonsterUnit>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-            if (monster != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead && monster.MainGridIndex >= 0)
-                gridUnitBuffer.Add(new GridUnitEntry { Monster = monster, GridIndex = monster.MainGridIndex });
-        int count = gridUnitBuffer.Count;
-        if (count == 0) return;
-
-        gridUnitBuffer.Sort((a, b) =>
-        {
-            Vector2Int ca = grid.IndexToCoord(a.GridIndex);
-            Vector2Int cb = grid.IndexToCoord(b.GridIndex);
-            int compare = ca.x.CompareTo(cb.x);
-            return compare != 0 ? compare : ca.y.CompareTo(cb.y);
-        });
-
-        Relic.Gameplay.Monster.MonsterUnit selectedMonster = Relic.Gameplay.Monster.MonsterUnit.CurrentInfoSelectedMonster;
-        Relic.Gameplay.Data.CharacterRuntimeData selectedCharacter = timeline != null ? timeline.SelectedCharacter : null;
-        int current = -1;
-        for (int i = 0; i < count; i++)
-        {
-            GridUnitEntry entry = gridUnitBuffer[i];
-            bool isCurrent = selectedMonster != null
-                ? entry.Monster == selectedMonster
-                : entry.Character != null && selectedCharacter != null && entry.Character.CharacterId == selectedCharacter.CharacterId;
-            if (isCurrent) { current = i; break; }
-        }
-
-        // 선택할 수 없는 캐릭터(조작 권한 없음 등)는 건너뛰고 다음 대상을 찾습니다.
-        int index = current;
-        for (int attempt = 0; attempt < count; attempt++)
-        {
-            index = index < 0 ? (step > 0 ? 0 : count - 1) : ((index + step) % count + count) % count;
-            if (index == current) return;
-            GridUnitEntry target = gridUnitBuffer[index];
-            if (target.Monster != null)
-            {
-                target.Monster.SelectForInfoFromTimeline();
-                return;
-            }
-            if (target.Character != null && characters != null && characters.SelectPartyCharacter(target.Character.RuntimeData))
-                return;
-        }
-    }
-
     internal void ResetEndTurnHold()
     {
         endTurnHoldStartedAt = -1f;
@@ -398,7 +380,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
             effectHoldStartedAt = Time.unscaledTime;
         if (effectHoldStartedAt < 0f) return false;
 
-        bool isHold = Time.unscaledTime - effectHoldStartedAt >= Mathf.Max(0.1f, statusEffectHoldDuration);
+        bool isHold = StatusHoldProgress >= 1f;
         if (button.isPressed)
         {
             if (isHold && characters != null) characters.SetGamepadStatusPreview(true);

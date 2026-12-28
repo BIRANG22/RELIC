@@ -122,6 +122,44 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     private readonly List<Entry> entries = new List<Entry>();
     private Coroutine animationRoutine;
     private bool isOpen;
+    internal bool IsErosionOpen => isOpen;
+    internal bool HasGamepadSlots => entries.Count > 0;
+    internal bool ShowingGamepadEffects { get; private set; }
+    private int focusedIndex;
+    private Entry gamepadFocus;
+
+    internal void UpdateGamepadFocus(Vector2Int step, bool toggleEffects)
+    {
+        if (!isOpen || entries.Count == 0) return;
+        if (toggleEffects) ShowingGamepadEffects = !ShowingGamepadEffects;
+        if (step != Vector2Int.zero)
+        {
+            Vector2 origin = entries[focusedIndex].rect.anchoredPosition;
+            float nearest = float.PositiveInfinity;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                Vector2 delta = entries[i].rect.anchoredPosition - origin;
+                float forward = Vector2.Dot(delta, step);
+                float side = Mathf.Abs(delta.x * step.y - delta.y * step.x);
+                if (forward <= 0f || side > 1f || forward >= nearest) continue;
+                nearest = forward;
+                focusedIndex = i;
+            }
+        }
+        SetGamepadFocus(entries[focusedIndex]);
+    }
+
+    internal void ClearGamepadFocus() => SetGamepadFocus(null);
+
+    private void SetGamepadFocus(Entry next)
+    {
+        if (gamepadFocus == next) return;
+        if (gamepadFocus?.rect != null)
+            gamepadFocus.rect.Find("Select")?.gameObject.SetActive(false);
+        gamepadFocus = next;
+        if (next != null)
+            next.rect.Find("Select")?.gameObject.SetActive(true);
+    }
 
     [Header("Map Tabs")]
     [SerializeField] private GameObject mapArea;
@@ -633,6 +671,9 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void ResetList()
     {
+        ClearGamepadFocus();
+        focusedIndex = 0;
+        ShowingGamepadEffects = false;
         HideTooltip(true);
         isOpen = false;
         RefreshBattleSelectLine();
@@ -714,24 +755,28 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     private void UpdateTooltipHover()
     {
         bool hasPointer = !GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.UsingGamepadPointer;
-        if (!isOpen || erosionTooltip == null || !hasPointer)
+        if (hasPointer && gamepadFocus != null) ClearGamepadFocus();
+        if (!isOpen || erosionTooltip == null || (!hasPointer && (!ShowingGamepadEffects || gamepadFocus == null)))
         {
             if (hoveredEntry != null) HideTooltip(false);
             return;
         }
 
-        Canvas canvas = content != null ? content.GetComponentInParent<Canvas>() : null;
-        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        Vector2 pointerPosition = GamepadNavigationRouter.HoverScreenPosition;
-        Entry target = null;
-        for (int i = 0; i < entries.Count; i++)
+        Entry target = gamepadFocus;
+        if (hasPointer)
         {
-            Entry e = entries[i];
-            if (e.data == null || e.rect == null || e.group == null || !e.group.blocksRaycasts || e.group.alpha < 0.99f) continue;
-            if (RectTransformUtility.RectangleContainsScreenPoint(e.rect, pointerPosition, cam))
+            Canvas canvas = content != null ? content.GetComponentInParent<Canvas>() : null;
+            Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            Vector2 pointerPosition = GamepadNavigationRouter.HoverScreenPosition;
+            for (int i = 0; i < entries.Count; i++)
             {
-                target = e;
-                break;
+                Entry e = entries[i];
+                if (e.data == null || e.rect == null || e.group == null || !e.group.blocksRaycasts || e.group.alpha < 0.99f) continue;
+                if (RectTransformUtility.RectangleContainsScreenPoint(e.rect, pointerPosition, cam))
+                {
+                    target = e;
+                    break;
+                }
             }
         }
         if (target != hoveredEntry)
