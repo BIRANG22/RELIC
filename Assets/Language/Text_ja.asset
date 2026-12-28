@@ -7753,6 +7753,10 @@ MonoBehaviour:
     m_Localized: "\u73FE\u5728\u306E\u4FB5\u98DF\u5EA6"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215265
+    m_Localized: "\u3053\u3053\u304C\u4F53\u9A13\u7248\u306E\u6700\u5F8C\u306E\u30A8\u30EA\u30A2\u3067\u3059\u3002"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

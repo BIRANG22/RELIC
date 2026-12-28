@@ -128,6 +128,8 @@ public class RestRoomShopPanel : MonoBehaviour
         EnsureBindings();
     }
 
+    [SerializeField] private GameObject tradeEndAction;
+
     private void OnEnable()
     {
         EnsureBindings();
@@ -187,6 +189,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
     private void OnDisable()
     {
+        if (tradeEndAction != null) tradeEndAction.SetActive(false);
         ResetGamepadFocus();
         StopPanelFade();
         ClearGoodsSlots();
@@ -770,6 +773,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
     private void SetPanelCanvasState(float alpha, bool interactable)
     {
+        if (tradeEndAction != null) tradeEndAction.SetActive(interactable);
         if (panelCanvasGroup == null)
             panelCanvasGroup = ResolvePanelCanvasGroup();
 
@@ -783,6 +787,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
     private void SetPanelCanvasInteraction(bool interactable)
     {
+        if (tradeEndAction != null) tradeEndAction.SetActive(interactable);
         if (panelCanvasGroup == null)
             panelCanvasGroup = ResolvePanelCanvasGroup();
 

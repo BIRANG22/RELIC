@@ -79,6 +79,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private void OnDisable()
     {
+        HideRollAction();
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleTableReady;
     }
 
@@ -220,6 +221,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         pendingDetailText = string.Empty;
         pendingConfirmAction = null;
         pendingRollStartedAction = null;
+        HideRollAction();
         interactiveState = InteractiveState.Hidden;
         SetPresenterVisibility(0f);
         gameObject.SetActive(false);
@@ -819,6 +821,11 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
             rollButtonCanvasGroup.interactable = interactable;
             rollButtonCanvasGroup.blocksRaycasts = interactable;
         }
+    }
+
+    private void HideRollAction()
+    {
+        if (rollButton != null) rollButton.gameObject.SetActive(false);
     }
 
     private void ShowRollButton()

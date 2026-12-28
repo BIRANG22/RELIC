@@ -7703,6 +7703,10 @@ MonoBehaviour:
     m_Key: warning.lobby.feature_locked
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215265
+    m_Key: warning.demo.last_area
+    m_Metadata:
+      m_Items: []
   - m_Id: 31947563796242435
     m_Key: system.expedition.abandoned
     m_Metadata:

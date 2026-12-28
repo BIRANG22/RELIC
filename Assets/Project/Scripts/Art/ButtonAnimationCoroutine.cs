@@ -83,6 +83,7 @@ public class ButtonAnimationCoroutine :
     private Quaternion originHoverRotation;
 
     private bool isPointerInside;
+    internal bool IsHovered => isPointerInside;
     private bool modalHighlight;
     private bool isClicked;
     private bool hasCachedOriginValues;
