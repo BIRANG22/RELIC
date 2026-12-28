@@ -55,7 +55,7 @@ MonoBehaviour:
   - state: 2
     mainClip:
       clip: {fileID: 8300000, guid: f9d572864c8485646834f48af206084d, type: 3}
-      volume: 0.6
+      volume: 0.72
       pitch: 1
       loop: 1
       useLoopRegion: 0
@@ -174,7 +174,7 @@ MonoBehaviour:
   - id: Rest fire
     aliases: []
     clip: {fileID: 8300000, guid: 6fe15267ba9c244e8b1595745b0d39ac, type: 3}
-    volume: 0.1
+    volume: 0.2
     pitch: 1
     loop: 1
     useRandomPitch: 0
@@ -211,7 +211,7 @@ MonoBehaviour:
   - id: ui.title.click
     aliases: []
     clip: {fileID: 8300000, guid: 034139a4a8d240540ba03997bf854b03, type: 3}
-    volume: 0.5
+    volume: 0.33
     pitch: 1.5
     loop: 0
     useRandomPitch: 0
@@ -235,15 +235,6 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 0.8
     randomPitchMax: 1.2
-  - id: ui.confirm
-    aliases: []
-    clip: {fileID: 8300000, guid: cf05ddb3e0f3a40299f6d29a004761b5, type: 3}
-    volume: 0.3
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
   - id: ui.back.click
     aliases: []
     clip: {fileID: 8300000, guid: ba9b33c5a3af041c2843642be5e7fc4c, type: 3}
@@ -274,21 +265,12 @@ MonoBehaviour:
   - id: scene.lobby.transition.close
     aliases: []
     clip: {fileID: 8300000, guid: 2741745f661af4b49b22b08e7b51be30, type: 3}
-    volume: 0.5
+    volume: 0.91
     pitch: 1
     loop: 0
     useRandomPitch: 1
     randomPitchMin: 0.7
     randomPitchMax: 0.9
-  - id: ui.box.open
-    aliases: []
-    clip: {fileID: 8300000, guid: 3b21ea75963842c428923e1ed0ad2910, type: 3}
-    volume: 0.3
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
   - id: ui.character.setting.appear
     aliases: []
     clip: {fileID: 8300000, guid: 5b4391889346143bd9e5d0b5d7b4367b, type: 3}
@@ -310,7 +292,7 @@ MonoBehaviour:
   - id: ui.bag.open
     aliases: []
     clip: {fileID: 8300000, guid: e50f271b50fe04e0398fd1421b209d08, type: 3}
-    volume: 0.3
+    volume: 0.38
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -319,7 +301,7 @@ MonoBehaviour:
   - id: ui.bag.close
     aliases: []
     clip: {fileID: 8300000, guid: 4403cfceb942a43f0a74a632580685bf, type: 3}
-    volume: 0.3
+    volume: 0.37
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -352,24 +334,6 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 0.9
     randomPitchMax: 1.1
-  - id: battle.action.reserve.text
-    aliases: []
-    clip: {fileID: 8300000, guid: 622685aba6ffb47928d0e20ae84be81b, type: 3}
-    volume: 0.8
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: battle.progress.text
-    aliases: []
-    clip: {fileID: 8300000, guid: 2c2818c3964034785904306ce99bc49b, type: 3}
-    volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
   - id: battle.reward.remnant.acquire
     aliases: []
     clip: {fileID: 8300000, guid: 21ebc6cd23edc0e4aa1f23084fa0547d, type: 3}
@@ -409,7 +373,7 @@ MonoBehaviour:
   - id: battle.timeline.slot.slide
     aliases: []
     clip: {fileID: 8300000, guid: 1ebefb365039949caac7a07b5d46ff41, type: 3}
-    volume: 0.2
+    volume: 0.26
     pitch: 1
     loop: 0
     useRandomPitch: 1
@@ -418,7 +382,7 @@ MonoBehaviour:
   - id: battle.map.node.check.animation
     aliases: []
     clip: {fileID: 8300000, guid: 23ffa4d4eed73744eac96aa612ee44d5, type: 3}
-    volume: 0.1
+    volume: 0.13
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -442,15 +406,6 @@ MonoBehaviour:
     useRandomPitch: 1
     randomPitchMin: 0.8
     randomPitchMax: 1.2
-  - id: ui.book.open
-    aliases: []
-    clip: {fileID: 8300000, guid: c4e48431d7aa6431dbf6ef1c89293b4a, type: 3}
-    volume: 0.5
-    pitch: 0.7
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
   - id: ui.record.click
     aliases: []
     clip: {fileID: 8300000, guid: efe3ec89809cb44d4afb171fb9b7fbff, type: 3}
@@ -463,7 +418,7 @@ MonoBehaviour:
   - id: ui.statue.hover
     aliases: []
     clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
-    volume: 0.5
+    volume: 0.34
     pitch: 0.7
     loop: 0
     useRandomPitch: 0
@@ -487,24 +442,6 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 1
     randomPitchMax: 1
-  - id: ui.equipment.click
-    aliases: []
-    clip: {fileID: 8300000, guid: d722278585c9d48468c3f7065ffa7b25, type: 3}
-    volume: 0.5
-    pitch: 0.7
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: ui.equipment.close
-    aliases: []
-    clip: {fileID: 8300000, guid: 498b8022009a34a0497c059689432d01, type: 3}
-    volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
   - id: ui.party.click
     aliases: []
     clip: {fileID: 8300000, guid: d73a42d2f4c3449eab261e629916465f, type: 3}
@@ -514,37 +451,10 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 1
     randomPitchMax: 1
-  - id: ui.chest.click
-    aliases: []
-    clip: {fileID: 8300000, guid: d0f33a3777ef440c7b7dae47e0849c00, type: 3}
-    volume: 0.5
-    pitch: 0.7
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: ui.chest.close
-    aliases: []
-    clip: {fileID: 8300000, guid: 904c224aeaea6437ea61d1665cab4448, type: 3}
-    volume: 0.3
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: ui.record.open
-    aliases: []
-    clip: {fileID: 8300000, guid: 5dd444ef4e8264876aaf05afb792355d, type: 3}
-    volume: 0.5
-    pitch: 0.7
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
   - id: ui.flag.hover
     aliases: []
     clip: {fileID: 8300000, guid: 78be9394759c044ddaea5fc710863e8c, type: 3}
-    volume: 0.3
+    volume: 0.51
     pitch: 0.6
     loop: 0
     useRandomPitch: 0
@@ -554,24 +464,6 @@ MonoBehaviour:
     aliases: []
     clip: {fileID: 8300000, guid: 3daa7bdc3529f46c88166e0ac529d1fe, type: 3}
     volume: 0.3
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: ui.relic.hover
-    aliases: []
-    clip: {fileID: 8300000, guid: d73a42d2f4c3449eab261e629916465f, type: 3}
-    volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: ui.relic.click
-    aliases: []
-    clip: {fileID: 8300000, guid: 605184b7b2a25437d9c83759b038dde3, type: 3}
-    volume: 0.5
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -598,7 +490,7 @@ MonoBehaviour:
   - id: add_Compound
     aliases: []
     clip: {fileID: 8300000, guid: 3597f236e563b482f9dda573f0fb5a7b, type: 3}
-    volume: 0.5
+    volume: 0.83
     pitch: 0.8
     loop: 0
     useRandomPitch: 0
@@ -607,7 +499,7 @@ MonoBehaviour:
   - id: Slot_up
     aliases: []
     clip: {fileID: 8300000, guid: c134991fbb1464f8f9db1f3a3c9b5479, type: 3}
-    volume: 0.3
+    volume: 0.38
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -616,7 +508,7 @@ MonoBehaviour:
   - id: Slot_down
     aliases: []
     clip: {fileID: 8300000, guid: ecbe7c48e275f45e99797fe799cfbc60, type: 3}
-    volume: 0.3
+    volume: 0.37
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -688,7 +580,7 @@ MonoBehaviour:
   - id: boss_arabella2
     aliases: []
     clip: {fileID: 8300000, guid: 7aad977f68f434d95ac8ead7e6e15336, type: 3}
-    volume: 0.5
+    volume: 0.83
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -697,7 +589,7 @@ MonoBehaviour:
   - id: boss_arabella3
     aliases: []
     clip: {fileID: 8300000, guid: 3ed2043ccf3c84288bf31ebbe1de80fa, type: 3}
-    volume: 0.5
+    volume: 0.43
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -760,7 +652,7 @@ MonoBehaviour:
   - id: skill.equip
     aliases: []
     clip: {fileID: 8300000, guid: 0597ce1353470d345aebff425eb2e925, type: 3}
-    volume: 0.5
+    volume: 0.6
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -769,7 +661,7 @@ MonoBehaviour:
   - id: relic.root
     aliases: []
     clip: {fileID: 8300000, guid: 9ebd67a496e154865b4cb3db7e72cc55, type: 3}
-    volume: 0.4
+    volume: 0.35
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -805,7 +697,7 @@ MonoBehaviour:
   - id: RewardSlot
     aliases: []
     clip: {fileID: 8300000, guid: 90156240125514546a31eaebe364e3db, type: 3}
-    volume: 0.25
+    volume: 0.42
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -814,7 +706,7 @@ MonoBehaviour:
   - id: char.pick
     aliases: []
     clip: {fileID: 8300000, guid: 2a21604ad3105e040b48d1f20599d67b, type: 3}
-    volume: 0.2
+    volume: 0.33
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -832,7 +724,7 @@ MonoBehaviour:
   - id: web
     aliases: []
     clip: {fileID: 8300000, guid: fa78e85cff35cfe44847a4559dcca7ff, type: 3}
-    volume: 0.5
+    volume: 1
     pitch: 1.2
     loop: 0
     useRandomPitch: 0
@@ -877,7 +769,7 @@ MonoBehaviour:
   - id: lobby.character.selection.change
     aliases: []
     clip: {fileID: 8300000, guid: d73a42d2f4c3449eab261e629916465f, type: 3}
-    volume: 0.4
+    volume: 0.45
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -922,7 +814,7 @@ MonoBehaviour:
   - id: lobby.skill-material.remove
     aliases: []
     clip: {fileID: 8300000, guid: cb89ae6b350f9466bbde7ed956451b19, type: 3}
-    volume: 0.5
+    volume: 0.59
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -985,7 +877,7 @@ MonoBehaviour:
   - id: boss_text
     aliases: []
     clip: {fileID: 8300000, guid: 85937ea92886f4125b9d01af2a375f47, type: 3}
-    volume: 0.5
+    volume: 1
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -996,15 +888,6 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 65737576388e94cd9a7444a00ee6d836, type: 3}
     volume: 0.5
     pitch: 0.7
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: exploration.faild
-    aliases: []
-    clip: {fileID: 8300000, guid: 144b91aef7426462d8cf13e13c54eaef, type: 3}
-    volume: 0.3
-    pitch: 1
     loop: 0
     useRandomPitch: 0
     randomPitchMin: 1
@@ -1048,7 +931,7 @@ MonoBehaviour:
   - id: raikan.2phase.grow
     aliases: []
     clip: {fileID: 8300000, guid: 7e2addabb6ecba24fa9a89d537bad707, type: 3}
-    volume: 0.3
+    volume: 0.34
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -1058,7 +941,7 @@ MonoBehaviour:
   - id: event.01.Skylight
     aliases: []
     clip: {fileID: 8300000, guid: 590b4cdcbd61d224db03cd08199f7fba, type: 3}
-    volume: 0.05
+    volume: 0.08
     pitch: 0.5
     loop: 1
     useRandomPitch: 0
@@ -1076,7 +959,7 @@ MonoBehaviour:
   - id: event.03.serapia
     aliases: []
     clip: {fileID: 8300000, guid: 8769190389def4340b87c3382bbc2898, type: 3}
-    volume: 0.2
+    volume: 0.23
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -1085,7 +968,7 @@ MonoBehaviour:
   - id: event.03.heal
     aliases: []
     clip: {fileID: 8300000, guid: 76deebaf4497dad4ba633cd72f91ea40, type: 3}
-    volume: 0.2
+    volume: 0.39
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -1094,7 +977,7 @@ MonoBehaviour:
   - id: event.03.sparkle
     aliases: []
     clip: {fileID: 8300000, guid: 8846ab600903353459cd9d43c7270b9f, type: 3}
-    volume: 0.05
+    volume: 0.1
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -1103,7 +986,7 @@ MonoBehaviour:
   - id: event.04.mortera
     aliases: []
     clip: {fileID: 8300000, guid: 7c282863eacd94764aaf292f96c30cbf, type: 3}
-    volume: 0.5
+    volume: 0.41
     pitch: 0.8
     loop: 0
     useRandomPitch: 0
@@ -1139,16 +1022,7 @@ MonoBehaviour:
   - id: event.07.mining
     aliases: []
     clip: {fileID: 8300000, guid: 92f13001fa1d3493ebc00cf66b61c53e, type: 3}
-    volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 0
-    randomPitchMax: 0
-  - id: event.07.fail
-    aliases: []
-    clip: {fileID: 8300000, guid: 06f264db30c9b49ad8faa968413c9775, type: 3}
-    volume: 0.5
+    volume: 0.69
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -1157,16 +1031,7 @@ MonoBehaviour:
   - id: event.08.relicstone
     aliases: []
     clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
-    volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 0
-    randomPitchMax: 0
-  - id: event.08.relicstone2
-    aliases: []
-    clip: {fileID: 8300000, guid: 1cf10d68406ef4714a240476f6c1c2b3, type: 3}
-    volume: 0.5
+    volume: 0.41
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -1176,15 +1041,6 @@ MonoBehaviour:
     aliases: []
     clip: {fileID: 8300000, guid: 602ba08c3a1834cefa18cc796ff63c89, type: 3}
     volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 0
-    randomPitchMax: 0
-  - id: event.08.fail
-    aliases: []
-    clip: {fileID: 8300000, guid: 31c5d114f830245468a89f1097770791, type: 3}
-    volume: 1
     pitch: 1
     loop: 0
     useRandomPitch: 0
@@ -1202,7 +1058,7 @@ MonoBehaviour:
   - id: event.09.Ambience
     aliases: []
     clip: {fileID: 8300000, guid: 690959147432d4186a426744a96c9965, type: 3}
-    volume: 0.05
+    volume: 0.1
     pitch: 1
     loop: 1
     useRandomPitch: 0
@@ -1250,7 +1106,7 @@ MonoBehaviour:
       randomPitchMax: 1.3
     - clip: {fileID: 8300000, guid: 16ab2edc37cd743f2ba4dddfa87ac107, type: 3}
       delay: 0
-      volume: 0.1
+      volume: 0.2
       pitch: 0.5
       loop: 0
       playOncePerAction: 0
@@ -1275,7 +1131,7 @@ MonoBehaviour:
       randomPitchMax: 1.3
     - clip: {fileID: 8300000, guid: 03735ec227f1f4fc79c9074a1ce65f73, type: 3}
       delay: 0
-      volume: 0.7
+      volume: 0.57
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1300,7 +1156,7 @@ MonoBehaviour:
       randomPitchMax: 0
     - clip: {fileID: 8300000, guid: 592a366c294e1824596721fdceb836e4, type: 3}
       delay: 0
-      volume: 0.1
+      volume: 0.13
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -1325,7 +1181,7 @@ MonoBehaviour:
       randomPitchMax: 1.3
     - clip: {fileID: 8300000, guid: 1142b3b6e8e9de24c8fff70bd97da2f1, type: 3}
       delay: 0
-      volume: 0.1
+      volume: 0.12
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1350,7 +1206,7 @@ MonoBehaviour:
       randomPitchMax: 1.3
     - clip: {fileID: 8300000, guid: 1ec8ff0a2496dbe4e8aceba9ab8709ea, type: 3}
       delay: 0
-      volume: 0.1
+      volume: 0.13
       pitch: 0.7
       loop: 0
       playOncePerAction: 0
@@ -1375,7 +1231,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 519ec4730c3226841a17a3e53f996cbf, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.3
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1389,7 +1245,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 8a0de7cae271ada4bb49606758743962, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.28
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1403,7 +1259,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: d769fbbf2229323439b901ed33f6fe6f, type: 3}
       delay: 0.2
-      volume: 0.5
+      volume: 0.6
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1414,7 +1270,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 06025e11117f4534ba44a76362ce5198, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.34
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1428,7 +1284,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c7905a18f5ce0f340bf06548844b29be, type: 3}
       delay: 0
-      volume: 0.2
+      volume: 0.33
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -1442,7 +1298,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: cfb3b63ed4453474dbcf2d67a56e5abc, type: 3}
       delay: 0
-      volume: 0.2
+      volume: 0.24
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1470,7 +1326,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 4d0e4f54c48acb34b888c02346d06944, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1540,7 +1396,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c7905a18f5ce0f340bf06548844b29be, type: 3}
       delay: 0
-      volume: 0.2
+      volume: 0.33
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1554,7 +1410,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: cfb3b63ed4453474dbcf2d67a56e5abc, type: 3}
       delay: 0
-      volume: 0.2
+      volume: 0.24
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1582,7 +1438,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 4d0e4f54c48acb34b888c02346d06944, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1596,7 +1452,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: a3e61c1c3e5dc96409ce376fc47ba2ef, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.4
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1607,7 +1463,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 487dd4d40dd6c0a42872ab06d2a6f3e3, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.4
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1632,7 +1488,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: da65251c303df5449a47923b61b71094, type: 3}
       delay: 0.2
-      volume: 0.5
+      volume: 0.43
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1674,7 +1530,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: a8827e1a3a933e34ab4d407e980df1c5, type: 3}
       delay: 0
-      volume: 0.1
+      volume: 0.2
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1786,7 +1642,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: efb678d73eacd6d4e8e92acfe590a3d2, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.41
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1814,7 +1670,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -1825,7 +1681,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 87fd491f0c3290f448e4f254c98243fd, type: 3}
       delay: 0
-      volume: 0.1
+      volume: 0.16
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1836,7 +1692,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 6be00f0ddb3896246b6964615d92ea9b, type: 3}
       delay: 0
-      volume: 0.7
+      volume: 0.4
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1861,7 +1717,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 1cf10d68406ef4714a240476f6c1c2b3, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.57
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -1875,7 +1731,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -1886,7 +1742,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: fa78e85cff35cfe44847a4559dcca7ff, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 1
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1897,7 +1753,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 4264d87376404944895941b3fec7e7c1, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.34
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1922,7 +1778,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -1947,7 +1803,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: d769fbbf2229323439b901ed33f6fe6f, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.89
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1972,7 +1828,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.32
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -1983,7 +1839,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 6fe7c8d23d32943a783119d6e0c38b05, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.77
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -1994,7 +1850,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: bab4a55ee83d64dada13ea8bdc94fce2, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.79
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2016,7 +1872,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 50f97f93fb998e346b5a3caa7f56fefc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.39
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2041,7 +1897,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 05d8a2a02bfa4422e96e236f7ceb4781, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.9
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2052,7 +1908,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2102,7 +1958,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 108b562eaeb054ab0b1e6db666b9485f, type: 3}
       delay: 0.2
-      volume: 0.5
+      volume: 1
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2116,7 +1972,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2127,7 +1983,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 87fd491f0c3290f448e4f254c98243fd, type: 3}
       delay: 0
-      volume: 0.1
+      volume: 0.16
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2138,7 +1994,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: d8ea01e02101f6346bc34ca59b604d87, type: 3}
       delay: 0
-      volume: 0.7
+      volume: 0.4
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2153,7 +2009,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2189,7 +2045,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2200,7 +2056,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3989b987d2b839448a485c420a838652, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2236,7 +2092,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: fe52aae0ff84e43fabc86d3c14f5d35a, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.6
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2247,7 +2103,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2272,7 +2128,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: 9d2f95a5064ca2f42ae5d905fe59d586, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.56
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2283,7 +2139,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2297,7 +2153,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2308,7 +2164,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2322,7 +2178,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2333,7 +2189,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2358,7 +2214,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2383,7 +2239,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2394,7 +2250,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: a9d2efe49badf4f95b320ff0b0f84f6f, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.73
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2405,7 +2261,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 0188b7fc9322d2447afb9ffc6965b402, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2419,7 +2275,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.31
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2430,7 +2286,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 52d574414f9041846b1cd1cfd794c899, type: 3}
       delay: 0
-      volume: 0.8
+      volume: 0.55
       pitch: 0.3
       loop: 0
       playOncePerAction: 1
@@ -2444,7 +2300,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.31
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2455,7 +2311,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 6eb6bf28661c7334daaf6bc253eb638c, type: 3}
       delay: 0
-      volume: 0.2
+      volume: 0.4
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2466,7 +2322,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 52d574414f9041846b1cd1cfd794c899, type: 3}
       delay: 0
-      volume: 0.8
+      volume: 0.55
       pitch: 0.3
       loop: 0
       playOncePerAction: 1
@@ -2480,7 +2336,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2491,7 +2347,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 37239b9b36f5f49398a8d8d062b4201c, type: 3}
       delay: 0
-      volume: 1
+      volume: 0.69
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2516,7 +2372,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2538,7 +2394,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 2cfe73e4255126643ab471a33f98663a, type: 3}
       delay: 0
-      volume: 0.7
+      volume: 0.44
       pitch: 0.8
       loop: 0
       playOncePerAction: 0
@@ -2552,7 +2408,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.3
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2563,7 +2419,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 52d574414f9041846b1cd1cfd794c899, type: 3}
       delay: 0
-      volume: 0.8
+      volume: 0.54
       pitch: 0.3
       loop: 0
       playOncePerAction: 1
@@ -2574,7 +2430,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: d62b10f1d56e5a046a9f3491445c7dcf, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.41
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2588,7 +2444,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.3
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2599,7 +2455,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 52d574414f9041846b1cd1cfd794c899, type: 3}
       delay: 0
-      volume: 0.8
+      volume: 0.54
       pitch: 0.3
       loop: 0
       playOncePerAction: 1
@@ -2610,7 +2466,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 6a9114cde6bf1c5429d34f3f8316c823, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.41
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2624,7 +2480,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -2649,7 +2505,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -2674,7 +2530,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2685,7 +2541,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 39f07e1f5c97840beb02b55da30b7367, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.66
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2696,7 +2552,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: de6e63aaa448e2e479d203b94e56b970, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.44
       pitch: 0.8
       loop: 0
       playOncePerAction: 0
@@ -2710,7 +2566,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2743,7 +2599,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3d949d5276ffa654ba016bb2dc99a963, type: 3}
       delay: 0.6
-      volume: 0.3
+      volume: 0.54
       pitch: 0.7
       loop: 0
       playOncePerAction: 1
@@ -2757,7 +2613,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.33
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2768,7 +2624,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: d24032b2a0136ee4cb31cf58c810b138, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.38
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2779,7 +2635,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 395bcaa7bc3a8408cb6dd1713d3b06fa, type: 3}
       delay: 0
-      volume: 1
+      volume: 0.73
       pitch: 0.8
       loop: 0
       playOncePerAction: 0
@@ -2793,7 +2649,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2804,7 +2660,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 0188b7fc9322d2447afb9ffc6965b402, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2829,7 +2685,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.29
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2840,7 +2696,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 8f172323ddfece946a766db423fd40f8, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.39
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2851,7 +2707,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 15f200d49df29194eaaf6a403cf1f8d2, type: 3}
       delay: 0
-      volume: 0.8
+      volume: 0.63
       pitch: 0.3
       loop: 0
       playOncePerAction: 1
@@ -2865,7 +2721,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2898,7 +2754,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: fe52aae0ff84e43fabc86d3c14f5d35a, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.6
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2912,7 +2768,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2945,7 +2801,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: fe52aae0ff84e43fabc86d3c14f5d35a, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.6
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2959,7 +2815,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.27
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -2970,7 +2826,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: bbc37ae3f5f9747aa9703b902868fcb2, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.32
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -2981,7 +2837,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 15f200d49df29194eaaf6a403cf1f8d2, type: 3}
       delay: 0
-      volume: 0.8
+      volume: 0.57
       pitch: 0.3
       loop: 0
       playOncePerAction: 1
@@ -2995,7 +2851,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -3017,7 +2873,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: fe52aae0ff84e43fabc86d3c14f5d35a, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.6
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3028,7 +2884,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: a3cb1b1c167444eba9aa4b3086c7de2e, type: 3}
       delay: 0
-      volume: 0.7
+      volume: 0.95
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3042,7 +2898,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3089,7 +2945,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3111,7 +2967,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: 81d4bcb7fe1b9e049adb16edb04eebdd, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.55
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3125,7 +2981,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3172,7 +3028,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -3183,7 +3039,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 69ff91372fde648479a99dbb0c3e5d7b, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.64
       pitch: 1.22
       loop: 0
       playOncePerAction: 0
@@ -3194,7 +3050,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: c867713aa1957de459d8ca4dfe182498, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.6
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3219,7 +3075,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -3230,7 +3086,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 69ff91372fde648479a99dbb0c3e5d7b, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.64
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3241,7 +3097,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: fe52aae0ff84e43fabc86d3c14f5d35a, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.6
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3266,7 +3122,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.34
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3277,7 +3133,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 351635aa8639a4326852038233c8a333, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.7
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3288,7 +3144,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: 69ff91372fde648479a99dbb0c3e5d7b, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.64
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3313,7 +3169,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3335,7 +3191,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: 351635aa8639a4326852038233c8a333, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.7
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3346,7 +3202,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: eb4fed2bc599c4d51874a05d129e21f3, type: 3}
       delay: 0
-      volume: 0.6
+      volume: 0.47
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3360,7 +3216,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3371,7 +3227,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3396,7 +3252,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3407,7 +3263,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3432,7 +3288,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3443,7 +3299,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3468,7 +3324,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3479,7 +3335,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3490,7 +3346,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 7a121435da2fee6479e5c533dd6604bc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3504,7 +3360,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3515,7 +3371,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 1cf10d68406ef4714a240476f6c1c2b3, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.57
       pitch: 1.5
       loop: 0
       playOncePerAction: 0
@@ -3540,7 +3396,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3551,7 +3407,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 1cf10d68406ef4714a240476f6c1c2b3, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.57
       pitch: 1.5
       loop: 0
       playOncePerAction: 0
@@ -3562,7 +3418,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 77c2c4c92513c42719323672dc632e4f, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.5
       pitch: 3
       loop: 0
       playOncePerAction: 0
@@ -3576,7 +3432,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3598,7 +3454,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3612,7 +3468,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3634,7 +3490,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: 1cf10d68406ef4714a240476f6c1c2b3, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.57
       pitch: 1.5
       loop: 0
       playOncePerAction: 0
@@ -3648,7 +3504,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3659,7 +3515,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3684,7 +3540,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3706,7 +3562,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 375411ced710e49ca844b10cd90f91bf, type: 3}
       delay: 0
-      volume: 1
+      volume: 0.58
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3720,7 +3576,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3745,7 +3601,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3756,7 +3612,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3778,7 +3634,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: eee5204891036a74a83240647dd35c9a, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.37
       pitch: 1.5
       loop: 0
       playOncePerAction: 0
@@ -3792,7 +3648,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -3803,7 +3659,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: dafe33d88ed91a94e8838ce36188ade2, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.43
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3817,7 +3673,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: a9d2efe49badf4f95b320ff0b0f84f6f, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.73
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3839,7 +3695,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3c73c5023b3e04c3880d8edd3f8f6f80, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.38
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3850,7 +3706,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -3864,7 +3720,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -3875,7 +3731,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: c98c96edf95f2456ca2d67683712cd46, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.4
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3889,7 +3745,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -3914,7 +3770,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.31
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -3925,7 +3781,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: d57d4d048867f48c192a6e51fc46e403, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.43
       pitch: 1.2
       loop: 0
       playOncePerAction: 0
@@ -3936,7 +3792,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: d57d4d048867f48c192a6e51fc46e403, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.43
       pitch: 1.2
       loop: 0
       playOncePerAction: 0
@@ -3947,7 +3803,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: d57d4d048867f48c192a6e51fc46e403, type: 3}
       delay: 0.3
-      volume: 0.5
+      volume: 0.43
       pitch: 1.2
       loop: 0
       playOncePerAction: 0
@@ -3958,7 +3814,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: d57d4d048867f48c192a6e51fc46e403, type: 3}
       delay: 0.5
-      volume: 0.5
+      volume: 0.43
       pitch: 1.2
       loop: 0
       playOncePerAction: 0
@@ -3969,7 +3825,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: 5e0c71a0cf6a84486b343fdaedfffebe, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.43
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3980,7 +3836,7 @@ MonoBehaviour:
       randomPitchMax: 1.5
     - clip: {fileID: 8300000, guid: 88a7e6f964ae7b84baa612d0cc643443, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.42
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -3994,7 +3850,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -4019,7 +3875,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -4030,7 +3886,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: e4e3c21c4a4b14bf49fbec776416afed, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4055,7 +3911,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -4102,7 +3958,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4127,7 +3983,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -4174,7 +4030,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -4210,7 +4066,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4235,7 +4091,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4271,7 +4127,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4282,7 +4138,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 0188b7fc9322d2447afb9ffc6965b402, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4293,7 +4149,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 05528b052e0a4ba4a8004a5d700d83ba, type: 3}
       delay: 0
-      volume: 1
+      volume: 0.66
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4307,7 +4163,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 69ff91372fde648479a99dbb0c3e5d7b, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.64
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4318,7 +4174,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: fe52aae0ff84e43fabc86d3c14f5d35a, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.6
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4329,7 +4185,7 @@ MonoBehaviour:
       randomPitchMax: 1.2
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4343,7 +4199,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4376,7 +4232,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: f5bb2da2f813545e69c4424a96f39522, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.72
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4390,7 +4246,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -4401,7 +4257,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 61d7ea88c978ce04bb497097a7a96bf8, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.7
       pitch: 1.5
       loop: 0
       playOncePerAction: 0
@@ -4426,7 +4282,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.68
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4437,7 +4293,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 6afbeff885dd3d040a27489de3283a89, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4448,7 +4304,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4473,7 +4329,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4487,7 +4343,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: a9d2efe49badf4f95b320ff0b0f84f6f, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.73
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4498,7 +4354,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 0188b7fc9322d2447afb9ffc6965b402, type: 3}
       delay: 0.2
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4520,7 +4376,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4534,7 +4390,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4570,7 +4426,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4606,7 +4462,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4642,7 +4498,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4678,7 +4534,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4714,7 +4570,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4725,7 +4581,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: f00737831b0e645bdb1a303c22981ae6, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 1
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4747,7 +4603,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 3754d8ef0078d1c498a51a8e0cf9f255, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.39
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4761,7 +4617,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: db8231501116cb04290b3ed54ff277cf, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.42
       pitch: 0.7
       loop: 0
       playOncePerAction: 0
@@ -4772,7 +4628,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4786,7 +4642,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4833,7 +4689,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.34
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4844,7 +4700,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 29588e828421ac64ba79514489070bb2, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.34
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4855,7 +4711,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: dd84d8740aedacb47b1f3777dde12041, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.42
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4866,7 +4722,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 74357a3a97506df4fa52b8bf92381b9f, type: 3}
       delay: 0
-      volume: 1
+      volume: 0.88
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4880,7 +4736,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4902,7 +4758,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 29588e828421ac64ba79514489070bb2, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4916,7 +4772,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4949,7 +4805,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 29588e828421ac64ba79514489070bb2, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4963,7 +4819,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -4974,7 +4830,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 55e46a78bf935ff4c840aa490b913026, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.39
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -4999,7 +4855,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5010,7 +4866,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 37fa1d21b3607bd48bd5b2247ea7d7c4, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.43
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5046,7 +4902,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: a158aa4edccf10b4ca0d2ab92535d69c, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.42
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5071,7 +4927,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: a158aa4edccf10b4ca0d2ab92535d69c, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.42
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5085,7 +4941,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.31
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5096,7 +4952,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: a1138f92aa57f0647b24e8e2814ac956, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.42
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5107,7 +4963,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: c7af2ca8f52b74f4db1233aa62aed932, type: 3}
       delay: 0.1
-      volume: 0.7
+      volume: 0.59
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5118,7 +4974,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: ea85ae0197aac724684b4e2eb4fe4b14, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.35
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5129,7 +4985,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: beb94f4e353a72c4081ba43cf86a402d, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5143,7 +4999,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5176,7 +5032,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: ea85ae0197aac724684b4e2eb4fe4b14, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.41
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5190,7 +5046,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5212,7 +5068,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: ea85ae0197aac724684b4e2eb4fe4b14, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.41
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5226,7 +5082,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5237,7 +5093,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 7b853722a280e466f8fc0bb615044a73, type: 3}
       delay: 0
-      volume: 0.7
+      volume: 0.46
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5248,7 +5104,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 4d0e4f54c48acb34b888c02346d06944, type: 3}
       delay: 0
-      volume: 0.7
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5262,7 +5118,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5284,7 +5140,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: d8ea01e02101f6346bc34ca59b604d87, type: 3}
       delay: 0
-      volume: 0.7
+      volume: 0.4
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5298,7 +5154,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5334,7 +5190,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5345,7 +5201,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 6fe7c8d23d32943a783119d6e0c38b05, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.86
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5356,7 +5212,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: bab4a55ee83d64dada13ea8bdc94fce2, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.88
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5378,7 +5234,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 50f97f93fb998e346b5a3caa7f56fefc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5392,7 +5248,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5403,7 +5259,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: ec7482086d744ae44b448e2cc3e1707c, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5417,7 +5273,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: c5cdf771f199a49abbddf0867ac8ce99, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5428,7 +5284,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 281f8b8527d327e44a5b8c14ab490ff9, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.58
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5439,7 +5295,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 4264d87376404944895941b3fec7e7c1, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.34
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5453,7 +5309,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5464,7 +5320,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 0188b7fc9322d2447afb9ffc6965b402, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5475,7 +5331,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: ec7482086d744ae44b448e2cc3e1707c, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5489,7 +5345,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5511,7 +5367,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 9670def1623724ffcb07858587cdf951, type: 3}
       delay: 0.2
-      volume: 0.5
+      volume: 0.96
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5525,7 +5381,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5547,7 +5403,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 5b51913a22790584db853c4de2aedb34, type: 3}
       delay: 0.2
-      volume: 0.5
+      volume: 0.44
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5561,7 +5417,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.34
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5572,7 +5428,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: a76376fbd5158da49aeebf990c509c80, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.42
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5619,7 +5475,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5630,7 +5486,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 7c7e9286a5974a6418c1d5f4406e7538, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.38
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5644,7 +5500,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5655,7 +5511,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 129b057f5dd1b814ba87b3279b2724d1, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.38
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5680,7 +5536,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 9b02f295ba2434817a92492a2aed4b88, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.3
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5691,7 +5547,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 6fe7c8d23d32943a783119d6e0c38b05, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.72
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5702,7 +5558,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: bab4a55ee83d64dada13ea8bdc94fce2, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.74
       pitch: 0.5
       loop: 0
       playOncePerAction: 0
@@ -5724,7 +5580,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 50f97f93fb998e346b5a3caa7f56fefc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5749,7 +5605,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5760,7 +5616,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: bab4a55ee83d64dada13ea8bdc94fce2, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.88
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5771,7 +5627,7 @@ MonoBehaviour:
       randomPitchMax: 1.1
     - clip: {fileID: 8300000, guid: 9578dd6db1e250a4c80088664e457414, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.25
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5796,7 +5652,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5821,7 +5677,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5843,7 +5699,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: df9c9d7d8d8d244eabba63d237699203, type: 3}
       delay: 0.1
-      volume: 0.3
+      volume: 0.41
       pitch: 0.8
       loop: 0
       playOncePerAction: 0
@@ -5857,7 +5713,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5893,7 +5749,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -5904,7 +5760,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: dbfe8ee0c0b624f48a6c53a6be5aef28, type: 3}
       delay: 0
-      volume: 0.3
+      volume: 0.41
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5915,7 +5771,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: 7a121435da2fee6479e5c533dd6604bc, type: 3}
       delay: 0.1
-      volume: 0.5
+      volume: 0.36
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5929,7 +5785,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: 5b7e4af5e540e4d2f9f4b527012fe9dc, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.36
       pitch: 1.5
       loop: 0
       playOncePerAction: 1
@@ -5940,7 +5796,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: c7bdc8104972b47359a60d473149fe98, type: 3}
       delay: 0.2
-      volume: 0.4
+      volume: 0.58
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5965,7 +5821,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -5976,7 +5832,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: c98c96edf95f2456ca2d67683712cd46, type: 3}
       delay: 0.1
-      volume: 0.3
+      volume: 0.4
       pitch: 1
       loop: 0
       playOncePerAction: 0
@@ -5990,7 +5846,7 @@ MonoBehaviour:
     cues:
     - clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
       delay: 0
-      volume: 0.5
+      volume: 0.37
       pitch: 1
       loop: 0
       playOncePerAction: 1
@@ -6023,7 +5879,7 @@ MonoBehaviour:
       randomPitchMax: 1
     - clip: {fileID: 8300000, guid: b0db38112f10a48e89e579032f3f2243, type: 3}
       delay: 0.6
-      volume: 0.35
+      volume: 0.41
       pitch: 1
       loop: 0
       playOncePerAction: 0

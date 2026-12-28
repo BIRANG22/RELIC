@@ -96,7 +96,7 @@ public class TitleAbandonBattleButton : MonoBehaviour
             BattleRunAbandonService.AbandonCurrentRun(DataManager.Instance);
             SaveSystem.Instance?.DeleteSaveFile();
             TitleManager.RefreshRunButtonsInScene();
-            ShowWarning(GameLocalization.Get(LocalizationKeys.SystemMessage.ExpeditionAbandoned));
+            ShowWarning(GameLocalization.Get(LocalizationKeys.SystemMessage.ExpeditionAbandoned), false);
         }
         finally
         {
@@ -110,12 +110,15 @@ public class TitleAbandonBattleButton : MonoBehaviour
         return SaveSystem.Instance != null && SaveSystem.Instance.HasBattleContinueSave();
     }
 
-    private void ShowWarning(string message)
+    private void ShowWarning(string message, bool playSound = true)
     {
         if (string.IsNullOrWhiteSpace(message))
             return;
 
-        if (SettingWarningUI.ShowMessage(message))
+        bool shown = playSound
+            ? SettingWarningUI.ShowMessage(message)
+            : SettingWarningUI.ShowNotice(message);
+        if (shown)
             return;
 
         TitleWarningUI warningUI = TitleWarningUI.Instance;

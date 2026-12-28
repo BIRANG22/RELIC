@@ -49,6 +49,7 @@ public class SettingWarningUI : MonoBehaviour
     private float currentShowDuration;
     private bool isShowing;
     private Scene messageScene;
+    private AudioSource warningSoundSource;
 
     private void Awake()
     {
@@ -110,14 +111,21 @@ public class SettingWarningUI : MonoBehaviour
 
     public static bool ShowMessage(string message) => ShowMessage(message, null);
 
-    internal static bool ShowMessage(string message, float? holdDuration)
+    internal static bool ShowMessage(string message, float? holdDuration) =>
+        TryShow(message, holdDuration, true);
+
+    // 경고가 아닌 안내 문구를 경고음 없이 표시합니다.
+    internal static bool ShowNotice(string message, float? holdDuration = null) =>
+        TryShow(message, holdDuration, false);
+
+    private static bool TryShow(string message, float? holdDuration, bool playSound)
     {
         SettingWarningUI warningUI = ResolveInstance();
 
         if (warningUI == null)
             return false;
 
-        warningUI.Show(message, holdDuration);
+        warningUI.Show(message, holdDuration, playSound);
         return true;
     }
 
@@ -175,16 +183,14 @@ public class SettingWarningUI : MonoBehaviour
             HideImmediate();
     }
 
-    public void Show(string message) => Show(message, null);
+    public void Show(string message) => Show(message, null, true);
 
-    private void Show(string message, float? holdDuration)
+    private void Show(string message, float? holdDuration, bool playSound)
     {
         if (string.IsNullOrEmpty(message))
             return;
 
         messageScene = SceneManager.GetActiveScene();
-        bool playSound = !isShowing && messageScene.name == SceneName.Lobby &&
-            !string.IsNullOrWhiteSpace(lobbyWarningSound);
 
         gameObject.SetActive(true);
         BringToFront();
@@ -203,8 +209,7 @@ public class SettingWarningUI : MonoBehaviour
         currentShowDuration = holdDuration ?? showDuration;
         isShowing = true;
 
-        if (playSound && AudioManager.Instance != null)
-            AudioManager.Instance.PlaySfx(lobbyWarningSound);
+        RestartWarningSound(playSound);
 
         SetAlpha(0f);
 
@@ -216,6 +221,27 @@ public class SettingWarningUI : MonoBehaviour
             if (useScalePop)
                 moveTarget.localScale = startScale;
         }
+    }
+
+    // 이전 경고음을 끊고, 경고일 때만 처음부터 다시 재생합니다.
+    private void RestartWarningSound(bool playSound)
+    {
+        AudioManager audioManager = AudioManager.Instance;
+        if (audioManager == null)
+            return;
+
+        audioManager.StopRoutedSfxSource(warningSoundSource);
+        warningSoundSource = null;
+
+        if (!playSound || string.IsNullOrWhiteSpace(lobbyWarningSound))
+            return;
+
+        Transform audioTransform = audioManager.transform;
+        warningSoundSource = audioManager.PlaySfxSource(
+            lobbyWarningSound,
+            audioTransform.position,
+            audioTransform.rotation,
+            1f);
     }
 
     private void EnsureRuntimeOwnedMessageText()
