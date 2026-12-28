@@ -3274,32 +3274,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         BindPartyContent();
     }
 
-    // For battle rewards, choose one party character and offer up to three unique memories for that character.
-    // The event reward source carries the selection filter; a random memory is not
-    // restricted to the rarity of the placeholder skill selected by the event system.
-    internal static bool PrepareBattleSkillReward(BattleRewardData rewardData)
-    {
-        if (rewardData == null || rewardData.Type != BattleRewardType.Skill ||
-            string.IsNullOrWhiteSpace(rewardData.RewardId) ||
-            string.IsNullOrWhiteSpace(rewardData.SourceKey) ||
-            !rewardData.SourceKey.StartsWith("Skill|", StringComparison.OrdinalIgnoreCase) ||
-            ReadSourceField(rewardData.SourceKey, "|BattleOffers=") != null)
-            return false;
-
-        DataManager dm = DataManager.Instance;
-        if (dm?.SkillDatabase == null ||
-            !dm.SkillDatabase.TryGet(rewardData.RewardId, out SkillMasterData skill) || skill == null)
-            return false;
-
-        List<SkillMasterData> offers = BuildOffers(skill, rewardData, out string owner);
-        if (offers.Count == 0 || string.IsNullOrWhiteSpace(owner))
-            return false;
-
-        rewardData.SourceKey += "|BattleOwner=" + owner + "|BattleOffers=" +
-            string.Join(",", offers.ConvertAll(offer => offer.SkillId));
-        return true;
-    }
-
     internal static string GetPreparedBattleOfferOwner(BattleRewardData rewardData) =>
         ReadSourceField(rewardData?.SourceKey, "|BattleOwner=");
 

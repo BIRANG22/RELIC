@@ -3541,6 +3541,7 @@ public class BattleActionRunner
         for (int i = 0; i < targets.Count; i++)
             if (IsAliveMonsterTarget(targets[i]))
                 alive.Add(targets[i]);
+        alive.Sort((a, b) => a.MainGridIndex.CompareTo(b.MainGridIndex));
         return BattleRandom.Pick(alive);
     }
 

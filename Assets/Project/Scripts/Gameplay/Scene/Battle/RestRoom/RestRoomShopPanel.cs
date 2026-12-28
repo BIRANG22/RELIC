@@ -119,7 +119,6 @@ public class RestRoomShopPanel : MonoBehaviour
     [SerializeField] private float epicRarityWeight = RestRoomShopService.DefaultEpicWeight;
     [SerializeField] private float uniqueRarityWeight = RestRoomShopService.DefaultUniqueWeight;
 
-    private readonly ISkillRewardRandom random = new BattleSkillRewardRandom();
     private readonly List<RestRoomShopGoods> currentStock = new();
     private Coroutine panelFadeRoutine;
 
@@ -233,7 +232,7 @@ public class RestRoomShopPanel : MonoBehaviour
             GetUnavailableSkillIds(),
             GetUnavailableRelicIds(),
             SkillOwnershipPolicy.GetPartyCharacterIds(DataManager.Instance.PartyRuntimeStore),
-            random,
+            new BattleSkillRewardRandom(DataManager.Instance.MapRuntimeStore?.Get()?.GetRoomRandom()?.Shop),
             commonRarityWeight,
             rareRarityWeight,
             epicRarityWeight,
@@ -406,6 +405,19 @@ public class RestRoomShopPanel : MonoBehaviour
         PurchasesThisVisit++;
     }
 
+    private static bool TryOpenShopSkill(string skillId)
+    {
+        var reward = new BattleRewardData
+        {
+            Type = BattleRewardType.Skill,
+            RewardId = skillId.Trim(),
+            SourceKey = $"Shop|Skill|{skillId}"
+        };
+        SkillRewardRoller.PrepareRoomOffers(reward,
+            DataManager.Instance?.MapRuntimeStore?.Get()?.GetRoomRandom()?.ShopCards);
+        return BattleRewardSkillPanelUI.TryOpenSkillReward(reward);
+    }
+
     private bool TryOpenEquipPanel(RestRoomShopGoods goods)
     {
         if (goods == null || string.IsNullOrWhiteSpace(goods.Id))
@@ -413,7 +425,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
         return goods.Kind switch
         {
-            RestRoomShopGoodsKind.Skill => BattleRewardSkillPanelUI.TryOpenSkillReward(goods.Id),
+            RestRoomShopGoodsKind.Skill => TryOpenShopSkill(goods.Id),
             RestRoomShopGoodsKind.Relic => BattleRewardRelicPanelUI.TryOpenRelicReward(goods.Id),
             _ => false
         };

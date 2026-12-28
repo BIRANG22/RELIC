@@ -26,32 +26,56 @@ namespace Relic.Gameplay.Data
 
     public sealed class BattleSkillRewardRandom : ISkillRewardRandom
     {
-        public float Value()
-        {
-            return BattleRandom.Value();
-        }
+        private readonly BattleRandomState state;
 
-        public int Range(int minInclusive, int maxExclusive)
-        {
-            return BattleRandom.Range(minInclusive, maxExclusive);
-        }
+        public BattleSkillRewardRandom(BattleRandomState state = null) => this.state = state;
+
+        public float Value() => state?.Value() ?? BattleRandom.Value();
+
+        public int Range(int minInclusive, int maxExclusive) =>
+            state?.Range(minInclusive, maxExclusive) ?? BattleRandom.Range(minInclusive, maxExclusive);
     }
 
     public static class SkillRewardRoller
     {
+        internal static bool PrepareBattleSkillReward(BattleRewardData rewardData)
+        {
+            if (rewardData == null || rewardData.Type != BattleRewardType.Skill ||
+                string.IsNullOrWhiteSpace(rewardData.RewardId) ||
+                string.IsNullOrWhiteSpace(rewardData.SourceKey) ||
+                !rewardData.SourceKey.StartsWith("Skill|", StringComparison.OrdinalIgnoreCase) ||
+                rewardData.SourceKey.IndexOf("|BattleOffers=", StringComparison.OrdinalIgnoreCase) >= 0)
+                return false;
+
+            DataManager dm = DataManager.Instance;
+            if (dm?.SkillDatabase == null || dm.PartyRuntimeStore == null ||
+                !dm.SkillDatabase.TryGet(rewardData.RewardId, out SkillMasterData skill) || skill == null)
+                return false;
+
+            List<SkillMasterData> offers = RollPartyOffers(dm, skill, rewardData, out string owner);
+            if (offers.Count == 0 || string.IsNullOrWhiteSpace(owner))
+                return false;
+
+            rewardData.SourceKey += "|BattleOwner=" + owner + "|BattleOffers=" +
+                string.Join(",", offers.ConvertAll(offer => offer.SkillId));
+            return true;
+        }
+
         public static void PrepareEventOffers(BattleRewardData reward, MapRuntimeData map)
         {
-            if (map?.HasMapSeed != true || reward?.Type != BattleRewardType.Skill ||
+            if (reward?.Type == BattleRewardType.Skill)
+                PrepareRoomOffers(reward, map?.GetEventRandom()?.Rewards);
+        }
+
+        public static void PrepareRoomOffers(BattleRewardData reward, BattleRandomState random)
+        {
+            if (random == null || reward?.Type != BattleRewardType.Skill ||
                 string.IsNullOrEmpty(reward.SourceKey) || reward.SourceKey.Contains("|EventOffers="))
                 return;
 
             DataManager dm = DataManager.Instance;
             if (dm?.SkillDatabase == null || dm.PartyRuntimeStore == null ||
                 !dm.SkillDatabase.TryGet(reward.RewardId, out SkillMasterData skill) || skill == null)
-                return;
-
-            var random = map.GetEventRandom()?.Rewards;
-            if (random == null)
                 return;
 
             var offers = RollPartyOffers(dm, skill, reward, out string owner, random);

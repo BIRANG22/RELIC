@@ -1456,7 +1456,8 @@ public class RestRoomController : MonoBehaviour
             if (string.IsNullOrWhiteSpace(id) || !dm.CharacterRuntimeStore.TryGet(id, out var character)) return;
             party.Add(character);
         }
-        if (!RestMeditationRewardService.TryRoll(party, dm.SkillDatabase.GetAll(), new BattleSkillRewardRandom(), out var offers, out var owner))
+        var random = new BattleSkillRewardRandom(dm.MapRuntimeStore?.Get()?.GetRoomRandom()?.Meditation);
+        if (!RestMeditationRewardService.TryRoll(party, dm.SkillDatabase.GetAll(), random, out var offers, out var owner))
         {
             BattleWarningUI.ShowMessage(GameLocalization.Get(LocalizationKeys.Warning.NoManifestableMemory));
             return;

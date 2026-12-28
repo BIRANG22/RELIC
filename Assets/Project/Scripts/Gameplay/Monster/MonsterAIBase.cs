@@ -157,12 +157,15 @@ namespace Relic.Gameplay.Monster
             return candidates[0].skillId;
         }
 
-        protected BattleCharacter[] FindPlayers()
+        protected BattleCharacter[] FindPlayers() => FindPlayersInStableOrder();
+
+        internal static BattleCharacter[] FindPlayersInStableOrder()
         {
-            return Object.FindObjectsByType<BattleCharacter>(
-                FindObjectsInactive.Exclude,
-                FindObjectsSortMode.None
-            );
+            var players = Object.FindObjectsByType<BattleCharacter>(
+                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            // Unity discovery order is not stable across scene loads.
+            System.Array.Sort(players, (a, b) => string.CompareOrdinal(a.CharacterId, b.CharacterId));
+            return players;
         }
 
         protected bool IsAlivePlayer(BattleCharacter player)

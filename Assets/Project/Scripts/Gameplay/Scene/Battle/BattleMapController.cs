@@ -97,6 +97,7 @@ public class BattleMapController : MonoBehaviour
             case "Common":
             case "Elite":
             case "Boss":
+                BattleNodeRandom.BeginCombat(DataManager.Instance.MapRuntimeStore.Get());
                 if (battleRoom != null)
                     battleRoom.SetActive(true);
                 break;
