@@ -41,7 +41,6 @@ public partial class OptionPanelUI : MonoBehaviour
         [System.NonSerialized] public Color normalTextColor;
         [System.NonSerialized] public bool colorsCaptured;
         [System.NonSerialized] public Image lockIcon;
-        [System.NonSerialized] public RawImage directionIcon;
 
         public void CaptureColors()
         {
@@ -1032,7 +1031,7 @@ public partial class OptionPanelUI : MonoBehaviour
         {
             if (showPadBindings)
             {
-                if (row == fourthConsumableGuide) BeginPadBinding(GamepadControlProfile.Binding.OpenSetup);
+                if (row == fourthConsumableGuide) BeginPadBinding(GamepadControlProfile.Binding.Cancel);
                 else BeginPadCapture(row.action);
                 return;
             }
@@ -1078,7 +1077,6 @@ public partial class OptionPanelUI : MonoBehaviour
             if (!keyboardRows.TryGetValue(action, out ShortcutRow row))
                 continue;
 
-            SetDirectionIcon(row, null);
             TMP_Text keyText = row.keyText;
             if (action != BattleShortcutAction.CancelReservation)
             {
@@ -1156,7 +1154,11 @@ public partial class OptionPanelUI : MonoBehaviour
         }
 
         if (cycleCharacterRow?.nameText != null)
-            cycleCharacterRow.nameText.transform.parent.SetSiblingIndex(showPadBindings ? PadBindingRowCount : (int)BattleShortcutAction.Character03 + 1);
+        {
+            Transform cycle = cycleCharacterRow.nameText.transform.parent;
+            cycle.gameObject.SetActive(!showPadBindings);
+            if (!showPadBindings) cycle.SetSiblingIndex((int)BattleShortcutAction.Character03 + 1);
+        }
 
         // The fixed confirm/menu row already owns the template in the prefab.
         SetControlLock(panelActionGuide, true);

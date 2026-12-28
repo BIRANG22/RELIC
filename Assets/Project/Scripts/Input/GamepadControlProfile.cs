@@ -11,15 +11,6 @@ public sealed class GamepadControlProfile : ScriptableObject
     public GamepadButton next = GamepadButton.RightShoulder;
     public GamepadButton secondary = GamepadButton.West;
     public GamepadButton primary = GamepadButton.North;
-    internal const GamepadButton Unassigned = (GamepadButton)(-1);
-    internal static readonly GamepadButton[] PartyButtons = {
-        GamepadButton.DpadLeft, GamepadButton.DpadUp, GamepadButton.DpadRight, GamepadButton.DpadDown, GamepadButton.RightStick
-    };
-
-    internal GamepadButton PartyButton(int index) => GetBinding((Binding)((int)Binding.Character1 + index));
-    internal int PartyDirectionIndex(int index) => DirectionIndex(PartyButton(index));
-    internal static int DirectionIndex(GamepadButton button) =>
-        button == GamepadButton.RightStick ? -1 : System.Array.IndexOf(PartyButtons, button);
     public GamepadButton changeRegion = GamepadButton.RightTrigger;
     public GamepadButton menu = GamepadButton.Start;
     public bool swapConfirmCancel;
@@ -63,7 +54,6 @@ public sealed class GamepadControlProfile : ScriptableObject
     }
     public string Icon(GamepadButton button, Gamepad pad)
     {
-        if (button == Unassigned) return "—";
         int index = System.Array.IndexOf(RebindableButtons, button);
         return Icons(pad) != null && index >= 0 ? "<sprite index=" + index + ">" : Label(button, pad);
     }
@@ -82,7 +72,7 @@ public sealed class GamepadControlProfile : ScriptableObject
     [Range(0.15f, 0.95f)] public float deadzone = 0.5f;
     [Min(0.1f)] public float repeatDelay = 0.35f;
     [Min(0.05f)] public float repeatInterval = 0.13f;
-    public enum Binding { Confirm, Cancel, Previous, Next, Secondary, Primary, ChangeRegion, Menu, Character1, Character2, Character3, CycleCharacter, OpenSetup, BattleLog }
+    public enum Binding { Confirm, Cancel, Previous, Next, Secondary, Primary, ChangeRegion, Menu, BattleLog }
     const string PreferencePrefix = "Gamepad.Binding.v1.";
     public static readonly GamepadButton[] RebindableButtons = {
         GamepadButton.South, GamepadButton.East, GamepadButton.West, GamepadButton.North,
@@ -121,7 +111,7 @@ public sealed class GamepadControlProfile : ScriptableObject
         return fallback;
     }
 
-    internal GamepadButton SetupAction => GetBinding(Binding.OpenSetup);
+    internal GamepadButton SetupAction => Cancel;
     internal GamepadButton LogAction => GetBinding(Binding.BattleLog);
     internal GamepadButton RegionAction => GetBinding(Binding.ChangeRegion);
 
@@ -134,9 +124,6 @@ public sealed class GamepadControlProfile : ScriptableObject
         if (binding is Binding.ChangeRegion or Binding.Menu or Binding.BattleLog &&
             button is GamepadButton.LeftShoulder or GamepadButton.RightShoulder or GamepadButton.LeftTrigger or GamepadButton.RightTrigger)
             return false;
-        if (binding == Binding.OpenSetup) return System.Array.IndexOf(PartyButtons, button) >= 0;
-        if (binding is Binding.Character1 or Binding.Character2 or Binding.Character3 or Binding.CycleCharacter)
-            return button == Unassigned || System.Array.IndexOf(PartyButtons, button) >= 0;
         if (button == GamepadButton.LeftTrigger) return false;
         if (binding is Binding.Secondary or Binding.Primary &&
             button is GamepadButton.LeftTrigger or GamepadButton.RightTrigger or
@@ -151,11 +138,6 @@ public sealed class GamepadControlProfile : ScriptableObject
         Binding.Cancel => swapConfirmCancel ? confirm : cancel,
         Binding.Previous => previous, Binding.Next => next, Binding.Secondary => secondary,
         Binding.Primary => primary, Binding.ChangeRegion => GamepadButton.LeftStick,
-        Binding.Character1 => GamepadButton.DpadLeft,
-        Binding.Character2 => GamepadButton.DpadUp,
-        Binding.Character3 => GamepadButton.DpadRight,
-        Binding.CycleCharacter => Unassigned,
-        Binding.OpenSetup => GamepadButton.DpadDown,
         Binding.BattleLog => GamepadButton.Select,
         _ => menu
     };
@@ -198,7 +180,16 @@ public sealed class GamepadControlProfile : ScriptableObject
     public GamepadButton EffectAction => GetBinding(Binding.Primary);
     public GamepadButton Confirm => GetBinding(Binding.Confirm);
     public GamepadButton Cancel => GetBinding(Binding.Cancel);
-    public bool Pressed(Gamepad pad, GamepadButton button) => pad != null && pad[button].wasPressedThisFrame;
+    [System.NonSerialized] private int setupInputFrame = -1;
+    [System.NonSerialized] private bool setupTap;
+    internal void ResolveSetupInput(bool tap)
+    {
+        setupInputFrame = Time.frameCount;
+        setupTap = tap;
+    }
+
+    public bool Pressed(Gamepad pad, GamepadButton button) => pad != null &&
+        (setupInputFrame == Time.frameCount && button == Cancel ? setupTap : pad[button].wasPressedThisFrame);
     public string Label(GamepadButton button, Gamepad pad)
     {
         bool ps = symbols == Symbols.PlayStation || (symbols == Symbols.Automatic && pad != null &&

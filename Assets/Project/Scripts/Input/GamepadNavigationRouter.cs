@@ -33,6 +33,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     [Tooltip("켜면 예전처럼 RT 홀드로 세팅/메뉴 선택 메뉴를 엽니다. 끄면 RT는 배틀 HUD 탭 전환에 씁니다.")]
     [SerializeField] private bool enableRightTriggerBattleMenu = false;
     private GamepadBattleNavigation cachedBattleNavigation;
+    private TMP_Text partyPreviousHint, partyNextHint;
+    private float pendingPartyLeft = -1f;
 
     [System.Serializable]
     private sealed class BattleMenuTarget
@@ -224,6 +226,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     protected override void OnDisable()
     {
+        UpdatePartyHint(ref partyPreviousHint, true, false);
+        UpdatePartyHint(ref partyNextHint, false, false);
         foreach (var hint in inlineButtonHints.Values) hint.Restore();
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= ResetPromptLabels;
         if (prompt != null) prompt.OnPreRenderText -= PositionStatusHold;
@@ -424,6 +428,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         }
 
         bool scrollingLog = leftTriggerHeld && CanScrollBattleLog;
+        if (scrollingLog && Mathf.Abs(stickInput.y) > profile.deadzone)
+            pendingPartyLeft = -1f;
         if (scrollingLog)
         {
             battleLog.ScrollWithStick(stickInput.y, profile.deadzone);
@@ -434,7 +440,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             direction = Quantize(moveInput, profile.deadzone);
         }
 
-        if (HandleBattleHudShortcuts(pad))
+        if (HandleBattleHudShortcuts(pad, triggerPressed ? characterDirection : 0, scrollingLog))
         {
             RefreshBattleMenuHint(pad);
             return;
@@ -449,19 +455,16 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
         if (scope != null && pendingConfirmation == null && !IsInBattleMenu)
         {
-            bool monsterActions = scope.TryGetComponent<BattleHudMonsterTabContent>(out _);
-            if (monsterActions || scope.mapScroll != null || scope.TryGetComponent<BattleBagPanelUI>(out _))
+            if (scope.mapScroll != null)
             {
                 horizontalInput = stickInput.x;
                 direction = Quantize(stickInput, profile.deadzone);
-                if (monsterActions) direction.y = 0;
             }
+            else if (scope.TryGetComponent<BattleHudMonsterTabContent>(out _))
+                direction.y = 0;
         }
 
         bool battleDpadInput = scope?.battle != null && dpadInput != Vector2.zero;
-        if (scope?.battle != null && !scope.battle.IsMoveTargeting)
-            direction = Quantize(stickInput, profile.deadzone);
-
         bool battleEffectsInput = scope?.battle != null && (pad[profile.EffectAction].isPressed || pad[profile.EffectAction].wasReleasedThisFrame);
         bool battleMenuPressed = characterDirection > 0 || pad.rightTrigger.wasPressedThisFrame;
         bool navigationInput = IsInBattleMenu || direction != Vector2Int.zero || battleDpadInput || battleEffectsInput || triggerPressed || tab != 0 ||
@@ -827,7 +830,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             else if (!targeting)
                 direction = scope.battle.IsInspectingTimelineOrders
                     ? Quantize(new Vector2(horizontalInput, 0f), profile.deadzone)
-                    : Quantize(scope.battle.UsesPartyDirections ? stickInput : moveInput, profile.deadzone);
+                    : Quantize(moveInput, profile.deadzone);
         }
         if (scope.mapScroll != null && scope.mapScroll.isActiveAndEnabled && direction.x != 0)
         {
@@ -1076,11 +1079,6 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (!UsingGamepadPointer)
         {
             bool openByClick = profile.Pressed(pad, GamepadButton.RightStick);
-            if (openByClick && scope != null && scope.battle != null && scope.battle.UsesPartyDirections &&
-                (profile.GetBinding(GamepadControlProfile.Binding.CycleCharacter) == GamepadButton.RightStick ||
-                 profile.PartyButton(0) == GamepadButton.RightStick || profile.PartyButton(1) == GamepadButton.RightStick ||
-                 profile.PartyButton(2) == GamepadButton.RightStick))
-                return false;
             if ((!moving && !openByClick) || waitForPointerStickNeutral)
                 return false;
 
@@ -1428,6 +1426,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         HideLocalHints();
         focusedLobbyIcon = null;
         SetHover(null);
+        pendingPartyLeft = -1f;
+        setupHeldSince = -1f;
         scope = nextScope;
         pendingConfirmation = null;
         if (scope != null && scope.directConfirmation)
@@ -1450,7 +1450,44 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     // 배틀 HUD 패드 단축키
     // - L3(왼쪽 스틱 누르기): HUD 탭 전환 (배틀 → 가방 → 몬스터, Clickable이 꺼진 탭은 건너뜀)
     // - 가방과 몬스터 탭에서도 캐릭터 선택과 타임라인 이동을 공유합니다.
-    bool HandleBattleHudShortcuts(Gamepad pad)
+    private bool CanCycleParty =>
+        scope != null && (scope.battle != null || scope.TryGetComponent<BattleBagPanelUI>(out _)) &&
+        BattleHudTabGroup.Current != null && BattleHudTabGroup.Current.isActiveAndEnabled &&
+        !BattleHudTabGroup.Current.Locked && cachedBattleNavigation != null && cachedBattleNavigation.CanCycleCharacters &&
+        pendingConfirmation == null && CanUseBattleHudShortcuts && !IsInBattleMenu;
+
+    private void RefreshPartyTriggerHints()
+    {
+        bool visible = UsingGamepad && !UsingGamepadPointer && !AreControlHintsSuppressed &&
+            Gamepad.current != null && !OptionPanelUI.BlockGamepadNavigation && CanCycleParty;
+        if (!visible) pendingPartyLeft = -1f;
+        UpdatePartyHint(ref partyPreviousHint, true, visible);
+        UpdatePartyHint(ref partyNextHint, false, visible);
+    }
+
+    private void UpdatePartyHint(ref TMP_Text hint, bool previous, bool visible)
+    {
+        if (visible && hint == null)
+        {
+            Transform anchor = cachedBattleNavigation.characters.PartyTriggerAnchor(previous);
+            if (anchor == null) return;
+            hint = new GameObject(previous ? "PartyPreviousHint" : "PartyNextHint",
+                typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            hint.gameObject.layer = anchor.gameObject.layer;
+            hint.raycastTarget = false;
+            hint.alignment = TextAlignmentOptions.Center;
+            hint.fontSize = 24f;
+            RectTransform rect = hint.rectTransform;
+            rect.SetParent(anchor, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(previous ? 0f : 1f, 1f);
+            rect.sizeDelta = new Vector2(48f, 32f);
+            rect.anchoredPosition = new Vector2(previous ? 20f : -20f, -16f);
+        }
+        var trigger = previous ? GamepadButton.LeftTrigger : GamepadButton.RightTrigger;
+        SetHint(hint, visible, visible ? profile.Icon(trigger, Gamepad.current) : "", Gamepad.current, allowFade: false);
+    }
+
+    bool HandleBattleHudShortcuts(Gamepad pad, int triggerDirection, bool scrollingLog)
     {
         BattleHudTabGroup hudTabs = BattleHudTabGroup.Current;
         if (pad == null || hudTabs == null || !hudTabs.isActiveAndEnabled) return false;
@@ -1462,9 +1499,32 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             cachedBattleNavigation = FindFirstObjectByType<GamepadBattleNavigation>();
         GamepadBattleNavigation battleNav = cachedBattleNavigation;
         bool targeting = battleNav != null && battleNav.Targeting;
+        if (CanCycleParty)
+        {
+            // With the log open, defer LT until release so scrolling never changes the party.
+            if (triggerDirection < 0 && CanScrollBattleLog)
+            {
+                pendingPartyLeft = scrollingLog && Mathf.Abs(pad.leftStick.ReadValue().y) > profile.deadzone
+                    ? -1f : Time.unscaledTime;
+                triggerDirection = 0;
+            }
+            if (triggerDirection > 0) pendingPartyLeft = -1f;
+            if (pendingPartyLeft >= 0f && !leftTriggerHeld)
+            {
+                if (Time.unscaledTime - pendingPartyLeft < 0.3f) triggerDirection = -1;
+                pendingPartyLeft = -1f;
+            }
+            if (triggerDirection != 0)
+            {
+                HideGamepadPointer();
+                if (battleNav.characters.SelectNextPartyCharacter(triggerDirection) && hudTabs.CurrentIndex != 0)
+                    hudTabs.Show(0);
+                return true;
+            }
+        }
         if (scope != null && scope.battle == null && battleNav != null &&
             !(UsingGamepadPointer && pad.rightStickButton.wasPressedThisFrame) &&
-            battleNav.HandleOtherHudTabInput(pad, hudTabs, profile))
+            battleNav.HandleOtherHudTabInput(pad))
         {
             HideGamepadPointer();
             if (hudTabs.CurrentIndex == 0) SetHover(null);
@@ -1633,8 +1693,10 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         return -1;
     }
 
-    private RawImage battleSettingHint;
-    private TextMeshProUGUI setupStickHint;
+    private const float SetupHoldDuration = 0.5f;
+    private float setupHeldSince = -1f;
+    private TMP_Text setupHoldHint;
+    private Image setupHoldFill;
     // MenuRoot belongs to the whole battle scene, including rooms without a navigation scope.
     private bool RoomShortcutsAvailable => !IsInBattleMenu && pendingConfirmation == null &&
         scope?.battleSetting == null && scope?.explorationResult == null &&
@@ -1643,7 +1705,26 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     private bool HandleRoomShortcuts(Gamepad pad)
     {
         bool menuPressed = profile.Pressed(pad, profile.GetBinding(GamepadControlProfile.Binding.Menu));
-        if (!menuPressed && !profile.Pressed(pad, profile.SetupAction)) return false;
+        if (!menuPressed)
+        {
+            if (!RoomShortcutsAvailable || battleSettingButton == null ||
+                !GamepadNavigationScope.IsUsable(battleSettingButton.gameObject) || BattleSettingPanelUI.IsAnyPanelOpen())
+            {
+                setupHeldSince = -1f;
+                return false;
+            }
+            var key = pad[profile.SetupAction];
+            if (key.wasPressedThisFrame) setupHeldSince = Time.unscaledTime;
+            if (setupHeldSince < 0f) return false;
+            bool held = Time.unscaledTime - setupHeldSince >= SetupHoldDuration;
+            profile.ResolveSetupInput(!held && !key.isPressed);
+            if (!held)
+            {
+                if (!key.isPressed) setupHeldSince = -1f;
+                return false;
+            }
+        }
+        setupHeldSince = -1f;
         bool closingMenu = menuPressed && UIPanelButton.IsMenuPanelOpen &&
             pendingConfirmation == null && scope?.directConfirmation != true &&
             UIManager.Instance?.IsConfirmDialogOpen != true && UIManager.Instance?.IsOptionPanelOpen != true &&
@@ -1675,36 +1756,22 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     private void RefreshBattleSettingHint(Gamepad pad)
     {
         bool visible = pad != null && battleSettingButton != null && GamepadNavigationScope.IsUsable(battleSettingButton.gameObject);
-        bool stick = visible && profile.SetupAction == GamepadButton.RightStick;
-        if (stick && setupStickHint == null)
+        if (!visible) setupHeldSince = -1f;
+        if (visible && setupHoldHint == null && endTurnHoldTemplate != null)
         {
-            setupStickHint = new GameObject("SetupStickHint", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            setupStickHint.gameObject.layer = battleSettingButton.gameObject.layer;
-            setupStickHint.raycastTarget = false;
-            setupStickHint.alignment = TextAlignmentOptions.Center;
-            setupStickHint.fontSize = 24f;
-            var rect = setupStickHint.rectTransform;
-            rect.SetParent(battleSettingButton.transform, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, -20f);
-            rect.sizeDelta = new Vector2(44f, 30f);
+            var root = Instantiate(endTurnHoldTemplate, battleSettingButton.transform, false);
+            root.name = "SetupHoldHint";
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.anchoredPosition = new Vector2(0f, -22f);
+            setupHoldHint = root.Find("HoldButtonIcon").GetComponent<TMP_Text>();
+            setupHoldFill = root.Find("HoldRingTrack/HoldRingFill").GetComponent<Image>();
+            foreach (var graphic in root.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
         }
-        SetHint(setupStickHint, stick, stick ? profile.Icon(profile.SetupAction, pad) : "", pad, allowFade: false);
-        Texture2D icon = visible && !stick ? profile.PartyDirection(pad, GamepadControlProfile.DirectionIndex(profile.SetupAction)) : null;
-        if (icon != null && battleSettingHint == null)
-        {
-            battleSettingHint = new GameObject("SettingButtonHint", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-            battleSettingHint.gameObject.layer = battleSettingButton.gameObject.layer;
-            battleSettingHint.raycastTarget = false;
-            RectTransform rect = battleSettingHint.rectTransform;
-            rect.SetParent(battleSettingButton.transform, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, -20f);
-            rect.sizeDelta = new Vector2(26f, 26f);
-        }
-        if (battleSettingHint == null) return;
-        battleSettingHint.texture = icon;
-        SetHintVisibility(battleSettingHint.gameObject, icon != null, allowFade: false);
+        if (setupHoldHint == null) return;
+        SetGroupedIconHint(setupHoldHint, profile.SetupAction, pad, visible);
+        setupHoldFill.fillAmount = setupHeldSince < 0f ? 0f :
+            Mathf.Clamp01((Time.unscaledTime - setupHeldSince) / SetupHoldDuration);
     }
 
     private void RefreshBattleMenuHint(Gamepad pad)
@@ -2567,6 +2634,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     void LateUpdate()
     {
+        RefreshPartyTriggerHints();
         RefreshStatusHoldHint();
         foreach (var hint in inlineButtonHints.Values) hint.UpdateLayout();
         if (HideHintsDuringSceneTransition()) return;
@@ -3585,10 +3653,10 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                 else if ((targets.Count > 1 || (inErosionRegion && scope.regionIndex == 1 && targets.Count == 1)) &&
                          scope != lobbyIconBar && focusedLobbyIcon == null)
                 {
-                    string movementIcon = isMonsterTab ? profile.LeftStickHorizontalIcon(pad)
-                        : isBattleBag ? profile.LeftStickMovementIcon(pad)
-                        : scope.battle != null
-                        ? profile.LeftStickMovementIcon(pad) + (scope.battle.UsesPartyDirections || (scope.battle.Targeting && !scope.battle.IsMoveTargeting) ? "" : " / " + profile.MovementIcon(pad))
+                    string movementIcon = isMonsterTab
+                        ? profile.LeftStickHorizontalIcon(pad) + " / " + profile.DpadHorizontalIcon(pad)
+                        : isBattleBag || scope.battle != null
+                        ? profile.LeftStickMovementIcon(pad) + " / " + profile.MovementIcon(pad)
                         : scope.showHorizontalDpadHint || replacingSkill || IsChoosingReadyEquipmentTarget()
                         ? profile.DpadHorizontalIcon(pad)
                         : scope.showVerticalDpadHint ? profile.DpadVerticalIcon(pad) : profile.MovementIcon(pad);

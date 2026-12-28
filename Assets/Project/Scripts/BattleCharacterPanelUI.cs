@@ -985,38 +985,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
             bool timelineLeft = pair.Value == BattleShortcutAction.TimelineLeft;
             bool timelineArrow = timelineLeft || pair.Value == BattleShortcutAction.TimelineRight;
             bool showKey = !isBattleExecutionInProgress && !hideGamepadHints &&
-                (pair.Value != BattleShortcutAction.EndTurn || !usingGamepad);
+                (!usingGamepad || (pair.Value != BattleShortcutAction.EndTurn &&
+                    (pair.Value < BattleShortcutAction.Character01 || pair.Value > BattleShortcutAction.Character03)));
             GameObject keyGroup = pair.Key.transform.parent.gameObject;
             if (keyGroup.activeSelf != showKey) keyGroup.SetActive(showKey);
 
             string label = usingGamepad ? string.Empty : BattleKeyboardShortcutBindings.GetDisplayName(pair.Value);
-            int partyIndex = (int)pair.Value - (int)BattleShortcutAction.Character01;
-            if (partyIndex >= 0 && partyIndex < PartySlotCount)
-            {
-                Texture2D texture = usingGamepad && profile != null ? profile.PartyDirection(pad, profile.PartyDirectionIndex(partyIndex)) : null;
-                Transform icon = keyGroup.transform.Find("PartyDirection");
-                if (texture != null && icon == null)
-                {
-                    var image = new GameObject("PartyDirection", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-                    image.gameObject.layer = pair.Key.gameObject.layer;
-                    image.raycastTarget = false;
-                    image.rectTransform.SetParent(keyGroup.transform, false);
-                    image.rectTransform.anchoredPosition = pair.Key.rectTransform.localPosition;
-                    image.rectTransform.sizeDelta = new Vector2(26f, 26f);
-                    icon = image.transform;
-                }
-                if (icon != null)
-                {
-                    icon.gameObject.SetActive(texture != null);
-                    if (texture != null) icon.GetComponent<RawImage>().texture = texture;
-                }
-                if (usingGamepad && texture == null && profile != null)
-                {
-                    profile.ApplyIcons(pair.Key, pad);
-                    var binding = profile.PartyButton(partyIndex);
-                    label = binding == GamepadControlProfile.Unassigned ? string.Empty : profile.Icon(binding, pad);
-                }
-            }
             if (usingGamepad && timelineArrow)
             {
                 GamepadButton button = timelineLeft ? GamepadButton.LeftShoulder : GamepadButton.RightShoulder;
@@ -1558,20 +1532,19 @@ public class BattleCharacterPanelUI : MonoBehaviour
         return index >= 0 && SelectPartyIndex(index);
     }
 
-    internal bool SelectNextPartyCharacter()
+    internal Transform PartyTriggerAnchor(bool previous) =>
+        battleHudRoot != null ? battleHudRoot.Find(previous ? "Char01" : "Char03") : null;
+
+    internal bool SelectNextPartyCharacter(int direction = 1)
     {
         ResolvePartyControllers();
-        return SelectNextPartyCharacter(battleTimelineController?.SelectedCharacter ?? boundRuntime);
-    }
-
-    internal bool SelectNextPartyCharacter(CharacterRuntimeData selected)
-    {
+        var selected = battleTimelineController?.SelectedCharacter ?? boundRuntime;
         int currentIndex = Array.FindIndex(partyRuntimes, runtime =>
             runtime != null && runtime.CharacterId == selected?.CharacterId);
-
+        int start = currentIndex < 0 && direction < 0 ? 0 : currentIndex;
         for (int offset = 1; offset <= partyRuntimes.Length; offset++)
         {
-            int nextIndex = (currentIndex + offset) % partyRuntimes.Length;
+            int nextIndex = (start + direction * offset + partyRuntimes.Length) % partyRuntimes.Length;
             if (nextIndex == currentIndex) return false;
 
             CharacterRuntimeData candidate = partyRuntimes[nextIndex];
