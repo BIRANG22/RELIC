@@ -139,6 +139,23 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
             ToggleLog();
     }
 
+    internal bool IsLogOpen => panel != null && panel.activeInHierarchy;
+
+    internal void ScrollWithStick(float axis, float deadzone)
+    {
+        float speed = Mathf.InverseLerp(deadzone, 1f, Mathf.Abs(axis));
+        if (speed <= 0f || !IsLogOpen) return;
+
+        float range = scroll.content.rect.height - scroll.viewport.rect.height;
+        if (range <= 0f) return;
+
+        scrollToLatest = false;
+        scroll.StopMovement();
+        const float unitsPerSecond = 480f;
+        float delta = Mathf.Sign(axis) * speed * unitsPerSecond * Time.unscaledDeltaTime;
+        scroll.verticalNormalizedPosition = Mathf.Clamp01(scroll.verticalNormalizedPosition + delta / range);
+    }
+
     internal void ToggleLog()
     {
         Initialize();

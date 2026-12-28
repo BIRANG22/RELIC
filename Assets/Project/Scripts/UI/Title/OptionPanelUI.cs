@@ -41,6 +41,7 @@ public partial class OptionPanelUI : MonoBehaviour
         [System.NonSerialized] public Color normalTextColor;
         [System.NonSerialized] public bool colorsCaptured;
         [System.NonSerialized] public Image lockIcon;
+        [System.NonSerialized] public RawImage directionIcon;
 
         public void CaptureColors()
         {
@@ -140,9 +141,10 @@ public partial class OptionPanelUI : MonoBehaviour
     private readonly Dictionary<BattleShortcutAction, ShortcutRow> keyboardRows = new();
     private BattleShortcutAction? capturingShortcut;
     private ShortcutRow reservationCancelRow;
+    private ShortcutRow cycleCharacterRow;
     private static int reservationMouseFrame = -1;
     private bool IsCapturingReservation => capturingShortcut == BattleShortcutAction.Undo ||
-        capturingShortcut == BattleShortcutAction.CancelReservation;
+        capturingShortcut == BattleShortcutAction.CancelReservation || capturingShortcut == BattleShortcutAction.CycleCharacter;
     internal static bool CapturingReservationMouseInput => reservationMouseFrame == Time.frameCount ||
         (captureOwner != null && captureOwner.isActiveAndEnabled && captureOwner.IsCapturingReservation);
 
@@ -956,6 +958,25 @@ public partial class OptionPanelUI : MonoBehaviour
                 BindShortcutRow(row, keyboardAction);
             }
         }
+        if (cycleCharacterRow == null)
+        {
+            var source = System.Array.Find(shortcutRows, row => row?.action == BattleShortcutAction.Character03);
+            if (source?.nameText != null && source.keyButton != null)
+            {
+                Transform original = source.nameText.transform.parent;
+                Transform copy = Instantiate(original, original.parent, false);
+                copy.name = "CycleCharacter";
+                var key = copy.Find(source.keyButton.name).GetComponent<Button>();
+                cycleCharacterRow = new ShortcutRow
+                {
+                    action = BattleShortcutAction.CycleCharacter,
+                    nameText = copy.Find(source.nameText.name).GetComponent<TMP_Text>(),
+                    keyButton = key,
+                    keyText = key.GetComponentInChildren<TMP_Text>(true)
+                };
+            }
+        }
+        BindShortcutRow(cycleCharacterRow, BattleShortcutAction.CycleCharacter);
         BindShortcutRow(fourthConsumableGuide, BattleShortcutAction.Consumable04);
         if (keyboardRows.TryGetValue(BattleShortcutAction.Undo, out ShortcutRow undo))
         {
@@ -974,7 +995,7 @@ public partial class OptionPanelUI : MonoBehaviour
             }
             BindShortcutRow(reservationCancelRow, BattleShortcutAction.CancelReservation);
         }
-        confirmOrMenuGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
+        confirmOrMenuGuide?.keyButton?.onClick.AddListener(OnConfirmOrLogGuideClicked);
         panelActionGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
         escapeGuide?.keyButton?.onClick.AddListener(ShowFixedControlWarning);
         if (shortcutResetButton != null)
@@ -989,9 +1010,11 @@ public partial class OptionPanelUI : MonoBehaviour
                     row.keyButton.onClick.RemoveListener(row.listener);
         if (reservationCancelRow?.keyButton != null && reservationCancelRow.listener != null)
             reservationCancelRow.keyButton.onClick.RemoveListener(reservationCancelRow.listener);
-        confirmOrMenuGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
+        confirmOrMenuGuide?.keyButton?.onClick.RemoveListener(OnConfirmOrLogGuideClicked);
         panelActionGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
         escapeGuide?.keyButton?.onClick.RemoveListener(ShowFixedControlWarning);
+        if (cycleCharacterRow?.keyButton != null && cycleCharacterRow.listener != null)
+            cycleCharacterRow.keyButton.onClick.RemoveListener(cycleCharacterRow.listener);
         if (fourthConsumableGuide?.keyButton != null && fourthConsumableGuide.listener != null)
             fourthConsumableGuide.keyButton.onClick.RemoveListener(fourthConsumableGuide.listener);
         if (shortcutResetButton != null)
@@ -1009,7 +1032,8 @@ public partial class OptionPanelUI : MonoBehaviour
         {
             if (showPadBindings)
             {
-                BeginPadCapture(row.action);
+                if (row == fourthConsumableGuide) BeginPadBinding(GamepadControlProfile.Binding.OpenSetup);
+                else BeginPadCapture(row.action);
                 return;
             }
             capturingShortcut = keyboardAction;
@@ -1054,6 +1078,7 @@ public partial class OptionPanelUI : MonoBehaviour
             if (!keyboardRows.TryGetValue(action, out ShortcutRow row))
                 continue;
 
+            SetDirectionIcon(row, null);
             TMP_Text keyText = row.keyText;
             if (action != BattleShortcutAction.CancelReservation)
             {
@@ -1067,6 +1092,7 @@ public partial class OptionPanelUI : MonoBehaviour
             KeyCode key = BattleKeyboardShortcutBindings.Get(action);
             keyText.text = capturingShortcut == action ? "..." : key switch
             {
+                KeyCode.None when action == BattleShortcutAction.CycleCharacter => "—",
                 KeyCode.Mouse1 => LocalizedOptionText("우클릭", "Right click", "右クリック", "鼠标右键", "滑鼠右鍵", "Clic derecho"),
                 KeyCode.Mouse2 => LocalizedOptionText("휠 클릭", "Middle click", "中クリック", "鼠标中键", "滑鼠中鍵", "Clic central"),
                 _ => BattleKeyboardShortcutBindings.FormatKey(key)
@@ -1129,13 +1155,24 @@ public partial class OptionPanelUI : MonoBehaviour
             }
         }
 
+        if (cycleCharacterRow?.nameText != null)
+            cycleCharacterRow.nameText.transform.parent.SetSiblingIndex(showPadBindings ? PadBindingRowCount : (int)BattleShortcutAction.Character03 + 1);
+
         // The fixed confirm/menu row already owns the template in the prefab.
-        SetControlLock(panelActionGuide, !showPadBindings);
+        SetControlLock(panelActionGuide, true);
+        if (controlLockTemplate != null) controlLockTemplate.gameObject.SetActive(!showPadBindings);
+        if (escapeGuide?.keyButton != null)
+            escapeGuide.keyButton.gameObject.SetActive(!showPadBindings);
         Transform confirmGuide = confirmOrMenuGuide?.nameText != null ? confirmOrMenuGuide.nameText.transform.parent : null;
         Transform cancelGuide = panelActionGuide?.nameText != null ? panelActionGuide.nameText.transform.parent : null;
         if (showPadBindings)
         {
-            confirmGuide?.SetAsLastSibling();
+            if (fourthConsumableGuide?.nameText != null)
+                fourthConsumableGuide.nameText.transform.parent.SetSiblingIndex(PadBindingRowCount + 1);
+            if (panelActionGuide?.keyButton != null && confirmOrMenuGuide?.keyButton != null)
+                ((RectTransform)panelActionGuide.keyButton.transform).anchoredPosition =
+                    ((RectTransform)confirmOrMenuGuide.keyButton.transform).anchoredPosition;
+            confirmGuide?.SetSiblingIndex((int)GamepadControlProfile.Binding.Menu + 1);
             cancelGuide?.SetAsLastSibling();
         }
         else
@@ -1150,15 +1187,15 @@ public partial class OptionPanelUI : MonoBehaviour
                 {
                     esc.SetParent(cancelGuide, false);
                     esc.anchoredPosition = mouse.anchoredPosition;
-                    PlaceSecondaryKey(esc, mouse);
                 }
+                PlaceSecondaryKey(esc, mouse);
             }
         }
 
         if (escapeGuide?.nameText != null && escapeGuide.nameText.transform.parent != cancelGuide)
             escapeGuide.nameText.transform.parent.gameObject.SetActive(false);
         if (fourthConsumableGuide?.nameText != null)
-            fourthConsumableGuide.nameText.transform.parent.gameObject.SetActive(!showPadBindings);
+            fourthConsumableGuide.nameText.transform.parent.gameObject.SetActive(true);
     }
 
     private void RefreshTabLabels()
@@ -1201,6 +1238,7 @@ public partial class OptionPanelUI : MonoBehaviour
             case BattleShortcutAction.Skill02: return UseMemoryLabel(2);
             case BattleShortcutAction.Skill03: return UseMemoryLabel(3);
             case BattleShortcutAction.Skill04: return LocalizedOptionText("해방기억 사용", "Use Liberation Memory", "解放記憶を使用", "使用解放记忆", "使用解放記憶", "Usar memoria liberada");
+            case BattleShortcutAction.CycleCharacter: return LocalizedOptionText("캐릭터 순환", "Cycle characters", "キャラ順送り", "轮换角色", "輪換角色", "Alternar personajes");
             case BattleShortcutAction.Character01: return LocalizedOptionText("캐릭터 1 선택", "Select character 1", "キャラ1を選択", "选择角色1", "選擇角色1", "Elegir personaje 1");
             case BattleShortcutAction.Character02: return LocalizedOptionText("캐릭터 2 선택", "Select character 2", "キャラ2を選択", "选择角色2", "選擇角色2", "Elegir personaje 2");
             case BattleShortcutAction.Character03: return LocalizedOptionText("캐릭터 3 선택", "Select character 3", "キャラ3を選択", "选择角色3", "選擇角色3", "Elegir personaje 3");
@@ -1220,7 +1258,7 @@ public partial class OptionPanelUI : MonoBehaviour
             LocaleTMPFontGuard.PrepareLocalized(text, locale);
     }
 
-    private static string LocalizedOptionText(string ko, string en, string ja, string zhHans, string zhHant, string es)
+    internal static string LocalizedOptionText(string ko, string en, string ja, string zhHans, string zhHant, string es)
     {
         Locale locale = LocalizationSettings.SelectedLocale;
         string code = locale == null ? "ko" : locale.Identifier.Code.ToLowerInvariant();

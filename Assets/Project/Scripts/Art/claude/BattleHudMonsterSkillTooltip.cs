@@ -32,7 +32,6 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
     private readonly List<UnitStatusEffectTooltipItemUI> linkedSkillItems = new();
 
     public RectTransform Source => source;
-    internal bool ShowGamepadEffects { get; set; }
 
     private void Awake()
     {
@@ -44,7 +43,7 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
     public void Show(MonsterSkillData skill, RectTransform sourceRect)
     {
         bool padFocus = GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
-        if (skill == null || sourceRect == null || (padFocus && !ShowGamepadEffects))
+        if (skill == null || sourceRect == null || (padFocus && !BattleHudTabGroup.ShowingGamepadEffects))
         {
             HideImmediate();
             return;

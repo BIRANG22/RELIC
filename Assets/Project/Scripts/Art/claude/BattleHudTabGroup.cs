@@ -53,6 +53,15 @@ public class BattleHudTabGroup : MonoBehaviour
 
     public int CurrentIndex => currentIndex;
 
+    private bool showingGamepadEffects;
+    internal static bool ShowingGamepadEffects => Current != null && Current.showingGamepadEffects;
+
+    internal static void ToggleGamepadEffects()
+    {
+        if (Current != null)
+            Current.showingGamepadEffects = !Current.showingGamepadEffects;
+    }
+
     // 잠기면 현재 탭 이외로 전환할 수 없습니다. (전투 보상 중 등)
     public bool Locked { get; set; }
 

@@ -96,10 +96,11 @@ public sealed class LobbyTutorialController : MonoBehaviour
 
     [SerializeField] private GameObject demoEndingPanel;
     [SerializeField] private Button demoEndingConfirmButton;
-    private static GameObject activeDemoEnding;
+    private static LobbyTutorialController activeDemoEnding;
+    internal static Button DemoEndingButton => IsDemoEndingOpen ? activeDemoEnding.demoEndingConfirmButton : null;
     private static int demoEndingClosedFrame = -1;
     internal static bool BlocksLobbyInput => IsDemoEndingOpen || demoEndingClosedFrame == Time.frameCount;
-    internal static bool IsDemoEndingOpen => activeDemoEnding != null && activeDemoEnding.activeInHierarchy;
+    internal static bool IsDemoEndingOpen => activeDemoEnding != null && activeDemoEnding.demoEndingPanel != null && activeDemoEnding.demoEndingPanel.activeInHierarchy;
 
     private static readonly string[] CoreDebriefLines =
     {
@@ -244,7 +245,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
 
         LobbyPositionModalInputBlocker.Block(this);
         AcquireCameraPause();
-        activeDemoEnding = demoEndingPanel;
+        activeDemoEnding = this;
         demoEndingPanel.transform.SetAsLastSibling();
         demoEndingConfirmButton.onClick.RemoveListener(ConfirmDemoEnding);
         demoEndingConfirmButton.onClick.AddListener(ConfirmDemoEnding);
@@ -255,7 +256,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
 
     public void ConfirmDemoEnding()
     {
-        if (!IsDemoEndingOpen || activeDemoEnding != demoEndingPanel) return;
+        if (!IsDemoEndingOpen || activeDemoEnding != this) return;
         var lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
         demoEndingClosedFrame = Time.frameCount;
         lobby.PendingDemoEnding = false;

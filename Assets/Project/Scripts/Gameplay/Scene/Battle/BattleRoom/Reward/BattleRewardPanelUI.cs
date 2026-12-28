@@ -143,9 +143,8 @@ public class BattleRewardPanelUI : MonoBehaviour
         foreach (var slot in activeSlots)
         {
             if (slot == null || slot.Reward == null || claimedRewards.Contains(slot.Reward)) continue;
-            var button = slot.GetComponentInChildren<Button>();
-            if (button != null && GamepadNavigationScope.IsUsable(button.gameObject))
-                targets.Add(button.gameObject);
+            if (GamepadNavigationScope.IsUsable(slot.gameObject))
+                targets.Add(slot.gameObject);
         }
     }
 

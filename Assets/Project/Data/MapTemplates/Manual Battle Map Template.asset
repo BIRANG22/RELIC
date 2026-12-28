@@ -314,7 +314,7 @@ MonoBehaviour:
     - StageId: Stage2
       StartLayer: 9
       BossLayer: 17
-      Available: 1
+      Available: 0
       AreaMapId: 
       AreaBackground: {fileID: 0}
       GenerateMiddleLayers: 1

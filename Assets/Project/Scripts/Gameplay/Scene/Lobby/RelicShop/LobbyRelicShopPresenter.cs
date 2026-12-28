@@ -41,7 +41,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     private readonly List<string>[] relicDescriptionEffectIds = new List<string>[RelicDescriptionSlotCount];
     private readonly List<StatusEffectRuntimeData> gamepadEffectPreview = new();
     private int shownGamepadEffectSlot = -1;
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects => GamepadNavigationRouter.LobbyEffectsEnabled;
     private readonly GameObject[] relicOfferRoots = new GameObject[RelicDescriptionSlotCount];
     private readonly GameObject[] relicCompletedRoots = new GameObject[RelicDescriptionSlotCount];
     private readonly Image[] relicBacklineImages = new Image[RelicDescriptionSlotCount];
@@ -809,14 +809,10 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     internal void ToggleGamepadEffects(GameObject selection)
     {
-        if (ShowingGamepadEffects)
-        {
+        if (GamepadNavigationRouter.ToggleLobbyEffects())
+            UpdateGamepadEffects(selection);
+        else
             HideGamepadEffects();
-            return;
-        }
-
-        ShowingGamepadEffects = true;
-        UpdateGamepadEffects(selection);
     }
 
     internal void UpdateGamepadEffects(GameObject selection)
@@ -841,10 +837,6 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
     internal void HideGamepadEffects()
     {
-        if (!ShowingGamepadEffects)
-            return;
-
-        ShowingGamepadEffects = false;
         ClearGamepadEffectPreview();
     }
 

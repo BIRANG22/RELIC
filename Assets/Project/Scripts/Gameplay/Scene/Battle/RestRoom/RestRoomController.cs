@@ -1978,6 +1978,29 @@ public sealed class RestHealTextHoverToggle : MonoBehaviour, IPointerEnterHandle
     private CanvasGroup group;
     private Coroutine fadeRoutine;
     private GameObject otherRestButton;
+    private Graphic line;
+    private Color normalLineColor;
+    private GameObject selectMarker;
+
+    private void Awake()
+    {
+        line = transform.Find("Line")?.GetComponent<Graphic>();
+        if (line != null) normalLineColor = line.color;
+        selectMarker = transform.Find("Select")?.gameObject;
+        if (selectMarker != null)
+        {
+            foreach (var graphic in selectMarker.GetComponentsInChildren<Graphic>(true))
+                graphic.raycastTarget = false;
+            selectMarker.SetActive(false);
+        }
+    }
+
+    private void SetFocusVisual(bool focused)
+    {
+        if (line != null) line.color = focused ? Color.white : normalLineColor;
+        if (selectMarker != null)
+            selectMarker.SetActive(focused && GamepadNavigationRouter.Dispatching);
+    }
     private float duration = 0.2f;
 
     private System.Action beforeShow;
@@ -2000,16 +2023,22 @@ public sealed class RestHealTextHoverToggle : MonoBehaviour, IPointerEnterHandle
         if (otherRestButton != null && otherRestButton.TryGetComponent(out RestHealTextHoverToggle otherHover))
             otherHover.HideImmediately();
 
+        SetFocusVisual(true);
         beforeShow?.Invoke();
         FadeTo(1f);
     }
 
-    public void OnPointerExit(PointerEventData eventData) => FadeTo(0f);
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        SetFocusVisual(false);
+        FadeTo(0f);
+    }
 
     private void OnDisable() => HideImmediately();
 
     private void HideImmediately()
     {
+        SetFocusVisual(false);
         if (fadeRoutine != null) StopCoroutine(fadeRoutine);
         fadeRoutine = null;
         if (group != null) group.alpha = 0f;

@@ -90,7 +90,7 @@ public class BattleBagPanelUI : MonoBehaviour
     private Action<string> itemSelectionCallback;
     private Action itemSelectionClosedCallback;
     private Coroutine detailFadeCoroutine;
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects => BattleHudTabGroup.ShowingGamepadEffects;
 
     private void Awake()
     {
@@ -111,7 +111,6 @@ public class BattleBagPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
-        ShowingGamepadEffects = false;
         EndItemSelectionMode(false, true);
         HideDetailImmediately();
     }
@@ -676,7 +675,7 @@ public class BattleBagPanelUI : MonoBehaviour
 
     internal void ToggleGamepadEffects(GameObject focused)
     {
-        ShowingGamepadEffects = !ShowingGamepadEffects;
+        BattleHudTabGroup.ToggleGamepadEffects();
         var consumables = focused != null ? focused.GetComponentInParent<BattleConsumablePanelUI>() : null;
         if (consumables != null)
         {

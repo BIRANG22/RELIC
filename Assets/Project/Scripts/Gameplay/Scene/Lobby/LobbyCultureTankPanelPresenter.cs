@@ -44,7 +44,7 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
     private RectTransform storageEffectBody;
     private BattleBagItemSlotUI mouseHoveredStorageSlot;
     private CompoundRecipeMaterialInteraction focusedRecipeSlot;
-    internal bool ShowingStorageEffects { get; private set; }
+    internal bool ShowingStorageEffects => GamepadNavigationRouter.LobbyEffectsEnabled;
     [SerializeField] private TankRow[] rows = new TankRow[3];
     [SerializeField] private Button combineButton;
     [SerializeField] private TMP_Text combineLabel;
@@ -177,14 +177,10 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     internal void ToggleStorageEffects(GameObject selection)
     {
-        if (ShowingStorageEffects)
-        {
+        if (GamepadNavigationRouter.ToggleLobbyEffects())
+            UpdateStorageEffects(selection);
+        else
             HideStorageEffects();
-            return;
-        }
-
-        ShowingStorageEffects = true;
-        UpdateStorageEffects(selection);
     }
 
     internal void UpdateStorageEffects(GameObject selection)
@@ -267,7 +263,6 @@ public sealed class LobbyCultureTankPanelPresenter : MonoBehaviour
 
     internal void HideStorageEffects()
     {
-        ShowingStorageEffects = false;
         if (focusedRecipeSlot != null) focusedRecipeSlot.HideCompoundEffect();
         focusedRecipeSlot = null;
         HideStorageEffectTooltip();

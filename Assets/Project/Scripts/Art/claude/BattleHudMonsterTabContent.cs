@@ -57,7 +57,7 @@ public class BattleHudMonsterTabContent : MonoBehaviour
     private float holdStart = -1f;
     internal float StatusHoldProgress => holdStart < 0f ? 0f : Mathf.Clamp01((Time.unscaledTime - holdStart) / 0.5f);
     private bool showingColumns;
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects => BattleHudTabGroup.ShowingGamepadEffects;
 
     internal void ResetStatusHold()
     {
@@ -79,10 +79,9 @@ public class BattleHudMonsterTabContent : MonoBehaviour
             ResetStatusHold();
             if (toggle)
             {
-                ShowingGamepadEffects = !ShowingGamepadEffects;
+                BattleHudTabGroup.ToggleGamepadEffects();
                 if (skillTooltip != null)
                 {
-                    skillTooltip.ShowGamepadEffects = ShowingGamepadEffects;
                     if (!ShowingGamepadEffects)
                         skillTooltip.HideImmediate();
                     else
@@ -156,7 +155,6 @@ public class BattleHudMonsterTabContent : MonoBehaviour
         if (!view.TryGetComponent(out skillTooltip))
             skillTooltip = view.AddComponent<BattleHudMonsterSkillTooltip>();
         spawnedSkillTooltip = skillTooltip;
-        skillTooltip.ShowGamepadEffects = ShowingGamepadEffects;
         skillTooltip.HideImmediate();
     }
 
