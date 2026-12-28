@@ -1,9 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// 캐릭터 클릭 Reaction과 평상시 랜덤 Idle -> Wait 재생을 함께 관리합니다.
+/// 캐릭터 클릭 Reaction과 평상시 랜덤 Idle -> Wait/Reaction 재생을 함께 관리합니다.
 ///
-/// - Event_Idle을 지정한 최소/최대 횟수 사이에서 랜덤 반복한 뒤 Wait Trigger를 실행합니다.
+/// - Event_Idle을 지정한 최소/최대 횟수 사이에서 랜덤 반복한 뒤 Wait와 Reaction 중 하나를 랜덤으로 실행합니다.
 /// - Wait 애니메이션 재생 중에는 클릭해도 Reaction이 실행되지 않습니다.
 /// - Reaction을 실행하면 Idle 반복 카운트를 즉시 0으로 초기화합니다.
 /// - Reaction이 끝나고 Idle로 돌아오면 새로운 랜덤 반복 횟수로 다시 계산합니다.
@@ -37,6 +37,10 @@ public class CharacterReaction : MonoBehaviour
     [Tooltip("Wait가 실행되기 전 Idle 최대 반복 횟수입니다.")]
     [Min(1)]
     [SerializeField] private int maxIdleRepeat = 10;
+
+    [Tooltip("Idle 반복이 끝났을 때 Wait 대신 Reaction이 나올 확률입니다. 0이면 항상 Wait, 1이면 항상 Reaction이 나옵니다.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float reactionChance = 0.5f;
 
     [Tooltip("새 Idle 사이클이 시작된 뒤 자동 Wait 카운트를 시작하기까지의 최소 랜덤 지연 시간(초)입니다.")]
     [Min(0f)]
@@ -168,12 +172,23 @@ public class CharacterReaction : MonoBehaviour
         {
             waitRequested = true;
 
-            if (waitTriggerHash != 0)
-            {
-                animator.ResetTrigger(waitTriggerHash);
-                animator.SetTrigger(waitTriggerHash);
-            }
+            PlayRandomIdleMotion();
         }
+    }
+
+    /// <summary>
+    /// Idle 반복이 끝났을 때 Wait와 Reaction 중 하나를 확률에 따라 골라 실행합니다.
+    /// </summary>
+    private void PlayRandomIdleMotion()
+    {
+        bool useReaction = reactionTriggerHash != 0 && Random.value < reactionChance;
+        int triggerHash = useReaction ? reactionTriggerHash : waitTriggerHash;
+
+        if (triggerHash == 0)
+            return;
+
+        animator.ResetTrigger(triggerHash);
+        animator.SetTrigger(triggerHash);
     }
 
     private void OnMouseDown()
