@@ -8593,6 +8593,10 @@ MonoBehaviour:
     m_Localized: "\uD604\uC7AC \uCE68\uC2DD\uB3C4"
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215265
+    m_Localized: "\uB370\uBAA8 \uBC84\uC804\uC758 \uB9C8\uC9C0\uB9C9 \uAD6C\uC5ED\uC785\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -130,6 +130,14 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
         if (isGamepadFocused) ApplyGamepadBackTint(true);
         if (AllowDisabledHover)
             ApplyDisabledHoverTint(isPointerOver);
+        // Unity keeps the selected tint after a click. Reapply the current
+        // pointer state even when the same skill is registered again.
+        if (HasActiveSkillLine && lineImage != null && reservationLineUntil < 0f)
+        {
+            Color tint = GetRestLineTint();
+            if (lineImage.canvasRenderer.GetColor() != tint)
+                lineImage.CrossFadeColor(tint, 0f, true, true);
+        }
         ApplyReservationLine();
     }
 
@@ -304,14 +312,22 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
         lineImage.canvasRenderer.SetColor(Color.white);
     }
 
+    private bool HasActiveSkillLine => skillScaleTargets != null && skillData != null && !externalLineFeedback;
+    private bool SkillLineHovered => HasActiveSkillLine &&
+        (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer
+            ? GamepadNavigationRouter.IsGamepadFocused(transform) : pointerInside);
+
     private Color GetRestLineTint()
     {
+        if (SkillLineHovered)
+            return Color.white;
+
         if (!TryGetComponent(out Button button) || button.targetGraphic != lineImage ||
             button.transition != Selectable.Transition.ColorTint)
             return Color.white;
 
         ColorBlock colors = button.colors;
-        Color tint = pointerInside && (button.IsInteractable() || AllowDisabledHover)
+        Color tint = !HasActiveSkillLine && pointerInside && (button.IsInteractable() || AllowDisabledHover)
             ? colors.highlightedColor
             : button.IsInteractable() ? colors.normalColor : colors.disabledColor;
         return tint * colors.colorMultiplier;
@@ -630,6 +646,12 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
 
         if (lineImage == null)
             return;
+
+        if (SkillLineHovered)
+        {
+            lineImage.color = new Color(1f, 1f, 1f, lineImage.color.a);
+            return;
+        }
 
         // ColorTint는 Line 원색에 곱해지므로 호버 중에는 자원 부족 음영을 제거합니다.
         if (ResourceUnavailable || !IsInteractable())

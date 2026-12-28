@@ -2937,12 +2937,13 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         RectTransform root = icon.rectTransform;
         if (root.name == "HoldButtonIcon")
             root = (RectTransform)root.parent;
-        if (lobbyReadyHint == null && root.name is not ("SkipButtonHint" or "RelicExtractHint" or "RollButtonHint")) return;
+        if (lobbyReadyHint == null && root.name is not ("SkipButtonHint" or "RelicExtractHint" or "RollButtonHint" or "NextButtonHint" or "TradeEndHoldHint")) return;
         string captionName = root.name switch
         {
             "ExplorationHint" or "ClearErosionHint" or "GrowthHint" => "Label",
             "DepartureHoldHint" or "UnequipHoldHint" => "PlayText",
-            "RelicRefreshHint" or "RelicExtractHint" or "RollButtonHint" => "Text",
+            "RelicRefreshHint" or "RelicExtractHint" => "Text",
+            "RollButtonHint" or "NextButtonHint" or "TradeEndHoldHint" => "Text (TMP)",
             "MixButtonHint" or "SkipButtonHint" => "Text (TMP)",
             _ => null
         };

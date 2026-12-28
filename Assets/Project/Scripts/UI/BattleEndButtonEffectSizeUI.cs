@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class BattleEndButtonEffectSizeUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
 {
@@ -21,8 +22,30 @@ public class BattleEndButtonEffectSizeUI : MonoBehaviour, IPointerEnterHandler, 
     private bool isPointerInside;
     private bool isPressedUntilTurnReturned;
 
+    private Canvas endCanvas;
+    private BattleNextNodeSelectionPanel nodePanel;
+    private Graphic gradation;
+
+    private void LateUpdate()
+    {
+        if (endCanvas != null)
+            BattleActionSlide.ApplySorting(endCanvas, nodePanel, gradation, 1);
+    }
+
     private void Awake()
     {
+        var root = GetComponentInParent<Canvas>()?.rootCanvas;
+        if (root != null && transform != root.transform)
+        {
+            nodePanel = root.GetComponentInChildren<BattleNextNodeSelectionPanel>(true);
+            gradation = transform.parent?.parent?.Find("Background/Gradation")?.GetComponent<Graphic>();
+            if (!TryGetComponent(out endCanvas))
+                endCanvas = gameObject.AddComponent<Canvas>();
+            if (!TryGetComponent<GraphicRaycaster>(out _))
+                gameObject.AddComponent<GraphicRaycaster>();
+            BattleActionSlide.ApplySorting(endCanvas, nodePanel, gradation, 1);
+        }
+
         BindEffectIfNeeded();
         SetSizeImmediate(normalSize);
     }

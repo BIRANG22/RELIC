@@ -32,6 +32,7 @@ public class BattleResultChecker : MonoBehaviour
     [Header("Boss Clear Choice")]
     [SerializeField] private GameObject nextStageButtonRoot;
     [SerializeField] private GameObject returnButtonRoot;
+    [SerializeField] private bool demoAreaLimit = true;
     [SerializeField] private string nextStageUnavailableMessage = "아직 입장할 수 없는 구역입니다.";
 
     private Coroutine battleWinPresentationRoutine;
@@ -630,10 +631,19 @@ public class BattleResultChecker : MonoBehaviour
         SetBossClearChoiceButtonsVisible(true);
     }
 
+    private bool IsDemoAreaLimited =>
+        demoAreaLimit || DataManager.Instance?.BattleRuntimeStore?.Get()?.IsDemoBattle == true;
+
     private void OnNextStageButtonClicked()
     {
         if (SteamBattleStateSynchronizer.TryBlockSharedBattleStateEdit())
             return;
+
+        if (IsDemoAreaLimited)
+        {
+            BattleWarningUI.ShowMessage(GameLocalization.Get("warning.demo.last_area", "데모 버전의 마지막 구역입니다."));
+            return;
+        }
 
         GeneratedMapNodeData nextArea = FindNextExpeditionArea();
         BattleSceneController controller = Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
@@ -686,7 +696,7 @@ public class BattleResultChecker : MonoBehaviour
             returnButton.onClick.AddListener(OnReturnButtonClicked);
         }
 
-        bool nextAreaAvailable = FindNextExpeditionArea() != null;
+        bool nextAreaAvailable = IsDemoAreaLimited || FindNextExpeditionArea() != null;
         if (nextStageButton != null)
             nextStageButton.interactable = nextAreaAvailable;
         if (nextStageButtonAnimation != null)

@@ -8064,6 +8064,10 @@ MonoBehaviour:
     m_Localized: Current Erosion
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215265
+    m_Localized: This is the last area of the demo.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
