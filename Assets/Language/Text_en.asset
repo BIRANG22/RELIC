@@ -266,7 +266,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 41385915703631888
     m_Localized: Gain {E_Armor} equal to the actual {E_Poison} applied, including
-      extra poison from Infiltration and relics.
+      extra poison from Infiltration and Artifacts.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631889
@@ -274,7 +274,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631890
-    m_Localized: Whenever a memory or relic applies {E_Poison} to an enemy, apply
+    m_Localized: Whenever a memory or Artifact applies {E_Poison} to an enemy, apply
       {ValueRate1} extra {E_Poison}. This extra poison does not trigger Infiltration
       again.
     m_Metadata:
@@ -2792,12 +2792,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866585
-    m_Localized: Whenever a Memory or Relic applies {E_Poison} to an enemy, apply
+    m_Localized: Whenever a Memory or Artifact applies {E_Poison} to an enemy, apply
       {ValueRate1} more {E_Poison}.
     m_Metadata:
       m_Items: []
   - m_Id: 21894353340866586
-    m_Localized: Whenever a Memory or Relic applies {E_Poison} to an enemy, apply
+    m_Localized: Whenever a Memory or Artifact applies {E_Poison} to an enemy, apply
       {ValueRate1} more {E_Poison}.
     m_Metadata:
       m_Items: []
@@ -3596,7 +3596,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150534
-    m_Localized: The stranger happily handed over the Relic.
+    m_Localized: The stranger happily handed over the Artifact.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150535
@@ -3724,7 +3724,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51281012765493016
-    m_Localized: Switch relic
+    m_Localized: Switch Artifact
     m_Metadata:
       m_Items: []
   - m_Id: 51281012765493017
@@ -3949,7 +3949,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021703
-    m_Localized: Select an empty slot on a mercenary to equip the Relic.
+    m_Localized: Select an empty slot on a mercenary to equip the Artifact.
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373570
@@ -7660,7 +7660,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975890
-    m_Localized: Do you want to extract this relic?
+    m_Localized: Do you want to extract this Artifact?
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975891
@@ -8066,6 +8066,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51628004366215265
     m_Localized: This is the last area of the demo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366215266
+    m_Localized: Choose one Memory to replace.
     m_Metadata:
       m_Items: []
   references:

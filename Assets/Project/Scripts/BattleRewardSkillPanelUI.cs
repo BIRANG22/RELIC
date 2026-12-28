@@ -429,8 +429,42 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private readonly Material[] originalCardMaterials = new Material[3];
     private readonly Coroutine[] cardDissolveCoroutines = new Coroutine[3];
 
+    private CanvasGroup detailPrompt;
+    private CanvasGroup replacementPrompt;
+    private float replacementBlend;
+
+    private CanvasGroup FindPrompt(string path)
+    {
+        Transform label = transform.Find(path);
+        if (label == null) return null;
+        if (!label.TryGetComponent(out CanvasGroup group))
+            group = label.gameObject.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = false;
+        group.interactable = false;
+        return group;
+    }
+
+    private void RefreshPrompt(bool immediate)
+    {
+        if (detailPrompt == null || replacementPrompt == null) return;
+        float target = IsSelectingReplacementSlot ? 1f : 0f;
+        // On confirmation fade out with the panel instead of flashing the initial prompt.
+        if (!immediate && processing) return;
+        if (!immediate && replacementBlend == target) return;
+        replacementBlend = immediate ? target :
+            Mathf.MoveTowards(replacementBlend, target, Time.unscaledDeltaTime / 0.2f);
+        float alpha = Mathf.SmoothStep(0f, 1f, replacementBlend);
+        detailPrompt.alpha = 1f - alpha;
+        replacementPrompt.alpha = alpha;
+        detailPrompt.gameObject.SetActive(replacementBlend < 1f);
+        replacementPrompt.gameObject.SetActive(replacementBlend > 0f);
+    }
+
     private void OnEnable()
     {
+        detailPrompt = FindPrompt("Background/Detail");
+        replacementPrompt = FindPrompt("Background/Replacement");
+        RefreshPrompt(true);
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleTableReady;
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady += OnLocaleTableReady;
         BindSkipButton();
@@ -536,6 +570,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         processing = false;
         ClearSkillSlotPreviewVfx();
         CancelReplacementSelection();
+        RefreshPrompt(true);
         if (equipCloseCoroutine != null)
         {
             StopCoroutine(equipCloseCoroutine);
@@ -1505,6 +1540,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void LateUpdate()
     {
+        RefreshPrompt(false);
         if (equippedSkillTooltipAnchor != null && equippedSkillTooltipPanel != null &&
             equippedSkillTooltipPanel.gameObject.activeInHierarchy)
         {
