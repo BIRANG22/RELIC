@@ -27,6 +27,26 @@ MonoBehaviour:
   deadzone: 0.5
   repeatDelay: 0.35
   repeatInterval: 0.13
+  xboxPartyDirections:
+  - {fileID: 2800000, guid: d74e0626108774b4c9ec67da08bc83fa, type: 3}
+  - {fileID: 2800000, guid: 18a01459ecfe5134e81d3fd1c739af57, type: 3}
+  - {fileID: 2800000, guid: c149ca92b4061704da73ec8a541f435d, type: 3}
+  - {fileID: 2800000, guid: 5e616eaa0883f714e9750da6afc00faf, type: 3}
+  playStation4PartyDirections:
+  - {fileID: 2800000, guid: cd61354b4ed4a8a45937f6c4cb2dd461, type: 3}
+  - {fileID: 2800000, guid: 0ae9f50a551e3f24086889a96688bbfd, type: 3}
+  - {fileID: 2800000, guid: d32aa7e6c09db2446b2e810d23498a7f, type: 3}
+  - {fileID: 2800000, guid: 14c8a217aaa4c0d40a0ab4122749e865, type: 3}
+  playStation5PartyDirections:
+  - {fileID: 2800000, guid: 89585783163827147a51c30ab8b4400c, type: 3}
+  - {fileID: 2800000, guid: b1e1728e9c6672c4fba6328ae06033e0, type: 3}
+  - {fileID: 2800000, guid: 464133555dd968849977c4b65f1fafa2, type: 3}
+  - {fileID: 2800000, guid: 858975db3b0257e47839f8737ff43cb8, type: 3}
+  switchPartyDirections:
+  - {fileID: 2800000, guid: 5bc99030aadd2d246a451862a66537bd, type: 3}
+  - {fileID: 2800000, guid: c13ad230add541949bb68cb4879783fd, type: 3}
+  - {fileID: 2800000, guid: a824ddf4efb3d5441b79b1f17efcdedf, type: 3}
+  - {fileID: 2800000, guid: 5994ccf421a93324992c9f41fe258fec, type: 3}
   xboxIcons: {fileID: 11400000, guid: a356d60bf5864106a5322d9982f19d89, type: 2}
   playStation4Icons: {fileID: 11400000, guid: eb7901cb155d499cbea1fad0c9d55d43, type: 2}
   playStation5Icons: {fileID: 11400000, guid: 6717f902fe66477499267181cd3c3973, type: 2}

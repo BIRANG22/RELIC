@@ -132,7 +132,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
             ApplyDisabledHoverTint(isPointerOver);
         // Unity keeps the selected tint after a click. Reapply the current
         // pointer state even when the same skill is registered again.
-        if (HasActiveSkillLine && lineImage != null && reservationLineUntil < 0f)
+        if ((HasActiveSkillLine || isGamepadFocused) && lineImage != null && reservationLineUntil < 0f)
         {
             Color tint = GetRestLineTint();
             if (lineImage.canvasRenderer.GetColor() != tint)
@@ -313,9 +313,9 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
     }
 
     private bool HasActiveSkillLine => skillScaleTargets != null && skillData != null && !externalLineFeedback;
-    private bool SkillLineHovered => HasActiveSkillLine &&
-        (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer
-            ? GamepadNavigationRouter.IsGamepadFocused(transform) : pointerInside);
+    private bool SkillLineHovered => isGamepadFocused ||
+        (HasActiveSkillLine && pointerInside &&
+         (!GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.UsingGamepadPointer));
 
     private Color GetRestLineTint()
     {
@@ -436,11 +436,13 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
 
     private void SetGamepadFocus(bool focused)
     {
-        if (gamepadFocusIndicator == null || isGamepadFocused == focused)
-            return;
+        if (gamepadFocusIndicator == null) return;
 
         isGamepadFocused = focused;
-        gamepadFocusIndicator.SetActive(focused);
+        if (gamepadFocusIndicator.activeSelf != focused)
+            gamepadFocusIndicator.SetActive(focused);
+        if (lineImage != null && reservationLineUntil < 0f)
+            lineImage.CrossFadeColor(GetRestLineTint(), 0f, true, true);
         ApplyGamepadBackTint(focused);
     }
 
