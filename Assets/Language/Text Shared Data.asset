@@ -6151,6 +6151,10 @@ MonoBehaviour:
     m_Key: ui.skill_panel.name.624ec342
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366215266
+    m_Key: ui.skill_panel.replacement
+    m_Metadata:
+      m_Items: []
   - m_Id: 29434412307554362
     m_Key: ui.explorationresultpanel.explorationreportacquireditemslabel.47711251
     m_Metadata:
