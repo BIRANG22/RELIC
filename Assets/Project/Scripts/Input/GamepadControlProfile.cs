@@ -111,7 +111,7 @@ public sealed class GamepadControlProfile : ScriptableObject
         return fallback;
     }
 
-    internal GamepadButton SetupAction => Cancel;
+    internal GamepadButton SetupAction => GetBinding(Binding.Menu);
     internal GamepadButton LogAction => GetBinding(Binding.BattleLog);
     internal GamepadButton RegionAction => GetBinding(Binding.ChangeRegion);
 
@@ -180,16 +180,7 @@ public sealed class GamepadControlProfile : ScriptableObject
     public GamepadButton EffectAction => GetBinding(Binding.Primary);
     public GamepadButton Confirm => GetBinding(Binding.Confirm);
     public GamepadButton Cancel => GetBinding(Binding.Cancel);
-    [System.NonSerialized] private int setupInputFrame = -1;
-    [System.NonSerialized] private bool setupTap;
-    internal void ResolveSetupInput(bool tap)
-    {
-        setupInputFrame = Time.frameCount;
-        setupTap = tap;
-    }
-
-    public bool Pressed(Gamepad pad, GamepadButton button) => pad != null &&
-        (setupInputFrame == Time.frameCount && button == Cancel ? setupTap : pad[button].wasPressedThisFrame);
+    public bool Pressed(Gamepad pad, GamepadButton button) => pad != null && pad[button].wasPressedThisFrame;
     public string Label(GamepadButton button, Gamepad pad)
     {
         bool ps = symbols == Symbols.PlayStation || (symbols == Symbols.Automatic && pad != null &&

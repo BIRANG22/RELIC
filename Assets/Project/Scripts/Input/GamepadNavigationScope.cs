@@ -70,6 +70,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public EventRoomController eventRoom;
     public RestRoomShopPanel eventShop;
     public ExplorationResultPanelUI explorationResult;
+    internal bool BlocksBattleLogScroll { get; private set; }
     public int eventChoicePriority = 46;
     public BattleRewardPanelUI rewardPanel;
     public bool stageChoiceShortcuts;
@@ -144,6 +145,8 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     static int sequence;
     void OnEnable()
     {
+        BlocksBattleLogScroll = battleSetting != null || relicRewardPanel != null ||
+            TryGetComponent<BattleRewardSkillPanelUI>(out _);
         Active.Remove(this); Active.Add(this); opened = ++sequence;
         if (switchRegionsWithLeftStick)
         {

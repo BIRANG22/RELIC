@@ -36,6 +36,7 @@ public class BattleHudMonsterTabController : MonoBehaviour
     private static readonly Color SelectedLine = new Color32(0x7E, 0x23, 0x23, 0xFF);
     private readonly List<(MonsterUnit unit, Button button, TMP_Text label, Image line, Color normal, float nameAlpha)> typeButtons = new();
     private float typeProgress;
+    internal static MonsterUnit FocusedMonster { get; private set; }
     [SerializeField] private TMP_Text previousHint;
     [SerializeField] private TMP_Text nextHint;
 
@@ -146,7 +147,14 @@ public class BattleHudMonsterTabController : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (typeRoot == null || tabGroup == null) return;
+        FocusedMonster = null;
+        if (tabGroup == null) return;
+        if (tabGroup.CurrentIndex == monsterTabIndex)
+        {
+            FocusedMonster = monsterContent != null ? monsterContent.BoundMonster : null;
+            if (FocusedMonster == null) FocusedMonster = MonsterUnit.CurrentInfoSelectedMonster;
+        }
+        if (typeRoot == null) return;
         bool inBattle = tabGroup.GetTabButton(monsterTabIndex) is Button tab && tab.gameObject.activeInHierarchy;
         if (inBattle) RefreshTypeButtons();
         else if (typeButtons.Count > 0) RemoveButtonsFrom(0);
@@ -156,7 +164,7 @@ public class BattleHudMonsterTabController : MonoBehaviour
         Vector2 position = typeRoot.anchoredPosition;
         position.y = Mathf.SmoothStep(165f, 185f, typeProgress);
         typeRoot.anchoredPosition = position;
-        MonsterUnit selected = visible ? MonsterUnit.CurrentInfoSelectedMonster : null;
+        MonsterUnit selected = visible ? FocusedMonster : null;
         foreach (var item in typeButtons)
         {
             item.line.color = item.unit == selected ? SelectedLine : item.normal;
@@ -184,6 +192,7 @@ public class BattleHudMonsterTabController : MonoBehaviour
 
     private void OnDisable()
     {
+        FocusedMonster = null;
         LocalizationSettings.SelectedLocaleChanged -= RefreshTypeNames;
         MonsterUnit.MonsterInfoSelectionChanged -= HandleMonsterSelectionChanged;
         BattleTimelineController.CharacterSelectionChanged -= HandleCharacterSelectionChanged;

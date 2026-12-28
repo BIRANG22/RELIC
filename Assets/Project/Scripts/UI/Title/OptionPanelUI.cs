@@ -1031,7 +1031,7 @@ public partial class OptionPanelUI : MonoBehaviour
         {
             if (showPadBindings)
             {
-                if (row == fourthConsumableGuide) BeginPadBinding(GamepadControlProfile.Binding.Cancel);
+                if (row == fourthConsumableGuide) BeginPadBinding(GamepadControlProfile.Binding.Menu);
                 else BeginPadCapture(row.action);
                 return;
             }

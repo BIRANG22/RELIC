@@ -30,7 +30,50 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
         if (displayLocale != CurrentLocale) RefreshLanguage(LocalizationSettings.SelectedLocale);
     }
 
-    private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= RefreshLanguage;
+    private CanvasGroup scrollInput;
+    private bool restoreRaycasts;
+
+    internal bool CanScroll
+    {
+        get
+        {
+            if (!IsLogOpen) return false;
+            foreach (var scope in GamepadNavigationScope.Active)
+                if (scope != null && scope.BlocksBattleLogScroll && scope.isActiveAndEnabled)
+                    return false;
+            return true;
+        }
+    }
+
+    private void Update()
+    {
+        if (!IsLogOpen || CanScroll)
+        {
+            RestoreScrollInput();
+            return;
+        }
+        if (scrollInput == null)
+        {
+            if (!scroll.TryGetComponent(out scrollInput))
+                scrollInput = scroll.gameObject.AddComponent<CanvasGroup>();
+            restoreRaycasts = scrollInput.blocksRaycasts;
+            scrollInput.blocksRaycasts = false;
+            scroll.StopMovement();
+        }
+    }
+
+    private void RestoreScrollInput()
+    {
+        if (scrollInput == null) return;
+        scrollInput.blocksRaycasts = restoreRaycasts;
+        scrollInput = null;
+    }
+
+    private void OnDisable()
+    {
+        RestoreScrollInput();
+        LocalizationSettings.SelectedLocaleChanged -= RefreshLanguage;
+    }
 
     private void RefreshLanguage(Locale locale)
     {
