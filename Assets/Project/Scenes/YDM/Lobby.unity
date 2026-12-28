@@ -21463,6 +21463,7 @@ MonoBehaviour:
   readyPanel: {fileID: 1175251470}
   openReadyPanelOnly: 0
   buttonLabel: {fileID: 0}
+  manualMapTemplate: {fileID: 11400000, guid: eb087c96417352340bd86871f1fad2f6, type: 2}
   directChapterId: Chapter1
   directStageId: Stage1
   checkMapSelected: 1
@@ -60953,6 +60954,7 @@ MonoBehaviour:
   readyPanel: {fileID: 1175251470}
   openReadyPanelOnly: 1
   buttonLabel: {fileID: 0}
+  manualMapTemplate: {fileID: 11400000, guid: eb087c96417352340bd86871f1fad2f6, type: 2}
   directChapterId: Chapter1
   directStageId: Stage1
   checkMapSelected: 1

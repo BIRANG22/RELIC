@@ -219,6 +219,11 @@ namespace Relic.Gameplay.Data
     [CreateAssetMenu(menuName = "Relic/Data/Manual Battle Map Template")]
     public class ManualBattleMapTemplate : ScriptableObject
     {
+        [SerializeField] private bool useFixedSeedId;
+        [SerializeField] private int fixedSeedId;
+
+        public int? FixedSeedId => useFixedSeedId ? fixedSeedId : (int?)null;
+
         private const int StartLayerIndex = 0;
         private const int DefaultBossLayerIndex = 9;
         private const int MinBossLayerIndex = 1;

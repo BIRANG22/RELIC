@@ -16,6 +16,7 @@ public class BattlePlayButton : MonoBehaviour
     [SerializeField] private TMP_Text buttonLabel;
 
     [Header("Direct Battle Target")]
+    [SerializeField] private ManualBattleMapTemplate manualMapTemplate;
     [Tooltip("스테이지 선택 UI를 사용하지 않을 때 PlayButton이 바로 진입할 챕터입니다.")]
     [SerializeField] private string directChapterId = "Chapter1";
     [Tooltip("스테이지 선택 UI를 사용하지 않을 때 PlayButton이 바로 진입할 스테이지입니다.")]
@@ -562,7 +563,8 @@ public class BattlePlayButton : MonoBehaviour
         if (!battleStartSynchronizer.TryBroadcastBattleStart(
                 snapshot,
                 mapRuntime,
-                out command))
+                out command,
+                manualMapTemplate?.FixedSeedId))
         {
             ShowWarningKey(LocalizationKeys.Warning.NetworkBattleStartSyncFailed);
             return false;
