@@ -70289,7 +70289,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6709005105554407538, guid: b5e71f2940d007f479c897310c16b2e9, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -83084,7 +83084,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5309385919657742520, guid: f764d6b38eea26a41b7a95f5596efbe3, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -104732,6 +104732,7 @@ MonoBehaviour:
   explorationResult: {fileID: 0}
   eventChoicePriority: 46
   rewardPanel: {fileID: 0}
+  stageChoiceShortcuts: 0
   restRoom: {fileID: 0}
   relicRewardPanel: {fileID: 0}
   yesHint: {fileID: 0}
