@@ -24,24 +24,6 @@ public class BattleCharacter : MonoBehaviour
                cachedReservationController.IsMoveSkillSelectionActive();
     }
 
-    // 튜토리얼 입장 이동 연출 중에는 캐릭터 하이라이트만 숨깁니다.
-    // HUD 마우스 오버와 일반 전투의 호버 기능은 유지합니다.
-    private bool IsTutorialEntryMovementPlaying()
-    {
-        ResolveBattlePresentationReferences();
-        return cachedTutorialTransitionPresenter != null &&
-               cachedTutorialTransitionPresenter.isActiveAndEnabled &&
-               cachedTutorialTransitionPresenter.IsPlaying;
-    }
-
-    // 튜토리얼 조작 안내 중에는 하이라이트만 숨깁니다.
-    private bool IsTutorialHighlightBlocked()
-    {
-        return TutorialBattleSequence.IsPresentationRunning ||
-               IsTutorialEntryMovementPlaying() ||
-               BattleFirstTutorialController.IsInputRestricted;
-    }
-
     private static readonly Color CharacterSelectedHighlightColor = new Color32(0x0C, 0x58, 0xC5, 0xFF);
     private static readonly Color CharacterHoverHighlightColor = new Color32(0xEE, 0xEE, 0xEE, 0xFF);
     public const string SelectionReadyAnimationStateName = "battle_ready";
@@ -69,12 +51,11 @@ public class BattleCharacter : MonoBehaviour
     private bool selectionHighlightVisible;
     private bool firstReservationStarted;
     private bool WorldHighlightBlocked =>
-        !firstReservationStarted || BattleBossCinematicInputGate.IsBlocked || IsTutorialHighlightBlocked();
+        !firstReservationStarted || BattleBossCinematicInputGate.IsBlocked;
     private float idleBackHoverAlpha;
     private HUDSlot worldHud;
     private BattleTurnExecutor cachedTurnExecutor;
     private PlayerSkillReservationController cachedReservationController;
-    private TutorialPartyTransitionPresenter cachedTutorialTransitionPresenter;
     private bool battlePresentationReferencesResolved;
     private int nextBattlePresentationReferenceRetryFrame;
     private const int BattlePresentationReferenceRetryFrames = 300;
@@ -102,8 +83,7 @@ public class BattleCharacter : MonoBehaviour
                 Time.frameCount,
                 nextBattlePresentationReferenceRetryFrame,
                 cachedTurnExecutor != null,
-                cachedReservationController != null,
-                cachedTutorialTransitionPresenter != null))
+                cachedReservationController != null))
         {
             return;
         }
@@ -118,11 +98,6 @@ public class BattleCharacter : MonoBehaviour
         {
             cachedReservationController =
                 FindFirstObjectByType<PlayerSkillReservationController>(FindObjectsInactive.Include);
-        }
-        if (cachedTutorialTransitionPresenter == null)
-        {
-            cachedTutorialTransitionPresenter =
-                FindFirstObjectByType<TutorialPartyTransitionPresenter>(FindObjectsInactive.Include);
         }
     }
 
@@ -219,12 +194,12 @@ public class BattleCharacter : MonoBehaviour
             !BattleSceneController.IsBattleRoomIntroPlaying && !BattleBossCinematicInputGate.IsBlocked)
             firstReservationStarted = true;
 
-        bool tutorialBlocked = WorldHighlightBlocked;
+        bool highlightBlocked = WorldHighlightBlocked;
         bool battleEnded = IsBattleEnded();
 
         // 전투 행동 실행 및 튜토리얼 제한 중에는 즉시 투명하게 고정합니다.
         // 평상시에는 마우스 오버 여부에 따라 서서히 밝아지거나 사라집니다.
-        bool idleBackBlocked = executionActive || tutorialBlocked || battleEnded;
+        bool idleBackBlocked = executionActive || highlightBlocked || battleEnded;
         // 선택 상태는 실행 중에도 우선하며, Idle_Back의 알파를 200으로 유지합니다.
         float idleBackTarget = !idleBackBlocked && timelineHoverHighlightVisible && !selectionHighlightVisible
             ? 100f / 255f
@@ -233,9 +208,9 @@ public class BattleCharacter : MonoBehaviour
             ? 0f
             : Mathf.MoveTowards(idleBackHoverAlpha, idleBackTarget,
                 (100f / 255f) * Time.unscaledDeltaTime / Mathf.Max(0.01f, idleBackHoverFadeDuration));
-        ApplyTimelineHoverHighlightAlpha(tutorialBlocked, battleEnded, executionActive);
+        ApplyTimelineHoverHighlightAlpha(highlightBlocked, battleEnded, executionActive);
 
-        if (tutorialBlocked)
+        if (highlightBlocked)
         {
             if (timelineHoverHighlightVisible)
             {
@@ -272,7 +247,7 @@ public class BattleCharacter : MonoBehaviour
         BattleCharacterHighlightFrameState frameState = new(
             selectionHighlightVisible,
             timelineHoverHighlightVisible,
-            tutorialBlocked || battleEnded,
+            highlightBlocked || battleEnded,
             executionActive);
         if (frameState.ShouldSynchronizeSorting)
             SynchronizeTimelineHoverHighlightSorting();
@@ -280,7 +255,7 @@ public class BattleCharacter : MonoBehaviour
         if (frameState.ShouldSynchronizeAnimator)
         {
             SyncTimelineHoverHighlightAnimation(
-                tutorialBlocked,
+                highlightBlocked,
                 battleEnded,
                 executionActive);
         }
@@ -305,8 +280,8 @@ public class BattleCharacter : MonoBehaviour
     internal bool CanShowWorldPointerHover() =>
         !BattleTurnExecutor.IsWaitingForFirstTurn &&
         isActiveAndEnabled && RuntimeData != null && !RuntimeData.IsDead &&
-        !TutorialGuideController.IsModalOpen && !BattleBossCinematicInputGate.IsBlocked &&
-        !IsTutorialHighlightBlocked() && !IsMoveGridSelectionActive() && !IsMoveGridClickFrame &&
+        !BattleBossCinematicInputGate.IsBlocked &&
+        !IsMoveGridSelectionActive() && !IsMoveGridClickFrame &&
         !IsBattleEnded() && !UIPanelButton.IsMenuPanelOpen;
 
     private void OnMouseEnter()
@@ -381,61 +356,11 @@ public class BattleCharacter : MonoBehaviour
         }
     }
 
-    private int lastFinalTutorialClickFrame = -1;
-
-    // Uses the normal character selection action after validating the world target.
-    // Only Tutorial_03 step 10 may call this entry point.
-    public void TryHandleFinalTutorialWorldClick()
-    {
-        if (lastFinalTutorialClickFrame == Time.frameCount) return;
-        if (RuntimeData == null || RuntimeData.IsDead ||
-            !TutorialBattleSequence.CanClickFinalTutorialWorldCharacter(RuntimeData.CharacterId)) return;
-        // This tutorial deliberately requests a world character selection while
-        // its normal battle input gate may still be closed for presentation.
-        // Only the exact character authorized by Tutorial_03 step 10 bypasses it.
-        if (IsBattleEnded() || IsBattleExecutionActive() || UIPanelButton.IsMenuPanelOpen ||
-            IsMoveGridClickFrame || IsMoveGridSelectionActive())
-        {
-            Debug.LogWarning($"[T03CLICK] Step10 blocked by character state: ended={IsBattleEnded()} executing={IsBattleExecutionActive()} menu={UIPanelButton.IsMenuPanelOpen} moveFrame={IsMoveGridClickFrame} moveSelection={IsMoveGridSelectionActive()}", this);
-            return;
-        }
-
-        BattleRoomLoader roomLoader = FindFirstObjectByType<BattleRoomLoader>(FindObjectsInactive.Include);
-        if (roomLoader == null)
-        {
-            Debug.LogWarning("[T03CLICK] Step10 BattleRoomLoader not found", this);
-            return;
-        }
-        lastFinalTutorialClickFrame = Time.frameCount;
-        roomLoader.OnPlayerWorldCharacterClicked(RuntimeData);
-        // The tutorial advances only if selection truly reached the timeline.
-        BattleTimelineController timeline = FindFirstObjectByType<BattleTimelineController>(FindObjectsInactive.Include);
-        bool selected = timeline != null && timeline.SelectedCharacter != null &&
-            string.Equals(timeline.SelectedCharacter.CharacterId, RuntimeData.CharacterId, System.StringComparison.Ordinal);
-        RelicTrace.Log($"[T03CLICK] Step10 selection result: selected={selected} timeline={timeline?.SelectedCharacter?.CharacterId ?? "null"} target={RuntimeData.CharacterId}", this);
-        if (selected)
-            TutorialBattleSequence.NotifyFinalTutorialWorldCharacterClicked(RuntimeData.CharacterId);
-    }
-
     private void OnMouseDown()
     {
-        if (TutorialGuideController.IsModalOpen || BattleBossCinematicInputGate.IsBlocked) return;
+        if (BattleBossCinematicInputGate.IsBlocked) return;
         if (!BattleWorldClickGate.CanProcessWorldClick()) return;
-        // In Tutorial_03 order 9 only a direct world click on Kaya is allowed.
-        if (TutorialFocusGuideRunner.IsTutorial03WorldSelectStep &&
-            (RuntimeData == null || !TutorialBattleSequence.CanClickFinalTutorialWorldCharacter(RuntimeData.CharacterId)))
-            return;
-        if (RuntimeData != null && TutorialBattleSequence.CanClickFinalTutorialWorldCharacter(RuntimeData.CharacterId))
-        {
-            TryHandleFinalTutorialWorldClick();
-            return;
-        }
-        // 튜토리얼 안내 및 전투방 진입 연출 중에는 캐릭터 선택만 차단합니다.
-        if ((TutorialBattleSequence.IsPresentationRunning &&
-             !TutorialBattleSequence.CanClickTutorialPlayer()) ||
-            BattleSceneController.IsBattleRoomIntroPlaying ||
-            BattleFirstTutorialController.IsInputRestricted ||
-            IsTutorialEntryMovementPlaying())
+        if (BattleSceneController.IsBattleRoomIntroPlaying)
             return;
 
         if (IsBattleEnded())
@@ -481,7 +406,6 @@ public class BattleCharacter : MonoBehaviour
         }
 
         roomLoader.OnPlayerWorldCharacterClicked(RuntimeData);
-        TutorialBattleSequence.NotifyFinalTutorialWorldCharacterClicked(RuntimeData.CharacterId);
     }
 
     private static bool IsBattleEnded()
@@ -589,7 +513,7 @@ public class BattleCharacter : MonoBehaviour
     }
 
     private void SyncTimelineHoverHighlightAnimation(
-        bool? tutorialBlockedOverride = null,
+        bool? highlightBlockedOverride = null,
         bool? battleEndedOverride = null,
         bool? executionActiveOverride = null)
     {
@@ -618,7 +542,7 @@ public class BattleCharacter : MonoBehaviour
             !CanReadTimelineAnimatorState(timelineHoverHighlightIdleBackAnimator))
         {
             ApplyTimelineHoverHighlightAlpha(
-                tutorialBlockedOverride,
+                highlightBlockedOverride,
                 battleEndedOverride,
                 executionActiveOverride);
             return;
@@ -630,7 +554,7 @@ public class BattleCharacter : MonoBehaviour
         if (sourceState.shortNameHash == 0 || idleBackStateHash == 0)
         {
             ApplyTimelineHoverHighlightAlpha(
-                tutorialBlockedOverride,
+                highlightBlockedOverride,
                 battleEndedOverride,
                 executionActiveOverride);
             return;
@@ -644,20 +568,20 @@ public class BattleCharacter : MonoBehaviour
         timelineHoverHighlightIdleBackAnimator.Play(idleBackStateHash, 0, normalizedTime);
         timelineHoverHighlightIdleBackAnimator.Update(0f);
         ApplyTimelineHoverHighlightAlpha(
-            tutorialBlockedOverride,
+            highlightBlockedOverride,
             battleEndedOverride,
             executionActiveOverride);
     }
 
     private void ApplyTimelineHoverHighlightAlpha(
-        bool? tutorialBlockedOverride = null,
+        bool? highlightBlockedOverride = null,
         bool? battleEndedOverride = null,
         bool? executionActiveOverride = null)
     {
         if (timelineHoverHighlightRenderers == null)
             return;
 
-        bool tutorialBlocked = tutorialBlockedOverride ?? WorldHighlightBlocked;
+        bool highlightBlocked = highlightBlockedOverride ?? WorldHighlightBlocked;
         bool battleEnded = battleEndedOverride ?? IsBattleEnded();
         bool executionActive = executionActiveOverride ?? IsBattleExecutionActive();
 
@@ -669,7 +593,7 @@ public class BattleCharacter : MonoBehaviour
                 continue;
 
             bool shouldShow = (selectionHighlightVisible || timelineHoverHighlightVisible) &&
-                              !tutorialBlocked;
+                              !highlightBlocked;
             Color color = selectionHighlightVisible
                 ? CharacterSelectedHighlightColor
                 : CharacterHoverHighlightColor;
@@ -680,7 +604,7 @@ public class BattleCharacter : MonoBehaviour
             {
                 // 선택 상태의 파란색 Idle_Back은 실행 여부와 상관없이 알파 200을 유지합니다.
                 // 튜토리얼 제한 및 전투 종료 시에는 숨깁니다.
-                if (tutorialBlocked || battleEnded)
+                if (highlightBlocked || battleEnded)
                     color.a = 0f;
                 else if (selectionHighlightVisible)
                     color.a = 200f / 255f;

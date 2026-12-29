@@ -9,15 +9,7 @@ using UnityEngine.UI;
 
 public class BattleMenuEscapeInputController : MonoBehaviour
 {
-    public const int DefaultTutorialMenuRootSortingOrder = 32700;
-    public const int DefaultTutorialMenuPanelSortingOrder = 32701;
     private const int MaximumModalSortingOrder = 32760;
-    // Event dialogue uses a foreground text canvas at 32765. Keep MenuButton
-    // clickable above its full-screen shield, and the opened menu above the text.
-    private const int DialogueMenuButtonSortingOrder = 32766;
-    // Keep the opened menu BELOW child modal prefabs (ApplyModalSorting caps at 32760).
-    private const int DialogueMenuRootSortingOrder = 32743;
-    private const int DialogueMenuPanelSortingOrder = 32744;
 
     public readonly struct ModalSortingState
     {
@@ -47,9 +39,6 @@ public class BattleMenuEscapeInputController : MonoBehaviour
     [SerializeField] private string menuPanelObjectName = "MenuPanel";
     [SerializeField] private bool autoFindMenuPanel = true;
     [SerializeField] private int menuPanelSortingOrder = 10000;
-    [Header("Tutorial Menu Access")]
-    [SerializeField] private int tutorialMenuRootSortingOrder = DefaultTutorialMenuRootSortingOrder;
-    [SerializeField] private int tutorialMenuPanelSortingOrder = DefaultTutorialMenuPanelSortingOrder;
     [Header("Menu Root Input Blocker")]
     [SerializeField] private string menuRootObjectName = "MenuRoot";
     [SerializeField] private string menuRootBlockerObjectName = "FullscreenBackground";
@@ -60,14 +49,6 @@ public class BattleMenuEscapeInputController : MonoBehaviour
 
     private Transform menuRootTransform;
     private Canvas menuRootCanvas;
-    // Keep only MenuButton above the tutorial blocker while the menu is closed.
-    // Raising the entire MenuRoot covers otherwise active tutorial artwork.
-    private Canvas tutorialMenuButtonCanvas;
-    private GraphicRaycaster tutorialMenuButtonRaycaster;
-    private bool addedTutorialMenuButtonCanvas;
-    private bool addedTutorialMenuButtonRaycaster;
-    private bool originalButtonOverrideSorting;
-    private int originalButtonSortingOrder;
 
 
     [Header("Pause")]
@@ -100,42 +81,15 @@ public class BattleMenuEscapeInputController : MonoBehaviour
     {
         SetMenuRootBlockerRaycast(false);
         ReleasePauseIfNeeded();
-        RestoreTutorialMenuButtonCanvas();
     }
 
     private void OnDestroy()
     {
         ReleasePauseIfNeeded();
-        RestoreTutorialMenuButtonCanvas();
     }
 
     private void Update()
     {
-        // Tutorial Guide owns Escape while its modal panel is open.
-        // Do not allow the same Escape key press to open or toggle Battle Menu.
-        if (TutorialGuideController.IsModalOpen)
-        {
-            // 메뉴 버튼은 튜토리얼 중에도 접근할 수 있습니다. 마우스로 메뉴가 열린 경우
-            // 튜토리얼 패널의 SetAsLastSibling보다 메뉴 Canvas를 먼저 확정합니다.
-            if (IsMenuPanelOpen())
-            {
-                BringMenuRootToFront();
-                BringMenuPanelToFront();
-                RefreshPauseState();
-            }
-
-            if (enableEscapeInput && lastHandledEscapeFrame != Time.frameCount &&
-                WasEscapePressedThisFrame() && !IsTypingInputFieldSelected())
-            {
-                lastHandledEscapeFrame = Time.frameCount;
-                TutorialGuideController guide = FindFirstObjectByType<TutorialGuideController>();
-                if (guide != null && guide.isActiveAndEnabled)
-                    guide.Close(); // Same path as the guide's CancelButton.
-            }
-            return;
-        }
-
-        // Avoid a second controller handling Escape after the guide was closed.
         if (lastHandledEscapeFrame == Time.frameCount) return;
         // 우클릭은 전면 팝업을 먼저 닫고, 그 다음 입력에서 배틀 메뉴를 닫습니다.
         // 메뉴가 닫혀 있을 때는 우클릭으로 메뉴를 새로 열지 않습니다.
@@ -197,9 +151,7 @@ public class BattleMenuEscapeInputController : MonoBehaviour
 
             // 행동 선택 중이면 ESC 첫 입력은 우클릭과 동일하게 선택/프리뷰만 취소합니다.
             // MenuPanel이 이미 열려 있을 때는 기존 메뉴 닫기 우선순위를 유지합니다.
-            // Tutorial focus steps must retain the selected Move/Skill until the
-            // required grid or target is clicked. ESC can still open the menu.
-            if (lastHandledEscapeFrame != Time.frameCount && !TutorialBattleSequence.IsPresentationRunning)
+            if (lastHandledEscapeFrame != Time.frameCount)
             {
                 BattleTimelineController timeline = FindFirstObjectByType<BattleTimelineController>();
                 if (timeline != null && timeline.CancelPendingActionSelection())
@@ -286,13 +238,8 @@ public class BattleMenuEscapeInputController : MonoBehaviour
                 : null;
         if (rootCanvas != null)
             canvas.sortingLayerID = rootCanvas.sortingLayerID;
-        int effectivePanelOrder = TutorialBattleSequence.IsDialoguePlaying
-            ? DialogueMenuPanelSortingOrder
-            : IsAnyTutorialPresentationRunning()
-                ? Mathf.Max(menuPanelSortingOrder, tutorialMenuPanelSortingOrder)
-                : menuPanelSortingOrder;
-        if (canvas.sortingOrder != effectivePanelOrder)
-            canvas.sortingOrder = effectivePanelOrder;
+        if (canvas.sortingOrder != menuPanelSortingOrder)
+            canvas.sortingOrder = menuPanelSortingOrder;
 
         if (menuPanel.GetComponent<GraphicRaycaster>() == null)
             menuPanel.AddComponent<GraphicRaycaster>();
@@ -447,104 +394,11 @@ public class BattleMenuEscapeInputController : MonoBehaviour
             : null;
         if (parentCanvas != null)
             menuRootCanvas.sortingLayerID = parentCanvas.sortingLayerID;
-        // Only raise the entire menu when it is OPEN. The root may have
-        // full-screen images which would otherwise hide tutorial images.
-        bool tutorialRunning = IsAnyTutorialPresentationRunning();
-        bool menuOpen = IsMenuPanelOpen();
-        int effectiveRootOrder = tutorialRunning && menuOpen
-            ? (TutorialBattleSequence.IsDialoguePlaying
-                ? DialogueMenuRootSortingOrder
-                : Mathf.Max(menuRootSortingOrder, tutorialMenuRootSortingOrder))
-            : menuRootSortingOrder;
-        RefreshTutorialMenuButtonCanvas(tutorialRunning && !menuOpen);
-        if (menuRootCanvas.sortingOrder != effectiveRootOrder)
-            menuRootCanvas.sortingOrder = effectiveRootOrder;
+        if (menuRootCanvas.sortingOrder != menuRootSortingOrder)
+            menuRootCanvas.sortingOrder = menuRootSortingOrder;
 
         if (menuRootTransform.GetComponent<GraphicRaycaster>() == null)
             menuRootTransform.gameObject.AddComponent<GraphicRaycaster>();
-    }
-
-    private static bool IsAnyTutorialPresentationRunning()
-    {
-        return TutorialBattleSequence.IsPresentationRunning ||
-               TutorialGuideController.IsModalOpen ||
-               TutorialFocusGuideRunner.IsRunning;
-    }
-
-    private void RefreshTutorialMenuButtonCanvas(bool required)
-    {
-        if (!required)
-        {
-            // Keep the temporary components cached across repeated open/close.
-            // Destroy-and-add in the same frame can leave stale Canvas references.
-            if (tutorialMenuButtonCanvas != null)
-            {
-                tutorialMenuButtonCanvas.overrideSorting = addedTutorialMenuButtonCanvas
-                    ? false : originalButtonOverrideSorting;
-                if (!addedTutorialMenuButtonCanvas)
-                    tutorialMenuButtonCanvas.sortingOrder = originalButtonSortingOrder;
-            }
-            // Keep the raycaster active while its temporary nested Canvas exists.
-            // Disabling it makes MenuButton visible but unclickable after the tutorial.
-            if (tutorialMenuButtonRaycaster != null && addedTutorialMenuButtonRaycaster)
-                tutorialMenuButtonRaycaster.enabled = true;
-            return;
-        }
-
-        FindMenuButtonIfNeeded();
-        if (menuButton == null)
-            return;
-
-        if (tutorialMenuButtonCanvas == null)
-        {
-            tutorialMenuButtonCanvas = menuButton.GetComponent<Canvas>();
-            if (tutorialMenuButtonCanvas == null)
-            {
-                tutorialMenuButtonCanvas = menuButton.gameObject.AddComponent<Canvas>();
-                addedTutorialMenuButtonCanvas = true;
-            }
-            else
-            {
-                originalButtonOverrideSorting = tutorialMenuButtonCanvas.overrideSorting;
-                originalButtonSortingOrder = tutorialMenuButtonCanvas.sortingOrder;
-            }
-        }
-
-        tutorialMenuButtonCanvas.overrideSorting = true;
-        tutorialMenuButtonCanvas.sortingOrder = TutorialBattleSequence.IsDialoguePlaying
-            ? DialogueMenuButtonSortingOrder
-            : tutorialMenuRootSortingOrder;
-        if (tutorialMenuButtonRaycaster == null)
-        {
-            tutorialMenuButtonRaycaster = menuButton.GetComponent<GraphicRaycaster>();
-            if (tutorialMenuButtonRaycaster == null)
-            {
-                tutorialMenuButtonRaycaster = menuButton.gameObject.AddComponent<GraphicRaycaster>();
-                addedTutorialMenuButtonRaycaster = true;
-            }
-        }
-        if (addedTutorialMenuButtonRaycaster)
-            tutorialMenuButtonRaycaster.enabled = true;
-    }
-
-    private void RestoreTutorialMenuButtonCanvas()
-    {
-        if (tutorialMenuButtonRaycaster != null && addedTutorialMenuButtonRaycaster)
-            Destroy(tutorialMenuButtonRaycaster);
-        if (tutorialMenuButtonCanvas != null)
-        {
-            if (addedTutorialMenuButtonCanvas)
-                Destroy(tutorialMenuButtonCanvas);
-            else
-            {
-                tutorialMenuButtonCanvas.overrideSorting = originalButtonOverrideSorting;
-                tutorialMenuButtonCanvas.sortingOrder = originalButtonSortingOrder;
-            }
-        }
-        tutorialMenuButtonCanvas = null;
-        tutorialMenuButtonRaycaster = null;
-        addedTutorialMenuButtonCanvas = false;
-        addedTutorialMenuButtonRaycaster = false;
     }
 
     private void FindMenuRootIfNeeded()

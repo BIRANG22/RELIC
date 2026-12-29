@@ -561,28 +561,11 @@ public class UIManager : Singleton<UIManager>
 
         int desiredOrder = GetHighestCanvasSortingOrder(confirmCanvas) + Mathf.Max(1, confirmDialogSortingOrderOffset);
 
-        // 튜토리얼 전투 중에는 FocusOverlay가 사라진 단계에서도 확인창이 클릭 가능해야 합니다.
-        // IsInputRestricted만 검사하면 대화/연출 전환 구간에서 정렬이 되돌아갈 수 있습니다.
-        bool tutorialBattle = IsTutorialBattleRun() || BattleFirstTutorialController.IsInputRestricted;
-        if (tutorialBattle)
-        {
-            // 별도 Screen Space Overlay Canvas를 사용하여 TutorialMode보다 항상 위에 표시합니다.
-            // 기존 MainCanvas의 정렬이나 다른 확인창의 표시 방식은 변경하지 않습니다.
-            confirmCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            BattleMenuEscapeInputController.ApplyModalSorting(
-                confirmCanvas,
-                mainCanvas != null ? mainCanvas.sortingLayerID : SortingLayer.NameToID("Default"),
-                32760,
-                confirmDialogSortingOrderOffset);
-        }
-        else
-        {
-            BattleMenuEscapeInputController.ApplyModalSorting(
-                confirmCanvas,
-                mainCanvas != null ? mainCanvas.sortingLayerID : SortingLayer.NameToID("Default"),
-                Mathf.Min(desiredOrder, ModalPanelSortingOrderCeiling),
-                confirmDialogSortingOrderOffset);
-        }
+        BattleMenuEscapeInputController.ApplyModalSorting(
+            confirmCanvas,
+            mainCanvas != null ? mainCanvas.sortingLayerID : SortingLayer.NameToID("Default"),
+            Mathf.Min(desiredOrder, ModalPanelSortingOrderCeiling),
+            confirmDialogSortingOrderOffset);
 
         if (IsOptionPanelOpen)
             PlaceConfirmDialogAboveOptions(confirmCanvas);
@@ -592,22 +575,6 @@ public class UIManager : Singleton<UIManager>
             confirmRaycaster = confirmDialogInstance.AddComponent<GraphicRaycaster>();
         confirmRaycaster.enabled = true;
         confirmRaycaster.blockingObjects = GraphicRaycaster.BlockingObjects.None;
-
-        if (tutorialBattle)
-        {
-            CanvasGroup dialogGroup = confirmDialogInstance.GetComponent<CanvasGroup>();
-            if (dialogGroup == null)
-                dialogGroup = confirmDialogInstance.AddComponent<CanvasGroup>();
-            dialogGroup.alpha = 1f;
-            dialogGroup.interactable = true;
-            dialogGroup.blocksRaycasts = true;
-            dialogGroup.ignoreParentGroups = true;
-
-            // 선택 버튼이 포커스 차단 레이어보다 우선 Raycast 대상이 되도록 보장합니다.
-            foreach (Button button in confirmDialogInstance.GetComponentsInChildren<Button>(true))
-                button.interactable = true;
-        }
-
     }
 
     private void PlaceConfirmDialogAboveOptions(Canvas confirmCanvas)
@@ -721,9 +688,6 @@ public class UIManager : Singleton<UIManager>
             return;
         }
 
-        if (TutorialBattleSequence.IsPresentationRunning)
-            TutorialBattleSequence.NotifyModalInteraction();
-
         confirmDialogUI.Configure(
             message,
             string.IsNullOrWhiteSpace(yesText) ? GameLocalization.Get(LocalizationKeys.Dialog.Yes) : yesText,
@@ -739,9 +703,6 @@ public class UIManager : Singleton<UIManager>
     {
         if (confirmDialogInstance == null)
             return;
-
-        if (TutorialBattleSequence.IsPresentationRunning)
-            TutorialBattleSequence.NotifyModalInteraction();
 
         if (confirmDialogUI != null)
             confirmDialogUI.ClearButtonAnimationState();

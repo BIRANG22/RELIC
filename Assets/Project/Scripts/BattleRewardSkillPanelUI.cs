@@ -313,10 +313,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private static readonly Color SkipEnabledTextColor = Color.white;
     private bool skipRevealComplete;
 
-    // Tutorial_03 reward dialogue: block selection until all offer-card intro
-    // animations finish and the two dialogue lines have been acknowledged.
-    private bool tutorial03RewardDialoguePending;
-    private Coroutine tutorial03RewardDialogueRoutine;
 
 
     private void SetSkipRevealState(bool ready)
@@ -324,7 +320,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         skipRevealComplete = ready;
         BindSkipButton();
         if (skipButton == null) return;
-        bool interactionEnabled = ready && reward != null && !tutorial03RewardDialoguePending && !IsSkipInteractionLocked();
+        bool interactionEnabled = ready && reward != null && !IsSkipInteractionLocked();
         skipButton.interactable = interactionEnabled;
         skipButton.gameObject.SetActive(true);
         string[] names = { "back (1)", "back (2)", "front", "Text (TMP)" };
@@ -491,12 +487,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         orbTransferPending = false;
         eyeBlinkIntroFadeRoutine = null;
         SetEyeBlinkIntroGroups(1f, true);
-        if (tutorial03RewardDialogueRoutine != null)
-        {
-            StopCoroutine(tutorial03RewardDialogueRoutine);
-            tutorial03RewardDialogueRoutine = null;
-        }
-        tutorial03RewardDialoguePending = false;
         ShowingGamepadEffects = false;
         HideOfferedSkillEffectTooltip();
         HideEquippedSkillTooltipImmediately();
@@ -566,17 +556,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (!DataManager.Instance.SkillDatabase.TryGet(data.RewardId, out SkillMasterData skill) || skill == null)
             return false;
         reward = data;
-        // Only the fixed Tutorial_03 battle reward in Map_003 triggers these lines.
-        var tutorialMap = DataManager.Instance?.MapRuntimeStore?.Get();
-        tutorial03RewardDialoguePending =
-            string.Equals(tutorialMap?.CurrentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle), StringComparison.OrdinalIgnoreCase) &&
-            TutorialBattleSequence.HasTutorialRewardSteps(TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle), "Tutorial_03", 26, 27) &&
-            (data.SourceKey == null || !data.SourceKey.Contains("|RestOffers="));
-        if (tutorial03RewardDialogueRoutine != null)
-        {
-            StopCoroutine(tutorial03RewardDialogueRoutine);
-            tutorial03RewardDialogueRoutine = null;
-        }
         isRestMeditationReward = data.SourceKey != null && data.SourceKey.Contains("|RestOffers=");
         SetSkipRevealState(false);
         completed = onCompleted;
@@ -1117,8 +1096,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         for (int i = 0; i < 3; i++)
             if (offeredSkills[i] != null) cardDissolveCoroutines[i] = cardIntroRoutine;
         RefreshSkipRevealState();
-        if (tutorial03RewardDialoguePending)
-            tutorial03RewardDialogueRoutine = StartCoroutine(PlayTutorial03RewardDialogueAfterIntro());
     }
 
     private void CollectEyeBlinkIntroGroups()
@@ -1168,56 +1145,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         }
         SetEyeBlinkIntroGroups(1f, true);
         eyeBlinkIntroFadeRoutine = null;
-    }
-
-    private IEnumerator PlayTutorial03RewardDialogueAfterIntro()
-    {
-        // Wait for all visible offered cards to finish dissolving and revealing.
-        // Waiting on the coroutine fields (rather than a hard-coded duration)
-        // follows the per-card inspector timing and optional animations.
-        while (reward != null && gameObject.activeInHierarchy)
-        {
-            bool finished = true;
-            for (int i = 0; i < offeredSkills.Length; i++)
-            {
-                if (offeredSkills[i] == null) continue;
-                if (!cardInteractionReady[i] || cardDissolveCoroutines[i] != null || pendingSkillReveal[i] != null)
-                {
-                    finished = false;
-                    break;
-                }
-            }
-            if (finished) break;
-            yield return null;
-        }
-        if (reward != null && gameObject.activeInHierarchy)
-        {
-            // The reward panel stays open, but its cards cannot be selected
-            // while the dialogue UI is showing.
-            TutorialBattleSequence tutorial = TutorialBattleSequence.FindOrCreateForReward(this);
-            if (tutorial == null)
-            {
-                Debug.LogWarning("[BattleRewardSkillPanelUI] Tutorial_03 reward dialogue runner missing; unlock skill choices.", this);
-            }
-            else
-            {
-                yield return StartCoroutine(tutorial.PlayThirdTutorialSkillRewardDialogue());
-            }
-        }
-        tutorial03RewardDialoguePending = false;
-        tutorial03RewardDialogueRoutine = null;
-        if (reward != null && gameObject.activeInHierarchy)
-        {
-            RefreshSkipRevealState();
-            BattleSceneController scene = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Exclude);
-            if (scene != null)
-            {
-                TutorialFocusGuideRunner guide = scene.GetComponent<TutorialFocusGuideRunner>();
-                if (guide == null) guide = scene.gameObject.AddComponent<TutorialFocusGuideRunner>();
-                guide.BeginTutorial03RewardGuide(TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle));
-            }
-            else Debug.LogWarning("[BattleRewardSkillPanelUI] Cannot start Tutorial_03 Order 27: BattleSceneController missing.", this);
-        }
     }
 
     // 파티의 현재 장착 기억을 Char_content에 표시합니다. 이 영역은 정보 표시 전용입니다.
@@ -2040,8 +1967,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     private void Select(int index)
     {
-        if (tutorial03RewardDialoguePending || processing || reward == null || index < 0 || index >= characterIds.Length || !cardInteractionReady[index]) return;
-        if (TutorialFocusGuideRunner.IsTutorial03RewardSelectionStep && index != 1) return;
+        if (processing || reward == null || index < 0 || index >= characterIds.Length || !cardInteractionReady[index]) return;
         // Once replacement mode begins, the offered skill is locked until an
         // equipped slot is clicked. Do not allow reselecting or cancelling it.
         if (pendingReplacementCard >= 0) return;
@@ -2053,7 +1979,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         var dm = DataManager.Instance;
         if (dm == null || !BattleRewardEquipSelectionPolicy.CanEquipRewardSkill(skill, id)) return;
         if (!dm.CharacterRuntimeStore.TryGet(id, out CharacterRuntimeData character) || character == null) return;
-        TutorialFocusGuideRunner.NotifyTutorial03RewardSelected(index);
         SkillInventoryEquipService.EnsureEquippedSkillArray(character);
         if (!string.Equals(DisplayCharacterId, id, StringComparison.OrdinalIgnoreCase))
         {
@@ -2850,7 +2775,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     // the reward completion callback so the existing reward flow can continue.
     public void DiscardReward()
     {
-        if (tutorial03RewardDialoguePending || reward == null || processing || !skipRevealComplete || !gameObject.activeInHierarchy) return;
+        if (reward == null || processing || !skipRevealComplete || !gameObject.activeInHierarchy) return;
         PlaySkipClickSfx();
         HideOfferedSkillEffectTooltip();
         HideEquippedSkillTooltipImmediately();

@@ -30,11 +30,8 @@ public sealed class TutorialRoomDatabase : ScriptableObject
     [Header("Tutorial Presentation")]
     [Tooltip("Show dialogue and interactive prompts from the Tutorial sheet.")]
     [SerializeField] private bool showTutorial = true;
-    [Tooltip("Show the tutorial guide panels from the TutorialGuide sheet.")]
-    [SerializeField] private bool showTutorialGuide = true;
 
     public bool ShowTutorial => showTutorial;
-    public bool ShowTutorialGuide => showTutorialGuide;
 
     public bool ShouldStartRooms(bool tutorialSettingEnabled) => roomProgression switch
     {

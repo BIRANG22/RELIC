@@ -31,12 +31,10 @@ namespace Relic.Gameplay.Battle
             int currentFrame,
             int nextRetryFrame,
             bool turnExecutorAvailable,
-            bool reservationControllerAvailable,
-            bool tutorialPresenterAvailable)
+            bool reservationControllerAvailable)
         {
             bool allAvailable = turnExecutorAvailable &&
-                                reservationControllerAvailable &&
-                                tutorialPresenterAvailable;
+                                reservationControllerAvailable;
             return !allAvailable && currentFrame >= nextRetryFrame;
         }
     }

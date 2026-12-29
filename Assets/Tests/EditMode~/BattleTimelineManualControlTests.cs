@@ -111,17 +111,14 @@ public class BattleTimelineManualControlTests
     }
 
 
-    [TestCase(false, false, true)]
-    [TestCase(true, false, false)]
-    [TestCase(false, true, false)]
-    [TestCase(true, true, false)]
-    public void ReservationHistoryButtons_RespectMenuAndTutorialInputLocks(
+    [TestCase(false, true)]
+    [TestCase(true, false)]
+    public void ReservationHistoryButtons_RespectMenuInputLock(
         bool menuOpen,
-        bool tutorialPresentationRunning,
         bool expected)
     {
         Assert.That(
-            BattleCharacterPanelUI.CanUseReservationHistoryButtons(menuOpen, tutorialPresentationRunning),
+            BattleCharacterPanelUI.CanUseReservationHistoryButtons(menuOpen),
             Is.EqualTo(expected));
     }
 
@@ -242,7 +239,7 @@ public class BattleTimelineManualControlTests
         Assert.That(controller.ConfirmPlayerCommand(0, Attack(runtime)), Is.True);
         Assert.That(controller.SelectTimelineSlotFromNetwork(1, false, false), Is.True);
 
-        InvokePrivate(controller, "HandleKeyboardUndoReservationInput");
+        Assert.That(controller.UndoLastPlayerReservation(), Is.True);
 
         Assert.That(controller.ActiveSlotIndex, Is.EqualTo(1));
         Assert.That(Slot(0).Commands, Is.Empty);

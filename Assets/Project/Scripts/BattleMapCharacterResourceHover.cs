@@ -9,7 +9,7 @@ public sealed class BattleMapCharacterResourceHover : MonoBehaviour
     private BattleCharacterResourcesUI resourcesUI;
 
     internal bool CanShowPointerHover => isActiveAndEnabled && resourcesUI != null && resourcesUI.isActiveAndEnabled &&
-        !TutorialGuideController.IsModalOpen && !UIPanelButton.IsMenuPanelOpen &&
+        !UIPanelButton.IsMenuPanelOpen &&
         UIManager.Instance?.IsConfirmDialogOpen != true;
     private int partySlotIndex = -1;
     private Transform worldAnchor;

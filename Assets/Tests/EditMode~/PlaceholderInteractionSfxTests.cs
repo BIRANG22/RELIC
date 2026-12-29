@@ -49,40 +49,6 @@ public sealed class PlaceholderInteractionSfxTests
     }
 
     [Test]
-    public void BattleTutorialTextSound_PlaysOnlyForANewNonEmptyLocalizationKey()
-    {
-        Assert.That(BattleFirstTutorialController.ShouldPlayTextSound("", "tutorial.step.1"), Is.True);
-        Assert.That(BattleFirstTutorialController.ShouldPlayTextSound("tutorial.step.1", "tutorial.step.2"), Is.True);
-        Assert.That(BattleFirstTutorialController.ShouldPlayTextSound("tutorial.step.1", "tutorial.step.1"), Is.False);
-        Assert.That(BattleFirstTutorialController.ShouldPlayTextSound("tutorial.step.1", ""), Is.False);
-    }
-
-    [Test]
-    public void BattleTutorialTextSound_UsesDefaultIdWhenSerializedValueIsEmpty()
-    {
-        Assert.That(
-            BattleFirstTutorialController.ResolveTutorialTextSoundId(null),
-            Is.EqualTo(AudioIds.Sfx.TutorialTextAdvance));
-        Assert.That(
-            BattleFirstTutorialController.ResolveTutorialTextSoundId("  "),
-            Is.EqualTo(AudioIds.Sfx.TutorialTextAdvance));
-        Assert.That(
-            BattleFirstTutorialController.ResolveTutorialTextSoundId("custom.tutorial.text"),
-            Is.EqualTo("custom.tutorial.text"));
-    }
-
-    [Test]
-    public void BattleDialogueAdvanceSound_UsesTutorialTextAdvanceId()
-    {
-        Assert.That(
-            TutorialBattleSequence.ResolveDialogueAdvanceSoundId(null),
-            Is.EqualTo(AudioIds.Sfx.TutorialTextAdvance));
-        Assert.That(
-            TutorialBattleSequence.ResolveDialogueAdvanceSoundId("custom.dialogue.advance"),
-            Is.EqualTo("custom.dialogue.advance"));
-    }
-
-    [Test]
     public void CharacterSelectionChangeSound_PlaysOnlyForUserInitiatedChanges()
     {
         Assert.That(CharPick.ShouldPlayCharacterChangeSound(true, "Char_01", "Char_02"), Is.True);

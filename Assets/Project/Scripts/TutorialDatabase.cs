@@ -4,26 +4,6 @@ using System.Linq;
 
 namespace Relic.Gameplay.Data
 {
-    public static class TutorialPresentationRefreshPolicy
-    {
-        public static bool ShouldRefreshButtons(int lastStage, int currentStage)
-        {
-            return lastStage != currentStage;
-        }
-
-        public static bool ShouldRefreshTooltip(
-            bool contentDirty,
-            int lastScreenWidth,
-            int lastScreenHeight,
-            int currentScreenWidth,
-            int currentScreenHeight)
-        {
-            return contentDirty ||
-                   lastScreenWidth != currentScreenWidth ||
-                   lastScreenHeight != currentScreenHeight;
-        }
-    }
-
     public sealed class TutorialData
     {
         public string TutorialId;

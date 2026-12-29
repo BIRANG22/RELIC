@@ -225,15 +225,6 @@ public class BattleResultChecker : MonoBehaviour
         BattleCharacterHUDController.HideAllForBattleEnd();
         MonsterUnit.HideAllTemporaryHUDs();
 
-        // The tutorial dialogue runs only once the reward slots are visible.
-        MapRuntimeData tutorialMap = DataManager.Instance?.MapRuntimeStore?.Get();
-        bool isFirstTutorialReward =
-            (TutorialMapRoute.ShowTutorial || TutorialMapRoute.ShowTutorialGuide) &&
-            DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-            string.Equals(tutorialMap?.CurrentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle), System.StringComparison.OrdinalIgnoreCase);
-        if (isFirstTutorialReward && rewardPanel != null)
-            rewardPanel.SetTutorialRewardIntroPending(true);
-
         battleWinPresentationRoutine = null;
         bool isLastTutorialBattle =
             DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
@@ -251,18 +242,6 @@ public class BattleResultChecker : MonoBehaviour
         else
         {
             OpenRewardPanel();
-        }
-
-        if (isFirstTutorialReward && rewardPanel != null && rewardPanel.isActiveAndEnabled)
-        {
-            // Let every RewardSlot finish its sequential spawn and reveal before dialogue.
-            yield return rewardPanel.WaitForAllRewardSlotsRevealed();
-            TutorialBattleSequence tutorial = Object.FindFirstObjectByType<TutorialBattleSequence>(FindObjectsInactive.Include);
-            if (tutorial != null)
-                yield return tutorial.PlayVictoryDialogueAndGuide(TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle));
-            else
-                Debug.LogWarning("[BattleResultChecker] TutorialBattleSequence missing; victory dialogue skipped.", this);
-            rewardPanel.SetTutorialRewardIntroPending(false);
         }
     }
 

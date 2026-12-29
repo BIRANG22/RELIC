@@ -8,7 +8,6 @@ public static class TutorialMapRoute
 
     public static string FirstMapId => Database?.FirstMapId ?? string.Empty;
     public static bool ShowTutorial => Database?.ShowTutorial ?? true;
-    public static bool ShowTutorialGuide => Database?.ShowTutorialGuide ?? true;
 
     public static IReadOnlyList<TutorialData> GetTutorialSteps(string mapId) =>
         ShowTutorial ? DataManager.Instance?.TutorialDatabase?.GetForMap(mapId) : null;

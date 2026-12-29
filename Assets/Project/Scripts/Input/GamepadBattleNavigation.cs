@@ -44,12 +44,11 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
         Mathf.Clamp01((Time.unscaledTime - effectHoldStartedAt) / Mathf.Max(0.1f, statusEffectHoldDuration));
 
     private bool CanUseBattleShortcuts => IsReservationInputActive && !UIPanelButton.IsMenuPanelOpen &&
-        !TutorialGuideController.IsModalOpen && UIManager.Instance?.IsConfirmDialogOpen != true;
+        UIManager.Instance?.IsConfirmDialogOpen != true;
 
     internal TMP_Text EndTurnHoldHint => endTurnHoldHint;
     internal bool IsReservationInputActive => timeline != null && timeline.IsPlayerReservationInputActive;
     internal bool CanHoldEndTurn => CanUseBattleShortcuts && !Targeting && !IsSelectingConsumable &&
-        TutorialBattleSequence.CanClickTutorialEndTurn() && BattleFirstTutorialController.CanExecuteEndTurn &&
         scope.primaryButton != null && scope.primaryButton.isActiveAndEnabled && scope.primaryButton.IsInteractable();
     int gridIndex = -1;
     bool wasTargeting;

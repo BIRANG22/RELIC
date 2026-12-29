@@ -6,23 +6,14 @@ using UnityEngine.UI;
 
 public sealed class UiLayerAndMonsterEffectRegressionTests
 {
-    [Test]
-    public void TutorialUiSortingPolicy_KeepsMenuAndModalAboveForegroundTooltip()
+    [TestCase("Battle")]
+    [TestCase("DebugBattle")]
+    public void BattleScene_DoesNotIncludeLegacyTutorialMode(string sceneName)
     {
-        int tooltipOrder = TutorialFocusGuideRunner.GetForegroundTooltipSortingOrder(
-            TutorialFocusGuideRunner.DefaultOverlaySortingOrder);
-        int rewardTooltipOrder = TutorialFocusGuideRunner.GetForegroundTooltipSortingOrder(32500);
-
-        Assert.That(tooltipOrder, Is.EqualTo(29930));
-        Assert.That(rewardTooltipOrder, Is.EqualTo(32630));
-        Assert.That(rewardTooltipOrder,
-            Is.LessThan(BattleMenuEscapeInputController.DefaultTutorialMenuRootSortingOrder));
-        Assert.That(tooltipOrder, Is.LessThan(BattleMenuEscapeInputController.DefaultTutorialMenuRootSortingOrder));
-        Assert.That(BattleMenuEscapeInputController.DefaultTutorialMenuRootSortingOrder,
-            Is.LessThan(BattleMenuEscapeInputController.DefaultTutorialMenuPanelSortingOrder));
-        Assert.That(BattleMenuEscapeInputController.DefaultTutorialMenuPanelSortingOrder,
-            Is.LessThan(BattleSettingPanelUI.GetModalSortingOrder(
-                BattleMenuEscapeInputController.DefaultTutorialMenuPanelSortingOrder)));
+        string scene = System.IO.File.ReadAllText($"Assets/Project/Scenes/YDM/{sceneName}.unity");
+        StringAssert.DoesNotContain("m_Name: TutorialMode", scene);
+        StringAssert.DoesNotContain("tutorialSkipButton:", scene);
+        StringAssert.DoesNotContain("tutorialPartyTransitionPresenter:", scene);
     }
 
     [Test]
@@ -110,35 +101,6 @@ public sealed class UiLayerAndMonsterEffectRegressionTests
     }
 
     [Test]
-    public void TutorialForegroundRegistry_EnforcementDoesNotDiscoverNewTooltipRoots()
-    {
-        GameObject runnerRoot = new("Runner", typeof(TutorialFocusGuideRunner));
-        GameObject registered = new("TooltipPanel", typeof(RectTransform));
-        GameObject unregistered = null;
-        try
-        {
-            TutorialFocusGuideRunner runner = runnerRoot.GetComponent<TutorialFocusGuideRunner>();
-            runner.RefreshForegroundTooltipRegistry();
-            Canvas registeredCanvas = registered.GetComponent<Canvas>();
-            Assert.That(registeredCanvas, Is.Not.Null);
-
-            registeredCanvas.sortingOrder = 0;
-            unregistered = new GameObject("TooltipUI", typeof(RectTransform));
-
-            runner.EnforceRegisteredForegroundTooltipLayers();
-
-            Assert.That(registeredCanvas.sortingOrder, Is.EqualTo(29930));
-            Assert.That(unregistered.GetComponent<Canvas>(), Is.Null);
-        }
-        finally
-        {
-            Object.DestroyImmediate(unregistered);
-            Object.DestroyImmediate(registered);
-            Object.DestroyImmediate(runnerRoot);
-        }
-    }
-
-    [Test]
     public void GridTooltip_StaysAboveBattleCanvasWithoutCapturingClicks()
     {
         GameObject root = new("HUD", typeof(RectTransform), typeof(Canvas));
@@ -166,23 +128,6 @@ public sealed class UiLayerAndMonsterEffectRegressionTests
             Assert.That(grid.GetComponent<GraphicRaycaster>(), Is.Null);
         }
         finally { Object.DestroyImmediate(root); }
-    }
-
-    [Test]
-    public void TutorialFocusTooltipPolicy_RecognizesStatusAndGridEffectTooltips()
-    {
-        GameObject status = new("Status", typeof(RectTransform), typeof(UnitStatusEffectTooltipUI));
-        GameObject grid = new("Grid", typeof(RectTransform), typeof(GridEffectTooltipUI));
-        try
-        {
-            Assert.That(TutorialFocusGuideRunner.IsForegroundTooltip(status.transform), Is.True);
-            Assert.That(TutorialFocusGuideRunner.IsForegroundTooltip(grid.transform), Is.True);
-        }
-        finally
-        {
-            Object.DestroyImmediate(status);
-            Object.DestroyImmediate(grid);
-        }
     }
 
     [Test]
@@ -229,14 +174,6 @@ public sealed class UiLayerAndMonsterEffectRegressionTests
 
         Assert.That(normalized.selectedColor, Is.EqualTo(Color.black));
         Assert.That(normalized.pressedColor, Is.EqualTo(Color.white));
-    }
-
-    [TestCase("TutorialMode")]
-    [TestCase("__TutorialFocusTooltipForeground")]
-    [TestCase("__RelicTutorialDialogueOverlay")]
-    public void MenuBlurCollector_IncludesTutorialPresentationRoots(string objectName)
-    {
-        Assert.That(BattleUIBlurRootCollector.IsTutorialPresentationRootName(objectName), Is.True);
     }
 
     [Test]

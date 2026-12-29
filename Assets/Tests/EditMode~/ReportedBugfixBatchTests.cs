@@ -292,31 +292,6 @@ public sealed class ReportedBugfixBatchTests
     }
 
     [Test]
-    public void TimelineSkillPopup_RendersAboveTutorialFocusOverlay()
-    {
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-            "Assets/Project/PrefabsR/TimelinePopupPrefab.prefab");
-
-        Assert.That(prefab, Is.Not.Null);
-        TutorialForegroundTooltipCanvas sorting =
-            prefab.GetComponent<TutorialForegroundTooltipCanvas>();
-        Assert.That(sorting, Is.Not.Null);
-        Assert.That(sorting.TutorialSortingOrder, Is.EqualTo(29930));
-    }
-
-    [Test]
-    public void TutorialMenu_SortsAboveEveryTutorialLayer()
-    {
-        int rewardTooltipOrder =
-            TutorialFocusGuideRunner.GetForegroundTooltipSortingOrder(32500);
-
-        Assert.That(rewardTooltipOrder,
-            Is.LessThan(BattleMenuEscapeInputController.DefaultTutorialMenuRootSortingOrder));
-        Assert.That(BattleMenuEscapeInputController.DefaultTutorialMenuRootSortingOrder,
-            Is.LessThan(BattleMenuEscapeInputController.DefaultTutorialMenuPanelSortingOrder));
-    }
-
-    [Test]
     public void SpiderWeb_StatusValueIsOneWhileMoveCostMultiplierRemainsTwo()
     {
         Assert.That(Relic.Gameplay.Battle.BattleGridEffectService.SpiderWebStatusStack, Is.EqualTo(1));

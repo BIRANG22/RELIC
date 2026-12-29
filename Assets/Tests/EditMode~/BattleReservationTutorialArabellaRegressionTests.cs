@@ -20,40 +20,6 @@ public sealed class BattleReservationTutorialArabellaRegressionTests
         StringAssert.Contains("이 유물의 효과로 행동을 예약할 수 있는 타임라인 슬롯은 최대 {0}개입니다.", korean);
     }
 
-    [TestCase(false, false, false, KeyCode.Alpha1, true)]
-    [TestCase(true, false, false, KeyCode.Alpha1, false)]
-    [TestCase(true, false, false, KeyCode.Escape, true)]
-    [TestCase(false, true, false, KeyCode.Alpha1, false)]
-    [TestCase(false, true, true, KeyCode.Alpha1, true)]
-    public void TutorialKeyboardPolicy_AllowsOnlyExplicitGuideKeys(
-        bool dialogueRunning,
-        bool focusGuideRunning,
-        bool focusGuideAllowsKey,
-        KeyCode key,
-        bool expected)
-    {
-        Assert.That(
-            TutorialBattleSequence.ResolveBattleKeyboardInputAllowed(
-                dialogueRunning,
-                focusGuideRunning,
-                focusGuideAllowsKey,
-                key),
-            Is.EqualTo(expected));
-    }
-
-    [Test]
-    public void TimelineDirectionInput_ChecksThePressedKeyPolicy()
-    {
-        string source = File.ReadAllText(
-            "Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/TimeLine/BattleTimelineController.cs");
-        StringAssert.Contains(
-            "Input.GetKeyDown(KeyCode.RightArrow) &&\n            TutorialBattleSequence.IsBattleKeyboardInputAllowed(KeyCode.RightArrow)",
-            source.Replace("\r\n", "\n"));
-        StringAssert.Contains(
-            "Input.GetKeyDown(KeyCode.LeftArrow) &&\n                 TutorialBattleSequence.IsBattleKeyboardInputAllowed(KeyCode.LeftArrow)",
-            source.Replace("\r\n", "\n"));
-    }
-
     [Test]
     public void ConsecutiveMovesInSameSlot_MergeIntoOneCommand()
     {
