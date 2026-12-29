@@ -5116,8 +5116,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         ActiveSkillDetail detail = GetActiveSkillDetail(button);
         if (detail != null)
-            hover.ConfigureSkillScale(button.transform, detail.back?.transform, detail.icon?.transform,
-                detail.amount?.transform, detail.entry01?.transform.parent as RectTransform);
+            hover.ConfigureSkillScale(button.transform, detail.back != null ? detail.back.transform : null, detail.icon != null ? detail.icon.transform : null,
+                detail.amount != null ? detail.amount.transform : null, detail.entry01 != null ? detail.entry01.transform.parent as RectTransform : null);
 
         hover.Configure(
             normalBackground,

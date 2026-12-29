@@ -61,6 +61,19 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     [Tooltip("선택지를 고른 뒤 눈이 완전히 감기고(패널이 닫힌 뒤) 눈이 떠지기 시작할 때까지 유지하는 시간(초, 실제 시간)입니다.")]
     [SerializeField, Min(0f)] private float eyeBlinkCloseHoldDuration = 0.1f;
     private int eyeBlinkCloseToken;
+
+    // ===== 기억 사운드 =====
+    [Header("기억 사운드")]
+    [Tooltip("패널이 열리며 눈이 감기기 시작할 때 재생할 SFX ID입니다. 볼륨과 피치는 SoundDatabase에서 조정합니다. 비우면 재생하지 않습니다.")]
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string memoryBlinkSfxId = "skill.blink";
+    [Tooltip("눈이 감기기 시작한 뒤 소리가 나기까지의 시간(초, 실제 시간)입니다.")]
+    [SerializeField, Min(0f)] private float memoryBlinkSfxDelay = 0f;
+    [Tooltip("고른 기억이 페이드아웃되기 시작할 때 재생할 SFX ID입니다. 비우면 재생하지 않습니다.")]
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string memoryFadeSfxId = "skill.fade";
+    [Tooltip("페이드아웃이 시작된 뒤 소리가 나기까지의 시간(초, 실제 시간)입니다.")]
+    [SerializeField, Min(0f)] private float memoryFadeSfxDelay = 0f;
+    [Tooltip("기억을 고르거나 스킵한 뒤 패널이 닫히며 눈이 감길 때 재생할 SFX ID입니다. 비우면 재생하지 않습니다.")]
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string memoryCloseBlinkSfxId = string.Empty;
     [Tooltip("고르지 않은 카드의 Mask에 씌울 디졸브 머티리얼입니다(Dustium/UI/Card Image Dissolve). 비어 있으면 카드 그림(Card/Cardimage)이 쓰는 CardImage_Dissolve를 씁니다.")]
     [SerializeField] private Material unselectedCardDissolveMaterial;
     [Tooltip("고르지 않은 카드를 디졸브할 때, 카드 밖으로 나간 memory(유리·파티클)까지 덮도록 마스크 범위에 더하는 여유분입니다.")]
@@ -699,6 +712,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
         int token = ++eyeBlinkCloseToken;
         BattleRewardData closingReward = reward;
+        PlayMemorySfx(blink, memoryCloseBlinkSfxId, delay ?? eyeBlinkCloseDelay);
         blink.PlayBlink(delay ?? eyeBlinkCloseDelay, () =>
         {
             if (token != eyeBlinkCloseToken || reward == null || reward != closingReward) return;
@@ -1011,6 +1025,22 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         earlyHiddenSkillChildren[index].Clear();
     }
 
+    // 패널이 꺼져 있을 때도 딜레이가 동작하도록, 켜져 있는 host에서 기다렸다가 재생합니다.
+    private static void PlayMemorySfx(MonoBehaviour host, string sfxId, float delay)
+    {
+        if (string.IsNullOrWhiteSpace(sfxId)) return;
+        if (delay > 0f && host != null && host.isActiveAndEnabled)
+            host.StartCoroutine(PlayMemorySfxAfterDelay(sfxId, delay));
+        else
+            AudioManager.Instance?.PlaySfx(sfxId);
+    }
+
+    private static IEnumerator PlayMemorySfxAfterDelay(string sfxId, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        AudioManager.Instance?.PlaySfx(sfxId);
+    }
+
     private void ShowPanelWithEyeBlinkIntro(Transform content)
     {
         IsContentRevealed = false;
@@ -1023,6 +1053,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             return;
         }
 
+        PlayMemorySfx(blink, memoryBlinkSfxId, memoryBlinkSfxDelay);
         blink.PlayBlink(0f,
             () =>
             {
@@ -2371,6 +2402,9 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             selectedCardFadeCoroutine = null;
             yield break;
         }
+
+        if (reward != null)
+            PlayMemorySfx(this, memoryFadeSfxId, memoryFadeSfxDelay);
 
         // 고른 카드: Mask의 스케일을 줄이면서(내용이 통째로 작아짐) 알파를 0으로 만듭니다.
         RectTransform maskRect = visual as RectTransform;

@@ -63,6 +63,13 @@ public class EventRoomController : MonoBehaviour
     [Header("Event Rewards")]
     [SerializeField] private BattleRewardPanelUI rewardPanel;
     [SerializeField, Min(0f)] private float eventRewardPanelOpenDelay = 0.6f;
+    [Tooltip("추가 대기: 기억 보상에서 이벤트 VFX가 끝난 뒤 눈이 감기기 시작할 때까지 더 기다리는 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float eventMemoryExtraDelay = 0f;
+    [Tooltip("최대 대기: 기억 보상에서 이벤트 VFX를 기다리는 최대 시간(초)입니다. 추가 대기는 여기에 더해집니다.")]
+    [SerializeField, Min(0f)] private float eventMemoryMaxWait = 4f;
+    private string lastEventVisualObjectId;
+    private string lastEventVisualActionId;
+    private float lastEventVisualTime;
 
     [Header("Event Dustium Acquire")]
     [Tooltip("????? ?? ????? ??? ? ??? Dustium UI???.")]
@@ -1658,6 +1665,8 @@ public class EventRoomController : MonoBehaviour
     {
         SetChoiceSlotsInteractable(false);
 
+        lastEventVisualObjectId = null;
+        lastEventVisualActionId = null;
         int accumulatedRemnantBeforeChoice = eventChoiceSessionState.AccumulatedRemnant;
         eventSelectedSlotBefore = eventChoiceSessionState.SelectedPartySlot - 1;
 
@@ -3864,6 +3873,10 @@ public class EventRoomController : MonoBehaviour
         if (string.IsNullOrEmpty(visualObjectId) || string.IsNullOrEmpty(visualActionId))
             return;
 
+        lastEventVisualObjectId = visualObjectId;
+        lastEventVisualActionId = visualActionId;
+        lastEventVisualTime = Time.time;
+
         BattleSceneController sceneController =
             Object.FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
         if (sceneController != null)
@@ -5727,15 +5740,18 @@ public class EventRoomController : MonoBehaviour
         pendingEventRewards.Clear();
 
         float openDelay = delayOverride >= 0f ? delayOverride : eventRewardPanelOpenDelay;
+        // 기억 보상은 이벤트 VFX가 끝난 뒤에 패널을 엽니다. 눈 감는 연출은 패널이 열릴 때 시작됩니다.
+        if (delayOpening && isActiveAndEnabled && IsFirstEquipmentRewardSkill(rewards))
+        {
+            StopEventRewardPanelDelay();
+            eventRewardPanelDelayRoutine =
+                StartCoroutine(OpenMemoryRewardPanelAfterVisual(rewards, GetMemoryRewardWait(openDelay)));
+            return true;
+        }
+
         if (delayOpening && openDelay > 0f && isActiveAndEnabled)
         {
             StopEventRewardPanelDelay();
-            // ? ?? ??? ???? ?? ?? ?? ??, ?? ??? ?? ??? ?? ?? ?????.
-            if (IsFirstEquipmentRewardSkill(rewards))
-            {
-                EyeBlinkEffect blink = EyeBlinkEffect.FindDefault();
-                if (blink != null) blink.CloseAndHold();
-            }
             eventRewardPanelDelayRoutine =
                 StartCoroutine(OpenPendingEventRewardPanelAfterDelay(rewards, openDelay));
             return true;
@@ -5743,6 +5759,25 @@ public class EventRoomController : MonoBehaviour
 
         OpenPendingEventRewardPanelNow(rewards);
         return true;
+    }
+
+    // 이벤트 VFX가 끝날 때까지 남은 시간입니다. VFX가 없으면 기본 대기(eventRewardPanelOpenDelay)를 씁니다.
+    private float GetMemoryRewardWait(float minimumDelay)
+    {
+        float duration = EventVisualDuration.Estimate(lastEventVisualObjectId, lastEventVisualActionId);
+        float remaining = duration > 0f ? duration - (Time.time - lastEventVisualTime) : 0f;
+        float wait = Mathf.Min(Mathf.Max(minimumDelay, remaining), eventMemoryMaxWait);
+        return wait + eventMemoryExtraDelay;
+    }
+
+    // VFX와 같은 게임 시간으로 기다려, 일시정지하면 대기도 함께 멈춥니다.
+    private IEnumerator OpenMemoryRewardPanelAfterVisual(List<BattleRewardData> rewards, float wait)
+    {
+        for (float t = 0f; t < wait; t += Time.deltaTime)
+            yield return null;
+
+        eventRewardPanelDelayRoutine = null;
+        OpenPendingEventRewardPanelNow(rewards);
     }
 
     private static bool IsFirstEquipmentRewardSkill(List<BattleRewardData> rewards)

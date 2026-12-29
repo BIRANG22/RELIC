@@ -303,6 +303,7 @@ public class BattleCharacter : MonoBehaviour
     private static BattleCharacter worldPointerHoveredCharacter;
 
     internal bool CanShowWorldPointerHover() =>
+        !BattleTurnExecutor.IsWaitingForFirstTurn &&
         isActiveAndEnabled && RuntimeData != null && !RuntimeData.IsDead &&
         !TutorialGuideController.IsModalOpen && !BattleBossCinematicInputGate.IsBlocked &&
         !IsTutorialHighlightBlocked() && !IsMoveGridSelectionActive() && !IsMoveGridClickFrame &&

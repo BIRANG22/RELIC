@@ -134,10 +134,10 @@ MonoBehaviour:
   playDelay: 0
   playOnEnable: 0
   playOnHover: 0
-  hoverSoundId: ui.move.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 1
-  clickSoundId: ui.move.click
+  clickSoundId: ui.normal.click
   clickVolume: 1
   playOnDisable: 0
   playDisableSoundOnRejectedPress: 0

@@ -16,6 +16,8 @@ public class BattleTurnExecutor : MonoBehaviour
     public bool CanAcceptPlayerInput => !networkExecutionLocked && !isExecuting && isMonsterPlanReady && isPlayerInputReady &&
         (BattleResultChecker.Instance == null || !BattleResultChecker.Instance.BattleEnded);
     public bool IsExecuting => isExecuting;
+    // True from battle room load until the turn 1 text appears; world hover and clicks stay blocked.
+    public static bool IsWaitingForFirstTurn { get; private set; }
     public Button EndTurnButton => endTurnButton;
 
     [SerializeField] private BattleTimelineController timelineController;
@@ -189,6 +191,11 @@ public class BattleTurnExecutor : MonoBehaviour
     }
 
 
+    private void OnDestroy()
+    {
+        IsWaitingForFirstTurn = false;
+    }
+
     private void OnDisable()
     {
 
@@ -277,6 +284,7 @@ public class BattleTurnExecutor : MonoBehaviour
     {
         playerTurnNumber = 1;
         lastAnnouncedReservationTurn = 0;
+        IsWaitingForFirstTurn = true;
         if (reservationIntroCoroutine != null)
         {
             StopCoroutine(reservationIntroCoroutine);
@@ -458,6 +466,7 @@ public class BattleTurnExecutor : MonoBehaviour
         HideBattleExecutionUiUntilPlayerTurn();
 
         isExecuting = true;
+        IsWaitingForFirstTurn = false;
         isMonsterPlanReady = false;
         isPlayerInputReady = false;
         RefreshEndTurnButton();
@@ -511,6 +520,7 @@ public class BattleTurnExecutor : MonoBehaviour
         HideBattleExecutionUiUntilPlayerTurn();
 
         isExecuting = true;
+        IsWaitingForFirstTurn = false;
 
         isMonsterPlanReady = false;
         isPlayerInputReady = false;
@@ -1735,6 +1745,7 @@ public class BattleTurnExecutor : MonoBehaviour
             yield return null;
 
         lastAnnouncedReservationTurn = turn;
+        IsWaitingForFirstTurn = false;
         PlaySfx(playBattleProgressSfx, battleProgressSfxId, battleProgressSfxVolume);
         yield return BattleTurnIntroText.ShowTurnStartAndWait(turn);
     }
@@ -1770,6 +1781,7 @@ public class BattleTurnExecutor : MonoBehaviour
             requestedTurn > lastAnnouncedReservationTurn)
         {
             lastAnnouncedReservationTurn = requestedTurn;
+            IsWaitingForFirstTurn = false;
             PlaySfx(playBattleProgressSfx, battleProgressSfxId, battleProgressSfxVolume);
             BattleTurnIntroText.ShowTurnStart(requestedTurn);
         }
@@ -2308,6 +2320,7 @@ public static class BattleWorldClickGate
 {
     public static bool CanProcessWorldClick()
     {
+        if (BattleTurnExecutor.IsWaitingForFirstTurn) return false;
         BattleTurnExecutor executor = UnityEngine.Object.FindFirstObjectByType<BattleTurnExecutor>(
             FindObjectsInactive.Include);
         return CanProcessWorldClick(executor != null, executor != null && executor.IsExecuting);

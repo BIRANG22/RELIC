@@ -2155,7 +2155,7 @@ MonoBehaviour:
   consecutiveActionSpeedMultiplier: 1.5
   multiHitActionInterval: 0.2
   playBattleProgressSfx: 0
-  battleProgressSfxId: ui.move.click
+  battleProgressSfxId: ui.normal.click
   battleProgressSfxVolume: 1
 --- !u!114 &27159003
 MonoBehaviour:
@@ -26259,10 +26259,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSoundId: ui.move.hover
+  hoverSoundId: ui.normal.hover
   hoverSoundVolume: 0.6
   playClickSound: 1
-  clickSoundId: ui.move.click
+  clickSoundId: ui.normal.click
   clickSoundVolume: 0.8
 --- !u!1 &353311116
 GameObject:
@@ -51253,10 +51253,10 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 1
-  hoverSoundId: ui.move.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 1
-  clickSoundId: ui.move.click
+  clickSoundId: ui.normal.click
   clickVolume: 1
   playOnDisable: 0
   playDisableSoundOnRejectedPress: 0
@@ -67854,10 +67854,10 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 1
-  hoverSoundId: ui.move.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 1
-  clickSoundId: ui.move.click
+  clickSoundId: ui.normal.click
   clickVolume: 1
   playOnDisable: 0
   playDisableSoundOnRejectedPress: 0
@@ -70040,10 +70040,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSoundId: ui.move.hover
+  hoverSoundId: ui.normal.hover
   hoverSoundVolume: 0.6
   playClickSound: 1
-  clickSoundId: ui.move.click
+  clickSoundId: ui.normal.click
   clickSoundVolume: 0.8
 --- !u!1 &1120682172
 GameObject:
@@ -99324,10 +99324,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSoundId: ui.move.hover
+  hoverSoundId: ui.normal.hover
   hoverSoundVolume: 0.6
   playClickSound: 1
-  clickSoundId: ui.move.click
+  clickSoundId: ui.normal.click
   clickSoundVolume: 0.8
 --- !u!1 &1660441754
 GameObject:
@@ -146661,9 +146661,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSfx: ui.title.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 0
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!222 &3623490104306210297
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -147045,7 +147045,7 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
   clickSoundId: ui.normal.click
@@ -148890,7 +148890,7 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
   clickSoundId: ui.normal.click
@@ -148912,9 +148912,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSfx: ui.title.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 0
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!224 &6477356869267449427
 RectTransform:
   m_ObjectHideFlags: 0
@@ -149625,10 +149625,10 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 1
-  hoverSoundId: ui.move.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 1
-  clickSoundId: ui.move.click
+  clickSoundId: ui.normal.click
   clickVolume: 1
   playOnDisable: 0
   playDisableSoundOnRejectedPress: 0
@@ -149818,7 +149818,7 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
   clickSoundId: ui.normal.click
