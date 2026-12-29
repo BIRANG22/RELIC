@@ -73,11 +73,9 @@ public class TutorialRoomDatabaseTests
         }
     }
 
-    [TestCase(true, true)]
-    [TestCase(true, false)]
-    [TestCase(false, true)]
-    [TestCase(false, false)]
-    public void PresentationToggles_AreIndependentOfRoomProgression(bool showTutorial, bool showGuide)
+    [TestCase(true)]
+    [TestCase(false)]
+    public void PresentationToggle_IsIndependentOfRoomProgression(bool showTutorial)
     {
         var rooms = ScriptableObject.CreateInstance<TutorialRoomDatabase>();
         try
@@ -85,11 +83,9 @@ public class TutorialRoomDatabaseTests
             var serialized = new SerializedObject(rooms);
             serialized.FindProperty("roomProgression").intValue = (int)TutorialRoomProgression.Enabled;
             serialized.FindProperty("showTutorial").boolValue = showTutorial;
-            serialized.FindProperty("showTutorialGuide").boolValue = showGuide;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             Assert.That(rooms.ShowTutorial, Is.EqualTo(showTutorial));
-            Assert.That(rooms.ShowTutorialGuide, Is.EqualTo(showGuide));
             Assert.That(rooms.ShouldStartRooms(false), Is.True);
         }
         finally

@@ -22,20 +22,6 @@ public sealed class BattleWorldClickGateTests
         Assert.That(BattleWorldClickGate.CanProcessWorldClick(false, false), Is.True);
     }
 
-    [TestCase(true, true, true)]
-    [TestCase(true, false, false)]
-    [TestCase(false, true, false)]
-    [TestCase(false, false, false)]
-    public void CanOpenMonsterInfo_RequiresExecutorInputAndTutorialPermission(
-        bool canAcceptPlayerInput,
-        bool tutorialAllowsMonsterClick,
-        bool expected)
-    {
-        Assert.That(
-            BattleWorldClickGate.CanOpenMonsterInfo(canAcceptPlayerInput, tutorialAllowsMonsterClick),
-            Is.EqualTo(expected));
-    }
-
     [Test]
     public void GridCell_WorldClickIsBlockedDuringExecution_ButHoverRemainsActive()
     {

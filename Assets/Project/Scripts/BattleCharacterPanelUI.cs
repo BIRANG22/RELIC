@@ -1561,7 +1561,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         if (battleSectionRect != null && !battleSectionRect.gameObject.activeInHierarchy)
             return false;
-        if (UIPanelButton.IsMenuPanelOpen || TutorialGuideController.IsModalOpen ||
+        if (UIPanelButton.IsMenuPanelOpen ||
             UIManager.Instance?.IsConfirmDialogOpen == true || BattleBossCinematicInputGate.IsBlocked)
             return false;
 
@@ -2487,39 +2487,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         equipmentTooltipRectTransform.localPosition += new Vector3(correction.x, correction.y);
     }
 
-    // The battle loader selects the first character while player input is still locked.
-    // Refresh the selection visuals explicitly before the tutorial dialogue.
-    public void RefreshTutorialInitialSelectionHighlight()
-    {
-        ResolvePartyReferences();
-        if (battleTimelineController == null)
-            battleTimelineController = FindFirstObjectByType<BattleTimelineController>(FindObjectsInactive.Exclude);
-        RefreshPartySelectPortraits(battleTimelineController != null ? battleTimelineController.SelectedCharacter : null);
-    }
-
-    // The initial tutorial dialogue must wait until the selection feedback is visible.
-    // This is a read-only query; normal selection and animation behavior are unchanged.
-    public bool IsCharacterSelectionHighlightVisible(string characterId)
-    {
-        if (string.IsNullOrEmpty(characterId) || !isActiveAndEnabled || !gameObject.activeInHierarchy)
-            return false;
-
-        for (int i = 0; i < partySlots.Length; i++)
-        {
-            PartySlotView slot = partySlots[i];
-            if (slot == null || slot.Runtime == null || slot.Runtime.CharacterId != characterId)
-                continue;
-            if (slot.Root == null || !slot.Root.gameObject.activeInHierarchy)
-                return false;
-            if (selectedCharacterVfxPrefab == null)
-                return true;
-            return slot.SelectionVfx != null && slot.SelectionVfx.activeInHierarchy &&
-                   slot.SelectionVfxCanvasGroup != null &&
-                   slot.SelectionVfxCanvasGroup.alpha >= 0.99f;
-        }
-        return false;
-    }
-
     private void RefreshPartySelectPortraits(CharacterRuntimeData selectedRuntime)
     {
         CharacterIconDatabase iconDatabase = DataManager.Instance?.CharacterIconDatabase;
@@ -3443,17 +3410,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         SetPanelPositionYImmediate(targetY);
     }
 
-    /// <summary>
-    /// 튜토리얼 최초 예약 진입 시 입력 잠금 상태에서도 패널을 예약 위치로 이동합니다.
-    /// </summary>
-    public void BeginTutorialReservationPanelMove()
-    {
-        if (!isActiveAndEnabled || isBattleExecutionInProgress || IsIntroBlockingPanel())
-            return;
-
-        MovePanelToY(reservationPositionY);
-    }
-
     private void MovePanelToY(float targetY)
     {
         if (showingRewardBag) return;
@@ -3755,7 +3711,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             HandleBattleKeyboardShortcuts();
             return;
         }
-        if (IsTypingInputFieldSelected() || TutorialBattleSequence.IsPresentationRunning) return;
+        if (IsTypingInputFieldSelected()) return;
         for (int i = 0; i < PartySlotCount; i++)
         {
             KeyCode key = BattleKeyboardShortcutBindings.GetCharacterKey(i);
@@ -3784,7 +3740,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void HandleBattleKeyboardShortcuts()
     {
         if (BattleBossCinematicInputGate.IsBlocked) return;
-        if (TutorialGuideController.IsModalOpen) return;
         if (UIPanelButton.IsMenuPanelOpen)
             return;
 
@@ -3794,49 +3749,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         EnsureTurnExecutor();
         if (turnExecutor != null && !turnExecutor.CanAcceptPlayerInput)
             return;
-
-        // 첫 전투 데이터 기반 튜토리얼은 안내 단계에서 허용한 단축키만 실행합니다.
-        if (TutorialBattleSequence.IsPresentationRunning)
-        {
-            if (TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Move) && Input.GetKeyDown(BattleKeyboardShortcutBindings.Move))
-            {
-                OnMoveButtonClicked();
-            }
-            if (TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Skill01) && Input.GetKeyDown(BattleKeyboardShortcutBindings.Skill01))
-            {
-                StartKeyboardSkillWithRangePreview(0, skill01Button);
-            }
-            // Sheet-driven tutorial steps decide whether the Flip shortcut is allowed.
-            // IsFinalTutorialRunning is a retired compatibility flag and is always false.
-            if (TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Flip) && Input.GetKeyDown(BattleKeyboardShortcutBindings.Flip))
-            {
-                OnFlipButtonClicked();
-            }
-            if (TutorialFocusGuideRunner.IsRunning)
-            {
-
-                if (TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Skill04) && Input.GetKeyDown(BattleKeyboardShortcutBindings.Skill04))
-                {
-                    StartKeyboardSkillWithRangePreview(3, skill04Button);
-                }
-            }
-            return;
-        }
-
-        if (BattleFirstTutorialController.IsInputRestricted)
-        {
-            if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Move) && BattleFirstTutorialController.CanSelectMove)
-            {
-                OnMoveButtonClicked();
-            }
-
-            if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Skill01) && BattleFirstTutorialController.CanSelectSkill01)
-            {
-                StartKeyboardSkillWithRangePreview(0, skill01Button);
-            }
-
-            return;
-        }
 
         if (Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo) &&
             UIManager.Instance?.IsOptionPanelOpen != true && UIManager.Instance?.IsRecordPanelOpen != true &&
@@ -5035,14 +4947,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (skillData == null)
             return false;
 
-        if (displaySlotIndex < 0 && !BattleFirstTutorialController.CanSelectMove)
-            return false;
-        if (displaySlotIndex >= 0 && BattleFirstTutorialController.IsInputRestricted &&
-            (displaySlotIndex != 0 || !BattleFirstTutorialController.CanSelectSkill01))
-        {
-            return false;
-        }
-
         EnsureTurnExecutor();
         bool canAcceptInput = turnExecutor == null || turnExecutor.CanAcceptPlayerInput;
         bool hasPreviewResources = CanUseSkillWithPreviewResource(skillData);
@@ -5206,9 +5110,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void OnMoveButtonClicked()
     {
         if (showingRewardBag) return;
-        if (!BattleFirstTutorialController.CanSelectMove)
-            return;
-
         if (!CanUseSkillWithPreviewResource(ResolveSkillData(boundRuntime?.MoveSkillId)))
         {
             ShowActionResult(moveButton, false);
@@ -5260,9 +5161,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void OnCancelButtonClicked()
     {
         if (showingRewardBag) return;
-        if (!CanUseReservationHistoryButtons(
-                UIPanelButton.IsMenuPanelOpen,
-                TutorialBattleSequence.IsPresentationRunning))
+        if (!CanUseReservationHistoryButtons(UIPanelButton.IsMenuPanelOpen))
         {
             return;
         }
@@ -5387,10 +5286,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
     }
 
     public static bool CanUseReservationHistoryButtons(
-        bool menuPanelOpen,
-        bool tutorialPresentationRunning)
+        bool menuPanelOpen)
     {
-        return !menuPanelOpen && !tutorialPresentationRunning;
+        return !menuPanelOpen;
     }
 
     private void OnItemButtonClicked()
@@ -5408,12 +5306,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private void UseSkillSlot(int displaySlotIndex, Button sourceButton, float previewSeconds = 0f)
     {
         if (showingRewardBag) return;
-        if (BattleFirstTutorialController.IsInputRestricted)
-        {
-            if (displaySlotIndex != 0 || !BattleFirstTutorialController.CanSelectSkill01)
-                return;
-        }
-
         SelectSkillDirectly(GetSkillIdForDisplaySlot(displaySlotIndex), sourceButton, previewSeconds: previewSeconds);
     }
 
@@ -5471,7 +5363,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             selectionSucceeded = battleTimelineController.ToggleMoveSkillSelection(
                 boundRuntime,
                 skillData,
-                allowDeselect: !TutorialBattleSequence.IsPresentationRunning);
+                allowDeselect: true);
         }
         else
         {
@@ -5488,11 +5380,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         // BattleCharacterPanel의 스킬 버튼을 눌러도 현재 선택 캐릭터의
         // 카메라 포커스가 기본 위치로 풀리지 않도록 다시 고정합니다.
         battleTimelineController.RefocusCurrentSelectedCharacterWhenInputReady();
-
-        if (toggleMoveSelection && selectionSucceeded)
-            BattleFirstTutorialController.NotifyMoveSelected();
-        else if (sourceButton == skill01Button)
-            BattleFirstTutorialController.NotifySkill01Selected();
     }
 
     private void UseActiveRelicDirectly()
@@ -5528,8 +5415,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
             ActiveRelicUseResult result = activeRelicService.TryUseImmediate(boundRuntime);
             if (!result.Succeeded)
                 ShowBattleWarning(result.Message);
-            else if (boundRuntime.CharacterId == "Char_03")
-                TutorialBattleSequence.NotifyFinalTutorialCompoundUsed();
 
             Refresh();
             return;

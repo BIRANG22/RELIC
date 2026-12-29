@@ -46,8 +46,6 @@ public class BattleSceneController : MonoBehaviour
     [SerializeField] private float positionPanelHoldDuration = 1.2f;
     [SerializeField] private float positionPanelFadeDuration = 0.35f;
 
-    [Header("Initial Tutorial Party Entry")]
-    [Min(0f)][SerializeField] private float initialTutorialPartyEntryDelay = 1.0f;
 
     [Header("Back2 Name")]
     [SerializeField] private TMP_Text back2NameText;
@@ -73,20 +71,10 @@ public class BattleSceneController : MonoBehaviour
     [SerializeField] private GameObject eventRoom;
     [SerializeField] private GameObject restRoom;
 
-    [Header("Tutorial Mode UI")]
-    [SerializeField] private GameObject tutorialMode;
-    [SerializeField] private Button tutorialSkipButton;
-    [SerializeField] private TMP_Text tutorialSkipButtonText;
-
     [Header("Tutorial Entry Guide")]
     [SerializeField] private TutorialPanelController tutorialPanelPrefab;
     [SerializeField] private Transform tutorialPanelParent;
 
-    [Header("New Tutorial Guide (after four dialogues)")]
-    [SerializeField] private TutorialGuideController tutorialGuidePrefab;
-    [SerializeField] private Transform tutorialGuideParent;
-
-    private bool isTutorialSkipProcessing;
 
     [Header("Room Change Auto Close")]
     [SerializeField] private bool closeInventoryAndBagOnRoomActiveChange = true;
@@ -168,8 +156,6 @@ public class BattleSceneController : MonoBehaviour
         AutoFindErosionSelectIfNeeded();
         AutoFindBack2NameIfNeeded();
         PrepareBack2NameForDynamicUse();
-        AutoFindTutorialModeUIIfNeeded();
-        BindTutorialSkipButton();
         InstallErosionLevelList();
         InstallErosionSelectClickHandler();
 
@@ -183,14 +169,11 @@ public class BattleSceneController : MonoBehaviour
     private void OnDestroy()
     {
         BattleBossCinematicInputGate.SetIntro(false);
-        if (tutorialSkipButton != null)
-            tutorialSkipButton.onClick.RemoveListener(OnTutorialSkipButtonClicked);
     }
 
     private void Update()
     {
         BattleRuntimeData runtime = DataManager.Instance?.BattleRuntimeStore?.Get();
-        RefreshTutorialSkipButtonVisibility(runtime?.IsTutorialBattle == true);
         if (runtime == null)
             return;
 
@@ -203,200 +186,6 @@ public class BattleSceneController : MonoBehaviour
             paused,
             settingsOpen,
             resultOpen);
-    }
-
-    // Hide the focus artwork before TutorialMode is ever shown. The focus runner
-    // is created after the opening dialogues, which is too late for scene entry.
-    private bool initialFocusFrameHidden;
-
-    private void AutoFindTutorialModeUIIfNeeded()
-    {
-        if (tutorialMode == null)
-        {
-            Transform found = FindSceneTransformByName("TutorialMode");
-            if (found != null)
-                tutorialMode = found.gameObject;
-        }
-
-        if (!initialFocusFrameHidden && tutorialMode != null)
-        {
-            Transform frame = FindChildRecursive(tutorialMode.transform, "HighlightFrame");
-            if (frame != null)
-            {
-                frame.gameObject.SetActive(false);
-                initialFocusFrameHidden = true;
-            }
-        }
-
-        if (tutorialSkipButton == null && tutorialMode != null)
-        {
-            Transform skipTransform = FindChildRecursive(tutorialMode.transform, "SkipButton");
-            if (skipTransform != null)
-                tutorialSkipButton = skipTransform.GetComponent<Button>();
-        }
-
-        if (tutorialSkipButtonText == null && tutorialSkipButton != null)
-            tutorialSkipButtonText = tutorialSkipButton.GetComponentInChildren<TMP_Text>(true);
-
-        if (tutorialMode != null && tutorialMode.GetComponent<BattleFirstTutorialController>() == null)
-            tutorialMode.AddComponent<BattleFirstTutorialController>();
-
-        ConfigureTutorialSkipButtonLocalization();
-    }
-
-    private void ConfigureTutorialSkipButtonLocalization()
-    {
-        if (tutorialSkipButtonText == null)
-            return;
-
-        LocalizedTMPText localizer = tutorialSkipButtonText.GetComponent<LocalizedTMPText>();
-        if (localizer == null)
-            localizer = tutorialSkipButtonText.gameObject.AddComponent<LocalizedTMPText>();
-
-        localizer.Configure(
-            "ui.battle.text_tmp.baa7e6d7",
-            "튜토리얼 스킵",
-            false);
-    }
-
-    private void BindTutorialSkipButton()
-    {
-        AutoFindTutorialModeUIIfNeeded();
-
-        if (tutorialSkipButton == null)
-            return;
-
-        tutorialSkipButton.onClick.RemoveListener(OnTutorialSkipButtonClicked);
-        tutorialSkipButton.onClick.AddListener(OnTutorialSkipButtonClicked);
-    }
-
-    private void RefreshTutorialModeUI()
-    {
-        AutoFindTutorialModeUIIfNeeded();
-
-        bool isTutorialBattle =
-            DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true;
-
-        if (tutorialMode != null)
-            tutorialMode.SetActive(isTutorialBattle);
-
-        RefreshTutorialSkipButtonVisibility(isTutorialBattle);
-    }
-
-    private void RefreshTutorialSkipButtonVisibility(bool isTutorialBattle)
-    {
-        if (tutorialSkipButton == null)
-            return;
-
-        // 튜토리얼 진행 중에는 방 이동이나 대화창 전환에도 스킵 버튼을 유지합니다.
-        if (isTutorialBattle && tutorialMode != null && !tutorialMode.activeSelf)
-            tutorialMode.SetActive(true);
-
-        if (tutorialSkipButton.gameObject.activeSelf != isTutorialBattle)
-            tutorialSkipButton.gameObject.SetActive(isTutorialBattle);
-
-        tutorialSkipButton.interactable = isTutorialBattle && !isTutorialSkipProcessing;
-    }
-
-    private void OnTutorialSkipButtonClicked()
-    {
-        if (isTutorialSkipProcessing)
-            return;
-
-        bool isTutorialBattle =
-            DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true;
-        if (!isTutorialBattle)
-            return;
-
-        if (UIManager.Instance == null)
-        {
-            Debug.LogWarning("[BattleSceneController] 튜토리얼 스킵 확인창을 표시할 UIManager를 찾을 수 없습니다.", this);
-            return;
-        }
-
-        if (UIManager.Instance.IsConfirmDialogOpen)
-            return;
-
-        UIManager.Instance.ShowConfirmDialog(
-            GameLocalization.Get(
-                "tutorial.skip.confirm",
-                "튜토리얼을 건너뛰시겠습니까?"),
-            ConfirmSkipTutorial,
-            CancelSkipTutorial);
-    }
-
-    private async void ConfirmSkipTutorial()
-    {
-        if (isTutorialSkipProcessing)
-            return;
-
-        isTutorialSkipProcessing = true;
-        UIManager.Instance?.HideConfirmDialog();
-
-        if (tutorialSkipButton != null)
-            tutorialSkipButton.interactable = false;
-
-        // 스킵 처리로 런타임/파티 데이터가 바뀌기 전에 먼저 화면을 완전히 가립니다.
-        // 그래야 전투 캐릭터가 로비용 데이터로 갱신되는 과정이 플레이어에게 노출되지 않습니다.
-        CanvasMaterialSceneTransition sceneTransition = CanvasMaterialSceneTransition.Instance;
-        if (sceneTransition == null)
-        {
-            sceneTransition = Object.FindFirstObjectByType<CanvasMaterialSceneTransition>(
-                FindObjectsInactive.Include);
-        }
-
-        if (sceneTransition != null)
-        {
-            while (sceneTransition.IsPlaying)
-                await Task.Yield();
-
-            await sceneTransition.PlayCloseAsync();
-
-            // 다음 Lobby 로드는 이미 닫힌 화면에서 시작하고, 로드 후 열림 연출만 재생합니다.
-            SceneFlowManager.Instance?.UseAlreadyClosedTransitionForNextLoad();
-        }
-
-        BattleFirstTutorialController.Instance?.CloseTutorial();
-        TutorialSettings.MarkTutorialSeen();
-
-        DataManager dataManager = DataManager.Instance;
-        if (dataManager != null)
-        {
-            BattleRunAbandonService.AbandonCurrentRun(dataManager);
-
-            // 튜토리얼을 어느 시점에서 건너뛰더라도, 정상 완료했을 때와 동일하게
-            // 힐트 / 헤이즈 / 카야를 로비 Ready 그리드에 등록해 둡니다.
-            if (!TutorialBattleEntrySetup.TryPrepareLobbyPartyAfterTutorial(dataManager))
-            {
-                Debug.LogWarning(
-                    "[BattleSceneController] 튜토리얼 스킵 후 로비 파티 배치를 복원하지 못했습니다.",
-                    this);
-            }
-        }
-
-        BattleRoomCleaner cleaner =
-            Object.FindFirstObjectByType<BattleRoomCleaner>(FindObjectsInactive.Include);
-        cleaner?.Clean();
-
-        if (GameManager.Instance?.StateMachine == null)
-        {
-            Debug.LogError("[BattleSceneController] GameManager/StateMachine is missing. Cannot enter Lobby after tutorial skip.", this);
-            isTutorialSkipProcessing = false;
-            RefreshTutorialModeUI();
-
-            // 상태 전환에 실패했다면 닫힌 화면을 다시 열어 전투 화면으로 복귀합니다.
-            if (sceneTransition != null)
-                await sceneTransition.PlayOpenAsync();
-
-            return;
-        }
-
-        await GameManager.Instance.StateMachine.ChangeState(GameStateType.Lobby);
-    }
-
-    private void CancelSkipTutorial()
-    {
-        UIManager.Instance?.HideConfirmDialog();
     }
 
     private void HideSharedNextButtonOnSceneStart()
@@ -424,7 +213,6 @@ public class BattleSceneController : MonoBehaviour
         if (battleRuntime != null)
             DataManager.Instance.BattleRuntimeStore.Set(battleRuntime);
         InitializeRuntime();
-        RefreshTutorialModeUI();
         // 결과 보고 이어하기에서는 튜토리얼 안내 패널을 다시 생성하지 않습니다.
         if (SaveSystem.Instance == null ||
             !SaveSystem.Instance.TryGetPendingResumeData(out ResumeData initialResume) ||
@@ -458,54 +246,6 @@ public class BattleSceneController : MonoBehaviour
         lastActiveRoomLastFrame = FindActiveRoomObject();
         wasAnyRoomActiveLastFrame = lastActiveRoomLastFrame != null;
         isStarted = true;
-    }
-
-    // The short interactive prompts can run without opening a TutorialGuide panel.
-    public void SpawnTutorialGuideAfterDialogue(string indexId)
-    {
-        if (TutorialMapRoute.ShowTutorialGuide)
-            ShowTutorialGuidePanel(indexId);
-
-        if (!TutorialMapRoute.ShowTutorial)
-            return;
-
-        bool opening = string.Equals(indexId, "Index01", StringComparison.OrdinalIgnoreCase);
-        bool monsterInfo = string.Equals(indexId, "Index04", StringComparison.OrdinalIgnoreCase);
-        if (!opening && !monsterInfo)
-            return;
-
-        TutorialFocusGuideRunner runner = GetComponent<TutorialFocusGuideRunner>();
-        if (runner == null) runner = gameObject.AddComponent<TutorialFocusGuideRunner>();
-        if (monsterInfo)
-            runner.BeginMonsterInfoAfterPanel(TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle));
-        else
-            runner.BeginAfterPanel(TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle));
-    }
-
-    private void ShowTutorialGuidePanel(string indexId)
-    {
-        if (tutorialGuidePrefab == null)
-        {
-            Debug.LogError("[BattleSceneController] TutorialGuidePrefab is not assigned.", this);
-            return;
-        }
-
-        Transform parent = tutorialGuideParent != null ? tutorialGuideParent : tutorialPanelParent;
-        if (parent == null)
-        {
-            Debug.LogError("[BattleSceneController] TutorialGuideParent is not assigned.", this);
-            return;
-        }
-
-        TutorialGuideController panel = parent.GetComponentInChildren<TutorialGuideController>(true);
-        if (panel == null)
-        {
-            panel = Instantiate(tutorialGuidePrefab, parent, false);
-            panel.name = tutorialGuidePrefab.gameObject.name + "(Clone)";
-        }
-
-        panel.transform.SetAsLastSibling();
-        panel.OpenIndex(indexId);
     }
 
     private void TrySpawnTutorialEntryGuide()
@@ -1488,83 +1228,12 @@ public class BattleSceneController : MonoBehaviour
             }
         }
 
-        // Returning from Title may restore any tutorial room, not only the first battle.
-        // Never consume a battle entry animation behind SceneTransitionManager.
-        bool titleToTutorialBattle =
-            DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-            IsBattleNode(currentNode);
-        if (titleToTutorialBattle)
-            deferBattlePartyEntryUntilUncover = true;
-
         HandleSelectedMap(currentNode);
-        if (titleToTutorialBattle)
-        {
-            StartCoroutine(PlayResumedTutorialBattleEntryAfterTitleTransition(currentNode));
-        }
-        else
-        {
-            StartSharedPartyEntryTransitionIfNeeded();
-            CountPresentedRoomEntry(currentNode);
-            PlayPendingRoomIntroText();
-            PlayRoomPanelEntranceIfNeeded();
-        }
-        return true;
-    }
-
-    private IEnumerator PlayResumedTutorialBattleEntryAfterTitleTransition(GeneratedMapNodeData node)
-    {
-        BattleRoomLoader loader = battleRoom != null
-            ? battleRoom.GetComponentInChildren<BattleRoomLoader>(true)
-            : null;
-        while (battleRoom != null && battleRoom.activeInHierarchy &&
-               loader != null && !loader.IsLoaded)
-            yield return null;
-
-        if (battleRoom == null || !battleRoom.activeInHierarchy || loader == null || !loader.IsLoaded)
-        {
-            deferBattlePartyEntryUntilUncover = false;
-            yield break;
-        }
-
-        if (IsInitialTutorialBattleRoom())
-        {
-            // The dedicated presenter owns the title SceneTransition wait.
-            Task entryTask = loader.PlayInitialTutorialPartyEntryAsync();
-            while (!entryTask.IsCompleted)
-                yield return null;
-            if (entryTask.IsFaulted)
-                Debug.LogException(entryTask.Exception, this);
-        }
-        else
-        {
-            // Tutorial's later battle still uses BattleRoom's normal presenter,
-            // but only AFTER the persistent title transition root is hidden.
-            CanvasMaterialSceneTransition titleTransition = CanvasMaterialSceneTransition.Instance;
-            SceneFlowManager flow = SceneFlowManager.Instance;
-            while (battleRoom != null && battleRoom.activeInHierarchy &&
-                   ((flow != null && flow.IsLoading) ||
-                    (titleTransition != null && titleTransition.IsTransitionRootActive)))
-                yield return null;
-
-            if (battleRoom == null || !battleRoom.activeInHierarchy)
-            {
-                deferBattlePartyEntryUntilUncover = false;
-                yield break;
-            }
-
-            loader.PlayPreparedPartyEntry();
-            BattleRoomPartyTransitionPresenter presenter =
-                ResolveActiveBattleRoomPartyTransitionPresenter();
-            // PlayPreparedPartyEntry schedules the animation immediately.
-            while (presenter != null && presenter.IsPlaying)
-                yield return null;
-        }
-
-        deferBattlePartyEntryUntilUncover = false;
-        loader.BeginDeferredTutorialSequence();
-        CountPresentedRoomEntry(node);
+        StartSharedPartyEntryTransitionIfNeeded();
+        CountPresentedRoomEntry(currentNode);
         PlayPendingRoomIntroText();
         PlayRoomPanelEntranceIfNeeded();
+        return true;
     }
 
     private bool TryOpenLayerZeroNodeOnNewRun()
@@ -1728,19 +1397,6 @@ public class BattleSceneController : MonoBehaviour
         positionPanelCanvasGroup.blocksRaycasts = false;
     }
 
-    private bool ShouldDeferInitialTutorialPartyEntry(GeneratedMapNodeData node)
-    {
-        if (node == null || !IsBattleNode(node))
-            return false;
-
-        DataManager data = DataManager.Instance;
-        if (data?.BattleRuntimeStore?.Get()?.IsTutorialBattle != true)
-            return false;
-
-        var steps = data.TutorialDatabase?.GetForMap(node.MapId);
-        return steps != null && steps.Count > 0;
-    }
-
     private IEnumerator PlayStageEntryThenOpenNodeRoutine(GeneratedMapNodeData entryNode)
     {
         CanvasMaterialSceneTransition sceneTransition = CanvasMaterialSceneTransition.Instance;
@@ -1751,51 +1407,6 @@ public class BattleSceneController : MonoBehaviour
         // 최소 한 프레임 기다린 뒤, 씬 로드와 열림 전환이 모두 끝난 시점부터 표시 시간을 계산한다.
         yield return null;
 
-        // First tutorial entry comes directly from the title, without a map-to-room
-        // transition. Prepare the room while the title scene transition is still
-        // covering the screen, then start the existing walking entrance when its
-        // left/right panels begin opening. Do not wait for IsLoading to become false:
-        // SceneFlowManager only clears it AFTER the opening animation finishes.
-        if (ShouldDeferInitialTutorialPartyEntry(entryNode))
-        {
-            deferBattlePartyEntryUntilUncover = true;
-            if (positionPanel != null)
-                positionPanel.SetActive(false);
-
-            HandleSelectedMap(entryNode);
-
-            BattleRoomLoader loader = battleRoom != null
-                ? battleRoom.GetComponentInChildren<BattleRoomLoader>(true)
-                : null;
-            while (battleRoom != null && battleRoom.activeInHierarchy &&
-                   loader != null && !loader.IsLoaded)
-                yield return null;
-
-            if (battleRoom == null || !battleRoom.activeInHierarchy ||
-                loader == null || !loader.IsLoaded)
-            {
-                deferBattlePartyEntryUntilUncover = false;
-                yield break;
-            }
-
-            // The title SceneTransitionManager must fully uncover the scene first.
-            // TutorialMode owns the entry movement; BattleRoom's presenter is not used.
-            Task tutorialEntryTask = loader.PlayInitialTutorialPartyEntryAsync();
-            while (!tutorialEntryTask.IsCompleted)
-                yield return null;
-            if (tutorialEntryTask.IsFaulted)
-                Debug.LogException(tutorialEntryTask.Exception, this);
-
-            // Dialogue must start after the walking animation has finished.
-            loader.BeginDeferredTutorialSequence();
-
-            deferBattlePartyEntryUntilUncover = false;
-            CountPresentedRoomEntry(entryNode);
-            PlayPendingRoomIntroText();
-            PlayRoomPanelEntranceIfNeeded();
-            yield break;
-        }
-
         while (sceneFlow != null && sceneFlow.IsLoading)
             yield return null;
 
@@ -1803,7 +1414,6 @@ public class BattleSceneController : MonoBehaviour
             yield return null;
 
         bool roomEntryStarted = false;
-        bool deferFirstTutorialPartyEntry = ShouldDeferInitialTutorialPartyEntry(entryNode);
         if (positionPanel != null && positionPanel.activeSelf)
         {
             float holdDuration = Mathf.Max(0f, positionPanelHoldDuration);
@@ -1815,8 +1425,6 @@ public class BattleSceneController : MonoBehaviour
                 yield return null;
             }
 
-            if (deferFirstTutorialPartyEntry)
-                deferBattlePartyEntryUntilUncover = true;
             HandleSelectedMap(entryNode);
             StartSharedPartyEntryTransitionIfNeeded();
             roomEntryStarted = true;
@@ -1844,50 +1452,8 @@ public class BattleSceneController : MonoBehaviour
 
         if (!roomEntryStarted)
         {
-            if (deferFirstTutorialPartyEntry)
-                deferBattlePartyEntryUntilUncover = true;
             HandleSelectedMap(entryNode);
             StartSharedPartyEntryTransitionIfNeeded();
-        }
-
-        // The first tutorial room is opened during scene initialization instead of
-        // the normal map-to-room transition. Play the prepared walking entrance
-        // once, after the position panel has finished fading out.
-        if (deferFirstTutorialPartyEntry)
-        {
-            // The room loader may be waiting for its own intro sequence. Its party
-            // objects do not exist until LoadBattleWhenDataManagerReady finishes.
-            // Playing the entry before IsLoaded silently consumes no prepared actors.
-            BattleRoomLoader tutorialLoader = battleRoom != null
-                ? battleRoom.GetComponentInChildren<BattleRoomLoader>(true)
-                : null;
-
-            while (battleRoom != null && battleRoom.activeInHierarchy &&
-                   tutorialLoader != null && !tutorialLoader.IsLoaded)
-                yield return null;
-
-            if (battleRoom != null && battleRoom.activeInHierarchy &&
-                tutorialLoader != null && tutorialLoader.IsLoaded)
-            {
-                // The loader may finish before the first rendered scene frame.
-                // Wait for the entry room to be visible before playing the normal walk-in.
-                yield return null;
-                float entryWait = Mathf.Max(0f, initialTutorialPartyEntryDelay);
-                while (entryWait > 0f && battleRoom != null && battleRoom.activeInHierarchy)
-                {
-                    entryWait -= Time.unscaledDeltaTime;
-                    yield return null;
-                }
-                if (battleRoom == null || !battleRoom.activeInHierarchy)
-                    yield break;
-
-                Task tutorialEntryTask = tutorialLoader.PlayInitialTutorialPartyEntryAsync();
-                while (!tutorialEntryTask.IsCompleted)
-                    yield return null;
-                if (tutorialEntryTask.IsFaulted)
-                    Debug.LogException(tutorialEntryTask.Exception, this);
-            }
-            deferBattlePartyEntryUntilUncover = false;
         }
 
         CountPresentedRoomEntry(entryNode);
@@ -2544,16 +2110,6 @@ public class BattleSceneController : MonoBehaviour
         return battleRoom.GetComponentInChildren<BattleRoomPartyTransitionPresenter>(true);
     }
 
-    private static bool IsInitialTutorialBattleRoom()
-    {
-        DataManager data = DataManager.Instance;
-        if (data?.BattleRuntimeStore?.Get()?.IsTutorialBattle != true) return false;
-        string firstMapId = TutorialMapRoute.FirstMapId;
-        string currentMapId = data.MapRuntimeStore?.Get()?.CurrentMapId;
-        return !string.IsNullOrWhiteSpace(firstMapId) &&
-               string.Equals(firstMapId, currentMapId, StringComparison.OrdinalIgnoreCase);
-    }
-
     private Transform GetRoomActorRoot(GameObject room)
     {
         if (room == null)
@@ -2568,18 +2124,6 @@ public class BattleSceneController : MonoBehaviour
         // Rest rooms change scenes without the party walking off screen.
         if (restRoom != null && restRoom.activeInHierarchy)
             return Task.CompletedTask;
-
-        // The initial tutorial battle uses TutorialMode's exit presenter;
-        // subsequent tutorial battles use BattleRoom's normal exit presenter.
-        if (battleRoom != null && battleRoom.activeInHierarchy &&
-            IsInitialTutorialBattleRoom())
-        {
-            TutorialPartyTransitionPresenter tutorialPresenter =
-                Object.FindFirstObjectByType<TutorialPartyTransitionPresenter>(FindObjectsInactive.Include);
-            return tutorialPresenter != null
-                ? tutorialPresenter.PlayExitAsync(GetRoomActorRoot(battleRoom))
-                : Task.CompletedTask;
-        }
 
         BattleRoomPartyTransitionPresenter battlePresenter =
             ResolveActiveBattleRoomPartyTransitionPresenter();
@@ -2677,24 +2221,7 @@ public class BattleSceneController : MonoBehaviour
         if (battleRoom == null || !battleRoom.activeInHierarchy || !loader.IsLoaded)
             yield break;
 
-        bool isTutorialBattle = DataManager.Instance?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true;
-        loader.PlayPreparedPartyEntry(isTutorialBattle ? battleTransition : null);
-
-        // Both continuing a run and restoring a run must reach the same tutorial
-        // initialization after the entry presentation. The deferred entry route
-        // does not call BeginDeferredTutorialSequence during LoadBattle.
-        if (isTutorialBattle)
-        {
-            yield return null; // Allow the presenter to enter its playing state.
-            BattleRoomPartyTransitionPresenter entryPresenter =
-                ResolveActiveBattleRoomPartyTransitionPresenter();
-            while (entryPresenter != null && entryPresenter.IsPlaying &&
-                   battleRoom != null && battleRoom.activeInHierarchy)
-                yield return null;
-
-            if (battleRoom != null && battleRoom.activeInHierarchy && loader.IsLoaded)
-                loader.BeginDeferredTutorialSequence();
-        }
+        loader.PlayPreparedPartyEntry();
     }
 
     private void PrepareSharedPartyEntryIfNeeded()

@@ -71,7 +71,6 @@ public class DataManager : Singleton<DataManager>
     public ErosionDatabase ErosionDatabase => dataBootstrap.ErosionDatabase;
     public TutorialDatabase TutorialDatabase => dataBootstrap.TutorialDatabase;
     public TutorialRoomDatabase TutorialRoomDatabase => tutorialRoomDatabase;
-    public TutorialGuideDatabase TutorialGuideDatabase => dataBootstrap.TutorialGuideDatabase;
     public ErosionIconDatabase ErosionIconDatabase => erosionIconDatabase;
     public Relic.Gameplay.Battle.BattleRandomState RandomState { get; } = new();
     public CharacterRuntimeStore CharacterRuntimeStore { get; private set; } = new();

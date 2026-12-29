@@ -175,22 +175,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private BattleRewardData current;
     private Action onResolved;
     private bool resolving;
-    private bool firstTutorialRelicDialoguePlayed;
-    private bool firstTutorialRelicGuideActive;
-    private bool firstTutorialRelicEquipStep;
-    public bool FirstTutorialHiltEquipCommitted { get; private set; }
-    public bool SecondTutorialKayaEquipCommitted { get; private set; }
-    private int tutorialRequiredCharacterIndex = -1;
-
-    public void SetFirstTutorialRelicEquipStep(bool canEquipHilt)
-    {
-        firstTutorialRelicEquipStep = canEquipHilt;
-        if (panelCanvasGroup != null && gameObject.activeInHierarchy && current != null)
-            panelCanvasGroup.interactable = canEquipHilt;
-        RefreshSlotPreviewVfx();
-    }
-
-
     [Header("Relic Equip VFX")]
     [Tooltip("VFX appears at the center of the relic slot in content/Char1~3/Relic after equip or replacement.")]
     [SerializeField] private GameObject equippedSlotVfxPrefab;
@@ -287,7 +271,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
     private bool AreRewardActionButtonsAvailable =>
         gameObject.activeInHierarchy && current != null && !resolving &&
-        itemIntroCoroutine == null && !firstTutorialRelicGuideActive;
+        itemIntroCoroutine == null;
 
     private void UpdateRewardActionButtons(bool force = false)
     {
@@ -352,7 +336,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
     public void SkipReward()
     {
-        if (current == null || resolving || itemIntroCoroutine != null || firstTutorialRelicGuideActive) return;
+        if (current == null || resolving || itemIntroCoroutine != null) return;
         resolving = true;
         UpdateRewardActionButtons();
         ClearRarityIndicatorVfx();
@@ -362,7 +346,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     public void ExtractReward()
     {
         BattleRewardData reward = current;
-        if (reward == null || resolving || itemIntroCoroutine != null || firstTutorialRelicGuideActive) return;
+        if (reward == null || resolving || itemIntroCoroutine != null) return;
 
         UIManager ui = UIManager.Instance;
         RelicDatabase relics = DataManager.Instance?.RelicDatabase;
@@ -386,7 +370,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private void ConfirmExtraction(BattleRewardData reward)
     {
         if (!isActiveAndEnabled || !ReferenceEquals(current, reward) || resolving ||
-            itemIntroCoroutine != null || firstTutorialRelicGuideActive)
+            itemIntroCoroutine != null)
             return;
 
         DataManager dataManager = DataManager.Instance;
@@ -537,11 +521,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         onResolved = callback;
         resolving = false;
         lockedEquipCharacterIndex = -1;
-        firstTutorialRelicGuideActive = false;
-        firstTutorialRelicEquipStep = false;
-        FirstTutorialHiltEquipCommitted = false;
-        SecondTutorialKayaEquipCommitted = false;
-        tutorialRequiredCharacterIndex = -1;
         if (equipCloseCoroutine != null)
         {
             StopCoroutine(equipCloseCoroutine);
@@ -671,52 +650,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         RestoreIntroItemCanvasGroup();
         introItemRect = null;
         RefreshSlotPreviewVfx();
-
-        // Both "Gain" and direct relic selection arrive here. Wait until the
-        // entire panel entrance animation finishes, then play the dialogue once.
-        // Keep the relic panel non-interactive while dialogue is on screen.
-        MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
-        bool isFirstTutorialRelic =
-            !firstTutorialRelicDialoguePlayed &&
-            string.Equals(map?.CurrentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle), StringComparison.OrdinalIgnoreCase) &&
-            TutorialBattleSequence.HasTutorialRewardSteps(TutorialMapRoute.GetMapId(TutorialRoomProfile.OpeningBattle), "Tutorial_01", 16, 17);
-        bool isSecondTutorialRelic =
-            string.Equals(map?.CurrentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.KayaEvent), StringComparison.OrdinalIgnoreCase) &&
-            TutorialBattleSequence.HasTutorialRewardSteps(TutorialMapRoute.GetMapId(TutorialRoomProfile.KayaEvent), "Tutorial_02", 3, 4);
-        if (isFirstTutorialRelic || isSecondTutorialRelic)
-        {
-            if (isFirstTutorialRelic) firstTutorialRelicDialoguePlayed = true;
-            firstTutorialRelicGuideActive = true;
-            tutorialRequiredCharacterIndex = isSecondTutorialRelic ? 1 : 0;
-            TutorialBattleSequence tutorial = TutorialBattleSequence.FindOrCreateForReward(this);
-            if (tutorial != null)
-            {
-                if (isSecondTutorialRelic)
-                    yield return tutorial.PlaySecondTutorialRelicRewardDialogue();
-                else
-                    yield return tutorial.PlayFirstRelicRewardDialogue();
-            }
-            TutorialFocusGuideRunner rewardGuide = FindFirstObjectByType<TutorialFocusGuideRunner>(FindObjectsInactive.Include);
-            if (rewardGuide == null)
-            {
-                // Index01 normally creates the runner. Starting from the reward
-                // phase skips that entry point, so initialize it on demand.
-                BattleSceneController sceneController = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
-                if (sceneController != null)
-                    rewardGuide = sceneController.gameObject.AddComponent<TutorialFocusGuideRunner>();
-            }
-            if (rewardGuide != null)
-            {
-                if (isSecondTutorialRelic)
-                    yield return rewardGuide.PlaySecondTutorialRelicRewardGuide(this);
-                else
-                    yield return rewardGuide.PlayFirstRelicRewardGuide(this);
-            }
-            else
-                Debug.LogWarning("[BattleRewardRelicPanelUI] BattleSceneController unavailable: reward tutorial skipped.", this);
-            firstTutorialRelicGuideActive = false;
-            tutorialRequiredCharacterIndex = -1;
-        }
 
         panelCanvasGroup.interactable = true;
         panelCanvasGroup.blocksRaycasts = true;
@@ -1293,7 +1226,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         int selectedCharacter = -1;
         int selectedSlot = -1;
         if (current != null && !resolving && lockedEquipCharacterIndex < 0 &&
-            (itemIntroCoroutine == null || (firstTutorialRelicGuideActive && firstTutorialRelicEquipStep)))
+            itemIntroCoroutine == null)
         {
             for (int i = 0; i < entries.Length; i++)
             {
@@ -1302,10 +1235,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
                     continue;
                 int firstEmpty = FindFirstEmptyRelicSlot(entry);
                 int highlighted = -1;
-                // The preview is a hover effect, including during the tutorial.
-                // Tutorial step 19 only limits the eligible character to Hilt.
-                if ((!firstTutorialRelicGuideActive || (firstTutorialRelicEquipStep && i == tutorialRequiredCharacterIndex)) &&
-                    (entry.characterHovered || entry.hoveredSlot >= 0))
+                if (entry.characterHovered || entry.hoveredSlot >= 0)
                 {
                     bool hoveringOccupiedSlot = entry.hoveredSlot >= 0 &&
                         entry.hoveredSlot < entry.tooltipHovers.Length &&
@@ -1658,10 +1588,8 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     private void EquipTo(int index)
     {
         if (resolving || current == null || index < 0 || index >= entries.Length) return;
-        if (firstTutorialRelicGuideActive && (!firstTutorialRelicEquipStep || index != tutorialRequiredCharacterIndex)) return;
         CharacterEntry e = entries[index];
         if (e == null || string.IsNullOrWhiteSpace(e.id) || DataManager.Instance == null) return;
-        if (firstTutorialRelicGuideActive && index != tutorialRequiredCharacterIndex) return;
         if (!DataManager.Instance.CharacterRuntimeStore.TryGet(e.id, out CharacterRuntimeData runtime) || runtime == null) return;
         if (!DataManager.Instance.RelicDatabase.TryGet(current.RewardId, out RelicData relic) || relic == null) return;
         ActiveRelicRuntimeUtility.EnsureRelicSlots(runtime);
@@ -1712,15 +1640,6 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
         runtime.EquippedRelicIds[destination] = current.RewardId.Trim();
         RelicEquipService.FillEmptySlotsOnEquip(runtime, current.RewardId.Trim(),
             DataManager.Instance.RelicDatabase, DataManager.Instance.MapRuntimeStore?.Get());
-        if (firstTutorialRelicGuideActive && characterIndex == tutorialRequiredCharacterIndex)
-        {
-            // Restore normal canvas ordering before the original equipped-slot
-            // effect is spawned at content/Char1/Relic/Relic01~06.
-            TutorialFocusGuideRunner focus = FindFirstObjectByType<TutorialFocusGuideRunner>(FindObjectsInactive.Include);
-            if (focus != null) focus.CloseFirstRelicEquipFocus();
-            if (characterIndex == 0) FirstTutorialHiltEquipCommitted = true;
-            if (characterIndex == 1) SecondTutorialKayaEquipCommitted = true;
-        }
         if (active) ActiveRelicRuntimeUtility.ResetUses(runtime, relic);
         DataManager.Instance.CharacterRuntimeStore.AddOrUpdate(runtime);
         Refresh();

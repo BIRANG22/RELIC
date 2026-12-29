@@ -290,11 +290,6 @@ public class PlayerSkillReservationController : MonoBehaviour
         if (UIPanelButton.IsMenuPanelOpen)
             return true;
 
-        // Grid_16 is a world collider. The tutorial focus canvas must not
-        // make its native hover / drag / release look like a UI interaction.
-        if (TutorialBattleSequence.IsFirstTutorialRunning &&
-            TutorialBattleSequence.ActiveBattleGuideStep == 25)
-            return false;
         return !dispatchingGamepad && !GamepadNavigationRouter.UsingGamepad && EventSystem.current != null &&
                EventSystem.current.IsPointerOverGameObject();
     }
@@ -972,12 +967,12 @@ public class PlayerSkillReservationController : MonoBehaviour
     private void PreviewMoveAtMousePosition()
     {
         if (gridManager == null || currentMoveSelectableIndices.Count == 0 ||
-            GamepadNavigationRouter.UsingGamepad || TutorialGuideController.IsModalOpen ||
+            GamepadNavigationRouter.UsingGamepad ||
             IsGridPointerInteractionBlocked())
             return;
 
         GridCell cell = gridManager.GetCellAtScreenPosition(Input.mousePosition);
-        if (cell != null && TutorialFocusGuideRunner.AllowsGrid(cell.Index))
+        if (cell != null)
             HandleCellHovered(cell);
     }
 

@@ -87,16 +87,7 @@ public class GridCell : MonoBehaviour
 
     private void OnMouseDown()
     {
-        if (TutorialGuideController.IsModalOpen) return;
         if (!BattleWorldClickGate.CanProcessWorldClick()) return;
-        // Tutorial_03 owns its grid restrictions while it is running.
-        // The old first-tutorial controller may still be alive after the event room.
-        if (!TutorialBattleSequence.CanClickTutorialGrid(Index))
-            return;
-        if (!TutorialBattleSequence.IsFinalTutorialRunning &&
-            !BattleFirstTutorialController.CanClickGrid(Index))
-            return;
-
         // Record the click before reservation is confirmed and move-selection is cleared.
         PlayerSkillReservationController moveController =
             FindFirstObjectByType<PlayerSkillReservationController>(FindObjectsInactive.Include);
@@ -108,13 +99,10 @@ public class GridCell : MonoBehaviour
             owner.NotifyCellPointerDown(this);
             owner.NotifyCellClicked(this);
         }
-
-        BattleFirstTutorialController.NotifyGridClicked(Index);
     }
 
     private void OnMouseUp()
     {
-        if (TutorialGuideController.IsModalOpen) return;
         if (!BattleWorldClickGate.CanProcessWorldClick()) return;
         if (owner != null)
             owner.NotifyCellPointerUp(this);
@@ -122,8 +110,6 @@ public class GridCell : MonoBehaviour
 
     private void OnMouseEnter()
     {
-        if (TutorialFocusGuideRunner.IsRunning && !TutorialFocusGuideRunner.AllowsGrid(Index)) return;
-        if (TutorialGuideController.IsModalOpen) return;
         if (owner != null)
             owner.NotifyCellHovered(this);
     }

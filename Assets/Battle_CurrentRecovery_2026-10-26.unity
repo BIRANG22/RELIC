@@ -10367,7 +10367,6 @@ GameObject:
   - component: {fileID: 159648119}
   - component: {fileID: 159648118}
   - component: {fileID: 159648117}
-  - component: {fileID: 159648120}
   m_Layer: 0
   m_Name: TutorialMode
   m_TagString: Untagged
@@ -10462,72 +10461,6 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
---- !u!114 &159648120
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 159648115}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68b5000cb046f194fada15306d1373fe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  entryOffset: {x: -2, y: 0, z: 0}
-  exitOffset: {x: -2, y: 0, z: 0}
-  entryDelay: 0
-  entryDuration: 1.1
-  exitDuration: 1.2
-  entryCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  exitCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  fadeCharacters: 1
 --- !u!1 &159788642
 GameObject:
   m_ObjectHideFlags: 0
@@ -71382,7 +71315,6 @@ GameObject:
   - component: {fileID: 1242706630}
   - component: {fileID: 1242706632}
   - component: {fileID: 1242706631}
-  - component: {fileID: 1242706633}
   - component: {fileID: 1242706634}
   - component: {fileID: 920000000000000003}
   - component: {fileID: 920000000000000005}
@@ -71470,39 +71402,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 688a7ebf7bd390748aa2febfb1501b2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &1242706633
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1242706629}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69a18dd6f2b4476f91d89f5950e1f7c8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  focusOverlayRoot: {fileID: 0}
-  topOverlay: {fileID: 0}
-  bottomOverlay: {fileID: 0}
-  leftOverlay: {fileID: 0}
-  rightOverlay: {fileID: 0}
-  highlightFrame: {fileID: 0}
-  highlightLine: {fileID: 0}
-  tutorialTooltip: {fileID: 0}
-  tutorialText: {fileID: 0}
-  focusPadding: 18
-  highlightPadding: 8
-  slideDuration: 0.28
-  useUnscaledTime: 1
-  highlightPulseMinScale: 1.02
-  highlightPulseMaxScale: 1.08
-  highlightPulseHalfDuration: 0.55
-  tooltipOffset: 28
-  tooltipScreenPadding: 20
-  registeredSkillPreviewDuration: 2
-  registeredSkillFindTimeout: 0.35
-  battleTooltipSortingOffset: 5
 --- !u!114 &1242706634
 MonoBehaviour:
   m_ObjectHideFlags: 0

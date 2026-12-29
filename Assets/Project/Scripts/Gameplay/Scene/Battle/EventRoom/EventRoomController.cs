@@ -223,8 +223,6 @@ public class EventRoomController : MonoBehaviour
     private CanvasGroup eventChoiceGradationCanvasGroup;
     private Coroutine terminalChoiceFadeRoutine;
     private bool waitForEventEntranceReveal;
-    private bool pendingTutorialEventGuide;
-    private string pendingTutorialEventGuideIndex;
 
     /// <summary>
     /// ?? ??? ???? ?? ??? UI? ?? ???? ??? ??? ?????.
@@ -379,8 +377,6 @@ public class EventRoomController : MonoBehaviour
         if (coinFlipPresenter != null) coinFlipPresenter.Hide();
         SetNextButtonVisible(false);
         waitForEventEntranceReveal = true;
-        pendingTutorialEventGuide = false;
-        pendingTutorialEventGuideIndex = null;
         ResetEventChoiceScrollViewPosition();
         HideEventChoicesUntilEntrance();
         ResetTerminalChoiceVisuals();
@@ -709,8 +705,6 @@ public class EventRoomController : MonoBehaviour
 
         StopEventEntranceTitleRoutine();
         waitForEventEntranceReveal = true;
-        pendingTutorialEventGuide = false;
-        pendingTutorialEventGuideIndex = null;
         ResetEventChoiceScrollViewPosition();
         ResetEventChoiceScrollViewVisualState();
         ResetTerminalChoiceVisuals();
@@ -6739,50 +6733,6 @@ public class EventRoomController : MonoBehaviour
         while (BattleMapIntroText.IsAnyPlayingOrVisible())
             yield return null;
 
-        // MapRuntimeStore.CurrentMapId can lag behind an event room restored from a save.
-        // The event definition is already bound here, so recognize the tutorial chest by
-        // its EventId as well as the map ID, for both normal entry and resumed entry.
-        string currentMapId = DataManager.Instance?.MapRuntimeStore?.Get()?.CurrentMapId;
-        string currentEventId = EventIdUtility.Normalize(currentEventDefinition?.EventId ?? pendingEventId);
-        bool isFirstTutorialEvent =
-            string.Equals(currentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.KayaEvent),
-                StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(currentEventId, "Event_T_01", StringComparison.OrdinalIgnoreCase);
-        bool isSecondTutorialEvent =
-            string.Equals(currentMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.HazeEvent),
-                StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(currentEventId, "Event_T_02", StringComparison.OrdinalIgnoreCase);
-        if ((isFirstTutorialEvent || isSecondTutorialEvent) && isActiveAndEnabled && isDataEventActive && !isEventResolved)
-        {
-            bool isHazeEvent = isSecondTutorialEvent && !isFirstTutorialEvent;
-            if (TutorialMapRoute.ShowTutorial)
-            {
-                TutorialBattleSequence sequence = FindFirstObjectByType<TutorialBattleSequence>(FindObjectsInactive.Include);
-                if (sequence == null)
-                {
-                    BattleSceneController scene = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
-                    if (scene != null)
-                        sequence = scene.gameObject.AddComponent<TutorialBattleSequence>();
-                }
-
-                if (sequence != null)
-                {
-                    if (isHazeEvent)
-                        yield return sequence.PlaySecondEventEntranceDialogue();
-                    else
-                        yield return sequence.PlayFirstEventEntranceDialogue();
-                }
-                else
-                    Debug.LogError($"[EventRoomController] Tutorial dialogue controller missing for {currentEventId}.", this);
-            }
-
-            pendingTutorialEventGuide = TutorialMapRoute.ShowTutorialGuide &&
-                isActiveAndEnabled && isDataEventActive && !isEventResolved;
-            pendingTutorialEventGuideIndex = pendingTutorialEventGuide
-                ? (isHazeEvent ? "Index05" : "Index03")
-                : null;
-        }
-
         eventEntranceTitleRoutine = null;
     }
 
@@ -6912,25 +6862,6 @@ public class EventRoomController : MonoBehaviour
             yield break;
         }
 
-        // Show the tutorial guide only after the choices have finished sliding up.
-        // Keep the choices non-interactable until the modal guide closes.
-        if (pendingTutorialEventGuide)
-        {
-            pendingTutorialEventGuide = false;
-            string guideIndex = pendingTutorialEventGuideIndex;
-            pendingTutorialEventGuideIndex = null;
-            BattleSceneController scene = FindFirstObjectByType<BattleSceneController>(FindObjectsInactive.Include);
-            if (scene != null && !string.IsNullOrEmpty(guideIndex))
-            {
-                scene.SpawnTutorialGuideAfterDialogue(guideIndex);
-                yield return null;
-                while (TutorialGuideController.IsModalOpen && isActiveAndEnabled && !isEventResolved)
-                    yield return null;
-            }
-            else
-                Debug.LogError($"[EventRoomController] BattleSceneController missing or tutorial guide not selected: {guideIndex}.", this);
-        }
-
         if (isActiveAndEnabled && isDataEventActive && !isEventResolved)
         {
             if (eventChoiceScrollCanvasGroup != null)
@@ -7033,7 +6964,6 @@ public class EventRoomController : MonoBehaviour
                 eventEntranceTitleRoutine != null || chainedEventRevealRoutine != null ||
                 terminalChoiceFadeRoutine != null || event04ResultTitleFadeRoutine != null ||
                 event06ResultUiRoutine != null || coinResultWaitingForVisual ||
-                TutorialGuideController.IsModalOpen ||
                 (scene != null && (scene.IsRoomChangePending || scene.IsRoomTransitionCoverPlaying)))
             {
                 elapsed = 0f;

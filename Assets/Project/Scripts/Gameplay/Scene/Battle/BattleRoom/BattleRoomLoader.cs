@@ -18,8 +18,6 @@ public class BattleRoomLoader : MonoBehaviour
     [SerializeField] private BattleUnitSpawner unitSpawner;
     [SerializeField] private BattleMonsterSpawner monsterSpawner;
     [SerializeField] private BattleRoomPartyTransitionPresenter partyTransitionPresenter;
-    [SerializeField] private TutorialPartyTransitionPresenter tutorialPartyTransitionPresenter;
-    private bool tutorialPartyEntryActive;
 
     [Header("HUD")]
     [SerializeField, FormerlySerializedAs("monsterHudRoot")] private Transform hudRoot;
@@ -65,14 +63,6 @@ public class BattleRoomLoader : MonoBehaviour
 
     [Header("Grid Effects")]
     [SerializeField] private BattleGridEffectController gridEffectController;
-
-    [Header("Tutorial")]
-    [Tooltip("?? ??? ?? ? HUD ????? ???? ?? ??? ??(?).")]
-    [SerializeField, Min(0.05f)] private float tutorialTimelineStableDuration = 0.3f;
-    [Tooltip("?? ?? ?????? ??? ??? ?? ?? ?? ??(?).")]
-    [SerializeField, Min(0f)] private float tutorialTimelineMinimumWait = 0.35f;
-    [Tooltip("??? ?? UI ????? ??? ????? ?? ???? ??? ?????.")]
-    [SerializeField, Min(1f)] private float tutorialTimelineMaximumWait = 6f;
 
     private readonly List<MonsterUnit> spawnedMonsterUnits = new();
     internal IReadOnlyList<MonsterUnit> SpawnedMonsterUnits => spawnedMonsterUnits;
@@ -167,7 +157,7 @@ public class BattleRoomLoader : MonoBehaviour
 
     private void HandleCharacterNumberSelectInput()
     {
-        if (TutorialGuideController.IsModalOpen || UIManager.Instance?.IsConfirmDialogOpen == true ||
+        if (UIManager.Instance?.IsConfirmDialogOpen == true ||
             BattleBossCinematicInputGate.IsBlocked)
             return;
         if (!enableCharacterNumberSelectInput)
@@ -183,7 +173,7 @@ public class BattleRoomLoader : MonoBehaviour
             return;
 
         KeyCode cycle = BattleKeyboardShortcutBindings.Get(BattleShortcutAction.CycleCharacter);
-        if (cycle != KeyCode.None && Input.GetKeyDown(cycle) && TutorialBattleSequence.IsBattleKeyboardInputAllowed(cycle))
+        if (cycle != KeyCode.None && Input.GetKeyDown(cycle))
         {
             EnsureBattleCharacterPanel();
             if (battleCharacterPanel != null) battleCharacterPanel.SelectNextPartyCharacter();
@@ -194,8 +184,7 @@ public class BattleRoomLoader : MonoBehaviour
         {
             KeyCode key = BattleKeyboardShortcutBindings.GetCharacterKey(i);
             bool keypadPressed = key == KeyCode.Alpha1 + i && Input.GetKeyDown(KeyCode.Keypad1 + i);
-            if ((Input.GetKeyDown(key) || keypadPressed) &&
-                TutorialBattleSequence.IsBattleKeyboardInputAllowed(key))
+            if (Input.GetKeyDown(key) || keypadPressed)
                 SelectPlayerCharacterByNumberIndex(i);
         }
     }
@@ -302,8 +291,7 @@ public class BattleRoomLoader : MonoBehaviour
 
     private CharacterRuntimeData BindInitialPlayerSelection()
     {
-        bool CanSelect(CharacterRuntimeData member) => member != null && !member.IsDead &&
-            TutorialBattleSequence.CanSelectTutorialCharacter(member.CharacterId);
+        bool CanSelect(CharacterRuntimeData member) => member != null && !member.IsDead;
 
         CharacterRuntimeData selection = selectedPlayerRuntime;
         if (!CanSelect(selection) || !playerPartyRuntimes.Contains(selection))
@@ -597,58 +585,7 @@ public class BattleRoomLoader : MonoBehaviour
         isLoaded = true;
         isLoading = false;
 
-        if (!deferPartyEntryPlayback)
-            BeginDeferredTutorialSequence();
         StartInitialMonsterPlanOnce();
-    }
-
-    public void BeginDeferredTutorialSequence()
-    {
-        if (!isLoaded || string.IsNullOrEmpty(loadedMapId)) return;
-        var data = DataManager.Instance;
-        var steps = data?.TutorialDatabase?.GetForMap(loadedMapId);
-        if (steps == null || steps.Count == 0) return;
-        // The second tutorial battle can be entered after resuming a run, even if
-        // the battle runtime no longer carries the original tutorial flag.
-        bool isThirdTutorial = string.Equals(loadedMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle),
-            System.StringComparison.OrdinalIgnoreCase);
-        if (isThirdTutorial)
-        {
-            isThirdTutorial = false;
-            foreach (var step in steps)
-            {
-                if (step != null && string.Equals(step.TutorialId, "Tutorial_03",
-                    System.StringComparison.OrdinalIgnoreCase))
-                {
-                    isThirdTutorial = true;
-                    break;
-                }
-            }
-        }
-        // Map_005 (Tutorial_05) must start even when a resumed run lost its tutorial flag.
-        bool isTutorial05 = string.Equals(loadedMapId, TutorialMapRoute.GetMapId(TutorialRoomProfile.PartyBattle), System.StringComparison.OrdinalIgnoreCase);
-        if (isTutorial05)
-        {
-            isTutorial05 = false;
-            foreach (var step in steps)
-            {
-                if (step != null && string.Equals(step.TutorialId, "Tutorial_05", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    isTutorial05 = true;
-                    break;
-                }
-            }
-        }
-        if (!IsTutorialBattleRun() && !isThirdTutorial && !isTutorial05) return;
-        var runner = GetComponent<TutorialBattleSequence>();
-        if (runner == null) runner = gameObject.AddComponent<TutorialBattleSequence>();
-        // Reactivate the shared runner when continuing after a previous tutorial.
-        if (!runner.enabled) runner.enabled = true;
-        // Prevent duplicate Begin calls from separate room-entry callbacks.
-        if (TutorialBattleSequence.IsPresentationRunning &&
-            string.Equals(TutorialBattleSequence.ActiveTutorialMapId, loadedMapId,
-                System.StringComparison.OrdinalIgnoreCase)) return;
-        runner.Begin(this, loadedMapId);
     }
 
     private static void PrepareCameraForBattleEntry()
@@ -677,7 +614,6 @@ public class BattleRoomLoader : MonoBehaviour
         initialPassivesScheduled = false;
         partyEntryPrepared = false;
         partyEntryPlaybackRequested = false;
-        tutorialPartyEntryActive = false;
         deferMonsterSpawn = false;
         monsterSpawnDeferred = false;
         loadedMapId = null;
@@ -1120,11 +1056,7 @@ public class BattleRoomLoader : MonoBehaviour
     /// </summary>
     public void OnPlayerWorldCharacterClicked(CharacterRuntimeData runtimeData)
     {
-        // Tutorial_03 step 10 is a controlled world-character click. The ordinary
-        // battle input gate may remain closed while the tutorial tooltip is up.
-        bool tutorialWorldSelect = runtimeData != null &&
-            TutorialBattleSequence.CanClickFinalTutorialWorldCharacter(runtimeData.CharacterId);
-        if (!tutorialWorldSelect && !CanAcceptCharacterSelectionClick())
+        if (!CanAcceptCharacterSelectionClick())
             return;
 
         if (BattleCharacter.WasMoveGridClickedThisFrame)
@@ -1150,9 +1082,6 @@ public class BattleRoomLoader : MonoBehaviour
 
     private void SelectPlayerHUD(CharacterRuntimeData runtimeData)
     {
-        if (runtimeData != null &&
-            !TutorialBattleSequence.CanSelectTutorialCharacter(runtimeData.CharacterId))
-            return;
         EnsureBattleCharacterPanel();
         EnsureTimelineController();
         EnsurePlayerSkillReservationController();
@@ -1388,48 +1317,6 @@ public class BattleRoomLoader : MonoBehaviour
         }
     }
 
-    private IEnumerator WaitForInitialTutorialTimelineToSettle()
-    {
-        // ?? UI ???? ????? ????? ?? ??? ???? ????.
-        // ??? UI?? ???? ??? ?? ??? ??? ?? ? ?? ?? UI? ?????.
-        Transform root = timelineController != null ? timelineController.transform : null;
-        if (root == null)
-            yield break;
-
-        float elapsed = 0f;
-        float stableTime = 0f;
-        float requiredStable = Mathf.Max(0.05f, tutorialTimelineStableDuration);
-        float minimumWait = Mathf.Max(0f, tutorialTimelineMinimumWait);
-        float timeout = Mathf.Max(minimumWait + requiredStable, tutorialTimelineMaximumWait);
-        var previousPositions = new Dictionary<RectTransform, Vector3>();
-
-        while (elapsed < timeout)
-        {
-            yield return null;
-            float delta = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            elapsed += delta;
-            bool moved = false;
-            var visibleRects = root.GetComponentsInChildren<RectTransform>(false);
-            var current = new Dictionary<RectTransform, Vector3>(visibleRects.Length);
-            foreach (RectTransform rect in visibleRects)
-            {
-                if (rect == null) continue;
-                Vector3 position = rect.position;
-                current[rect] = position;
-                if (!previousPositions.TryGetValue(rect, out Vector3 previous) ||
-                    (position - previous).sqrMagnitude > 0.01f)
-                    moved = true;
-            }
-            if (current.Count != previousPositions.Count)
-                moved = true;
-            previousPositions = current;
-            stableTime = moved ? 0f : stableTime + delta;
-            if (elapsed >= minimumWait && stableTime >= requiredStable)
-                yield break;
-        }
-        Debug.LogWarning("[BattleRoomLoader] ?? ?? ??? ?? ??? ???? HUD ????? ?????.", this);
-    }
-
     private void StartInitialMonsterPlanOnce()
     {
         if (initialMonsterPlanStarted || initialMonsterPlanRoutine != null)
@@ -1450,9 +1337,8 @@ public class BattleRoomLoader : MonoBehaviour
             yield return null;
 
         // Entry must visually finish before any initial passive status is applied.
-        while (monsterSpawnDeferred || (IsTutorialBattleRun() && TutorialBattleSequence.IsBlockingBattleStart) || (deferPartyEntryPlayback && !partyEntryPlaybackRequested) ||
-               (partyTransitionPresenter != null && partyTransitionPresenter.IsPlaying) ||
-               (tutorialPartyTransitionPresenter != null && tutorialPartyTransitionPresenter.IsPlaying))
+        while (monsterSpawnDeferred || (deferPartyEntryPlayback && !partyEntryPlaybackRequested) ||
+               (partyTransitionPresenter != null && partyTransitionPresenter.IsPlaying))
             yield return null;
 
         // Populate the HUD before enemy planning and opening traits, while input is locked.
@@ -1484,7 +1370,7 @@ public class BattleRoomLoader : MonoBehaviour
                 CaptureResolvedBattleRoomEntryState();
             }
 
-            RelicTrace.Log("[BattleTutorial] Initial monster reservation finished", this);
+            RelicTrace.Log("[BattleRoomLoader] Initial monster reservation finished", this);
         }
         else
         {
@@ -1499,72 +1385,13 @@ public class BattleRoomLoader : MonoBehaviour
             yield return null;
 
         // Recheck survival and refresh the HUD after opening actions.
-        CharacterRuntimeData initialSelectedRuntime = BindInitialPlayerSelection();
+        BindInitialPlayerSelection();
 
         SetCharacterWorldHudVisibilitySuppressed(hudRoot, false);
 
-        // ?? ?? ?? ? ?? ???? ???? ????? ??? ???? ?????.
-        // ?? ?? ??????? ?? ?? ???? ???? ?? ????.
-        if (TutorialBattleSequence.IsPresentationRunning && initialSelectedRuntime != null)
-        {
-            EnsureTimelineController();
-            timelineController?.RefocusCurrentSelectedCharacterForPanelRaise();
-        }
-
-        // ??? ??? ?? ?? ?? ??? ???? ???? ?????.
-        // ?? ??? ? ???? ?? ???? ???? ?? ??? ? ????.
-        if (TutorialBattleSequence.IsPresentationRunning)
-        {
-            EnsureBattleCharacterPanel();
-            if (battleCharacterPanel != null)
-            {
-                // ?? ?? ???? ?? ?? ????? ??? ?????.
-                while (BattleSceneController.IsBattleRoomIntroPlaying || BattleMapIntroText.IsAnyPlayingOrVisible())
-                    yield return null;
-
-                battleCharacterPanel.BeginTutorialReservationPanelMove();
-                while (battleCharacterPanel != null && !battleCharacterPanel.IsAtReservationPosition)
-                    yield return null;
-            }
-            else
-            {
-                Debug.LogWarning("[BattleRoomLoader] BattleCharacterPanel? ?? ?? ?? ?? ??? ??? ? ????.", this);
-            }
-        }
-
-        // ??? ?? ?? ? 1? ???? ??? ????? HUD ???? ?????.
-        // ??? ?? ?? ???? ???? ?? ?? ??? ?????
-        // BattleTurnExecutor? ?? ???? ???? ?? ????? ?????.
-        if (TutorialBattleSequence.IsPresentationRunning && turnExecutor != null)
-            yield return turnExecutor.PlayInitialReservationIntroForTutorial();
-
-        // The reservation intro has completed. Initialise the actual turn UI BEFORE
-        // tutorial dialogue, otherwise the default-slot selection highlight only
-        // appears after the dialogue when the loader unlocks the executor.
-        // TutorialBattleSequence continues to reject gameplay commands and its
-        // input shield intercepts all unrelated UI clicks during the presentation.
-        bool tutorialInputPrepared = TutorialBattleSequence.IsPresentationRunning && turnExecutor != null;
-        if (tutorialInputPrepared)
-        {
-            turnExecutor.SetBattleInputReady(true);
-            EnsureTimelineController();
-            timelineController?.RefocusCurrentSelectedCharacterWhenInputReady();
-            yield return new WaitForEndOfFrame();
-        }
-
-        // Battle-start timeline and HUD are now visible; resume post-intro tutorial guides.
-        TutorialBattleSequence tutorialSequence = GetComponent<TutorialBattleSequence>();
-        if (tutorialSequence != null && TutorialBattleSequence.IsPresentationRunning)
-        {
-            tutorialSequence.NotifyInitialBattleHudReady();
-            while (TutorialBattleSequence.IsPresentationRunning)
-                yield return null;
-        }
-
         if (turnExecutor != null)
         {
-            if (!tutorialInputPrepared)
-                turnExecutor.SetBattleInputReady(true);
+            turnExecutor.SetBattleInputReady(true);
             // ?? ?? ? ?? ??? ???? ??? ???? ??? ? ????.
             // ?? ??? ???? ?? ? ?? ?? ?? ???? ???? ?????.
             EnsureTimelineController();
@@ -1584,29 +1411,6 @@ public class BattleRoomLoader : MonoBehaviour
 
     private void PreparePartyEntryTransition(bool reactivatePlayerRootForEntry = false)
     {
-        tutorialPartyEntryActive = IsInitialTutorialBattleRoom();
-        if (tutorialPartyEntryActive)
-        {
-            if (tutorialPartyTransitionPresenter == null)
-                tutorialPartyTransitionPresenter = Object.FindFirstObjectByType<TutorialPartyTransitionPresenter>(FindObjectsInactive.Include);
-            if (tutorialPartyTransitionPresenter != null)
-            {
-                if (!tutorialPartyTransitionPresenter.gameObject.activeInHierarchy)
-                    tutorialPartyTransitionPresenter.gameObject.SetActive(true);
-                tutorialPartyTransitionPresenter.PrepareEntry(unitSpawner != null ? unitSpawner.PlayerRoot : transform);
-                partyEntryPrepared = true;
-                if (reactivatePlayerRootForEntry && unitSpawner?.PlayerRoot != null)
-                    unitSpawner.PlayerRoot.gameObject.SetActive(true);
-                return;
-            }
-            // Do not fall back to BattleRoom's normal presenter during the initial
-            // title-to-battle tutorial entry. A missing component is a configuration error.
-            Debug.LogError("[BattleRoomLoader] TutorialMode/TutorialPartyTransitionPresenter missing. Initial tutorial entry will not play; normal presenter was NOT used.", this);
-            partyEntryPrepared = false;
-            if (reactivatePlayerRootForEntry && unitSpawner?.PlayerRoot != null)
-                unitSpawner.PlayerRoot.gameObject.SetActive(true);
-            return;
-        }
         if (partyTransitionPresenter == null)
             partyTransitionPresenter = GetComponentInChildren<BattleRoomPartyTransitionPresenter>(true);
 
@@ -1626,90 +1430,15 @@ public class BattleRoomLoader : MonoBehaviour
 
     }
 
-    // Title-to-battle entry: use only TutorialMode's presenter, once the persistent
-    // scene transition has completely uncovered the battle scene.
-    public System.Threading.Tasks.Task PlayInitialTutorialPartyEntryAsync()
-    {
-        if (!isLoaded || !tutorialPartyEntryActive)
-        {
-            Debug.LogWarning("[TutorialPartyEntry] Entry requested before loader/presenter was ready.", this);
-            return System.Threading.Tasks.Task.CompletedTask;
-        }
-
-        if (tutorialPartyTransitionPresenter == null)
-        {
-            Debug.LogError("[TutorialPartyEntry] TutorialMode presenter is missing. Normal presenter will not be substituted.", this);
-            return System.Threading.Tasks.Task.CompletedTask;
-        }
-
-        Transform root = unitSpawner != null ? unitSpawner.PlayerRoot : null;
-        if (root == null)
-        {
-            Debug.LogError("[TutorialPartyEntry] PlayerRoot was not created.", this);
-            return System.Threading.Tasks.Task.CompletedTask;
-        }
-
-        if (!root.gameObject.activeSelf)
-            root.gameObject.SetActive(true);
-
-        // PrepareEntry already ran after spawning the characters. Do not capture
-        // the offset start position again as the destination.
-        if (!partyEntryPrepared)
-        {
-            Debug.LogError("[TutorialPartyEntry] Prepared tutorial entry was missing.", this);
-            return System.Threading.Tasks.Task.CompletedTask;
-        }
-        RelicTrace.Log($"[TutorialEntryTrace] LOADER selected={tutorialPartyTransitionPresenter.name} id={tutorialPartyTransitionPresenter.GetInstanceID()} actors={tutorialPartyTransitionPresenter.PreparedActorCount} root={root.name}", this);
-        partyEntryPrepared = false;
-        partyEntryPlaybackRequested = true;
-        RelicTrace.Log($"[TutorialPartyEntry] Playing on {tutorialPartyTransitionPresenter.gameObject.name} with PlayerRoot={root.name}.", this);
-        return tutorialPartyTransitionPresenter.PlayPreparedEntryAfterTitleTransitionAsync();
-    }
-
-    public void PlayPreparedPartyEntry(BattleDiagonalSceneTransition battlePanelTransition = null)
+    public void PlayPreparedPartyEntry()
     {
         partyEntryPlaybackRequested = true;
 
-        if (tutorialPartyEntryActive && tutorialPartyTransitionPresenter != null)
-        {
-            if (!partyEntryPrepared || tutorialPartyTransitionPresenter.IsPlaying)
-                return;
-            partyEntryPrepared = false;
-            _ = battlePanelTransition != null
-                ? tutorialPartyTransitionPresenter.PlayPreparedEntryAfterBattlePanelAsync(battlePanelTransition)
-                : tutorialPartyTransitionPresenter.PlayPreparedEntryAsync();
-            return;
-        }
         if (!partyEntryPrepared || partyTransitionPresenter == null || partyTransitionPresenter.IsPlaying)
             return;
 
         partyEntryPrepared = false;
         _ = partyTransitionPresenter.PlayPreparedEntryAsync();
-    }
-
-    public IEnumerator PlayTutorialMonsterEntrance(float rightOffset = 3.5f, float duration = 0.65f)
-    {
-        if (spawnedMonsterUnits.Count == 0) yield break;
-        var units = new List<MonsterUnit>(spawnedMonsterUnits);
-        var positions = new Vector3[units.Count];
-        for (int i = 0; i < units.Count; i++)
-        {
-            if (units[i] == null) continue;
-            positions[i] = units[i].transform.position;
-            units[i].transform.position = positions[i] + Vector3.right * rightOffset;
-        }
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = duration <= 0f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-            for (int i = 0; i < units.Count; i++)
-                if (units[i] != null)
-                    units[i].transform.position = Vector3.Lerp(positions[i] + Vector3.right * rightOffset, positions[i], t);
-            yield return null;
-        }
-        for (int i = 0; i < units.Count; i++)
-            if (units[i] != null) units[i].transform.position = positions[i];
     }
 
     public void CompleteDeferredMonsterSpawn()
@@ -1764,18 +1493,6 @@ public class BattleRoomLoader : MonoBehaviour
             if (hud != null && hud.BoundCharacterRuntime != null)
                 hud.gameObject.SetActive(!suppressed);
         }
-    }
-
-    // Only the initial tutorial battle entered from the title uses TutorialMode's
-    // dedicated presenter. Later tutorial battles use BattleRoom's normal presenter.
-    private static bool IsInitialTutorialBattleRoom()
-    {
-        if (!IsTutorialBattleRun()) return false;
-        DataManager data = DataManager.Instance;
-        string firstMapId = TutorialMapRoute.FirstMapId;
-        string currentMapId = data?.MapRuntimeStore?.Get()?.CurrentMapId;
-        return !string.IsNullOrWhiteSpace(firstMapId) &&
-               string.Equals(firstMapId, currentMapId, System.StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsTutorialBattleRun()

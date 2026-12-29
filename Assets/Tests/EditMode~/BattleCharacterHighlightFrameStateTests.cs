@@ -43,14 +43,13 @@ public sealed class BattleCharacterHighlightFrameStateTests
     }
 
     [Test]
-    public void ShouldRetryReferenceLookup_WhenOptionalPresenterIsMissingAndIntervalElapsed()
+    public void ShouldRetryReferenceLookup_WhenReservationControllerIsMissingAndIntervalElapsed()
     {
         bool shouldRetry = BattlePresentationReferenceRetryPolicy.ShouldRetry(
             currentFrame: 300,
             nextRetryFrame: 300,
             turnExecutorAvailable: true,
-            reservationControllerAvailable: true,
-            tutorialPresenterAvailable: false);
+            reservationControllerAvailable: false);
 
         Assert.That(shouldRetry, Is.True);
     }

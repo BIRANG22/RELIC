@@ -327,7 +327,6 @@ public class BattleTimelineController : MonoBehaviour
     private void Update()
     {
         HandleKeyboardSlotMoveInput();
-        HandleKeyboardUndoReservationInput();
         HandleEndButtonHoverOutsidePolling();
         HandleReservationCancelInput();
         HandleCharacterSelectionOutsideGridClick();
@@ -339,7 +338,6 @@ public class BattleTimelineController : MonoBehaviour
         KeyCode cancel = BattleKeyboardShortcutBindings.Get(BattleShortcutAction.CancelReservation);
         bool cancelPressed = cancel != KeyCode.None && Input.GetKeyDown(cancel);
         if ((!rightClick && !cancelPressed) || UIPanelButton.IsMenuPanelOpen ||
-            TutorialBattleSequence.IsPresentationRunning || TutorialGuideController.IsModalOpen ||
             IsTypingInputFieldSelected() || UIManager.WasModalPanelClosedByBackInputThisFrame ||
             UIManager.Instance?.IsOptionPanelOpen == true || UIManager.Instance?.IsRecordPanelOpen == true ||
             UIManager.Instance?.IsConfirmDialogOpen == true || !IsPlayerReservationInputActive)
@@ -379,7 +377,6 @@ public class BattleTimelineController : MonoBehaviour
     public bool CancelLatestPlayerReservation()
     {
         if (!IsPlayerReservationInputActive || isSlotSelectionLocked || UIPanelButton.IsMenuPanelOpen ||
-            TutorialBattleSequence.IsPresentationRunning || TutorialGuideController.IsModalOpen ||
             !TryFindLatestPlayerReservation(out int slot, out int index)) return false;
         CancelPendingActionSelection();
         if (SteamBattleStateSynchronizer.TryHandleRemoveCommand(this, slot, index, out bool accepted))
@@ -526,27 +523,26 @@ public class BattleTimelineController : MonoBehaviour
         KeyCode leftKey = BattleKeyboardShortcutBindings.TimelineLeft;
         KeyCode rightKey = BattleKeyboardShortcutBindings.TimelineRight;
         if (Input.GetKeyDown(leftKey))
-            TryMoveTimelineSlot(-1, leftKey, previousTimelineSlotButton);
+            TryMoveTimelineSlot(-1, previousTimelineSlotButton);
         else if (Input.GetKeyDown(rightKey))
-            TryMoveTimelineSlot(1, rightKey, nextTimelineSlotButton);
+            TryMoveTimelineSlot(1, nextTimelineSlotButton);
     }
 
     internal void MoveTimelineSlotWithGamepad(int direction)
     {
         bool previous = direction < 0;
-        TryMoveTimelineSlot(direction, previous ? BattleKeyboardShortcutBindings.TimelineLeft : BattleKeyboardShortcutBindings.TimelineRight,
+        TryMoveTimelineSlot(direction,
             previous ? previousTimelineSlotButton : nextTimelineSlotButton);
     }
 
-    private void SelectPreviousTimelineSlot() => TryMoveTimelineSlot(-1, BattleKeyboardShortcutBindings.TimelineLeft);
+    private void SelectPreviousTimelineSlot() => TryMoveTimelineSlot(-1);
 
-    private void SelectNextTimelineSlot() => TryMoveTimelineSlot(1, BattleKeyboardShortcutBindings.TimelineRight);
+    private void SelectNextTimelineSlot() => TryMoveTimelineSlot(1);
 
-    private void TryMoveTimelineSlot(int direction, KeyCode actionKey, Button shortcutButton = null)
+    private void TryMoveTimelineSlot(int direction, Button shortcutButton = null)
     {
-        if (!isActiveAndEnabled || TutorialGuideController.IsModalOpen || UIPanelButton.IsMenuPanelOpen ||
-            UIManager.Instance?.IsConfirmDialogOpen == true ||
-            !TutorialBattleSequence.IsBattleKeyboardInputAllowed(actionKey))
+        if (!isActiveAndEnabled || UIPanelButton.IsMenuPanelOpen ||
+            UIManager.Instance?.IsConfirmDialogOpen == true)
             return;
 
         if (shortcutButton != null)
@@ -557,29 +553,7 @@ public class BattleTimelineController : MonoBehaviour
             shortcutButton.GetComponent<ButtonAnimationCoroutine>()?.PlayClickFeedback();
         }
 
-        MoveSelectedTimelineSlot(direction, respectTutorialSlot: true);
-    }
-
-    private void HandleKeyboardUndoReservationInput()
-    {
-        if (TutorialGuideController.IsModalOpen) return;
-        if (!TutorialBattleSequence.IsPresentationRunning ||
-            !TutorialFocusGuideRunner.AllowsTutorial05HistoryButton(PlayerReservationHistoryAction.Undo)) return;
-        if (!isActiveAndEnabled)
-            return;
-
-        if (UIPanelButton.IsMenuPanelOpen)
-            return;
-
-        if (IsTypingInputFieldSelected() || UIManager.Instance?.IsConfirmDialogOpen == true)
-            return;
-
-        if (BattleKeyboardShortcutBindings.Undo != KeyCode.None &&
-            Input.GetKeyDown(BattleKeyboardShortcutBindings.Undo) &&
-            TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.Undo))
-        {
-            UndoLastPlayerReservation();
-        }
+        MoveSelectedTimelineSlot(direction);
     }
 
     public bool UndoLastPlayerReservation()
@@ -763,9 +737,7 @@ public class BattleTimelineController : MonoBehaviour
         return true;
     }
 
-    public void MoveSelectedTimelineSlot(int direction) => MoveSelectedTimelineSlot(direction, respectTutorialSlot: false);
-
-    private void MoveSelectedTimelineSlot(int direction, bool respectTutorialSlot)
+    public void MoveSelectedTimelineSlot(int direction)
     {
         if (direction == 0)
             return;
@@ -796,7 +768,7 @@ public class BattleTimelineController : MonoBehaviour
             nextIndex -= slotCount;
 
         int safety = 0;
-        while (safety < slotCount && !CanMoveToTimelineSlot(nextIndex, respectTutorialSlot))
+        while (safety < slotCount && !IsTimelineSlotSelectable(nextIndex))
         {
             nextIndex += direction;
 
@@ -809,14 +781,11 @@ public class BattleTimelineController : MonoBehaviour
             safety++;
         }
 
-        if (!CanMoveToTimelineSlot(nextIndex, respectTutorialSlot))
+        if (!IsTimelineSlotSelectable(nextIndex))
             return;
 
         OnTimelineSlotClicked(nextIndex);
     }
-
-    private bool CanMoveToTimelineSlot(int index, bool respectTutorialSlot) =>
-        IsTimelineSlotSelectable(index) && (!respectTutorialSlot || TutorialFocusGuideRunner.AllowsSlot(index));
 
     private bool IsTypingInputFieldSelected()
     {
@@ -847,9 +816,6 @@ public class BattleTimelineController : MonoBehaviour
     public void SelectCharacter(CharacterRuntimeData runtimeData, bool playSound = true)
     {
         if (runtimeData != null && CharacterSelectionLocked)
-            return;
-        if (runtimeData != null &&
-            !TutorialBattleSequence.CanSelectTutorialCharacter(runtimeData.CharacterId))
             return;
         // 몬스터를 보다가 돌아오면 이전 캐릭터가 비어 있으므로, 선택을 풀기 전에 따로 기억합니다.
         bool returningFromMonster = runtimeData != null &&
@@ -1280,7 +1246,6 @@ public class BattleTimelineController : MonoBehaviour
     public bool OnTimelineSlotClicked(int slotIndex)
     {
         if (BattleBossCinematicInputGate.IsBlocked) return false;
-        if (!TutorialFocusGuideRunner.AllowsSlot(slotIndex)) return false;
         if (isSlotSelectionLocked)
         {
             if (showWarningWhenSlotSelectionLocked)
@@ -1343,16 +1308,13 @@ public class BattleTimelineController : MonoBehaviour
             {
                 if (member == null || member.RuntimeData == null || member.RuntimeData.IsDead)
                     continue;
-                if (!TutorialBattleSequence.CanSelectTutorialCharacter(member.CharacterId))
-                    continue;
                 if (target == null ||
                     System.String.Equals(member.CharacterId, "Char_01", System.StringComparison.OrdinalIgnoreCase))
                     target = member.RuntimeData;
             }
         }
 
-        if (target == null || target.IsDead ||
-            !TutorialBattleSequence.CanSelectTutorialCharacter(target.CharacterId))
+        if (target == null || target.IsDead)
             return false;
 
         SelectCharacter(target);
@@ -3718,8 +3680,6 @@ public class BattleTimelineController : MonoBehaviour
             return false;
         }
 
-        if (!TutorialBattleSequence.CanAcceptTutorialCommand(command, this))
-            return false;
 
         if (reserveSlots == null || reserveSlots.Length <= 0)
         {

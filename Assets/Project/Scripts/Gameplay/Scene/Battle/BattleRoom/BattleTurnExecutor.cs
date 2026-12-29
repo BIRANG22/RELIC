@@ -366,7 +366,6 @@ public class BattleTurnExecutor : MonoBehaviour
 
     private void Update()
     {
-        if (TutorialGuideController.IsModalOpen) return;
         if (UIPanelButton.IsMenuPanelOpen)
             return;
 
@@ -374,10 +373,6 @@ public class BattleTurnExecutor : MonoBehaviour
             return;
 
         if (UIManager.Instance?.IsConfirmDialogOpen == true || !Input.GetKeyDown(BattleKeyboardShortcutBindings.EndTurn))
-            return;
-
-        // 튜토리얼 진행 중에는 턴 종료 단계(29번)에서만 Space 입력을 허용합니다.
-        if (!TutorialBattleSequence.IsShortcutAllowed(BattleKeyboardShortcutBindings.EndTurn))
             return;
 
         if (IsTypingInputFieldSelected())
@@ -393,8 +388,7 @@ public class BattleTurnExecutor : MonoBehaviour
     {
         // 동일 키에 배정된 이동/스킬 입력이 같은 프레임에 먼저 예약될 수 있게 합니다.
         yield return new WaitForEndOfFrame();
-        if (!TutorialGuideController.IsModalOpen &&
-            !UIPanelButton.IsMenuPanelOpen &&
+        if (!UIPanelButton.IsMenuPanelOpen &&
             UIManager.Instance?.IsConfirmDialogOpen != true &&
             CanAcceptPlayerInput)
             ExecuteTurn();
@@ -431,14 +425,8 @@ public class BattleTurnExecutor : MonoBehaviour
 
     public void ExecuteTurn()
     {
-        if (!TutorialBattleSequence.CanClickTutorialEndTurn()) return;
-        if (!BattleFirstTutorialController.CanExecuteEndTurn)
-            return;
-
         if (!CanAcceptPlayerInput)
             return;
-
-        BattleFirstTutorialController.NotifyEndTurnRequested();
 
         if (SteamBattleStateSynchronizer.TryHandleExecuteTurnRequest(this))
             return;
@@ -1733,23 +1721,6 @@ public class BattleTurnExecutor : MonoBehaviour
         }
     }
 
-    // 튜토리얼 첫 턴: 입력 잠금 상태에서 턴 인트로를 끝까지 재생합니다.
-    // 표시 처리한 턴은 입력 해제 시 재생되지 않습니다.
-    public IEnumerator PlayInitialReservationIntroForTutorial()
-    {
-        int turn = playerTurnNumber;
-        if (turn <= lastAnnouncedReservationTurn)
-            yield break;
-
-        while (BattleMapIntroText.IsAnyPlayingOrVisible())
-            yield return null;
-
-        lastAnnouncedReservationTurn = turn;
-        IsWaitingForFirstTurn = false;
-        PlaySfx(playBattleProgressSfx, battleProgressSfxId, battleProgressSfxVolume);
-        yield return BattleTurnIntroText.ShowTurnStartAndWait(turn);
-    }
-
     private void RequestReservationTurnIntro()
     {
         if (!CanAcceptPlayerInput || playerTurnNumber <= lastAnnouncedReservationTurn ||
@@ -2331,10 +2302,4 @@ public static class BattleWorldClickGate
         return !hasExecutor || !isExecuting;
     }
 
-    public static bool CanOpenMonsterInfo(
-        bool canAcceptPlayerInput,
-        bool tutorialAllowsMonsterClick)
-    {
-        return canAcceptPlayerInput && tutorialAllowsMonsterClick;
-    }
 }
