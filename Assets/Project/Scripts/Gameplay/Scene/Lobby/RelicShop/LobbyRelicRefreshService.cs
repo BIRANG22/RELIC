@@ -55,7 +55,8 @@ public sealed class LobbyRelicRefreshService
     }
 
     public LobbyRelicRefreshResult Execute(
-        LobbyRuntimeData runtime, int nextSeed, IEnumerable<CharacterRuntimeData> characters = null)
+        LobbyRuntimeData runtime, int nextSeed, IEnumerable<CharacterRuntimeData> characters = null,
+        Func<string, bool> isDiscovered = null)
     {
         int refreshCount = Math.Max(0, runtime?.RelicRefreshCount ?? 0);
         int price = LobbyRelicRefreshPricePolicy.GetPrice(refreshCount);
@@ -93,7 +94,7 @@ public sealed class LobbyRelicRefreshService
         }
 
         IReadOnlyList<LobbyRelicOffer> replacements = new LobbyRelicOfferService(random).BuildOffers(
-            relicDatabase.GetAll(), excludedIds, refreshableSlotIndices.Count);
+            relicDatabase.GetAll(), excludedIds, refreshableSlotIndices.Count, isDiscovered);
         if (replacements.Count < refreshableSlotIndices.Count)
             return Fail(price, LobbyRelicRefreshFailure.NotEnoughCandidates);
 

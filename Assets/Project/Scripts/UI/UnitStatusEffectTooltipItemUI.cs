@@ -191,16 +191,16 @@ public static class MonsterInnateEffectDescriptionFormatter
 {
     private readonly struct Reference
     {
-        public Reference(string id, string name, bool effect)
+        public Reference(string id, string name, EffectType? type)
         {
             Id = id;
             Name = name;
-            IsEffect = effect;
+            Type = type;
         }
 
         public string Id { get; }
         public string Name { get; }
-        public bool IsEffect { get; }
+        public EffectType? Type { get; }
     }
 
     public static string Format(
@@ -236,7 +236,7 @@ public static class MonsterInnateEffectDescriptionFormatter
                 {
                     string name = GameDataLocalization.EffectName(effect)?.Trim();
                     if (!string.IsNullOrEmpty(name))
-                        return FormatReference(new Reference(effect.EffectId, name, true));
+                        return FormatReference(new Reference(effect.EffectId, name, effect.EffectType));
                 }
 
                 return match.Value;
@@ -247,8 +247,10 @@ public static class MonsterInnateEffectDescriptionFormatter
 
     private static string FormatReference(Reference reference)
     {
-        string linkType = reference.IsEffect ? "effecticon" : "gridicon";
-        return $"<link=\"{linkType}:{reference.Id}\"><u>{reference.Name}</u></link>";
+        // Match whole grid names so a shorter status name inside them is not linked.
+        if (!reference.Type.HasValue) return reference.Name;
+        string coloredName = SkillDescriptionFormatter.ColorEffectName(reference.Name, reference.Type.Value);
+        return $"<link=\"effecticon:{reference.Id}\"><u>{coloredName}</u></link>";
     }
 
     private static bool IsEffectReference(string id, string currentEffectId) =>
@@ -274,7 +276,7 @@ public static class MonsterInnateEffectDescriptionFormatter
                     continue;
                 string name = GameDataLocalization.EffectName(effect)?.Trim();
                 if (!string.IsNullOrEmpty(name) && !byName.ContainsKey(name))
-                    byName.Add(name, new Reference(effect.EffectId, name, true));
+                    byName.Add(name, new Reference(effect.EffectId, name, effect.EffectType));
             }
         }
 
@@ -286,7 +288,7 @@ public static class MonsterInnateEffectDescriptionFormatter
                     continue;
                 string name = GameDataLocalization.GridEffectName(grid)?.Trim();
                 if (!string.IsNullOrEmpty(name) && !byName.ContainsKey(name))
-                    byName.Add(name, new Reference(grid.GridEffectID, name, false));
+                    byName.Add(name, new Reference(grid.GridEffectID, name, null));
             }
         }
 

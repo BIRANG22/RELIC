@@ -253,7 +253,7 @@ public sealed class UiLayerAndMonsterEffectRegressionTests
             "턴 시작 시 거미줄을 생성한다.", "E_WebCreation", effects, null);
 
         Assert.That(result, Does.Contain(
-            "<link=\"effecticon:E_Spider_Web\"><u>거미줄</u></link>"));
+            "<link=\"effecticon:E_Spider_Web\"><u><color=#FFFFFF>거미줄</color></u></link>"));
     }
 
     [Test]
@@ -278,7 +278,7 @@ public sealed class UiLayerAndMonsterEffectRegressionTests
 
         string result = MonsterInfoStatusItemUI.FormatDetailText(status, webCreation, effects, null);
 
-        Assert.That(result, Does.Contain("<u>거미줄</u>"));
+        Assert.That(result, Does.Contain("<u><color=#FFFFFF>거미줄</color></u>"));
     }
 
     [Test]
@@ -300,11 +300,24 @@ public sealed class UiLayerAndMonsterEffectRegressionTests
 
         string result = MonsterInfoStatusItemUI.FormatDetailText(status, webCreation, effects, null);
 
-        Assert.That(result, Does.Contain("<u>거미줄</u>"));
+        Assert.That(result, Does.Contain("<u><color=#FFFFFF>거미줄</color></u>"));
+    }
+
+    [TestCase(EffectType.Beneficial, "#7295D6")]
+    [TestCase(EffectType.Harmful, "#D98A7E")]
+    [TestCase(EffectType.Neutral, "#FFFFFF")]
+    public void MonsterTraitColorsBothEffectTokensAndNames(EffectType type, string color)
+    {
+        EffectDatabase effects = new();
+        effects.Initialize(new[] { new EffectMasterData { EffectId = "E_Boost", Name = "증폭", EffectType = type } });
+        string expected = $"<link=\"effecticon:E_Boost\"><u><color={color}>증폭</color></u></link>";
+        foreach (string source in new[] { "{E_Boost}", "증폭" })
+            Assert.That(MonsterInnateEffectDescriptionFormatter.Format(source, "E_Ember", effects, null),
+                Is.EqualTo(expected));
     }
 
     [Test]
-    public void MonsterInnateEffectDescription_UnderlinesReferencedGridEffect()
+    public void MonsterInnateEffectDescription_KeepsGridEffectAsPlainText()
     {
         EffectDatabase effects = new();
         effects.Initialize(new[]
@@ -320,6 +333,6 @@ public sealed class UiLayerAndMonsterEffectRegressionTests
         string result = MonsterInnateEffectDescriptionFormatter.Format(
             "이동 시 기존 위치에 점액을 남긴다.", "E_Trail", effects, grids);
 
-        Assert.That(result, Does.Contain("<u>점액</u>"));
+        Assert.That(result, Is.EqualTo("이동 시 기존 위치에 점액을 남긴다."));
     }
 }

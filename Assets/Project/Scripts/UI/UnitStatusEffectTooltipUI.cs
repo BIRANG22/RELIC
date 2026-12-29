@@ -287,7 +287,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         UpdateStatusAnchorPosition();
         if (aboveCenter && itemView != null)
             LobbySlotTooltipPosition.ShowLinkedEffects(itemRect, itemView.BackgroundRect,
-                itemView.DescriptionText, StatusItemPrefab, linkedStatusItems, includeGridEffects: true);
+                itemView.DescriptionText, StatusItemPrefab, linkedStatusItems);
     }
 
     private void UpdateStatusAnchorPosition()

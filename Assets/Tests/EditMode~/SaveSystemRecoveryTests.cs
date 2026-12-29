@@ -103,16 +103,41 @@ public sealed class SaveSystemRecoveryTests
         Assert.That(SaveSystem.ShouldDiscardInvalidBattleState(save), Is.True);
     }
 
+    [TestCase("Rare")]
+    [TestCase("Epic")]
+    [TestCase("Unique")]
+    public void LobbyRelicShop_RepairsOnlyLockedSlotsAndRespectsDiscovery(string rarity)
+    {
+        var db = new RelicDatabase();
+        db.Initialize(new[]
+        {
+            new RelicData { FragmentId = "sold", Rarity = "Common", BlueDustiumCost = 40 },
+            new RelicData { FragmentId = "freeSlot", Rarity = "Common", BlueDustiumCost = 40 },
+            new RelicData { FragmentId = "known", Rarity = rarity, BlueDustiumCost = 80 },
+            new RelicData { FragmentId = "locked", Rarity = rarity, BlueDustiumCost = 80 }
+        });
+        var shop = new LobbyRelicOfferService(new SeededLobbyRelicShopRandom(17));
+        var owned = new HashSet<string> { "sold" };
+        var saved = new List<string> { "sold", "locked", "known" };
+        Assert.That(shop.BuildOffers(db.GetAll(), owned, 3).Count, Is.EqualTo(1));
+        var offers = shop.RestoreOffers(db, saved, owned, 3, id => id == "known", true, out bool changed);
+        Assert.That(changed, Is.True);
+        CollectionAssert.AreEqual(new[] { "sold", "freeSlot", "known" }, offers.ConvertAll(x => x.RelicId));
+        var client = shop.RestoreOffers(db, saved, owned, 3, null, false, out changed);
+        Assert.That(changed, Is.False);
+        CollectionAssert.AreEqual(saved, client.ConvertAll(x => x.RelicId));
+    }
+
     [Test]
     public void LobbyRelicShop_ReloadedRelicsWithOneEquipped_BlockFourthPurchaseAndRefresh()
     {
         var database = new RelicDatabase();
         database.Initialize(new[]
         {
-            new RelicData { FragmentId = "Relic_01", BlueDustiumCost = 50 },
-            new RelicData { FragmentId = "Relic_02", BlueDustiumCost = 50 },
-            new RelicData { FragmentId = "Relic_03", BlueDustiumCost = 50 },
-            new RelicData { FragmentId = "Relic_04", BlueDustiumCost = 50 }
+            new RelicData { FragmentId = "Relic_01", BlueDustiumCost = 50, Rarity = "Common" },
+            new RelicData { FragmentId = "Relic_02", BlueDustiumCost = 50, Rarity = "Common" },
+            new RelicData { FragmentId = "Relic_03", BlueDustiumCost = 50, Rarity = "Common" },
+            new RelicData { FragmentId = "Relic_04", BlueDustiumCost = 50, Rarity = "Common" }
         });
         var lobby = new LobbyRuntimeData { BlueDustium = 500 };
         var service = new LobbyRelicPurchaseService(database);

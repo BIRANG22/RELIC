@@ -263,16 +263,10 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         bool canMutate = CanLocalPlayerMutateHostOnlyState();
         HashSet<string> ownedRelicIds = LobbyRelicShopPurchaseLimit.GetOwnedRelicIds(runtime, GetLobbyCharacters());
         bool atCapacity = ownedRelicIds.Count >= LobbyRelicShopPurchaseLimit.MaxOwnedRelics;
-        bool hadRestoredOffers = runtime.RelicOfferIds != null &&
-                                 runtime.RelicOfferIds.Count > 0;
+        bool generatedOffers = false;
         IReadOnlyList<LobbyRelicOffer> offers = atCapacity
             ? Array.Empty<LobbyRelicOffer>()
-            : ResolveOffers(runtime, ownedRelicIds, canMutate);
-        bool generatedOffers =
-            canMutate &&
-            !hadRestoredOffers &&
-            runtime.RelicOfferIds != null &&
-            runtime.RelicOfferIds.Count > 0;
+            : ResolveOffers(runtime, ownedRelicIds, canMutate, out generatedOffers);
 
         for (int i = 0; i < buttons.Count; i++)
         {
@@ -283,7 +277,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
                 continue;
             }
 
-            if (i >= offers.Count)
+            if (i >= offers.Count || string.IsNullOrEmpty(offers[i].RelicId))
             {
                 SetRelicSlotPurchasedVisual(i, false);
                 buttons[i].ShowEmpty();
@@ -321,56 +315,29 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
     private static IEnumerable<CharacterRuntimeData> GetLobbyCharacters() =>
         DataManager.Instance?.CharacterRuntimeStore?.GetAll()?.Values;
 
+    private static bool IsDiscovered(string id) =>
+        RecordDiscoveryService.IsRelicDiscovered(DataManager.Instance, id);
+
     private IReadOnlyList<LobbyRelicOffer> ResolveOffers(
-        LobbyRuntimeData runtime,
-        HashSet<string> ownedRelicIds,
-        bool canGenerateMissingOffers)
+        LobbyRuntimeData runtime, HashSet<string> ownedRelicIds, bool canGenerateMissingOffers,
+        out bool changed)
     {
-        var restored = new List<LobbyRelicOffer>();
-        if (runtime.RelicOfferIds != null)
+        int seed = runtime.RelicOfferSeed;
+        if (seed == 0 && canGenerateMissingOffers)
         {
-            for (int i = 0; i < runtime.RelicOfferIds.Count; i++)
-            {
-                string id = runtime.RelicOfferIds[i];
-                if (DataManager.Instance.RelicDatabase.TryGet(id, out RelicData relic) &&
-                    LobbyRelicPricePolicy.TryGetPrice(relic, out int price))
-                {
-                    restored.Add(new LobbyRelicOffer(id, price));
-                }
-            }
+            seed = Environment.TickCount;
+            if (seed == 0) seed = 1;
         }
 
-        if (restored.Count > 0)
-            return restored;
-
-        // Rebuild sold slots for older saves whose offer list was cleared.
-        foreach (string id in ownedRelicIds)
+        var service = new LobbyRelicOfferService(new SeededLobbyRelicShopRandom(seed));
+        var offers = service.RestoreOffers(DataManager.Instance.RelicDatabase, runtime.RelicOfferIds,
+            ownedRelicIds, buttons.Count, IsDiscovered, canGenerateMissingOffers, out changed);
+        if (changed)
         {
-            if (restored.Count >= buttons.Count)
-                break;
-
-            if (DataManager.Instance.RelicDatabase.TryGet(id, out RelicData relic))
-            {
-                LobbyRelicPricePolicy.TryGetPrice(relic, out int price);
-                restored.Add(new LobbyRelicOffer(id, price));
-            }
+            runtime.RelicOfferSeed = seed;
+            runtime.RelicOfferIds = offers.ConvertAll(offer => offer.RelicId);
         }
-
-        if (!canGenerateMissingOffers)
-            return restored;
-
-        if (runtime.RelicOfferSeed == 0)
-            runtime.RelicOfferSeed = Environment.TickCount == 0 ? 1 : Environment.TickCount;
-
-        var service = new LobbyRelicOfferService(new SeededLobbyRelicShopRandom(runtime.RelicOfferSeed));
-        restored.AddRange(service.BuildOffers(
-            DataManager.Instance.RelicDatabase.GetAll(), ownedRelicIds, buttons.Count - restored.Count));
-
-        runtime.RelicOfferIds.Clear();
-        foreach (LobbyRelicOffer offer in restored)
-            runtime.RelicOfferIds.Add(offer.RelicId);
-
-        return restored;
+        return offers;
     }
 
     private void Purchase(string relicId)
@@ -469,7 +436,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
         LobbyRelicPurchaseResult result =
             new LobbyRelicPurchaseService(DataManager.Instance.RelicDatabase)
-                .Execute(new LobbyRelicPurchaseCommand(relicId), runtime, GetLobbyCharacters());
+                .Execute(new LobbyRelicPurchaseCommand(relicId), runtime, GetLobbyCharacters(), IsDiscovered);
 
         if (!result.Succeeded)
         {
@@ -690,7 +657,7 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
 
         LobbyRelicRefreshResult result = new LobbyRelicRefreshService(
             DataManager.Instance.RelicDatabase,
-            new SeededLobbyRelicShopRandom(nextSeed)).Execute(runtime, nextSeed, GetLobbyCharacters());
+            new SeededLobbyRelicShopRandom(nextSeed)).Execute(runtime, nextSeed, GetLobbyCharacters(), IsDiscovered);
 
         if (!result.Succeeded)
         {
