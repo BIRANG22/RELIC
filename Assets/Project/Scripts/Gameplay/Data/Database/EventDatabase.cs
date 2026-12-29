@@ -28,6 +28,7 @@ namespace Relic.Gameplay.Data
                 EventDefinition definition = new()
                 {
                     EventId = group.Key,
+                    EarlyLayerRate = ParseRate(FirstNonEmpty(group.Select(row => row.EarlyLayerRate))),
                     EventName = FirstNonEmpty(group.Select(row => row.EventName)),
                     Title = FirstNonEmpty(group.Select(row => !string.IsNullOrWhiteSpace(row.Detail) ? row.Detail : row.Title)),
                     Detail = FirstNonEmpty(group.Select(row => !string.IsNullOrWhiteSpace(row.Detail) ? row.Detail : row.Title)),
@@ -70,6 +71,17 @@ namespace Relic.Gameplay.Data
             data.NextEventId = EventIdUtility.Normalize(data.NextEventId);
             data.FailNextEventId = EventIdUtility.Normalize(data.FailNextEventId);
             return data;
+        }
+
+        private static float ParseRate(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return 1f;
+            bool percent = raw.EndsWith("%");
+            if (!float.TryParse(percent ? raw.Substring(0, raw.Length - 1) : raw,
+                    System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture,
+                    out float rate) || float.IsInfinity(rate) || float.IsNaN(rate) || rate < 0f)
+                return 1f;
+            return percent ? rate / 100f : rate;
         }
 
         private static string FirstNonEmpty(IEnumerable<string> values)

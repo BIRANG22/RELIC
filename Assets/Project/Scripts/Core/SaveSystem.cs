@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 public class SaveSystem : Singleton<SaveSystem>
 {
-    private const int CurrentSaveVersion = 3;
+    private const int CurrentSaveVersion = 4;
     private const string SaveFileName = "relic-save.json";
     private const string MonsterDiscoveryFileName = "relic-monster-discoveries.json";
     private const string SaveBackupExtension = ".bak";
@@ -122,21 +122,6 @@ public class SaveSystem : Singleton<SaveSystem>
             return false;
 
         return CanContinueBattle(ReadSaveData());
-    }
-
-    /// <summary>
-    /// 저장된 이어하기 데이터가 전체 튜토리얼 진행 중에 만들어진 저장인지 확인합니다.
-    /// 튜토리얼 저장은 일반 탐사 이어하기/탐사 포기 UI의 대상으로 취급하지 않습니다.
-    /// </summary>
-    public bool HasTutorialBattleContinueSave()
-    {
-        if (!HasSaveFile())
-            return false;
-
-        GameSaveData saveData = ReadSaveData();
-        return CanContinueBattle(saveData) &&
-               saveData.Battle != null &&
-               saveData.Battle.IsTutorialBattle;
     }
 
     public bool SaveCurrentProgress()
@@ -847,7 +832,7 @@ public class SaveSystem : Singleton<SaveSystem>
         MapRuntimeData map = saveData.Map;
         BattleRuntimeData battle = saveData.Battle;
 
-        if (map == null || battle == null)
+        if (map == null || battle == null || battle.IsTutorialBattle)
             return false;
 
         if (!map.IsRunInitialized || !battle.IsBattleRunInitialized)
@@ -1260,6 +1245,20 @@ public class SaveSystem : Singleton<SaveSystem>
         if (saveData.Resume != null)
             saveData.Resume.MapId = MigrateLegacyMapId(saveData.Resume.MapId);
 
+        // First normalize two-digit legacy IDs, then shift the pre-v4 combat block once.
+        if (saveData.Version == 3)
+        {
+            if (saveData.Map != null)
+            {
+                saveData.Map.CurrentMapId = ShiftCombatMapId(saveData.Map.CurrentMapId);
+                foreach (var node in saveData.Map.GeneratedNodes)
+                    if (node != null) node.MapId = ShiftCombatMapId(node.MapId);
+            }
+            if (saveData.Resume != null)
+                saveData.Resume.MapId = ShiftCombatMapId(saveData.Resume.MapId);
+            saveData.Version = 4;
+        }
+
         NormalizeBattle(saveData.Battle);
 
         for (int i = 0; i < saveData.Characters.Count; i++)
@@ -1292,6 +1291,15 @@ public class SaveSystem : Singleton<SaveSystem>
             node.MapId = MigrateLegacyMapId(node.MapId);
             node.NextNodeIndices ??= new List<int>();
         }
+    }
+
+    private static string ShiftCombatMapId(string mapId)
+    {
+        // The removed Map_101 falls back to the new first Weak encounter.
+        if (mapId == null || mapId.Length != 7 || !mapId.StartsWith("Map_1", StringComparison.OrdinalIgnoreCase) ||
+            !int.TryParse(mapId.Substring(4), out int id) || id < 102 || id > 119)
+            return mapId;
+        return $"Map_{id - 1:D3}";
     }
 
     private static string MigrateLegacyMapId(string mapId)

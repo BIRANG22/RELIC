@@ -7,7 +7,7 @@ using Relic.Gameplay.Data;
 using Relic.Gameplay.Battle;
 public sealed class BattleAuditFoundationTests
 {
-    [TestCase(-1,false)] [TestCase(0,false)] [TestCase(1,true)] [TestCase(2,true)] [TestCase(3,true)] [TestCase(4,false)] [TestCase(int.MaxValue,false)]
+    [TestCase(-1,false)] [TestCase(0,false)] [TestCase(1,true)] [TestCase(2,true)] [TestCase(3,true)] [TestCase(4,true)] [TestCase(5,false)] [TestCase(int.MaxValue,false)]
     public void SaveVersionRejectsUnsupportedData(int version,bool accepted) => Assert.That(SaveSystem.IsSupportedSaveVersion(version),Is.EqualTo(accepted));
     [TestCase(1,0,500)] [TestCase(9,4000,500)] [TestCase(10,4500,1000)]
     [TestCase(19,13500,1000)] [TestCase(20,14500,1500)] [TestCase(30,29500,0)]
@@ -15,6 +15,31 @@ public sealed class BattleAuditFoundationTests
     {
         Assert.That(BattleStageClearExperienceService.GetCumulativeExperienceForLevel(level), Is.EqualTo(total));
         Assert.That(BattleStageClearExperienceService.GetRequiredExperienceForNextLevel(level), Is.EqualTo(required));
+    }
+
+    [TestCase(1, "Map_15", "Map_118")]
+    [TestCase(2, "Map_09", "Map_112")]
+    [TestCase(3, "Map_101", "Map_101")]
+    [TestCase(3, "Map_102", "Map_101")]
+    [TestCase(3, "Map_118", "Map_117")]
+    [TestCase(3, "Map_201", "Map_201")]
+    [TestCase(4, "Map_118", "Map_118")]
+    public void CombatMapRenumberingIsAppliedOnce(int version, string before, string after)
+    {
+        var save = new GameSaveData
+        {
+            Version = version, Resume = new ResumeData { MapId = before },
+            Map = new MapRuntimeData { CurrentMapId = before }
+        };
+        save.Map.GeneratedNodes.Add(new GeneratedMapNodeData { MapId = before });
+        save.Map.VisitedMapIds.Add("118");
+        var normalize = typeof(SaveSystem).GetMethod("NormalizeSaveData", BindingFlags.NonPublic | BindingFlags.Static);
+        for (int i = 0; i < 2; i++) normalize.Invoke(null, new object[] { save, "Battle" });
+        Assert.That(save.Version, Is.EqualTo(4));
+        Assert.That(save.Resume.MapId, Is.EqualTo(after));
+        Assert.That(save.Map.CurrentMapId, Is.EqualTo(after));
+        Assert.That(save.Map.GeneratedNodes[0].MapId, Is.EqualTo(after));
+        Assert.That(save.Map.VisitedMapIds[0], Is.EqualTo("118"));
     }
 
     [TestCase("Map_01","Map_101")] [TestCase("Map_08","Map_108")]

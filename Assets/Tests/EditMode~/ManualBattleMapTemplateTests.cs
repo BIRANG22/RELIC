@@ -37,6 +37,35 @@ public sealed class ManualBattleMapTemplateTests
         finally { BattleRandom.Restore(original); }
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void EarlyEventRate_OnlyRestrictsRandomEarlyRooms(bool expedition)
+    {
+        var db = new EventDatabase();
+        db.Initialize(new[]
+        {
+            new EventData { EventId = "Event_04", EarlyLayerRate = "0" },
+            new EventData { EventId = "Event_08", EarlyLayerRate = "" }
+        });
+        var runtime = new MapRuntimeData { CurrentStage = "Stage1" };
+        if (expedition) runtime.ExpeditionRoute = new ExpeditionRouteState();
+        runtime.InitializeMapSeed(15);
+        var node = new GeneratedMapNodeData { Type = "Special", LayerIndex = 3 };
+        var pool = new[]
+        {
+            new MapData { MapId = "Map_204", EventId = "Event_04", Stage = "Stage1", Type = "Special", SpawnWeight = 1 },
+            new MapData { MapId = "Map_208", EventId = "Event_08", Stage = "Stage1", Type = "Special" }
+        };
+        MapData Draw() => MapRoomSelectionResolver.ResolveForVisit(node, runtime, pool, db);
+        Assert.That(Draw(), Is.SameAs(pool[1]));
+        node.LayerIndex = 4;
+        Assert.That(Draw(), Is.SameAs(pool[0]));
+        node.LayerIndex = 1;
+        node.MapId = pool[0].MapId;
+        node.IsMapIdOverride = true;
+        Assert.That(Draw(), Is.SameAs(pool[0]));
+    }
+
     [TestCase("Common")]
     [TestCase("Special")]
     public void SeededVisit_IsIndependentOfCombatDraws(string type)

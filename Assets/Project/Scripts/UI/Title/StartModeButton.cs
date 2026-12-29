@@ -19,15 +19,6 @@ public class StartModeButton : MonoBehaviour
         PlayClickSound();
         TitleManager.CloseTitleModePanelsInScene();
 
-        // 튜토리얼 도중 저장 후 타이틀로 돌아온 경우에는 게임 시작 버튼을
-        // 일반 탐사의 "탐사 진행" 버튼처럼 사용합니다. 저장된 튜토리얼 진행 상태를
-        // 그대로 불러와 BattleScene으로 복귀하며, 새 튜토리얼을 시작하거나 탐사를 포기하지 않습니다.
-        if (SaveSystem.Instance != null && SaveSystem.Instance.HasTutorialBattleContinueSave())
-        {
-            ContinueSavedTutorial();
-            return;
-        }
-
         ResetPreviousRunRuntimeState();
 
         if (GameManager.Instance == null || GameManager.Instance.StateMachine == null)
@@ -43,107 +34,7 @@ public class StartModeButton : MonoBehaviour
         }
 
         GameManager.Instance.Context.SelectedGameMode = gameMode;
-
-        // 튜토리얼 예약 여부에 따라 튜토리얼 전투 또는 로비로 진입합니다.
-        ContinueAfterIntro();
-    }
-
-    private void ContinueAfterIntro()
-    {
-        TutorialRoomDatabase roomDatabase = DataManager.Instance?.TutorialRoomDatabase;
-        if (roomDatabase != null && roomDatabase.ShouldStartRooms(TutorialSettings.ShouldPlayTutorial))
-        {
-            StartTutorialBattle();
-            return;
-        }
-
         EnterLobby();
-    }
-
-    /// <summary>
-    /// 전체 튜토리얼을 시작하고 첫 전투(Map_002)로 진입합니다.
-    /// 실제 시작되는 순간 옵션의 튜토리얼 예약값을 자동으로 OFF 처리합니다.
-    /// </summary>
-    public async void StartTutorialBattle()
-    {
-        if (isProcessing)
-            return;
-
-        isProcessing = true;
-
-        try
-        {
-            ResetPreviousRunRuntimeState();
-
-            if (GameManager.Instance == null || GameManager.Instance.StateMachine == null)
-            {
-                Debug.LogError("[StartModeButton] GameManager state machine is missing.", this);
-                return;
-            }
-
-            if (DataManager.Instance == null)
-            {
-                Debug.LogError("[StartModeButton] DataManager is missing.", this);
-                return;
-            }
-
-            GameManager.Instance.Context.SelectedGameMode = gameMode;
-
-            // 새 튜토리얼 시작 시 전투 진입 데이터만 준비합니다.
-            // 구형 BattleFirstTutorialController의 자동 실행 상태는 더 이상 사용하지 않습니다.
-
-            if (!TutorialBattleEntrySetup.TryPrepareFirstBattle(DataManager.Instance))
-            {
-                Debug.LogError("[StartModeButton] Failed to prepare tutorial battle 1.", this);
-                return;
-            }
-
-            LobbyBattleEntryResult entryResult = await LobbyBattleEntryService.EnterBattleAsync();
-            if (!entryResult.Succeeded)
-            {
-                Debug.LogError(
-                    $"[StartModeButton] Failed to enter tutorial battle 1. {entryResult.Error}",
-                    this);
-            }
-        }
-        finally
-        {
-            isProcessing = false;
-        }
-    }
-
-
-    private async void ContinueSavedTutorial()
-    {
-        if (isProcessing)
-            return;
-
-        if (SaveSystem.Instance == null ||
-            !SaveSystem.Instance.TryLoadBattleContinueProgress())
-        {
-            TitleManager.RefreshRunButtonsInScene();
-            Debug.LogWarning("[StartModeButton] Failed to load saved tutorial progress.", this);
-            return;
-        }
-
-        if (GameManager.Instance == null || GameManager.Instance.StateMachine == null)
-        {
-            Debug.LogWarning("[StartModeButton] GameManager is not ready.", this);
-            return;
-        }
-
-        isProcessing = true;
-
-        try
-        {
-            // 일반 탐사의 탐사 진행과 동일하게 저장된 Map/Battle/Resume 데이터를 복원한 뒤
-            // BattleScene으로 돌아갑니다. TutorialBattleEntrySetup으로 전투 1을 새로 만들지 않습니다.
-            await GameManager.Instance.StateMachine.ChangeState(GameStateType.Battle);
-        }
-        finally
-        {
-            isProcessing = false;
-        }
     }
 
     private async void EnterLobby()

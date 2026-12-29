@@ -93,12 +93,6 @@ public partial class OptionPanelUI : MonoBehaviour
     [SerializeField] private Button battlePresentationSpeedNextButton;
     [SerializeField] private TextMeshProUGUI battlePresentationSpeedLabel;
 
-    [Header("Tutorial")]
-    [SerializeField] private Button tutorialPreviousButton;
-    [SerializeField] private Button tutorialNextButton;
-    [SerializeField] private TMP_Text tutorialValueText;
-    [SerializeField] private string tutorialYesKey = "common.yes";
-    [SerializeField] private string tutorialNoKey = "common.no";
 
     [Header("Background Audio")]
     [SerializeField] private Button backgroundAudioPreviousButton;
@@ -189,7 +183,6 @@ public partial class OptionPanelUI : MonoBehaviour
         RefreshOptionHeadingLabelsWhenReady();
         BindTabButtons();
         RestoreActiveTab();
-        SyncTutorialToggleFromSettings();
         RefreshBattlePresentationSpeedLabel();
         RefreshTabLabels();
         RefreshShortcutRows();
@@ -257,7 +250,6 @@ public partial class OptionPanelUI : MonoBehaviour
     public void ShowGame()
     {
         ShowSingleContent(gameContent);
-        SyncTutorialToggleFromSettings();
         RefreshLanguageLabel();
     }
 
@@ -699,19 +691,13 @@ public partial class OptionPanelUI : MonoBehaviour
         if (resolutionPreviousButton != null) resolutionPreviousButton.onClick.AddListener(PreviousResolution);
         if (resolutionNextButton != null) resolutionNextButton.onClick.AddListener(NextResolution);
         Transform mode = FindChildByName(transform, "DisplayModeSelector");
-        Transform tutorial = FindChildByName(transform, "TutorialSelector");
         if (displayModePreviousButton == null) displayModePreviousButton = FindTabButton(mode, "LeftButton");
         if (displayModeNextButton == null) displayModeNextButton = FindTabButton(mode, "RightButton");
         if (displayModeValueText == null) displayModeValueText = FindSelectorText(mode);
-        if (tutorialPreviousButton == null) tutorialPreviousButton = FindTabButton(tutorial, "LeftButton");
-        if (tutorialNextButton == null) tutorialNextButton = FindTabButton(tutorial, "RightButton");
-        if (tutorialValueText == null) tutorialValueText = FindSelectorText(tutorial);
         frameRatePreviousButton?.onClick.AddListener(PreviousFrameRate);
         frameRateNextButton?.onClick.AddListener(NextFrameRate);
         if (displayModePreviousButton != null) displayModePreviousButton.onClick.AddListener(PreviousDisplayMode);
         if (displayModeNextButton != null) displayModeNextButton.onClick.AddListener(NextDisplayMode);
-        if (tutorialPreviousButton != null) tutorialPreviousButton.onClick.AddListener(CycleTutorial);
-        if (tutorialNextButton != null && tutorialNextButton != tutorialPreviousButton) tutorialNextButton.onClick.AddListener(CycleTutorial);
     }
 
     private void ProtectLanguageValueOwnership()
@@ -748,8 +734,6 @@ public partial class OptionPanelUI : MonoBehaviour
         frameRateNextButton?.onClick.RemoveListener(NextFrameRate);
         if (displayModePreviousButton != null) displayModePreviousButton.onClick.RemoveListener(PreviousDisplayMode);
         if (displayModeNextButton != null) displayModeNextButton.onClick.RemoveListener(NextDisplayMode);
-        if (tutorialPreviousButton != null) tutorialPreviousButton.onClick.RemoveListener(CycleTutorial);
-        if (tutorialNextButton != null) tutorialNextButton.onClick.RemoveListener(CycleTutorial);
     }
 
     private static readonly ResolutionManager.DisplayMode[] DisplayModes =
@@ -773,12 +757,6 @@ public partial class OptionPanelUI : MonoBehaviour
         RefreshFrameRateLabels();
         RefreshResolutionLabel();
         UpdateSaveOptionsButton();
-    }
-
-    public void CycleTutorial()
-    {
-        TutorialSettings.SetShouldPlayTutorial(!TutorialSettings.ShouldPlayTutorial);
-        SyncTutorialToggleFromSettings();
     }
 
     private void PreviousFrameRate() => CycleFrameRate(-1);
@@ -857,7 +835,6 @@ public partial class OptionPanelUI : MonoBehaviour
         RefreshDisplayModeLabels();
         RefreshFrameRateLabels();
         RefreshResolutionLabel();
-        SyncTutorialToggleFromSettings();
         RefreshBackgroundAudioLabel();
         RefreshOptionHeadingLabels();
         RefreshTabLabels();
@@ -878,10 +855,6 @@ public partial class OptionPanelUI : MonoBehaviour
         SetOptionHeading("SoundText", "ui.option.header.sound", "사운드");
         SetOptionHeading("Control_text", "ui.option.header.control", "조작");
         SetOptionHeading("ControlText", "ui.option.header.control", "조작");
-        SetOptionHeading("Tutorial_text", "ui.tutorialpanel.titletext.74198686", "튜토리얼");
-        SetOptionHeading("TutorialText", "ui.tutorialpanel.titletext.74198686", "튜토리얼");
-        // The instantiated Option prefab uses Back/Name/TutorialLabel.
-        SetOptionHeading("TutorialLabel", "ui.tutorialpanel.titletext.74198686", "튜토리얼");
     }
 
 
@@ -930,7 +903,6 @@ public partial class OptionPanelUI : MonoBehaviour
             RefreshDisplayModeLabels();
             RefreshFrameRateLabels();
             RefreshResolutionLabel();
-            SyncTutorialToggleFromSettings();
             RefreshBackgroundAudioLabel();
             RefreshTabLabels();
             RefreshShortcutRows();
@@ -1273,11 +1245,6 @@ public partial class OptionPanelUI : MonoBehaviour
     }
 
 
-    private void SyncTutorialToggleFromSettings()
-    {
-        bool enabled = TutorialSettings.ShouldPlayTutorial;
-        SetSelectorLabel(tutorialValueText, enabled ? tutorialYesKey : tutorialNoKey, enabled ? "예" : "아니오");
-    }
 
     private void RefreshBattlePresentationSpeedLabel()
     {

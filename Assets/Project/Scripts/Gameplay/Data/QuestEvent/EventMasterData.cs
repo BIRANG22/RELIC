@@ -12,6 +12,7 @@ namespace Relic.Gameplay.Data
         public string Title;
         public string Detail;
 
+        public string EarlyLayerRate;
         public int ChoiceOrder;
         public string ChoiceName;
         public string ChoiceDesc;
@@ -46,6 +47,7 @@ namespace Relic.Gameplay.Data
     [Serializable]
     public class EventDefinition
     {
+        public float EarlyLayerRate = 1f;
         public string EventId;
         public string EventName;
         public string Title;

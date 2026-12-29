@@ -815,8 +815,9 @@ public sealed class TutorialBattleSequence : MonoBehaviour
         }
         if (completeText != null)
         {
-            string key = string.IsNullOrWhiteSpace(step.CompleteTextKey) ? "tutorial.prompt.click_any" : step.CompleteTextKey;
-            completeText.text = GameLocalization.Get(key, step.CompleteTextKO ?? "아무 곳이나 클릭하여 계속");
+            string fallback = step.CompleteTextKO ?? "아무 곳이나 클릭하여 계속";
+            completeText.text = string.IsNullOrWhiteSpace(step.CompleteTextKey)
+                ? fallback : GameLocalization.Get(step.CompleteTextKey, fallback);
             completeText.gameObject.SetActive(false);
         }
         if (dialogRoot != null) dialogRoot.SetActive(true);

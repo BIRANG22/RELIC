@@ -44,9 +44,9 @@ public partial class OptionPanelUI
     public bool GamepadAdjustRow(GameObject selected, int direction, Action<Button> activate = null)
     {
         if (selected == null || direction == 0) return false;
-        Button[] previous = { tutorialPreviousButton, battlePresentationSpeedPreviousButton, languagePreviousButton, keyboardDeviceButton, vibrationPreviousButton,
+        Button[] previous = { battlePresentationSpeedPreviousButton, languagePreviousButton, keyboardDeviceButton, vibrationPreviousButton,
             resolutionPreviousButton, displayModePreviousButton, frameRatePreviousButton, backgroundAudioPreviousButton };
-        Button[] next = { tutorialNextButton, battlePresentationSpeedNextButton, languageNextButton, gamepadDeviceButton, vibrationNextButton,
+        Button[] next = { battlePresentationSpeedNextButton, languageNextButton, gamepadDeviceButton, vibrationNextButton,
             resolutionNextButton, displayModeNextButton, frameRateNextButton, backgroundAudioNextButton };
         for (int i = 0; i < previous.Length; i++)
         {
