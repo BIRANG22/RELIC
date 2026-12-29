@@ -112,6 +112,8 @@ public class LobbyMenuController : MonoBehaviour
             return;
         }
 
+        if (UIManager.Instance != null && UIManager.Instance.TryHideGuideIfOpen()) return;
+
         if (UIManager.Instance != null && UIManager.Instance.TryHideRecordIfOpen(true))
         {
             ClearSelectionIfInsideMenu();
