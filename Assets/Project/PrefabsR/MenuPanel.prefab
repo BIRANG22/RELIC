@@ -250,7 +250,7 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
   clickSoundId: ui.normal.click
@@ -509,7 +509,7 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
   clickSoundId: ui.normal.click
@@ -922,7 +922,7 @@ MonoBehaviour:
   followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
   clickSoundId: ui.normal.click
@@ -1377,8 +1377,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   guidePrefab: {fileID: 6942111799153602233, guid: 72b9e2d02a1661141abbde0869eb7c10, type: 3}
-  hoverSfx: ui.title.hover
-  clickSfx: ui.title.click
+  hoverSfx: ui.normal.hover
+  clickSfx: ui.normal.click
 --- !u!114 &813760307
 MonoBehaviour:
   m_ObjectHideFlags: 0
