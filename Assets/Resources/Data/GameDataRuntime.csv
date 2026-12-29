@@ -103,7 +103,7 @@ S_Ability_403,비호,Ability,Exclusive,Cost,PlayerParty,1,2,Char_04,FastBuff,1,,
 
 
 S_Core_101,수호의 기운,Core,Common,Cost,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor,6,1,3,Direction,Range_b_02,범위에 {E_Armor}를 {ValueRate1} 부여한다.
-S_Core_102,피의 갑주,Core,Common,Hp,Self,1,1,Char_01,Buff,0,,E_Armor,12,1,5,Direction,Range_Self,생명력을 {ResourceCostValue} 소모하고 {E_Armor}를 {ValueRate1} 얻는다.
+S_Core_102,피의 갑주,Core,Common,Hp,Self,1,1,Char_01,Buff,0,,E_Armor,12,1,5,Direction,Range_Self,자신에게 {E_Armor}를 {ValueRate1} 부여한다.
 S_Core_103,꼬리 쓸기,Core,Common,Cost,EnemyParty,1,1,Char_01,Attack,0,,E_Strike;E_Knockback,4;1,1;1,2,Direction,Range_10,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다."
 S_Core_104,갑주 파쇄,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Vulnerable,6;2,1;1,3,Direction,Range_11,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2} 부여한다."
 S_Core_105,가시 갑옷,Core,Rare,Cost,Self,1,2,Char_01,Buff,0,,E_Ward,3,1,3,Direction,Range_Self,자신에게 {E_Ward}를 {ValueRate1} 부여한다.
@@ -111,7 +111,7 @@ S_Core_106,전투의 기세,Core,Rare,Cost,PlayerParty,1,1,Char_01,Buff,0,,E_Smi
 S_Core_107,압도,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Weaken,6;1,1;1,3,Direction,Range_20,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Weaken}을 {ValueRate2} 부여한다."
 S_Core_108,생명의 가호,Core,Epic,Ulti,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor;E_Cure,4;2,1;1,1,Direction,Range_b_04,범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.
 S_Core_109,무모한 일격,Core,Epic,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_MissSelfDamage,16;8,1;1,4,Direction,Range_02,범위에 {ValueRate1}의 {E_Strike}를 준다. 적중 실패 시 {ValueRate2}의 {E_Strike}를 받는다.
-S_Core_110,갈증,Core,Epic,Hp,Self,1,2,Char_01,Buff,0,,E_Lifesteal;E_Boost,2;2,1;1,4,Direction,Range_Self,"생명력을 {ResourceCostValue} 소모하고 자신에게 {E_Lifesteal}을 {ValueRate1}, {E_Boost}을 {ValueRate2} 부여한다."
+S_Core_110,갈증,Core,Epic,Hp,Self,1,2,Char_01,Buff,0,,E_Lifesteal;E_Boost,2;2,1;1,4,Direction,Range_Self,"자신에게 {E_Lifesteal}을 {ValueRate1}, {E_Boost}을 {ValueRate2} 부여한다."
 S_Core_111,철갑 돌진,Core,Unique,Ulti,EnemyParty,1,2,Char_01,Attack,0,,E_Rush;E_ArmorStrike,1;1,1;1,2,Direction,Range_05,돌진하여 충돌한 적에게 보유한 {E_Armor}의 {E_Strike}를 준다.
 S_Core_112,핏빛 수확,Core,Unique,Cost,EnemyParty,1,3,Char_01,Attack,0,,E_Strike;E_ValueUpOnKill,6;2,1;1,5,Direction,Range_10,범위에 {ValueRate1}의 {E_Strike}를 준다. 처치한 적 하나당 피해량이 영구히 {ValueRate2} 증가한다.
 S_Core_201,간파,Core,Common,Cost,Self,1,1,Char_02,FastBuff,1,,E_Blindside,2,1,4,Direction,Range_Self,자신에게 {E_Blindside}을 {ValueRate1} 부여한다.
@@ -138,7 +138,7 @@ S_Core_309,독성증식,Core,Epic,Cost,EnemyParty,1,3,Char_03,Debuff,0,,E_Poison
 S_Core_310,니아의 불꽃,Core,Epic,Ulti,EnemyParty,1,2,Char_03,Debuff,0,,E_Bondage,1,1,2,Direction,Range_06,범위에 {E_Bondage}을 {ValueRate1} 부여한다.
 S_Core_311,니아의 속삭임,Core,Unique,Cost,PlayerParty,1,3,Char_03,Buff,1,,E_Swift,2,1,9,Direction,Range_Party,모든 아군에게 {E_Swift}을 {ValueRate1} 부여한다.
 S_Core_312,극성맹독,Core,Unique,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison;E_TriggerPoison,4;1,1;1,5,Direction,Range_24,범위에 {E_Poison}을 {ValueRate1} 부여한다. 적중한 대상의 {E_Poison}을 즉시 1회 발동한다.
-S_Core_401,희생,Core,Common,Hp,PlayerParty,1,2,Char_04,FastBuff,1,,E_Armor;E_Cure,5;2,1;1,4,Direction,Range_b_07,생명력을 {ResourceCostValue} 소모하여 범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.
+S_Core_401,희생,Core,Common,Hp,PlayerParty,1,2,Char_04,FastBuff,1,,E_Armor;E_Cure,5;2,1;1,4,Direction,Range_b_07,범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.
 S_Core_402,죄의 무게,Core,Common,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_Strike,9,1,3,Direction,Range_08,범위에 {ValueRate1}의 {E_Strike}를 준다.
 S_Core_403,고결한 의지,Core,Common,Cost,PlayerParty,1,1,Char_04,FastBuff,1,,E_Armor;E_Ward,4;1,1;1,3,Direction,Range_b_02,"범위에 {E_Armor}를 {ValueRate1}, {E_Ward}를 {ValueRate2} 부여한다."
 S_Core_404,신의 숨결,Core,Rare,Cost,Self,1,2,Char_04,Buff,0,,E_Karma;E_Cure,1;3,1;1,4,Direction,Range_Self,"자신의 {E_Karma}를 {ValueRate1}, 생명력을 {ValueRate2} 회복한다."

@@ -5478,7 +5478,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071480
-    m_Localized: Spend {ResourceCostValue} HP to gain {ValueRate1} {E_Armor}.
+    m_Localized: Grant yourself {ValueRate1} {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071481
@@ -5547,8 +5547,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071496
-    m_Localized: Spend {ResourceCostValue} HP to gain {ValueRate1} {E_Lifesteal}
-      and {ValueRate2} {E_Boost}.
+    m_Localized: Gain {ValueRate1} {E_Lifesteal} and {ValueRate2} {E_Boost}.
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071497
@@ -5779,8 +5778,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492349000265728
-    m_Localized: Spend {ResourceCostValue} HP to grant {ValueRate1} {E_Armor} and
-      restore {ValueRate2} HP to targets in the area.
+    m_Localized: Grant {ValueRate1} {E_Armor} and restore {ValueRate2} HP to targets
+      in the area.
     m_Metadata:
       m_Items: []
   - m_Id: 39492349000265729
