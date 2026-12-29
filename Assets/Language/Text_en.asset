@@ -5478,7 +5478,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071480
-    m_Localized: Spend {ResourceCostValue} HP to gain {ValueRate1} {E_Armor}.
+    m_Localized: Grant yourself {ValueRate1} {E_Armor}.
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071481
@@ -5547,8 +5547,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071496
-    m_Localized: Spend {ResourceCostValue} HP to gain {ValueRate1} {E_Lifesteal}
-      and {ValueRate2} {E_Boost}.
+    m_Localized: Gain {ValueRate1} {E_Lifesteal} and {ValueRate2} {E_Boost}.
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071497
@@ -5779,8 +5778,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492349000265728
-    m_Localized: Spend {ResourceCostValue} HP to grant {ValueRate1} {E_Armor} and
-      restore {ValueRate2} HP to targets in the area.
+    m_Localized: Grant {ValueRate1} {E_Armor} and restore {ValueRate2} HP to targets
+      in the area.
     m_Metadata:
       m_Items: []
   - m_Id: 39492349000265729
@@ -7442,11 +7441,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216002
-    m_Localized: The timeline shows planned actions for allies and mutants.
+    m_Localized: The timeline has 5 slots. Actions run in order from slot I to slot
+      V.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216003
-    m_Localized: Each turn has five slots, from I to V.
+    m_Localized: Each slot has 5 spaces.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216004
@@ -7454,24 +7454,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216005
-    m_Localized: Each slot has five spaces. Actions take up different amounts of
-      space.
+    m_Localized: "Each \u25C6 represents 1 space. Actions take 1\u20133 spaces."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216006
-    m_Localized: "Each filled \u25C6 on a Memory icon or tooltip represents one space."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216007
-    m_Localized: Action Order
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216008
-    m_Localized: End the turn to execute actions in order from slot I to V.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216009
-    m_Localized: An action in slot III happens before one in slot V.
+    m_Localized: <color=#E45A5A>Mutants</color> queue their actions first. Use the
+      remaining spaces for your <color=#528BDB>mercenaries</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216010
@@ -7479,12 +7467,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216011
-    m_Localized: Check when each mutant plans to move and attack.
+    m_Localized: Check which slots the mutant has reserved.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216012
-    m_Localized: Use its movement direction to predict where its next attack will
-      land.
+    m_Localized: Check queued actions to predict movement and attacks.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216013

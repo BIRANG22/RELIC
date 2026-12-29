@@ -33,6 +33,7 @@ namespace Relic.Gameplay.Data
         public MonsterPatternInfoDatabase MonsterPatternInfoDatabase { get; } = new();
         public RuneDatabase RuneDatabase { get; } = new();
         public ErosionDatabase ErosionDatabase { get; } = new();
+        public IReadOnlyList<GuidePageData> GuidePages { get; private set; } = Array.Empty<GuidePageData>();
         public TutorialDatabase TutorialDatabase { get; } = new();
 
         public void SetCharacterPrefabDatabase(CharacterPrefabDatabase db)
@@ -110,6 +111,7 @@ namespace Relic.Gameplay.Data
             var monsterSkills = MonsterSkillCsvLoader.Load(workbook);
             var runes = RuneCsvLoader.Load(workbook);
             var erosions = ErosionCsvLoader.Load(workbook);
+            GuidePages = GuidePageData.Load(workbook);
             var tutorials = TutorialCsvLoader.Load(workbook);
 
             InjectCharacterPrefabs(characters);

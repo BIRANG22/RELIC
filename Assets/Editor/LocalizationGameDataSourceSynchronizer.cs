@@ -9,7 +9,7 @@ public static class LocalizationGameDataSourceSynchronizer
     private static readonly string[] SheetNames =
     {
         "Character", "Monster", "SkillMaster", "MonsterSkill", "GridEffect", "Effect",
-        "Map", "BattleMap", "Event", "SkillRange", "Rune", "Relic", "Compound", "Item", "Erosion",
+        "Map", "BattleMap", "Event", "SkillRange", "Rune", "Relic", "Compound", "Item", "Erosion", "Guide",
     };
 
     public static readonly ReadOnlyCollection<string> ManagedSheets = Array.AsReadOnly(SheetNames);
@@ -131,6 +131,8 @@ public static class LocalizationGameDataSourceSynchronizer
     private static string BuildGameDataKey(string sheet, string stableId, IReadOnlyList<string> row,
         int choiceOrderColumn, string header)
     {
+        if (sheet == "Guide")
+            return LocalizationProjectScanner.BuildGuideKey(row, header);
         if (string.Equals(sheet, "Event", StringComparison.Ordinal) &&
             choiceOrderColumn >= 0 && LocalizationProjectScanner.IsEventChoiceField(header))
         {

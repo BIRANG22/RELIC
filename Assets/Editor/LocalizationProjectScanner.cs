@@ -276,6 +276,22 @@ public static class LocalizationProjectScanner
                Regex.IsMatch(trimmed, @"\{(?:E_[A-Za-z0-9_]+|ValueRate\d+)\}");
     }
 
+    public static string BuildGuideKey(IReadOnlyList<string> row, string header)
+    {
+        if (row.Count < 3 || string.IsNullOrWhiteSpace(row[1]) ||
+            !int.TryParse(row[2], out int page) || page < 1 || page > 4)
+            throw new InvalidDataException($"Invalid Guide tab or page for {row.FirstOrDefault()}.");
+
+        string field = header.Trim() switch
+        {
+            "제목" => "title",
+            "설명1" => "detail1",
+            "설명2" => "detail2",
+            _ => throw new InvalidDataException($"Unknown Guide field: {header}")
+        };
+        return Relic.Gameplay.Data.GuidePageData.Key(row[1], page, field);
+    }
+
     public static string BuildGameDataKey(string sheetName, string stableId, string header)
     {
         return GameLocalization.BuildDataKey(

@@ -103,7 +103,7 @@ S_Ability_403,비호,Ability,Exclusive,Cost,PlayerParty,1,2,Char_04,FastBuff,1,,
 
 
 S_Core_101,수호의 기운,Core,Common,Cost,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor,6,1,3,Direction,Range_b_02,범위에 {E_Armor}를 {ValueRate1} 부여한다.
-S_Core_102,피의 갑주,Core,Common,Hp,Self,1,1,Char_01,Buff,0,,E_Armor,12,1,5,Direction,Range_Self,생명력을 {ResourceCostValue} 소모하고 {E_Armor}를 {ValueRate1} 얻는다.
+S_Core_102,피의 갑주,Core,Common,Hp,Self,1,1,Char_01,Buff,0,,E_Armor,12,1,5,Direction,Range_Self,자신에게 {E_Armor}를 {ValueRate1} 부여한다.
 S_Core_103,꼬리 쓸기,Core,Common,Cost,EnemyParty,1,1,Char_01,Attack,0,,E_Strike;E_Knockback,4;1,1;1,2,Direction,Range_10,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다."
 S_Core_104,갑주 파쇄,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Vulnerable,6;2,1;1,3,Direction,Range_11,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2} 부여한다."
 S_Core_105,가시 갑옷,Core,Rare,Cost,Self,1,2,Char_01,Buff,0,,E_Ward,3,1,3,Direction,Range_Self,자신에게 {E_Ward}를 {ValueRate1} 부여한다.
@@ -111,7 +111,7 @@ S_Core_106,전투의 기세,Core,Rare,Cost,PlayerParty,1,1,Char_01,Buff,0,,E_Smi
 S_Core_107,압도,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Weaken,6;1,1;1,3,Direction,Range_20,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Weaken}을 {ValueRate2} 부여한다."
 S_Core_108,생명의 가호,Core,Epic,Ulti,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor;E_Cure,4;2,1;1,1,Direction,Range_b_04,범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.
 S_Core_109,무모한 일격,Core,Epic,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_MissSelfDamage,16;8,1;1,4,Direction,Range_02,범위에 {ValueRate1}의 {E_Strike}를 준다. 적중 실패 시 {ValueRate2}의 {E_Strike}를 받는다.
-S_Core_110,갈증,Core,Epic,Hp,Self,1,2,Char_01,Buff,0,,E_Lifesteal;E_Boost,2;2,1;1,4,Direction,Range_Self,"생명력을 {ResourceCostValue} 소모하고 자신에게 {E_Lifesteal}을 {ValueRate1}, {E_Boost}을 {ValueRate2} 부여한다."
+S_Core_110,갈증,Core,Epic,Hp,Self,1,2,Char_01,Buff,0,,E_Lifesteal;E_Boost,2;2,1;1,4,Direction,Range_Self,"자신에게 {E_Lifesteal}을 {ValueRate1}, {E_Boost}을 {ValueRate2} 부여한다."
 S_Core_111,철갑 돌진,Core,Unique,Ulti,EnemyParty,1,2,Char_01,Attack,0,,E_Rush;E_ArmorStrike,1;1,1;1,2,Direction,Range_05,돌진하여 충돌한 적에게 보유한 {E_Armor}의 {E_Strike}를 준다.
 S_Core_112,핏빛 수확,Core,Unique,Cost,EnemyParty,1,3,Char_01,Attack,0,,E_Strike;E_ValueUpOnKill,6;2,1;1,5,Direction,Range_10,범위에 {ValueRate1}의 {E_Strike}를 준다. 처치한 적 하나당 피해량이 영구히 {ValueRate2} 증가한다.
 S_Core_201,간파,Core,Common,Cost,Self,1,1,Char_02,FastBuff,1,,E_Blindside,2,1,4,Direction,Range_Self,자신에게 {E_Blindside}을 {ValueRate1} 부여한다.
@@ -138,7 +138,7 @@ S_Core_309,독성증식,Core,Epic,Cost,EnemyParty,1,3,Char_03,Debuff,0,,E_Poison
 S_Core_310,니아의 불꽃,Core,Epic,Ulti,EnemyParty,1,2,Char_03,Debuff,0,,E_Bondage,1,1,2,Direction,Range_06,범위에 {E_Bondage}을 {ValueRate1} 부여한다.
 S_Core_311,니아의 속삭임,Core,Unique,Cost,PlayerParty,1,3,Char_03,Buff,1,,E_Swift,2,1,9,Direction,Range_Party,모든 아군에게 {E_Swift}을 {ValueRate1} 부여한다.
 S_Core_312,극성맹독,Core,Unique,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison;E_TriggerPoison,4;1,1;1,5,Direction,Range_24,범위에 {E_Poison}을 {ValueRate1} 부여한다. 적중한 대상의 {E_Poison}을 즉시 1회 발동한다.
-S_Core_401,희생,Core,Common,Hp,PlayerParty,1,2,Char_04,FastBuff,1,,E_Armor;E_Cure,5;2,1;1,4,Direction,Range_b_07,생명력을 {ResourceCostValue} 소모하여 범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.
+S_Core_401,희생,Core,Common,Hp,PlayerParty,1,2,Char_04,FastBuff,1,,E_Armor;E_Cure,5;2,1;1,4,Direction,Range_b_07,범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.
 S_Core_402,죄의 무게,Core,Common,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_Strike,9,1,3,Direction,Range_08,범위에 {ValueRate1}의 {E_Strike}를 준다.
 S_Core_403,고결한 의지,Core,Common,Cost,PlayerParty,1,1,Char_04,FastBuff,1,,E_Armor;E_Ward,4;1,1;1,3,Direction,Range_b_02,"범위에 {E_Armor}를 {ValueRate1}, {E_Ward}를 {ValueRate2} 부여한다."
 S_Core_404,신의 숨결,Core,Rare,Cost,Self,1,2,Char_04,Buff,0,,E_Karma;E_Cure,1;3,1;1,4,Direction,Range_Self,"자신의 {E_Karma}를 {ValueRate1}, 생명력을 {ValueRate2} 회복한다."
@@ -1028,4 +1028,30 @@ Erosion_03_05,메마른 보급,Level03_5,3,0,Group_05,Exclusive,0,,,0,난이도 
 Erosion_03_06,뒤틀린 운명,Level03_6,3,3,Group_06,Exclusive,주사위 난이도 +2,DiceDifficultyAdd,2,1,주사위 판정 난이도가 2 증가한다.
 Erosion_03_07,유물 슬롯 잠금,Level03_7,3,3,Erosion_03_07,Independent,유물 슬롯 잠금,LockLastRelicSlot,1,1,캐릭터의 마지막 유물 슬롯이 잠긴다.
 Erosion_03_08,무거운 발걸음,Level03_8,3,3,Erosion_03_08,Independent,이동 마나 소모 +1,MoveFinalManaCostAdd,1,1,이동 시 최종 마나 소모량이 1 증가한다.
+
+# Guide
+가이드ID,탭,페이지,제목,설명1,설명2
+GuideId,Tab,Page,Title,Detail1,Detail2
+Guide_001,Timeline,1,타임라인의 구조,타임라인은 5개의 슬롯으로 구성됩니다. Ⅰ부터 Ⅴ까지 순서대로 행동을 실행합니다.,각 슬롯은 5개의 칸으로 구성됩니다.
+Guide_002,Timeline,2,슬롯의 구성,◆ 하나는 1칸을 뜻합니다. 행동에 따라 1~3칸을 차지합니다.,<color=#E45A5A>변이체</color>는 먼저 행동을 예약합니다. 남은 칸에 <color=#528BDB>용병</color>의 행동을 예약하세요.
+Guide_004,Timeline,3,행동 예측,변이체가 어느 슬롯에 예약했는지 확인하세요.,예약된 행동을 확인하여 이동과 공격을 예측하세요.
+Guide_005,Movement,1,캐릭터 선택,먼저 행동할 캐릭터를 선택하세요.,선택한 캐릭터의 기억과 남은 자원을 확인하세요.
+Guide_006,Movement,2,자동 이동,이동을 선택한 뒤 목적지를 클릭하세요.,목적지까지 최단 경로로 이동을 예약합니다.
+Guide_007,Movement,3,수동 이동,이동을 선택하고 마우스 왼쪽 버튼을 누른 채 원하는 경로를 그리세요.,함정을 피해 돌아갈 때 유용합니다.
+Guide_008,Movement,4,방향 전환,전환을 사용하면 캐릭터가 반대쪽을 바라봅니다.,기억을 예약하기 전에 방향과 적용 범위를 확인하세요.
+Guide_009,ActionPlanning,1,변이체 확인,변이체를 선택하면 사용할 수 있는 행동을 확인할 수 있습니다.,특성과 상태 효과도 함께 살펴보세요.
+Guide_010,ActionPlanning,2,기억 예약,"슬롯과 기억을 선택하고, 범위와 대상을 확인한 뒤 행동을 예약하세요.",턴을 종료하기 전까지 예약한 행동을 취소할 수 있습니다.
+Guide_011,Chains,1,이동과 공격,먼저 이동한 뒤 공격하면 멀리 있는 적에게 접근해 공격할 수 있습니다.,공격한 뒤 이동해 적과 거리를 벌릴 수도 있습니다.
+Guide_012,Chains,2,아군과의 연계,한 캐릭터가 아군을 강화하거나 변이체를 약화시키게 하세요.,효과가 적용된 뒤 다른 캐릭터가 공격하도록 순서를 정하세요.
+Guide_013,Chains,3,변이체 대응,변이체가 이동할 위치를 예측해 그곳에 공격을 예약하세요.,공격을 받을 것 같다면 앞선 슬롯에 이동을 예약해 피하세요.
+Guide_014,End,1,이번 턴,행동 예약을 마쳤다면 턴 종료를 선택하세요.,타임라인에 예약한 행동이 순서대로 실행됩니다.
+Guide_015,End,2,다음 턴,전투 결과를 확인하고 아군과 변이체의 위치를 살펴보세요.,남은 자원과 변이체의 다음 행동에 맞춰 새 계획을 세우세요.
+
+
+
+
+
+
+
+
 

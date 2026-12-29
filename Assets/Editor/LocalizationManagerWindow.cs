@@ -442,6 +442,11 @@ public sealed class LocalizationManagerWindow : EditorWindow
             LocalizeStringEvent localizer = text.GetComponent<LocalizeStringEvent>();
             string existingKey = runtimeLocalizer != null ? runtimeLocalizer.LocalizationKey : localizer != null
                 ? localizer.StringReference.TableEntryReference.Key : null;
+            // Guide page text is owned by GameData. Tab captions still belong to the prefab.
+            if (existingKey != null && existingKey.StartsWith("ui.guide.", StringComparison.Ordinal) &&
+                !existingKey.EndsWith(".tab", StringComparison.Ordinal) &&
+                text.GetComponentInParent<GuidePanelUI>(true) != null)
+                continue;
             if (LocalizationEditorSafetyPolicy.IsRetiredShopGoodsNameKey(existingKey))
                 continue; // Runtime-owned shop name: never create a static localization candidate.
             string generatedKey = LocalizationProjectScanner.BuildSuggestedKey(
@@ -749,6 +754,8 @@ public sealed class LocalizationManagerWindow : EditorWindow
         int choiceOrderColumn,
         string header)
     {
+        if (sheet == "Guide")
+            return LocalizationProjectScanner.BuildGuideKey(row, header);
         if (string.Equals(sheet, "Event", StringComparison.Ordinal) &&
             choiceOrderColumn >= 0 &&
             LocalizationProjectScanner.IsEventChoiceField(header))
