@@ -90,9 +90,9 @@ MonoBehaviour:
     - Prefab: {fileID: 1000000000000000001, guid: dd4885ea04c40a64c812f64ffa0e7587, type: 3}
       VisualObjectId: event9
       AnchorName: 
-      LocalPosition: {x: 4.74, y: 1.48, z: 0}
+      LocalPosition: {x: 3.78, y: 1.5, z: 0.55}
       LocalEulerAngles: {x: 0, y: 0, z: 0}
-      LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+      LocalScale: {x: 0.5, y: 0.5, z: 0.5}
       Active: 1
   - MapId: Map_210
     Spawns:
