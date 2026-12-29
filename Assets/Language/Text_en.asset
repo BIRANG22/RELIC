@@ -7442,11 +7442,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216002
-    m_Localized: The timeline shows planned actions for allies and mutants.
+    m_Localized: The timeline has 5 slots. Actions run in order from slot I to slot
+      V.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216003
-    m_Localized: Each turn has five slots, from I to V.
+    m_Localized: Each slot has 5 spaces.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216004
@@ -7454,24 +7455,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216005
-    m_Localized: Each slot has five spaces. Actions take up different amounts of
-      space.
+    m_Localized: "Actions take 1\u20133 spaces. Each \u25C6 on a Memory represents
+      1 space."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216006
-    m_Localized: "Each filled \u25C6 on a Memory icon or tooltip represents one space."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216007
-    m_Localized: Action Order
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216008
-    m_Localized: End the turn to execute actions in order from slot I to V.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216009
-    m_Localized: An action in slot III happens before one in slot V.
+    m_Localized: <color=#E45A5A>Mutants</color> queue their actions first. Use the
+      remaining spaces for your <color=#528BDB>allies</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216010

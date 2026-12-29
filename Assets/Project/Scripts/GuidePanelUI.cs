@@ -2,6 +2,10 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using Relic.Gameplay.Data;
+using TMPro;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public sealed class GuidePanelUI : MonoBehaviour
 {
@@ -14,6 +18,7 @@ public sealed class GuidePanelUI : MonoBehaviour
         [Tooltip("직계 자식 하나가 한 페이지입니다. 순서대로 최대 4개까지 표시합니다.")]
         public Transform pages;
         public VideoClip clip;
+        [System.NonSerialized] public readonly System.Collections.Generic.List<GuidePageData> rows = new();
     }
 
     [SerializeField] private Tab[] tabs;
@@ -27,7 +32,8 @@ public sealed class GuidePanelUI : MonoBehaviour
 
     public int TabIndex { get; private set; }
     public int PageIndex { get; private set; }
-    private int PageCount => Mathf.Min(tabs[TabIndex].pages.childCount, dots.Length);
+    private bool hasGuideData;
+    private int PageCount => Mathf.Min(hasGuideData ? tabs[TabIndex].rows.Count : tabs[TabIndex].pages.childCount, dots.Length);
     private Coroutine transition;
     private VideoClip activeClip;
 
@@ -43,6 +49,8 @@ public sealed class GuidePanelUI : MonoBehaviour
 
     private void OnEnable()
     {
+        BindPages();
+        LocalizationRuntimeRefreshCoordinator.LocaleTableReady += RefreshPageText;
         TabIndex = PageIndex = 0;
         RefreshTabColors();
         ApplySelection();
@@ -50,8 +58,66 @@ public sealed class GuidePanelUI : MonoBehaviour
         screen.color = Color.white;
     }
 
+    private void BindPages()
+    {
+        var pages = DataManager.Instance?.GuidePages;
+        hasGuideData = pages != null && pages.Count > 0;
+        if (!hasGuideData) return;
+
+        foreach (Tab tab in tabs)
+        {
+            tab.rows.Clear();
+            foreach (GuidePageData row in pages)
+            {
+                if (!string.Equals(tab.title, row.Tab, System.StringComparison.OrdinalIgnoreCase)) continue;
+                tab.rows.Add(row);
+                // New pages reuse the layout, but must not inherit another page's illustrations.
+                while (tab.pages.childCount < row.Page)
+                {
+                    Transform copy = Instantiate(tab.pages.GetChild(0), tab.pages, false);
+                    copy.name = $"Page{tab.pages.childCount:00}";
+                    copy.gameObject.SetActive(false);
+                    copy.Find("Image01")?.gameObject.SetActive(false);
+                    copy.Find("Image02")?.gameObject.SetActive(false);
+                }
+            }
+        }
+    }
+
+    private void RefreshPageText(Locale locale)
+    {
+        if (!hasGuideData || PageIndex >= PageCount) return;
+        Tab tab = tabs[TabIndex];
+        GuidePageData row = tab.rows[PageIndex];
+        Transform page = tab.pages.GetChild(row.Page - 1);
+        TMP_Text number = page.Find("PageNumber")?.GetComponent<TMP_Text>();
+        if (number != null) number.text = (PageIndex + 1).ToString("D2");
+        SetText("Title", "title", row.Title);
+        SetText("Detail01", "detail1", row.Detail1);
+        SetText("Detail02", "detail2", row.Detail2);
+
+        void SetText(string child, string field, string source)
+        {
+            TMP_Text label = page.Find(child)?.GetComponent<TMP_Text>();
+            if (label == null) return;
+            LocalizedTMPText.ProtectDynamicOwnership(label);
+            string value = source ?? string.Empty;
+            if (value.Length > 0 && locale != null && !locale.Identifier.Code.StartsWith("ko", System.StringComparison.OrdinalIgnoreCase))
+                value = GameLocalization.GetForLocale(GuidePageData.Key(row.Tab, row.Page, field), value, locale);
+            if (field != "title" && !string.IsNullOrWhiteSpace(value))
+            {
+                if (!value.Contains("<"))
+                    value = System.Text.RegularExpressions.Regex.Replace(value, @"[0-9]+", "<color=#FFC978>$&</color>");
+                value = "•<indent=1em>" + value + "</indent>";
+            }
+            LocaleTMPFontGuard.PrepareLocalized(label, locale, value);
+            label.text = value;
+        }
+    }
+
     private void OnDisable()
     {
+        LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= RefreshPageText;
         if (transition != null) StopCoroutine(transition);
         transition = null;
         player.Stop();
@@ -137,12 +203,14 @@ public sealed class GuidePanelUI : MonoBehaviour
 
     private void ApplySelection()
     {
+        int selected = !hasGuideData ? PageIndex : PageCount > 0 ? tabs[TabIndex].rows[PageIndex].Page - 1 : -1;
+        RefreshPageText(LocalizationSettings.SelectedLocale);
         for (int i = 0; i < tabs.Length; i++)
         {
             Transform root = tabs[i].pages;
             if (i == TabIndex)
                 for (int j = 0; j < root.childCount; j++)
-                    root.GetChild(j).gameObject.SetActive(j == PageIndex);
+                    root.GetChild(j).gameObject.SetActive(j == selected);
             root.gameObject.SetActive(i == TabIndex);
         }
 
