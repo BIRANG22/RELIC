@@ -115,6 +115,53 @@ public class ButtonAnimationCoroutine :
         ForceClearState(false);
     }
 
+    [Header("Menu Panel")]
+    [SerializeField] private Graphic menuBack;
+    [SerializeField] private TMPro.TMP_Text menuLabel;
+    [SerializeField] private RectTransform menuLeftArrow;
+    [SerializeField] private RectTransform menuRightArrow;
+    [SerializeField, Min(0f)] private float menuArrowGap = 8f;
+    private float menuFade;
+
+    private void SetMenuFade(float progress)
+    {
+        menuFade = progress;
+        if (menuBack == null) return;
+        bool visible = progress > 0f;
+        if (menuBack.gameObject.activeSelf != visible)
+            menuBack.gameObject.SetActive(visible);
+        menuBack.canvasRenderer.SetAlpha(Mathf.SmoothStep(0f, 1f, progress));
+    }
+
+    private void AlignMenuArrows(TMPro.TMP_TextInfo info)
+    {
+        if (menuLeftArrow == null || menuRightArrow == null) return;
+
+        float left = float.PositiveInfinity;
+        float right = float.NegativeInfinity;
+        for (int i = 0; i < info.characterCount; i++)
+        {
+            var ch = info.characterInfo[i];
+            if (!ch.isVisible) continue;
+            left = Mathf.Min(left, ch.bottomLeft.x);
+            right = Mathf.Max(right, ch.topRight.x);
+        }
+        if (left > right) return;
+
+        // TMP vertices are local to the label. Keep the authored vertical alignment.
+        PositionMenuArrow(menuLeftArrow, left, -1f);
+        PositionMenuArrow(menuRightArrow, right, 1f);
+    }
+
+    private void PositionMenuArrow(RectTransform arrow, float edge, float side)
+    {
+        Vector3 point = menuLabel.rectTransform.TransformPoint(new Vector3(edge, 0f, 0f));
+        Vector3 pos = arrow.localPosition;
+        float halfWidth = arrow.rect.width * Mathf.Abs(arrow.localScale.x) * 0.5f;
+        pos.x = arrow.parent.InverseTransformPoint(point).x + side * (menuArrowGap + halfWidth);
+        arrow.localPosition = pos;
+    }
+
     private bool isMenuPanelButton;
     private Graphic[] menuGraphics;
 
@@ -144,6 +191,12 @@ public class ButtonAnimationCoroutine :
     private void OnEnable()
     {
         isMenuPanelButton = IsInsideMenuPanel();
+        SetMenuFade(0f);
+        if (menuLabel != null)
+        {
+            menuLabel.OnPreRenderText += AlignMenuArrows;
+            AlignMenuArrows(menuLabel.textInfo);
+        }
         ResolveHoverHitArea();
         CacheOriginValuesIfNeeded();
         CacheHoverRotationOriginIfNeeded();
@@ -166,6 +219,14 @@ public class ButtonAnimationCoroutine :
         }
 
         wasBlocked = isBlocked;
+
+        if (menuBack != null)
+        {
+            float target = !isBlocked && (isPointerInside || modalHighlight) ? 1f : 0f;
+            if (menuFade != target)
+                SetMenuFade(hoverDuration <= 0f ? target :
+                    Mathf.MoveTowards(menuFade, target, Time.unscaledDeltaTime / hoverDuration));
+        }
 
         if (GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer)
         {
@@ -198,6 +259,9 @@ public class ButtonAnimationCoroutine :
 
     private void OnDisable()
     {
+        if (menuLabel != null)
+            menuLabel.OnPreRenderText -= AlignMenuArrows;
+        SetMenuFade(0f);
         if (pressOnlyResetCoroutine != null)
         {
             StopCoroutine(pressOnlyResetCoroutine);
