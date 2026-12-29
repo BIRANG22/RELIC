@@ -24,7 +24,7 @@ namespace Relic.Gameplay.Data
                     !gridEffects.TryGet(id, out GridEffectData effect) || effect == null)
                     return match.Value;
 
-                return $"<link=\"gridicon:{id}\"><u><color=#FFFFFF>{GridEffectName(effect)}</color></u></link>";
+                return $"<color=#FFFFFF>{GridEffectName(effect)}</color>";
             });
         }
 

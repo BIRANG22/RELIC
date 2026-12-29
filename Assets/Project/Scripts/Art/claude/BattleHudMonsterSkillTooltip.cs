@@ -63,7 +63,7 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
         UpdatePosition();
         var tooltips = UnitStatusEffectTooltipUI.GetOrCreate();
         LobbySlotTooltipPosition.ShowLinkedEffects(rectTransform, GetBackRect(), descriptionText,
-            tooltips != null ? tooltips.StatusItemPrefab : null, linkedSkillItems, includeGridEffects: true);
+            tooltips != null ? tooltips.StatusItemPrefab : null, linkedSkillItems);
     }
 
     public void HideFrom(RectTransform sourceRect)

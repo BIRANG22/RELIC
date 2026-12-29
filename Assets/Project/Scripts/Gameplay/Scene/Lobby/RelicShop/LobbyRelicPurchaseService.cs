@@ -10,7 +10,8 @@ public enum LobbyRelicPurchaseFailure
     UnknownRarity,
     AlreadyOwned,
     PurchaseLimitReached,
-    InsufficientBlueDustium
+    InsufficientBlueDustium,
+    Undiscovered
 }
 
 public readonly struct LobbyRelicPurchaseCommand
@@ -55,7 +56,8 @@ public sealed class LobbyRelicPurchaseService
     public LobbyRelicPurchaseResult Execute(
         LobbyRelicPurchaseCommand command,
         LobbyRuntimeData runtime,
-        IEnumerable<CharacterRuntimeData> characters = null)
+        IEnumerable<CharacterRuntimeData> characters = null,
+        System.Func<string, bool> isDiscovered = null)
     {
         string relicId = command.RelicId?.Trim();
         if (runtime == null || string.IsNullOrEmpty(relicId))
@@ -73,6 +75,9 @@ public sealed class LobbyRelicPurchaseService
 
         if (ownedRelicIds.Count >= LobbyRelicShopPurchaseLimit.MaxOwnedRelics)
             return Fail(relicId, LobbyRelicPurchaseFailure.PurchaseLimitReached, price);
+
+        if (!LobbyRelicOfferService.IsUnlocked(relic, isDiscovered))
+            return Fail(relicId, LobbyRelicPurchaseFailure.Undiscovered, price);
 
         if (runtime.BlueDustium < price)
             return Fail(relicId, LobbyRelicPurchaseFailure.InsufficientBlueDustium, price);
