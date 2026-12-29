@@ -1,11 +1,13 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
-// 타이틀 화면이 나타나면 검(dustium2)이 오른쪽 위에서 날아와 제자리에 내리꽂히는 연출입니다.
-// 꽂히는 순간 글자 로고(dustium1, dustium3)가 짧게 흔들립니다.
+// 타이틀 화면이 나타나면 검(dustium_mark)이 오른쪽 위에서 날아와 제자리에 내리꽂히는 연출입니다.
+// 꽂히는 순간 글자 로고(dustium_logo, dustium_front)가 짧게 흔들립니다.
+// 로고(자식 이미지)를 누르면 검이 다시 꽂힙니다. 패드는 오른쪽 스틱 포인터로 누릅니다.
 // 최종 위치는 씬에 배치된 위치를 그대로 사용합니다.
 [DisallowMultipleComponent]
-public sealed class TitleSwordDropIntro : MonoBehaviour
+public sealed class TitleSwordDropIntro : MonoBehaviour, IPointerClickHandler
 {
     [Header("대상")]
     [Tooltip("내리꽂힐 검 이미지입니다.")]
@@ -23,12 +25,6 @@ public sealed class TitleSwordDropIntro : MonoBehaviour
     [Tooltip("가속 정도입니다. 클수록 끝에서 더 빨라집니다.")]
     [SerializeField, Range(1f, 5f)] private float acceleration = 2f;
 
-    [Header("꽂힘")]
-    [Tooltip("최종 위치보다 더 깊이 박히는 거리입니다.")]
-    [SerializeField, Min(0f)] private float overshoot = 14f;
-    [Tooltip("깊이 박힌 뒤 제자리로 돌아오는 시간(초)입니다.")]
-    [SerializeField, Min(0.01f)] private float settleDuration = 0.2f;
-
     [Header("글자 흔들림")]
     [Tooltip("흔들리는 거리입니다. 0이면 흔들리지 않습니다.")]
     [SerializeField, Min(0f)] private float shakeDistance = 8f;
@@ -43,6 +39,7 @@ public sealed class TitleSwordDropIntro : MonoBehaviour
 
     private Vector2 swordRest;
     private Vector2[] shakeRests;
+    private bool isPlaying;
 
     private void Awake()
     {
@@ -62,46 +59,62 @@ public sealed class TitleSwordDropIntro : MonoBehaviour
         if (sword == null)
             return;
 
+        Play(true);
+    }
+
+    // 자식 로고 이미지가 받은 클릭이 여기로 올라옵니다. 꽂히는 중에는 무시합니다.
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (sword == null || isPlaying || eventData.button != PointerEventData.InputButton.Left)
+            return;
+
+        Play(false);
+    }
+
+    private void Play(bool isIntro)
+    {
+        isPlaying = true;
         sword.anchoredPosition = swordRest + startOffset;
-        StartCoroutine(PlayRoutine());
+        StartCoroutine(PlayRoutine(isIntro));
     }
 
     private void OnDisable()
     {
         StopAllCoroutines();
+        isPlaying = false;
         RestoreAll();
     }
 
-    private IEnumerator PlayRoutine()
+    private IEnumerator PlayRoutine(bool isIntro)
     {
-        // 다른 씬에서 돌아올 때는 전환 화면이 걷힌 뒤에 시작합니다.
-        float waited = 0f;
-        while (waited < MaxTransitionWait && IsCoveredByTransition())
+        if (isIntro)
         {
-            waited += Time.unscaledDeltaTime;
-            yield return null;
+            // 다른 씬에서 돌아올 때는 전환 화면이 걷힌 뒤에 시작합니다.
+            float waited = 0f;
+            while (waited < MaxTransitionWait && IsCoveredByTransition())
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            for (float t = 0f; t < startDelay; t += FrameTime())
+                yield return null;
         }
 
-        for (float t = 0f; t < startDelay; t += FrameTime())
-            yield return null;
-
         Vector2 from = swordRest + startOffset;
-        Vector2 direction = -startOffset.normalized;
-        Vector2 deepest = swordRest + direction * overshoot;
-
         for (float t = 0f; t < dropDuration; t += FrameTime())
         {
             float eased = Mathf.Pow(t / dropDuration, acceleration);
-            sword.anchoredPosition = Vector2.LerpUnclamped(from, deepest, eased);
+            sword.anchoredPosition = Vector2.LerpUnclamped(from, swordRest, eased);
             yield return null;
         }
 
-        float impactDuration = Mathf.Max(settleDuration, shakeDuration);
-        for (float t = 0f; t < impactDuration; t += FrameTime())
-        {
-            float settle = Mathf.SmoothStep(0f, 1f, t / settleDuration);
-            sword.anchoredPosition = Vector2.Lerp(deepest, swordRest, settle);
+        // 제자리에 닿는 순간 그대로 멈춥니다.
+        sword.anchoredPosition = swordRest;
 
+        Vector2 direction = -startOffset.normalized;
+        for (float t = 0f; t < shakeDuration; t += FrameTime())
+        {
             float progress = Mathf.Clamp01(t / shakeDuration);
             float fade = (1f - progress) * (1f - progress);
             float wave = Mathf.Cos(progress * shakeCount * 2f * Mathf.PI);
@@ -110,6 +123,7 @@ public sealed class TitleSwordDropIntro : MonoBehaviour
         }
 
         RestoreAll();
+        isPlaying = false;
     }
 
     private static bool IsCoveredByTransition()
