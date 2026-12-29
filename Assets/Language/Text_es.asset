@@ -7509,12 +7509,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216002
-    m_Localized: "La l\xEDnea temporal muestra las acciones previstas de aliados
-      y mutantes."
+    m_Localized: "La l\xEDnea temporal tiene 5 espacios. Las acciones se ejecutan
+      en orden del I al V."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216003
-    m_Localized: Cada turno tiene cinco espacios, del I al V.
+    m_Localized: Cada espacio tiene 5 casillas.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216004
@@ -7522,26 +7522,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216005
-    m_Localized: "Cada espacio tiene cinco casillas. Cada acci\xF3n ocupa una cantidad
-      distinta."
+    m_Localized: "Cada acci\xF3n ocupa de 1 a 3 casillas. Cada \u25C6 del recuerdo
+      equivale a 1 casilla."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216006
-    m_Localized: "Cada \u25C6 relleno del icono o la descripci\xF3n de un recuerdo
-      equivale a una casilla."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216007
-    m_Localized: "Orden de acci\xF3n"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216008
-    m_Localized: Al terminar el turno, se ejecutan las acciones del espacio I al
-      V.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216009
-    m_Localized: Las acciones del espacio III se ejecutan antes que las del V.
+    m_Localized: Los <color=#E45A5A>mutantes</color> reservan primero. Usa las casillas
+      libres para las acciones de tus <color=#528BDB>aliados</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216010
