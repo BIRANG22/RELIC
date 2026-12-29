@@ -40,13 +40,17 @@ public static class BattleVfxAudioUtility
         GameObject vfx,
         GameObject sourcePrefab,
         MonoBehaviour coroutineHost,
-        bool allowPlayOncePerActionCues = true)
+        bool allowPlayOncePerActionCues = true,
+        bool playSfx = true)
     {
-        PlayDatabaseVfxSfx(
-            vfx,
-            sourcePrefab,
-            coroutineHost,
-            allowPlayOncePerActionCues);
+        if (playSfx)
+        {
+            PlayDatabaseVfxSfx(
+                vfx,
+                sourcePrefab,
+                coroutineHost,
+                allowPlayOncePerActionCues);
+        }
 
         if (vfx == null)
             return;

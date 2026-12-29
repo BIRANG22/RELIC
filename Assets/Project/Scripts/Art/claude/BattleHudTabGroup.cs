@@ -45,6 +45,9 @@ public class BattleHudTabGroup : MonoBehaviour
     [Tooltip("선택불가(Clickable이 꺼진) 탭이 앞에 있지 않을 때의 아이콘 색입니다. 앞으로 나오면 원래 색으로 돌아갑니다.")]
     [SerializeField] private Color unclickableIconColor = new Color32(0x55, 0x55, 0x55, 0xFF);
 
+    [Tooltip("탭 버튼을 누를 때(마우스/패드) 재생할 소리입니다. 탭이 자동으로 바뀔 때는 재생하지 않습니다.")]
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string tabClickSfxId = AudioIds.Sfx.NormalButtonClick;
+
     private CanvasGroup[] rootGroups;
     private CanvasGroup[] buttonGroups;
     private Color[] backOriginalColors;
@@ -78,6 +81,7 @@ public class BattleHudTabGroup : MonoBehaviour
                 tabs[i].button.onClick.AddListener(() =>
                 {
                     if (Locked && index != currentIndex) return;
+                    AudioManager.Instance?.PlaySfx(tabClickSfxId);
                     if (TryGetComponent(out BattleHudMonsterTabController monsters) &&
                         monsters.TryHandleTabClick(index)) return;
                     Show(index);

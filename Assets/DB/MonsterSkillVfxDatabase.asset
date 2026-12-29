@@ -1424,7 +1424,7 @@ MonoBehaviour:
   - MonsterId: Mon_11
     SkillId: S_Monster_33
     prepareVfx:
-      prefab: {fileID: 0}
+      prefab: {fileID: 7504876253414955642, guid: 6c96fe66d3d5321458160c40faa279bb, type: 3}
       flipType: 0
       renderMode: 2
       proxyBlendMode: 0
@@ -1439,7 +1439,7 @@ MonoBehaviour:
       proxySortingWorldYOffset: 0
       proxyYMultiplier: 100
     vfx:
-      prefab: {fileID: 7504876253414955642, guid: 6c96fe66d3d5321458160c40faa279bb, type: 3}
+      prefab: {fileID: 0}
       flipType: 2
       renderMode: 2
       proxyBlendMode: 0

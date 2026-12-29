@@ -54,7 +54,7 @@ MonoBehaviour:
   - targetObject: {fileID: 4985957275734634055}
     revealTime: 0
     useMoveAfterReveal: 1
-    moveDelay: 2
+    moveDelay: 3.55
     moveTargetLocalPosition: {x: -1800, y: 400, z: 0}
     moveDuration: 0.5
     revealSoundId: 
@@ -66,7 +66,7 @@ MonoBehaviour:
   - targetObject: {fileID: 6758544617437262984}
     revealTime: 1
     useMoveAfterReveal: 1
-    moveDelay: 1
+    moveDelay: 2.55
     moveTargetLocalPosition: {x: 1800, y: -400, z: 0}
     moveDuration: 0.5
     revealSoundId: 
@@ -79,7 +79,7 @@ MonoBehaviour:
   objectsToActivateAfterFinish: []
   hideFinishObjectsOnAwake: 1
   hideFinishObjectsOnPlay: 1
-  finalHoldTime: 1
+  finalHoldTime: 0
   hideRevealTargetsAfterFinish: 1
   disableSequenceObjectAfterFinish: 0
   hideRevealTargetsOnAwake: 1

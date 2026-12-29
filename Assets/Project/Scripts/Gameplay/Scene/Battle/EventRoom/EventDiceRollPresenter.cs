@@ -31,9 +31,6 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
     [Header("Auto Close After Result")]
     [SerializeField, Min(0f)] private float resultAutoCloseDelay = 0.5f;
 
-    [Header("Presenter Fade")]
-    [SerializeField, Min(0.01f)] private float presenterFadeDuration = 0.2f;
-
     [Header("Animation")]
     [SerializeField] private Animator animator;
     [SerializeField] private string rollTriggerName = "Roll";
@@ -46,10 +43,6 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
     [SerializeField, Min(0f)] private float rollSfxVolumeMultiplier = 1f;
 
     private Coroutine rollRoutine;
-    private Coroutine presenterFadeRoutine;
-    // RollButton을 제외한 직계 자식의 원래 위치와 크기. 등장/퇴장 스케일 연출에만 쓴다.
-    private List<(Transform target, Vector3 position, Vector3 scale)> scaledChildren;
-    [SerializeField, Range(0.5f, 1f)] private float hiddenScaleRatio = 0.85f;
     private CanvasGroup rollButtonCanvasGroup;
     private CanvasGroup presenterCanvasGroup;
     private InteractiveState interactiveState = InteractiveState.Hidden;
@@ -85,12 +78,6 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (presenterFadeRoutine != null)
-        {
-            StopCoroutine(presenterFadeRoutine);
-            presenterFadeRoutine = null;
-        }
-
         UnbindRollButton();
     }
 
@@ -107,7 +94,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         EnsurePresenterCanvasGroup();
         NormalizeDiceImageLayout();
         ForceLayoutRefresh();
-        SetPresenterVisibility(0f);
+        SetPresenterVisibility(false);
         BindRollButton();
         EnsureRollButtonCanvasGroup();
         // 비활성 Presenter가 Continue에서 처음 켜지면 Awake의 hideOnAwake가 다시 끌 수 있다.
@@ -123,7 +110,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         Action rollStarted = null)
     {
         PrepareForInteractiveUse();
-        BeginPresenterFadeIn();
+        SetPresenterVisibility(true);
         BindRollButton();
 
         if (rollRoutine != null)
@@ -153,7 +140,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         Action rollStarted = null)
     {
         PrepareForInteractiveUse();
-        BeginPresenterFadeIn();
+        SetPresenterVisibility(true);
         BindRollButton();
 
         if (rollRoutine != null)
@@ -204,12 +191,6 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     public void HideImmediate()
     {
-        if (presenterFadeRoutine != null)
-        {
-            StopCoroutine(presenterFadeRoutine);
-            presenterFadeRoutine = null;
-        }
-
         if (rollRoutine != null)
         {
             StopCoroutine(rollRoutine);
@@ -223,7 +204,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         pendingRollStartedAction = null;
         HideRollAction();
         interactiveState = InteractiveState.Hidden;
-        SetPresenterVisibility(0f);
+        SetPresenterVisibility(false);
         gameObject.SetActive(false);
     }
 
@@ -275,13 +256,8 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
 
     private IEnumerator AutoCloseAfterResultRoutine()
     {
-        if (presenterFadeRoutine != null)
-            yield return presenterFadeRoutine;
-
         if (resultAutoCloseDelay > 0f)
             yield return new WaitForSecondsRealtime(resultAutoCloseDelay);
-
-        yield return FadePresenter(1f, 0f);
 
         Action confirmed = pendingConfirmAction;
         pendingConfirmAction = null;
@@ -290,7 +266,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         interactiveState = InteractiveState.Hidden;
         rollRoutine = null;
 
-        SetPresenterVisibility(0f);
+        SetPresenterVisibility(false);
         gameObject.SetActive(false);
         confirmed?.Invoke();
     }
@@ -637,7 +613,7 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
         EnsurePresenterCanvasGroup();
         NormalizeDiceImageLayout();
         ForceLayoutRefresh();
-        BeginPresenterFadeIn();
+        SetPresenterVisibility(true);
     }
 
     private void EnsurePresenterCanvasGroup()
@@ -649,70 +625,12 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
             presenterCanvasGroup = gameObject.AddComponent<CanvasGroup>();
     }
 
-    private void BeginPresenterFadeIn()
+    // 주사위창은 크기 변화나 페이드 없이 바로 나타나고 사라진다.
+    private void SetPresenterVisibility(bool visible)
     {
         EnsurePresenterCanvasGroup();
-        if (presenterCanvasGroup == null)
-            return;
-
-        if (presenterFadeRoutine != null)
-        {
-            StopCoroutine(presenterFadeRoutine);
-            presenterFadeRoutine = null;
-        }
-
-        SetPresenterVisibility(0f);
-        presenterFadeRoutine = StartCoroutine(FadePresenter(0f, 1f));
-    }
-
-    private IEnumerator FadePresenter(float from, float to)
-    {
-        float duration = Mathf.Max(0.01f, presenterFadeDuration);
-        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
-        {
-            SetPresenterVisibility(Mathf.SmoothStep(from, to, elapsed / duration));
-            yield return null;
-        }
-
-        SetPresenterVisibility(to);
-        presenterFadeRoutine = null;
-    }
-
-    private void SetPresenterVisibility(float alpha)
-    {
-        EnsurePresenterCanvasGroup();
-        if (presenterCanvasGroup == null)
-            return;
-
-        presenterCanvasGroup.alpha = Mathf.Clamp01(alpha);
-        ApplyContentScale(Mathf.Lerp(hiddenScaleRatio, 1f, alpha));
-    }
-
-    // 패널 중심을 기준으로 내용만 확대/축소하고, RollButton은 제자리에 둔다.
-    private void ApplyContentScale(float ratio)
-    {
-        // 비활성 패널은 Awake 전에 HideImmediate가 호출될 수 있다.
-        if (scaledChildren == null)
-        {
-            EnsureReferences();
-            scaledChildren = new List<(Transform target, Vector3 position, Vector3 scale)>();
-            foreach (Transform child in transform)
-            {
-                if (rollButton != null && rollButton.transform.IsChildOf(child))
-                    continue;
-
-                scaledChildren.Add((child, child.localPosition, child.localScale));
-            }
-        }
-
-        foreach ((Transform target, Vector3 position, Vector3 scale) in scaledChildren)
-        {
-            if (target == null)
-                continue;
-
-            target.localPosition = position * ratio;
-            target.localScale = scale * ratio;
-        }
+        if (presenterCanvasGroup != null)
+            presenterCanvasGroup.alpha = visible ? 1f : 0f;
     }
 
     private void EnsureParentHierarchyActive()

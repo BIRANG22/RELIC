@@ -197,6 +197,7 @@ public class BattleUnitAnimator : MonoBehaviour
     private SkillAttackSlot previousSkillAttackOverrideSlot = SkillAttackSlot.None;
     private Transform vfxSortingReference;
     private float playbackSpeedMultiplier = 1f;
+    private bool suppressVfxSfx;
     private MaterialPropertyBlock hitFlashPropertyBlock;
     private int hitFlashPropertyId;
     private Coroutine hitFlashCoroutine;
@@ -371,6 +372,23 @@ public class BattleUnitAnimator : MonoBehaviour
 
         PlayState(moveStateName);
         SpawnVfx(moveVfx);
+    }
+
+    /// <summary>
+    /// 이동 애니메이션과 VFX는 그대로 재생하고 이동 소리만 생략합니다.
+    /// 같은 유닛의 연속 이동에서 두 번째 이동부터 사용합니다.
+    /// </summary>
+    public void PlayMoveWithoutSfx()
+    {
+        suppressVfxSfx = true;
+        try
+        {
+            PlayMove();
+        }
+        finally
+        {
+            suppressVfxSfx = false;
+        }
     }
 
     /// <summary>
@@ -1287,6 +1305,24 @@ public class BattleUnitAnimator : MonoBehaviour
 
         ApplyPresentationPlaybackSpeed();
         PlayState(presentation.stateName);
+    }
+
+    /// <summary>
+    /// 이 유닛의 지정 행동 슬롯에 연결된 VFX를 다른 유닛의 VFX 기준점에서 재생합니다.
+    /// 애니메이션은 재생하지 않습니다.
+    /// </summary>
+    public void PlayMonsterActionVfxOn(
+        BattleUnitAnimator target,
+        int actionIndex,
+        bool allowPlayOncePerActionCues = true)
+    {
+        if (target == null || !IsValidMonsterActionIndex(actionIndex))
+            return;
+
+        target.SpawnVfx(
+            GetMonsterActionPresentation(actionIndex)?.vfx,
+            null,
+            allowPlayOncePerActionCues);
     }
 
     internal bool TryPlayMonsterSkillAnimationOnly(string skillId)
@@ -2749,7 +2785,8 @@ public class BattleUnitAnimator : MonoBehaviour
             vfx,
             entry.prefab,
             this,
-            allowPlayOncePerActionCues);
+            allowPlayOncePerActionCues,
+            playSfx: !suppressVfxSfx);
     }
 
     private static void StabilizeVisualEffectPlayback(GameObject vfx)

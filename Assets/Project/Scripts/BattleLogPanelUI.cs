@@ -17,6 +17,8 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private ScrollRect scroll;
     [SerializeField] private GameObject turnPrefab;
     [SerializeField] private GameObject logPrefab;
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string openSfxId = AudioIds.Sfx.BattleLogOpen;
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string closeSfxId = AudioIds.Sfx.BattleLogClose;
 
     private readonly List<BattleLogRowSaveData> history = new();
     private readonly List<System.Action> refreshRows = new();
@@ -203,6 +205,7 @@ public sealed class BattleLogPanelUI : MonoBehaviour, IPointerClickHandler
     {
         Initialize();
         SetOpen(!panel.activeSelf);
+        AudioManager.Instance?.PlaySfx(panel.activeSelf ? openSfxId : closeSfxId);
     }
 
     private void SetOpen(bool open)

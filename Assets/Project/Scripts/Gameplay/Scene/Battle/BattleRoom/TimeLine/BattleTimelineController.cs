@@ -844,13 +844,16 @@ public class BattleTimelineController : MonoBehaviour
     // 전투 보상 중 등 캐릭터 선택을 막아야 할 때 켭니다. (선택 해제는 허용)
     public static bool CharacterSelectionLocked { get; set; }
 
-    public void SelectCharacter(CharacterRuntimeData runtimeData)
+    public void SelectCharacter(CharacterRuntimeData runtimeData, bool playSound = true)
     {
         if (runtimeData != null && CharacterSelectionLocked)
             return;
         if (runtimeData != null &&
             !TutorialBattleSequence.CanSelectTutorialCharacter(runtimeData.CharacterId))
             return;
+        // 몬스터를 보다가 돌아오면 이전 캐릭터가 비어 있으므로, 선택을 풀기 전에 따로 기억합니다.
+        bool returningFromMonster = runtimeData != null &&
+            Relic.Gameplay.Monster.MonsterUnit.CurrentInfoSelectedMonster != null;
         if (runtimeData != null)
             Relic.Gameplay.Monster.MonsterUnit.ClearMonsterInfoSelection();
 
@@ -872,8 +875,18 @@ public class BattleTimelineController : MonoBehaviour
         if (selectionChanged)
             CharacterSelectionChanged?.Invoke(selectedCharacter);
 
-        if (ShouldPlayCharacterChangeSound(previousCharacterId, selectedCharacter?.CharacterId))
+        if (playSound &&
+            (returningFromMonster ||
+             ShouldPlayCharacterChangeSound(previousCharacterId, selectedCharacter?.CharacterId)))
             AudioManager.Instance?.PlaySfx(characterChangeSfxId);
+    }
+
+    // 몬스터를 선택할 때도 캐릭터 변경과 같은 소리 설정을 사용합니다.
+    public static void PlaySelectionChangeSound()
+    {
+        BattleTimelineController controller = FindFirstObjectByType<BattleTimelineController>(FindObjectsInactive.Exclude);
+        if (controller != null)
+            AudioManager.Instance?.PlaySfx(controller.characterChangeSfxId);
     }
 
     public static bool ShouldPlayCharacterChangeSound(string previousCharacterId, string nextCharacterId)

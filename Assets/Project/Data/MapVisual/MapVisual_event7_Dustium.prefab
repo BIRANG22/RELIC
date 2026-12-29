@@ -531,7 +531,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 558062636002055668, guid: 92fa4d3d79593fc4680363f2fc0486fd, type: 3}
       propertyPath: InitialModule.startColor.maxColor.r
-      value: 0.33962262
+      value: 0.26415092
       objectReference: {fileID: 0}
     - target: {fileID: 4200199678643829752, guid: 92fa4d3d79593fc4680363f2fc0486fd, type: 3}
       propertyPath: m_SortingLayer
@@ -642,7 +642,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 558062636002055668, guid: 92fa4d3d79593fc4680363f2fc0486fd, type: 3}
       propertyPath: InitialModule.startColor.maxColor.r
-      value: 0.33962262
+      value: 0.26415092
       objectReference: {fileID: 0}
     - target: {fileID: 4200199678643829752, guid: 92fa4d3d79593fc4680363f2fc0486fd, type: 3}
       propertyPath: m_SortingLayer
@@ -737,7 +737,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 558062636002055668, guid: 92fa4d3d79593fc4680363f2fc0486fd, type: 3}
       propertyPath: InitialModule.startColor.maxColor.r
-      value: 0.33962262
+      value: 0.26415092
       objectReference: {fileID: 0}
     - target: {fileID: 6969965154671913185, guid: 92fa4d3d79593fc4680363f2fc0486fd, type: 3}
       propertyPath: m_Name

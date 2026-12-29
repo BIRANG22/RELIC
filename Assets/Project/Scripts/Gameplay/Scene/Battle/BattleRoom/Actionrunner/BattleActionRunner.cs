@@ -72,6 +72,9 @@ public class BattleActionRunner
     private bool playerAttackPlaneStartedForCurrentSkill;
     private BattleGridEffectController gridEffectController;
     private readonly HashSet<string> nocturnPortalFailedRuntimeIds = new();
+    // 직전 행동이 이동이었던 유닛. 같은 유닛의 이동이 이어지면 첫 이동만 소리를 냅니다.
+    // 이동이 아닌 행동이 시작되면 비우며, 실행기는 턴마다 새로 만들어집니다.
+    private string lastMoveSfxOwnerKey;
 
     private const float ActionDelay = 0.03f;
     private const float GroupedActionBeatDelay = 0.12f;
@@ -359,6 +362,9 @@ public class BattleActionRunner
             yield break;
         }
 
+        if (command.ReservedMoveGridIndex < 0)
+            lastMoveSfxOwnerKey = null;
+
         ApplyFlipBeforePlayerAction(command);
         using var actionLog = BattleEffectInfoFeed.ShowPlayer(command);
 
@@ -375,6 +381,25 @@ public class BattleActionRunner
 
         if (command != null && command.UserRuntime != null && !command.UserRuntime.IsDead)
             onPlayerCommandExecuted?.Invoke(command, timelineSlotIndex);
+    }
+
+    private static string GetPlayerMoveSfxKey(string characterId) => "P:" + characterId;
+
+    private static string GetMonsterMoveSfxKey(string runtimeId) => "M:" + runtimeId;
+
+    private void PlayMoveWithFirstSfxOnly(BattleUnitAnimator animator, string ownerKey)
+    {
+        if (animator == null)
+            return;
+
+        if (string.Equals(lastMoveSfxOwnerKey, ownerKey, StringComparison.Ordinal))
+        {
+            animator.PlayMoveWithoutSfx();
+            return;
+        }
+
+        lastMoveSfxOwnerKey = ownerKey;
+        animator.PlayMove();
     }
 
     private void ApplyFlipBeforePlayerAction(PlayerReservedCommand command)
@@ -403,6 +428,12 @@ public class BattleActionRunner
     {
         if (command == null || command.UserRuntime == null || command.UserRuntime.IsDead)
             yield break;
+
+        if (!IsNocturnPortalMove(command) &&
+            command.SkillData?.TimelineNotation != TimelineActionType.Move)
+        {
+            lastMoveSfxOwnerKey = null;
+        }
 
         ApplyFlipBeforeMonsterAction(command);
         using var actionLog = BattleEffectInfoFeed.ShowMonster(command);
@@ -1403,7 +1434,16 @@ public class BattleActionRunner
                 // Allow the obstacle's hit/status feedback to appear before moving again.
                 yield return new WaitForSeconds(GridEffectResumeDelay / GetActivePresentationSpeed());
                 if (animator != null)
-                    animator.PlayMove();
+                {
+                    // 스킬에 포함된 이동은 기존 소리를 유지하고, 이동 행동의 재출발만 소리를 생략합니다.
+                    if (string.Equals(
+                            lastMoveSfxOwnerKey,
+                            GetPlayerMoveSfxKey(characterId),
+                            StringComparison.Ordinal))
+                        animator.PlayMoveWithoutSfx();
+                    else
+                        animator.PlayMove();
+                }
             }
         }
     }
@@ -1595,8 +1635,7 @@ public class BattleActionRunner
             }
 
             BattleUnitAnimator animator = character.GetComponent<BattleUnitAnimator>();
-            if (animator != null)
-                animator.PlayMove();
+            PlayMoveWithFirstSfxOnly(animator, GetPlayerMoveSfxKey(command.CharacterId));
 
             if (BattleCameraController.Instance != null)
             {
@@ -1672,8 +1711,7 @@ public class BattleActionRunner
 
                 ApplyPlayerMoveFacing(character, command.Direction, actualOffset);
 
-                if (animator != null)
-                    animator.PlayMove();
+                PlayMoveWithFirstSfxOnly(animator, GetPlayerMoveSfxKey(command.CharacterId));
 
                 if (!cameraTrackingStarted && BattleCameraController.Instance != null)
                 {
@@ -4464,8 +4502,7 @@ public class BattleActionRunner
 
             BattleUnitAnimator animator = monster.GetComponent<BattleUnitAnimator>();
 
-            if (animator != null)
-                animator.PlayMove();
+            PlayMoveWithFirstSfxOnly(animator, GetMonsterMoveSfxKey(command.RuntimeId));
 
             if (BattleCameraController.Instance != null)
             {
@@ -4641,7 +4678,7 @@ public class BattleActionRunner
 
         if (animator != null)
         {
-            animator.PlayMove();
+            PlayMoveWithFirstSfxOnly(animator, GetMonsterMoveSfxKey(command.RuntimeId));
             yield return new WaitForSeconds(
                 BattlePresentationSpeedSettings.ScaleDuration(MoveAnimationDuration));
         }

@@ -67,10 +67,10 @@ public class TitleButtonSwitcher : MonoBehaviour, IPointerEnterHandler
 
     [Header("Sound")]
     [SerializeField] private bool playHoverSound = true;
-    [SerializeField, SoundId(SoundCategory.Sfx)] private string hoverSfx = AudioIds.Sfx.MoveButtonHover;
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string hoverSfx = AudioIds.Sfx.NormalButtonHover;
 
     [SerializeField] private bool playClickSound = true;
-    [SerializeField, SoundId(SoundCategory.Sfx)] private string clickSfx = AudioIds.Sfx.MoveButtonClick;
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string clickSfx = AudioIds.Sfx.NormalButtonClick;
 
     private Coroutine moveCoroutine;
 
