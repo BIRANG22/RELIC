@@ -146,7 +146,7 @@ public class BattleMenuEscapeInputController : MonoBehaviour
             UIManager ui = UIManager.Instance;
             if (ui != null && ui.TryHideConfirmDialogIfOpen())
                 lastHandledRightClickFrame = Time.frameCount;
-            else if (ui != null && ui.TryHideRecordIfOpen())
+            else if (ui != null && (ui.TryHideGuideIfOpen() || ui.TryHideRecordIfOpen()))
                 lastHandledRightClickFrame = Time.frameCount;
             else if (ui != null && ui.TryHideOptionIfOpen())
                 lastHandledRightClickFrame = Time.frameCount;
@@ -162,14 +162,14 @@ public class BattleMenuEscapeInputController : MonoBehaviour
             // 스테이지 진입 Position_Panel 연출 중에는 ESC로 메뉴를 열 수 없습니다.
             if (!IsMenuPanelOpen() && IsStageEntryPositionPanelActive())
                 return;
-            if (UIManager.WasConfirmDialogClosedByEscapeThisFrame ||
-                UIManager.WasRecordPanelClosedByEscapeThisFrame ||
-                UIManager.WasOptionPanelClosedByEscapeThisFrame ||
+            if (UIManager.WasModalPanelClosedByBackInputThisFrame ||
                 BattleSettingPanelUI.WasClosedByEscapeThisFrame)
                 return;
 
             if (UIManager.Instance != null && UIManager.Instance.TryHideConfirmDialogIfOpen(true))
                 return;
+
+            if (UIManager.Instance != null && UIManager.Instance.TryHideGuideIfOpen()) return;
 
             if (UIManager.Instance != null && UIManager.Instance.TryHideRecordIfOpen(true))
                 return;

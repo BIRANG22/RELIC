@@ -6171,6 +6171,10 @@ MonoBehaviour:
     m_Key: ui.menupanel.giveup_text.aff71724
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366216074
+    m_Key: ui.menupanel.guide
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309840179216
     m_Key: ui.option.master.552df9fd
     m_Metadata:
@@ -6597,6 +6601,206 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51281012765493029
     m_Key: ui.gamepad.action_question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216000
+    m_Key: ui.guide.timeline.tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216001
+    m_Key: ui.guide.timeline.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216002
+    m_Key: ui.guide.timeline.01.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216003
+    m_Key: ui.guide.timeline.01.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216004
+    m_Key: ui.guide.timeline.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216005
+    m_Key: ui.guide.timeline.02.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216006
+    m_Key: ui.guide.timeline.02.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216007
+    m_Key: ui.guide.timeline.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216008
+    m_Key: ui.guide.timeline.03.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216009
+    m_Key: ui.guide.timeline.03.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216010
+    m_Key: ui.guide.timeline.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216011
+    m_Key: ui.guide.timeline.04.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216012
+    m_Key: ui.guide.timeline.04.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216013
+    m_Key: ui.guide.movement.tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216014
+    m_Key: ui.guide.movement.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216015
+    m_Key: ui.guide.movement.01.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216016
+    m_Key: ui.guide.movement.01.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216017
+    m_Key: ui.guide.movement.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216018
+    m_Key: ui.guide.movement.02.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216019
+    m_Key: ui.guide.movement.02.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216020
+    m_Key: ui.guide.movement.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216021
+    m_Key: ui.guide.movement.03.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216022
+    m_Key: ui.guide.movement.03.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216023
+    m_Key: ui.guide.movement.04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216024
+    m_Key: ui.guide.movement.04.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216025
+    m_Key: ui.guide.movement.04.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216026
+    m_Key: ui.guide.actionplanning.tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216027
+    m_Key: ui.guide.actionplanning.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216028
+    m_Key: ui.guide.actionplanning.01.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216029
+    m_Key: ui.guide.actionplanning.01.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216030
+    m_Key: ui.guide.actionplanning.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216031
+    m_Key: ui.guide.actionplanning.02.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216032
+    m_Key: ui.guide.actionplanning.02.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216036
+    m_Key: ui.guide.chains.tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216037
+    m_Key: ui.guide.chains.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216038
+    m_Key: ui.guide.chains.01.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216039
+    m_Key: ui.guide.chains.01.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216040
+    m_Key: ui.guide.chains.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216041
+    m_Key: ui.guide.chains.02.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216042
+    m_Key: ui.guide.chains.02.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216043
+    m_Key: ui.guide.chains.03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216044
+    m_Key: ui.guide.chains.03.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216045
+    m_Key: ui.guide.chains.03.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216046
+    m_Key: ui.guide.end.tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216047
+    m_Key: ui.guide.end.01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216048
+    m_Key: ui.guide.end.01.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216049
+    m_Key: ui.guide.end.01.detail2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216050
+    m_Key: ui.guide.end.02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216051
+    m_Key: ui.guide.end.02.detail1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216052
+    m_Key: ui.guide.end.02.detail2
     m_Metadata:
       m_Items: []
   - m_Id: 10999245246570496

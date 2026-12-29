@@ -8604,6 +8604,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -10423,6 +10424,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -10842,6 +10844,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -15152,6 +15155,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -15485,7 +15489,7 @@ MonoBehaviour:
   scaleTarget: {fileID: 3759438978680535462}
   hoverScale: {x: 1.15, y: 1.15, z: 1}
   transitionDuration: 0.12
-  hoverSfxId:
+  hoverSfxId: 
 --- !u!1 &2417734967351433486
 GameObject:
   m_ObjectHideFlags: 0
@@ -16373,6 +16377,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -18380,6 +18385,7 @@ MonoBehaviour:
   soundId: option.open
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -18463,6 +18469,7 @@ MonoBehaviour:
   explorationResult: {fileID: 0}
   eventChoicePriority: 46
   rewardPanel: {fileID: 0}
+  stageChoiceShortcuts: 0
   restRoom: {fileID: 0}
   relicRewardPanel: {fileID: 0}
   yesHint: {fileID: 0}
@@ -18872,7 +18879,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 960, y: -325}
+  m_AnchoredPosition: {x: 960, y: -225}
   m_SizeDelta: {x: 1920, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1495089748115963621
@@ -19492,6 +19499,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -21792,6 +21800,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -23672,6 +23681,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -23832,6 +23842,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -23881,7 +23892,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 960, y: -225}
+  m_AnchoredPosition: {x: 960, y: -325}
   m_SizeDelta: {x: 1920, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1734076757669955976
@@ -24047,6 +24058,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -25628,6 +25640,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -26822,6 +26835,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -27072,6 +27086,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -28843,7 +28858,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &911192099997426279
 RectTransform:
   m_ObjectHideFlags: 0
@@ -29294,6 +29309,7 @@ MonoBehaviour:
   soundId: 
   volume: 1
   playDelay: 0
+  followBattleSpeed: 0
   playOnEnable: 0
   playOnHover: 0
   hoverSoundId: ui.normal.click

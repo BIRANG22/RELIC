@@ -7433,6 +7433,213 @@ MonoBehaviour:
     m_Localized: Choose one Memory to replace.
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366216000
+    m_Localized: Timeline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216001
+    m_Localized: The Timeline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216002
+    m_Localized: The timeline shows planned actions for allies and mutants.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216003
+    m_Localized: Each turn has five slots, from I to V.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216004
+    m_Localized: Slot Capacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216005
+    m_Localized: Each slot has five spaces. Actions take up different amounts of
+      space.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216006
+    m_Localized: "Each filled \u25C6 on a Memory icon or tooltip represents one space."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216007
+    m_Localized: Action Order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216008
+    m_Localized: End the turn to execute actions in order from slot I to V.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216009
+    m_Localized: An action in slot III happens before one in slot V.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216010
+    m_Localized: Predicting Actions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216011
+    m_Localized: Check when each mutant plans to move and attack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216012
+    m_Localized: Use its movement direction to predict where its next attack will
+      land.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216013
+    m_Localized: Grid Movement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216014
+    m_Localized: Select a Character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216015
+    m_Localized: Choose the character you want to act with.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216016
+    m_Localized: Check their Memories and remaining resources.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216017
+    m_Localized: Automatic Path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216018
+    m_Localized: Select Move, then click a destination.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216019
+    m_Localized: Your character will take the shortest path.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216020
+    m_Localized: Manual Path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216021
+    m_Localized: Select Move and hold the left mouse button to draw your path.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216022
+    m_Localized: Use this to steer around traps.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216023
+    m_Localized: Flip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216024
+    m_Localized: Use Flip to face the opposite direction.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216025
+    m_Localized: Check your facing and range before planning a Memory.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216026
+    m_Localized: Action Planning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216027
+    m_Localized: Inspect Mutants
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216028
+    m_Localized: Select a mutant to see its available actions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216029
+    m_Localized: Check its traits and status effects, too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216030
+    m_Localized: Plan a Memory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216031
+    m_Localized: Choose a slot and a Memory. Check the area and target before confirming.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216032
+    m_Localized: You can undo planned actions until you end the turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216036
+    m_Localized: Action Chains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216037
+    m_Localized: Move and Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216038
+    m_Localized: Move first to bring a distant enemy into range.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216039
+    m_Localized: You can also attack first, then move away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216040
+    m_Localized: Teamwork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216041
+    m_Localized: Have one ally strengthen the team or weaken a mutant.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216042
+    m_Localized: "Plan another ally\u2019s attack after the effect takes hold."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216043
+    m_Localized: Counterplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216044
+    m_Localized: Predict where a mutant will move and aim your attack there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216045
+    m_Localized: To dodge an incoming attack, move in an earlier slot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216046
+    m_Localized: Turn Flow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216047
+    m_Localized: Current Turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216048
+    m_Localized: Select End Turn when your plans are ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216049
+    m_Localized: Planned actions play out in timeline order.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216050
+    m_Localized: Next Turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216051
+    m_Localized: Review the results and check where allies and mutants ended up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216052
+    m_Localized: "Plan around your remaining resources and the mutants\u2019 next
+      actions."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216074
+    m_Localized: Guide
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

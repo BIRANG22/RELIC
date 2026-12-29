@@ -881,6 +881,20 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
             }
             RefreshOverlay(pad); return;
         }
+        if (scope.TryGetComponent(out GuidePanelUI guide))
+        {
+            if (tab != 0)
+                Invoke(tab < 0 ? scope.previousTabButton : scope.nextTabButton);
+            else if (step.x < 0)
+                guide.ShowPreviousPage();
+            else if (step.x > 0 || profile.Pressed(pad, GetSelectionButton(scope)))
+                guide.ShowNextPage();
+
+            scope.selected = scope.tabs[guide.TabIndex].gameObject;
+            SetHover(scope.selected);
+            RefreshOverlay(pad);
+            return;
+        }
         if (tab != 0 && scope.readyPanel == null)
         {
             if (CanSwitchLobbyPanels)
@@ -1702,7 +1716,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         bool closingMenu = menuPressed && UIPanelButton.IsMenuPanelOpen &&
             pendingConfirmation == null && scope?.directConfirmation != true &&
             UIManager.Instance?.IsConfirmDialogOpen != true && UIManager.Instance?.IsOptionPanelOpen != true &&
-            UIManager.Instance?.IsRecordPanelOpen != true;
+            UIManager.Instance?.IsRecordPanelOpen != true && UIManager.Instance?.IsGuidePanelOpen != true;
         if (!closingMenu && !RoomShortcutsAvailable) return false;
         Button button = menuPressed ? menuButton : battleSettingButton;
         if (button == null || !GamepadNavigationScope.IsUsable(button.gameObject)) return false;

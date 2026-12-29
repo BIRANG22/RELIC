@@ -7500,6 +7500,217 @@ MonoBehaviour:
     m_Localized: Elige un Recuerdo para reemplazar.
     m_Metadata:
       m_Items: []
+  - m_Id: 51628004366216000
+    m_Localized: "L\xEDnea temporal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216001
+    m_Localized: "La l\xEDnea temporal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216002
+    m_Localized: "La l\xEDnea temporal muestra las acciones previstas de aliados
+      y mutantes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216003
+    m_Localized: Cada turno tiene cinco espacios, del I al V.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216004
+    m_Localized: Capacidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216005
+    m_Localized: "Cada espacio tiene cinco casillas. Cada acci\xF3n ocupa una cantidad
+      distinta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216006
+    m_Localized: "Cada \u25C6 relleno del icono o la descripci\xF3n de un recuerdo
+      equivale a una casilla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216007
+    m_Localized: "Orden de acci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216008
+    m_Localized: Al terminar el turno, se ejecutan las acciones del espacio I al
+      V.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216009
+    m_Localized: Las acciones del espacio III se ejecutan antes que las del V.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216010
+    m_Localized: Anticipar acciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216011
+    m_Localized: "Comprueba cu\xE1ndo se mover\xE1 y atacar\xE1 cada mutante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216012
+    m_Localized: "Usa la direcci\xF3n de su movimiento para prever d\xF3nde atacar\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216013
+    m_Localized: Movimiento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216014
+    m_Localized: Elegir personaje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216015
+    m_Localized: "Elige al personaje que actuar\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216016
+    m_Localized: Revisa sus recuerdos y recursos disponibles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216017
+    m_Localized: "Ruta autom\xE1tica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216018
+    m_Localized: Elige Mover y haz clic en el destino.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216019
+    m_Localized: "El personaje seguir\xE1 la ruta m\xE1s corta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216020
+    m_Localized: Ruta manual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216021
+    m_Localized: "Elige Mover y mant\xE9n pulsado el bot\xF3n izquierdo del rat\xF3n
+      para trazar la ruta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216022
+    m_Localized: "As\xED podr\xE1s evitar trampas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216023
+    m_Localized: "Cambiar direcci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216024
+    m_Localized: "Cambia de direcci\xF3n para mirar al lado contrario."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216025
+    m_Localized: "Comprueba la direcci\xF3n y el alcance antes de programar un recuerdo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216026
+    m_Localized: "Planificaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216027
+    m_Localized: Examinar mutantes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216028
+    m_Localized: Selecciona un mutante para ver sus acciones disponibles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216029
+    m_Localized: "Revisa tambi\xE9n sus rasgos y estados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216030
+    m_Localized: Programar recuerdos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216031
+    m_Localized: "Elige un espacio y un recuerdo. Revisa el \xE1rea y el objetivo
+      antes de confirmar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216032
+    m_Localized: Puedes deshacer las acciones previstas antes de terminar el turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216036
+    m_Localized: Combos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216037
+    m_Localized: Mover y atacar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216038
+    m_Localized: "Mu\xE9vete primero para poner al enemigo a tu alcance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216039
+    m_Localized: "Tambi\xE9n puedes atacar primero y luego alejarte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216040
+    m_Localized: Trabajo en equipo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216041
+    m_Localized: Haz que un aliado refuerce al grupo o debilite al mutante.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216042
+    m_Localized: "Haz que otro aliado ataque cuando el efecto est\xE9 activo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216043
+    m_Localized: Contrarrestar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216044
+    m_Localized: "Anticipa el destino del mutante y apunta all\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216045
+    m_Localized: "Para esquivar un ataque, mu\xE9vete en un espacio anterior."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216046
+    m_Localized: Flujo del turno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216047
+    m_Localized: Turno actual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216048
+    m_Localized: Cuando termines de planear, elige Fin del turno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216049
+    m_Localized: "Las acciones siguen el orden de la l\xEDnea temporal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216050
+    m_Localized: Siguiente turno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216051
+    m_Localized: "Revisa el resultado y la posici\xF3n de aliados y mutantes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216052
+    m_Localized: "Planea seg\xFAn tus recursos y las pr\xF3ximas acciones de los
+      mutantes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366216074
+    m_Localized: "Gu\xEDa"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

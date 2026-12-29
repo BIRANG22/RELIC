@@ -58,6 +58,9 @@ public class UIManager : Singleton<UIManager>
     private GameObject optionPanelInstance;
     private OptionPanelTransition optionPanelTransition;
     private GameObject recordPanelInstance;
+    private GuidePanelUI guidePanel;
+    private static int lastGuideClosedFrame = -1;
+    public bool IsGuidePanelOpen => guidePanel != null && guidePanel.gameObject.activeInHierarchy;
     private RecordPanelUI recordPanelUI;
     private OptionPanelTransition recordPanelTransition;
     private GameObject confirmDialogInstance;
@@ -76,7 +79,7 @@ public class UIManager : Singleton<UIManager>
     public static bool WasOptionPanelClosedByEscapeThisFrame => lastOptionClosedByEscapeFrame == Time.frameCount;
     public static bool WasRecordPanelClosedByEscapeThisFrame => lastRecordClosedByEscapeFrame == Time.frameCount;
     public static bool WasModalPanelClosedByBackInputThisFrame =>
-        WasRecordPanelClosedByEscapeThisFrame || WasOptionPanelClosedByEscapeThisFrame ||
+        lastGuideClosedFrame == Time.frameCount || WasRecordPanelClosedByEscapeThisFrame || WasOptionPanelClosedByEscapeThisFrame ||
         WasConfirmDialogClosedByEscapeThisFrame;
     public static bool WasConfirmDialogClosedByEscapeThisFrame => lastConfirmClosedByEscapeFrame == Time.frameCount;
 
@@ -113,7 +116,7 @@ public class UIManager : Singleton<UIManager>
 
     private void LateUpdate()
     {
-        if (modalOpener == null || IsOptionPanelOpen || IsRecordPanelOpen || IsConfirmDialogOpen)
+        if (modalOpener == null || IsGuidePanelOpen || IsOptionPanelOpen || IsRecordPanelOpen || IsConfirmDialogOpen)
             return;
 
         GameObject opener = modalOpener;
@@ -188,6 +191,8 @@ public class UIManager : Singleton<UIManager>
         // never open the title quit dialog or fall through to the lobby menu.
         if (closeConfirmDialogWithEscape && TryHideConfirmDialogIfOpen(true))
             return;
+
+        if (TryHideGuideIfOpen()) return;
 
         if (closeRecordPanelWithEscape && TryHideRecordIfOpen(true))
             return;
@@ -356,6 +361,29 @@ public class UIManager : Singleton<UIManager>
             BringOptionPanelToFront();
             optionPanelTransition.PlayOpen();
         }
+    }
+
+    public void ShowGuide(GuidePanelUI prefab, GameObject opener)
+    {
+        if (mainCanvas == null || prefab == null || IsGuidePanelOpen) return;
+        KeepModalOpenerHighlight(opener);
+        if (guidePanel == null)
+            guidePanel = Instantiate(prefab, mainCanvas.transform, false);
+
+        guidePanel.gameObject.SetActive(true);
+        guidePanel.transform.SetAsLastSibling();
+        Canvas canvas = guidePanel.GetComponent<Canvas>();
+        BattleMenuEscapeInputController.ApplyModalSorting(
+            canvas, mainCanvas.sortingLayerID,
+            Mathf.Min(GetHighestCanvasSortingOrder(canvas) + 1, ModalPanelSortingOrderCeiling), 1);
+    }
+
+    public bool TryHideGuideIfOpen()
+    {
+        if (!IsGuidePanelOpen) return false;
+        lastGuideClosedFrame = Time.frameCount;
+        guidePanel.Close();
+        return true;
     }
 
     public void ShowRecord()
@@ -738,6 +766,7 @@ public class UIManager : Singleton<UIManager>
     private async void OnConfirmGiveUpToLobby()
     {
         HideConfirmDialog();
+        TryHideGuideIfOpen();
         HideRecord(true);
         HideOption(true);
         UIPanelButton.CloseCurrentOpenedPanel();
@@ -765,6 +794,7 @@ public class UIManager : Singleton<UIManager>
     public async void SaveAndReturnToTitle()
     {
         HideConfirmDialog();
+        TryHideGuideIfOpen();
         HideRecord(true);
         HideOption(true);
         UIPanelButton.CloseCurrentOpenedPanel();
@@ -910,6 +940,7 @@ public class UIManager : Singleton<UIManager>
 
     public void HideAll()
     {
+        TryHideGuideIfOpen();
         HideRecord(true);
         HideOption(true);
         HideConfirmDialog();
@@ -959,6 +990,8 @@ public class UIManager : Singleton<UIManager>
     {
         GameObject menuPanel = UIPanelButton.FindMenuPanelInScene();
         UpdateMenuCameraPause(menuPanel);
+        if (IsGuidePanelOpen && (menuPanel == null || !menuPanel.activeInHierarchy))
+            TryHideGuideIfOpen();
 
         if (menuPanel != cachedMenuPanel)
         {
