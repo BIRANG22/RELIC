@@ -24,7 +24,7 @@ namespace Relic.Gameplay.Data
         public static MapData ResolveForVisit(
             GeneratedMapNodeData selectedNode,
             MapRuntimeData runtime,
-            IReadOnlyList<MapData> mapPool)
+            IReadOnlyList<MapData> mapPool, EventDatabase eventDb = null)
         {
             if (selectedNode == null || runtime == null || mapPool == null)
                 return null;
@@ -36,7 +36,7 @@ namespace Relic.Gameplay.Data
                 return FindByMapId(selectedNode.MapId, stage, mapPool);
 
             if (runtime.ExpeditionRoute != null)
-                return ResolveExpeditionRoom(selectedNode, runtime, mapPool, stage, null);
+                return ResolveExpeditionRoom(selectedNode, runtime, mapPool, stage, null, eventDb);
 
             switch (selectedNode.Type)
             {
@@ -47,7 +47,7 @@ namespace Relic.Gameplay.Data
                     return ResolveElite(stage, runtime, mapPool);
 
                 case "Special":
-                    return ResolveEvent(stage, runtime, mapPool);
+                    return ResolveEvent(stage, runtime, mapPool, selectedNode.LayerIndex, eventDb);
 
                 default:
                     return FindByMapId(selectedNode.MapId, stage, mapPool);
@@ -56,7 +56,7 @@ namespace Relic.Gameplay.Data
 
         private static MapData ResolveExpeditionRoom(
             GeneratedMapNodeData selectedNode, MapRuntimeData runtime, IReadOnlyList<MapData> pool,
-            string stage, HashSet<string> offeredMapIds)
+            string stage, HashSet<string> offeredMapIds, EventDatabase eventDb)
         {
             string type = selectedNode.Type;
             if (type != "Common" && type != "Elite" && type != "Special")
@@ -84,6 +84,12 @@ namespace Relic.Gameplay.Data
                 (type != "Common" || string.IsNullOrWhiteSpace(group) || Same(map.BattleGroup, group)) &&
                 (type != "Special" || IsNormalRandomEventMap(map)) &&
                 !used.Contains(ExpeditionRoomKey(map)));
+            if (type == "Special")
+            {
+                MapData assigned = candidates.Find(map => Same(map.MapId, selectedNode.MapId));
+                if (assigned != null) return assigned;
+                return PickEvent(candidates, selectedNode.LayerIndex, eventDb, offeredMapIds);
+            }
             if (offeredMapIds != null)
             {
                 List<MapData> distinct = FilterMaps(candidates, map => !offeredMapIds.Contains(map.MapId));
@@ -103,7 +109,8 @@ namespace Relic.Gameplay.Data
                 : default;
         }
 
-        public static void PrepareExpeditionChoices(MapRuntimeData runtime, IReadOnlyList<MapData> pool)
+        public static void PrepareExpeditionChoices(MapRuntimeData runtime, IReadOnlyList<MapData> pool,
+            EventDatabase eventDb = null)
         {
             if (runtime?.ExpeditionRoute == null || pool == null)
                 return;
@@ -116,7 +123,7 @@ namespace Relic.Gameplay.Data
 
                 using var random = RoomRandom(runtime, candidate.NodeIndex);
                 MapData map = ResolveExpeditionRoom(candidate, runtime, pool,
-                    candidate.StageId ?? runtime.CurrentStage, offeredMapIds);
+                    candidate.StageId ?? runtime.CurrentStage, offeredMapIds, eventDb);
                 if (map != null)
                 {
                     ApplyToNode(candidate, map);
@@ -251,7 +258,7 @@ namespace Relic.Gameplay.Data
         private static MapData ResolveEvent(
             string stage,
             MapRuntimeData runtime,
-            IReadOnlyList<MapData> mapPool)
+            IReadOnlyList<MapData> mapPool, int layer, EventDatabase eventDb)
         {
             List<MapData> events = new();
             for (int i = 0; i < mapPool.Count; i++)
@@ -283,7 +290,48 @@ namespace Relic.Gameplay.Data
             if (available.Count == 0)
                 available = events;
 
-            return PickByWeight(available);
+            return PickEvent(available, layer, eventDb, null);
+        }
+
+        private static MapData PickEvent(List<MapData> candidates, int layer, EventDatabase eventDb,
+            HashSet<string> offered)
+        {
+            bool early = layer >= 1 && layer <= 3 && eventDb != null;
+            float Rate(MapData map) => early && eventDb.TryGetEvent(map.EventId, out var data)
+                ? data.EarlyLayerRate : 1f;
+
+            // Exclude zero rates before seeking distinct offers. Never strand a route with no room.
+            if (early)
+            {
+                var eligible = FilterMaps(candidates, map => Rate(map) > 0f);
+                if (eligible.Count > 0) candidates = eligible;
+                else early = false;
+            }
+            if (offered != null)
+            {
+                var distinct = FilterMaps(candidates, map => !offered.Contains(map.MapId));
+                if (distinct.Count > 0) candidates = distinct;
+            }
+            if (!early || !candidates.Exists(map => Rate(map) != 1f))
+                return PickByWeight(candidates);
+
+            // Empty SpawnWeight for all candidates means uniform base weights.
+            bool weighted = candidates.Exists(map => map.SpawnWeight > 0);
+            float total = 0f;
+            var cumulative = new float[candidates.Count];
+            int lastPositive = 0;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                MapData map = candidates[i];
+                float weight = (weighted ? Math.Max(0, map.SpawnWeight) : 1) * Rate(map);
+                if (weight > 0f) lastPositive = i;
+                total += weight;
+                cumulative[i] = total;
+            }
+            float roll = BattleRandom.Range(0f, total);
+            for (int i = 0; i < cumulative.Length; i++)
+                if (roll < cumulative[i]) return candidates[i];
+            return candidates[lastPositive];
         }
 
         private static string PickCommonGroup(int layerIndex, List<MapData> candidates)

@@ -476,19 +476,6 @@ public sealed class LocalizationSourceEntry
 
 public static class LocalizationRuntimeSourceCatalog
 {
-    public static IReadOnlyList<LocalizationWorkbookEntry> BattleFirstTutorialEntries { get; } = new[]
-    {
-        Entry(LocalizationKeys.Tutorial.Battle1MonsterInfo, "변이체를 클릭하여 정보를 파악할 수 있습니다."),
-        Entry(LocalizationKeys.Tutorial.Battle1Move, "클릭하거나 A를 눌러 이동을 선택합니다."),
-        Entry(LocalizationKeys.Tutorial.Battle1MoveGrid, "그리드를 클릭하여 이동을 진행합니다."),
-        Entry(LocalizationKeys.Tutorial.Battle1Skill01, "클릭하거나 Q를 사용하여 공격을 예약합니다."),
-        Entry(LocalizationKeys.Tutorial.Battle1Timeline, "예약한 행동은 타임라인에 등록됩니다."),
-        Entry(LocalizationKeys.Tutorial.Battle1EndTurn, "턴 엔드 버튼 또는 Space를 눌러 예약을 종료합니다."),
-        Entry(LocalizationKeys.Tutorial.Battle1Skill01Repeat, "같은 공격을 연속으로 예약할 수 있습니다. 공격을 두 번 예약해 보세요."),
-        Entry(LocalizationKeys.Tutorial.Battle1Skill01RepeatAgain, "같은 공격을 한 번 더 예약해 보세요."),
-        Entry(LocalizationKeys.Tutorial.Battle1EndTurnRepeat, "턴 엔드 버튼 또는 Space를 눌러 예약을 종료합니다."),
-    };
-
     // Keys read by runtime UI controllers must be explicit sources: script scans cannot
     // infer the Korean fallback from a separate GameLocalization.Get(key, fallback) call.
     // Adding entries here makes Full Scan & Apply register them before synchronization.
@@ -608,7 +595,7 @@ public static class LocalizationRuntimeSourceCatalog
     };
 
     public static IReadOnlyList<LocalizationWorkbookEntry> AllEntries { get; } =
-        BattleFirstTutorialEntries.Concat(RuntimeUiEntries).ToArray();
+        RuntimeUiEntries;
 
     private static LocalizationWorkbookEntry Entry(string key, string korean) => new(key, korean);
 }

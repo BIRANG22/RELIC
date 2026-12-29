@@ -37,7 +37,8 @@ public class BattleMapPanel : MonoBehaviour
         erosionTabs?.ResetMapTab();
         gameObject.SetActive(true);
         Prepare(mapRuntime);
-        MapRoomSelectionResolver.PrepareExpeditionChoices(runtime, DataManager.Instance?.MapDatabase?.GetAll());
+        MapRoomSelectionResolver.PrepareExpeditionChoices(runtime, DataManager.Instance?.MapDatabase?.GetAll(),
+            DataManager.Instance?.EventDatabase);
         runtimeStore?.Set(runtime);
         SpawnMapView();
         ShowCurrentNodeInfo();

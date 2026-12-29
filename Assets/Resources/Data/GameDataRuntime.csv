@@ -5,62 +5,50 @@ Char_01,힐트,96,10,4,5,Karma,1,1,S_Passive_101,S_Passive_102,S_Unique_101,S_Un
 Char_02,카야,85,12,4,5,Karma,1,1,S_Passive_201,S_Passive_202,S_Unique_201,S_Unique_202,S_Unique_203,S_Ability_201,S_Ability_202,S_Ability_203,Rune_56,Rune_57,Rune_58,Rune_59,Rune_60,"""임무라면 완수합니다. 그뿐입니다."""
 Char_03,헤이즈,77,14,4,5,Karma,1,1,S_Passive_301,S_Passive_302,S_Unique_301,S_Unique_302,S_Unique_303,S_Ability_301,S_Ability_302,S_Ability_303,Rune_61,Rune_62,Rune_63,Rune_64,Rune_65,"""정말 가야 하나요…? 두렵지만 해볼게요."""
 Char_04,이네스,90,11,4,5,Karma,2,2,S_Passive_401,S_Passive_402,S_Unique_401,S_Unique_402,S_Unique_403,S_Ability_401,S_Ability_402,S_Ability_403,Rune_66,Rune_67,Rune_68,Rune_69,Rune_70,“걱정 마세요. 제가 모두 지킬게요.”
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
+
 
 # Monster
 몬스터ID,페이즈,이름,등급,HP,방어도,최소 가격,최대 가격,고유아이템,고유 아이템 확률,공중 유닛 여부,이동범위,보유스킬1 ID,보유스킬2 ID,보유스킬3 ID,보유스킬4 ID,보유스킬5 ID,특성1,특성2
 MonsterId,Phase,Name,Grade,HP,Armor,MinRemnant,MaxRemnant,UniqueItemId ,UniqueItemChance,IsAirborne,AttackRange,PossSkillId01,PossSkillId02,PossSkillId03,PossSkillId04,PossSkillId05,Characteristic01,Characteristic02
-Mon_01,0,머크,Common,46,0,24,32,Item_001,0.35,,Range_18,S_Monster_01,S_Monster_02,,,,E_Split,
-Mon_02,0,블롭,Common,20,0,10,16,Item_002,0.35,,Range_17,S_Monster_03,S_Monster_04,,,,E_Trail,
-Mon_03,0,랜서,Common,38,0,18,24,Item_003,0.35,TRUE,Range_19,S_Monster_05,S_Monster_06,S_Monster_07,,,E_Ember,
-Mon_04,0,블라이트,Common,38,0,18,24,Item_004,0.35,TRUE,Range_19,S_Monster_08,S_Monster_09,S_Monster_10,,,E_Ember,
-Mon_05,0,베스파,Common,50,0,25,30,Item_005,0.35,TRUE,Range_19,S_Monster_11,S_Monster_12,,,,E_DoubleMove,
-Mon_06,0,신더,Common,32,20,20,25,Item_006,0.35,,Range_18,S_Monster_13,S_Monster_14,,,,E_Explode,
-Mon_07,0,드라우그,Common,66,0,30,35,Item_007,0.35,,Range_18,S_Monster_15,S_Monster_16,S_Monster_17,,,E_Counter,
-Mon_08,0,바로우,Common,58,0,30,35,Item_008,0.35,,Range_19,S_Monster_18,S_Monster_19,S_Monster_20,,,E_Resistance,
-Mon_09,0,루크,Elite,90,0,65,75,Item_009,0.5,,Range_18,S_Monster_21,S_Monster_22,S_Monster_23,S_Monster_24,,E_Fortress,
-Mon_10,0,녹턴,Elite,96,0,80,95,Item_010,0.5,,Range_18,S_Monster_25,S_Monster_26,S_Monster_27,S_Monster_28,S_Monster_29,E_Ambush,
-Mon_11,0,모르트,Elite,78,0,55,65,Item_011,0.5,,Range_18,S_Monster_30,S_Monster_31,S_Monster_32,S_Monster_33,,E_Necromancy,
-Mon_12_1,1,아라벨라,Boss,112,0,0,0,0,0,,Range_19,S_Monster_34,S_Monster_35,S_Monster_36,S_Monster_37,S_Monster_38,E_WebCreation,
-Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.7,,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_Raid,E_Entanglement
-Mon_13_1,1,라이칸,Boss,108,0,0,0,0,0,,Range_20,S_Monster_42,S_Monster_43,S_Monster_44,S_Monster_45,,E_Wild,E_Trace,,
-Mon_13_2,2,야수 라이칸,Boss,75,0,90,105,Item_013,0.7,,Range_19,S_Monster_46,S_Monster_43,S_Monster_47,S_Monster_48,,E_Wild,E_Frenzy,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
+Mon_01,0,머크,Common,46,0,24,32,Item_001,0.34999999999999998,,Range_18,S_Monster_01,S_Monster_02,,,,E_Split
+Mon_02,0,블롭,Common,20,0,10,16,Item_002,0.34999999999999998,,Range_17,S_Monster_03,S_Monster_04,,,,E_Trail
+Mon_03,0,랜서,Common,38,0,18,24,Item_003,0.34999999999999998,TRUE,Range_19,S_Monster_05,S_Monster_06,S_Monster_07,,,E_Ember
+Mon_04,0,블라이트,Common,38,0,18,24,Item_004,0.34999999999999998,TRUE,Range_19,S_Monster_08,S_Monster_09,S_Monster_10,,,E_Ember
+Mon_05,0,베스파,Common,50,0,25,30,Item_005,0.34999999999999998,TRUE,Range_19,S_Monster_11,S_Monster_12,,,,E_DoubleMove
+Mon_06,0,신더,Common,32,20,20,25,Item_006,0.34999999999999998,,Range_18,S_Monster_13,S_Monster_14,,,,E_Explode
+Mon_07,0,드라우그,Common,66,0,30,35,Item_007,0.34999999999999998,,Range_18,S_Monster_15,S_Monster_16,S_Monster_17,,,E_Counter
+Mon_08,0,바로우,Common,58,0,30,35,Item_008,0.34999999999999998,,Range_19,S_Monster_18,S_Monster_19,S_Monster_20,,,E_Resistance
+Mon_09,0,루크,Elite,90,0,65,75,Item_009,0.5,,Range_18,S_Monster_21,S_Monster_22,S_Monster_23,S_Monster_24,,E_Fortress
+Mon_10,0,녹턴,Elite,96,0,80,95,Item_010,0.5,,Range_18,S_Monster_25,S_Monster_26,S_Monster_27,S_Monster_28,S_Monster_29,E_Ambush
+Mon_11,0,모르트,Elite,78,0,55,65,Item_011,0.5,,Range_18,S_Monster_30,S_Monster_31,S_Monster_32,S_Monster_33,,E_Necromancy
+Mon_12_1,1,아라벨라,Boss,112,0,0,0,0,0,,Range_19,S_Monster_34,S_Monster_35,S_Monster_36,S_Monster_37,S_Monster_38,E_WebCreation
+Mon_12_2,2,각성 아라벨라,Boss,86,0,95,110,Item_012,0.69999999999999996,,Range_18,S_Monster_39,S_Monster_35,S_Monster_36,S_Monster_40,S_Monster_41,E_Raid,E_Entanglement
+Mon_13_1,1,라이칸,Boss,108,0,0,0,0,0,,Range_20,S_Monster_42,S_Monster_43,S_Monster_44,S_Monster_45,,E_Wild,E_Trace
+Mon_13_2,2,야수 라이칸,Boss,75,0,90,105,Item_013,0.69999999999999996,,Range_19,S_Monster_46,S_Monster_43,S_Monster_47,S_Monster_48,,E_Wild,E_Frenzy
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # SkillMaster
 스킬 ID,이름,분류,레어도,참조자원,대상,레벨,점유,캐릭터ID,스킬,선행스킬,패시브트리거,효과 ID,수치계수,횟수계수,자원소모량,범위타입,범위ID,효과
@@ -74,10 +62,10 @@ S_Passive_301,순환,Passive,Exclusive,Ulti,PlayerParty,0,0,Char_03,Passive,0,Tu
 S_Passive_302,독기,Passive,Exclusive,Ulti,EnemyParty,0,0,Char_03,Passive,0,BattleStart,E_Poison,3,1,0,Passive,Range_All,"전투 시작 시, 모든 적에게 {E_Poison}을 {ValueRate1} 부여한다."
 S_Passive_401,서약,Passive,Exclusive,Ulti,PlayerParty,0,0,Char_04,Passive,0,TurnStart,E_Armor,2,1,0,Passive,Range_Party,"매 턴, 모든 아군이 {E_Armor}를 {ValueRate1} 얻는다."
 S_Passive_402,열망,Passive,Exclusive,Ulti,EnemyParty,0,0,Char_04,Passive,0,BattleStart,E_Vulnerable,2,1,0,Passive,Range_All,"전투 시작 시, 모든 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다."
-,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,
+
+
+
+
 S_Unique_101,용의 가호,Unique,Exclusive,Ulti,PlayerParty,0,2,Char_01,FastBuff,1,,E_Armor,12,1,3,Direction,Range_Party,모든 아군이 {E_Armor}를 {ValueRate1} 얻는다.
 S_Unique_102,거센 포효,Unique,Exclusive,Ulti,EnemyParty,0,3,Char_01,Attack,0,,E_Strike;E_Knockback,15;1,1;1,2,Direction,Range_13,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다."
 S_Unique_103,피의 참격,Unique,Exclusive,Ulti,EnemyParty,0,3,Char_01,Attack,0,,E_MissingHPStrike,50,1,4,Direction,Range_16,범위에 {E_MissingHPStrike}의 {E_Strike}를 준다.
@@ -87,132 +75,132 @@ S_Unique_203,절단,Unique,Exclusive,Ulti,EnemyParty,0,3,Char_02,Attack,0,,E_Str
 S_Unique_301,활성화,Unique,Exclusive,Ulti,PlayerParty,0,3,Char_03,Buff,0,,E_Grit;E_Charge,1;2,1;1,3,Direction,Range_Party,"모든 아군에게 {E_Grit}를 {ValueRate1}, {E_Charge}을 {ValueRate2} 부여한다."
 S_Unique_302,맹독화,Unique,Exclusive,Ulti,EnemyParty,0,1,Char_03,Debuff,0,,E_Poison,6,1,2,Direction,Range_25,범위에 {E_Poison}을 {ValueRate1} 부여한다.
 S_Unique_303,무력화,Unique,Exclusive,Ulti,EnemyParty,0,2,Char_03,Attack,0,,E_Strike;E_Weaken,16;1,1;1,3,Direction,Range_23,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Weaken}을 {ValueRate2} 부여한다."
-S_Unique_401,은총,Unique,Exclusive,Ulti,PlayerParty,0,3,Char_04,Buff,0,,E_Heal,3,1,3,Direction,Range_Party,모든 아군에게 {E_Heal}을 {ValueRate1} 부여한다.,,
+S_Unique_401,은총,Unique,Exclusive,Ulti,PlayerParty,0,3,Char_04,Buff,0,,E_Heal,3,1,3,Direction,Range_Party,모든 아군에게 {E_Heal}을 {ValueRate1} 부여한다.
 S_Unique_402,처형,Unique,Exclusive,Ulti,EnemyParty,0,3,Char_04,Attack,0,,E_Strike;E_Vulnerable,20;2,1;1,4,Direction,Range_23,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2} 부여한다."
-S_Unique_403,성역,Unique,Exclusive,Ulti,PlayerParty,0,2,Char_04,FastBuff,1,,E_Armor;E_Ward,8;2,1;1,3,Direction,Range_Party,"모든 아군이 {E_Armor}를 {ValueRate1}, {E_Ward}를 {ValueRate2} 얻는다.",,
-,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
+S_Unique_403,성역,Unique,Exclusive,Ulti,PlayerParty,0,2,Char_04,FastBuff,1,,E_Armor;E_Ward,8;2,1;1,3,Direction,Range_Party,"모든 아군이 {E_Armor}를 {ValueRate1}, {E_Ward}를 {ValueRate2} 얻는다."
+
+
+
+
+
+
 S_Ability_101,반월베기,Ability,Exclusive,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike,8,1,3,Direction,Range_15,범위에 {ValueRate1}의 {E_Strike}를 준다.
-S_Ability_102,지면강타,Ability,Exclusive,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Knockback,9;1,1;1,3,Direction,Range_16,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",,
+S_Ability_102,지면강타,Ability,Exclusive,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Knockback,9;1,1;1,3,Direction,Range_16,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다."
 S_Ability_103,휘두르기,Ability,Exclusive,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike,13,1,5,Direction,Range_18,범위에 {ValueRate1}의 {E_Strike}를 준다.
-S_Ability_201,제2식 연무,Ability,Exclusive,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Strike,3,2,3,Direction,Range_11,범위에 {ValueRate1}의 {E_Strike}를 준다.,,
+S_Ability_201,제2식 연무,Ability,Exclusive,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Strike,3,2,3,Direction,Range_11,범위에 {ValueRate1}의 {E_Strike}를 준다.
 S_Ability_202,제1식 백야,Ability,Exclusive,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Pierce,10,1,4,Direction,Range_04,범위에 {ValueRate1}의 {E_Pierce}를 준다.
-S_Ability_203,제5식 낙화,Ability,Exclusive,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Strike;E_Bleed,7;1,1;1,3,Direction,Range_10,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Bleed}을 {ValueRate2} 부여한다.",,
+S_Ability_203,제5식 낙화,Ability,Exclusive,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Strike;E_Bleed,7;1,1;1,3,Direction,Range_10,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Bleed}을 {ValueRate2} 부여한다."
 S_Ability_301,루멘,Ability,Exclusive,Cost,PlayerParty,1,2,Char_03,Buff,0,,E_Boost,1,1,4,Direction,Range_b_04,범위에 {E_Boost}을 {ValueRate1} 부여한다.
-S_Ability_302,베놈,Ability,Exclusive,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison,4,1,5,Direction,Range_23,범위에 {E_Poison}을 {ValueRate1} 부여한다.,,
+S_Ability_302,베놈,Ability,Exclusive,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison,4,1,5,Direction,Range_23,범위에 {E_Poison}을 {ValueRate1} 부여한다.
 S_Ability_303,펄스,Ability,Exclusive,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike,8,1,3,Direction,Range_04,범위에 {ValueRate1}의 {E_Strike}를 준다.
-S_Ability_401,자비,Ability,Exclusive,Cost,PlayerParty,1,2,Char_04,Buff,0,,E_Cure,3,1,5,Direction,Range_b_09,범위 내 아군이 생명력을 {ValueRate1} 회복한다.,,
-S_Ability_402,응징,Ability,Exclusive,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_Strike;E_Vulnerable,7;1,1;1,3,Direction,Range_12,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2} 부여한다.",,
-S_Ability_403,비호,Ability,Exclusive,Cost,PlayerParty,1,2,Char_04,FastBuff,1,,E_Armor,5,1,3,Direction,Range_b_04,범위에 {E_Armor}를 {ValueRate1} 부여한다.,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-S_Core_101,수호의 기운,Core,Common,Cost,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor,6,1,3,Direction,Range_b_02,범위에 {E_Armor}를 {ValueRate1} 부여한다.,,
-S_Core_102,피의 갑주,Core,Common,Hp,Self,1,1,Char_01,Buff,0,,E_Armor,12,1,5,Direction,Range_Self,생명력을 {ResourceCostValue} 소모하고 {E_Armor}를 {ValueRate1} 얻는다.,,
-S_Core_103,꼬리 쓸기,Core,Common,Cost,EnemyParty,1,1,Char_01,Attack,0,,E_Strike;E_Knockback,4;1,1;1,2,Direction,Range_10,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",,
-S_Core_104,갑주 파쇄,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Vulnerable,6;2,1;1,3,Direction,Range_11,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2} 부여한다.",,
-S_Core_105,가시 갑옷,Core,Rare,Cost,Self,1,2,Char_01,Buff,0,,E_Ward,3,1,3,Direction,Range_Self,자신에게 {E_Ward}를 {ValueRate1} 부여한다.,,
-S_Core_106,전투의 기세,Core,Rare,Cost,PlayerParty,1,1,Char_01,Buff,0,,E_Smite,2,1,5,Direction,Range_b_01,범위에 {E_Smite}를 {ValueRate1} 부여한다.,,
-S_Core_107,압도,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Weaken,6;1,1;1,3,Direction,Range_20,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Weaken}을 {ValueRate2} 부여한다.",,
-S_Core_108,생명의 가호,Core,Epic,Ulti,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor;E_Cure,4;2,1;1,1,Direction,Range_b_04,범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.,,
-S_Core_109,무모한 일격,Core,Epic,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_MissSelfDamage,16;8,1;1,4,Direction,Range_02,범위에 {ValueRate1}의 {E_Strike}를 준다. 적중 실패 시 {ValueRate2}의 {E_Strike}를 받는다.,,
-S_Core_110,갈증,Core,Epic,Hp,Self,1,2,Char_01,Buff,0,,E_Lifesteal;E_Boost,2;2,1;1,4,Direction,Range_Self,"생명력을 {ResourceCostValue} 소모하고 자신에게 {E_Lifesteal}을 {ValueRate1}, {E_Boost}을 {ValueRate2} 부여한다.",,
-S_Core_111,철갑 돌진,Core,Unique,Ulti,EnemyParty,1,2,Char_01,Attack,0,,E_Rush;E_ArmorStrike,1;1,1;1,2,Direction,Range_05,돌진하여 충돌한 적에게 보유한 {E_Armor}의 {E_Strike}를 준다.,,
-S_Core_112,핏빛 수확,Core,Unique,Cost,EnemyParty,1,3,Char_01,Attack,0,,E_Strike;E_ValueUpOnKill,6;2,1;1,5,Direction,Range_10,범위에 {ValueRate1}의 {E_Strike}를 준다. 처치한 적 하나당 피해량이 영구히 {ValueRate2} 증가한다.,,
-S_Core_201,간파,Core,Common,Cost,Self,1,1,Char_02,FastBuff,1,,E_Blindside,2,1,4,Direction,Range_Self,자신에게 {E_Blindside}을 {ValueRate1} 부여한다.,,
-S_Core_202,비상검,Core,Common,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Move;E_Strike,1;9,1;1,3,Direction,Range_15,{ValueRate1}칸 전진하여 범위에 {ValueRate2}의 {E_Strike}를 준다.,,
-S_Core_203,비연검,Core,Common,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Strike;E_Move,9;-1,1;1,3,Direction,Range_16,"범위에 {ValueRate1}의 {E_Strike}를 주고, {ValueRate2}칸 후퇴한다.",,
-S_Core_204,전투감각,Core,Rare,Ulti,Self,1,1,Char_02,Buff,0,,E_Boost,2,1,1,Direction,Range_Self,자신에게 {E_Boost}을 {ValueRate1} 부여한다.,,
-S_Core_205,절명,Core,Rare,Cost,EnemyParty,1,2,Char_02,Debuff,0,,E_Bleed;E_Weaken,4;1,1;1,4,Direction,Range_08,"범위에 {E_Bleed}을 {ValueRate1}, {E_Weaken}을 {ValueRate2} 부여한다.",,
-S_Core_206,일섬,Core,Rare,Cost,EnemyParty,1,1,Char_02,FastAttack,1,,E_Strike,4,1,2,Direction,Range_09,범위에 {ValueRate1}의 {E_Strike}를 준다.,,
-S_Core_207,급소베기,Core,Rare,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Strike;E_Fatigue,7;1,1;1,3,Direction,Range_14,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Fatigue}을 {ValueRate2} 부여한다.",,
-S_Core_208,폭풍쇄도,Core,Epic,Cost,EnemyParty,1,3,Char_02,Attack,0,,E_Pierce,X,3,X,Direction,Range_05,범위에 {ValueRate1}의 {E_Pierce}를 준다.,,
-S_Core_209,혈맥쐐기,Core,Epic,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Pierce;E_Bleed,8;2,1;1,2,Direction,Range_03,"범위에 {ValueRate1}의 {E_Pierce}를 주고, 범위 끝에 적중한 대상에게 {E_Bleed}을 {ValueRate2} 부여한다.",,
-S_Core_210,혈화만개,Core,Epic,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_DamageUpIfBleeding,10,1,3,Direction,Range_12,범위에 {ValueRate1}의 {E_Strike}를 준다. {E_Bleed}을 보유한 적에게 주는 피해가 50% 증가한다.,,
-S_Core_211,환영검무,Core,Unique,Ulti,EnemyParty,1,2,Char_02,Attack,0,,E_StrikeCountByBuff,4,1,3,Direction,Range_16,범위에 {ValueRate1}의 {E_Strike}를 준다. 자신이 보유한 버프의 종류 수만큼 공격 횟수가 증가한다.,,
-S_Core_212,공단참,Core,Unique,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Pierce;E_ValueUpOnHit,7;2,1;1,4,Direction,Range_11,범위에 {ValueRate1}의 {E_Pierce}를 준다. 적중할 때마다 이번 전투 동안 피해량이 {ValueRate2} 증가한다.,,
-S_Core_301,등불의 광휘,Core,Common,Cost,PlayerParty,1,2,Char_03,Buff,0,,E_Smite,1,1,5,Direction,Range_b_04,범위에 {E_Smite}를 {ValueRate1} 부여한다.,,
-S_Core_302,마나 스파크,Core,Common,Cost,PlayerParty,1,1,Char_03,Buff,0,,E_Charge,3,1,4,Direction,Range_b_07,범위에 {E_Charge}을 {ValueRate1} 부여한다.,,
-S_Core_303,날카로운 섬광,Core,Common,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike,9,1,3,Direction,Range_23,범위에 {ValueRate1}의 {E_Strike}를 준다.,,
-S_Core_304,마비독,Core,Rare,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison;E_Weaken,4;1,1;1,4,Direction,Range_24,"범위에 {E_Poison}을 {ValueRate1}, {E_Weaken}을 {ValueRate2} 부여한다.",,
-S_Core_305,짙은 그림자,Core,Rare,Ulti,EnemyParty,1,2,Char_03,Debuff,0,,E_Fatigue;E_Vulnerable,3;1,1;1,1,Direction,Range_22,"범위에 {E_Fatigue}을 {ValueRate1}, {E_Vulnerable}을 {ValueRate2} 부여한다.",,
-S_Core_306,영혼 흡수,Core,Rare,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike;E_RestoreManaPerHitTarget,8;1,1;1,4,Direction,Range_24,범위에 {ValueRate1}의 {E_Strike}를 준다. 서로 다른 적중 대상 수와 총 적중 횟수의 합만큼 마나를 회복한다.,,
-S_Core_307,마력 공명,Core,Rare,Ulti,PlayerParty,1,1,Char_03,Buff,0,,E_Focus,1,1,2,Direction,Range_b_09,범위에 {E_Focus}을 {ValueRate1} 부여한다.,,
-S_Core_308,암흑 섬광,Core,Epic,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike;E_Weaken,10;1,1;1,4,Direction,Range_13,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Weaken}을 {ValueRate2} 부여한다.",,
-S_Core_309,독성증식,Core,Epic,Cost,EnemyParty,1,3,Char_03,Debuff,0,,E_PoisonEqualTargetPoison,1,1,6,Direction,Range_12,대상이 보유한 {E_Poison} 수치만큼 {E_Poison}을 추가로 부여한다.,,
-S_Core_310,니아의 불꽃,Core,Epic,Ulti,EnemyParty,1,2,Char_03,Debuff,0,,E_Bondage,1,1,2,Direction,Range_06,범위에 {E_Bondage}을 {ValueRate1} 부여한다.,,
-S_Core_311,니아의 속삭임,Core,Unique,Cost,PlayerParty,1,3,Char_03,Buff,1,,E_Swift,2,1,9,Direction,Range_Party,모든 아군에게 {E_Swift}을 {ValueRate1} 부여한다.,,
-S_Core_312,극성맹독,Core,Unique,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison;E_TriggerPoison,4;1,1;1,5,Direction,Range_24,범위에 {E_Poison}을 {ValueRate1} 부여한다. 적중한 대상의 {E_Poison}을 즉시 1회 발동한다.,,
-S_Core_401,희생,Core,Common,Hp,PlayerParty,1,2,Char_04,FastBuff,1,,E_Armor;E_Cure,5;2,1;1,4,Direction,Range_b_07,생명력을 {ResourceCostValue} 소모하여 범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.,,
-S_Core_402,죄의 무게,Core,Common,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_Strike,9,1,3,Direction,Range_08,범위에 {ValueRate1}의 {E_Strike}를 준다.,,
-S_Core_403,고결한 의지,Core,Common,Cost,PlayerParty,1,1,Char_04,FastBuff,1,,E_Armor;E_Ward,4;1,1;1,3,Direction,Range_b_02,"범위에 {E_Armor}를 {ValueRate1}, {E_Ward}를 {ValueRate2} 부여한다.",,
-S_Core_404,신의 숨결,Core,Rare,Cost,Self,1,2,Char_04,Buff,0,,E_Karma;E_Cure,1;3,1;1,4,Direction,Range_Self,"자신의 {E_Karma}를 {ValueRate1}, 생명력을 {ValueRate2} 회복한다.",,
-S_Core_405,제네시스,Core,Rare,Ulti,EnemyParty,1,3,Char_04,Attack,0,,E_RandomStrike,9,X,X,Direction,Range_21,범위 내 무작위 적의 위치에 {ValueRate1}의 {E_Strike}를 준다.,,
-S_Core_406,파멸의 선고,Core,Rare,Cost,EnemyParty,1,2,Char_04,Debuff,0,,E_Vulnerable,3,1,4,Direction,Range_22,범위에 {E_Vulnerable}을 {ValueRate1} 부여한다.,,
-S_Core_407,고통의 계시,Core,Rare,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_Strike;E_Vulnerable;E_Bleed,10;1;1,1;1;1,4,Direction,Range_15,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2}, {E_Bleed}을 {ValueRate3} 부여한다.",,
-S_Core_408,심판 집행,Core,Epic,Ulti,EnemyParty,1,3,Char_04,Debuff,0,,E_RemoveArmor,1,1,3,Direction,Range_All,모든 대상의 {E_Armor}를 제거한다.,,
-S_Core_409,결속,Core,Epic,Cost,PlayerParty,1,2,Char_04,Buff,0,,E_Bond,1,1,5,Direction,Range_Party,모든 아군에게 {E_Bond}를 {ValueRate1} 부여한다.,,
-S_Core_410,가중처벌,Core,Epic,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_StrikeByVulnerable,6,1,4,Direction,Range_13,범위에 {ValueRate1}의 {E_Strike}를 준다. 대상이 보유한 {E_Vulnerable} 수치만큼 피해량이 증가한다.,,
-S_Core_411,인과율,Core,Unique,Cost,EnemyParty,1,2,Char_04,Debuff,0,,E_DebuffDouble,2,1,8,Direction,Range_12,대상이 보유한 디버프 중 수치가 가장 높은 1종을 {ValueRate1}배로 증가시킨다.,,
-S_Core_412,구원,Core,Unique,Ulti,PlayerParty,1,3,Char_04,Buff,0,,E_Revive,10,1,5,Direction,Range_b_09,범위 내 전투불능 아군 1명이 {ValueRate1}%의 생명력으로 부활한다.,,
+S_Ability_401,자비,Ability,Exclusive,Cost,PlayerParty,1,2,Char_04,Buff,0,,E_Cure,3,1,5,Direction,Range_b_09,범위 내 아군이 생명력을 {ValueRate1} 회복한다.
+S_Ability_402,응징,Ability,Exclusive,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_Strike;E_Vulnerable,7;1,1;1,3,Direction,Range_12,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2} 부여한다."
+S_Ability_403,비호,Ability,Exclusive,Cost,PlayerParty,1,2,Char_04,FastBuff,1,,E_Armor,5,1,3,Direction,Range_b_04,범위에 {E_Armor}를 {ValueRate1} 부여한다.
+
+
+
+
+
+
+S_Core_101,수호의 기운,Core,Common,Cost,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor,6,1,3,Direction,Range_b_02,범위에 {E_Armor}를 {ValueRate1} 부여한다.
+S_Core_102,피의 갑주,Core,Common,Hp,Self,1,1,Char_01,Buff,0,,E_Armor,12,1,5,Direction,Range_Self,생명력을 {ResourceCostValue} 소모하고 {E_Armor}를 {ValueRate1} 얻는다.
+S_Core_103,꼬리 쓸기,Core,Common,Cost,EnemyParty,1,1,Char_01,Attack,0,,E_Strike;E_Knockback,4;1,1;1,2,Direction,Range_10,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다."
+S_Core_104,갑주 파쇄,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Vulnerable,6;2,1;1,3,Direction,Range_11,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2} 부여한다."
+S_Core_105,가시 갑옷,Core,Rare,Cost,Self,1,2,Char_01,Buff,0,,E_Ward,3,1,3,Direction,Range_Self,자신에게 {E_Ward}를 {ValueRate1} 부여한다.
+S_Core_106,전투의 기세,Core,Rare,Cost,PlayerParty,1,1,Char_01,Buff,0,,E_Smite,2,1,5,Direction,Range_b_01,범위에 {E_Smite}를 {ValueRate1} 부여한다.
+S_Core_107,압도,Core,Rare,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_Weaken,6;1,1;1,3,Direction,Range_20,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Weaken}을 {ValueRate2} 부여한다."
+S_Core_108,생명의 가호,Core,Epic,Ulti,PlayerParty,1,2,Char_01,FastBuff,1,,E_Armor;E_Cure,4;2,1;1,1,Direction,Range_b_04,범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.
+S_Core_109,무모한 일격,Core,Epic,Cost,EnemyParty,1,2,Char_01,Attack,0,,E_Strike;E_MissSelfDamage,16;8,1;1,4,Direction,Range_02,범위에 {ValueRate1}의 {E_Strike}를 준다. 적중 실패 시 {ValueRate2}의 {E_Strike}를 받는다.
+S_Core_110,갈증,Core,Epic,Hp,Self,1,2,Char_01,Buff,0,,E_Lifesteal;E_Boost,2;2,1;1,4,Direction,Range_Self,"생명력을 {ResourceCostValue} 소모하고 자신에게 {E_Lifesteal}을 {ValueRate1}, {E_Boost}을 {ValueRate2} 부여한다."
+S_Core_111,철갑 돌진,Core,Unique,Ulti,EnemyParty,1,2,Char_01,Attack,0,,E_Rush;E_ArmorStrike,1;1,1;1,2,Direction,Range_05,돌진하여 충돌한 적에게 보유한 {E_Armor}의 {E_Strike}를 준다.
+S_Core_112,핏빛 수확,Core,Unique,Cost,EnemyParty,1,3,Char_01,Attack,0,,E_Strike;E_ValueUpOnKill,6;2,1;1,5,Direction,Range_10,범위에 {ValueRate1}의 {E_Strike}를 준다. 처치한 적 하나당 피해량이 영구히 {ValueRate2} 증가한다.
+S_Core_201,간파,Core,Common,Cost,Self,1,1,Char_02,FastBuff,1,,E_Blindside,2,1,4,Direction,Range_Self,자신에게 {E_Blindside}을 {ValueRate1} 부여한다.
+S_Core_202,비상검,Core,Common,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Move;E_Strike,1;9,1;1,3,Direction,Range_15,{ValueRate1}칸 전진하여 범위에 {ValueRate2}의 {E_Strike}를 준다.
+S_Core_203,비연검,Core,Common,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Strike;E_Move,9;-1,1;1,3,Direction,Range_16,"범위에 {ValueRate1}의 {E_Strike}를 주고, {ValueRate2}칸 후퇴한다."
+S_Core_204,전투감각,Core,Rare,Ulti,Self,1,1,Char_02,Buff,0,,E_Boost,2,1,1,Direction,Range_Self,자신에게 {E_Boost}을 {ValueRate1} 부여한다.
+S_Core_205,절명,Core,Rare,Cost,EnemyParty,1,2,Char_02,Debuff,0,,E_Bleed;E_Weaken,4;1,1;1,4,Direction,Range_08,"범위에 {E_Bleed}을 {ValueRate1}, {E_Weaken}을 {ValueRate2} 부여한다."
+S_Core_206,일섬,Core,Rare,Cost,EnemyParty,1,1,Char_02,FastAttack,1,,E_Strike,4,1,2,Direction,Range_09,범위에 {ValueRate1}의 {E_Strike}를 준다.
+S_Core_207,급소베기,Core,Rare,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Strike;E_Fatigue,7;1,1;1,3,Direction,Range_14,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Fatigue}을 {ValueRate2} 부여한다."
+S_Core_208,폭풍쇄도,Core,Epic,Cost,EnemyParty,1,3,Char_02,Attack,0,,E_Pierce,X,3,X,Direction,Range_05,범위에 {ValueRate1}의 {E_Pierce}를 준다.
+S_Core_209,혈맥쐐기,Core,Epic,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Pierce;E_Bleed,8;2,1;1,2,Direction,Range_03,"범위에 {ValueRate1}의 {E_Pierce}를 주고, 범위 끝에 적중한 대상에게 {E_Bleed}을 {ValueRate2} 부여한다."
+S_Core_210,혈화만개,Core,Epic,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_DamageUpIfBleeding,10,1,3,Direction,Range_12,범위에 {ValueRate1}의 {E_Strike}를 준다. {E_Bleed}을 보유한 적에게 주는 피해가 50% 증가한다.
+S_Core_211,환영검무,Core,Unique,Ulti,EnemyParty,1,2,Char_02,Attack,0,,E_StrikeCountByBuff,4,1,3,Direction,Range_16,범위에 {ValueRate1}의 {E_Strike}를 준다. 자신이 보유한 버프의 종류 수만큼 공격 횟수가 증가한다.
+S_Core_212,공단참,Core,Unique,Cost,EnemyParty,1,2,Char_02,Attack,0,,E_Pierce;E_ValueUpOnHit,7;2,1;1,4,Direction,Range_11,범위에 {ValueRate1}의 {E_Pierce}를 준다. 적중할 때마다 이번 전투 동안 피해량이 {ValueRate2} 증가한다.
+S_Core_301,등불의 광휘,Core,Common,Cost,PlayerParty,1,2,Char_03,Buff,0,,E_Smite,1,1,5,Direction,Range_b_04,범위에 {E_Smite}를 {ValueRate1} 부여한다.
+S_Core_302,마나 스파크,Core,Common,Cost,PlayerParty,1,1,Char_03,Buff,0,,E_Charge,3,1,4,Direction,Range_b_07,범위에 {E_Charge}을 {ValueRate1} 부여한다.
+S_Core_303,날카로운 섬광,Core,Common,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike,9,1,3,Direction,Range_23,범위에 {ValueRate1}의 {E_Strike}를 준다.
+S_Core_304,마비독,Core,Rare,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison;E_Weaken,4;1,1;1,4,Direction,Range_24,"범위에 {E_Poison}을 {ValueRate1}, {E_Weaken}을 {ValueRate2} 부여한다."
+S_Core_305,짙은 그림자,Core,Rare,Ulti,EnemyParty,1,2,Char_03,Debuff,0,,E_Fatigue;E_Vulnerable,3;1,1;1,1,Direction,Range_22,"범위에 {E_Fatigue}을 {ValueRate1}, {E_Vulnerable}을 {ValueRate2} 부여한다."
+S_Core_306,영혼 흡수,Core,Rare,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike;E_RestoreManaPerHitTarget,8;1,1;1,4,Direction,Range_24,범위에 {ValueRate1}의 {E_Strike}를 준다. 서로 다른 적중 대상 수와 총 적중 횟수의 합만큼 마나를 회복한다.
+S_Core_307,마력 공명,Core,Rare,Ulti,PlayerParty,1,1,Char_03,Buff,0,,E_Focus,1,1,2,Direction,Range_b_09,범위에 {E_Focus}을 {ValueRate1} 부여한다.
+S_Core_308,암흑 섬광,Core,Epic,Cost,EnemyParty,1,2,Char_03,Attack,0,,E_Strike;E_Weaken,10;1,1;1,4,Direction,Range_13,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Weaken}을 {ValueRate2} 부여한다."
+S_Core_309,독성증식,Core,Epic,Cost,EnemyParty,1,3,Char_03,Debuff,0,,E_PoisonEqualTargetPoison,1,1,6,Direction,Range_12,대상이 보유한 {E_Poison} 수치만큼 {E_Poison}을 추가로 부여한다.
+S_Core_310,니아의 불꽃,Core,Epic,Ulti,EnemyParty,1,2,Char_03,Debuff,0,,E_Bondage,1,1,2,Direction,Range_06,범위에 {E_Bondage}을 {ValueRate1} 부여한다.
+S_Core_311,니아의 속삭임,Core,Unique,Cost,PlayerParty,1,3,Char_03,Buff,1,,E_Swift,2,1,9,Direction,Range_Party,모든 아군에게 {E_Swift}을 {ValueRate1} 부여한다.
+S_Core_312,극성맹독,Core,Unique,Cost,EnemyParty,1,2,Char_03,Debuff,0,,E_Poison;E_TriggerPoison,4;1,1;1,5,Direction,Range_24,범위에 {E_Poison}을 {ValueRate1} 부여한다. 적중한 대상의 {E_Poison}을 즉시 1회 발동한다.
+S_Core_401,희생,Core,Common,Hp,PlayerParty,1,2,Char_04,FastBuff,1,,E_Armor;E_Cure,5;2,1;1,4,Direction,Range_b_07,생명력을 {ResourceCostValue} 소모하여 범위에 {E_Armor}를 {ValueRate1} 부여하고 생명력을 {ValueRate2} 회복시킨다.
+S_Core_402,죄의 무게,Core,Common,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_Strike,9,1,3,Direction,Range_08,범위에 {ValueRate1}의 {E_Strike}를 준다.
+S_Core_403,고결한 의지,Core,Common,Cost,PlayerParty,1,1,Char_04,FastBuff,1,,E_Armor;E_Ward,4;1,1;1,3,Direction,Range_b_02,"범위에 {E_Armor}를 {ValueRate1}, {E_Ward}를 {ValueRate2} 부여한다."
+S_Core_404,신의 숨결,Core,Rare,Cost,Self,1,2,Char_04,Buff,0,,E_Karma;E_Cure,1;3,1;1,4,Direction,Range_Self,"자신의 {E_Karma}를 {ValueRate1}, 생명력을 {ValueRate2} 회복한다."
+S_Core_405,제네시스,Core,Rare,Ulti,EnemyParty,1,3,Char_04,Attack,0,,E_RandomStrike,9,X,X,Direction,Range_21,범위 내 무작위 적의 위치에 {ValueRate1}의 {E_Strike}를 준다.
+S_Core_406,파멸의 선고,Core,Rare,Cost,EnemyParty,1,2,Char_04,Debuff,0,,E_Vulnerable,3,1,4,Direction,Range_22,범위에 {E_Vulnerable}을 {ValueRate1} 부여한다.
+S_Core_407,고통의 계시,Core,Rare,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_Strike;E_Vulnerable;E_Bleed,10;1;1,1;1;1,4,Direction,Range_15,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Vulnerable}을 {ValueRate2}, {E_Bleed}을 {ValueRate3} 부여한다."
+S_Core_408,심판 집행,Core,Epic,Ulti,EnemyParty,1,3,Char_04,Debuff,0,,E_RemoveArmor,1,1,3,Direction,Range_All,모든 대상의 {E_Armor}를 제거한다.
+S_Core_409,결속,Core,Epic,Cost,PlayerParty,1,2,Char_04,Buff,0,,E_Bond,1,1,5,Direction,Range_Party,모든 아군에게 {E_Bond}를 {ValueRate1} 부여한다.
+S_Core_410,가중처벌,Core,Epic,Cost,EnemyParty,1,2,Char_04,Attack,0,,E_StrikeByVulnerable,6,1,4,Direction,Range_13,범위에 {ValueRate1}의 {E_Strike}를 준다. 대상이 보유한 {E_Vulnerable} 수치만큼 피해량이 증가한다.
+S_Core_411,인과율,Core,Unique,Cost,EnemyParty,1,2,Char_04,Debuff,0,,E_DebuffDouble,2,1,8,Direction,Range_12,대상이 보유한 디버프 중 수치가 가장 높은 1종을 {ValueRate1}배로 증가시킨다.
+S_Core_412,구원,Core,Unique,Ulti,PlayerParty,1,3,Char_04,Buff,0,,E_Revive,10,1,5,Direction,Range_b_09,범위 내 전투불능 아군 1명이 {ValueRate1}%의 생명력으로 부활한다.
 
 # MonsterSkill
 스킬ID,이름,대상,점유칸,효과ID,수치계수,횟수계수,그리드이동,범위ID,타임라인표기,효과설명,아이콘
-SkillId,Name,Target,TimelineEntryCost,EffectIds,ValueRate,CountRate,GridMove,RangeId,TimelineNotation,EffectDesc,SkillIcon,
-S_Monster_01,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001,
-S_Monster_02,점액투척,PlayerParty,1,E_Strike,7,1,0,Range_m_01,Attack,가장 가까운 대상의 위치에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_002,
-S_Monster_03,이동,Self,1,E_Move,0,1,0,Range_17,Move,가까운 캐릭터를 향해 1칸 이동한다.,icon_mon_skill_001,
-S_Monster_04,덮치기,PlayerParty,1,E_Strike,5,1,0,Range_01,Attack,전방에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_003,
-S_Monster_05,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 2칸 멀어진다.,icon_mon_skill_001,
-S_Monster_06,화염폭발,PlayerParty,1,E_Strike,10,1,0,Range_20,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_004,
-S_Monster_07,원한의 불꽃,EnemyParty,1,E_Grudge,1,1,0,Range_All,Buff,모든 변이체에게 {E_Grudge}을 {ValueRate1} 부여한다.,icon_mon_skill_005,
-S_Monster_08,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 2칸 멀어진다.,icon_mon_skill_001,
-S_Monster_09,침식폭발,PlayerParty,1,E_Strike,10,1,0,Range_20,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_006,
-S_Monster_10,침식확산,PlayerParty,1,E_Corrosion,1,1,0,Range_All,Debuff,모든 용병에게 {E_Corrosion}을 {ValueRate1} 부여한다.,icon_mon_skill_007,
-S_Monster_11,이동,Self,1,E_Move,0,1,0,Range_19,Move,캐릭터와 같은 가로줄로 1~2칸 이동한다.,icon_mon_skill_001,
-S_Monster_12,들이받기,PlayerParty,1,E_Strike;E_Knockback,12;1,1,6,Range_06,Attack,"돌진하여 대상에게 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_008,
-S_Monster_13,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001,
-S_Monster_14,대폭발,PlayerParty,2,E_Strike,18,1,0,Range_21,Attack,범위에 {ValueRate1}의 {E_Strike}를 주고 사망한다.,icon_mon_skill_009,
-S_Monster_15,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터의 전방으로 1칸 이동한다.,icon_mon_skill_001,
-S_Monster_16,횡베기,PlayerParty,1,E_Strike,9,1,0,Range_10,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_010,
-S_Monster_17,내려찍기,PlayerParty,1,E_Strike,4,1,0,Range_02,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_011,
-S_Monster_18,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 2칸 멀어진다.,icon_mon_skill_001,
-S_Monster_19,직사,PlayerParty,1,E_Strike,8,1,0,Range_06,Attack,전방의 첫 대상에게 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_012,
-S_Monster_20,곡사,PlayerParty,1,E_Strike,5,2,0,Range_m_02,Attack,가장 먼 대상의 위치에 {ValueRate1}의 {E_Strike}를 {CountRate1}회 준다.,icon_mon_skill_013,
-S_Monster_21,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001,
-S_Monster_22,방패돌진,PlayerParty,1,E_Strike;E_Knockback,14;6,1,6,Range_06,Attack,"돌진하여 대상에게 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_014,
-S_Monster_23,방패강타,PlayerParty,1,E_Strike;E_Knockback,10;1,1,0,Range_16,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_015,
-S_Monster_24,대지진,PlayerParty,1,E_Strike,4,1,0,Range_All,Attack,모든 범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_016,
-S_Monster_25,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001,
-S_Monster_26,그림자걸음,Self,1,E_Move,0,1,0,Range_All,Move,그림자의 위치로 순간이동한다.,icon_mon_skill_017,
-S_Monster_27,심연 찌르기,PlayerParty,1,E_Pierce,7,1,0,Range_03,Attack,범위에 {ValueRate1}의 {E_Pierce}를 준다.,icon_mon_skill_018,
-S_Monster_28,어둠 가르기,PlayerParty,1,E_Strike,10,1,0,Range_15,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_019,
-S_Monster_29,그림자 소용돌이,PlayerParty,1,E_Strike;E_Grab,2;1,1,0,Range_13,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Grab}을 {ValueRate2}칸 적용한다.",icon_mon_skill_020,
-S_Monster_30,이동,Self,1,E_Move,0,1,0,Range_18,Move,가장 가까운 캐릭터에게서 1칸 멀어진다.,icon_mon_skill_001,
-S_Monster_31,망령쇄도,PlayerParty,1,E_Pierce,9,1,0,Range_06,Attack,전방에 {ValueRate1}의 {E_Pierce}를 준다.,icon_mon_skill_021,
-S_Monster_32,혼령폭발,PlayerParty,1,E_Strike,12,1,0,Range_m_02,Attack,가장 먼 대상의 위치에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_022,
-S_Monster_33,피의 저주,PlayerParty,1,E_Bleed,3,1,0,Range_m_02,Debuff,가장 가까운 대상의 위치에 {E_Bleed}을 {ValueRate1} 부여한다.,icon_mon_skill_023,
-S_Monster_34,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 1~2칸 멀어진다.,icon_mon_skill_001,
-S_Monster_35,사냥 표식,PlayerParty,1,E_Strike,6,1,0,Range_m_01,Attack,"모든 용병의 시작 위치를 지정하고, 해당 위치에 {ValueRate1}의 {E_Strike}를 준다.",icon_mon_skill_024,
-S_Monster_36,사방 찢기,PlayerParty,1,E_Strike,10,1,0,Range_18,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_025,
-S_Monster_37,거미줄 갑주,Self,1,E_Barrier,1,1,0,Range_Self,Buff,자신에게 {E_Barrier}을 {ValueRate1} 부여한다.,icon_mon_skill_026,
-S_Monster_38,고치 심기,Self,2,E_Spawn_Spider_Egg,1,1,0,Range_m_01,Debuff,자신의 주변에 {GR_spider_egg}를 {ValueRate1}개 생성한다.,icon_mon_skill_027,
-S_Monster_39,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001,
-S_Monster_40,사냥 강습,PlayerParty,1,E_Strike;E_Knockback,15;1,1;1,0,Range_18,Attack,"낙인으로 도약하여 범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_028,
-S_Monster_41,맹독 세례,PlayerParty,1,E_Strike;E_Poison,3;3,1;1,0,Range_13,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Poison}을 {ValueRate2} 부여한다.",icon_mon_skill_029,
-S_Monster_42,이동,Self,1,E_Move,0,1,0,Range_20,Move,가까운 캐릭터 주변으로 1~2칸 접근한다.,icon_mon_skill_001,
-S_Monster_43,핏빛 송곳니,PlayerParty,2,E_Strike;E_Bleed,4;2,1;1,0,Range_11,Attack,"전방에 {ValueRate1}의 {E_Strike}를 주고, {E_Bleed}을 {ValueRate2} 부여한다.",icon_mon_skill_030,
-S_Monster_44,파고드는 발톱,PlayerParty,1,E_Strike;E_Bleed,10;1,1;1,0,Range_16,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Bleed}을 {ValueRate2} 부여한다.",icon_mon_skill_031,
-S_Monster_45,갈퀴의 잔영,PlayerParty,1,E_Strike;,6,2,0,Range_14,Attack,전방에 {ValueRate1}의 {E_Strike}를 {CountRate1}회 준다.,icon_mon_skill_032,
-S_Monster_46,이동,Self,1,E_Move,0,1,0,Range_19,Move,캐릭터와 같은 가로줄로 1~2칸 이동한다.,icon_mon_skill_001,
-S_Monster_47,맹진,PlayerParty,1,E_Strike,12,1,6,Range_06,Attack,돌진하여 대상에게 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_033,
+SkillId,Name,Target,TimelineEntryCost,EffectIds,ValueRate,CountRate,GridMove,RangeId,TimelineNotation,EffectDesc,SkillIcon
+S_Monster_01,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001
+S_Monster_02,점액투척,PlayerParty,1,E_Strike,7,1,0,Range_m_01,Attack,가장 가까운 대상의 위치에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_002
+S_Monster_03,이동,Self,1,E_Move,0,1,0,Range_17,Move,가까운 캐릭터를 향해 1칸 이동한다.,icon_mon_skill_001
+S_Monster_04,덮치기,PlayerParty,1,E_Strike,5,1,0,Range_01,Attack,전방에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_003
+S_Monster_05,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 2칸 멀어진다.,icon_mon_skill_001
+S_Monster_06,화염폭발,PlayerParty,1,E_Strike,10,1,0,Range_20,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_004
+S_Monster_07,원한의 불꽃,EnemyParty,1,E_Grudge,1,1,0,Range_All,Buff,모든 변이체에게 {E_Grudge}을 {ValueRate1} 부여한다.,icon_mon_skill_005
+S_Monster_08,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 2칸 멀어진다.,icon_mon_skill_001
+S_Monster_09,침식폭발,PlayerParty,1,E_Strike,10,1,0,Range_20,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_006
+S_Monster_10,침식확산,PlayerParty,1,E_Corrosion,1,1,0,Range_All,Debuff,모든 용병에게 {E_Corrosion}을 {ValueRate1} 부여한다.,icon_mon_skill_007
+S_Monster_11,이동,Self,1,E_Move,0,1,0,Range_19,Move,캐릭터와 같은 가로줄로 1~2칸 이동한다.,icon_mon_skill_001
+S_Monster_12,들이받기,PlayerParty,1,E_Strike;E_Knockback,12;1,1,6,Range_06,Attack,"돌진하여 대상에게 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_008
+S_Monster_13,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001
+S_Monster_14,대폭발,PlayerParty,2,E_Strike,18,1,0,Range_21,Attack,범위에 {ValueRate1}의 {E_Strike}를 주고 사망한다.,icon_mon_skill_009
+S_Monster_15,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터의 전방으로 1칸 이동한다.,icon_mon_skill_001
+S_Monster_16,횡베기,PlayerParty,1,E_Strike,9,1,0,Range_10,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_010
+S_Monster_17,내려찍기,PlayerParty,1,E_Strike,4,1,0,Range_02,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_011
+S_Monster_18,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 2칸 멀어진다.,icon_mon_skill_001
+S_Monster_19,직사,PlayerParty,1,E_Strike,8,1,0,Range_06,Attack,전방의 첫 대상에게 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_012
+S_Monster_20,곡사,PlayerParty,1,E_Strike,5,2,0,Range_m_02,Attack,가장 먼 대상의 위치에 {ValueRate1}의 {E_Strike}를 {CountRate1}회 준다.,icon_mon_skill_013
+S_Monster_21,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001
+S_Monster_22,방패돌진,PlayerParty,1,E_Strike;E_Knockback,14;6,1,6,Range_06,Attack,"돌진하여 대상에게 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_014
+S_Monster_23,방패강타,PlayerParty,1,E_Strike;E_Knockback,10;1,1,0,Range_16,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_015
+S_Monster_24,대지진,PlayerParty,1,E_Strike,4,1,0,Range_All,Attack,모든 범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_016
+S_Monster_25,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001
+S_Monster_26,그림자걸음,Self,1,E_Move,0,1,0,Range_All,Move,그림자의 위치로 순간이동한다.,icon_mon_skill_017
+S_Monster_27,심연 찌르기,PlayerParty,1,E_Pierce,7,1,0,Range_03,Attack,범위에 {ValueRate1}의 {E_Pierce}를 준다.,icon_mon_skill_018
+S_Monster_28,어둠 가르기,PlayerParty,1,E_Strike,10,1,0,Range_15,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_019
+S_Monster_29,그림자 소용돌이,PlayerParty,1,E_Strike;E_Grab,2;1,1,0,Range_13,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Grab}을 {ValueRate2}칸 적용한다.",icon_mon_skill_020
+S_Monster_30,이동,Self,1,E_Move,0,1,0,Range_18,Move,가장 가까운 캐릭터에게서 1칸 멀어진다.,icon_mon_skill_001
+S_Monster_31,망령쇄도,PlayerParty,1,E_Pierce,9,1,0,Range_06,Attack,전방에 {ValueRate1}의 {E_Pierce}를 준다.,icon_mon_skill_021
+S_Monster_32,혼령폭발,PlayerParty,1,E_Strike,12,1,0,Range_m_02,Attack,가장 먼 대상의 위치에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_022
+S_Monster_33,피의 저주,PlayerParty,1,E_Bleed,3,1,0,Range_m_02,Debuff,가장 가까운 대상의 위치에 {E_Bleed}을 {ValueRate1} 부여한다.,icon_mon_skill_023
+S_Monster_34,이동,Self,1,E_Move,0,1,0,Range_19,Move,가장 가까운 캐릭터에게서 1~2칸 멀어진다.,icon_mon_skill_001
+S_Monster_35,사냥 표식,PlayerParty,1,E_Strike,6,1,0,Range_m_01,Attack,"모든 용병의 시작 위치를 지정하고, 해당 위치에 {ValueRate1}의 {E_Strike}를 준다.",icon_mon_skill_024
+S_Monster_36,사방 찢기,PlayerParty,1,E_Strike,10,1,0,Range_18,Attack,범위에 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_025
+S_Monster_37,거미줄 갑주,Self,1,E_Barrier,1,1,0,Range_Self,Buff,자신에게 {E_Barrier}을 {ValueRate1} 부여한다.,icon_mon_skill_026
+S_Monster_38,고치 심기,Self,2,E_Spawn_Spider_Egg,1,1,0,Range_m_01,Debuff,자신의 주변에 {GR_spider_egg}를 {ValueRate1}개 생성한다.,icon_mon_skill_027
+S_Monster_39,이동,Self,1,E_Move,0,1,0,Range_18,Move,가까운 캐릭터 주변으로 1칸 접근한다.,icon_mon_skill_001
+S_Monster_40,사냥 강습,PlayerParty,1,E_Strike;E_Knockback,15;1,1;1,0,Range_18,Attack,"낙인으로 도약하여 범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Knockback}을 {ValueRate2}칸 적용한다.",icon_mon_skill_028
+S_Monster_41,맹독 세례,PlayerParty,1,E_Strike;E_Poison,3;3,1;1,0,Range_13,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Poison}을 {ValueRate2} 부여한다.",icon_mon_skill_029
+S_Monster_42,이동,Self,1,E_Move,0,1,0,Range_20,Move,가까운 캐릭터 주변으로 1~2칸 접근한다.,icon_mon_skill_001
+S_Monster_43,핏빛 송곳니,PlayerParty,2,E_Strike;E_Bleed,4;2,1;1,0,Range_11,Attack,"전방에 {ValueRate1}의 {E_Strike}를 주고, {E_Bleed}을 {ValueRate2} 부여한다.",icon_mon_skill_030
+S_Monster_44,파고드는 발톱,PlayerParty,1,E_Strike;E_Bleed,10;1,1;1,0,Range_16,Attack,"범위에 {ValueRate1}의 {E_Strike}를 주고, {E_Bleed}을 {ValueRate2} 부여한다.",icon_mon_skill_031
+S_Monster_45,갈퀴의 잔영,PlayerParty,1,E_Strike;,6,2,0,Range_14,Attack,전방에 {ValueRate1}의 {E_Strike}를 {CountRate1}회 준다.,icon_mon_skill_032
+S_Monster_46,이동,Self,1,E_Move,0,1,0,Range_19,Move,캐릭터와 같은 가로줄로 1~2칸 이동한다.,icon_mon_skill_001
+S_Monster_47,맹진,PlayerParty,1,E_Strike,12,1,6,Range_06,Attack,돌진하여 대상에게 {ValueRate1}의 {E_Strike}를 준다.,icon_mon_skill_033
 S_Monster_48,전율의 포효,PlayerParty,1,E_Weaken,2,1,0,Range_21,Debuff,범위에 {E_Weaken}을 {ValueRate1} 부여한다.,icon_mon_skill_034
 
 # GridEffect
@@ -226,10 +214,6 @@ GR_spider_web,거미줄,1,0,E_Spider_Web,2,1,2,Monster,0,None,다음 턴 이동 
 GR_nocturn_portal_preview,그림자,1,0,-1,0,1,1,Monster,0,None,어둠이 깃든 공간.
 GR_Skull_bone,유골,0,0,-1,0,1,0,Monster,30,Object,이동을 막는 뼈 무더기.
 GR_Stigma,낙인,1,0,-1,0,1,1,Monster,0,None,사냥감에게 드리운 포식의 징조.
-,,,,,,,,,
-,,,,,,,,,
-,,,,,,,,,
-,,,,,,,,,
 
 # Effect
 효과ID,이름,효과타입,턴종료제거,감소 조건,툴팁,표시유무
@@ -457,128 +441,123 @@ E_End_Turn_Has_Boost_Mana_Recovery,푸른 수정,Neutral,0,0,"턴 종료 시, {E
 E_First_Ally_Boost_Per_Turn_Value_Delta,공명석,Neutral,0,0,"매 턴 처음으로 다른 아군에게 {E_Boost}을 부여할 때, {E_Boost}을 {ValueRate1} 추가로 부여한다.",0
 E_First_Ally_Boost_Threshold_Per_Turn_Charge,공명의 팔찌,Neutral,0,0,"매 턴 처음으로 다른 아군에게 {E_Boost}을 {CountRate1} 이상 부여하면, {E_Charge}을 {ValueRate1} 추가로 부여한다.",0
 E_Kill_Enemy_Mana_Recovery,영혼 수집기,Neutral,0,0,적을 처치하면 마나를 {ValueRate1} 회복한다.,0
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,,
-,,,,,
-,,,,,
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # Map
 맵ID,이름,타입,전투맵ID,이벤트ID,스테이지 맵,등장가중치,전투난이도
 MapId,Name,Type,BattleMapId,EventId,Stage,SpawnWeight,BattleGroup
-Map_001,Tutorial1,Tutorial,Battlemap_T_01,0,Stage1,,
-Map_002,Tutorial2,Tutorial,0,Event_T_01,Stage1,,
-Map_003,Tutorial3,Tutorial,Battlemap_T_02,0,Stage1,,
-Map_004,Tutorial4,Tutorial,0,Event_T_02,Stage1,,
-Map_005,Tutorial5,Tutorial,Battlemap_T_03,0,Stage1,,
 Map_101,Common_Battle1,Common,Battlemap_001,0,Stage1,,Weak
 Map_102,Common_Battle2,Common,Battlemap_002,0,Stage1,,Weak
 Map_103,Common_Battle3,Common,Battlemap_003,0,Stage1,,Weak
-Map_104,Common_Battle4,Common,Battlemap_004,0,Stage1,,Weak
+Map_104,Common_Battle4,Common,Battlemap_004,0,Stage1,,Normal
 Map_105,Common_Battle5,Common,Battlemap_005,0,Stage1,,Normal
 Map_106,Common_Battle6,Common,Battlemap_006,0,Stage1,,Normal
 Map_107,Common_Battle7,Common,Battlemap_007,0,Stage1,,Normal
@@ -586,119 +565,119 @@ Map_108,Common_Battle8,Common,Battlemap_008,0,Stage1,,Normal
 Map_109,Common_Battle9,Common,Battlemap_009,0,Stage1,,Normal
 Map_110,Common_Battle10,Common,Battlemap_010,0,Stage1,,Normal
 Map_111,Common_Battle11,Common,Battlemap_011,0,Stage1,,Normal
-Map_112,Common_Battle12,Common,Battlemap_012,0,Stage1,,Normal
-Map_113,Elite_Battle1,Elite,Battlemap_101,0,Stage1,,1
-Map_114,Elite_Battle2,Elite,Battlemap_102,0,Stage1,,1
-Map_115,Elite_Battle3,Elite,Battlemap_103,0,Stage1,,2
-Map_116,Elite_Battle4,Elite,Battlemap_104,0,Stage1,,3
-Map_117,Elite_Battle5,Elite,Battlemap_105,0,Stage1,,3
-Map_118,Boss_Battle,Boss,Battlemap_201,0,Stage1,,
-Map_119,Boss_Battle2,Boss,Battlemap_202,0,Stage1,,
-Map_201,Start,Start,0,Event_01,Stage1,,
-Map_202,Shop,Shop,0,Event_02,Stage1,,
-Map_203,Special1,Special,0,Event_03,Stage1,,
-Map_204,Special2,Special,0,Event_04,Stage1,,
-Map_205,Special3,Special,0,Event_05,Stage1,,
-Map_206,Special4,Special,0,Event_06,Stage1,,
-Map_207,Special5,Special,0,Event_07,Stage1,,
-Map_208,Special6,Special,0,Event_08,Stage1,,
-Map_209,Special7,Special,0,Event_09,Stage1,,
-Map_210,Special8,Special,0,Event_10,Stage1,,
-Map_211,Rest,Rest,0,0,Stage1,,
+Map_112,Elite_Battle1,Elite,Battlemap_101,0,Stage1,,1
+Map_113,Elite_Battle2,Elite,Battlemap_102,0,Stage1,,1
+Map_114,Elite_Battle3,Elite,Battlemap_103,0,Stage1,,2
+Map_115,Elite_Battle4,Elite,Battlemap_104,0,Stage1,,3
+Map_116,Elite_Battle5,Elite,Battlemap_105,0,Stage1,,3
+Map_117,Boss_Battle,Boss,Battlemap_201,0,Stage1
+Map_118,Boss_Battle2,Boss,Battlemap_202,0,Stage1
+Map_201,Start,Start,0,Event_01,Stage1
+Map_202,Shop,Shop,0,Event_02,Stage1
+Map_203,Special1,Special,0,Event_03,Stage1
+Map_204,Special2,Special,0,Event_04,Stage1
+Map_205,Special3,Special,0,Event_05,Stage1
+Map_206,Special4,Special,0,Event_06,Stage1
+Map_207,Special5,Special,0,Event_07,Stage1
+Map_208,Special6,Special,0,Event_08,Stage1
+Map_209,Special7,Special,0,Event_09,Stage1
+Map_210,Special8,Special,0,Event_10,Stage1
+Map_211,Rest,Rest,0,0,Stage1
+
+
+
+
+
 
 # BattleMap
 전투맵ID,몬스터ID,점유칸1,점유칸2,점유칸3,점유칸4,설명,기억 획득,유물 노말,유물 레어,유물 에픽,유물 유니크,기억 노말,기억 레어,기억 에픽,기억 유니크
 BattleMapId,MonsterId,OccupiedCell1,OccupiedCell2,OccupiedCell3,OccupiedCell4,Description,MemoryDropChance,RelicCommonChance,RelicRareChance,RelicEpicChance,RelicUniqueChance,MemoryCommonChance,MemoryRareChance,MemoryEpicChance,MemoryUniqueChance
-Battlemap_T_01,Mon_02,22,-1,-1,-1,블롭,0,0,0,0,0,0,0,0,0
-Battlemap_T_02,Mon_07,22,-1,-1,-1,드라우그,0,0,0,0,0,0,0,0,0
-Battlemap_T_03,Mon_01,21,-1,-1,-1,"머크, 블라이트",0,0,0,0,0,0,0,0,0
-Battlemap_T_03,Mon_04,23,-1,-1,-1,,,,,,,,,,
-Battlemap_001,Mon_02,21,-1,-1,-1,"블롭, 블롭",10,40,30,20,10,40,35,17,8
-Battlemap_001,Mon_02,28,-1,-1,-1,,,,,,,,,,
-Battlemap_002,Mon_02,24,-1,-1,-1,"블롭, 머크",10,40,30,20,10,40,35,17,8,,0,5,10,15,20,25,30
-Battlemap_002,Mon_01,27,-1,-1,-1,,,,,,,,,,,,1,6,11,16,21,26,31
-Battlemap_003,Mon_02,22,-1,-1,-1,"블롭, 블라이트",10,40,30,20,10,40,35,17,8,,2,7,12,17,22,27,32
-Battlemap_003,Mon_04,27,-1,-1,-1,,,,,,,,,,,,3,8,13,18,23,28,33
-Battlemap_004,Mon_02,22,-1,-1,-1,"블롭, 랜서",10,40,30,20,10,40,35,17,8,,4,9,14,19,24,29,34
-Battlemap_004,Mon_03,27,-1,-1,-1,,,,,,,,,,,,,,,,,,,,,
-Battlemap_005,Mon_01,27,-1,-1,-1,"머크, 신더",10,40,30,20,10,40,35,17,8,,,,,,,,,,,
-Battlemap_005,Mon_06,23,-1,-1,-1,,,,,,,,,,,,,,,,,,,,,
-Battlemap_006,Mon_05,26,-1,-1,-1,"베스파, 베스파",10,40,30,20,10,40,35,17,8,,,
-Battlemap_006,Mon_05,28,-1,-1,-1,,,,,,,,,,,,,
-Battlemap_007,Mon_05,33,-1,-1,-1,"베스파, 신더",10,40,30,20,10,40,35,17,8,,,
-Battlemap_007,Mon_06,22,-1,-1,-1,,,,,,,,,,,,,
-Battlemap_008,Mon_07,21,-1,-1,-1,"드라우그, 드라우그",10,40,30,20,10,40,35,17,8,,,
-Battlemap_008,Mon_07,23,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_009,Mon_07,22,-1,-1,-1,"드라우그, 바로우",10,40,30,20,10,40,35,17,8,,,,,,,,,,
-Battlemap_009,Mon_08,26,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_010,Mon_08,31,-1,-1,-1,"바로우, 바로우",10,40,30,20,10,40,35,17,8,,,,,,,,,,
-Battlemap_010,Mon_08,34,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_011,Mon_01,27,-1,-1,-1,"머크, 신더, 블라이트",10,40,30,20,10,40,35,17,8,,,,,,,,,,
-Battlemap_011,Mon_06,21,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_011,Mon_04,24,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_012,Mon_01,27,-1,-1,-1,"머크, 신더, 랜서",10,40,30,20,10,40,35,17,8,,,,,,,,,,
-Battlemap_012,Mon_06,23,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_012,Mon_03,31,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_101,Mon_09,27,-1,-1,-1,"루크, 블라이트",60,20,25,30,25,25,35,25,15,,,,,,,,,,
-Battlemap_101,Mon_04,33,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_102,Mon_09,27,-1,-1,-1,"루크, 랜서",60,20,25,30,25,25,35,25,15,,,,,,,,,,
-Battlemap_102,Mon_03,33,-1,-1,-1,,,,,,,,,,,,,,,,,,,,
-Battlemap_103,Mon_10,27,-1,-1,-1,녹턴,60,20,25,30,25,25,35,25,15,,,,,,,,,,
-Battlemap_104,Mon_11,27,-1,-1,-1,"모르트, 드라우그",60,20,25,30,25,25,35,25,15,,,,,,,
-Battlemap_104,Mon_07,21,-1,-1,-1,,,,,,,,,,,,,,,,,
-Battlemap_105,Mon_11,27,-1,-1,-1,"모르트, 바로우",60,20,25,30,25,25,35,25,15,,,,,,,
-Battlemap_105,Mon_08,31,-1,-1,-1,,,,,,,,,,,,,,,,,
-Battlemap_201,Mon_12_1,27,-1,-1,-1,아라벨라,100,5,15,50,30,0,10,60,30,,,,,,,
-Battlemap_202,Mon_13_1,27,-1,-1,-1,라이칸,100,5,15,50,30,0,10,60,30,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
+Battlemap_001,Mon_02,24,-1,-1,-1,"블롭, 머크",10,40,30,20,10,40,35,17,8
+Battlemap_001,Mon_01,27,-1,-1,-1
+Battlemap_002,Mon_02,22,-1,-1,-1,"블롭, 블라이트",10,40,30,20,10,40,35,17,8
+Battlemap_002,Mon_04,27,-1,-1,-1
+Battlemap_003,Mon_02,22,-1,-1,-1,"블롭, 랜서",10,40,30,20,10,40,35,17,8
+Battlemap_003,Mon_03,27,-1,-1,-1
+Battlemap_004,Mon_01,27,-1,-1,-1,"머크, 신더",10,40,30,20,10,40,35,17,8,,0,5,10,15,20,25,30
+Battlemap_004,Mon_06,23,-1,-1,-1,,,,,,,,,,,,1,6,11,16,21,26,31
+Battlemap_005,Mon_05,26,-1,-1,-1,"베스파, 베스파",10,40,30,20,10,40,35,17,8,,2,7,12,17,22,27,32
+Battlemap_005,Mon_05,28,-1,-1,-1,,,,,,,,,,,,3,8,13,18,23,28,33
+Battlemap_006,Mon_05,33,-1,-1,-1,"베스파, 신더",10,40,30,20,10,40,35,17,8,,4,9,14,19,24,29,34
+Battlemap_006,Mon_06,22,-1,-1,-1
+Battlemap_007,Mon_07,21,-1,-1,-1,"드라우그, 드라우그",10,40,30,20,10,40,35,17,8
+Battlemap_007,Mon_07,23,-1,-1,-1
+Battlemap_008,Mon_07,22,-1,-1,-1,"드라우그, 바로우",10,40,30,20,10,40,35,17,8
+Battlemap_008,Mon_08,26,-1,-1,-1
+Battlemap_009,Mon_08,31,-1,-1,-1,"바로우, 바로우",10,40,30,20,10,40,35,17,8
+Battlemap_009,Mon_08,34,-1,-1,-1
+Battlemap_010,Mon_01,27,-1,-1,-1,"머크, 신더, 블라이트",10,40,30,20,10,40,35,17,8
+Battlemap_010,Mon_06,21,-1,-1,-1
+Battlemap_010,Mon_04,24,-1,-1,-1
+Battlemap_011,Mon_01,27,-1,-1,-1,"머크, 신더, 랜서",10,40,30,20,10,40,35,17,8
+Battlemap_011,Mon_06,23,-1,-1,-1
+Battlemap_011,Mon_03,31,-1,-1,-1
+Battlemap_101,Mon_09,27,-1,-1,-1,"루크, 블라이트",60,20,25,30,25,25,35,25,15
+Battlemap_101,Mon_04,33,-1,-1,-1
+Battlemap_102,Mon_09,27,-1,-1,-1,"루크, 랜서",60,20,25,30,25,25,35,25,15
+Battlemap_102,Mon_03,33,-1,-1,-1
+Battlemap_103,Mon_10,27,-1,-1,-1,녹턴,60,20,25,30,25,25,35,25,15
+Battlemap_104,Mon_11,27,-1,-1,-1,"모르트, 드라우그",60,20,25,30,25,25,35,25,15
+Battlemap_104,Mon_07,21,-1,-1,-1
+Battlemap_105,Mon_11,27,-1,-1,-1,"모르트, 바로우",60,20,25,30,25,25,35,25,15
+Battlemap_105,Mon_08,31,-1,-1,-1
+Battlemap_201,Mon_12_1,27,-1,-1,-1,아라벨라,100,5,15,50,30,0,10,60,30
+Battlemap_202,Mon_13_1,27,-1,-1,-1,라이칸,100,5,15,50,30,0,10,60,30
+
+
+
+
+
+
+
+
+
 
 # Event
-이벤트 ID,이벤트 이름,이벤트 본문,선택지 순서,선택지 이름,선택지 설명,선택 불가 설명,선택지 방식,선택 가능 조건,지불 자원 종류,비용 대상,비용 수치,주사위·코인 성공 기준,실행할 효과,효과 적용 대상,유물·기억 등급,효과 수치·수량,제시,연결 이벤트,실패 이벤트,실패 결과 타입,실패 결과 대상,실패 결과값,성공 시각적 객체,성공 시각적 동작,실패 시각적 객체,실패 시각적 동작
-EventId,EventName,Detail,ChoiceOrder,ChoiceName,ChoiceDesc,UnavailableChoiceDesc,ChoiceType,SelectCondition,CostType,CostTarget,CostValue,SuccessCondition,ResultType,ResultTarget,ResultRarity,ResultValue,OfferCount,NextEventId,FailNextEventId,FailResultType,FailResultTarget,FailResultValue,SuccessVisualObjectId,SuccessVisualActionId,FailureVisualObjectId,FailureVisualActionId
+이벤트 ID,이벤트 이름,이벤트 본문,선택지 순서,선택지 이름,선택지 설명,선택 불가 설명,선택지 방식,선택 가능 조건,지불 자원 종류,비용 대상,비용 수치,주사위·코인 성공 기준,실행할 효과,효과 적용 대상,유물·기억 등급,효과 수치·수량,제시,연결 이벤트,실패 이벤트,실패 결과 타입,실패 결과 대상,실패 결과값,성공 시각적 객체,성공 시각적 동작,실패 시각적 객체,실패 시각적 동작,초반 레이어 배율
+EventId,EventName,Detail,ChoiceOrder,ChoiceName,ChoiceDesc,UnavailableChoiceDesc,ChoiceType,SelectCondition,CostType,CostTarget,CostValue,SuccessCondition,ResultType,ResultTarget,ResultRarity,ResultValue,OfferCount,NextEventId,FailNextEventId,FailResultType,FailResultTarget,FailResultValue,SuccessVisualObjectId,SuccessVisualActionId,FailureVisualObjectId,FailureVisualActionId,EarlyLayerRate
 Event_01,균열의 메아리,"""틈 사이로 새어 나온 빛 속에서 희미한 기억의 흔적이 느껴진다.""",1,{Party1Name}{이가} 빛을 받아들인다.,{Party1Name}의 기억 발현,,Immediate,,,,,,SelectReward,PartySlot1:Core,"Common:47,Rare:38,Epic:12,Unique:3",1,3,Event_01_A,,,,,event1,event_choice_01_success,event1,event_choice_01_success
 Event_01,,,2,{Party2Name}{이가} 빛을 받아들인다.,{Party2Name}의 기억 발현,,Immediate,,,,,,SelectReward,PartySlot2:Core,"Common:47,Rare:38,Epic:12,Unique:3",1,3,Event_01_A,,,,,event1,event_choice_02_success,event1,event_choice_02_success
 Event_01,,,3,{Party3Name}{이가} 빛을 받아들인다.,{Party3Name}의 기억 발현,,Immediate,,,,,,SelectReward,PartySlot3:Core,"Common:47,Rare:38,Epic:12,Unique:3",1,3,Event_01_A,,,,,event1,event_choice_03_success,event1,event_choice_03_success
-Event_01_A,,"“빛이 서서히 사그라들고, 하늘에 열린 균열은 다시 고요해졌다.”",,,,,,,,,,,,,,,,,,,,,event1,,event1,
+Event_01_A,,"“빛이 서서히 사그라들고, 하늘에 열린 균열은 다시 고요해졌다.”",,,,,,,,,,,,,,,,,,,,,event1,,event1
 Event_02,그림자 상인,“찾는 물건이라도 있나? 마음에 드는 게 있다면 골라보게.”,1,물건을 살펴본다.,상점 이용,,OpenUI,,,,,,OpenPanel,Shop,,,,Event_02_A,Event_02_B,,,,event2,event_choice_01_success,event2,event_choice_01_failure
 Event_02,,,2,거래하지 않는다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_02_C,,,,,event2,event_choice_01_failure,event2,event_choice_01_failure
-Event_02_A,,"""좋은 눈을 가졌군. 그 물건도 자네를 기다린 모양일세.""",,,,,,,,,,,,,,,,,,,,,event2,,event2,
-Event_02_B,,"""좋은 거래였네. 그 물건, 부디 오래 간직하시게.""",,,,,,,,,,,,,,,,,,,,,event2,,event2,
-Event_02_C,,"""뭐, 억지로 권할 생각은 없네. 이 물건들은 다른 주인을 찾아가야겠군.""",,,,,,,,,,,,,,,,,,,,,event2,,event2,
-Event_03,세라피아의 지원,“이곳은 오래 머물 곳이 아닙니다. 떠나기 전에 저희의 도움이 필요하다면 말씀해 주세요.”,1,지원을 요청한다.,무작위 일반~레어 유물 획득,,Immediate,,,,,,GainRandom,Relic,"Common:70,Rare:30",1,,Event_03_A,,,,,event3,event_choice_01_success,event3,event_choice_01_failure
+Event_02_A,,"""좋은 눈을 가졌군. 그 물건도 자네를 기다린 모양일세.""",,,,,,,,,,,,,,,,,,,,,event2,,event2
+Event_02_B,,"""좋은 거래였네. 그 물건, 부디 오래 간직하시게.""",,,,,,,,,,,,,,,,,,,,,event2,,event2
+Event_02_C,,"""뭐, 억지로 권할 생각은 없네. 이 물건들은 다른 주인을 찾아가야겠군.""",,,,,,,,,,,,,,,,,,,,,event2,,event2
+Event_03,세라피아의 지원,“이곳은 오래 머물 곳이 아닙니다. 떠나기 전에 저희의 도움이 필요하다면 말씀해 주세요.”,1,지원을 요청한다.,무작위 일반~레어 유물 획득,,Immediate,,,,,,GainRandom,Relic,"Common:70,Rare:30",1,,Event_03_A,,,,,event3,event_choice_01_success,event3,event_choice_01_failure,1
 Event_03,,,2,정화를 요청한다.,침식도 15 감소,,Immediate,,,,,,ReduceErosion,Party,,15,,Event_03_B,,,,,event3,event_choice_02_success,event3,event_choice_02_failure
 Event_03,,,3,기도를 요청한다.,모든 파티원의 생명력 10 회복,,Immediate,,,,,,Heal,PartyAll,,10,,Event_03_C,,,,,event3,event_choice_03_success,event3,event_choice_03_failure
-Event_03_A,,"“조금이나마 도움이 되기를 바랍니다.""",,,,,,,,,,,,,,,,,,,,,event3,,event3,
-Event_03_B,,“침식의 기운을 조금이나마 정화해 드렸습니다.”,,,,,,,,,,,,,,,,,,,,,event3,,event3,
-Event_03_C,,“당신들의 생명에 축복이 머물기를.”,,,,,,,,,,,,,,,,,,,,,event3,,event3,
-Event_04,금단의 의식,오래된 의식의 흔적이 남아 있다. 기묘한 기운이 주변을 맴돈다.,1,의식에 손을 댄다.,무작위 1인의 일반~레어 기억 발현,,Immediate,,,,,,SelectReward,PartyRandom:Core,"Common:60,Rare:40",1,3,Event_04_A,,,,,event4,event_choice_01_success,event4,event_choice_01_failure
+Event_03_A,,"“조금이나마 도움이 되기를 바랍니다.""",,,,,,,,,,,,,,,,,,,,,event3,,event3
+Event_03_B,,“침식의 기운을 조금이나마 정화해 드렸습니다.”,,,,,,,,,,,,,,,,,,,,,event3,,event3
+Event_03_C,,“당신들의 생명에 축복이 머물기를.”,,,,,,,,,,,,,,,,,,,,,event3,,event3
+Event_04,금단의 의식,오래된 의식의 흔적이 남아 있다. 기묘한 기운이 주변을 맴돈다.,1,의식에 손을 댄다.,무작위 1인의 일반~레어 기억 발현,,Immediate,,,,,,SelectReward,PartyRandom:Core,"Common:60,Rare:40",1,3,Event_04_A,,,,,event4,event_choice_01_success,event4,event_choice_01_failure,0.14999999999999999
 Event_04,,,2,제물을 바친다.,"레드 더스티움 30 소모
 무작위 1인의 에픽~유니크 기억 발현",레드 더스티움 부족,CostExchange,RedDustium>=30,RedDustium,Party,30,,SelectReward,PartyRandom:Core,"Epic:70,Unique:30",1,3,Event_04_B,,,,,event4,event_choice_02_success,event4,event_choice_02_failure
 Event_04,,,3,의식을 무시한다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_04_C,,,,,event4,event_choice_03_success,event4,event_choice_03_failure
-Event_04_A,,"""서클이 희미하게 떠오르며, 잊었던 기억이 되살아났다.""",,,,,,,,,,,,,,,,,,,,,event4,,event4,
-Event_04_B,,"""서클이 붉게 타오르며, 깊이 잠든 기억이 깨어났다.""",,,,,,,,,,,,,,,,,,,,,event4,,event4,
-Event_04_C,,"""텅 빈 눈구멍이 허공을 바라보았다.""",,,,,,,,,,,,,,,,,,,,,event4,,event4,
+Event_04_A,,"""서클이 희미하게 떠오르며, 잊었던 기억이 되살아났다.""",,,,,,,,,,,,,,,,,,,,,event4,,event4
+Event_04_B,,"""서클이 붉게 타오르며, 깊이 잠든 기억이 깨어났다.""",,,,,,,,,,,,,,,,,,,,,event4,,event4
+Event_04_C,,"""텅 빈 눈구멍이 허공을 바라보았다.""",,,,,,,,,,,,,,,,,,,,,event4,,event4
 Event_05,버려진 마차,“길가에 버려진 마차 한 대가 놓여 있다. 아직 쓸 만한 물건이 남아 있을지도 모른다.”,1,주변을 훑어본다.,"주사위 6 이상
 성공 : 무작위 일반~레어 유물 획득
-실패 : 이벤트 종료",,Dice,,,,,6~18,GainRandom,Relic,"Common:70,Rare:30",1,,Event_05_A,Event_05_D,,,,event5,event_choice_01_success,event5,event_choice_01_failure
+실패 : 이벤트 종료",,Dice,,,,,6~18,GainRandom,Relic,"Common:70,Rare:30",1,,Event_05_A,Event_05_D,,,,event5,event_choice_01_success,event5,event_choice_01_failure,1
 Event_05,,,2,내부를 수색한다.,"주사위 8 이상
 성공 : 무작위 레어~에픽 유물 획득
 실패 : 이벤트 종료",,Dice,,,,,8~18,GainRandom,Relic,"Rare:70,Epic:30",1,,Event_05_B,Event_05_D,,,,event5,event_choice_02_success,event5,event_choice_02_failure
 Event_05,,,3,샅샅이 뒤진다.,"주사위 10 이상
 성공 : 무작위 에픽~유니크 유물 획득
 실패 : 이벤트 종료",,Dice,,,,,10~18,GainRandom,Relic,"Epic:70,Unique:30",1,,Event_05_C,Event_05_D,,,,event5,event_choice_03_success,event5,event_choice_03_failure
-Event_05_A,,“더 이상 눈에 띄는 물건은 없어 보인다.”,,,,,,,,,,,,,,,,,,,,,event5,,event5,
-Event_05_B,,“마차 안에는 이제 쓸 만한 물건이 남아 있지 않다.”,,,,,,,,,,,,,,,,,,,,,event5,,event5,
-Event_05_C,,“마차에는 더 이상 가져갈 만한 것이 남아 있지 않다.”,,,,,,,,,,,,,,,,,,,,,event5,,event5,
-Event_05_D,,"""쓸 만한 물건은 발견하지 못했다.”",,,,,,,,,,,,,,,,,,,,,event5,,event5,
+Event_05_A,,“더 이상 눈에 띄는 물건은 없어 보인다.”,,,,,,,,,,,,,,,,,,,,,event5,,event5
+Event_05_B,,“마차 안에는 이제 쓸 만한 물건이 남아 있지 않다.”,,,,,,,,,,,,,,,,,,,,,event5,,event5
+Event_05_C,,“마차에는 더 이상 가져갈 만한 것이 남아 있지 않다.”,,,,,,,,,,,,,,,,,,,,,event5,,event5
+Event_05_D,,"""쓸 만한 물건은 발견하지 못했다.”",,,,,,,,,,,,,,,,,,,,,event5,,event5
 Event_06,상자 무더기,“버려진 상자들이 눈에 띈다. 쓸 만한 물건이 남아 있을지도 모른다.”,1,상자를 열어본다.,"주사위 6 이상
 성공 : 레드 더스티움 30 획득
-실패 : 생명력 5 감소",,Dice,,,,,6~18,Gain,RedDustium,,30,,Event_06_A,Event_06_D,Damage,PartyAll,5,event6,event_choice_01_success,event6,event_choice_01_failure
+실패 : 생명력 5 감소",,Dice,,,,,6~18,Gain,RedDustium,,30,,Event_06_A,Event_06_D,Damage,PartyAll,5,event6,event_choice_01_success,event6,event_choice_01_failure,1
 Event_06,,,2,지나친다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_06_E,,,,,event6,event_choice_04_success,event6,event_choice_04_failure
 Event_06_A,,“아직 살펴볼 만한 것이 남아 있다. 조금 더 시도해 볼 수 있을 것 같다.”,1,다른 상자도 열어본다.,"주사위 10 이상
 성공 : 레드 더스티움 50 획득
@@ -708,57 +687,55 @@ Event_06_B,,"“남은 상자에서도 무언가 얻을 수 있을 것 같다.""
 성공 : 무작위 에픽 유물 획득
 실패 : 생명력 5 감소",,Dice,,,,,12~18,GainRandom,Relic,Epic:100,1,,Event_06_C,Event_06_D,Damage,PartyAll,5,event6,event_choice_03_success,event6,event_choice_01_failure
 Event_06_B,,,2,그만둔다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_06_F,,,,,event6,event_choice_04_success,event6,event_choice_04_failure
-Event_06_C,,“더 이상 가져갈 만한 것은 남아 있지 않다.”,,,,,,,,,,,,,,,,,,,,,event6,,event6,
-Event_06_D,,"“갑작스러운 폭발이 일어나고, 주변에는 부서진 잔해만 남았다.”",,,,,,,,,,,,,,,,,,,,,event6,,event6,
-Event_06_E,,“상자에는 손대지 않고 그대로 지나쳤다.”,,,,,,,,,,,,,,,,,,,,,event6,,event6,
-Event_06_F,,“남은 상자는 그대로 두고 자리를 떠났다.”,,,,,,,,,,,,,,,,,,,,,event6,,event6,
+Event_06_C,,“더 이상 가져갈 만한 것은 남아 있지 않다.”,,,,,,,,,,,,,,,,,,,,,event6,,event6
+Event_06_D,,"“갑작스러운 폭발이 일어나고, 주변에는 부서진 잔해만 남았다.”",,,,,,,,,,,,,,,,,,,,,event6,,event6
+Event_06_E,,“상자에는 손대지 않고 그대로 지나쳤다.”,,,,,,,,,,,,,,,,,,,,,event6,,event6
+Event_06_F,,“남은 상자는 그대로 두고 자리를 떠났다.”,,,,,,,,,,,,,,,,,,,,,event6,,event6
 Event_07,더스티움 광맥,"“거대한 광맥이 눈부신 빛을 내뿜고 있다.""",1,광맥을 파헤친다.,"주사위 6 이상
-레드 더스티움 25 획득",,Dice,,,,,6~18,Gain,RedDustium,,25,,Event_07_A,Event_07_C,,,,event7,event_choice_01_success,event7,event_choice_01_failure
-Event_07,,,2,무시한다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_07_E,,,,,event7,,event7,
+레드 더스티움 25 획득",,Dice,,,,,6~18,Gain,RedDustium,,25,,Event_07_A,Event_07_C,,,,event7,event_choice_01_success,event7,event_choice_01_failure,1
+Event_07,,,2,무시한다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_07_E,,,,,event7,,event7
 Event_07_A,,“파헤친 자리의 빛이 옅어진다 광맥 깊은 곳은 아직 빛나고 있다.”,1,계속 파헤친다.,"주사위 8 이상
 레드 더스티움 30 획득",,Dice,,,,,8~18,Gain,RedDustium,,30,,Event_07_B,Event_07_C,,,,event7,event_choice_02_success,event7,event_choice_01_failure
-Event_07_A,,,2,그만한다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_07_E,,,,,event7,,event7,
+Event_07_A,,,2,그만한다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_07_E,,,,,event7,,event7
 Event_07_B,,"“대부분의 광맥이 빛을 잃고 나은 빛마저 위태롭게 깜빡인다.""",1,다시 파헤친다.,"주사위 10 이상
 레드 더스티움 35 획득",,Dice,,,,,10~18,Gain,RedDustium,,35,,Event_07_C,Event_07_C,,,,event7,event_choice_03_success,event7,event_choice_01_failure
-Event_07_B,,,2,그만한다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_07_E,,,,,event7,,event7,
-Event_07_C,,“광맥은 빛을 잃고 고요해졌다.”,,,,,,,,,,,,,,,,,,,,,event7,,event7,
-Event_07_D,,“광맥이 순식간에 바스라지며 흔적도 없이 사라졌다.”,,,,,,,,,,,,,,,,,,,,,event7,,event7,
-Event_07_E,,“광맥을 건드리지 않고 자리를 떠났다.”,,,,,,,,,,,,,,,,,,,,,event7,,event7,
-Event_08,고대의 각인,"“오래된 비석에 낯선 각인이 새겨져 있다.""",1,{Party1Name}{이가} 다가간다.,{Party1Name}의 생명력 회복 또는 기억 발현,,Immediate,,,,,,SelectCharacter,PartySlot1,,,,Event_08_A,,,,,event8,,event8,
-Event_08,,,2,{Party2Name}{이가} 다가간다.,{Party2Name}의 생명력 회복 또는 기억 발현,,Immediate,,,,,,SelectCharacter,PartySlot2,,,,Event_08_A,,,,,event8,,event8,
-Event_08,,,3,{Party3Name}{이가} 다가간다.,{Party3Name}의 생명력 회복 또는 기억 발현,,Immediate,,,,,,SelectCharacter,PartySlot3,,,,Event_08_A,,,,,event8,,event8,
+Event_07_B,,,2,그만한다.,이벤트 종료,,Immediate,,,,,,EndEvent,,,,,Event_07_E,,,,,event7,,event7
+Event_07_C,,“광맥은 빛을 잃고 고요해졌다.”,,,,,,,,,,,,,,,,,,,,,event7,,event7
+Event_07_D,,“광맥이 순식간에 바스라지며 흔적도 없이 사라졌다.”,,,,,,,,,,,,,,,,,,,,,event7,,event7
+Event_07_E,,“광맥을 건드리지 않고 자리를 떠났다.”,,,,,,,,,,,,,,,,,,,,,event7,,event7
+Event_08,고대의 각인,"“오래된 비석에 낯선 각인이 새겨져 있다.""",1,{Party1Name}{이가} 다가간다.,{Party1Name}의 생명력 회복 또는 기억 발현,,Immediate,,,,,,SelectCharacter,PartySlot1,,,,Event_08_A,,,,,event8,,event8,,0.25
+Event_08,,,2,{Party2Name}{이가} 다가간다.,{Party2Name}의 생명력 회복 또는 기억 발현,,Immediate,,,,,,SelectCharacter,PartySlot2,,,,Event_08_A,,,,,event8,,event8
+Event_08,,,3,{Party3Name}{이가} 다가간다.,{Party3Name}의 생명력 회복 또는 기억 발현,,Immediate,,,,,,SelectCharacter,PartySlot3,,,,Event_08_A,,,,,event8,,event8
 Event_08_A,,“각인이 빛을 발하며 알 수 없는 힘이 전해져 온다.”,1,잔향에 귀 기울인다.,{PartyName}의 생명력 5 회복,,Immediate,,,,,,Heal,SelectedCharacter,,5,,Event_08_B,,,,,event8,event_choice_01_success,event8,event_choice_01_failure
 Event_08_A,,,2,희미한 기억을 일깨운다.,"레드 더스티움 20 소모
 레어~에픽 기억 발현",레드 더스티움 부족,CostExchange,RedDustium>=20,RedDustium,Party,20,,SelectReward,SelectedCharacter:Core,"Rare:70,Epic:30",1,3,Event_08_B,,,,,event8,event_choice_02_success,event8,event_choice_02_failure
 Event_08_A,,,3,강렬한 기억을 일깨운다.,"레드 더스티움 45 소모
 에픽~유니크 기억 발현",레드 더스티움 부족,CostExchange,RedDustium>=45,RedDustium,Party,45,,SelectReward,SelectedCharacter:Core,"Epic:70,Unique:30",1,3,Event_08_B,,,,,event8,event_choice_03_success,event8,event_choice_03_failure
-Event_08_B,,"“각인의 빛이 사그라들었다.""",,,,,,,,,,,,,,,,,,,,,event8,,event8,
-Event_09,안식의 샘,"""맑은 물이 고인 작은 분수에서 은은한 빛이 흘러나온다.""",1,생명력을 받아들인다.,모든 파티원 최대 생명력 10 증가,,Immediate,,,,,,IncreaseMaxHP,PartyAll,,10,,Event_09_A,,,,,event9,event_choice_01_success,event9,event_choice_01_failure
+Event_08_B,,"“각인의 빛이 사그라들었다.""",,,,,,,,,,,,,,,,,,,,,event8,,event8
+Event_09,안식의 샘,"""맑은 물이 고인 작은 분수에서 은은한 빛이 흘러나온다.""",1,생명력을 받아들인다.,모든 파티원 최대 생명력 10 증가,,Immediate,,,,,,IncreaseMaxHP,PartyAll,,10,,Event_09_A,,,,,event9,event_choice_01_success,event9,event_choice_01_failure,0.90000000000000002
 Event_09,,,2,마력을 받아들인다.,모든 파티원 최대 마나 2 증가,,Immediate,,,,,,IncreaseMaxMana,PartyAll,,2,,Event_09_B,,,,,event9,event_choice_02_success,event9,event_choice_02_failure
 Event_09,,,3,정화를 받아들인다.,침식도 20 감소,,Immediate,,,,,,ReduceErosion,Party,,20,,Event_09_C,,,,,event9,event_choice_03_success,event9,event_choice_03_failure
-Event_09_A,,"""물결이 잔잔하게 가라앉았다.""",,,,,,,,,,,,,,,,,,,,,event9,,event9,
-Event_09_B,,"""감싸던 빛이 서서히 사그라들었다.""",,,,,,,,,,,,,,,,,,,,,event9,,event9,
-Event_09_C,,"""맑은 빛이 퍼져 나간 뒤 고요해졌다.""",,,,,,,,,,,,,,,,,,,,,event9,,event9,
+Event_09_A,,"""물결이 잔잔하게 가라앉았다.""",,,,,,,,,,,,,,,,,,,,,event9,,event9
+Event_09_B,,"""감싸던 빛이 서서히 사그라들었다.""",,,,,,,,,,,,,,,,,,,,,event9,,event9
+Event_09_C,,"""맑은 빛이 퍼져 나간 뒤 고요해졌다.""",,,,,,,,,,,,,,,,,,,,,event9,,event9
 Event_10,의문의 이방인,"""어둠 속의 눈이 웃으며 손을 내민다.""",1,생명을 바친다.,"전체 생명력 5 감소
-무작위 레어~유니크 유물 획득",생명력 부족,CostExchange,PartyAll:HP>=6,HP,PartyAll,5,,GainRandom,Relic,"Rare:50,Epic:35,Unique:15",1,,Event_10_A,,,,,event10,event_choice_01_success,event10,event_choice_01_failure
+무작위 레어~유니크 유물 획득",생명력 부족,CostExchange,PartyAll:HP>=6,HP,PartyAll,5,,GainRandom,Relic,"Rare:50,Epic:35,Unique:15",1,,Event_10_A,,,,,event10,event_choice_01_success,event10,event_choice_01_failure,1
 Event_10,,,2,운명에 맡긴다.,"주사위 9 이상
 성공 : 무작위 유물 획득
 실패 : 이벤트 종료",,Dice,,,,,9~18,GainRandom,Relic,"Common:40,Rare:30,Epic:20,Unique:10",1,,Event_10_B,Event_10_C,,,,event10,event_choice_02_success,event10,event_choice_02_failure
 Event_10,,,3,침식을 받아들인다.,"침식도 20 증가
 무작위 일반~유니크 유물 획득",,CostExchange,,ErosionIncrease,Party,20,,GainRandom,Relic,"Common:40,Rare:30,Epic:20,Unique:10",1,,Event_10_D,,,,,event10,event_choice_03_success,event10,event_choice_03_failure
-Event_10_A,,"""이방인은 온기를 움켜쥐고 만족스레 웃었다.""",,,,,,,,,,,,,,,,,,,,,event10,,event10,
-Event_10_B,,"""이방인은 즐거운 듯 유물을 건넸다.""",,,,,,,,,,,,,,,,,,,,,event10,,event10,
-Event_10_C,,"""낮은 웃음소리만 남기고 이방인은 사라졌다.""",,,,,,,,,,,,,,,,,,,,,event10,,event10,
-Event_10_D,,"""침식이 스며드는 모습을 이방인은 말없이 지켜보았다.""",,,,,,,,,,,,,,,,,,,,,event10,,event10,
-Event_T_01,주인 없는 상자,"""거점으로 향하는 길목, 상자 하나가 덩그러니 놓여 있다.""",1,상자를 열어본다.,유물 획득,,Immediate,,,,,,Gain,Relic_P_06,,1,,Event_T_01_A,,,,,event_tutorial01,event_choice_01_success,event_tutorial01,event_choice_01_failure
-Event_T_01,,,2,조심스럽게 살펴본다.,유물 획득,,Immediate,,,,,,Gain,Relic_P_06,,1,,Event_T_01_A,,,,,event_tutorial01,event_choice_01_success,event_tutorial01,event_choice_01_failure
-Event_T_01_A,,"""상자 안에서 쓸 만한 물건들을 발견했다.""",,,,,,,,,,,,,,,,,,,,,event_tutorial01,,event_tutorial01,
-Event_T_02,우연한 만남,"""혼자 휴식을 취하고 있는 낯선 탐사자를 발견했다.""",1,함께 휴식한다.,"전체 생명력 15 회복
-헤이즈 합류",,Immediate,,,,,,Heal,PartyAll,,15,,Event_T_02_A,,,,,event_tutorial02,event_choice_01_success,event_tutorial02,event_choice_01_failure
-Event_T_02,,,2,몸을 추스르고 이동한다.,"침식도 15 감소
-헤이즈 합류",,Immediate,,,,,,ReduceErosion,Party,,15,,Event_T_02_B,,,,,event_tutorial02,event_choice_01_success,event_tutorial02,event_choice_01_failure
-Event_T_02_A,,"""짧은 휴식으로 지친 몸을 추스르고, 다시 발걸음을 옮긴다.""",,,,,,,,,,,,,,,,,,,,,event_tutorial02,,event_tutorial02,
-Event_T_02_B,,"""짧은 대화를 마친 일행은 지체 없이 이동을 이어갔다.""",,,,,,,,,,,,,,,,,,,,,event_tutorial02,,event_tutorial02,
+Event_10_A,,"""이방인은 온기를 움켜쥐고 만족스레 웃었다.""",,,,,,,,,,,,,,,,,,,,,event10,,event10
+Event_10_B,,"""이방인은 즐거운 듯 유물을 건넸다.""",,,,,,,,,,,,,,,,,,,,,event10,,event10
+Event_10_C,,"""낮은 웃음소리만 남기고 이방인은 사라졌다.""",,,,,,,,,,,,,,,,,,,,,event10,,event10
+Event_10_D,,"""침식이 스며드는 모습을 이방인은 말없이 지켜보았다.""",,,,,,,,,,,,,,,,,,,,,event10,,event10
+
+
+
+
+
+
+
 
 # SkillRange
 범위ID,이름,범위1,범위2,범위3,범위4,범위5,범위6,범위7,범위8,범위9,범위10,범위11,범위12,범위13,범위14,범위15,범위16,범위17,범위18,범위19,범위20,범위21,범위22,범위23,범위24,범위25,범위26,범위27,범위28,범위29,범위30
@@ -773,10 +750,10 @@ Range_07,-,0,1;0,2;1,2;0,2;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 Range_08,-,0,1;0,2;1,2;0,2;-1,3;0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 Range_09,-,0,1;1,1;0,1;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 Range_10,-,0,1;1,1;0,1;-1,2;0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-Range_11,-,0,1;1,2;1,1;0,2;0,1;-1,2;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,
-Range_12,-,0,1;1,2;1,1;0,2;0,1;-1,2;-1,3;0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,,
-Range_13,-,0,1;1,2;1,1;0,2;0,1;-1,2;-1,3;1,3;0,3;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,
-Range_14,-,0,0;1,1;1,1;0,0;-1,1;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,
+Range_11,-,0,1;1,2;1,1;0,2;0,1;-1,2;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Range_12,-,0,1;1,2;1,1;0,2;0,1;-1,2;-1,3;0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Range_13,-,0,1;1,2;1,1;0,2;0,1;-1,2;-1,3;1,3;0,3;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Range_14,-,0,0;1,1;1,1;0,0;-1,1;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 Range_15,-,0,0;1,1;1,1;0,0;-1,1;-1,2;0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 Range_16,-,0,0;1,1;1,2;1,1;0,2;0,0;-1,1;-1,2;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 Range_17,-,0,-1;0,1;0,0;1,0;-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -827,7 +804,7 @@ Rune_53,수호,Char_01,E_Rune_Turn1_Ward,1,1,0,6,첫 턴 시작 시 {E_Barrier}�
 Rune_54,충만,Char_01,E_Overheal_To_Armor,1,1,0,24,"생명력이 최대일 때 회복하면, 회복할 양만큼 {E_Armor}를 얻는다.",Exclusive
 Rune_55,격진,Char_01,E_Rune_Turn_Start_Lose_HP_Boost,1,1,0,12,턴 시작 시 생명력을 3 잃고 {E_Boost}을 {ValueRate1} 얻는다.,Exclusive
 Rune_56,쾌검,Char_02,E_Rune_Single_Target_Damage_Delta,1,1,0,24,생존한 적이 하나뿐이면 공격 피해량이 {ValueRate1} 증가한다.,Exclusive
-Rune_57,연무,Char_02,E_Rune_Multi_Hit_Damage_Delta,1,3,0,30,공격 횟수가 3회 이상인 기억의 피해량이 {ValueRate1} 증가한다.,Exclusive,
+Rune_57,연무,Char_02,E_Rune_Multi_Hit_Damage_Delta,1,3,0,30,공격 횟수가 3회 이상인 기억의 피해량이 {ValueRate1} 증가한다.,Exclusive
 Rune_58,섬광,Char_02,E_Rune_First_Registered_Skill_Attack_Count,1,1,0,6,매 턴 처음 예약한 공격의 횟수가 {ValueRate1}회 증가한다.,Exclusive
 Rune_59,극의,Char_02,E_Rune_Consecutive_Attack_Final_Pierce,1,1,0,18,"공격을 연속으로 예약하면, 마지막 공격 후 연속 예약한 공격 수만큼 {E_Pierce}를 준다.",Exclusive
 Rune_60,절개,Char_02,E_Rune_Pierce_Hit_Bleed,2,1,0,12,{E_Pierce} 적중 시 대상에게 {E_Bleed}을 {ValueRate1} 부여한다.,Exclusive
@@ -835,7 +812,7 @@ Rune_61,해방,Char_03,E_Rune_Zero_Mana_Next_First_Skill_Free,1,1,0,30,턴 종�
 Rune_62,광휘,Char_03,E_Rune_Adjacent_Ally_Buff_Delta,1,1,0,24,인접한 아군에게 부여하는 {E_Boost} 또는 {E_Smite}의 수치가 {ValueRate1} 증가한다.,Exclusive
 Rune_63,위축,Char_03,E_Turn_Start_All_Enemy_Weaken,1,1,0,6,첫 턴 시작 시 모든 적에게 {E_Weaken}을 {ValueRate1} 부여한다.,Exclusive
 Rune_64,여운,Char_03,E_Rune_Status_Apply_Armor,1,1,0,12,{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다. 침투와 유물로 추가한 수치도 포함한다.,Exclusive
-Rune_65,침투,Char_03,E_Rune_Debuff_Apply_Poison,1,1,0,18,기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다. 이 추가분은 침투를 다시 발동시키지 않는다.,Exclusive,,,
+Rune_65,침투,Char_03,E_Rune_Debuff_Apply_Poison,1,1,0,18,기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다. 이 추가분은 침투를 다시 발동시키지 않는다.,Exclusive
 Rune_66,헌신,Char_04,E_Rune_Max_Unique_Resource_All_Enemy_Vulnerable,1,1,0,12,카르마가 최대치에 도달하면 모든 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,Exclusive
 Rune_67,정화,Char_04,E_Rune_High_HP_Heal_Remove_First_Debuff,1,1,0,18,"생명력 75% 이상에서 스스로 생명력을 회복하면, 실제 회복한 수치만큼 {E_Armor}를 얻는다.",Exclusive
 Rune_68,온정,Char_04,E_Rune_Turn_Start_Adjacent_Ally_Heal,1,1,0,6,턴 시작 시 인접한 아군에게 {E_Heal}을 {ValueRate1} 부여한다.,Exclusive
@@ -874,18 +851,18 @@ Rune_20,끈질긴 생명,All,E_Battle_End_Heal,1,1,300,0,전투 종료 시 생�
 
 # Relic
 유물 ID,이름,효과ID,수치계수,횟수계수,효과설명,레어도,로비가격,상점가격
-FragmentId,Name,EffectIds,ValueRate,CountRate,EffectDesc,Rarity,BlueDustiumCost,RedDustiumCost,,,,,,,
-Relic_P_001,생명의 뿌리,E_Max_HP,5,1,최대 생명력이 {ValueRate1} 증가한다.,Common,40,20,,,,,,,
-Relic_P_002,에테르 조각,E_Max_Cost,2,1,최대 마나가 {ValueRate1} 증가한다.,Common,48,24,,,,,,,
-Relic_P_003,은빛 태엽,E_Cost_Recovery_Delta,1,1,마나 재생량이 {ValueRate1} 증가한다.,Common,66,33,,,,,
-Relic_P_004,고독한 검,E_Slot1_Only_Self_Memory_Damage_Delta,2,1,1번 슬롯에 자신의 기억만 예약되어 있다면 그 기억의 피해량이 {ValueRate1} 증가한다.,Common,60,30,,,,,
+FragmentId,Name,EffectIds,ValueRate,CountRate,EffectDesc,Rarity,BlueDustiumCost,RedDustiumCost
+Relic_P_001,생명의 뿌리,E_Max_HP,5,1,최대 생명력이 {ValueRate1} 증가한다.,Common,40,20
+Relic_P_002,에테르 조각,E_Max_Cost,2,1,최대 마나가 {ValueRate1} 증가한다.,Common,48,24
+Relic_P_003,은빛 태엽,E_Cost_Recovery_Delta,1,1,마나 재생량이 {ValueRate1} 증가한다.,Common,66,33
+Relic_P_004,고독한 검,E_Slot1_Only_Self_Memory_Damage_Delta,2,1,1번 슬롯에 자신의 기억만 예약되어 있다면 그 기억의 피해량이 {ValueRate1} 증가한다.,Common,60,30
 Relic_P_005,날카로운 파편,E_Attack_Value_Delta;E_Attack_Count_Delta,-2;1,1;1,"기억의 피해량이 {ValueRate1} 감소하는 대신, 피해를 {CountRate2}회 더 준다.",Unique,228,114
 Relic_P_006,결속의 문장,E_All_Allies_Same_Slot_Memory_Party_Armor,4,1,모든 아군이 같은 슬롯에서 기억을 사용하면 모든 아군이 {E_Armor}를 {ValueRate1} 얻는다.,Epic,172,86
 Relic_P_007,날개 브로치,E_Slot1_First_Skill_Cost_Delta,-1,1,1번 슬롯에 예약한 첫 번째 기억의 마나 소모량이 {ValueRate1} 감소한다.,Epic,146,73
-Relic_P_008,바람의 깃털,E_First_Move_Cost_Zero,1,1,매 턴 첫 이동에 마나를 소모하지 않는다.,Epic,168,84,,,,,,
-Relic_P_009,종이비행기,E_No_Move_Previous_Turn_Swift,1,1,한 턴 동안 이동하지 않으면 다음 턴에 {E_Swift}을 {ValueRate1} 얻는다.,Common,64,32,,,,,,
-Relic_P_010,사슬낫,E_Slot3_First_Memory_Repeat,1,1,3번 슬롯에 예약한 첫 번째 기억을 {CountRate1}회 더 사용한다.,Epic,180,90,,,,,,
-Relic_P_011,저울추,E_Knockback_Enemy_Vulnerable,1,1,적을 {E_Knockback}시키면 해당 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,Rare,110,55,,,,,,
+Relic_P_008,바람의 깃털,E_First_Move_Cost_Zero,1,1,매 턴 첫 이동에 마나를 소모하지 않는다.,Epic,168,84
+Relic_P_009,종이비행기,E_No_Move_Previous_Turn_Swift,1,1,한 턴 동안 이동하지 않으면 다음 턴에 {E_Swift}을 {ValueRate1} 얻는다.,Common,64,32
+Relic_P_010,사슬낫,E_Slot3_First_Memory_Repeat,1,1,3번 슬롯에 예약한 첫 번째 기억을 {CountRate1}회 더 사용한다.,Epic,180,90
+Relic_P_011,저울추,E_Knockback_Enemy_Vulnerable,1,1,적을 {E_Knockback}시키면 해당 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,Rare,110,55
 Relic_P_012,굳은 모래시계,E_Slot5_Skill_Cost_Delta,-1,1,5번 슬롯에 예약한 기억의 마나 소모량이 {ValueRate1} 감소한다.,Epic,162,81
 Relic_P_013,도살자의 칼,E_Slot5_Attack_Value_Delta,2,1,5번 슬롯에 예약한 기억의 피해량이 {ValueRate1} 증가한다.,Common,50,25
 Relic_P_014,흑요석 반지,E_Slot5_Attack_Pierce,1,1,5번 슬롯에서 사용한 기억의 피해는 {E_Pierce}로 적용된다.,Rare,102,51
@@ -977,9 +954,7 @@ Compound_15,중화제,Epic,E_RemoveFirstDebuff,1,모든 아군이 보유한 첫 
 Compound_16,백색 정수,Unique,E_Invulnerable,1,모든 아군에게 {E_Invulnerable} {ValueRate1}을 부여한다.,Item_004,Item_011,Item_012
 Compound_17,보호막 젤,Unique,E_ReduceErosion,30,침식도를 {ValueRate1} 감소시킨다.,Item_001,Item_010,Item_012
 Compound_18,생명의 씨앗,Unique,E_Revive,30,전투불능 상태인 모든 아군을 최대 생명력의 {ValueRate1}%로 부활시킨다.,Item_002,Item_011,Item_012
-,,,,,,,
-,,,,,,,
-,,,,,,,
+
 
 # Item
 아이템ID,레어도,이름,설명,조건
@@ -1010,19 +985,19 @@ Item_023,Rare,2st_10,,0
 Item_024,Rare,2st_11,,0
 Item_025,Epic,2st_12,,0
 Item_026,Epic,2st_13,,0
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+
+
+
+
+
+
+
+
+
+
+
+
+
 Item_101,Common,각성핵,강렬한 붉은 빛과 불안정한 힘이 응축된 핵.,1
 Item_102,Common,연구 기록,,1
 
@@ -1053,130 +1028,4 @@ Erosion_03_05,메마른 보급,Level03_5,3,0,Group_05,Exclusive,0,,,0,난이도 
 Erosion_03_06,뒤틀린 운명,Level03_6,3,3,Group_06,Exclusive,주사위 난이도 +2,DiceDifficultyAdd,2,1,주사위 판정 난이도가 2 증가한다.
 Erosion_03_07,유물 슬롯 잠금,Level03_7,3,3,Erosion_03_07,Independent,유물 슬롯 잠금,LockLastRelicSlot,1,1,캐릭터의 마지막 유물 슬롯이 잠긴다.
 Erosion_03_08,무거운 발걸음,Level03_8,3,3,Erosion_03_08,Independent,이동 마나 소모 +1,MoveFinalManaCostAdd,1,1,이동 시 최종 마나 소모량이 1 증가한다.
-
-# Tutorial
-튜토리얼ID,진행순서,맵ID,시작 파티,시작 침식도,시작 생명력(%),단계,대화 캐릭터ID,출력,문구 키,한국어 대사/안내,넘김 방식,강조 UI,완료 안내 키,완료 안내,툴팁 위치
-TutorialId,Order,MapId,StartParty,InitialErosion,InitialHpPercent,Phase,SpeakerId,Text output,TextKey,TextKO,Advance,HighlightTarget,CompleteTextKey,CompleteTextKO,TooltipPosition
-Tutorial_01,1,Map_001,"Char_01,Char_02",42,"70,70",Dialogue,Char_01,Dialogbox,tutorial.t01.encounter.dialogue.01,저 앞에 뭔가 있는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_01,2,Map_001,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.encounter.dialogue.02,변이체군요. 그냥 지나가긴 어렵겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_01,3,Map_001,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.encounter.dialogue.03,겨우 한 마리잖아? 금방 처리하고 가자!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_01,4,Map_001,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.encounter.dialogue.04,방심은 금물입니다. 먼저 상황부터 확인하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_01,5,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.action.01,먼저 캐릭터를 이동시켜 보겠습니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Below
-Tutorial_01,6,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.action.02,이동할 위치를 선택해 행동을 예약하세요.,ReserveMove,Grid_16,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
-Tutorial_01,7,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.action.03,기억의 범위는 캐릭터가 바라보는 방향에 따라 결정됩니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_01,8,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.action.04,두 번째 캐릭터의 행동을 예약하기 전에 2번 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot02,tutorial.prompt.select_slot02,2 또는 슬롯을 클릭하여 계속,Below
-Tutorial_01,9,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.action.05,캐릭터를 변경하여 행동을 예약해 보겠습니다.,ClickTarget,BattleCharacterPanel/Char_Select/Char02,tutorial.prompt.select_char02,Tab 또는 버튼을 클릭하여 계속,Above
-Tutorial_01,10,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.action.06,기억은 사용에 필요한 자원이 충분하다면 여러 번 예약할 수 있습니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_01,11,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.action.07,기억을 한 번 더 예약하여 공격을 추가해 보세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_01,12,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.action.08,턴을 종료하면 예약한 행동이 타임라인 순서대로 실행됩니다.,ClickTarget,BattleCharacterPanel/EndButton,tutorial.prompt.end_turn,Space 또는 버튼을 클릭하여 계속,Left
-Tutorial_01,13,Map_001,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.victory.dialogue.01,이 정도 녀석이라면 몇 마리가 덤벼도 문제없지!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,14,Map_001,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.victory.dialogue.02,생각보다 수월하게 끝났군요. 전리품도 빠짐없이 챙겨 가시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,15,Map_001,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.victory.dialogue.03,좋았어! 뭐가 나왔는지 한번 볼까?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,16,Map_001,,,,Dialogue,Char_01,Dialogbox,tutorial.t01.relic.dialogue.01,"오, 이 유물 괜찮아 보이는데? 내가 챙겨도 될까?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,17,Map_001,,,,Dialogue,Char_02,Dialogbox,tutorial.t01.relic.dialogue.02,좋습니다. 그렇게 하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_01,18,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.relic.guide.01,유물의 다양한 효과를 조합하여 자신만의 전략적인 빌드를 구성할 수 있습니다.,ClickAny,item,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
-Tutorial_01,19,Map_001,,,,Guide,,TutorialTooltip,tutorial.t01.relic.guide.02,유물의 고유한 효과는 장착한 캐릭터에게만 적용됩니다.,EquipRelic,content/Char1,tutorial.prompt.equip_relic,유물을 장착하여 계속,Below
-Tutorial_02,1,Map_002,,,,Dialogue,Char_01,Dialogbox,tutorial.t02.encounter.dialogue.01,어? 저기 상자가 하나 있는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_02,2,Map_002,,,,Dialogue,Char_02,Dialogbox,tutorial.t02.encounter.dialogue.02,누군가 두고 간 것 같군요. 쓸 만한 물건이 있을지도 모르겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_02,3,Map_002,,,,Dialogue,Char_01,Dialogbox,tutorial.t02.encounter.dialogue.03,"난 아까 하나 챙겼으니까, 이번엔 네가 가져!",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_02,4,Map_002,,,,Dialogue,Char_02,Dialogbox,tutorial.t02.encounter.dialogue.04,그럼 사양하지 않겠습니다. 유용하게 쓸 수 있겠군요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_02,5,Map_002,,,,Guide,,TutorialTooltip,tutorial.t02.relic.guide.01,같은 유물이라도 어떤 캐릭터에게 장착하느냐에 따라 활용 방법이 달라집니다.,EquipRelic,content/Char2,tutorial.prompt.equip_relic,유물을 장착하여 계속,Below
-Tutorial_03,1,Map_003,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.encounter.dialogue.01	,이번 녀석은 아까보다 훨씬 강해 보이는데?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,2,Map_003,,,,Dialogue,Char_02,Dialogbox,tutorial.t03.encounter.dialogue.02	,이전과는 확실히 다르군요. 섣불리 움직여선 안 되겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,3,Map_003,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.encounter.dialogue.03	,그렇다고 가만히 있을 순 없지! 정면으로 밀어붙이자!,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,4,Map_003,,,,Dialogue,Char_02,Dialogbox,tutorial.t03.encounter.dialogue.04	,무작정 덤비기보다는 빈틈을 노리는 편이 좋겠습니다.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,5,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.01,변이체를 선택하여 상세 정보를 확인해 보겠습니다.,ClickTarget,드라우그 Collider2D,tutorial.prompt.click_monster,변이체를 클릭하여 계속,Below
-Tutorial_03,6,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.02,보유 능력의 효과를 확인하면 변이체의 행동을 예측하는 데 도움이 됩니다.,ClickAny,MonsterInfoPanel/SkillList,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
-Tutorial_03,7,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.03,변이체가 보유한 고유 효과와 현재 적용된 상태 효과를 확인할 수 있습니다.,ClickAny,MonsterInfoPanel/StatusEffectList,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Below
-Tutorial_03,8,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.04,정보를 확인했다면 패널을 닫고 전투를 준비하세요.,ClickTarget,MonsterInfoPanel/BackButton,tutorial.prompt.click_button,버튼을 클릭하여 계속,Right
-Tutorial_03,9,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.05,캐릭터를 직접 클릭하여 선택할 수도 있습니다.,ClickTarget,카야 Collider2D,tutorial.prompt.select_char,캐릭터를 클릭하여 계속,Below
-Tutorial_03,10,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.06,유물의 효과는 별도의 행동 없이 자동으로 적용됩니다. 마우스를 올려 효과를 확인할 수 있습니다.,ClickAny,BattleCharacterPanel/CharHUD/Char02/Back,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Above
-Tutorial_03,11,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.07,변이체의 공격을 피하기 위해 이동을 예약해 보겠습니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,12,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.08,변이체의 예상 공격 범위 밖으로 이동을 예약하세요.,ReserveMove,Grid_07,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
-Tutorial_03,13,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.09,변이체의 행동 이후에 공격을 예약하기 위해 2번 타임라인 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot02,tutorial.prompt.select_slot02,2 또는 슬롯을 클릭하여 계속,Below
-Tutorial_03,14,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.10,방향 전환을 사용하면 캐릭터가 바라보는 방향을 바꿀 수 있습니다.	,ReserveFlip,BattleCharacterPanel/Active/Flip,tutorial.prompt.click_flip,D 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,15,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.11,공격을 예약해 보세요. 방향 전환이 적용된 행동에는 별도의 표시가 추가됩니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,16,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.12,캐릭터 정보창을 클릭해도 캐릭터를 선택할 수도 있습니다.,ClickTarget,BattleCharacterPanel/CharHUD/Char01/Back,tutorial.prompt.select_char01,정보창을 클릭하여 계속,Above
-Tutorial_03,17,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.13,유물에 마우스를 올려 효과를 확인해 보세요. 해당 유물은 5번 타임라인 슬롯에서 사용하는 공격을 강화합니다.,ClickAny,BattleCharacterPanel/CharHUD/Char01/Artifact,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,Above
-Tutorial_03,18,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.14,아직 행동이 예약되지 않은 빈 슬롯을 선택하여 행동을 추가할 수 있습니다.,ClickTarget,BattleSlot/TimelineSlot03,tutorial.prompt.select_slot03,3 또는 슬롯을 클릭하여 계속,Below
-Tutorial_03,19,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.15,이동은 거리에 따라 소모하는 마나가 달라집니다.,ClickTarget,BattleCharacterPanel/Active/Move,tutorial.prompt.click_move,F 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,20,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.16,"변이체의 예상 공격 범위를 피하면서, 자신의 공격 범위에 들어가도록 이동하세요.",ReserveMove,Grid_17,tutorial.prompt.click_grid,이동할 위치를 클릭하여 계속,Below
-Tutorial_03,21,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.17,유물의 효과를 활용하기 위해 5번 타임라인 슬롯을 선택하세요.,ClickTarget,BattleSlot/TimelineSlot05,tutorial.prompt.select_slot05,5 또는 슬롯을 클릭하여 계속,Below
-Tutorial_03,22,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.18,장착한 유물의 효과로 공격 피해량이 증가합니다. 공격을 예약하세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,23,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.19,공격 횟수를 늘려 더 많은 피해를 주세요.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,24,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.20,모든 행동을 예약했다면 턴을 종료하세요.,ClickTarget,BattleCharacterPanel/EndButton,tutorial.prompt.end_turn,Space 또는 버튼을 클릭하여 계속,Left
-Tutorial_03,25,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.21,배운 내용을 활용해 변이체를 처치하세요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,0
-Tutorial_03,26,Map_003,,,,Dialogue,Char_01,Dialogbox,tutorial.t03.reward.dialogue.01,이 느낌은... 잊고 있던 기억이 떠오른 것 같아.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속
-Tutorial_03,27,Map_003,,,,Guide,,TutorialTooltip,tutorial.t03.guide.22,"기억마다 범위와 효과가 다르며, 마나 외에 생명력이나 카르마를 소모하는 기억도 있습니다.",ClickTarget,Skill_panel/Skill_content/SkillPanel2,tutorial.prompt.click_skill,기억을 클릭하여 계속,Below
-Tutorial_04,1,Map_004,,,,Dialogue,Char_03,Dialogbox,tutorial.t04.encounter.dialogue.01,"저, 저기… 혹시 두 분도 거점으로 가시는 길인가요?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_04,2,Map_004,,,,Dialogue,Char_01,Dialogbox,tutorial.t04.encounter.dialogue.02,"응, 맞아! 너도 거점으로 가는 길이야?",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_04,3,Map_004,,,,Dialogue,Char_02,Dialogbox,tutorial.t04.encounter.dialogue.03,그렇다면 함께 가는 것도 좋겠군요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_04,4,Map_004,,,,Dialogue,Char_03,Dialogbox,tutorial.t04.encounter.dialogue.04,"아, 감사합니다. 침식도가 높아져서 걱정이었거든요…",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,1,Map_005,,,,Dialogue,Char_02,Dialogbox,tutorial.t05.encounter.dialogue.01,변이체가 나타났군요. 전투를 준비하시죠.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,2,Map_005,,,,Dialogue,Char_03,Dialogbox,tutorial.t05.encounter.dialogue.02,"저, 저도 도움이 될 수 있을 것 같아요.",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,3,Map_005,,,,Dialogue,Char_01,Dialogbox,tutorial.t05.encounter.dialogue.03,좋아! 그럼 바로 공격하면 되는 거지?,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,4,Map_005,,,,Dialogue,Char_03,Dialogbox,tutorial.t05.encounter.dialogue.04,"자, 잠깐만요! 제가 먼저 강화 효과를 줄 수 있어요.",ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,
-Tutorial_05,5,Map_005,,,,Guide,,TutorialTooltip,tutorial.t05.guide.01,아군을 강화하기 위해 새로운 캐릭터를 선택해 보세요.,ClickTarget,BattleCharacterPanel/Char_Select/Char03,tutorial.prompt.click_button,버튼을 클릭하여 계속,Left
-Tutorial_05,6,Map_005,,,,Guide,,TutorialTooltip,tutorial.t05.guide.02,소모품은 행동을 예약하지 않고 즉시 효과를 적용할 수 있습니다.,ClickTarget,BattleCharacterPanel/Active/Compound,tutorial.prompt.click_compound,C 또는 버튼을 클릭하여 계속,Above
-Tutorial_05,7,Map_005,,,,Guide,,TutorialTooltip,tutorial.t05.guide.03,증폭은 공격 기억의 피해량을 수치만큼 증가시킵니다.,ReserveAction,BattleCharacterPanel/Active/Skill01,tutorial.prompt.click_memory,Q 또는 버튼을 클릭하여 계속,Left
-Tutorial_05,8,Map_005,,,,Guide,,TutorialTooltip,tutorial.t05.guide.04,투지는 주는 피해를 30% 증가시키는 강화 효과입니다.,ReserveAction,BattleCharacterPanel/Active/Ultimate,tutorial.prompt.click_ultimate,R 또는 버튼을 클릭하여 계속,Left
-Tutorial_05,9,Map_005,,,,Guide,,TutorialTooltip,tutorial.t05.guide.05,예약한 행동은 취소하여 이전 상태로 되돌릴 수 있습니다.,ClickTarget,BattleCharacterPanel/UndoButton,tutorial.prompt.click_undo,Z 또는 버튼을 클릭하여 계속,Left
-Tutorial_05,10,Map_005,,,,Guide,,TutorialTooltip,tutorial.t05.guide.06,취소한 행동은 다시 적용하여 예약을 복구할 수 있습니다.,ClickTarget,BattleCharacterPanel/RedoButton,tutorial.prompt.click_redo,X 또는 버튼을 클릭하여 계속,Left
-Tutorial_05,11,Map_005,,,,Guide,,TutorialTooltip,tutorial.t05.guide.07,세 캐릭터의 능력을 활용하여 변이체를 처치해 보세요.,ClickAny,,tutorial.prompt.click_any,아무 곳이나 클릭하여 계속,0
-
-
-
-,,,,,,,,,,
-,,,,,,,,,,
-,,,,,,,,,,
-,,,,,,,,,,
-,,,,,,,,,,
-,,,,,,,,,,
-,,,,,,,,,,
-,,,,,,,,,,
-
-# TutorialGuide
-인덱스 ID,페이지 번호,인덱스 이름 로컬라이징 키,인덱스 이름 한국어,페이지 이름 로컬라이징 키,페이지 이름 한국어,설명 로컬라이징 키,설명 한국어
-IndexId,Page,IndexNameKey,IndexNameKO,PageNameKey,PageNameKO,ExplanationKey,ExplanationKO
-Index01,1,tutorial.guide.index01.name,전투 인터페이스 ,tutorial.guide.index01.page01.name,화면 구성,tutorial.guide.index01.page01.explanation,"전투 인터페이스는 세 가지 주요 영역으로 구성됩니다.
-
-1. 행동 타임라인 : 행동을 예약하고 실행 순서를 확인합니다.
-2. 캐릭터 정보 : 캐릭터의 상태와 보유 자원을 확인합니다.
-3. 행동 선택 : 이동, 방향 전환, 기억 등 사용할 행동을 선택합니다."
-Index01,2,tutorial.guide.index01.name,전투 인터페이스 ,tutorial.guide.index01.page02.name,행동 타임라인,tutorial.guide.index01.page02.explanation,"타임라인에서는 변이체의 행동을 확인하고 아군의 행동을 예약합니다.
-
-1. 순서 : 1번부터 5번까지 총 5개의 슬롯으로 구성되며, 순서대로 행동이 실행됩니다.
-2. 예약 : 각 슬롯은 5칸으로 구성되며, 행동마다 1~3칸을 차지합니다.
-3. 참여 : 각 슬롯에는 아군과 변이체가 각각 한 명씩 행동을 예약할 수 있습니다."
-Index01,3,tutorial.guide.index01.name,전투 인터페이스 ,tutorial.guide.index01.page03.name,캐릭터 정보,tutorial.guide.index01.page03.explanation,"캐릭터 정보창에서는 장착한 파편과 유물, 보유 자원 및 상태 효과를 확인할 수 있습니다.
-
-1,2. 파편과 유물 : 장착한 파편과 유물의 효과를 확인할 수 있습니다.
-3. 캐릭터 자원 : 생명력, 마나, 카르마가 표시됩니다.
-4. 상태 효과 : 현재 적용된 강화 및 약화 효과가 표시됩니다."
-Index01,4,tutorial.guide.index01.name,전투 인터페이스 ,tutorial.guide.index01.page04.name,행동 선택,tutorial.guide.index01.page04.explanation,"행동 선택창에서는 행동을 선택하고 예약을 관리할 수 있습니다.
-
-1. 기본 행동 : 이동과 방향 전환을 선택하고, 소모품으로 즉시 효과를 적용합니다.
-2. 기억 선택 : 공격, 강화, 약화 등의 기억을 선택하고 자원을 소모해 예약합니다.
-3. 행동 관리 : 예약한 행동을 취소하거나 복구하고, 턴 종료 시 행동을 실행합니다."
-Index02,1,tutorial.guide.index02.name,전투 보상,tutorial.guide.index02.page01.name,전리품 종류,tutorial.guide.index02.page01.explanation,"전투에서 승리하면 레드 더스티움, 아이템, 유물, 기억 등 다양한 전리품을 획득할 수 있습니다.
-획득한 전리품은 각각 다른 용도로 사용되며, 탐사와 거점에서의 성장 및 준비에 활용됩니다."
-Index02,2,tutorial.guide.index02.name,전투 보상,tutorial.guide.index02.page02.name,더스티움,tutorial.guide.index02.page02.explanation,"레드 더스티움은 거점에서 블루 더스티움으로 정제하여 사용합니다.
-블루 더스티움은 새로운 힘을 해금하고, 다음 탐사를 위한 준비에 활용됩니다."
-Index02,3,tutorial.guide.index02.name,전투 보상,tutorial.guide.index02.page03.name,아이템 활용,tutorial.guide.index02.page03.explanation,"변이체를 처치하면 일정 확률로 고유 아이템을 획득할 수 있습니다.
-획득한 아이템은 거점에서 다양한 소모품을 제작하는 재료로 사용됩니다."
-Index03,1,tutorial.guide.index03.name,탐사 안내,tutorial.guide.index03.page01.name,탐사 구역,tutorial.guide.index03.page01.explanation,"탐사 중에는 전투, 상점, 이벤트 등 다양한 구역을 방문할 수 있습니다.
-구역마다 진행 방식과 만날 수 있는 상황이 다릅니다."
-Index03,2,tutorial.guide.index03.name,탐사 안내,tutorial.guide.index03.page02.name,이벤트 유형,tutorial.guide.index03.page02.explanation,이벤트 구역에서는 확률형 사건이나 대가 지불형 사건 등 다양한 사건이 발생합니다.
-Index04,1,tutorial.guide.index04.name,변이체 파악,tutorial.guide.index04.page01.name,정보 확인,tutorial.guide.index04.page01.explanation,"변이체를 선택하면 사용할 수 있는 행동과 공격 범위,
-각 능력의 효과 및 현재 적용된 상태 효과를 자세히 확인할 수 있습니다."
-Index04,2,tutorial.guide.index04.name,변이체 파악,tutorial.guide.index04.page02.name,행동 정보,tutorial.guide.index04.page02.explanation,"변이체의 행동에서 타임라인에 표시되는 아이콘을 확인할 수 있습니다.
-또한 해당 행동의 효과 범위와 상세 설명, 행동 유형을 확인할 수 있습니다."
-Index04,3,tutorial.guide.index04.name,변이체 파악,tutorial.guide.index04.page03.name,상태 효과,tutorial.guide.index04.page03.explanation,"변이체의 고유 효과와 현재 적용된 강화 및 약화 효과를 확인할 수 있습니다.
-각 효과의 상세 설명과 지속 여부, 중첩 수치도 함께 표시됩니다."
-Index05,1,tutorial.guide.index05.name,침식 오염,tutorial.guide.index05.page01.name,침식 오염 누적,tutorial.guide.index05.page01.explanation,"탐사를 진행하는 동안 점차 침식에 오염됩니다.
-
-1. 새로운 방에 진입할 때마다 +1
-2. 턴을 마치거나 피해를 받을 때마다 +1
-3. 아군이 전투불능이 될 때마다 +10"
-Index05,2,tutorial.guide.index05.name,침식 오염,tutorial.guide.index05.page02.name,침식 오염의 위험,tutorial.guide.index05.page02.explanation,"침식 오염이 100에 도달하면, 매 턴 시작 시 고정 피해 10을 받습니다."
 

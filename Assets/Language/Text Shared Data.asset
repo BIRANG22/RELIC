@@ -3075,66 +3075,6 @@ MonoBehaviour:
     m_Key: data.event.event_10_d.detail
     m_Metadata:
       m_Items: []
-  - m_Id: 31210397648150538
-    m_Key: data.event.event_t_01_a.detail
-    m_Metadata:
-      m_Items: []
-  - m_Id: 27586697539477505
-    m_Key: data.event.event_t_01.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 27586697539477506
-    m_Key: data.event.event_t_01.choice_1_name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6579587282193344706
-    m_Key: data.event.event_t_01.choice_1_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31210397648150537
-    m_Key: data.event.event_t_01.detail
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562188193793
-    m_Key: data.event.event_t_01.choice_2_name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562188193794
-    m_Key: data.event.event_t_01.choice_2_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562188193795
-    m_Key: data.event.event_t_02.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562188193796
-    m_Key: data.event.event_t_02.detail
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562188193797
-    m_Key: data.event.event_t_02.choice_1_name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562188193798
-    m_Key: data.event.event_t_02.choice_1_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562188193799
-    m_Key: data.event.event_t_02.choice_2_name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562196582400
-    m_Key: data.event.event_t_02.choice_2_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562196582401
-    m_Key: data.event.event_t_02_a.detail
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562196582402
-    m_Key: data.event.event_t_02_b.detail
-    m_Metadata:
-      m_Items: []
   - m_Id: 10185974318899314
     m_Key: data.compound.compound_04.name
     m_Metadata:
@@ -3939,64 +3879,48 @@ MonoBehaviour:
     m_Key: data.skill_master.s_core_412.details
     m_Metadata:
       m_Items: []
-  - m_Id: 27586697501728768
-    m_Key: data.battle_map.battlemap_t_01.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 27586697539477504
-    m_Key: data.battle_map.battlemap_t_02.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562188193792
-    m_Key: data.battle_map.battlemap_t_03.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 45739303283957760
+  - m_Id: 45739303376232448
     m_Key: data.battle_map.battlemap_001.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232448
+  - m_Id: 45739303376232449
     m_Key: data.battle_map.battlemap_002.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232449
+  - m_Id: 45739303376232450
     m_Key: data.battle_map.battlemap_003.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232450
+  - m_Id: 45739303376232451
     m_Key: data.battle_map.battlemap_004.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232451
+  - m_Id: 45739303376232452
     m_Key: data.battle_map.battlemap_005.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232452
+  - m_Id: 45739303376232453
     m_Key: data.battle_map.battlemap_006.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232453
+  - m_Id: 45739303376232454
     m_Key: data.battle_map.battlemap_007.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232454
+  - m_Id: 45739303376232455
     m_Key: data.battle_map.battlemap_008.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232455
+  - m_Id: 45739303376232456
     m_Key: data.battle_map.battlemap_009.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232456
+  - m_Id: 45739303376232457
     m_Key: data.battle_map.battlemap_010.description
     m_Metadata:
       m_Items: []
-  - m_Id: 45739303376232457
-    m_Key: data.battle_map.battlemap_011.description
-    m_Metadata:
-      m_Items: []
   - m_Id: 45739303376232458
-    m_Key: data.battle_map.battlemap_012.description
+    m_Key: data.battle_map.battlemap_011.description
     m_Metadata:
       m_Items: []
   - m_Id: 45739303376232459
@@ -6303,10 +6227,6 @@ MonoBehaviour:
     m_Key: ui.option.text_tmp.0a8c3b3d
     m_Metadata:
       m_Items: []
-  - m_Id: 39639440863502339
-    m_Key: ui.option.tutoriallabel.2641c998
-    m_Metadata:
-      m_Items: []
   - m_Id: 39639440863502340
     m_Key: ui.option.valuetext.3f904293
     m_Metadata:
@@ -6615,10 +6535,6 @@ MonoBehaviour:
     m_Key: ui.gamepad.move_node
     m_Metadata:
       m_Items: []
-  - m_Id: 51281012765493999
-    m_Key: ui.gamepad.map
-    m_Metadata:
-      m_Items: []
   - m_Id: 51281012765493014
     m_Key: ui.gamepad.erosion
     m_Metadata:
@@ -6727,524 +6643,8 @@ MonoBehaviour:
     m_Key: tutorial.first_expedition.03
     m_Metadata:
       m_Items: []
-  - m_Id: 30184713507545088
-    m_Key: tutorial.prompt.continue
-    m_Metadata:
-      m_Items: []
-  - m_Id: 29397909976096769
-    m_Key: tutorial.prompt.click_any
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411716
-    m_Key: tutorial.prompt.click_move
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411718
-    m_Key: tutorial.prompt.click_grid
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411720
-    m_Key: tutorial.prompt.click_memory
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411722
-    m_Key: tutorial.prompt.select_slot02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411724
-    m_Key: tutorial.prompt.select_char02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411728
-    m_Key: tutorial.prompt.end_turn
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411736
-    m_Key: tutorial.prompt.equip_relic
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411747
-    m_Key: tutorial.prompt.click_monster
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411751
-    m_Key: tutorial.prompt.click_button
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411753
-    m_Key: tutorial.prompt.select_char
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411759
-    m_Key: tutorial.prompt.click_flip
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411762
-    m_Key: tutorial.prompt.select_char01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411765
-    m_Key: tutorial.prompt.select_slot03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800322
-    m_Key: tutorial.prompt.select_slot05
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800339
-    m_Key: tutorial.prompt.click_compound
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800342
-    m_Key: tutorial.prompt.click_ultimate
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800344
-    m_Key: tutorial.prompt.click_undo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800346
-    m_Key: tutorial.prompt.click_redo
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34941980970819584
-    m_Key: tutorial.prompt.click_skill
-    m_Metadata:
-      m_Items: []
   - m_Id: 31275309844373537
     m_Key: tutorial.skip.confirm
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373565
-    m_Key: tutorial.battle1.turn1.monster_info
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373566
-    m_Key: tutorial.battle1.turn1.move
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373567
-    m_Key: tutorial.battle1.turn1.move_grid
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373568
-    m_Key: tutorial.battle1.turn1.skill01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373569
-    m_Key: tutorial.battle1.turn1.timeline
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373570
-    m_Key: tutorial.battle1.turn1.end_turn
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373571
-    m_Key: tutorial.battle1.turn2.skill01_repeat
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373572
-    m_Key: tutorial.battle1.turn2.skill01_repeat_again
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31275309844373573
-    m_Key: tutorial.battle1.turn2.end_turn
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562196582403
-    m_Key: tutorial.t01.encounter.dialogue.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562196582404
-    m_Key: tutorial.t01.encounter.dialogue.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562196582405
-    m_Key: tutorial.t01.encounter.dialogue.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 33785562196582406
-    m_Key: tutorial.t01.encounter.dialogue.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411715
-    m_Key: tutorial.t01.action.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411717
-    m_Key: tutorial.t01.action.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411719
-    m_Key: tutorial.t01.action.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411721
-    m_Key: tutorial.t01.action.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411723
-    m_Key: tutorial.t01.action.05
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411725
-    m_Key: tutorial.t01.action.06
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411726
-    m_Key: tutorial.t01.action.07
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411727
-    m_Key: tutorial.t01.action.08
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411729
-    m_Key: tutorial.t01.victory.dialogue.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411730
-    m_Key: tutorial.t01.victory.dialogue.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411731
-    m_Key: tutorial.t01.victory.dialogue.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411732
-    m_Key: tutorial.t01.relic.dialogue.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411733
-    m_Key: tutorial.t01.relic.dialogue.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411734
-    m_Key: tutorial.t01.relic.guide.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411735
-    m_Key: tutorial.t01.relic.guide.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411737
-    m_Key: tutorial.t02.encounter.dialogue.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411738
-    m_Key: tutorial.t02.encounter.dialogue.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411739
-    m_Key: tutorial.t02.encounter.dialogue.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411740
-    m_Key: tutorial.t02.encounter.dialogue.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411741
-    m_Key: tutorial.t02.relic.guide.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411742
-    m_Key: tutorial.t03.encounter.dialogue.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411743
-    m_Key: tutorial.t03.encounter.dialogue.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411744
-    m_Key: tutorial.t03.encounter.dialogue.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411745
-    m_Key: tutorial.t03.encounter.dialogue.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411746
-    m_Key: tutorial.t03.guide.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411748
-    m_Key: tutorial.t03.guide.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411749
-    m_Key: tutorial.t03.guide.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411750
-    m_Key: tutorial.t03.guide.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411752
-    m_Key: tutorial.t03.guide.05
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411754
-    m_Key: tutorial.t03.guide.06
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411755
-    m_Key: tutorial.t03.guide.07
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411756
-    m_Key: tutorial.t03.guide.08
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411757
-    m_Key: tutorial.t03.guide.09
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411758
-    m_Key: tutorial.t03.guide.10
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411760
-    m_Key: tutorial.t03.guide.11
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411761
-    m_Key: tutorial.t03.guide.12
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411763
-    m_Key: tutorial.t03.guide.13
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411764
-    m_Key: tutorial.t03.guide.14
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494119411766
-    m_Key: tutorial.t03.guide.15
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800320
-    m_Key: tutorial.t03.guide.16
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800321
-    m_Key: tutorial.t03.guide.17
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800323
-    m_Key: tutorial.t03.guide.18
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800324
-    m_Key: tutorial.t03.guide.19
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800325
-    m_Key: tutorial.t03.guide.20
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800326
-    m_Key: tutorial.t03.guide.21
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800328
-    m_Key: tutorial.t03.guide.22
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800327
-    m_Key: tutorial.t03.reward.dialogue.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800329
-    m_Key: tutorial.t04.encounter.dialogue.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800330
-    m_Key: tutorial.t04.encounter.dialogue.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800331
-    m_Key: tutorial.t04.encounter.dialogue.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800332
-    m_Key: tutorial.t04.encounter.dialogue.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800333
-    m_Key: tutorial.t05.encounter.dialogue.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800334
-    m_Key: tutorial.t05.encounter.dialogue.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800335
-    m_Key: tutorial.t05.encounter.dialogue.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800336
-    m_Key: tutorial.t05.encounter.dialogue.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800337
-    m_Key: tutorial.t05.guide.01
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800338
-    m_Key: tutorial.t05.guide.02
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800340
-    m_Key: tutorial.t05.guide.03
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800341
-    m_Key: tutorial.t05.guide.04
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800343
-    m_Key: tutorial.t05.guide.05
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800345
-    m_Key: tutorial.t05.guide.06
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34940494127800347
-    m_Key: tutorial.t05.guide.07
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383042973696
-    m_Key: tutorial.guide.index01.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693952
-    m_Key: tutorial.guide.index01.page01.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693953
-    m_Key: tutorial.guide.index01.page01.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693954
-    m_Key: tutorial.guide.index01.page02.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693955
-    m_Key: tutorial.guide.index01.page02.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693956
-    m_Key: tutorial.guide.index01.page03.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693957
-    m_Key: tutorial.guide.index01.page03.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693958
-    m_Key: tutorial.guide.index01.page04.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693959
-    m_Key: tutorial.guide.index01.page04.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693960
-    m_Key: tutorial.guide.index02.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693961
-    m_Key: tutorial.guide.index02.page01.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693962
-    m_Key: tutorial.guide.index02.page01.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693963
-    m_Key: tutorial.guide.index02.page02.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693964
-    m_Key: tutorial.guide.index02.page02.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693965
-    m_Key: tutorial.guide.index02.page03.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693966
-    m_Key: tutorial.guide.index02.page03.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693967
-    m_Key: tutorial.guide.index03.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693968
-    m_Key: tutorial.guide.index03.page01.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34956166220193792
-    m_Key: tutorial.guide.index03.page01.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693969
-    m_Key: tutorial.guide.index03.page02.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34956166249553920
-    m_Key: tutorial.guide.index03.page02.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693970
-    m_Key: tutorial.guide.index04.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693971
-    m_Key: tutorial.guide.index04.page01.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693972
-    m_Key: tutorial.guide.index04.page01.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693973
-    m_Key: tutorial.guide.index04.page02.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693974
-    m_Key: tutorial.guide.index04.page02.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693975
-    m_Key: tutorial.guide.index04.page03.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693976
-    m_Key: tutorial.guide.index04.page03.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693977
-    m_Key: tutorial.guide.index05.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693978
-    m_Key: tutorial.guide.index05.page01.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693979
-    m_Key: tutorial.guide.index05.page01.explanation
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693980
-    m_Key: tutorial.guide.index05.page02.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 34955383101693981
-    m_Key: tutorial.guide.index05.page02.explanation
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000000

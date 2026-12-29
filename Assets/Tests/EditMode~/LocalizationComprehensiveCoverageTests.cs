@@ -177,26 +177,15 @@ public sealed class LocalizationComprehensiveCoverageTests
     }
 
     [Test]
-    public void BattleFirstTutorial_UsesKeysOnlyAndWorkbookContainsEveryKey()
+    public void RemovedTutorialRowsAreNotImportedAgain()
     {
-        string source = File.ReadAllText(
-            "Assets/Project/Scripts/Gameplay/Scene/Battle/BattleRoom/Tutorial/BattleFirstTutorialController.cs");
-        Assert.That(source, Does.Not.Contain("currentFallbackText"));
-        Assert.That(LocalizationProjectScanner.RemoveComments(source), Does.Not.Match("[가-힣]"));
-        Assert.That(source, Does.Contain("GameLocalization.Get(currentLocalizationKey)"));
-
-        IReadOnlyList<IReadOnlyList<string>> rows =
-            LocalizationXlsxReader.ReadSheet("Assets/ExcelSource/Localization.xlsx", "Text");
-        Dictionary<string, IReadOnlyList<string>> byKey = rows.Skip(1)
-            .Where(row => row.Count > 0 && !string.IsNullOrWhiteSpace(row[0]))
-            .ToDictionary(row => row[0], row => row, StringComparer.Ordinal);
-        foreach (string key in LocalizationRuntimeSourceCatalog.BattleFirstTutorialEntries.Select(entry => entry.Key))
-        {
-            Assert.That(byKey, Does.ContainKey(key), key);
-            Assert.That(byKey[key].Count, Is.GreaterThan(3), key);
-            Assert.That(byKey[key][2], Is.Not.Empty, $"{key}:ko");
-            Assert.That(byKey[key][3], Is.Not.Empty, $"{key}:en");
-        }
+        var keys = LocalizationXlsxReader.ReadSheet("Assets/ExcelSource/Localization.xlsx", "Text")
+            .Skip(1).Where(row => row.Count > 0).Select(row => row[0]).ToArray();
+        Assert.That(keys, Does.Contain("tutorial.speaker.elric"));
+        Assert.That(keys, Does.Contain("tutorial.battle_guide.01"));
+        foreach (string prefix in new[] { "data.event.event_t_", "data.battle_map.battlemap_t_",
+                     "tutorial.guide.", "tutorial.t0", "tutorial.prompt.", "tutorial.battle1.", "ui.option.tutoriallabel." })
+            Assert.That(keys.Any(key => key.StartsWith(prefix, StringComparison.Ordinal)), Is.False, prefix);
     }
 
     [Test]

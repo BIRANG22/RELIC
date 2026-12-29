@@ -134,7 +134,10 @@ try {
                     foreach ($row in $sheetDocument.Descendants($mainNamespace + 'row')) {
                         $values = [System.Collections.Generic.List[string]]::new()
 
-                        foreach ($cell in $row.Elements($mainNamespace + 'c')) {
+                        # Styled empty cells can extend to XFD. Filter in .NET before the
+                        # PowerShell loop; the cell address below preserves interior gaps.
+                        foreach ($cell in [System.Xml.XPath.Extensions]::XPathSelectElements($row, './*[*]')) {
+                            if ($cell.Name -ne ($mainNamespace + 'c')) { continue }
                             $referenceAttribute = $cell.Attribute('r')
                             $columnIndex = if ($null -ne $referenceAttribute) { Get-ColumnIndex $referenceAttribute.Value } else { $values.Count }
 

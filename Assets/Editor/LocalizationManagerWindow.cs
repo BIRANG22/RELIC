@@ -147,7 +147,7 @@ public sealed class LocalizationManagerWindow : EditorWindow
         int succeeded = 0;
         int failed = 0;
         RunSpecializedSync("도감", LocalizationSyncCommand.SyncRecordLocalizationFromMenu, ref succeeded, ref failed);
-        RunSpecializedSync("튜토리얼", LocalizationSyncCommand.SyncTutorialLocalizationFromMenu, ref succeeded, ref failed);
+        RunSpecializedSync("로비 대사 및 전투 안내", LocalizationSyncCommand.SyncTutorialLocalizationFromMenu, ref succeeded, ref failed);
         RunSpecializedSync("스킬 설정", LocalizationSyncCommand.SyncSkillSettingLocalizationFromMenu, ref succeeded, ref failed);
         RunSpecializedSync("캐릭터 설정", LocalizationSyncCommand.SyncCharacterSettingLocalizationFromMenu, ref succeeded, ref failed);
         RunSpecializedSync("유물 상점", LocalizationSyncCommand.ValidateRelicShopRarityLocalizationFromMenu, ref succeeded, ref failed);
@@ -214,7 +214,6 @@ public sealed class LocalizationManagerWindow : EditorWindow
         }
         if (scanScripts) ScanScripts(known, knownKoreanByKey, knownKeys);
         if (scanGameData) ScanGameData(knownKoreanByKey);
-        if (scanGameData) ScanTutorialData(knownKoreanByKey);
         AddRuntimeUiCandidates(knownKoreanByKey, knownKeys);
         scanCompleted = true;
         Repaint();
@@ -282,26 +281,6 @@ public sealed class LocalizationManagerWindow : EditorWindow
                         sourceChanged));
                 }
             }
-        }
-    }
-
-    private void ScanTutorialData(IReadOnlyDictionary<string, string> knownKoreanByKey)
-    {
-        foreach (LocalizationWorkbookEntry entry in LocalizationSyncCommand.CollectTutorialEntries()
-            .Concat(LocalizationSyncCommand.CollectTutorialGuideEntries()))
-        {
-            bool exists = knownKoreanByKey.TryGetValue(entry.Key, out string currentKorean);
-            bool sourceChanged = exists && !string.Equals(
-                LocalizationBindingResolver.Normalize(currentKorean),
-                LocalizationBindingResolver.Normalize(entry.Korean), StringComparison.Ordinal);
-            candidates.Add(new LocalizationCandidate(
-                "Assets/ExcelSource/GameData.xlsx/TutorialOrGuide:" + entry.Key,
-                entry.Korean,
-                entry.Key,
-                false,
-                !exists,
-                false,
-                sourceChanged));
         }
     }
 
@@ -539,14 +518,11 @@ public sealed class LocalizationManagerWindow : EditorWindow
                 },
                 out _))
             optionalMigrationFailures++;
-        // Only clean up the three tutorial prompt keys replaced by the shared key.
-        // All other localization entries are preserved, including dynamic references.
-        int removed = LocalizationSyncCommand.RemoveRetiredTutorialPromptKeys();
         int compacted = LocalizationWorkbookWriter.CompactBlankRows(LocalizationExcelImporter.WorkbookPath);
         LocalizationWorkbookWriter.SortTranslationRows(LocalizationExcelImporter.WorkbookPath);
         LocalizationExcelImporter.Import(); // Final authoritative workbook-to-table sync.
         scanApplied = true;
-        Debug.Log($"[Localization Manager] Synced GameData runtime CSV, applied {rows} new Excel rows, updated {updated} GameData sources, restored {templateChanges} Record templates, applied {explicitStaticBindings} required static bindings, changed {dynamicOwnershipChanges} dynamic TMP ownerships, skipped {optionalMigrationFailures} failed optional migrations, removed {removed} legacy keys, compacted {compacted} blank rows, and completed TMP binding repair stage.");
+        Debug.Log($"[Localization Manager] Synced GameData runtime CSV, applied {rows} new Excel rows, updated {updated} GameData sources, restored {templateChanges} Record templates, applied {explicitStaticBindings} required static bindings, changed {dynamicOwnershipChanges} dynamic TMP ownerships, skipped {optionalMigrationFailures} failed optional migrations, compacted {compacted} blank rows, and completed TMP binding repair stage.");
     }
 
     private static HashSet<string> GetConfiguredScenePaths()
@@ -762,10 +738,6 @@ public sealed class LocalizationManagerWindow : EditorWindow
                 }
             }
         }
-
-        foreach (LocalizationWorkbookEntry entry in LocalizationSyncCommand.CollectTutorialEntries()
-            .Concat(LocalizationSyncCommand.CollectTutorialGuideEntries()))
-            keys.Add(entry.Key);
 
         return keys;
     }
