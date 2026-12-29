@@ -5289,7 +5289,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071480
-    m_Localized: "\u6D88\u8017{ResourceCostValue}\u9EDE\u751F\u547D\u503C\uFF0C\u7372\u5F97{ValueRate1}\u9EDE{E_Armor}\u3002"
+    m_Localized: "\u70BA\u81EA\u8EAB\u65BD\u52A0{ValueRate1}\u9EDE{E_Armor}\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071481
@@ -5353,7 +5353,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071496
-    m_Localized: "\u6D88\u8017{ResourceCostValue}\u9EDE\u751F\u547D\u503C\uFF0C\u70BA\u81EA\u8EAB\u65BD\u52A0{ValueRate1}\u9EDE{E_Lifesteal}\u548C{ValueRate2}\u9EDE{E_Boost}\u3002"
+    m_Localized: "\u70BA\u81EA\u8EAB\u65BD\u52A0{ValueRate1}\u9EDE{E_Lifesteal}\u548C{ValueRate2}\u9EDE{E_Boost}\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 39492348996071497
@@ -5569,7 +5569,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 39492349000265728
-    m_Localized: "\u6D88\u8017{ResourceCostValue}\u9EDE\u751F\u547D\u503C\uFF0C\u5C0D\u7BC4\u570D\u5167\u76EE\u6A19\u65BD\u52A0{ValueRate1}\u9EDE{E_Armor}\u4E26\u6062\u5FA9{ValueRate2}\u9EDE\u751F\u547D\u503C\u3002"
+    m_Localized: "\u5C0D\u7BC4\u570D\u5167\u76EE\u6A19\u65BD\u52A0{ValueRate1}\u9EDE{E_Armor}\u4E26\u6062\u5FA9{ValueRate2}\u9EDE\u751F\u547D\u503C\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 39492349000265729
