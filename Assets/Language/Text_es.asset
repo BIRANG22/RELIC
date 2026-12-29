@@ -7520,13 +7520,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216005
-    m_Localized: "Cada acci\xF3n ocupa de 1 a 3 casillas. Cada \u25C6 del recuerdo
-      equivale a 1 casilla."
+    m_Localized: "Cada \u25C6 representa 1 casilla. Cada acci\xF3n ocupa de 1 a 3
+      casillas."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216006
     m_Localized: Los <color=#E45A5A>mutantes</color> reservan primero. Usa las casillas
-      libres para las acciones de tus <color=#528BDB>aliados</color>.
+      libres para las acciones de tus <color=#528BDB>mercenarios</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216010
@@ -7534,11 +7534,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216011
-    m_Localized: "Comprueba cu\xE1ndo se mover\xE1 y atacar\xE1 cada mutante."
+    m_Localized: "Comprueba qu\xE9 espacios ha reservado el mutante."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216012
-    m_Localized: "Usa la direcci\xF3n de su movimiento para prever d\xF3nde atacar\xE1."
+    m_Localized: Revisa las acciones previstas para anticipar movimientos y ataques.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216013

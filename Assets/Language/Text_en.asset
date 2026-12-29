@@ -7454,13 +7454,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216005
-    m_Localized: "Actions take 1\u20133 spaces. Each \u25C6 on a Memory represents
-      1 space."
+    m_Localized: "Each \u25C6 represents 1 space. Actions take 1\u20133 spaces."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216006
     m_Localized: <color=#E45A5A>Mutants</color> queue their actions first. Use the
-      remaining spaces for your <color=#528BDB>allies</color>.
+      remaining spaces for your <color=#528BDB>mercenaries</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216010
@@ -7468,12 +7467,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216011
-    m_Localized: Check when each mutant plans to move and attack.
+    m_Localized: Check which slots the mutant has reserved.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216012
-    m_Localized: Use its movement direction to predict where its next attack will
-      land.
+    m_Localized: Check queued actions to predict movement and attacks.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216013
