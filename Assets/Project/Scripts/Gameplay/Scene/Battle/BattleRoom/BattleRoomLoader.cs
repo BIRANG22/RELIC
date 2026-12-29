@@ -1905,6 +1905,25 @@ public class BattleRoomLoader : MonoBehaviour
         StartCoroutine(PlanNextMonsterTurnsRoutine());
     }
 
+    private const float NecromancyPresentationDelay = 0.65f;
+
+    // 부활은 이미 확정된 상태이며, 여기서는 모르트의 주문 동작만 재생합니다.
+    private static IEnumerator PlayNecromancyCastRoutine(List<MonsterUnit> revivers)
+    {
+        if (revivers.Count == 0)
+            yield break;
+
+        foreach (MonsterUnit mort in revivers)
+            mort.GetComponent<BattleUnitAnimator>()?.PlayMonsterActionAnimationOnly(
+                MortNecromancyTracker.NecromancyPresentationIndex);
+
+        yield return new WaitForSeconds(NecromancyPresentationDelay);
+
+        foreach (MonsterUnit mort in revivers)
+            if (mort != null && mort.RuntimeData != null && !mort.RuntimeData.IsDead)
+                mort.GetComponent<BattleUnitAnimator>()?.PlayIdle();
+    }
+
     public IEnumerator PlanNextMonsterTurnsRoutine()
     {
         EnsureTurnExecutor();
@@ -1926,7 +1945,11 @@ public class BattleRoomLoader : MonoBehaviour
         // ??? ???? ?? ?? ??? ??? ? ??? ????? ?? ?????.
         GridManager necromancyGrid = FindFirstObjectByType<GridManager>(FindObjectsInactive.Include);
         if (necromancyGrid != null)
-            MortNecromancyTracker.RespawnAtTurnStart(spawnedMonsterUnits, necromancyGrid);
+        {
+            List<MonsterUnit> necromancyRevivers = new();
+            MortNecromancyTracker.RespawnAtTurnStart(spawnedMonsterUnits, necromancyGrid, necromancyRevivers);
+            yield return PlayNecromancyCastRoutine(necromancyRevivers);
+        }
 
         yield return BattleStatusEffectService.ApplyLycanTurnStartTraceRoutine(spawnedMonsterUnits,
             new BattleDeathService(FindFirstObjectByType<GridManager>(FindObjectsInactive.Include), monsterSpawner, this).HandleMonsterDead);

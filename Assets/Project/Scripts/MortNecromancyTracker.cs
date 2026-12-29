@@ -18,6 +18,9 @@ public static class MortNecromancyTracker
 
     private const string SkullBoneGridEffectId = "GR_Skull_bone";
 
+    // Mort prefab > Monster Action Presentations slot 4 (Vfx_Mon_E_03_attack_04).
+    public const int NecromancyPresentationIndex = 4;
+
     private static Relic.Gameplay.Data.NecromancyRecords recordsByMortRuntimeId =>
         DataManager.Instance?.BattleRuntimeStore?.GetOrCreate().Necromancy ?? new();
     private static List<string> revivedSoldierRuntimeIds =>
@@ -53,7 +56,8 @@ public static class MortNecromancyTracker
     /// 몬스터 행동 예약 전에 사령술 특성으로 준비된 병사를 부활시킵니다.
     /// 부활 몬스터는 룸 등록까지 마친 후 일반 몬스터와 함께 행동을 예약합니다.
     /// </summary>
-    public static int RespawnAtTurnStart(System.Collections.Generic.List<MonsterUnit> monsters, GridManager gridManager)
+    public static int RespawnAtTurnStart(System.Collections.Generic.List<MonsterUnit> monsters, GridManager gridManager,
+        List<MonsterUnit> revivers = null)
     {
         if (monsters == null || gridManager == null)
             return 0;
@@ -74,9 +78,11 @@ public static class MortNecromancyTracker
             {
                 if (!HasReadySoldier(mort.RuntimeData.RuntimeId, mort.RuntimeData.TurnCount))
                     break;
-                if (!TryRespawnReadySoldier(mort, gridManager))
+                if (!TryRespawnReadySoldier(mort, gridManager, revived == 0))
                     break;
                 revived++;
+                if (revivers != null && !revivers.Contains(mort))
+                    revivers.Add(mort);
             }
         }
         return revived;
@@ -109,7 +115,8 @@ public static class MortNecromancyTracker
         return false;
     }
 
-    public static bool TryRespawnReadySoldier(MonsterUnit mort, GridManager gridManager)
+    public static bool TryRespawnReadySoldier(MonsterUnit mort, GridManager gridManager,
+        bool playOncePerActionCues = true)
     {
         if (mort == null || mort.RuntimeData == null || mort.RuntimeData.IsDead || gridManager == null)
             return false;
@@ -189,6 +196,14 @@ public static class MortNecromancyTracker
 
         if (roomLoader != null)
             roomLoader.RegisterRuntimeMonster(result);
+
+        // Play Mort's necromancy VFX on the revived soldier.
+        BattleUnitAnimator mortAnimator = mort.GetComponent<BattleUnitAnimator>();
+        if (mortAnimator != null && result.MonsterTransform != null)
+            mortAnimator.PlayMonsterActionVfxOn(
+                result.MonsterTransform.GetComponent<BattleUnitAnimator>(),
+                NecromancyPresentationIndex,
+                playOncePerActionCues);
 
         // 부활 개체는 재처치해도 보상을 지급하지 않도록 런타임 ID를 기록합니다.
         revivedSoldierRuntimeIds.Add(result.RuntimeData.RuntimeId);

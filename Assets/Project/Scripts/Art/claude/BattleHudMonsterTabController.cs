@@ -79,7 +79,7 @@ public class BattleHudMonsterTabController : MonoBehaviour
         if (index != monsterTabIndex || room == null || typeButtonPrefab == null) return false;
         RefreshTypeButtons();
         if (typeButtons.Count > 0)
-            typeButtons[0].unit.SelectForInfoFromTimeline();
+            typeButtons[0].unit.SelectForInfoFromTimeline(playSound: false); // 탭 버튼이 이미 클릭음을 냅니다.
         return true;
     }
 
@@ -278,7 +278,8 @@ public class BattleHudMonsterTabController : MonoBehaviour
             return;
 
         // 마지막 캐릭터를 다시 선택합니다. 카메라 이동과 몬스터 선택 해제는 캐릭터 선택 흐름이 처리합니다.
-        timelineController.SelectCharacter(lastSelectedCharacter);
+        // 탭 버튼이 이미 클릭음을 내므로 선택 소리는 내지 않습니다.
+        timelineController.SelectCharacter(lastSelectedCharacter, playSound: false);
     }
 
     private void FocusCameraOnMonster(MonsterUnit monster)

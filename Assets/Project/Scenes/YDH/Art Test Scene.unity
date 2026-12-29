@@ -13862,7 +13862,7 @@ MonoBehaviour:
   consecutiveActionSpeedMultiplier: 1.5
   multiHitActionInterval: 0.2
   playBattleProgressSfx: 0
-  battleProgressSfxId: ui.move.click
+  battleProgressSfxId: ui.normal.click
   battleProgressSfxVolume: 1
 --- !u!114 &222591119
 MonoBehaviour:

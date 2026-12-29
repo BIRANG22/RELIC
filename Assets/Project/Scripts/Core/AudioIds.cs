@@ -8,11 +8,7 @@ public static class AudioIds
         public const string LobbyPanelTransition = "scene.lobby.transition";
         public const string LobbyPanelTransitionOpen = "scene.lobby.transition.open";
         public const string LobbyPanelTransitionClose = "scene.lobby.transition.close";
-        public const string TitleButtonHover = "ui.title.hover";
-        public const string TitleButtonClick = "ui.title.click";
         public const string LogoButtonClick = "ui.logo.click";
-        public const string MoveButtonHover = "ui.move.hover";
-        public const string MoveButtonClick = "ui.move.click";
         public const string Confirm = "ui.confirm";
         public const string BoxOpen = "ui.box.open";
         public const string CharacterSettingAreaAppear = "ui.character.setting.appear";
@@ -21,6 +17,8 @@ public static class AudioIds
         public const string BagClose = "ui.bag.close";
         public const string InventoryOpen = "ui.inventory.open";
         public const string InventoryClose = "ui.inventory.close";
+        public const string BattleLogOpen = "ui.battle-log.open";
+        public const string BattleLogClose = "ui.battle-log.close";
         public const string SkillReserve = "battle.skill.reserve";
         public const string BattleActionReserveText = "battle.action.reserve.text";
         public const string BattleProgressText = "battle.progress.text";

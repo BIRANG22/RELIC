@@ -968,7 +968,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameMode: 1
   playClickSound: 0
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!114 &141494598
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1012,7 +1012,7 @@ MonoBehaviour:
   playDelay: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 1
   clickSoundId: ui.normal.click
@@ -1415,10 +1415,10 @@ MonoBehaviour:
   playDelay: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
-  clickSoundId: ui.title.hover
+  clickSoundId: ui.normal.hover
   clickVolume: 1
   playOnDisable: 0
   playDisableSoundOnRejectedPress: 0
@@ -4393,10 +4393,10 @@ MonoBehaviour:
   playDelay: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
-  clickSoundId: ui.title.hover
+  clickSoundId: ui.normal.hover
   clickVolume: 1
   playOnDisable: 0
   playDisableSoundOnRejectedPress: 0
@@ -4551,9 +4551,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 0
-  hoverSfx: ui.title.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 0
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!114 &990578817
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4692,10 +4692,10 @@ MonoBehaviour:
   playDelay: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
-  clickSoundId: ui.title.hover
+  clickSoundId: ui.normal.hover
   clickVolume: 1
   playOnDisable: 0
   playDisableSoundOnRejectedPress: 0
@@ -6897,9 +6897,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 0
-  hoverSfx: ui.title.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 0
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!114 &1550108843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7038,10 +7038,10 @@ MonoBehaviour:
   playDelay: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 0
-  clickSoundId: ui.title.hover
+  clickSoundId: ui.normal.hover
   clickVolume: 1
   playOnDisable: 0
   playDisableSoundOnRejectedPress: 0
@@ -7832,7 +7832,7 @@ MonoBehaviour:
   playDelay: 0
   playOnEnable: 0
   playOnHover: 1
-  hoverSoundId: ui.title.hover
+  hoverSoundId: ui.normal.hover
   hoverVolume: 1
   playOnClick: 1
   clickSoundId: ui.normal.click

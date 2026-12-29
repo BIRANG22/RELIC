@@ -539,7 +539,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameMode: 1
   playClickSound: 1
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!114 &141494598
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3798,9 +3798,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSfx: ui.title.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 1
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!114 &990578817
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4705,7 +4705,7 @@ MonoBehaviour:
   glowSmokeParticle: {fileID: 0}
   restartParticlesOnColorChange: 1
   playHoverSound: 0
-  hoverSfx: ui.move.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 1
   clickSfx: ui.logo.click
 --- !u!1 &1550108840
@@ -4765,9 +4765,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSfx: ui.title.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 1
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!114 &1550108843
 MonoBehaviour:
   m_ObjectHideFlags: 0

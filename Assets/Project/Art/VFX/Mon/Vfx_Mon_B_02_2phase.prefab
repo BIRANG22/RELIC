@@ -24837,7 +24837,7 @@ MonoBehaviour:
   soundId: boss_arabella7
   volume: 1
   playDelay: 6
-  followBattleSpeed: 0
+  followBattleSpeed: 1
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -39595,6 +39595,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1930304686591186649}
+  - {fileID: 3772445821743885743}
   - {fileID: 137845050135873876}
   - {fileID: 4943491888796175408}
   - {fileID: 4746223573245229003}
@@ -84272,8 +84273,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   soundId: appear.raikan
   volume: 1
-  playDelay: 5
-  followBattleSpeed: 0
+  playDelay: 4.85
+  followBattleSpeed: 1
   playOnEnable: 1
   playOnHover: 0
   hoverSoundId: ui.normal.click
@@ -118880,3 +118881,62 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!1 &9155883670040634450
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3772445821743885743}
+  - component: {fileID: 3260608100054220996}
+  m_Layer: 0
+  m_Name: phase_enter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3772445821743885743
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9155883670040634450}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8027240169811422288}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3260608100054220996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9155883670040634450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5c716a6a45da84bbd6877bc5176356, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  soundId: boss.2phase.enter
+  volume: 1
+  playDelay: 0
+  followBattleSpeed: 0
+  playOnEnable: 1
+  playOnHover: 0
+  hoverSoundId: ui.normal.click
+  hoverVolume: 1
+  playOnClick: 0
+  clickSoundId: ui.normal.click
+  clickVolume: 1
+  playOnDisable: 0
+  playDisableSoundOnRejectedPress: 0
+  disableSoundId: ui.normal.click
+  disableVolume: 1

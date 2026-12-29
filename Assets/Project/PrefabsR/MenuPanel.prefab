@@ -2587,9 +2587,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSfx: ui.title.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 0
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!114 &1990317457075970235
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3781,9 +3781,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playHoverSound: 1
-  hoverSfx: ui.title.hover
+  hoverSfx: ui.normal.hover
   playClickSound: 0
-  clickSfx: ui.title.click
+  clickSfx: ui.normal.click
 --- !u!114 &1273450708057846878
 MonoBehaviour:
   m_ObjectHideFlags: 0

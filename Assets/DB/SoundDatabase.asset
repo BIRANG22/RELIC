@@ -199,42 +199,6 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 1
     randomPitchMax: 1
-  - id: ui.title.hover
-    aliases: []
-    clip: {fileID: 8300000, guid: e3a0b60ac751f420193e42de32eb175c, type: 3}
-    volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: ui.title.click
-    aliases: []
-    clip: {fileID: 8300000, guid: 034139a4a8d240540ba03997bf854b03, type: 3}
-    volume: 0.33
-    pitch: 1.5
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 1
-    randomPitchMax: 1
-  - id: ui.move.hover
-    aliases: []
-    clip: {fileID: 8300000, guid: e3a0b60ac751f420193e42de32eb175c, type: 3}
-    volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 0.8
-    randomPitchMax: 1.2
-  - id: ui.move.click
-    aliases: []
-    clip: {fileID: 8300000, guid: eb3bf9be5c83d4dbd939ab156a55bdad, type: 3}
-    volume: 0.5
-    pitch: 1
-    loop: 0
-    useRandomPitch: 0
-    randomPitchMin: 0.8
-    randomPitchMax: 1.2
   - id: ui.back.click
     aliases: []
     clip: {fileID: 8300000, guid: ba9b33c5a3af041c2843642be5e7fc4c, type: 3}
@@ -489,7 +453,7 @@ MonoBehaviour:
     randomPitchMax: 1
   - id: add_Compound
     aliases: []
-    clip: {fileID: 8300000, guid: 3597f236e563b482f9dda573f0fb5a7b, type: 3}
+    clip: {fileID: 8300000, guid: 59df2493ccfbd4f0a915625515c385f5, type: 3}
     volume: 0.83
     pitch: 0.8
     loop: 0
@@ -919,6 +883,24 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 1
     randomPitchMax: 1
+  - id: skill.blink
+    aliases: []
+    clip: {fileID: 8300000, guid: 392aad06b7f09db49a60e1e6a4daada1, type: 3}
+    volume: 0.4
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: skill.fade
+    aliases: []
+    clip: {fileID: 8300000, guid: 3daa7bdc3529f46c88166e0ac529d1fe, type: 3}
+    volume: 0.35
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
   - id: appear.raikan
     aliases: []
     clip: {fileID: 8300000, guid: 3f1609789f1675b4f9d1d9e0ccf6f971, type: 3}
@@ -932,6 +914,33 @@ MonoBehaviour:
     aliases: []
     clip: {fileID: 8300000, guid: 7e2addabb6ecba24fa9a89d537bad707, type: 3}
     volume: 0.34
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: ui.battle-log.open
+    aliases: []
+    clip: {fileID: 8300000, guid: bc0c5666cb4a643b48843918c305bd78, type: 3}
+    volume: 0.4
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: ui.battle-log.close
+    aliases: []
+    clip: {fileID: 8300000, guid: 232bf2b0892c64d5aafce5d6007d2a64, type: 3}
+    volume: 0.4
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: boss.2phase.enter
+    aliases: []
+    clip: {fileID: 8300000, guid: d1990775c1b254f6a803061fd3960ae4, type: 3}
+    volume: 0.4
     pitch: 1
     loop: 0
     useRandomPitch: 0

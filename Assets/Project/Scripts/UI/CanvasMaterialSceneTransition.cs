@@ -44,6 +44,8 @@ public class CanvasMaterialSceneTransition : Singleton<CanvasMaterialSceneTransi
     [SerializeField] private bool playTransitionSound = true;
     [SerializeField, SoundId(SoundCategory.Sfx)] private string transitionSfx = AudioIds.Sfx.SceneTransition;
     [SerializeField] private float transitionSfxVolumeMultiplier = 1f;
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string openSfx = AudioIds.Sfx.LobbyPanelTransitionOpen;
+    [SerializeField, Min(0f)] private float openSfxVolumeMultiplier = 1f;
 
     [Header("Timing")]
     [SerializeField] private float closeDuration = 0.35f;
@@ -155,6 +157,7 @@ public class CanvasMaterialSceneTransition : Singleton<CanvasMaterialSceneTransi
             ShowRoot();
             await WaitForStableFramesAsync();
             onReveal?.Invoke();
+            PlayOpenSfx();
             await AnimateTransitionAsync(false, openDuration, openCurve);
             SetOpenedImmediate();
         }
@@ -455,6 +458,16 @@ public class CanvasMaterialSceneTransition : Singleton<CanvasMaterialSceneTransi
         }
 
         AudioManager.Instance.PlaySfx(transitionSfx, transitionSfxVolumeMultiplier);
+    }
+
+    private void PlayOpenSfx()
+    {
+        if (!playTransitionSound || string.IsNullOrWhiteSpace(openSfx) || AudioManager.Instance == null)
+        {
+            return;
+        }
+
+        AudioManager.Instance.PlaySfx(openSfx, openSfxVolumeMultiplier);
     }
 
     private async Task AnimateTransitionAsync(bool closing, float duration, AnimationCurve curve)

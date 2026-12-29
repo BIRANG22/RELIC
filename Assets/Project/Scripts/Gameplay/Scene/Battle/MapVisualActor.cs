@@ -50,6 +50,8 @@ public class MapVisualActor : MonoBehaviour
         runtimeVisualObjectId = NormalizeId(id);
     }
 
+    internal IReadOnlyList<MapVisualActionEntry> Actions => actions;
+
     public bool TryPlayAction(string actionId)
     {
         actionId = NormalizeId(actionId);

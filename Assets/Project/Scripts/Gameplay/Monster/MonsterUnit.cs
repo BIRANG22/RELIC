@@ -604,6 +604,8 @@ namespace Relic.Gameplay.Monster
 
             if (diagnoseWorldClick) Debug.Log("[T03CLICK] PASS MonsterInfoSelectionChanged event sent", this);
             MonsterInfoSelectionChanged?.Invoke(this);
+            if (previousInfoSelectedMonster != this)
+                BattleTimelineController.PlaySelectionChangeSound();
 #pragma warning restore CS0162
         }
 
@@ -655,7 +657,8 @@ namespace Relic.Gameplay.Monster
 
         private bool CanShowWorldPointerHover()
         {
-            return isActiveAndEnabled && RuntimeData != null && !RuntimeData.IsDead &&
+            return !BattleTurnExecutor.IsWaitingForFirstTurn &&
+                   isActiveAndEnabled && RuntimeData != null && !RuntimeData.IsDead &&
                    infoSelectedMonster == null && !reservationVisualActive &&
                    !TutorialGuideController.IsModalOpen && !TutorialBattleSequence.IsPresentationRunning &&
                    !BattleBossCinematicInputGate.IsBlocked && !UIPanelButton.IsMenuPanelOpen &&
@@ -948,7 +951,7 @@ namespace Relic.Gameplay.Monster
 
         public void HideAttackRangePreviewFromTimeline() => HideAttackRangePreview();
 
-        public void SelectForInfoFromTimeline()
+        public void SelectForInfoFromTimeline(bool playSound = true)
         {
             // 몬스터 정보 선택으로 캐릭터 예약과 실행 카메라를 변경하지 않도록 보호합니다.
             if (!CanAcceptMonsterInfoClick())
@@ -992,6 +995,8 @@ namespace Relic.Gameplay.Monster
             SetSelected(true);
             HideAttackRangePreview();
             MonsterInfoSelectionChanged?.Invoke(this);
+            if (playSound && previousInfoSelectedMonster != this)
+                BattleTimelineController.PlaySelectionChangeSound();
         }
 
         public static void ClearMonsterInfoSelection()
