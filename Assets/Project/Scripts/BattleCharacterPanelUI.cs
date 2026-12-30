@@ -1098,7 +1098,34 @@ public class BattleCharacterPanelUI : MonoBehaviour
         SetTimelineArrowVisibility(0f, false);
         if (battleSlotRectTransform != null)
             battleSlotRectTransform.GetComponentInChildren<BattleTimelineBarUI>(true)?.SetCombatSlotsVisible(false);
+
+        if (BattleResultChecker.Instance != null && BattleResultChecker.Instance.IsPartyWipeDefeat)
+        {
+            LowerPanelForDefeatPresentation();
+            return;
+        }
+
         MovePanelToY(reservationPositionY);
+    }
+
+    // 전멸 시에는 패배 연출 동안 패널/BattleSlot을 전투 실행 중처럼 내려 둡니다.
+    // 카메라는 BattleResultChecker가 따로 복귀시키므로 여기서는 건드리지 않습니다.
+    private void LowerPanelForDefeatPresentation()
+    {
+        if (showingRewardBag) return;
+        if (panelRectTransform == null)
+            panelRectTransform = battleSectionRect;
+        if (panelRectTransform == null)
+            return;
+
+        StopPanelMoveCoroutine();
+        if (!isActiveAndEnabled || panelMoveDuration <= 0f)
+        {
+            SetPanelPositionYImmediate(executionPositionY);
+            return;
+        }
+
+        panelMoveCoroutine = StartCoroutine(MovePanelRoutine(executionPositionY));
     }
 
     private void HandleCharacterSelectionChanged(CharacterRuntimeData runtimeData)

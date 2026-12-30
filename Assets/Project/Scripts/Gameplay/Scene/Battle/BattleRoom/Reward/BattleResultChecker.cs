@@ -20,6 +20,9 @@ public class BattleResultChecker : MonoBehaviour
 
     public bool BattleEnded => battleEnded;
 
+    /// <summary>전멸로 끝나 패배 연출이 나오는 전투인지 여부입니다. 이때는 전투 UI를 내려 둔 채로 유지합니다.</summary>
+    public bool IsPartyWipeDefeat { get; private set; }
+
     [SerializeField] private BattleRewardResolver rewardResolver;
     [SerializeField] private BattleRewardPanelUI rewardPanel;
     [SerializeField] private ExplorationResultPanelUI explorationResultPanel;
@@ -87,6 +90,7 @@ public class BattleResultChecker : MonoBehaviour
             battleWinPresentationRoutine = null;
         }
         battleEnded = false;
+        IsPartyWipeDefeat = false;
         pendingRewardFlowCompletedCallback = null;
         SetNextButtonVisible(false);
         SetBossClearChoiceButtonsVisible(false);
@@ -141,8 +145,9 @@ public class BattleResultChecker : MonoBehaviour
         if (IsAllPlayersDead())
         {
             battleEnded = true;
+            IsPartyWipeDefeat = true;
             DefeatStarted?.Invoke();
-            PrepareBattleFinishedPresentation();
+            PrepareBattleFinishedPresentation(keepBattleUiLowered: true);
             ResetBattleEffectOnFinish();
             BattleFinished?.Invoke();
             RelicTrace.Log("[BattleResultChecker] Battle Lose");
@@ -308,11 +313,13 @@ public class BattleResultChecker : MonoBehaviour
 
             BattleUnitAnimator animator = character.GetComponentInChildren<BattleUnitAnimator>(true);
             if (animator != null)
-                animator.PlayIdle();
+                animator.PlayRevived();
         }
     }
 
-    private static void PrepareBattleFinishedPresentation(bool preserveQueuedChanges = false)
+    private static void PrepareBattleFinishedPresentation(
+        bool preserveQueuedChanges = false,
+        bool keepBattleUiLowered = false)
     {
         BattleDamageTextPopupUI.ClearBattlePresentation(preserveQueuedChanges);
         BattleCharacterHUDController.HideAllForBattleEnd();
@@ -328,8 +335,14 @@ public class BattleResultChecker : MonoBehaviour
             FindObjectsInactive.Include,
             FindObjectsSortMode.None);
 
+        // 전멸 시에는 패배 연출을 가리지 않도록 전투 실행 중처럼 숨긴 상태를 유지합니다.
         for (int i = 0; i < executors.Length; i++)
-            executors[i]?.RestoreBattleExecutionUiAfterRoomEnd();
+        {
+            if (keepBattleUiLowered)
+                executors[i]?.SuppressBattleExecutionUiUntilPlayerInputReady();
+            else
+                executors[i]?.RestoreBattleExecutionUiAfterRoomEnd();
+        }
 
         // 카메라 복귀는 결과 패널을 표시하기 전 코루틴에서 진행합니다.
         // 선택 캐릭터 상태는 변경하지 않습니다.

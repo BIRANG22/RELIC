@@ -2610,7 +2610,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164554
-    m_Localized: Charge
+    m_Localized: Rush
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164555
@@ -2902,7 +2902,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975825
-    m_Localized: Deal 100% more damage when attacking from behind.
+    m_Localized: Creates a Shadow behind a mercenary each turn. Rear attacks deal +50% damage.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975826
