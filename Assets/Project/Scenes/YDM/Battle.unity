@@ -2164,6 +2164,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!1 &26390819
 GameObject:
   m_ObjectHideFlags: 0
@@ -6008,6 +6013,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &70153880
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6190,6 +6200,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &70871784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7547,6 +7562,7 @@ RectTransform:
   - {fileID: 2084547938}
   - {fileID: 1625115661}
   - {fileID: 625005973}
+  - {fileID: 791270994}
   - {fileID: 358373601}
   - {fileID: 493477893}
   m_Father: {fileID: 626275303}
@@ -17719,6 +17735,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &258440102
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21174,6 +21195,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &305857684
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46111,6 +46137,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 2032543315}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!1 &644508358
 GameObject:
   m_ObjectHideFlags: 0
@@ -46185,6 +46216,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 1779459606}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &644508361
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49364,6 +49400,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 1753011874}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &684733989
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52073,6 +52114,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &708137313
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52899,6 +52945,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &716595269
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57321,6 +57372,81 @@ RectTransform:
   m_AnchoredPosition: {x: 75, y: -15}
   m_SizeDelta: {x: 25, y: 25}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &791270993
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 791270994}
+  - component: {fileID: 791270996}
+  - component: {fileID: 791270995}
+  m_Layer: 0
+  m_Name: BackImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &791270994
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791270993}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 93990008}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1550, y: 400}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &791270995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791270993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.29411766}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 5a911bd7124c8564c9c78c386ba8142b, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 4.5
+--- !u!222 &791270996
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791270993}
+  m_CullTransparentMesh: 1
 --- !u!1 &791580013
 GameObject:
   m_ObjectHideFlags: 0
@@ -63235,6 +63361,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 596348106}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &878739086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66926,6 +67057,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &942107889
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74574,6 +74710,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 510871971}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!1 &1053969723
 GameObject:
   m_ObjectHideFlags: 0
@@ -75284,6 +75425,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 980413369}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!1 &1061104398
 GameObject:
   m_ObjectHideFlags: 0
@@ -108586,6 +108732,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!1 &1593728688
 GameObject:
   m_ObjectHideFlags: 0
@@ -111077,6 +111228,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &1618098821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111757,6 +111913,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &1625115663
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -114019,7 +114180,6 @@ MonoBehaviour:
   detailText: {fileID: 1460492344}
   rollButtonText: {fileID: 616152265}
   resultAutoCloseDelay: 0.75
-  presenterFadeDuration: 0.2
   animator: {fileID: 1653268216}
   rollTriggerName: Roll
   rollStateName: Roll
@@ -114027,7 +114187,6 @@ MonoBehaviour:
   hideOnAwake: 1
   rollSfxId: battle.event.dice.roll
   rollSfxVolumeMultiplier: 1
-  hiddenScaleRatio: 0.85
 --- !u!1 &1654119766
 GameObject:
   m_ObjectHideFlags: 0
@@ -116896,6 +117055,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &1692983503
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -122356,6 +122520,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!222 &1770315103
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -132455,6 +132624,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &1926527767
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133278,6 +133452,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 2083708774}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &1937501812
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139622,6 +139801,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!1 &2019983694
 GameObject:
   m_ObjectHideFlags: 0
@@ -144086,6 +144270,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &2084547940
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -144578,6 +144767,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!114 &2095405683
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -158166,6 +158360,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!198 &151107726015684146
 ParticleSystem:
   m_ObjectHideFlags: 56
@@ -162889,108 +163088,6 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
---- !u!1001 &7826542137700100001
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1137809861}
-    m_Modifications:
-    - target: {fileID: 808157328, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1675059426, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: m_RaycastTarget
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: saturation
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: presentationCanvases.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: presentationCanvases.Array.data[1]
-      value:
-      objectReference: {fileID: 0}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: presentationCanvases.Array.data[2]
-      value:
-      objectReference: {fileID: 953731655}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: presentationCanvases.Array.data[3]
-      value:
-      objectReference: {fileID: 1585080123}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.size
-      value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[0]
-      value:
-      objectReference: {fileID: 0}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[1]
-      value:
-      objectReference: {fileID: 1585080120}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[2]
-      value:
-      objectReference: {fileID: 953731652}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[3]
-      value:
-      objectReference: {fileID: 9708641}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[4]
-      value:
-      objectReference: {fileID: 642912110}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[5]
-      value:
-      objectReference: {fileID: 1855287307}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[6]
-      value:
-      objectReference: {fileID: 295194144}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[7]
-      value:
-      objectReference: {fileID: 1684958230}
-    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-      propertyPath: blurredUiRoots.Array.data[8]
-      value:
-      objectReference: {fileID: 5441425523409921587}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
---- !u!114 &930499998336360675 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1675059426, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-  m_PrefabInstance: {fileID: 7826542137700100001}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
---- !u!224 &930499999734415504 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 808157329, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-  m_PrefabInstance: {fileID: 7826542137700100001}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &930499999734415505 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 808157328, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
-  m_PrefabInstance: {fileID: 7826542137700100001}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &220028892571974962
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -163769,6 +163866,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!1 &770100000000000118
 GameObject:
   m_ObjectHideFlags: 0
@@ -164115,6 +164217,11 @@ MonoBehaviour:
   hoverHitArea: {fileID: 0}
   hoverExitPadding: 4
   hoverExitDelay: 0.05
+  menuBack: {fileID: 0}
+  menuLabel: {fileID: 0}
+  menuLeftArrow: {fileID: 0}
+  menuRightArrow: {fileID: 0}
+  menuArrowGap: 8
 --- !u!1 &770100000000000218
 GameObject:
   m_ObjectHideFlags: 0
@@ -173619,6 +173726,27 @@ MonoBehaviour:
   faceEventCharactersToCamera: 1
   faceMapCharactersToCamera: 1
   eventCharacterCamera: {fileID: 1610817905}
+--- !u!114 &930499998336360675 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1675059426, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+  m_PrefabInstance: {fileID: 7826542137700100001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!224 &930499999734415504 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 808157329, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+  m_PrefabInstance: {fileID: 7826542137700100001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &930499999734415505 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 808157328, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+  m_PrefabInstance: {fileID: 7826542137700100001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &930599998726490289
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -187071,6 +187199,87 @@ MonoBehaviour:
   - {fileID: 1537943896}
   - {fileID: 1765201440}
   - {fileID: 8861924}
+--- !u!1001 &7826542137700100001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1137809861}
+    m_Modifications:
+    - target: {fileID: 808157328, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: saturation
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: blurredUiRoots.Array.size
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1585080120}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[2]'
+      value: 
+      objectReference: {fileID: 953731652}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[3]'
+      value: 
+      objectReference: {fileID: 9708641}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[4]'
+      value: 
+      objectReference: {fileID: 642912110}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[5]'
+      value: 
+      objectReference: {fileID: 1855287307}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[6]'
+      value: 
+      objectReference: {fileID: 295194144}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[7]'
+      value: 
+      objectReference: {fileID: 1684958230}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'blurredUiRoots.Array.data[8]'
+      value: 
+      objectReference: {fileID: 5441425523409921587}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: presentationCanvases.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'presentationCanvases.Array.data[1]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'presentationCanvases.Array.data[2]'
+      value: 
+      objectReference: {fileID: 953731655}
+    - target: {fileID: 808157334, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: 'presentationCanvases.Array.data[3]'
+      value: 
+      objectReference: {fileID: 1585080123}
+    - target: {fileID: 1675059426, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4fc99a2620954d75a1562594d56bdc13, type: 3}
 --- !u!224 &7847185397037596431
 RectTransform:
   m_ObjectHideFlags: 0
