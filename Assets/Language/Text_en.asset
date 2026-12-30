@@ -7470,11 +7470,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216011
-    m_Localized: Check which slots the mutant has reserved.
+    m_Localized: Check <color=#FFFFFF>which slots</color> the <color=#E45A5A>mutant</color>
+      has reserved.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216012
-    m_Localized: Check queued actions to predict movement and attacks.
+    m_Localized: Check queued actions to predict <color=#FFFFFF>movement and attacks</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216013
@@ -7482,51 +7483,42 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216014
-    m_Localized: Select a Character
+    m_Localized: Movement and Facing
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216015
-    m_Localized: Choose the character you want to act with.
+    m_Localized: Moving costs <color=#FFFFFF>Mana</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216016
-    m_Localized: Check their Memories and remaining resources.
+    m_Localized: Use <color=#FFFFFF>Flip</color> to change facing. Actions after
+      a flip are marked separately on the timeline.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216017
-    m_Localized: Automatic Path
+    m_Localized: Shortest Path
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216018
-    m_Localized: Select Move, then click a destination.
+    m_Localized: Select Move, then click your <color=#FFFFFF>destination</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216019
-    m_Localized: Your character will take the shortest path.
+    m_Localized: Movement is queued along the <color=#FFFFFF>shortest path</color>
+      to that tile.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216020
-    m_Localized: Manual Path
+    m_Localized: Custom Path
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216021
-    m_Localized: Select Move and hold the left mouse button to draw your path.
+    m_Localized: <color=#FFFFFF>Press and hold</color> a reachable tile, then trace
+      your path.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216022
-    m_Localized: Use this to steer around traps.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216023
-    m_Localized: Flip
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216024
-    m_Localized: Use Flip to face the opposite direction.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216025
-    m_Localized: Check your facing and range before planning a Memory.
+    m_Localized: Movement is queued along the <color=#FFFFFF>path you traced</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216026
@@ -7534,27 +7526,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216027
-    m_Localized: Inspect Mutants
+    m_Localized: Mutant Info
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216028
-    m_Localized: Select a mutant to see its available actions.
+    m_Localized: Select a <color=#E45A5A>mutant</color> to see <color=#FFFFFF>all
+      its actions</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216029
-    m_Localized: Check its traits and status effects, too.
+    m_Localized: You can also check its <color=#FFFFFF>traits and status effects</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216030
-    m_Localized: Plan a Memory
+    m_Localized: Placing Memories
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216031
-    m_Localized: Choose a slot and a Memory. Check the area and target before confirming.
+    m_Localized: Select a <color=#FFFFFF>slot</color>, then queue the <color=#FFFFFF>Memory</color>
+      you want to use.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216032
-    m_Localized: You can undo planned actions until you end the turn.
+    m_Localized: You can <color=#FFFFFF>cancel or change</color> queued actions until
+      you end the turn.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216036
@@ -7562,39 +7557,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216037
-    m_Localized: Move and Attack
+    m_Localized: Action Order
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216038
-    m_Localized: Move first to bring a distant enemy into range.
+    m_Localized: <color=#FFFFFF>Buffs and debuffs</color> applied in earlier slots
+      affect actions in later slots.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216039
-    m_Localized: You can also attack first, then move away.
+    m_Localized: Changing the <color=#FFFFFF>order</color> of the same actions can
+      change the outcome.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216040
-    m_Localized: Teamwork
+    m_Localized: Status Effects
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216041
-    m_Localized: Have one ally strengthen the team or weaken a mutant.
+    m_Localized: When triggered, an effect can <color=#FFFFFF>lose stacks or expire</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216042
-    m_Localized: "Plan another ally\u2019s attack after the effect takes hold."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216043
-    m_Localized: Counterplay
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216044
-    m_Localized: Predict where a mutant will move and aim your attack there.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216045
-    m_Localized: To dodge an incoming attack, move in an earlier slot.
+    m_Localized: When planning actions, consider <color=#FFFFFF>what keeps each effect
+      active</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216046
@@ -7602,15 +7588,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216047
-    m_Localized: Current Turn
+    m_Localized: End Turn
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216048
-    m_Localized: Select End Turn when your plans are ready.
+    m_Localized: "Once you\u2019ve queued your actions, select <color=#FFFFFF>End
+      Turn</color>."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216049
-    m_Localized: Planned actions play out in timeline order.
+    m_Localized: Queued actions play out in <color=#FFFFFF>timeline order</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216050
@@ -7618,12 +7605,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216051
-    m_Localized: Review the results and check where allies and mutants ended up.
+    m_Localized: The <color=#FFFFFF>next turn</color> begins once all actions have
+      played out.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216052
-    m_Localized: "Plan around your remaining resources and the mutants\u2019 next
-      actions."
+    m_Localized: "Check the <color=#E45A5A>mutants</color>\u2019 actions, then <color=#FFFFFF>queue
+      your next ones</color>."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216074

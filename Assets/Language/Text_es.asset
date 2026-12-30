@@ -7536,11 +7536,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216011
-    m_Localized: "Comprueba qu\xE9 espacios ha reservado el mutante."
+    m_Localized: "Comprueba <color=#FFFFFF>qu\xE9 espacios</color> ha reservado el
+      <color=#E45A5A>mutante</color>."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216012
-    m_Localized: Revisa las acciones previstas para anticipar movimientos y ataques.
+    m_Localized: Revisa las acciones previstas para anticipar <color=#FFFFFF>movimientos
+      y ataques</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216013
@@ -7548,52 +7550,42 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216014
-    m_Localized: Elegir personaje
+    m_Localized: "Movimiento y orientaci\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216015
-    m_Localized: "Elige al personaje que actuar\xE1."
+    m_Localized: "Moverse consume <color=#FFFFFF>man\xE1</color>."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216016
-    m_Localized: Revisa sus recuerdos y recursos disponibles.
+    m_Localized: "Usa \xAB<color=#FFFFFF>Cambiar de direcci\xF3n</color>\xBB para
+      girar. Las acciones tras el giro se indican por separado en la l\xEDnea temporal."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216017
-    m_Localized: "Ruta autom\xE1tica"
+    m_Localized: "Ruta m\xE1s corta"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216018
-    m_Localized: Elige Mover y haz clic en el destino.
+    m_Localized: "Selecciona \xABMovimiento\xBB y haz clic en el <color=#FFFFFF>destino</color>."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216019
-    m_Localized: "El personaje seguir\xE1 la ruta m\xE1s corta."
+    m_Localized: "Se programa el movimiento por la <color=#FFFFFF>ruta m\xE1s corta</color>
+      hasta esa casilla."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216020
-    m_Localized: Ruta manual
+    m_Localized: Ruta personalizada
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216021
-    m_Localized: "Elige Mover y mant\xE9n pulsado el bot\xF3n izquierdo del rat\xF3n
-      para trazar la ruta."
+    m_Localized: "<color=#FFFFFF>Mant\xE9n pulsada</color> una casilla accesible
+      y traza la ruta."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216022
-    m_Localized: "As\xED podr\xE1s evitar trampas."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216023
-    m_Localized: "Cambiar direcci\xF3n"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216024
-    m_Localized: "Cambia de direcci\xF3n para mirar al lado contrario."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216025
-    m_Localized: "Comprueba la direcci\xF3n y el alcance antes de programar un recuerdo."
+    m_Localized: Se programa el movimiento por la <color=#FFFFFF>ruta trazada</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216026
@@ -7601,28 +7593,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216027
-    m_Localized: Examinar mutantes
+    m_Localized: "Informaci\xF3n del mutante"
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216028
-    m_Localized: Selecciona un mutante para ver sus acciones disponibles.
+    m_Localized: Selecciona un <color=#E45A5A>mutante</color> para ver <color=#FFFFFF>todas
+      sus acciones</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216029
-    m_Localized: "Revisa tambi\xE9n sus rasgos y estados."
+    m_Localized: "Tambi\xE9n puedes ver sus <color=#FFFFFF>rasgos y efectos de estado</color>."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216030
-    m_Localized: Programar recuerdos
+    m_Localized: Asignar recuerdos
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216031
-    m_Localized: "Elige un espacio y un recuerdo. Revisa el \xE1rea y el objetivo
-      antes de confirmar."
+    m_Localized: Elige un <color=#FFFFFF>espacio</color> y programa el <color=#FFFFFF>recuerdo</color>
+      que quieras usar.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216032
-    m_Localized: Puedes deshacer las acciones previstas antes de terminar el turno.
+    m_Localized: Puedes <color=#FFFFFF>cancelar o cambiar</color> las acciones programadas
+      hasta que termines el turno.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216036
@@ -7630,39 +7624,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216037
-    m_Localized: Mover y atacar
+    m_Localized: Orden de las acciones
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216038
-    m_Localized: "Mu\xE9vete primero para poner al enemigo a tu alcance."
+    m_Localized: Las <color=#FFFFFF>mejoras y desventajas</color> de un espacio afectan
+      a las acciones de los espacios posteriores.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216039
-    m_Localized: "Tambi\xE9n puedes atacar primero y luego alejarte."
+    m_Localized: Las mismas acciones en <color=#FFFFFF>otro orden</color> pueden
+      dar un resultado distinto.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216040
-    m_Localized: Trabajo en equipo
+    m_Localized: Efectos de estado
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216041
-    m_Localized: Haz que un aliado refuerce al grupo o debilite al mutante.
+    m_Localized: Al activarse, un efecto puede <color=#FFFFFF>perder acumulaciones
+      o desaparecer</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216042
-    m_Localized: "Haz que otro aliado ataque cuando el efecto est\xE9 activo."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216043
-    m_Localized: Contrarrestar
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216044
-    m_Localized: "Anticipa el destino del mutante y apunta all\xED."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216045
-    m_Localized: "Para esquivar un ataque, mu\xE9vete en un espacio anterior."
+    m_Localized: "Al planear tus acciones, ten en cuenta <color=#FFFFFF>qu\xE9 mantiene
+      activo cada efecto</color>."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216046
@@ -7670,15 +7656,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216047
-    m_Localized: Turno actual
+    m_Localized: Terminar turno
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216048
-    m_Localized: Cuando termines de planear, elige Fin del turno.
+    m_Localized: "Tras programar tus acciones, selecciona \xAB<color=#FFFFFF>Terminar
+      turno</color>\xBB."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216049
-    m_Localized: "Las acciones siguen el orden de la l\xEDnea temporal."
+    m_Localized: "Las acciones programadas se ejecutan en el <color=#FFFFFF>orden
+      de la l\xEDnea temporal</color>."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216050
@@ -7686,12 +7674,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216051
-    m_Localized: "Revisa el resultado y la posici\xF3n de aliados y mutantes."
+    m_Localized: El <color=#FFFFFF>siguiente turno</color> empieza cuando se han
+      ejecutado todas las acciones.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216052
-    m_Localized: "Planea seg\xFAn tus recursos y las pr\xF3ximas acciones de los
-      mutantes."
+    m_Localized: Revisa las acciones de los <color=#E45A5A>mutantes</color> y <color=#FFFFFF>programa
+      las tuyas</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216074

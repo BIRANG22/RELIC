@@ -6683,18 +6683,6 @@ MonoBehaviour:
     m_Key: ui.guide.movement.03.detail2
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216023
-    m_Key: ui.guide.movement.04.title
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216024
-    m_Key: ui.guide.movement.04.detail1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216025
-    m_Key: ui.guide.movement.04.detail2
-    m_Metadata:
-      m_Items: []
   - m_Id: 51628004366216026
     m_Key: ui.guide.actionplanning.tab
     m_Metadata:
@@ -6749,18 +6737,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51628004366216042
     m_Key: ui.guide.chains.02.detail2
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216043
-    m_Key: ui.guide.chains.03.title
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216044
-    m_Key: ui.guide.chains.03.detail1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216045
-    m_Key: ui.guide.chains.03.detail2
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216046
