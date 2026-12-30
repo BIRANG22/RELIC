@@ -235,7 +235,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631881
-    m_Localized: Duty
+    m_Localized: Liberation
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631882
@@ -261,7 +261,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631887
-    m_Localized: Warmth
+    m_Localized: Lingering Echo
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631888
@@ -270,7 +270,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631889
-    m_Localized: Toxicity
+    m_Localized: Infiltration
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631890
@@ -1377,27 +1377,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542016
-    m_Localized: I was waiting. Everyone has arrived.
+    m_Localized: Please close the door as you come in. At night, the dust fog follows
+      people all the way here.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542017
-    m_Localized: The current situation in the Erosion area is worse than expected.\nPlease
-      be very careful while exploring.
+    m_Localized: I am Elric. I write down the names of those who set out from here.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542018
-    m_Localized: I've prepared a few fragments to help you.
+    m_Localized: I have written down your names as well. From now on, I will remember
+      them.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542019
-    m_Localized: If you use it well, you can take your skills to the next level.
+    m_Localized: Please take these fragments. Those who went before you left them
+      behind.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542020
-    m_Localized: 'This expedition will take you to the Lothern Ruins.
-
-      Please
-      secure the Awakening Core there.'
+    m_Localized: They are small, but they will surely lend you strength. Before you
+      set out, equip the ones that suit you.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245246570496
@@ -3044,7 +3044,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26576882132820012
-    m_Localized: Mysterious Stranger
+    m_Localized: The Smiling One
     m_Metadata:
       m_Items: []
   - m_Id: 26576882132820013
@@ -3410,16 +3410,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956228
-    m_Localized: You have a good eye. Seems that piece was waiting for you, too.
+    m_Localized: "Handle it with care. Someone\u2019s final moments dwell in that
+      piece."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956229
-    m_Localized: "A fine trade. I hope you\u2019ll treasure it for years to come."
+    m_Localized: "If you\u2019re still alive, we\u2019ll meet again..."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956230
-    m_Localized: "Well, I won\u2019t press you. I\u2019ll have to find other owners
-      for these wares."
+    m_Localized: "Empty hands aren\u2019t so bad. Well then, stay alive."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956231
@@ -3494,7 +3494,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956248
-    m_Localized: A sudden explosion leaves only shattered debris behind.
+    m_Localized: There was a sudden explosion.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956249
@@ -3515,8 +3515,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956253
-    m_Localized: Most of the vein has gone dark. What little light remains flickers
-      feebly.
+    m_Localized: Most of the vein has gone dark, and even the remaining light is
+      precarious.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956254
@@ -3544,19 +3544,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150528
-    m_Localized: A soft light flows from a small fountain filled with clear water.
+    m_Localized: A clear spring lies still, as calm as if nothing had ever happened.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150529
-    m_Localized: The ripples gently settle.
+    m_Localized: The spring water seeped deep into the body. The heart beat stronger
+      than before...
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150530
-    m_Localized: The surrounding light slowly fades.
+    m_Localized: The light on the water seeped in through the fingertips. Deep within,
+      something quietly welled up.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150531
-    m_Localized: A clear light spreads out, then everything falls still.
+    m_Localized: The screams that had lingered in the ears grew distant. For a brief
+      moment, only the sound of breathing remained...
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150532
@@ -3564,11 +3567,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150533
-    m_Localized: The stranger grasped the warmth and smiled in satisfaction.
+    m_Localized: A faint smile appeared, as if satisfied with the price.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150534
-    m_Localized: The stranger happily handed over the Artifact.
+    m_Localized: An intrigued look appeared, as if to say you were rather lucky.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150535
@@ -3576,7 +3579,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150536
-    m_Localized: The stranger watched in silence as Erosion seeped in.
+    m_Localized: It watched Erosion seep in and smiled with satisfaction.
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373547
@@ -3921,11 +3924,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021696
-    m_Localized: "When you\u2019re ready, select Prepare to begin the expedition."
+    m_Localized: Once you have finished preparing, please set out on the expedition.
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021697
-    m_Localized: "I\u2019m counting on you."
+    m_Localized: If you meet those who remain there, please let them rest in peace.
     m_Metadata:
       m_Items: []
   - m_Id: 31275488488169472

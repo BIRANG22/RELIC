@@ -239,7 +239,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631881
-    m_Localized: Deber
+    m_Localized: "Liberaci\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631882
@@ -266,7 +266,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631887
-    m_Localized: Calidez
+    m_Localized: Eco persistente
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631888
@@ -275,7 +275,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631889
-    m_Localized: Toxicidad
+    m_Localized: "Infiltraci\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631890
@@ -1405,25 +1405,25 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542016
-    m_Localized: Los estaba esperando. Veo que ya han llegado todos.
+    m_Localized: "Pasen y cierren la puerta. De noche, la niebla de polvo llega hasta
+      aqu\xED."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542017
-    m_Localized: "La situaci\xF3n en la zona de erosi\xF3n es peor de lo previsto.\nTengan
-      mucho cuidado durante la exploraci\xF3n."
+    m_Localized: "Soy Elric. Anoto los nombres de quienes parten de aqu\xED."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542018
-    m_Localized: "He preparado algunos fragmentos que podr\xEDan serles \xFAtiles."
+    m_Localized: "Tambi\xE9n he anotado los suyos. A partir de ahora, yo los recordar\xE9."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542019
-    m_Localized: "Si las aprovechan bien, podr\xE1n potenciar a\xFAn m\xE1s sus capacidades."
+    m_Localized: Acepten estos fragmentos. Los dejaron quienes fueron antes que ustedes.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542020
-    m_Localized: "El destino de esta expedici\xF3n son las ruinas de Lothern.\nConsigue
-      all\xED el N\xFAcleo del Despertar."
+    m_Localized: "Son peque\xF1os, pero sin duda les dar\xE1n fuerza. Antes de partir,
+      lleven consigo los que mejor se adapten a ustedes."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245246570496
@@ -1913,39 +1913,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899318
-    m_Localized: Catalizador dimensional
+    m_Localized: Estimulante neural
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899320
-    m_Localized: Agente de transferencia resonante
+    m_Localized: "C\xE1psula el\xE1stica"
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899322
-    m_Localized: "Cultivo t\xF3xico"
+    m_Localized: "Suero carmes\xED"
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899324
-    m_Localized: Proliferador de espinas
+    m_Localized: Espora espinosa
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899326
-    m_Localized: "Maldici\xF3n debilitante"
+    m_Localized: "P\xEDldora rojo oscuro"
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899328
-    m_Localized: Agente espumante coagulante
+    m_Localized: Estimulante
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899330
-    m_Localized: Disolvente descomponedor
+    m_Localized: Adrenalina
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899332
-    m_Localized: "Cebo de hom\xFAnculo"
+    m_Localized: Ampolla endurecedora
     m_Metadata:
       m_Items: []
   - m_Id: 10185974318899334
-    m_Localized: "Escoba de hom\xFAnculo"
+    m_Localized: Neutralizador
     m_Metadata:
       m_Items: []
   - m_Id: 10185974323093507
@@ -2166,7 +2166,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11677536462839960
-    m_Localized: Adrenalina
+    m_Localized: Frasco de agua clara
     m_Metadata:
       m_Items: []
   - m_Id: 11677536462839961
@@ -2174,11 +2174,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11677536462839962
-    m_Localized: Ampolla endurecedora
+    m_Localized: Polvo endurecido
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034112
-    m_Localized: "\xC9ter condensado"
+    m_Localized: "Frasco de man\xE1"
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034113
@@ -2190,7 +2190,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034115
-    m_Localized: Estimulante
+    m_Localized: Cristal azulado
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034116
@@ -2198,7 +2198,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034117
-    m_Localized: Frasco de agua pura
+    m_Localized: Polvo explosivo
     m_Metadata:
       m_Items: []
   - m_Id: 11677536467034118
@@ -3178,7 +3178,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 26576882132820012
-    m_Localized: Forastero misterioso
+    m_Localized: "El que sonr\xEDe"
     m_Metadata:
       m_Items: []
   - m_Id: 26576882132820013
@@ -3443,16 +3443,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956228
-    m_Localized: "Tienes buen ojo. Parece que ese objeto tambi\xE9n te esperaba."
+    m_Localized: "Tr\xE1talo con cuidado. En ese objeto habitan los \xFAltimos momentos
+      de alguien."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956229
-    m_Localized: "Un buen trato. Espero que lo conserves muchos a\xF1os."
+    m_Localized: Si sigues con vida, volveremos a vernos...
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956230
-    m_Localized: "Bueno, no voy a insistir. Tendr\xE9 que buscar otros due\xF1os
-      para estas mercanc\xEDas."
+    m_Localized: "Irse con las manos vac\xEDas tampoco est\xE1 mal. Bueno, procura
+      sobrevivir."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956231
@@ -3530,8 +3531,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956248
-    m_Localized: "Una explosi\xF3n repentina deja tras de s\xED \xFAnicamente restos
-      destrozados."
+    m_Localized: "Se produjo una explosi\xF3n repentina."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956249
@@ -3552,8 +3552,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956253
-    m_Localized: "Casi toda la veta se ha apagado. La poca luz que queda parpadea
-      d\xE9bilmente."
+    m_Localized: Casi toda la veta se ha apagado, y hasta la luz que queda pende
+      de un hilo.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397643956254
@@ -3582,19 +3582,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150528
-    m_Localized: "Una suave luz emana de una peque\xF1a fuente de agua cristalina."
+    m_Localized: Hay un manantial de agua clara, en calma, como si nada hubiera ocurrido.
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150529
-    m_Localized: Las ondas del agua se aquietan suavemente.
+    m_Localized: "El agua del manantial penetr\xF3 en lo m\xE1s hondo del cuerpo.
+      El coraz\xF3n lati\xF3 con m\xE1s fuerza que antes..."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150530
-    m_Localized: "La luz que lo envolv\xEDa se desvanece poco a poco."
+    m_Localized: "La luz del agua se filtr\xF3 por la punta de los dedos. En lo m\xE1s
+      hondo del cuerpo, algo brot\xF3 en silencio."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150531
-    m_Localized: "Una luz cristalina se extiende y despu\xE9s todo queda en calma."
+    m_Localized: "Los gritos que rondaban los o\xEDdos se alejaron. Por un breve
+      instante, solo qued\xF3 el sonido de la respiraci\xF3n..."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150532
@@ -3603,11 +3606,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150533
-    m_Localized: "El forastero atrap\xF3 el calor entre las manos y sonri\xF3 satisfecho."
+    m_Localized: "Esboz\xF3 una leve sonrisa, como satisfecho con el precio."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150534
-    m_Localized: "El forastero entreg\xF3 la reliquia con alegr\xEDa."
+    m_Localized: "Puso cara de inter\xE9s, como diciendo que ten\xEDas bastante suerte."
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150535
@@ -3615,7 +3618,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31210397648150536
-    m_Localized: "El forastero observ\xF3 en silencio c\xF3mo se infiltraba la Erosi\xF3n."
+    m_Localized: "Observ\xF3 c\xF3mo se infiltraba la Erosi\xF3n y sonri\xF3 satisfecho."
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373547
@@ -3964,12 +3967,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021696
-    m_Localized: "Cuando est\xE9s listo, selecciona \xABPreparar\xBB para iniciar
-      la expedici\xF3n."
+    m_Localized: "Cuando terminen de prepararse, partan a la expedici\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021697
-    m_Localized: Cuento contigo.
+    m_Localized: "Si encuentran a quienes quedaron all\xED, por favor, denles descanso."
     m_Metadata:
       m_Items: []
   - m_Id: 31275488488169472

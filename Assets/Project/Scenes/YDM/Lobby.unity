@@ -73812,7 +73812,7 @@ MonoBehaviour:
   - tutorial.intro.05
   - tutorial.intro.06
   - tutorial.intro.07
-  fragmentShowStartIndex: 2
+  fragmentShowStartIndex: 3
   starterRuneIds:
   - Rune_06
   - Rune_07
