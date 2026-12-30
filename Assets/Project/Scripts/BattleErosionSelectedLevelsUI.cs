@@ -167,6 +167,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     [SerializeField] private Button erosionButton;
     [SerializeField] private GameObject emptyText;
     [SerializeField] private Color selectedTabColor = new Color32(0x91, 0x86, 0x60, 0xFF);
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string tabClickSfxId = AudioIds.Sfx.NormalButtonClick;
     private bool tabsLocked;
     internal bool HasMapTabs => mapArea != null && mapButton != null && erosionButton != null;
 
@@ -216,12 +217,16 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
     private void SelectMap()
     {
-        if (isOpen && !tabsLocked) HideImmediate();
+        if (tabsLocked) return;
+        AudioManager.Instance?.PlaySfx(tabClickSfxId);
+        if (isOpen) HideImmediate();
     }
 
     private void SelectErosion()
     {
-        if (!isOpen && !tabsLocked && isActiveAndEnabled) Show();
+        if (tabsLocked || !isActiveAndEnabled) return;
+        AudioManager.Instance?.PlaySfx(tabClickSfxId);
+        if (!isOpen) Show();
     }
 
     private void ApplyMapTab()
