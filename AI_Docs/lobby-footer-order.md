@@ -11,3 +11,6 @@ PlayButton을 Ready의 이동 영역에서 꺼내 ReadyButton과 같은 Canvas �
 
 ## 패널별 하단 버튼
 ClearErosion, ExpButton, MixButton, RelicRefreshButton은 각 패널 아래에서 기존 위치 (0, -330)에 배치한다. 배경(10002) 앞에서 공용 뒤로가기와 같은 순서(10005)로 표시하고 각 Canvas에 GraphicRaycaster를 연결한다. CharacterSettingPanel의 InfoText는 (0, -445)를 유지하고 Canvas 정렬 순서 10003으로 하단 배경 앞에 표시한다.
+
+## 공용 뒤로가기 닫기 연출
+네 패널에서 공유하는 BackgroundPanel/BackButton에 CanvasGroup을 연결한다. 닫기 시작과 동시에 입력을 막고 기존 0.18초 진행률에 맞춰 버튼만 SmoothStep으로 흐리게 한다. 배경과 체인의 기존 타이밍을 유지하고 닫기 취소와 비활성화 시 버튼 투명도와 입력을 복원한다.

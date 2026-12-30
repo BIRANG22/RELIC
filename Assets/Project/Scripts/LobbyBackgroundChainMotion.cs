@@ -14,6 +14,7 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
     [SerializeField, Min(0.01f)] private float openDuration = 0.28f;
     [SerializeField, Range(0f, 0.5f)] private float entrancePadding = 0.14f;
     [SerializeField, Min(0.01f)] private float closeDuration = 0.18f;
+    [SerializeField] private CanvasGroup backButtonGroup;
 
     private readonly Vector3[] corners = new Vector3[4];
     private readonly List<ChainImage> chains = new List<ChainImage>();
@@ -220,6 +221,12 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
         canvasGroup.alpha = 1f;
         canvasGroup.interactable = true;
         canvasGroup.blocksRaycasts = true;
+        if (backButtonGroup != null)
+        {
+            backButtonGroup.alpha = 1f;
+            backButtonGroup.interactable = true;
+            backButtonGroup.blocksRaycasts = true;
+        }
     }
 
     private void BeginClose()
@@ -233,6 +240,11 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
         elapsed = 0f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
+        if (backButtonGroup != null)
+        {
+            backButtonGroup.interactable = false;
+            backButtonGroup.blocksRaycasts = false;
+        }
     }
 
     private void LateUpdate()
@@ -243,6 +255,8 @@ public sealed class LobbyBackgroundChainMotion : MonoBehaviour
             float progress = Mathf.Clamp01(elapsed / closeDuration);
             if (!waitingToEnter)
                 SetPositions(progress);
+            if (backButtonGroup != null)
+                backButtonGroup.alpha = Mathf.SmoothStep(1f, 0f, progress);
             canvasGroup.alpha = 1f - Mathf.InverseLerp(0.7f, 1f, progress);
             if (progress >= 1f)
                 gameObject.SetActive(false);
