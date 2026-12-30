@@ -29,6 +29,7 @@ public static class TrailerReplayRecorder
     private const int WaitTimeoutFrames = 60 * 90;
 
     private static bool active;
+    private static readonly System.Diagnostics.Stopwatch frameClock = new System.Diagnostics.Stopwatch();
     private static bool finishing;
     private static List<string[]> steps;
     private static int stepIndex;
@@ -62,6 +63,8 @@ public static class TrailerReplayRecorder
             throw new InvalidOperationException("이미 플레이 중입니다.");
         if (!File.Exists(stepsPath))
             throw new FileNotFoundException(stepsPath);
+        if (IsGameRunning)
+            throw new InvalidOperationException("DUSTIUM 게임이 실행 중입니다. 세이브 폴더를 함께 쓰므로 게임을 끈 뒤 녹화하세요.");
 
         RestoreUserState();
         SessionState.SetString(KeyPrefix + "Steps", stepsPath);
@@ -74,6 +77,12 @@ public static class TrailerReplayRecorder
             File.Copy(file, Path.Combine(backup, Path.GetFileName(file)), true);
         SessionState.SetString(KeyPrefix + "Backup", backup);
 
+        // 조작 목록 옆에 save_template 폴더가 있으면 녹화하는 동안만 그 세이브로 시작합니다.
+        string template = Path.Combine(Path.GetDirectoryName(stepsPath), "save_template");
+        if (Directory.Exists(template))
+            foreach (string file in Directory.GetFiles(template, SavePattern))
+                File.Copy(file, Path.Combine(Application.persistentDataPath, Path.GetFileName(file)), true);
+
         string languageKey = GameLocalization.SelectedLanguagePreferenceKey;
         SessionState.SetBool(KeyPrefix + "HadLanguage", PlayerPrefs.HasKey(languageKey));
         SessionState.SetString(KeyPrefix + "OldLanguage", PlayerPrefs.GetString(languageKey, string.Empty));
@@ -84,7 +93,7 @@ public static class TrailerReplayRecorder
         PlayerPrefs.SetFloat(BgmKey, 0f);
         PlayerPrefs.Save();
 
-        File.WriteAllText(LogPath, $"language={language} seed={randomSeed}\n");
+        File.WriteAllText(LogPath, $"language={language} seed={randomSeed} battleSpeed={BattlePresentationSpeedSettings.CurrentDisplayMultiplier}\n");
         SessionState.SetBool(KeyPrefix + "Active", true);
         EditorApplication.EnterPlaymode();
     }
@@ -117,8 +126,12 @@ public static class TrailerReplayRecorder
         if (!SessionState.GetBool(KeyPrefix + "NeedsRestore", false))
             return;
 
-        foreach (string file in Directory.GetFiles(SessionState.GetString(KeyPrefix + "Backup", string.Empty)))
-            File.Copy(file, Path.Combine(Application.persistentDataPath, Path.GetFileName(file)), true);
+        // 녹화 도중 게임이 켜졌다면 진행 중인 세이브를 덮어쓰지 않습니다. 백업 폴더는 그대로 남습니다.
+        if (IsGameRunning)
+            File.AppendAllText(LogPath, "SAVE NOT RESTORED: game is running\n");
+        else
+            foreach (string file in Directory.GetFiles(SessionState.GetString(KeyPrefix + "Backup", string.Empty)))
+                File.Copy(file, Path.Combine(Application.persistentDataPath, Path.GetFileName(file)), true);
 
         string languageKey = GameLocalization.SelectedLanguagePreferenceKey;
         if (SessionState.GetBool(KeyPrefix + "HadLanguage", false))
@@ -135,6 +148,8 @@ public static class TrailerReplayRecorder
         SessionState.SetBool(KeyPrefix + "Active", false);
         File.AppendAllText(LogPath, "RESTORED\n");
     }
+
+    private static bool IsGameRunning => System.Diagnostics.Process.GetProcessesByName("DUSTIUM").Length > 0;
 
     private static string LogPath => SessionState.GetString(KeyPrefix + "Output", string.Empty) + ".log";
 
@@ -203,6 +218,7 @@ public static class TrailerReplayRecorder
             return;
 
         lastFrame = Time.frameCount;
+        KeepRealTimeSpeed();
         try
         {
             IsolateFromRealMouse();
@@ -232,6 +248,14 @@ public static class TrailerReplayRecorder
         {
             Finish("ERROR: " + exception);
         }
+    }
+
+    // 한 프레임을 1/60초보다 빨리 끝내면 기다려서, 플레이 화면이 실제 속도보다 앞서가지 않게 합니다. 녹화 결과는 같습니다.
+    private static void KeepRealTimeSpeed()
+    {
+        while (frameClock.IsRunning && frameClock.Elapsed.TotalSeconds < 1.0 / FramesPerSecond)
+            System.Threading.Thread.Sleep(0);
+        frameClock.Restart();
     }
 
     // 공격마다 무작위로 정해지는 화면 기울기 방향을 순서대로 번갈아 나오게 맞춥니다. 메모리에서만 바꿉니다.
@@ -298,8 +322,8 @@ public static class TrailerReplayRecorder
                 return true;
             case "ready":
                 return IsPlayerTurn();
-            case "record":
-                StartRecording();
+            case "record": // record 2 (1920x1080의 2배 크기로 녹화, 생략하면 1배)
+                StartRecording(step.Length > 1 ? int.Parse(step[1]) : 1);
                 return true;
             case "stop":
                 StopRecording();
@@ -338,6 +362,27 @@ public static class TrailerReplayRecorder
                 return SelectEventChoice(int.Parse(step[1]));
             case "dice":
                 return RollEventDice();
+            case "hovercard": // hovercard 2 (기억 보상 카드 위에 마우스를 올립니다)
+                return UseRewardCard(int.Parse(step[1]), false);
+            case "card": // card 2 (기억 보상 카드를 고릅니다. 빈 칸이 있으면 바로 장착됩니다)
+                return UseRewardCard(int.Parse(step[1]), true);
+            case "reward": // reward relic (전투 보상 목록에서 유물을 누릅니다)
+                return ClickRewardSlot((BattleRewardType)Enum.Parse(typeof(BattleRewardType), step[1], true));
+            case "hoverrelic": // hoverrelic 2 (유물을 장착할 캐릭터에 마우스를 올립니다)
+                return UseRewardRelic(int.Parse(step[1]), false);
+            case "relic": // relic 2 (두 번째 캐릭터에게 유물을 장착합니다)
+                return UseRewardRelic(int.Parse(step[1]), true);
+            case "ui": // 켜져 있는 UI 목록을 기록합니다.
+                foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                    if (canvas.isRootCanvas)
+                        LogTree(canvas.transform, 0);
+                return true;
+            case "hide": // hide 이름 (플레이 중에만 숨기고 씬은 저장하지 않습니다)
+                GameObject target = GameObject.Find(string.Join(" ", step, 1, step.Length - 1));
+                if (target == null)
+                    return false;
+                target.SetActive(false);
+                return true;
             case "heal":
                 foreach (MonsterUnit unit in UnityEngine.Object.FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None))
                     unit.RuntimeData.CurrentHP = unit.RuntimeData.MaxHP;
@@ -376,6 +421,8 @@ public static class TrailerReplayRecorder
     /// <summary>현재 칸의 첫 번째 다음 칸을 원하는 방으로 바꾸고 파티를 교체합니다. 원본 세이브는 플레이 종료 후 복원됩니다.</summary>
     private static void PrepareSave()
     {
+        if (IsGameRunning)
+            throw new InvalidOperationException("DUSTIUM 게임이 실행 중이라 세이브를 바꾸지 않습니다.");
         DataManager data = DataManager.Instance;
         GameSaveData save = SaveSystem.Instance.ReadSaveData();
         if (save == null)
@@ -462,8 +509,18 @@ public static class TrailerReplayRecorder
         if (choices.Count < order)
             return false;
         choices.Sort((a, b) => b.transform.position.y.CompareTo(a.transform.position.y));
-        choices[order - 1].Select();
+        // 버튼을 실제로 눌러야 깃발이 머티리얼로 사라지는 연출(NodeIconFadeController)과 클릭 소리가 같이 나옵니다.
+        PressButton(choices[order - 1].GetComponentInChildren<Button>().gameObject);
         return true;
+    }
+
+    private static void LogTree(Transform node, int depth)
+    {
+        if (!node.gameObject.activeInHierarchy || depth > 5)
+            return;
+        Log(new string(' ', depth * 2) + node.name + (node.GetComponent<Button>() ? " [button]" : string.Empty));
+        foreach (Transform child in node)
+            LogTree(child, depth + 1);
     }
 
     private static bool SelectEventChoice(int order)
@@ -490,6 +547,56 @@ public static class TrailerReplayRecorder
         if (button == null || !button.isActiveAndEnabled || !button.IsInteractable())
             return false;
         button.onClick.Invoke();
+        return true;
+    }
+
+    private static bool UseRewardCard(int order, bool select)
+    {
+        BattleRewardSkillPanelUI panel = Find<BattleRewardSkillPanelUI>();
+        if (panel == null || !panel.isActiveAndEnabled || !panel.IsCardInteractionReady(order - 1))
+            return false;
+        if (select)
+            Call(panel, "Select", order - 1);
+        else
+            panel.SetCardHovered(order - 1, true);
+        return true;
+    }
+
+    private static void PressButton(GameObject target)
+    {
+        var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+        ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerDownHandler);
+        ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerUpHandler);
+        ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerClickHandler);
+    }
+
+    private static bool ClickRewardSlot(BattleRewardType type)
+    {
+        foreach (BattleRewardSlotUI slot in UnityEngine.Object.FindObjectsByType<BattleRewardSlotUI>(FindObjectsSortMode.None))
+        {
+            CanvasGroup group = slot.GetComponent<CanvasGroup>();
+            if (slot.Reward == null || slot.Reward.Type != type || (group != null && !group.interactable))
+                continue;
+            // 슬롯은 실제 마우스 위치를 확인하므로, 누른 프레임만 직접 적어 줍니다.
+            typeof(BattleRewardSlotUI).GetField("validClickFrame", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(slot, Time.frameCount);
+            slot.GetComponent<Button>().onClick.Invoke();
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool UseRewardRelic(int order, bool equip)
+    {
+        BattleRewardRelicPanelUI panel = Find<BattleRewardRelicPanelUI>();
+        if (panel == null || !panel.isActiveAndEnabled || typeof(BattleRewardRelicPanelUI)
+                .GetField("itemIntroCoroutine", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel) != null)
+            return false;
+        if (equip)
+            Call(panel, "EquipTo", order - 1);
+        else
+            Call(panel, "SetCharacterHover", order - 1, true);
         return true;
     }
 
@@ -594,7 +701,7 @@ public static class TrailerReplayRecorder
             module.enabled = false;
     }
 
-    private static void StartRecording()
+    private static void StartRecording(int scale)
     {
         if (recorder != null)
             return;
@@ -608,10 +715,10 @@ public static class TrailerReplayRecorder
         movie.EncoderSettings = new CoreEncoderSettings
         {
             EncodingQuality = CoreEncoderSettings.VideoEncodingQuality.Custom,
-            TargetBitRate = 60f,
+            TargetBitRate = 60f * scale,
             Codec = CoreEncoderSettings.OutputCodec.MP4
         };
-        movie.ImageInputSettings = new GameViewInputSettings { OutputWidth = 1920, OutputHeight = 1080 };
+        movie.ImageInputSettings = new GameViewInputSettings { OutputWidth = 1920 * scale, OutputHeight = 1080 * scale };
         movie.OutputFile = SessionState.GetString(KeyPrefix + "Output", string.Empty);
 
         var controllerSettings = ScriptableObject.CreateInstance<RecorderControllerSettings>();
