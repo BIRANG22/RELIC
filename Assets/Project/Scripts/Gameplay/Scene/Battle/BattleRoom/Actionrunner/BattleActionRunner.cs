@@ -6413,7 +6413,12 @@ public class BattleActionRunner
         BattleEquipmentEffectService.HandleRelicMemoryCost(command,
             Mathf.Max(0, hp - runtime.CurrentHP), Mathf.Max(0, mana - runtime.CurrentCost),
             Mathf.Max(0, resource - runtime.CurrentResource), Mathf.Max(0, shield - runtime.CurrentShield), deathService.HandleMonsterDead);
-        if (runtime.IsDead) runtime.HandleDeath();
+        if (runtime.IsDead)
+        {
+            runtime.HandleDeath();
+            // 스킬 HP 소모로 사망한 경우에도 사망 모션을 재생합니다.
+            caster.GetComponent<BattleUnitAnimator>()?.PlayDead();
+        }
     }
 
     private void UpdatePartyGridIndex(string characterId, int gridIndex)

@@ -477,6 +477,8 @@ public class BattleUnitAnimator : MonoBehaviour
         MonsterUnit deadMonster = GetComponentInParent<MonsterUnit>();
         if (deadMonster != null)
             DeathSpriteDarken.Play(deadMonster.gameObject, DeadAnimationDuration);
+        else // 플레이어 캐릭터는 화면 가장자리를 붉게 한 번 번쩍입니다. (Art/claude/PlayerDeathScreenFlash)
+            PlayerDeathScreenFlash.Play();
         StopPersistentIdleVfx();
         ApplyPresentationPlaybackSpeed();
         PlayState(deadStateName);
