@@ -32,6 +32,9 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
     [Header("Lobby Button Visibility")]
     [SerializeField] private GameObject lobbyButtonRoot;
     [SerializeField] private GameObject lobbyReadyButton;
+    [SerializeField] private GameObject lobbyPlayButton;
+    [SerializeField] private LobbyEquipPanelUI readyPanelUI;
+    [SerializeField] private ReadyTransitionProgressUI readyTransition;
     [SerializeField] private GameObject[] lobbyButtonBlockingPanels = Array.Empty<GameObject>();
     private bool lobbyButtonsHidden;
     private bool lobbyButtonsWereActive;
@@ -112,7 +115,19 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
 
         bool readyActive = LobbyEquipPanelUI.IsAnyReadyPanelBlockingWorldInput;
         bool maintenanceOpen = IsShowing || (activePanel != null && activePanel.activeInHierarchy);
-        SetActiveIfNeeded(lobbyReadyButton, readyActive || !maintenanceOpen);
+        bool showReady = !readyActive && !readyPresentationActive && !maintenanceOpen;
+        bool showPlay = false;
+        if (readyActive && readyPanelUI != null && lobbyPlayButton != null)
+        {
+            // Keep the outgoing action stationary until the slide finishes.
+            bool openingComplete = readyPanelUI.IsOpen &&
+                (readyTransition == null || !readyTransition.IsAnimating);
+            showPlay = openingComplete || lobbyPlayButton.activeSelf;
+            showReady = !showPlay && (readyPresentationActive || !maintenanceOpen);
+        }
+
+        SetActiveIfNeeded(lobbyReadyButton, showReady);
+        SetActiveIfNeeded(lobbyPlayButton, showPlay);
     }
 
     private void RefreshLobbyButtonVisibility()
