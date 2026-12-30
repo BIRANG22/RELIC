@@ -2806,13 +2806,43 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 459848745414500885, guid: 7d5e53535bf77c340bca21a018e742a1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1709702281437848618}
   m_SourcePrefab: {fileID: 100100000, guid: 7d5e53535bf77c340bca21a018e742a1, type: 3}
 --- !u!1 &3512921151464563021 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 459848745414500885, guid: 7d5e53535bf77c340bca21a018e742a1, type: 3}
   m_PrefabInstance: {fileID: 3936659355895022424}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1709702281437848618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3512921151464563021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc5c716a6a45da84bbd6877bc5176356, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  soundId: enent.relic.root
+  volume: 1
+  playDelay: 0
+  followBattleSpeed: 0
+  playOnEnable: 1
+  playOnHover: 0
+  hoverSoundId: ui.normal.click
+  hoverVolume: 1
+  playOnClick: 0
+  clickSoundId: ui.normal.click
+  clickVolume: 1
+  playOnDisable: 0
+  playDisableSoundOnRejectedPress: 0
+  disableSoundId: ui.normal.click
+  disableVolume: 1
 --- !u!4 &3512921151464563022 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 459848745414500886, guid: 7d5e53535bf77c340bca21a018e742a1, type: 3}
