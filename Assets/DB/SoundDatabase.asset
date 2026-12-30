@@ -16,7 +16,20 @@ MonoBehaviour:
   - state: 16
     mainClip:
       clip: {fileID: 8300000, guid: 144b91aef7426462d8cf13e13c54eaef, type: 3}
-      volume: 1
+      volume: 0.5
+      pitch: 1
+      loop: 0
+      useLoopRegion: 0
+      loopStartSeconds: 0
+      loopEndSeconds: 0
+      useRandomPitch: 0
+      randomPitchMin: 1
+      randomPitchMax: 1
+    ambienceClips: []
+  - state: 19
+    mainClip:
+      clip: {fileID: 8300000, guid: b8d21d173e1cfc24f811ad0626460a63, type: 3}
+      volume: 0.27
       pitch: 1
       loop: 0
       useLoopRegion: 0
@@ -29,20 +42,7 @@ MonoBehaviour:
   - state: 0
     mainClip:
       clip: {fileID: 8300000, guid: 8e3c587523e52154d9b6bdbfe6215b4e, type: 3}
-      volume: 0.6
-      pitch: 1
-      loop: 1
-      useLoopRegion: 0
-      loopStartSeconds: 0
-      loopEndSeconds: 0
-      useRandomPitch: 0
-      randomPitchMin: 1
-      randomPitchMax: 1
-    ambienceClips: []
-  - state: 8
-    mainClip:
-      clip: {fileID: 8300000, guid: c55ddf15d3da7a54cb7785f4e402bce1, type: 3}
-      volume: 0.6
+      volume: 0.52
       pitch: 1
       loop: 1
       useLoopRegion: 0
@@ -54,8 +54,8 @@ MonoBehaviour:
     ambienceClips: []
   - state: 2
     mainClip:
-      clip: {fileID: 8300000, guid: f9d572864c8485646834f48af206084d, type: 3}
-      volume: 0.72
+      clip: {fileID: 8300000, guid: aba677a8c72a9334e99c85cc24580ea3, type: 3}
+      volume: 0.77
       pitch: 1
       loop: 1
       useLoopRegion: 0
@@ -68,7 +68,7 @@ MonoBehaviour:
   - state: 6
     mainClip:
       clip: {fileID: 8300000, guid: c55ddf15d3da7a54cb7785f4e402bce1, type: 3}
-      volume: 0.6
+      volume: 0.52
       pitch: 1
       loop: 1
       useLoopRegion: 0
@@ -80,7 +80,7 @@ MonoBehaviour:
     ambienceClips: []
   - state: 9
     mainClip:
-      clip: {fileID: 8300000, guid: 050a36fed46d0694cb888a363cfca879, type: 3}
+      clip: {fileID: 8300000, guid: f9aa4111a0d47f842b5e9f13f823d054, type: 3}
       volume: 0.5
       pitch: 1
       loop: 1
@@ -93,7 +93,7 @@ MonoBehaviour:
     ambienceClips: []
   - state: 18
     mainClip:
-      clip: {fileID: 8300000, guid: a780cc8449a1da94d81effa165ba3e9d, type: 3}
+      clip: {fileID: 8300000, guid: 03f24cc446fe650408d062ca71863d23, type: 3}
       volume: 0.66
       pitch: 1
       loop: 1
@@ -104,22 +104,9 @@ MonoBehaviour:
       randomPitchMin: 1
       randomPitchMax: 1
     ambienceClips: []
-  - state: 19
-    mainClip:
-      clip: {fileID: 8300000, guid: b8d21d173e1cfc24f811ad0626460a63, type: 3}
-      volume: 0.5
-      pitch: 1
-      loop: 0
-      useLoopRegion: 0
-      loopStartSeconds: 0
-      loopEndSeconds: 0
-      useRandomPitch: 0
-      randomPitchMin: 1
-      randomPitchMax: 1
-    ambienceClips: []
   - state: 20
     mainClip:
-      clip: {fileID: 8300000, guid: 6f5a1349efc44bf4fa85aa007e7c3829, type: 3}
+      clip: {fileID: 8300000, guid: 47e5102eccd1ae34d9c5a0d047d7f0d3, type: 3}
       volume: 0.58
       pitch: 1
       loop: 1
@@ -132,7 +119,7 @@ MonoBehaviour:
     ambienceClips: []
   - state: 21
     mainClip:
-      clip: {fileID: 8300000, guid: 6e606cdad3841bb459966861a0495136, type: 3}
+      clip: {fileID: 8300000, guid: 4c23887e20036cd44b2d50b45a4d4328, type: 3}
       volume: 0.89
       pitch: 1
       loop: 1
@@ -965,6 +952,15 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 0
     randomPitchMax: 0
+  - id: event.02.shopwalk
+    aliases: []
+    clip: {fileID: 8300000, guid: e73aad434446fae43ad4c4cb6eae7c41, type: 3}
+    volume: 0.5
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 0
+    randomPitchMax: 0
   - id: event.03.serapia
     aliases: []
     clip: {fileID: 8300000, guid: 8769190389def4340b87c3382bbc2898, type: 3}
@@ -976,7 +972,7 @@ MonoBehaviour:
     randomPitchMax: 0
   - id: event.03.heal
     aliases: []
-    clip: {fileID: 8300000, guid: 76deebaf4497dad4ba633cd72f91ea40, type: 3}
+    clip: {fileID: 8300000, guid: 65737576388e94cd9a7444a00ee6d836, type: 3}
     volume: 0.39
     pitch: 1
     loop: 0
@@ -985,7 +981,7 @@ MonoBehaviour:
     randomPitchMax: 0
   - id: event.03.sparkle
     aliases: []
-    clip: {fileID: 8300000, guid: 8846ab600903353459cd9d43c7270b9f, type: 3}
+    clip: {fileID: 8300000, guid: 3c5cb082e48bb0846acbd180b77438f5, type: 3}
     volume: 0.1
     pitch: 1
     loop: 0
@@ -1039,7 +1035,7 @@ MonoBehaviour:
     randomPitchMax: 0
   - id: event.08.relicstone
     aliases: []
-    clip: {fileID: 8300000, guid: e479676bcd06347d8b91890b86fa5028, type: 3}
+    clip: {fileID: 8300000, guid: ba0e2b169cfab4a7997985a03439088f, type: 3}
     volume: 0.41
     pitch: 1
     loop: 0
@@ -1048,7 +1044,7 @@ MonoBehaviour:
     randomPitchMax: 0
   - id: sfx_debuff
     aliases: []
-    clip: {fileID: 8300000, guid: 602ba08c3a1834cefa18cc796ff63c89, type: 3}
+    clip: {fileID: 8300000, guid: af40af03d86a84c4d8ec164c6d75563e, type: 3}
     volume: 0.5
     pitch: 1
     loop: 0
@@ -1057,25 +1053,25 @@ MonoBehaviour:
     randomPitchMax: 0
   - id: event.09.fountain
     aliases: []
-    clip: {fileID: 8300000, guid: 642e46ed993fc42eaaa6fa78582572ea, type: 3}
+    clip: {fileID: 8300000, guid: 112649944d6114ce09e0b8860d3ec7de, type: 3}
     volume: 0.5
     pitch: 1
     loop: 0
     useRandomPitch: 0
     randomPitchMin: 0
     randomPitchMax: 0
-  - id: event.09.Ambience
-    aliases: []
-    clip: {fileID: 8300000, guid: 690959147432d4186a426744a96c9965, type: 3}
-    volume: 0.1
-    pitch: 1
-    loop: 1
-    useRandomPitch: 0
-    randomPitchMin: 0
-    randomPitchMax: 0
   - id: fire.heal
     aliases: []
     clip: {fileID: 8300000, guid: 054053c9630918c4ea1fec31b740f2f6, type: 3}
+    volume: 0.2
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 0
+    randomPitchMax: 0
+  - id: enent.relic.root
+    aliases: []
+    clip: {fileID: 8300000, guid: 500188b708bd94797bb05491bf9778ef, type: 3}
     volume: 0.2
     pitch: 1
     loop: 0
