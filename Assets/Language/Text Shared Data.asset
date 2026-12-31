@@ -7127,6 +7127,10 @@ MonoBehaviour:
     m_Key: warning.party.not_full
     m_Metadata:
       m_Items: []
+  - m_Id: 99381234567012345
+    m_Key: warning.party.required_for_relic
+    m_Metadata:
+      m_Items: []
   - m_Id: 31941125522825245
     m_Key: warning.map.not_selected
     m_Metadata:

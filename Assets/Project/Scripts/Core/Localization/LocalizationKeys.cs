@@ -43,6 +43,7 @@ public static class LocalizationKeys
         public const string PartySelectDeployedCharacter = "warning.party.select_deployed_character";
         public const string MapNotSelected = "warning.map.not_selected";
         public const string PartyEmpty = "warning.party.empty";
+        public const string PartyRequiredForRelic = "warning.party.required_for_relic";
         public const string PartyNotFull = "warning.party.not_full";
         public const string GameManagerMissing = "warning.system.game_manager_missing";
         public const string ElricDialogueRequired = "warning.tutorial.elric_dialogue_required";

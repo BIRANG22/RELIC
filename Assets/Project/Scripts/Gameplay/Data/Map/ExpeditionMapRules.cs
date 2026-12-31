@@ -506,10 +506,10 @@ namespace Relic.Gameplay.Data
 
             var chosen = new LayerLayout[layouts.Length];
             var edges = new List<(int from, int to)>[layouts.Length - 1];
-            var failed = new HashSet<(int layer, int layout, int safeMask)>();
+            var failed = new HashSet<(int layer, int layout, int safeMask, int repeatMask)>();
             chosen[0] = layouts[0][0];
 
-            if (!FindConnectedLayouts(layouts, 0, 0, 1, chosen, edges, failed))
+            if (!FindConnectedLayouts(layouts, 0, 0, 1, 0, chosen, edges, failed))
                 return false;
 
             for (int layer = 0; layer < chosen.Length; layer++)
@@ -560,15 +560,19 @@ namespace Relic.Gameplay.Data
             CollectLayouts(rooms, slot + 1, usedRooms, count, selected, slots, layouts);
         }
 
+        // One bit per node: at least one incoming path already has two rooms of this type.
+        private static bool RepeatsLimitedType(GeneratedMapNodeData from, GeneratedMapNodeData to) =>
+            from.Type == to.Type && (to.Type == "Special" || to.Type == "Common");
+
         private static bool FindConnectedLayouts(
-            List<LayerLayout>[] layouts, int layer, int layoutIndex, int safeMask,
+            List<LayerLayout>[] layouts, int layer, int layoutIndex, int safeMask, int repeatMask,
             LayerLayout[] chosen, List<(int from, int to)>[] edges,
-            HashSet<(int layer, int layout, int safeMask)> failed)
+            HashSet<(int layer, int layout, int safeMask, int repeatMask)> failed)
         {
             if (layer == layouts.Length - 1)
                 return true;
 
-            var state = (layer, layoutIndex, safeMask);
+            var state = (layer, layoutIndex, safeMask, repeatMask);
             if (failed.Contains(state))
                 return false;
 
@@ -576,11 +580,11 @@ namespace Relic.Gameplay.Data
             for (int i = 0; i < layouts[layer + 1].Count; i++)
             {
                 LayerLayout to = layouts[layer + 1][i];
-                foreach (var (nextSafeMask, links) in GetConnections(from, to, safeMask))
+                foreach (var (nextSafeMask, nextRepeatMask, links) in GetConnections(from, to, safeMask, repeatMask))
                 {
                     chosen[layer + 1] = to;
                     edges[layer] = links;
-                    if (FindConnectedLayouts(layouts, layer + 1, i, nextSafeMask, chosen, edges, failed))
+                    if (FindConnectedLayouts(layouts, layer + 1, i, nextSafeMask, nextRepeatMask, chosen, edges, failed))
                         return true;
                 }
             }
@@ -589,23 +593,24 @@ namespace Relic.Gameplay.Data
             return false;
         }
 
-        private static IEnumerable<(int safeMask, List<(int from, int to)> links)> GetConnections(
-            LayerLayout from, LayerLayout to, int safeMask)
+        private static IEnumerable<(int safeMask, int repeatMask, List<(int from, int to)> links)> GetConnections(
+            LayerLayout from, LayerLayout to, int safeMask, int repeatMask)
         {
             var candidates = new List<(int from, int to)>();
             bool hasFixedCenter = from.Nodes.Length == 1 || to.Nodes.Length == 1;
             for (int a = 0; a < from.Nodes.Length; a++)
                 for (int b = 0; b < to.Nodes.Length; b++)
                     if ((hasFixedCenter || Math.Abs(from.Slots[a] - to.Slots[b]) <= 1) &&
-                        !(from.Nodes[a].Type == "Elite" && to.Nodes[b].Type == "Elite"))
+                        !(from.Nodes[a].Type == "Elite" && to.Nodes[b].Type == "Elite") &&
+                        ((repeatMask & (1 << a)) == 0 || !RepeatsLimitedType(from.Nodes[a], to.Nodes[b])))
                         candidates.Add((a, b));
 
             int requiredFrom = (1 << from.Nodes.Length) - 1;
             int requiredTo = (1 << to.Nodes.Length) - 1;
-            var emitted = new HashSet<int>();
+            var emitted = new HashSet<(int safeMask, int repeatMask)>();
             for (int mask = (1 << candidates.Count) - 1; mask > 0; mask--)
             {
-                int coveredFrom = 0, coveredTo = 0, nextSafe = 0;
+                int coveredFrom = 0, coveredTo = 0, nextSafe = 0, nextRepeatMask = 0;
                 var links = new List<(int from, int to)>();
                 bool crossed = false;
                 for (int edge = 0; edge < candidates.Count; edge++)
@@ -628,12 +633,14 @@ namespace Relic.Gameplay.Data
                     coveredTo |= 1 << link.to;
                     if ((safeMask & (1 << link.from)) != 0 && to.Nodes[link.to].Type != "Elite")
                         nextSafe |= 1 << link.to;
+                    if (RepeatsLimitedType(from.Nodes[link.from], to.Nodes[link.to]))
+                        nextRepeatMask |= 1 << link.to;
                     links.Add(link);
                 }
 
                 if (!crossed && coveredFrom == requiredFrom && coveredTo == requiredTo &&
-                    nextSafe != 0 && emitted.Add(nextSafe))
-                    yield return (nextSafe, links);
+                    nextSafe != 0 && emitted.Add((nextSafe, nextRepeatMask)))
+                    yield return (nextSafe, nextRepeatMask, links);
             }
         }
     }

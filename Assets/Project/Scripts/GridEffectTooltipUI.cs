@@ -13,7 +13,7 @@ public class GridEffectTooltipUI : MonoBehaviour
     internal static bool IsDisplayBlocked =>
         BattleTurnExecutor.IsWaitingForFirstTurn ||
         BattleBossCinematicInputGate.IsBlocked ||
-        UIPanelButton.IsMenuPanelOpen ||
+        UIPanelButton.IsMenuOrGuideOpen ||
         UIManager.Instance?.IsOptionPanelOpen == true ||
         UIManager.Instance?.IsConfirmDialogOpen == true ||
         (BattleResultChecker.Instance != null && BattleResultChecker.Instance.BattleEnded);

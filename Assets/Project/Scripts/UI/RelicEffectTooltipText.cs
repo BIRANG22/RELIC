@@ -38,7 +38,7 @@ namespace Relic.Gameplay.Data
             HideEffects();
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             if (targetText == null)
                 targetText = GetComponent<TMP_Text>();
@@ -80,6 +80,7 @@ namespace Relic.Gameplay.Data
         private void RefreshRewardEffectHover()
         {
             if (targetText == null || !isActiveAndEnabled || !targetText.isActiveAndEnabled ||
+                UIPanelButton.IsMenuOrGuideOpen ||
                 (hasGamepadEffectList && GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer))
             {
                 ClearRewardEffectHover();

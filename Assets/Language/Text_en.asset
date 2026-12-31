@@ -4573,6 +4573,10 @@ MonoBehaviour:
     m_Localized: Only the host can start.
     m_Metadata:
       m_Items: []
+  - m_Id: 99381234567012345
+    m_Localized: Please add a character to your party first.
+    m_Metadata:
+      m_Items: []
   - m_Id: 31941125522825246
     m_Localized: Please add a character to your party.
     m_Metadata:

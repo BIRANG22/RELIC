@@ -4618,6 +4618,10 @@ MonoBehaviour:
     m_Localized: "Solo el anfitri\xF3n puede iniciar."
     m_Metadata:
       m_Items: []
+  - m_Id: 99381234567012345
+    m_Localized: "Primero a\xF1ade un personaje al grupo."
+    m_Metadata:
+      m_Items: []
   - m_Id: 31941125522825246
     m_Localized: "A\xF1ade un personaje al grupo."
     m_Metadata:

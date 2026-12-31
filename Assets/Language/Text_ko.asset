@@ -4876,6 +4876,11 @@ MonoBehaviour:
     m_Localized: "\uB9F5\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."
     m_Metadata:
       m_Items: []
+  - m_Id: 99381234567012345
+    m_Localized: "\uD30C\uD2F0\uC5D0 \uCE90\uB9AD\uD130\uB97C \uBA3C\uC800 \uD3B8\uC131\uD574
+      \uC8FC\uC138\uC694."
+    m_Metadata:
+      m_Items: []
   - m_Id: 31941125522825246
     m_Localized: "\uD30C\uD2F0\uC5D0 \uCE90\uB9AD\uD130\uB97C \uD3B8\uC131\uD574
       \uC8FC\uC138\uC694."

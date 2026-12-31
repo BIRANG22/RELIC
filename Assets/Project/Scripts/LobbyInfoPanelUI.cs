@@ -333,7 +333,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             return;
 
         string itemId = slot.ItemId.Trim();
-        if (!IsMatchingItemType(itemId, isCompound))
+        if (!IsMatchingItemType(itemId, isCompound) ||
+            (!isCompound && !LobbyEquipPanelUI.CanStartRelicEquip()))
             return;
 
         if (isCompound && consumablePanel != null)

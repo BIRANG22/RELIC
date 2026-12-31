@@ -111,9 +111,6 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     public GamepadBattleNavigation battle;
     public SpawnGridPanel placement;
     public LobbyEquipPanelUI readyPanel;
-    public Button readyUnequipButton;
-    public TMPro.TMP_Text readyUnequipHint;
-    public Image readyUnequipHoldFill;
     [Min(0.1f)] public float readyActionHoldDuration = 0.5f;
     public Image readyPlayHoldFill;
     internal const int ReadyCharacterRegion = 0;
@@ -121,6 +118,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
     internal const int ReadyCompoundRegion = 2;
     [SerializeField, Tooltip("Focus lines in Ready navigation order: Relic, Compound, CharacterSelect, Bag.")]
     private Graphic[] readyRegionLines = System.Array.Empty<Graphic>();
+    [SerializeField] private GameObject readyBagMask;
     private Color[] readyRegionOriginalColors;
     public ErosionDifficultyCatalogUI erosionCatalog;
     public LobbyRelicShopPresenter relicShop;
@@ -178,8 +176,6 @@ public sealed class GamepadNavigationScope : MonoBehaviour
             GameObject hintRoot = readyPanel != null ? primaryHint.transform.parent.gameObject : primaryHint.gameObject;
             hintRoot.SetActive(false);
         }
-        if (readyUnequipHint != null)
-            readyUnequipHint.transform.parent.gameObject.SetActive(false);
         if (secondaryHint != null)
             secondaryHint.gameObject.SetActive(false);
     }
@@ -201,6 +197,10 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         int focusedRow = visible && selected != null && selected.activeInHierarchy
             ? GetReadyRowIndex(selected.transform)
             : -1;
+        bool bagFocused = focusedRow == 3;
+        if (readyBagMask != null && readyBagMask.activeSelf != bagFocused)
+            readyBagMask.SetActive(bagFocused);
+
         // 같은 라인을 여러 영역이 함께 쓸 수 있으므로, 포커스된 영역의 라인인지로 판단합니다.
         Graphic focusedLine = focusedRow >= 0 && focusedRow < readyRegionLines.Length ? readyRegionLines[focusedRow] : null;
         // 원래 색은 색을 바꾸기 전에 한 번에 저장합니다. (같은 라인이 여러 번 들어 있어도 원래 색을 지킵니다)

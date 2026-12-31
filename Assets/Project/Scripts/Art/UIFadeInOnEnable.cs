@@ -18,6 +18,7 @@ public class UIFadeInOnEnable : MonoBehaviour
     {
         public Graphic graphic;
         public float originalAlpha;
+        public bool lobbyAction;
     }
 
     private readonly List<GraphicFadeData> fadeTargets = new List<GraphicFadeData>();
@@ -93,9 +94,26 @@ public class UIFadeInOnEnable : MonoBehaviour
     /// 현재 오브젝트와 모든 자식의 Graphic을 찾아
     /// 페이드 대상 목록을 생성합니다.
     /// </summary>
+    // Only button graphics carrying lobby pad hints use the shorter entrance.
+    private static bool IsLobbyActionGraphic(Transform target, GamepadNavigationScope panel)
+    {
+        if (panel == null || panel.lobbyPanelIcon == null) return false;
+        return UnderHint(panel.primaryHint) || UnderHint(panel.secondaryHint) ||
+               UnderHint(panel.characterPreviousHint) || UnderHint(panel.characterNextHint) ||
+               (panel.erosionCatalog != null && UnderHint(panel.erosionCatalog.ClearErosionHint));
+
+        bool UnderHint(Graphic hint)
+        {
+            if (hint == null) return false;
+            Transform root = hint.transform.parent;
+            return root != null && root != panel.transform && target.IsChildOf(root);
+        }
+    }
+
     private void Initialize()
     {
         fadeTargets.Clear();
+        var panel = GetComponent<GamepadNavigationScope>();
 
         Graphic[] graphics = GetComponentsInChildren<Graphic>(true);
 
@@ -115,6 +133,7 @@ public class UIFadeInOnEnable : MonoBehaviour
             GraphicFadeData data = new GraphicFadeData
             {
                 graphic = graphic,
+                lobbyAction = IsLobbyActionGraphic(graphic.transform, panel),
                 originalAlpha = graphic.color.a
             };
 
@@ -181,6 +200,8 @@ public class UIFadeInOnEnable : MonoBehaviour
     /// </summary>
     private IEnumerator FadeIn()
     {
+        const float hintDuration = 0.12f;
+        bool fastHints = GamepadNavigationRouter.UsingGamepad && fadeDuration > hintDuration;
         if (fadeDuration <= 0f)
         {
             RestoreOriginalAlpha();
@@ -198,6 +219,8 @@ public class UIFadeInOnEnable : MonoBehaviour
 
             // 시작과 끝이 자연스럽도록 처리
             t = Mathf.SmoothStep(0f, 1f, t);
+            float actionT = fastHints
+                ? Mathf.SmoothStep(0f, 1f, elapsedTime / hintDuration) : t;
 
             foreach (GraphicFadeData data in fadeTargets)
             {
@@ -209,7 +232,7 @@ public class UIFadeInOnEnable : MonoBehaviour
                 Color color = data.graphic.color;
 
                 // 원래 가지고 있던 알파값까지만 복원
-                color.a = Mathf.Lerp(0f, data.originalAlpha, t);
+                color.a = Mathf.Lerp(0f, data.originalAlpha, data.lobbyAction ? actionT : t);
 
                 data.graphic.color = color;
             }
