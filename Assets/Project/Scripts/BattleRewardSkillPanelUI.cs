@@ -209,7 +209,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private bool previewFromReplacement;
     private int previewOfferedCardIndex = -1;
     private const float FastTypeGap = 8f;
-    private readonly Dictionary<TMP_Text, (Vector4 Margin, TextOverflowModes Overflow, float CenterX)> cardTitleLayouts = new();
 
 
 
@@ -3155,18 +3154,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (name == null)
             return;
 
-        if (!cardTitleLayouts.TryGetValue(name, out var layout))
-        {
-            layout = (name.margin, name.overflowMode, name.rectTransform.anchoredPosition.x);
-            cardTitleLayouts.Add(name, layout);
-        }
-
-        Vector2 anchor = name.rectTransform.anchoredPosition;
-        anchor.x = layout.CenterX;
-        name.rectTransform.anchoredPosition = anchor;
-        Vector4 margin = layout.Margin;
-        name.margin = margin;
-        name.overflowMode = layout.Overflow;
         SetDynamicText(name, skill != null ? GameDataLocalization.SkillName(skill) : string.Empty);
         SetDynamicText(badgeText, showBadge ? GameLocalization.Get("ui.record.fast_skill", "선행") : string.Empty);
         if (showBadge)
@@ -3185,14 +3172,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
         LocaleTMPFontGuard.Prepare(name);
         name.ForceMeshUpdate();
-        // Center the full title and badge on the original title anchor on every refresh.
-        if (!cardTitleLayouts.TryGetValue(name, out var layout)) return;
-        RectTransform title = name.rectTransform;
         float badgeWidth = badge.rect.width * badge.localScale.x;
-        Vector2 anchor = title.anchoredPosition;
-        anchor.x = layout.CenterX - (badgeWidth + FastTypeGap) * 0.5f
-            - (name.textBounds.center.x - title.rect.center.x) * title.localScale.x;
-        title.anchoredPosition = anchor;
         Vector3 titleRight = name.rectTransform.TransformPoint(
             new Vector3(name.textBounds.max.x, name.rectTransform.rect.center.y, 0f));
         Vector3 position = badge.parent.InverseTransformPoint(titleRight);
