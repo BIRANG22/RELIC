@@ -188,7 +188,7 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private void UpdateBattleSlotRaycasts()
     {
-        bool isMoving = IsMoveSkillSelectionActive() && !UIPanelButton.IsMenuPanelOpen;
+        bool isMoving = IsMoveSkillSelectionActive() && !UIPanelButton.IsMenuOrGuideOpen;
         if (!isMoving)
         {
             RestoreBattleSlotRaycasts();
@@ -287,7 +287,7 @@ public class PlayerSkillReservationController : MonoBehaviour
 
     private bool IsGridPointerInteractionBlocked()
     {
-        if (UIPanelButton.IsMenuPanelOpen)
+        if (UIPanelButton.IsMenuOrGuideOpen)
             return true;
 
         return !dispatchingGamepad && !GamepadNavigationRouter.UsingGamepad && EventSystem.current != null &&

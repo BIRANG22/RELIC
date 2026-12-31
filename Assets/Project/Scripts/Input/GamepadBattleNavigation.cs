@@ -43,7 +43,7 @@ public sealed class GamepadBattleNavigation : MonoBehaviour
     internal float StatusHoldProgress => effectHoldStartedAt < 0f ? 0f :
         Mathf.Clamp01((Time.unscaledTime - effectHoldStartedAt) / Mathf.Max(0.1f, statusEffectHoldDuration));
 
-    private bool CanUseBattleShortcuts => IsReservationInputActive && !UIPanelButton.IsMenuPanelOpen &&
+    private bool CanUseBattleShortcuts => IsReservationInputActive && !UIPanelButton.IsMenuOrGuideOpen &&
         UIManager.Instance?.IsConfirmDialogOpen != true;
 
     internal TMP_Text EndTurnHoldHint => endTurnHoldHint;

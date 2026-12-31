@@ -1444,7 +1444,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
 
     private bool CanUseBattleHudShortcuts => scope?.directConfirmation != true &&
         !LobbyTutorialController.IsDemoEndingOpen &&
-        !BattleBossCinematicInputGate.IsBlocked && !UIPanelButton.IsMenuPanelOpen && UIManager.Instance?.IsConfirmDialogOpen != true &&
+        !BattleBossCinematicInputGate.IsBlocked && !UIPanelButton.IsMenuOrGuideOpen && UIManager.Instance?.IsConfirmDialogOpen != true &&
         UIManager.Instance?.IsOptionPanelOpen != true && UIManager.Instance?.IsRecordPanelOpen != true;
 
     private bool CanShowBattleHudTabHint =>
@@ -1594,7 +1594,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     private bool CanOpenBattleMenu => pendingConfirmation == null && scope?.directConfirmation != true &&
         battleMenuTargets != null && battleMenuTargets.Length > 0 &&
         !LobbyTutorialController.IsDemoEndingOpen &&
-        !BattleBossCinematicInputGate.IsBlocked && !UIPanelButton.IsMenuPanelOpen && UIManager.Instance?.IsConfirmDialogOpen != true &&
+        !BattleBossCinematicInputGate.IsBlocked && !UIPanelButton.IsMenuOrGuideOpen && UIManager.Instance?.IsConfirmDialogOpen != true &&
         UIManager.Instance?.IsOptionPanelOpen != true && UIManager.Instance?.IsRecordPanelOpen != true;
 
     private bool HandleBattleMenu(Gamepad pad, float horizontal, bool triggerPressed)
@@ -2857,6 +2857,12 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (!cancelPressed && !confirmPressed)
             return;
 
+        if (cancelPressed && scope.TryGetComponent<BootstrapConfirmDialogUI>(out var dialog) &&
+            dialog.AcknowledgementOnly)
+        {
+            Activate(scope.firstSelection);
+            return;
+        }
         GameObject target = cancelPressed
             ? (scope.cancelButton != null ? scope.cancelButton.gameObject : null)
             : scope.selected;

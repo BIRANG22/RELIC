@@ -44,6 +44,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     private Action onYes;
     private Action onNo;
+    internal bool AcknowledgementOnly { get; private set; }
     private readonly List<RaycastResult> pointerHits = new();
     private EventSystem hoverEventSystem;
     private PointerEventData hoverPointer;
@@ -87,6 +88,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         SetButtonHover(null);
         ResetButtonScales();
         GamepadNavigationRouter.InputDeviceChanged -= OnInputDeviceChanged;
+        RestoreChoiceButtons();
         HideGamepadHints();
     }
 
@@ -243,6 +245,7 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
     {
         ResolveReferencesIfNeeded();
         RegisterButtonEvents();
+        RestoreChoiceButtons();
         ApplyGamepadDialogLayout();
 
         onYes = yesAction;
@@ -278,6 +281,30 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
                 : blueDustiumCost ? $"<size=24>-{amount.Value}</size>" : $"+{amount.Value}";
             SetTmpText(dustiumValue, value);
         }
+    }
+
+    internal void ShowAcknowledgement(string message, string label, Action close)
+    {
+        Configure(message, label, string.Empty, close, close);
+        AcknowledgementOnly = true;
+        if (noButton != null) noButton.gameObject.SetActive(false);
+        if (gamepadScope != null && yesButton != null)
+        {
+            gamepadScope.cancelButton = null;
+            gamepadScope.firstSelection = yesButton.gameObject;
+            gamepadScope.selected = yesButton.gameObject;
+        }
+        SetButtonHover(GamepadNavigationRouter.UsingGamepad ? yesButton : null);
+        if (yesButton != null && yesButton.transform.parent is RectTransform layout)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(layout);
+    }
+
+    private void RestoreChoiceButtons()
+    {
+        if (!AcknowledgementOnly) return;
+        AcknowledgementOnly = false;
+        if (noButton != null) noButton.gameObject.SetActive(true);
+        ApplyGamepadDialogLayout();
     }
 
     private void ApplyGamepadDialogLayout()

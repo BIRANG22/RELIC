@@ -25,6 +25,9 @@ public class UIManager : Singleton<UIManager>
     [SerializeField] private GameObject optionPanelPrefab;
     [SerializeField] private GameObject recordPanelPrefab;
     [SerializeField] private GameObject confirmDialogPrefab;
+    [SerializeField] private GuidePanelUI battleGuidePrefab;
+    private bool guideOpenedFromMenu;
+    private bool askingBattleGuide;
 
     [Header("Option Panel Sorting")]
     [SerializeField] private bool bringOptionPanelToFront = true;
@@ -370,12 +373,46 @@ public class UIManager : Singleton<UIManager>
         if (guidePanel == null)
             guidePanel = Instantiate(prefab, mainCanvas.transform, false);
 
+        guideOpenedFromMenu = opener != null;
         guidePanel.gameObject.SetActive(true);
+        if (IsGuidePanelOpen)
+            TutorialSettings.MarkBattleGuideHandled();
         guidePanel.transform.SetAsLastSibling();
         Canvas canvas = guidePanel.GetComponent<Canvas>();
         BattleMenuEscapeInputController.ApplyModalSorting(
             canvas, mainCanvas.sortingLayerID,
             Mathf.Min(GetHighestCanvasSortingOrder(canvas) + 1, ModalPanelSortingOrderCeiling), 1);
+    }
+
+    internal void PromptFirstBattleGuide()
+    {
+        if (TutorialSettings.BattleGuideHandled || IsConfirmDialogOpen || IsGuidePanelOpen)
+            return;
+        if (battleGuidePrefab == null)
+        {
+            Debug.LogWarning("[UIManager] Battle guide prefab is missing.", this);
+            return;
+        }
+
+        ShowConfirmDialog(GameLocalization.Get(LocalizationKeys.Tutorial.BattleGuideAsk),
+            OpenFirstBattleGuide, ShowBattleGuideReminder);
+        askingBattleGuide = IsConfirmDialogOpen;
+    }
+
+    private void OpenFirstBattleGuide()
+    {
+        HideConfirmDialog();
+        ShowGuide(battleGuidePrefab, null);
+    }
+
+    private void ShowBattleGuideReminder()
+    {
+        askingBattleGuide = false;
+        TutorialSettings.MarkBattleGuideHandled();
+        ClearSelectedObjectIfInsideConfirmDialog();
+        confirmDialogUI.ShowAcknowledgement(
+            GameLocalization.Get(LocalizationKeys.Tutorial.BattleGuideReminder),
+            GameLocalization.Get(LocalizationKeys.Common.Confirm), HideConfirmDialog);
     }
 
     public bool TryHideGuideIfOpen()
@@ -689,6 +726,7 @@ public class UIManager : Singleton<UIManager>
         }
 
         // Finish OnEnable before writing the final labels in this same frame.
+        askingBattleGuide = false;
         confirmDialogInstance.SetActive(true);
         confirmDialogUI.Configure(
             message,
@@ -702,6 +740,7 @@ public class UIManager : Singleton<UIManager>
 
     public void HideConfirmDialog()
     {
+        askingBattleGuide = false;
         if (confirmDialogInstance == null)
             return;
 
@@ -717,6 +756,12 @@ public class UIManager : Singleton<UIManager>
         if (!IsConfirmDialogOpen)
             return false;
 
+        if (askingBattleGuide)
+        {
+            lastConfirmClosedByEscapeFrame = Time.frameCount;
+            ShowBattleGuideReminder();
+            return true;
+        }
         HideConfirmDialog();
 
         if (closedByEscape)
@@ -952,7 +997,7 @@ public class UIManager : Singleton<UIManager>
     {
         GameObject menuPanel = UIPanelButton.FindMenuPanelInScene();
         UpdateMenuCameraPause(menuPanel);
-        if (IsGuidePanelOpen && (menuPanel == null || !menuPanel.activeInHierarchy))
+        if (guideOpenedFromMenu && IsGuidePanelOpen && (menuPanel == null || !menuPanel.activeInHierarchy))
             TryHideGuideIfOpen();
 
         if (menuPanel != cachedMenuPanel)

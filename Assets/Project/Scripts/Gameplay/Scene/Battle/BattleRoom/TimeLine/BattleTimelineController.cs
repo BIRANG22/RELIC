@@ -337,7 +337,7 @@ public class BattleTimelineController : MonoBehaviour
         bool rightClick = Input.GetMouseButtonDown(1);
         KeyCode cancel = BattleKeyboardShortcutBindings.Get(BattleShortcutAction.CancelReservation);
         bool cancelPressed = cancel != KeyCode.None && Input.GetKeyDown(cancel);
-        if ((!rightClick && !cancelPressed) || UIPanelButton.IsMenuPanelOpen ||
+        if ((!rightClick && !cancelPressed) || UIPanelButton.IsMenuOrGuideOpen ||
             IsTypingInputFieldSelected() || UIManager.WasModalPanelClosedByBackInputThisFrame ||
             UIManager.Instance?.IsOptionPanelOpen == true || UIManager.Instance?.IsRecordPanelOpen == true ||
             UIManager.Instance?.IsConfirmDialogOpen == true || !IsPlayerReservationInputActive)
@@ -376,7 +376,7 @@ public class BattleTimelineController : MonoBehaviour
 
     public bool CancelLatestPlayerReservation()
     {
-        if (!IsPlayerReservationInputActive || isSlotSelectionLocked || UIPanelButton.IsMenuPanelOpen ||
+        if (!IsPlayerReservationInputActive || isSlotSelectionLocked || UIPanelButton.IsMenuOrGuideOpen ||
             !TryFindLatestPlayerReservation(out int slot, out int index)) return false;
         CancelPendingActionSelection();
         if (SteamBattleStateSynchronizer.TryHandleRemoveCommand(this, slot, index, out bool accepted))
@@ -407,7 +407,7 @@ public class BattleTimelineController : MonoBehaviour
         if (!IsPlayerReservationInputActive)
             return;
 
-        if (UIPanelButton.IsMenuPanelOpen)
+        if (UIPanelButton.IsMenuOrGuideOpen)
             return;
 
         if (ShouldKeepInfoSelectionDuringReservation())
@@ -541,7 +541,7 @@ public class BattleTimelineController : MonoBehaviour
 
     private void TryMoveTimelineSlot(int direction, Button shortcutButton = null)
     {
-        if (!isActiveAndEnabled || UIPanelButton.IsMenuPanelOpen ||
+        if (!isActiveAndEnabled || UIPanelButton.IsMenuOrGuideOpen ||
             UIManager.Instance?.IsConfirmDialogOpen == true)
             return;
 

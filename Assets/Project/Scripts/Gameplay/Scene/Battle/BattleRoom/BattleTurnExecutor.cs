@@ -366,7 +366,7 @@ public class BattleTurnExecutor : MonoBehaviour
 
     private void Update()
     {
-        if (UIPanelButton.IsMenuPanelOpen)
+        if (UIPanelButton.IsMenuOrGuideOpen)
             return;
 
         if (!enableSpaceEndTurnInput)
@@ -388,7 +388,7 @@ public class BattleTurnExecutor : MonoBehaviour
     {
         // 동일 키에 배정된 이동/스킬 입력이 같은 프레임에 먼저 예약될 수 있게 합니다.
         yield return new WaitForEndOfFrame();
-        if (!UIPanelButton.IsMenuPanelOpen &&
+        if (!UIPanelButton.IsMenuOrGuideOpen &&
             UIManager.Instance?.IsConfirmDialogOpen != true &&
             CanAcceptPlayerInput)
             ExecuteTurn();
