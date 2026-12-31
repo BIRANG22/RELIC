@@ -287,6 +287,7 @@ public static class LocalizationProjectScanner
             "제목" => "title",
             "설명1" => "detail1",
             "설명2" => "detail2",
+            "설명3" => "detail3",
             _ => throw new InvalidDataException($"Unknown Guide field: {header}")
         };
         return Relic.Gameplay.Data.GuidePageData.Key(row[1], page, field);

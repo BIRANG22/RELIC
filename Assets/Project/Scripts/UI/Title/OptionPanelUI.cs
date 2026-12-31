@@ -113,13 +113,15 @@ public partial class OptionPanelUI : MonoBehaviour
     [Header("Settings Confirmation")]
     [SerializeField] private Button saveOptionsButton;
     [SerializeField] private TMP_Text saveOptionsHint;
+    private Locale languageBeforePreview;
     private Locale pendingLanguage;
     private int? pendingResolution;
     private ResolutionManager.DisplayMode? pendingDisplayMode;
     private ControlDeviceMode? pendingControlDeviceMode;
 
     internal bool HasPendingSettings =>
-        pendingLanguage != null || pendingResolution.HasValue ||
+        pendingLanguage != null || BattlePresentationSpeedSettings.PreviewIndex.HasValue ||
+        GamepadBattleHaptics.PreviewVibration.HasValue || pendingResolution.HasValue ||
         pendingDisplayMode.HasValue || pendingFrameRate.HasValue || pendingControlDeviceMode.HasValue;
     internal Button SaveOptionsButton => saveOptionsButton;
     internal TMP_Text SaveOptionsHint => saveOptionsHint;
@@ -428,7 +430,17 @@ public partial class OptionPanelUI : MonoBehaviour
 
     private void ApplyPendingSettings()
     {
-        Locale language = pendingLanguage;
+        if (pendingLanguage != null)
+        {
+            PlayerPrefs.SetString(GameLocalization.SelectedLanguagePreferenceKey, pendingLanguage.Identifier.Code);
+            PlayerPrefs.Save();
+            languageBeforePreview = null;
+        }
+        if (BattlePresentationSpeedSettings.PreviewIndex is int speed)
+            BattlePresentationSpeedSettings.SetSelectedIndex(speed);
+        if (GamepadBattleHaptics.PreviewVibration is bool vibration)
+            GamepadBattleHaptics.SetVibrationEnabled(vibration);
+
         int? frameRate = pendingFrameRate;
         int? resolution = pendingResolution;
         ResolutionManager.DisplayMode? displayMode = pendingDisplayMode;
@@ -440,12 +452,6 @@ public partial class OptionPanelUI : MonoBehaviour
             ResolutionManager.ApplyDisplaySettings(resolution, displayMode, saveSelection: true);
         if (deviceMode.HasValue)
             SelectControlDevice(deviceMode.Value);
-        if (language != null)
-        {
-            LocalizationSettings.SelectedLocale = language;
-            PlayerPrefs.SetString(GameLocalization.SelectedLanguagePreferenceKey, language.Identifier.Code);
-            PlayerPrefs.Save();
-        }
 
         RefreshLanguageLabel();
         RefreshResolutionLabel();
@@ -456,7 +462,13 @@ public partial class OptionPanelUI : MonoBehaviour
 
     private void ClearPendingSettings()
     {
+        Locale restoreLanguage = languageBeforePreview;
+        languageBeforePreview = null;
         pendingLanguage = null;
+        BattlePresentationSpeedSettings.CancelPreview();
+        GamepadBattleHaptics.CancelPreview();
+        if (restoreLanguage != null)
+            LocalizationSettings.SelectedLocale = restoreLanguage;
         pendingFrameRate = null;
         pendingResolution = null;
         pendingDisplayMode = null;
@@ -504,7 +516,8 @@ public partial class OptionPanelUI : MonoBehaviour
         int count = BattlePresentationSpeedSettings.OptionCount;
         if (count <= 0) return;
         int index = (BattlePresentationSpeedSettings.CurrentIndex + direction + count) % count;
-        BattlePresentationSpeedSettings.SetSelectedIndex(index);
+        BattlePresentationSpeedSettings.Preview(index);
+        UpdateSaveOptionsButton();
         RefreshBattlePresentationSpeedLabel();
     }
 
@@ -555,7 +568,11 @@ public partial class OptionPanelUI : MonoBehaviour
             : (index + direction + locales.Count) % locales.Count;
         Locale selected = locales[next];
         if (selected == null) return;
-        pendingLanguage = selected == LocalizationSettings.SelectedLocale ? null : selected;
+        if (pendingLanguage == null)
+            languageBeforePreview = LocalizationSettings.SelectedLocale;
+        pendingLanguage = selected == languageBeforePreview ? null : selected;
+        if (pendingLanguage == null) languageBeforePreview = null;
+        LocalizationSettings.SelectedLocale = selected;
         RefreshLanguageLabel();
         UpdateSaveOptionsButton();
     }

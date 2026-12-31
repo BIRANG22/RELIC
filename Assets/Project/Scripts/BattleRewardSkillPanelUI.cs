@@ -257,6 +257,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
 
     [Header("Equipped Skill Tooltip")]
     [SerializeField] private GameObject equippedSkillTooltipPrefab;
+    private readonly SkillTooltipTitleLayout tooltipTitleLayout = new SkillTooltipTitleLayout();
     [SerializeField] private RectTransform equippedSkillTooltipPanel;
     [SerializeField, Min(0f)] private float equippedSkillTooltipGap = 10f;
     [SerializeField, Min(0f)] private float equippedSkillEffectGap = 5f;
@@ -1691,9 +1692,11 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         if (wasHidden)
             equippedSkillTooltipPanel.gameObject.SetActive(true);
         equippedSkillTooltipPanel.SetAsLastSibling();
-        SetDynamicText(GetText(equippedSkillTooltipPanel, "NameText") ?? GetText(equippedSkillTooltipPanel, "Name"),
-            GameDataLocalization.SkillName(skill));
-        SetText(equippedSkillTooltipPanel, "Type/Type_text", GetSkillTypeName(skill));
+        TMP_Text title = GetText(equippedSkillTooltipPanel, "NameText") ?? GetText(equippedSkillTooltipPanel, "Name");
+        TMP_Text typeText = GetText(equippedSkillTooltipPanel, "Type/Type_text");
+        SetDynamicText(title, GameDataLocalization.SkillName(skill));
+        if (!tooltipTitleLayout.TryApply(title, typeText, skill.IsFastSkill == 1))
+            SetDynamicText(typeText, GetSkillTypeName(skill));
         TMP_Text detail = GetText(equippedSkillTooltipPanel, "DescriptionText")
             ?? GetText(equippedSkillTooltipPanel, "Detail");
         if (detail != null)
