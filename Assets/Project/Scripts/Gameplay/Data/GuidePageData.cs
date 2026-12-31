@@ -12,6 +12,7 @@ namespace Relic.Gameplay.Data
         public string Title;
         public string Detail1;
         public string Detail2;
+        public string Detail3;
 
         // Keep existing translations and image slots tied to the tab and page number.
         public static string Key(string tab, int page, string field) =>

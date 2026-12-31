@@ -109,8 +109,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
     private readonly Image[] skillTooltipEntryBacks = new Image[3];
     private static readonly Color SkillTooltipEntryUsedColor = new Color32(0xEE, 0xEE, 0xEE, 0xFF);
     private static readonly Color SkillTooltipEntryUnusedColor = new Color32(0x11, 0x11, 0x11, 0xFF);
-    private RectTransform skillTooltipTypeRoot;
-    private float skillTooltipNameWidth;
+    private readonly SkillTooltipTitleLayout tooltipTitleLayout = new SkillTooltipTitleLayout();
 
 
     private bool IsDirectSelectionLayout => true;
@@ -537,9 +536,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             if (type != null) skillTooltipTypeText = type.GetComponent<TMP_Text>();
         }
 
-        if (skillTooltipTypeRoot == null)
-            skillTooltipTypeRoot = tooltip.Find("Type") as RectTransform;
-
         Transform entrySlot = tooltip.Find("Entry_Slot");
         if (entrySlot == null)
             entrySlot = FindChildByName(tooltip, "Entry_Slot");
@@ -585,8 +581,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             skillTooltipResourceText.gameObject.SetActive(!isPassiveSkill);
         if (skillTooltipDurationText != null)
             skillTooltipDurationText.gameObject.SetActive(isPassiveSkill);
-        if (skillTooltipTypeRoot != null)
-            skillTooltipTypeRoot.gameObject.SetActive(skill.IsFastSkill == 1);
 
         if (skillTooltipRangeImage != null)
         {
@@ -626,7 +620,7 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             SetPlainTmpText(skillTooltipDurationText, GameLocalization.Get("battle.skill.passive_duration", "\uC9C0\uC18D"));
         else
             SetPlainTmpText(skillTooltipResourceText, Mathf.Max(0, skill.ResourceCostValue).ToString());
-        UpdateSkillTooltipType(skill.IsFastSkill == 1);
+        tooltipTitleLayout.TryApply(skillTooltipNameText, skillTooltipTypeText, skill.IsFastSkill == 1);
 
         RectTransform panel = skillTooltipPanel.transform as RectTransform;
         RectTransform body = panel.Find("BackGround") as RectTransform ?? panel;
@@ -1857,42 +1851,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             .Replace("<br>", "\n")
             .Replace("<br/>", "\n")
             .Replace("<br />", "\n");
-    }
-
-    private void UpdateSkillTooltipType(bool isFastSkill)
-    {
-        if (skillTooltipNameText == null || skillTooltipTypeRoot == null)
-            return;
-
-        RectTransform nameRect = skillTooltipNameText.rectTransform;
-        if (skillTooltipNameWidth <= 0f)
-            skillTooltipNameWidth = nameRect.rect.width;
-
-        const float gap = 8f;
-        float badgeWidth = skillTooltipTypeRoot.rect.width;
-        float nameWidth = isFastSkill ? Mathf.Max(0f, skillTooltipNameWidth - badgeWidth - gap) : skillTooltipNameWidth;
-        float left = nameRect.localPosition.x + nameRect.rect.xMin;
-        nameRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, nameWidth);
-        Vector3 namePosition = nameRect.localPosition;
-        namePosition.x = left - nameRect.rect.xMin;
-        nameRect.localPosition = namePosition;
-        skillTooltipNameText.textWrappingMode = TextWrappingModes.NoWrap;
-        // TMP can truncate the entire first line when the font metrics exceed the prefab height.
-        Vector2 nameSize = skillTooltipNameText.GetPreferredValues(skillTooltipNameText.text, Mathf.Infinity, Mathf.Infinity);
-        if (nameSize.y > nameRect.rect.height)
-            nameRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(nameSize.y));
-        skillTooltipNameText.overflowMode = TextOverflowModes.Ellipsis;
-
-        if (!isFastSkill)
-            return;
-
-        SetPlainTmpText(skillTooltipTypeText, GameLocalization.Get("ui.record.fast_skill", "선행"));
-
-        float textWidth = Mathf.Min(nameWidth, nameSize.x);
-        Vector3 badgePosition = skillTooltipTypeRoot.localPosition;
-        badgePosition.x = left + textWidth + gap - skillTooltipTypeRoot.rect.xMin;
-        badgePosition.y = namePosition.y + nameRect.rect.center.y - skillTooltipTypeRoot.rect.center.y;
-        skillTooltipTypeRoot.localPosition = badgePosition;
     }
 
     private string BuildSkillDetailsText(SkillMasterData skill)

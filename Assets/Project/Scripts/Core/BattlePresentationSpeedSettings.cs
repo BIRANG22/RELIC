@@ -14,7 +14,19 @@ public static class BattlePresentationSpeedSettings
     private static readonly float[] DisplayMultipliers = { 1f, 1.5f, 2f };
     private static readonly float[] Multipliers = { 1f / 0.90f, 1f / 0.70f, 3f };
 
-    public static int CurrentIndex => SanitizeIndex(PlayerPrefs.GetInt(PreferenceKey, 0));
+    private static int SavedIndex => SanitizeIndex(PlayerPrefs.GetInt(PreferenceKey, 0));
+    internal static int? PreviewIndex { get; private set; }
+    public static int CurrentIndex => PreviewIndex ?? SavedIndex;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    internal static void CancelPreview() => PreviewIndex = null;
+
+    internal static void Preview(int index)
+    {
+        index = SanitizeIndex(index);
+        PreviewIndex = index == SavedIndex ? null : index;
+    }
+
     public static float CurrentMultiplier => Multipliers[CurrentIndex];
     public static float CurrentDisplayMultiplier => DisplayMultipliers[CurrentIndex];
 
@@ -28,6 +40,7 @@ public static class BattlePresentationSpeedSettings
     public static void SetSelectedIndex(int index)
     {
         PlayerPrefs.SetInt(PreferenceKey, SanitizeIndex(index));
+        CancelPreview();
         PlayerPrefs.Save();
     }
 

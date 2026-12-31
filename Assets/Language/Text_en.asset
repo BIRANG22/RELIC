@@ -2610,7 +2610,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164554
-    m_Localized: Rush
+    m_Localized: Charge
     m_Metadata:
       m_Items: []
   - m_Id: 20540429581164555
@@ -2902,7 +2902,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975825
-    m_Localized: Creates a Shadow behind a mercenary each turn. Rear attacks deal +50% damage.
+    m_Localized: Deal 100% more damage when attacking from behind.
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975826
@@ -7440,42 +7440,40 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216001
-    m_Localized: The Timeline
+    m_Localized: Timeline Layout
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216002
-    m_Localized: The timeline has 5 slots. Actions run in order from slot I to slot
-      V.
+    m_Localized: The timeline has 5 slots.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216003
-    m_Localized: Each slot has 5 spaces.
+    m_Localized: Each slot contains 5 cells.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216004
-    m_Localized: Slot Capacity
+    m_Localized: Slot Layout
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216005
-    m_Localized: "Each \u25C6 represents 1 space. Actions take 1\u20133 spaces."
+    m_Localized: "Each \u25C6 represents one cell."
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216006
-    m_Localized: <color=#E45A5A>Mutants</color> queue their actions first. Use the
-      remaining spaces for your <color=#528BDB>mercenaries</color>.
+    m_Localized: Actions take up 1 to 3 cells.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216010
-    m_Localized: Predicting Actions
+  - m_Id: 51628004366217004
+    m_Localized: "Actions resolve in order from \u2160 to \u2164."
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216011
-    m_Localized: Check <color=#FFFFFF>which slots</color> the <color=#E45A5A>mutant</color>
-      has reserved.
+  - m_Id: 51628004366217008
+    m_Localized: Mutants plan first. Queue mercenary actions in the remaining cells.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216012
-    m_Localized: Check queued actions to predict <color=#FFFFFF>movement and attacks</color>.
+  - m_Id: 51628004366217013
+    m_Localized: Use Flip to change facing. Subsequent actions appear separately
+      on the timeline.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216013
@@ -7483,42 +7481,40 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216014
-    m_Localized: Movement and Facing
+    m_Localized: Moving and Turning
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216015
-    m_Localized: Moving costs <color=#FFFFFF>Mana</color>.
+    m_Localized: Moving costs Mana.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216016
-    m_Localized: Use <color=#FFFFFF>Flip</color> to change facing. Actions after
-      a flip are marked separately on the timeline.
+    m_Localized: Press Move, then select a tile to queue a move.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216017
-    m_Localized: Shortest Path
+    m_Localized: Choosing a Path
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216018
-    m_Localized: Select Move, then click your <color=#FFFFFF>destination</color>.
+    m_Localized: Click a tile to queue a move along the shortest path.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216019
-    m_Localized: Movement is queued along the <color=#FFFFFF>shortest path</color>
-      to that tile.
+    m_Localized: Click and drag across tiles to set your own path.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216020
-    m_Localized: Custom Path
+  - m_Id: 51628004366217017
+    m_Localized: You can take different paths to the same destination.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216021
-    m_Localized: <color=#FFFFFF>Press and hold</color> a reachable tile, then trace
-      your path.
+  - m_Id: 51628004366217022
+    m_Localized: "Anticipate mutant movements and attacks to plan your mercenaries\u2019
+      actions."
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216022
-    m_Localized: Movement is queued along the <color=#FFFFFF>path you traced</color>.
+  - m_Id: 51628004366217026
+    m_Localized: Press End Turn to execute queued actions in order.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216026
@@ -7526,92 +7522,87 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216027
-    m_Localized: Mutant Info
+    m_Localized: Predicting Actions
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216028
-    m_Localized: Select a <color=#E45A5A>mutant</color> to see <color=#FFFFFF>all
-      its actions</color>.
+    m_Localized: Select a mutant to see its actions, traits and status effects.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216029
-    m_Localized: You can also check its <color=#FFFFFF>traits and status effects</color>.
+    m_Localized: Check the timeline for queued mutant actions and their order.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216030
-    m_Localized: Placing Memories
+    m_Localized: Queuing Actions
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216031
-    m_Localized: Select a <color=#FFFFFF>slot</color>, then queue the <color=#FFFFFF>Memory</color>
-      you want to use.
+    m_Localized: Select the timeline, then choose a Memory to use.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216032
-    m_Localized: You can <color=#FFFFFF>cancel or change</color> queued actions until
-      you end the turn.
+    m_Localized: You can cancel or change queued actions until you end the turn.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216036
-    m_Localized: Action Chains
+  - m_Id: 51628004366217027
+    m_Localized: Karma Recovery
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216037
-    m_Localized: Action Order
+  - m_Id: 51628004366217028
+    m_Localized: Karma Recovery
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216038
-    m_Localized: <color=#FFFFFF>Buffs and debuffs</color> applied in earlier slots
-      affect actions in later slots.
+  - m_Id: 51628004366217029
+    m_Localized: At turn end, each mercenary recovers 0.5 Karma per slot in which
+      they used a Memory.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216039
-    m_Localized: Changing the <color=#FFFFFF>order</color> of the same actions can
-      change the outcome.
+  - m_Id: 51628004366217030
+    m_Localized: Using multiple Memories in the same slot only restores Karma once.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216040
+  - m_Id: 51628004366217031
+    m_Localized: Movement and passives do not count. The base limit is 2.5 Karma
+      per turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366217032
+    m_Localized: Advanced Combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366217033
+    m_Localized: Chaining Memories
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366217034
+    m_Localized: The same Memory can yield different results depending on action
+      order.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366217035
+    m_Localized: Actions in later slots can benefit from buffs and debuffs applied
+      in earlier slots.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366217036
+    m_Localized: Fast Memories resolve before normal actions in the same slot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51628004366217037
     m_Localized: Status Effects
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216041
-    m_Localized: When triggered, an effect can <color=#FFFFFF>lose stacks or expire</color>.
+  - m_Id: 51628004366217038
+    m_Localized: Status effects include buffs and debuffs.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216042
-    m_Localized: When planning actions, consider <color=#FFFFFF>what keeps each effect
-      active</color>.
+  - m_Id: 51628004366217039
+    m_Localized: Each effect has its own trigger conditions and expiration timing.
     m_Metadata:
       m_Items: []
-  - m_Id: 51628004366216046
-    m_Localized: Turn Flow
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216047
-    m_Localized: End Turn
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216048
-    m_Localized: "Once you\u2019ve queued your actions, select <color=#FFFFFF>End
-      Turn</color>."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216049
-    m_Localized: Queued actions play out in <color=#FFFFFF>timeline order</color>.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216050
-    m_Localized: Next Turn
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216051
-    m_Localized: The <color=#FFFFFF>next turn</color> begins once all actions have
-      played out.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51628004366216052
-    m_Localized: "Check the <color=#E45A5A>mutants</color>\u2019 actions, then <color=#FFFFFF>queue
-      your next ones</color>."
+  - m_Id: 51628004366217040
+    m_Localized: Status effects affect the stats and actions of mercenaries and mutants.
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216074

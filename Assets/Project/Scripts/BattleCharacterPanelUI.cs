@@ -473,6 +473,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     internal GameObject GridEffectTooltipPrefab => gridEffectTooltipPrefab;
     [SerializeField] private TMP_Text skillTooltipNameText;
     [SerializeField] private TMP_Text skillTooltipTypeText;
+    private readonly SkillTooltipTitleLayout tooltipTitleLayout = new SkillTooltipTitleLayout();
     [SerializeField] private TMP_Text skillTooltipDetailText;
     [SerializeField] private Image skillTooltipRangeImage;
     [SerializeField] private Image skillTooltipResourceIconImage;
@@ -6141,7 +6142,8 @@ public class BattleCharacterPanelUI : MonoBehaviour
             LocaleTMPFontGuard.SetText(skillTooltipNameText, localizedSkillName);
         }
 
-        if (skillTooltipTypeText != null)
+        if (!tooltipTitleLayout.TryApply(skillTooltipNameText, skillTooltipTypeText, skillData.IsFastSkill == 1) &&
+            skillTooltipTypeText != null)
             LocaleTMPFontGuard.SetText(skillTooltipTypeText, GetSkillTooltipTypeDisplayName(skillData));
 
         if (skillTooltipDetailText != null)

@@ -139,7 +139,8 @@ public partial class OptionPanelUI
     }
     private void ToggleVibration()
     {
-        GamepadBattleHaptics.SetVibrationEnabled(!GamepadBattleHaptics.VibrationEnabled);
+        GamepadBattleHaptics.Preview(!GamepadBattleHaptics.VibrationEnabled);
+        UpdateSaveOptionsButton();
         RefreshVibrationLabels();
     }
     private void RefreshVibrationLabels()

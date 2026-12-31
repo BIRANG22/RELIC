@@ -297,6 +297,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     [SerializeField] private TMP_Text skillTooltipName;
     [SerializeField] private TMP_Text skillTooltipDetail;
     [SerializeField] private TMP_Text skillTooltipType;
+    private readonly SkillTooltipTitleLayout tooltipTitleLayout = new SkillTooltipTitleLayout();
     [SerializeField] private TMP_Text skillTooltipResourceValue;
     private TMP_Text skillTooltipDurationText;
     private float skillTooltipResourceOriginalFontSize;
@@ -1006,7 +1007,8 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             return;
         SetTooltipFadeTarget(skillTooltipPanel, ref skillTooltipFadeGroup, ref skillTooltipVisible, true);
         if (skillTooltipName != null) skillTooltipName.text = GameDataLocalization.SkillName(skill);
-        if (skillTooltipType != null)
+        if (!tooltipTitleLayout.TryApply(skillTooltipName, skillTooltipType, skill.IsFastSkill == 1) &&
+            skillTooltipType != null)
         {
             string key = GetSkillTypeLocalizationKey(skill);
             skillTooltipType.text = string.IsNullOrEmpty(key) ? string.Empty : GameLocalization.Get(key);
