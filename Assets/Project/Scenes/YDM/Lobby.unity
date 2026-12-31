@@ -69123,15 +69123,6 @@ MonoBehaviour:
   fragmentTransferUiTarget: {fileID: 1499436853}
   fragmentTransferEffectPrefab: {fileID: 0}
   fragmentTransferLaunchInterval: 0.12
-  introDialogue:
-  - tutorial.intro.01
-  - tutorial.intro.02
-  - tutorial.intro.03
-  - tutorial.intro.04
-  - tutorial.intro.05
-  - tutorial.intro.06
-  - tutorial.intro.07
-  fragmentShowStartIndex: 3
   starterRuneIds:
   - Rune_06
   - Rune_07

@@ -17,7 +17,8 @@ public sealed class LobbyTutorialController : MonoBehaviour
     {
         None,
         Intro,
-        CoreDebrief
+        CoreDebrief,
+        Daily
     }
 
     [Header("Dialogue")]
@@ -75,21 +76,6 @@ public sealed class LobbyTutorialController : MonoBehaviour
     [Tooltip("각 룬 이동 효과가 순서대로 출발하는 간격입니다. 앞 효과가 이동 중이어도 다음 효과가 출발합니다.")]
     [SerializeField, Min(0f)] private float fragmentTransferLaunchInterval = 0.12f;
 
-    [Header("Tutorial Dialogue Text")]
-    [Tooltip("Initial Lobby dialogue localization keys, played in order.")]
-    [TextArea(2, 4)]
-    [SerializeField]
-    private string[] introDialogue =
-    {
-        LocalizationKeys.Tutorial.Intro01, LocalizationKeys.Tutorial.Intro02, LocalizationKeys.Tutorial.Intro03,
-        LocalizationKeys.Tutorial.Intro04, LocalizationKeys.Tutorial.Intro05,
-        LocalizationKeys.Tutorial.Intro06, LocalizationKeys.Tutorial.Intro07
-    };
-
-    [Tooltip("FragmentGroup을 표시하기 시작할 최초 대사 번호입니다. 0부터 시작합니다.")]
-    [Min(0)]
-    [SerializeField] private int fragmentShowStartIndex = 2;
-
     [Header("Starter Common Runes")]
     [Tooltip("첫 로비 튜토리얼에서 지급할 공용 룬 ID 3개입니다.")]
     [SerializeField] private string[] starterRuneIds = new string[3];
@@ -102,13 +88,9 @@ public sealed class LobbyTutorialController : MonoBehaviour
     internal static bool BlocksLobbyInput => IsDemoEndingOpen || demoEndingClosedFrame == Time.frameCount;
     internal static bool IsDemoEndingOpen => activeDemoEnding != null && activeDemoEnding.demoEndingPanel != null && activeDemoEnding.demoEndingPanel.activeInHierarchy;
 
-    private static readonly string[] CoreDebriefLines =
-    {
-        "tutorial.core_return.01", "tutorial.core_return.02", "tutorial.core_return.03",
-        "tutorial.core_return.04", "tutorial.core_return.05"
-    };
-
-    private string[] CurrentLines => dialogueMode == DialogueMode.CoreDebrief ? CoreDebriefLines : introDialogue;
+    private readonly List<ElricDialogueData> currentLines = new();
+    private readonly System.Random dailyRandom = new();
+    private int lastDailyIndex = -1;
     private DialogueMode dialogueMode;
     private int dialogueIndex;
     private bool starterRunesGrantedThisDialogue;
@@ -220,10 +202,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
         if (lobby.PendingCoreDebrief && !lobby.IsExpeditionCraftingUnlocked &&
             lobby.BagItemIds?.Contains(TrialUnlockProgress.AwakeningCoreItemId) == true)
         {
-            dialogueMode = DialogueMode.CoreDebrief;
-            dialogueIndex = 0;
-            SetDialogueVisible(true);
-            RefreshDialogueStep();
+            BeginDialogue(DialogueMode.CoreDebrief);
         }
         else if (lobby.PendingDemoEnding)
             ShowDemoEnding();
@@ -231,7 +210,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
         {
             // 최초 튜토리얼은 씬 전환이 화면을 가리고 있는 동안 미리 준비합니다.
             // 일반 로비 화면이 먼저 노출된 뒤 패널이 켜지는 깜빡임을 방지합니다.
-            BeginIntroDialogue();
+            BeginDialogue(DialogueMode.Intro);
         }
     }
 
@@ -323,26 +302,44 @@ public sealed class LobbyTutorialController : MonoBehaviour
 
     public void TryInteractWithElric()
     {
-        if (IsDialogueOpen)
+        if (IsDialogueOpen || BlocksLobbyInput || LobbyPositionModalInputBlocker.IsBlockedByAnother(this) ||
+            DataManager.Instance == null || DataManager.Instance.LobbyRuntimeStore == null)
             return;
 
-        if (DataManager.Instance == null || DataManager.Instance.LobbyRuntimeStore == null)
+        var lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
+        if (PendingResearchSettlementService.HasPending(lobby) || lobby.PendingDemoEnding)
             return;
-
-        LobbyRuntimeData lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
-
         if (lobby.TutorialProgress == LobbyTutorialProgress.NotStarted)
+            BeginDialogue(DialogueMode.Intro);
+        else
+            BeginDialogue(DialogueMode.Daily);
+    }
+
+    private void BeginDialogue(DialogueMode mode)
+    {
+        currentLines.Clear();
+        string phase = mode.ToString();
+        foreach (var row in DataManager.Instance.ElricDialogue)
+            if (string.Equals(row.Phase, phase, StringComparison.OrdinalIgnoreCase))
+                currentLines.Add(row);
+
+        if (currentLines.Count == 0)
         {
-            BeginIntroDialogue();
+            Debug.LogWarning($"[ElricDialogue] No rows for {phase}.", this);
             return;
         }
 
-    }
-
-    private void BeginIntroDialogue()
-    {
-        dialogueMode = DialogueMode.Intro;
+        dialogueMode = mode;
         dialogueIndex = 0;
+        if (mode == DialogueMode.Daily)
+        {
+            // Draw from the remaining lines without consuming the battle RNG.
+            int count = currentLines.Count;
+            bool skipLast = count > 1 && lastDailyIndex >= 0 && lastDailyIndex < count;
+            dialogueIndex = dailyRandom.Next(skipLast ? count - 1 : count);
+            if (skipLast && dialogueIndex >= lastDailyIndex) dialogueIndex++;
+            lastDailyIndex = dialogueIndex;
+        }
         starterRunesGrantedThisDialogue = false;
         SetDialogueVisible(true);
         RefreshDialogueStep();
@@ -363,9 +360,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
 
         dialogueIndex++;
 
-        int count = GetDialogueCount(CurrentLines);
-
-        if (dialogueIndex >= count)
+        if (dialogueMode == DialogueMode.Daily || dialogueIndex >= currentLines.Count)
         {
             FinishDialogue();
             return;
@@ -399,15 +394,16 @@ public sealed class LobbyTutorialController : MonoBehaviour
         ApplySpeakerName();
         ScheduleDeferredSpeakerNameRefresh();
 
-        string line = GetDialogueLine(CurrentLines, dialogueIndex);
+        var line = currentLines[dialogueIndex];
         if (dialogueMode == DialogueMode.Intro)
-            ApplyIntroDisplay(dialogueIndex);
+            ApplyIntroDisplay(line.GrantFragments);
         else
             SetTutorialDisplay(false);
 
-        StartTypewriter(GameLocalization.Get(line));
+        var locale = LocalizationSettings.SelectedLocale;
+        bool korean = locale == null || locale.Identifier.Code.StartsWith("ko", StringComparison.OrdinalIgnoreCase);
+        StartTypewriter(korean ? line.TextKO : GameLocalization.Get(line.DialogueId, line.TextKO));
     }
-
 
     private void ApplySpeakerName()
     {
@@ -433,19 +429,6 @@ public sealed class LobbyTutorialController : MonoBehaviour
         yield return null;
         deferredSpeakerNameRoutine = null;
         ApplySpeakerName();
-    }
-
-    private static int GetDialogueCount(string[] lines)
-    {
-        return lines != null ? lines.Length : 0;
-    }
-
-    private static string GetDialogueLine(string[] lines, int index)
-    {
-        if (lines == null || lines.Length == 0)
-            return string.Empty;
-
-        return lines[Mathf.Clamp(index, 0, lines.Length - 1)] ?? string.Empty;
     }
 
     private void StartTypewriter(string line)
@@ -540,23 +523,14 @@ public sealed class LobbyTutorialController : MonoBehaviour
         isTyping = false;
     }
 
-    private void ApplyIntroDisplay(int index)
+    private void ApplyIntroDisplay(bool grantFragments)
     {
-        // 파편이 처음 표시된 뒤에는 마지막 대사가 끝나 패널이 닫힐 때까지 계속 유지합니다.
-        bool showFragments = index >= fragmentShowStartIndex;
+        SetTutorialDisplay(grantFragments || starterRunesGrantedThisDialogue);
+        if (!grantFragments || starterRunesGrantedThisDialogue) return;
 
-        SetTutorialDisplay(showFragments);
-
-        if (showFragments)
-        {
-            ApplyStarterRuneIcons();
-
-            if (!starterRunesGrantedThisDialogue)
-            {
-                GrantStarterRunes();
-                starterRunesGrantedThisDialogue = true;
-            }
-        }
+        ApplyStarterRuneIcons();
+        GrantStarterRunes();
+        starterRunesGrantedThisDialogue = true;
     }
 
     private void FinishDialogue()
@@ -565,7 +539,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
         SetNextButtonReady(false);
 
         DialogueMode finishedMode = dialogueMode;
-        List<FragmentTransferSnapshot> fragmentTransferSnapshots = finishedMode == DialogueMode.Intro
+        List<FragmentTransferSnapshot> fragmentTransferSnapshots = finishedMode == DialogueMode.Intro && starterRunesGrantedThisDialogue
             ? CaptureFragmentTransferSnapshots()
             : null;
 
@@ -575,20 +549,18 @@ public sealed class LobbyTutorialController : MonoBehaviour
         // 마지막 문장까지 원본 Fragment를 유지한 뒤, 패널이 닫힌 다음 순차 이동 연출을 시작합니다.
         SetDialogueVisible(false);
 
-        if (finishedMode == DialogueMode.Intro)
+        if (fragmentTransferSnapshots != null)
             StartFragmentTransfer(fragmentTransferSnapshots);
         else
             SetTutorialDisplay(false);
 
-        if (DataManager.Instance == null || DataManager.Instance.LobbyRuntimeStore == null)
+        if (finishedMode == DialogueMode.Daily || DataManager.Instance == null || DataManager.Instance.LobbyRuntimeStore == null)
             return;
 
         LobbyRuntimeData lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
 
         if (finishedMode == DialogueMode.Intro)
         {
-            // 대화를 끝내기 전에 Next를 연속 입력해도 지급이 누락되지 않도록 한 번 더 보장합니다.
-            GrantStarterRunes();
             lobby.TutorialProgress = LobbyTutorialProgress.FirstExpeditionAssigned;
             SaveTutorialProgressImmediately();
         }

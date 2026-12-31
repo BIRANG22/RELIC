@@ -232,6 +232,7 @@ public static class LocalizationProjectScanner
             return false;
 
         string compactHeader = header.Replace(" ", string.Empty).Replace("\t", string.Empty);
+        if (sheetName == "ElricDialogue") return compactHeader == "대사" || compactHeader == "TextKO";
         if (IsEffectTrigger(sheetName, compactHeader)) return true;
         if (string.Equals(sheetName, "Event", StringComparison.OrdinalIgnoreCase) &&
             (string.Equals(compactHeader, "이벤트본문", StringComparison.Ordinal) ||
@@ -304,6 +305,7 @@ public static class LocalizationProjectScanner
     /// <summary>게임데이터에서 실제로 사용하는 공통 번역 키를 반환합니다.</summary>
     public static string GetSharedGameDataKey(string sheetName, string stableId, string header, string koreanSource)
     {
+        if (sheetName == "ElricDialogue") return stableId.Trim();
         if (string.Equals(sheetName, "MonsterSkill", StringComparison.OrdinalIgnoreCase))
         {
             string fieldKey = BuildGameDataKey(sheetName, stableId, header);

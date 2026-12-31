@@ -69,6 +69,7 @@ public class DataManager : Singleton<DataManager>
     public SkillRewardPoolDatabase SkillRewardPoolDatabase => skillRewardPoolDatabase;
     public MapVisualDatabase MapVisualDatabase => mapVisualDatabase;
     public ErosionDatabase ErosionDatabase => dataBootstrap.ErosionDatabase;
+    public System.Collections.Generic.IReadOnlyList<ElricDialogueData> ElricDialogue => dataBootstrap.ElricDialogue;
     public System.Collections.Generic.IReadOnlyList<GuidePageData> GuidePages => dataBootstrap.GuidePages;
     public TutorialDatabase TutorialDatabase => dataBootstrap.TutorialDatabase;
     public TutorialRoomDatabase TutorialRoomDatabase => tutorialRoomDatabase;

@@ -1047,3 +1047,24 @@ Guide_009,AdvancedCombat,2,상태 효과,상태 효과는 강화 효과와 약�
 
 
 
+# ElricDialogue
+대사 ID,진행 구간,순서,대사,파편 지급
+DialogueId,Phase,Order,TextKO,GrantFragments
+tutorial.intro.01,Intro,1,어서 들어오세요. 먼지안개를 헤치고 오시느라 고생 많으셨습니다.,0
+tutorial.intro.02,Intro,2,저는 엘릭입니다. 이곳에서 탐사에 관한 모든 기록을 관리하고 있습니다.,0
+tutorial.intro.03,Intro,3,여러분의 이름도 이곳에 남겨 두었습니다. 누구도 잊히지 않도록요.,0
+tutorial.intro.04,Intro,4,이건 먼저 길을 나선 분들이 남긴 파편입니다. 여러분께 드리겠습니다.,1
+tutorial.intro.05,Intro,5,"작은 파편이지만, 여러분의 힘을 이끌어 내는 데 도움이 될 겁니다.",0
+tutorial.intro.06,Intro,6,서두르지 않으셔도 됩니다. 충분히 정비하신 뒤에 출발하세요.,0
+tutorial.intro.07,Intro,7,"그리고… 그곳에 남겨진 이들을 만나거든, 부디 편히 보내 주세요.",0
+tutorial.core_return.01,CoreDebrief,1,무사히 돌아오셨군요. 돌아오실 거라 믿고 있었습니다.,0
+tutorial.core_return.02,CoreDebrief,2,"가져오신 각성핵으로 침식 억제 장치를 강화했습니다.
+이제 조금 더 깊은 곳까지 들어가실 수 있을 겁니다.",0
+tutorial.core_return.03,CoreDebrief,3,앞으로의 탐사에 필요한 소모품도 직접 제작하실 수 있도록 준비해 두었습니다.,0
+tutorial.core_return.04,CoreDebrief,4,"여러분을 기다리는 동안, 지난 기록들을 다시 살펴보았습니다.",0
+tutorial.core_return.05,CoreDebrief,5,이름만 남은 분들이 참 많더군요. 저마다의 이야기가 있었을 텐데 말이지요.,0
+tutorial.core_return.06,CoreDebrief,6,…이번에도 부디 몸조심하세요.,0
+tutorial.elric.daily.01,Daily,1,이름을 적을 때는 꼭 한 번 소리 내어 읽어요. 그래야 얼굴도 함께 떠오르더군요.,0
+tutorial.elric.daily.02,Daily,2,"아침마다 창틀을 닦는데, 차 한 잔 마시고 나면 또 먼지가 쌓여 있어요.",0
+tutorial.elric.daily.03,Daily,3,계단에서 세 번째 널빤지가 삐걱거리죠? 덕분에 누가 오시는지 발소리로 알아요.,0
+tutorial.elric.daily.04,Daily,4,오늘은 잉크가 잘 마르질 않네요. 잠깐 제 말동무가 되어 주시겠어요?,0

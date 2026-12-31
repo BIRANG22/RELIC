@@ -6835,6 +6835,10 @@ MonoBehaviour:
     m_Key: tutorial.core_return.05
     m_Metadata:
       m_Items: []
+  - m_Id: 89251110000000104
+    m_Key: tutorial.core_return.06
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275482117021699
     m_Key: tutorial.battle_guide.01
     m_Metadata:
@@ -6853,6 +6857,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31275482117021703
     m_Key: tutorial.battle_guide.05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000100
+    m_Key: tutorial.elric.daily.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000101
+    m_Key: tutorial.elric.daily.02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000102
+    m_Key: tutorial.elric.daily.03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000103
+    m_Key: tutorial.elric.daily.04
     m_Metadata:
       m_Items: []
   - m_Id: 31275309844373538

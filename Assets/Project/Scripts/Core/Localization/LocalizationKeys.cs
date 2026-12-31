@@ -160,13 +160,6 @@ public static class LocalizationKeys
     public static class Tutorial
     {
         public const string SpeakerElric = "tutorial.speaker.elric";
-        public const string Intro01 = "tutorial.intro.01";
-        public const string Intro02 = "tutorial.intro.02";
-        public const string Intro03 = "tutorial.intro.03";
-        public const string Intro04 = "tutorial.intro.04";
-        public const string Intro05 = "tutorial.intro.05";
-        public const string Intro06 = "tutorial.intro.06";
-        public const string Intro07 = "tutorial.intro.07";
         public const string FirstExpedition01 = "tutorial.first_expedition.01";
         public const string FirstExpedition02 = "tutorial.first_expedition.02";
         public const string FirstExpedition03 = "tutorial.first_expedition.03";
