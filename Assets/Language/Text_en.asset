@@ -1377,27 +1377,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542016
-    m_Localized: Please close the door as you come in. At night, the dust fog follows
-      people all the way here.
+    m_Localized: Come in, please. It must have been a hard journey through the dust
+      fog.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542017
-    m_Localized: I am Elric. I write down the names of those who set out from here.
+    m_Localized: "I\u2019m Elric. I keep all the expedition records here."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542018
-    m_Localized: I have written down your names as well. From now on, I will remember
-      them.
+    m_Localized: "I\u2019ve written your names down here, too. So that no one is
+      forgotten."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542019
-    m_Localized: Please take these fragments. Those who went before you left them
-      behind.
+    m_Localized: "Those who set out before you left these fragments behind. I\u2019d
+      like you to have them."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542020
-    m_Localized: They are small, but they will surely lend you strength. Before you
-      set out, equip the ones that suit you.
+    m_Localized: Small as they are, these fragments will help draw out the strength
+      within you.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245246570496
@@ -3924,11 +3924,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021696
-    m_Localized: Once you have finished preparing, please set out on the expedition.
+    m_Localized: "There\u2019s no hurry. Take all the time you need to prepare before
+      you set out."
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021697
-    m_Localized: If you meet those who remain there, please let them rest in peace.
+    m_Localized: "And\u2026 if you come across those left behind, please lay them
+      to rest."
     m_Metadata:
       m_Items: []
   - m_Id: 31275488488169472
@@ -4337,28 +4339,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000000
-    m_Localized: You made it back safely. Well done.
+    m_Localized: "You\u2019re back safe and sound. I knew you\u2019d return."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000001
-    m_Localized: "I\u2019ve upgraded the erosion suppressor with the Awakening Core.\nYou
-      can now venture deeper into the erosion zone."
+    m_Localized: "I\u2019ve upgraded the erosion suppressor with the Awakening Core
+      you brought back.\nYou should be able to venture a little deeper now."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000002
-    m_Localized: "I\u2019ve also set things up so you can craft consumables."
+    m_Localized: "I\u2019ve also made sure you can craft your own consumables for
+      the expeditions ahead."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000003
-    m_Localized: 'This time, venture deeper into the Morden Sewers.
-
-      Illegal
-      experiments once took place there, leaving the area heavily contaminated.'
+    m_Localized: While I was waiting for you, I looked through the old records again.
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000004
-    m_Localized: "Please recover the research notes left there.\nI\u2019m counting
-      on you once again."
+    m_Localized: "So many people\u2026 and all that\u2019s left of them is a name.
+      Each of them must have had a story of their own."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000104
+    m_Localized: "\u2026Please, take care of yourselves out there this time, too."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000005
@@ -7607,6 +7611,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51628004366216074
     m_Localized: Guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000100
+    m_Localized: I always read each name aloud as I write it down. That way, the
+      face comes to mind, too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000101
+    m_Localized: "I wipe the windowsill every morning. By the time I finish my tea,
+      it\u2019s dusty again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000102
+    m_Localized: "Have you noticed how the third stair creaks? It helps me tell who\u2019s
+      coming by their footsteps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000103
+    m_Localized: The ink is taking its time to dry today. Would you keep me company
+      for a bit?
     m_Metadata:
       m_Items: []
   references:
