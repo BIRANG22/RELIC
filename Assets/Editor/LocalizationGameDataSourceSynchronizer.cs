@@ -9,7 +9,7 @@ public static class LocalizationGameDataSourceSynchronizer
     private static readonly string[] SheetNames =
     {
         "Character", "Monster", "SkillMaster", "MonsterSkill", "GridEffect", "Effect",
-        "Map", "BattleMap", "Event", "SkillRange", "Rune", "Relic", "Compound", "Item", "Erosion", "Guide",
+        "Map", "BattleMap", "Event", "SkillRange", "Rune", "Relic", "Compound", "Item", "Erosion", "Guide", "ElricDialogue",
     };
 
     public static readonly ReadOnlyCollection<string> ManagedSheets = Array.AsReadOnly(SheetNames);

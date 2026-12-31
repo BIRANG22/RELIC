@@ -1405,25 +1405,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542016
-    m_Localized: "Pasen y cierren la puerta. De noche, la niebla de polvo llega hasta
-      aqu\xED."
+    m_Localized: "Adelante, por favor. El viaje a trav\xE9s de la niebla de polvo
+      habr\xE1 sido agotador."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542017
-    m_Localized: "Soy Elric. Anoto los nombres de quienes parten de aqu\xED."
+    m_Localized: "Soy Elric. Aqu\xED me encargo de todos los registros de las expediciones."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542018
-    m_Localized: "Tambi\xE9n he anotado los suyos. A partir de ahora, yo los recordar\xE9."
+    m_Localized: "Tambi\xE9n he anotado aqu\xED sus nombres. Para que nadie caiga
+      en el olvido."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542019
-    m_Localized: Acepten estos fragmentos. Los dejaron quienes fueron antes que ustedes.
+    m_Localized: Quienes partieron antes que ustedes dejaron estos fragmentos. Quiero
+      que los tengan.
     m_Metadata:
       m_Items: []
   - m_Id: 10999245267542020
-    m_Localized: "Son peque\xF1os, pero sin duda les dar\xE1n fuerza. Antes de partir,
-      lleven consigo los que mejor se adapten a ustedes."
+    m_Localized: "Son peque\xF1os, pero les ayudar\xE1n a despertar la fuerza que
+      llevan dentro."
     m_Metadata:
       m_Items: []
   - m_Id: 10999245246570496
@@ -3967,11 +3969,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021696
-    m_Localized: "Cuando terminen de prepararse, partan a la expedici\xF3n."
+    m_Localized: "No hay prisa. T\xF3mense el tiempo que necesiten para prepararse
+      antes de partir."
     m_Metadata:
       m_Items: []
   - m_Id: 31275482117021697
-    m_Localized: "Si encuentran a quienes quedaron all\xED, por favor, denles descanso."
+    m_Localized: "Y\u2026 si se encuentran con quienes se quedaron all\xED, por favor,
+      denles descanso."
     m_Metadata:
       m_Items: []
   - m_Id: 31275488488169472
@@ -4380,27 +4384,30 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000000
-    m_Localized: Me alegra que hayas vuelto a salvo. Buen trabajo.
+    m_Localized: "Han vuelto sanos y salvos. Sab\xEDa que regresar\xEDan."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000001
-    m_Localized: "He mejorado el inhibidor de erosi\xF3n con el N\xFAcleo del Despertar.\nYa
-      puedes adentrarte m\xE1s en la zona de erosi\xF3n."
+    m_Localized: "He mejorado el inhibidor de erosi\xF3n con el N\xFAcleo del Despertar
+      que han tra\xEDdo.\nAhora deber\xEDan poder adentrarse un poco m\xE1s."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000002
-    m_Localized: "Tambi\xE9n he preparado todo lo necesario para que puedas fabricar
-      consumibles."
+    m_Localized: "Tambi\xE9n he preparado todo para que puedan fabricar los consumibles
+      que necesitar\xE1n en sus pr\xF3ximas expediciones."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000003
-    m_Localized: "Esta vez, ve m\xE1s all\xE1, hasta las alcantarillas de Morden.\nLos
-      experimentos ilegales que se realizaron all\xED dejaron la zona muy contaminada."
+    m_Localized: "Mientras esperaba su regreso, volv\xED a leer los antiguos registros."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000004
-    m_Localized: "Recupera los registros de investigaci\xF3n que quedaron all\xED.\nVuelvo
-      a contar contigo."
+    m_Localized: "De tantas personas solo queda un nombre. Y cada una tendr\xEDa
+      su propia historia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000104
+    m_Localized: "\u2026Cu\xEDdense mucho esta vez tambi\xE9n, por favor."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000005
@@ -7681,6 +7688,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51628004366216074
     m_Localized: "Gu\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000100
+    m_Localized: "Siempre leo cada nombre en voz alta al anotarlo. As\xED tambi\xE9n
+      me viene a la mente su rostro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000101
+    m_Localized: "Limpio el alf\xE9izar cada ma\xF1ana. Para cuando termino el t\xE9,
+      ya est\xE1 cubierto de polvo otra vez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000102
+    m_Localized: "\xBFHa o\xEDdo c\xF3mo cruje el tercer escal\xF3n? Gracias a eso,
+      s\xE9 qui\xE9n viene por el sonido de sus pasos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000103
+    m_Localized: "Hoy la tinta tarda en secarse. \xBFMe har\xEDa compa\xF1\xEDa un
+      rato?"
     m_Metadata:
       m_Items: []
   references:

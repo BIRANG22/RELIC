@@ -33,6 +33,7 @@ namespace Relic.Gameplay.Data
         public MonsterPatternInfoDatabase MonsterPatternInfoDatabase { get; } = new();
         public RuneDatabase RuneDatabase { get; } = new();
         public ErosionDatabase ErosionDatabase { get; } = new();
+        public IReadOnlyList<ElricDialogueData> ElricDialogue { get; private set; } = Array.Empty<ElricDialogueData>();
         public IReadOnlyList<GuidePageData> GuidePages { get; private set; } = Array.Empty<GuidePageData>();
         public TutorialDatabase TutorialDatabase { get; } = new();
 
@@ -112,6 +113,7 @@ namespace Relic.Gameplay.Data
             var runes = RuneCsvLoader.Load(workbook);
             var erosions = ErosionCsvLoader.Load(workbook);
             GuidePages = GuidePageData.Load(workbook);
+            ElricDialogue = ElricDialogueData.Load(workbook);
             var tutorials = TutorialCsvLoader.Load(workbook);
 
             InjectCharacterPrefabs(characters);
