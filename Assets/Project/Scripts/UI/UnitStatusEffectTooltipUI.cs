@@ -914,7 +914,10 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         pinnedToOwner = false;
         pinnedStatusAnchor = null;
         cursorRightPinned = false;
-        HideWithFade();
+        if (owner is RelicEffectTooltipText && UIPanelButton.IsMenuOrGuideOpen)
+            HideImmediate();
+        else
+            HideWithFade();
     }
 
     public void UpdatePosition(Vector2 screenPosition)

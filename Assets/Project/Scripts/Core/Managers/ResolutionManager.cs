@@ -24,6 +24,7 @@ public class ResolutionManager : MonoBehaviour
         new(3840, 2160)
     };
 
+    private static int desktopResolutionIndex = DefaultResolutionIndex;
     private static ResolutionManager instance;
     private static Color letterboxColor = new Color32(0x00, 0x02, 0x22, 0xFF);
 
@@ -44,7 +45,7 @@ public class ResolutionManager : MonoBehaviour
         ExclusiveFullscreen = 2
     }
 
-    public static DisplayMode CurrentDisplayMode { get; private set; } = DisplayMode.Windowed;
+    public static DisplayMode CurrentDisplayMode { get; private set; } = DisplayMode.BorderlessFullscreen;
     public static bool IsFullScreen => CurrentDisplayMode != DisplayMode.Windowed;
     public static Color LetterboxColor => letterboxColor;
 
@@ -130,10 +131,8 @@ public class ResolutionManager : MonoBehaviour
 
         initialized = true;
 
-        CurrentResolutionIndex = GetSavedResolutionIndex();
-        CurrentDisplayMode = GetSavedDisplayMode();
-
-        ApplyCurrentResolution(false);
+        desktopResolutionIndex = GetDefaultResolutionIndex();
+        ApplySavedResolution();
     }
 
     public static IReadOnlyList<ResolutionOption> GetSupportedResolutions()
@@ -180,7 +179,7 @@ public class ResolutionManager : MonoBehaviour
     {
         if (index.HasValue)
         {
-            CurrentResolutionIndex = IsValidResolutionIndex(index.Value) ? index.Value : GetDefaultResolutionIndex();
+            CurrentResolutionIndex = IsValidResolutionIndex(index.Value) ? index.Value : desktopResolutionIndex;
             if (saveSelection)
                 PlayerPrefs.SetInt(ResolutionIndexPrefsKey, CurrentResolutionIndex);
         }
@@ -224,7 +223,7 @@ public class ResolutionManager : MonoBehaviour
         }
 
         // 기존 버전에서 저장한 Relic.Fullscreen 값을 새 3단계 모드로 마이그레이션합니다.
-        return PlayerPrefs.GetInt(FullscreenPrefsKey, 0) != 0
+        return PlayerPrefs.GetInt(FullscreenPrefsKey, 1) != 0
             ? DisplayMode.BorderlessFullscreen
             : DisplayMode.Windowed;
     }
@@ -381,27 +380,47 @@ public class ResolutionManager : MonoBehaviour
 
     private static int GetSavedResolutionIndex()
     {
-        int savedIndex = PlayerPrefs.GetInt(ResolutionIndexPrefsKey, GetDefaultResolutionIndex());
-        return IsValidResolutionIndex(savedIndex) ? savedIndex : GetDefaultResolutionIndex();
+        int savedIndex = PlayerPrefs.GetInt(ResolutionIndexPrefsKey, desktopResolutionIndex);
+        return IsValidResolutionIndex(savedIndex) ? savedIndex : desktopResolutionIndex;
     }
 
     private static int GetDefaultResolutionIndex()
     {
-        int displayWidth = Screen.currentResolution.width;
-        int displayHeight = Screen.currentResolution.height;
+#if UNITY_STANDALONE && !UNITY_EDITOR
+        var display = Screen.mainWindowDisplayInfo;
+        if (display.width > 0 && display.height > 0)
+            return SelectResolutionIndex(display.width, display.height, Screen.resolutions);
+#endif
+        var current = Screen.currentResolution;
+        return SelectResolutionIndex(current.width, current.height, Screen.resolutions);
+    }
 
+    private static int SelectResolutionIndex(int displayWidth, int displayHeight, Resolution[] modes)
+    {
         if (displayWidth <= 0 || displayHeight <= 0)
             return DefaultResolutionIndex;
 
-        int bestIndex = 0;
-        for (int i = 0; i < SupportedResolutions.Length; i++)
+        // 기존 목록은 작은 해상도부터 정렬되어 있으며 인덱스가 저장값입니다.
+        int largestFittingIndex = -1;
+        for (int i = SupportedResolutions.Length - 1; i >= 0; i--)
         {
             ResolutionOption resolution = SupportedResolutions[i];
-            if (resolution.Width <= displayWidth && resolution.Height <= displayHeight)
-                bestIndex = i;
+            if (resolution.Width > displayWidth || resolution.Height > displayHeight)
+                continue;
+
+            if (resolution.Width == displayWidth && resolution.Height == displayHeight)
+                return i;
+
+            if (largestFittingIndex < 0)
+                largestFittingIndex = i;
+
+            foreach (var mode in modes)
+                if (mode.width == resolution.Width && mode.height == resolution.Height)
+                    return i;
         }
 
-        return bestIndex;
+        // 공통 모드가 없으면 테두리 없는 전체 화면의 렌더링 크기를 기준으로 선택합니다.
+        return largestFittingIndex >= 0 ? largestFittingIndex : 0;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

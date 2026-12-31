@@ -165,6 +165,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     }
 
     public bool IsOpen => isOpen && !isClosing;
+    internal bool IsTransitioning => isPreparingOpen || isClosing || (isOpen && readyTransition != null && readyTransition.IsAnimating);
     public event Action<bool> OpenStateChanged;
     public event Action OpenTransitionCompleted;
     public event Action Closed;
@@ -1333,7 +1334,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
             if (i < dataCount)
             {
-                slot.Setup(relicIds[i], 1, ShowReadyInventoryDetail, HideReadyInventoryDetail, PinReadyInventoryDetail);
+                slot.Setup(relicIds[i], 1, ShowReadyInventoryDetail, HideReadyInventoryDetail, SelectReadyRelic);
                 ConfigureReadyInventoryDrag(slot, isCompound: false);
             }
             else
@@ -1459,6 +1460,35 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         }
 
         HideReadyInventoryDetail();
+    }
+
+    private static int lastRelicWarningFrame = -1;
+
+    internal static bool CanStartRelicEquip()
+    {
+        var party = DataManager.Instance?.PartyRuntimeStore;
+        if (party != null)
+        {
+            for (int i = 0; i < party.MaxPartyCountValue; i++)
+            {
+                if (party.GetSpawnGridIndex(i) >= 0 && !string.IsNullOrWhiteSpace(party.GetCharacterId(i)))
+                    return true;
+            }
+        }
+
+        // Both the slot and its inventory relay can receive the same click.
+        if (lastRelicWarningFrame != Time.frameCount)
+        {
+            lastRelicWarningFrame = Time.frameCount;
+            SettingWarningUI.ShowKey(LocalizationKeys.Warning.PartyRequiredForRelic);
+        }
+        return false;
+    }
+
+    private void SelectReadyRelic(BattleBagItemSlotUI slot)
+    {
+        if (slot != null && slot.HasItem && CanStartRelicEquip())
+            PinReadyInventoryDetail(slot);
     }
 
     private void PinReadyInventoryDetail(BattleBagItemSlotUI slot)
@@ -2194,6 +2224,12 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     {
         if (slot == null || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
             return;
+
+        if (!isCompound && !CanStartRelicEquip())
+        {
+            eventData.eligibleForClick = false;
+            return;
+        }
 
         // 홀드/드래그를 시작한 아이템을 클릭한 것과 동일하게 선택합니다.
         // Detail과 선택 Back 색도 드래그 중인 아이템 기준으로 즉시 이동합니다.

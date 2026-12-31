@@ -688,6 +688,8 @@ public class UIManager : Singleton<UIManager>
             return;
         }
 
+        // Finish OnEnable before writing the final labels in this same frame.
+        confirmDialogInstance.SetActive(true);
         confirmDialogUI.Configure(
             message,
             string.IsNullOrWhiteSpace(yesText) ? GameLocalization.Get(LocalizationKeys.Dialog.Yes) : yesText,
@@ -695,7 +697,6 @@ public class UIManager : Singleton<UIManager>
             yesAction,
             noAction,
             dustiumAmount, blueDustiumCost);
-        confirmDialogInstance.SetActive(true);
         BringConfirmDialogToFront();
     }
 

@@ -79,8 +79,9 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
     [SerializeField] private GameObject backgroundPanel;
 
     [Header("Lobby Icon Visibility")]
-    [Tooltip("Canvas/Lobby_Icon. Hidden when the Ready opening transition starts and shown after the closing slide finishes.")]
+    [Tooltip("Lobby icons fade out when Ready opens and fade back in as soon as closing starts.")]
     [SerializeField] private GameObject lobbyIconRoot;
+    [SerializeField] private CanvasGroup readyBagGroup;
     [Tooltip("Fade duration for Lobby_Icon when the Ready panel opens or closes.")]
     [SerializeField, Min(0f)] private float lobbyIconFadeDuration = 0.2f;
     [Tooltip("켜면 Ready 패널이 열릴 때 Lobby_Icon을 페이드아웃 후 숨깁니다. 끄면 숨기지 않고 Ready 패널이 위로 덮습니다.")]
@@ -153,6 +154,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
     private float currentProgress;
 
     public bool IsAnimating => panelSequence != null;
+    internal float ActionButtonProgress { get; private set; }
 
     private void Awake()
     {
@@ -180,6 +182,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
         ResolveReadyBackButtonCanvasGroup();
         ResolveBackButtonColorTargets();
         SetReadyBackButtonAlpha(0f, false);
+        SetFooterAlpha(1f, false);
         if (hideParticleOnAwake) SetReadyParticleActive(false);
     }
 
@@ -322,20 +325,28 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
         }
     }
 
-    private void SetLobbyIconAlpha(float alpha)
+    private static void SetFooterGroup(CanvasGroup group, float alpha, bool interactive)
     {
+        if (group == null) return;
+        group.alpha = alpha;
+        group.interactable = interactive;
+        group.blocksRaycasts = interactive;
+    }
+
+    private void SetFooterAlpha(float lobbyAlpha, bool transitioning = true)
+    {
+        if (!hideLobbyIconDuringReady || lobbyIconRoot == null) return;
         EnsureLobbyIconCanvasGroup();
-        if (lobbyIconCanvasGroup == null) return;
-        lobbyIconCanvasGroup.alpha = Mathf.Clamp01(alpha);
-        bool visible = alpha > 0.001f;
-        lobbyIconCanvasGroup.interactable = visible;
-        lobbyIconCanvasGroup.blocksRaycasts = visible;
+        lobbyAlpha = Mathf.Clamp01(lobbyAlpha);
+        bool readyInput = !transitioning && lobbyAlpha == 0f;
+        SetFooterGroup(lobbyIconCanvasGroup, lobbyAlpha, !transitioning && lobbyAlpha == 1f);
+        SetFooterGroup(readyBagGroup, 1f - lobbyAlpha, readyInput);
     }
 
     private void FinishLobbyIconFade(bool opening)
     {
         if (lobbyIconRoot == null || !hideLobbyIconDuringReady) return;
-        SetLobbyIconAlpha(opening ? 0f : 1f);
+        SetFooterAlpha(opening ? 0f : 1f, false);
         if (opening)
             lobbyIconRoot.SetActive(false);
         else if (!lobbyIconRoot.activeSelf)
@@ -462,7 +473,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
             PlayTransitionSfx(sfx);
             sfxPending = false;
         }
-        float iconFadeStart = opening ? progress.startDelay : movement.startDelay + movement.duration;
+        float iconFadeStart = opening ? progress.startDelay : 0f;
         float totalDuration = Mathf.Max(Mathf.Max(progress.startDelay + progress.duration,
                                         movement.startDelay + movement.duration),
                                         iconFadeStart + lobbyIconFadeDuration);
@@ -473,16 +484,16 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
         float panelFrom = panel != null
             ? (movement.useCurrentPositionAsStart ? panel.anchoredPosition.x : movement.fromX)
             : movement.fromX;
+        float actionFrom = Mathf.InverseLerp(backPanel.toX, playPanel.toX, panelFrom);
+        float actionTo = opening ? 1f : 0f;
+        ActionButtonProgress = actionFrom;
         float elapsed = 0f;
         bool backgroundHidden = false;
         EnsureLobbyIconCanvasGroup();
         float iconAlphaFrom = lobbyIconCanvasGroup != null ? lobbyIconCanvasGroup.alpha : (opening ? 1f : 0f);
-        if (opening && lobbyIconRoot != null && !lobbyIconRoot.activeSelf)
-        {
+        SetFooterAlpha(iconAlphaFrom);
+        if (hideLobbyIconDuringReady && lobbyIconRoot != null && !lobbyIconRoot.activeSelf)
             lobbyIconRoot.SetActive(true);
-            SetLobbyIconAlpha(1f);
-            iconAlphaFrom = 1f;
-        }
         float backButtonFrom = readyBackButtonCanvasGroup != null ? readyBackButtonCanvasGroup.alpha : (opening ? 0f : 1f);
         float backButtonTo = opening ? 1f : 0f;
         SetReadyBackButtonAlpha(backButtonFrom, false);
@@ -518,21 +529,18 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
             {
                 float t = movement.duration <= 0f ? 1f : Mathf.Clamp01((elapsed - movement.startDelay) / movement.duration);
                 float eased = movement.easing != null ? movement.easing.Evaluate(t) : t;
+                // Use linear movement time so the two button fades get equal time.
+                ActionButtonProgress = Mathf.Lerp(actionFrom, actionTo, t);
                 SetAnchoredX(panel, Mathf.LerpUnclamped(panelFrom, movement.toX, eased));
                 SetReadyBackButtonAlpha(Mathf.LerpUnclamped(backButtonFrom, backButtonTo, eased), false);
             }
 
             if (hideLobbyIconDuringReady && lobbyIconRoot != null && elapsed >= iconFadeStart)
             {
-                if (!opening && !lobbyIconRoot.activeSelf)
-                {
-                    lobbyIconRoot.SetActive(true);
-                    SetLobbyIconAlpha(0f);
-                }
                 float fadeT = lobbyIconFadeDuration <= 0f ? 1f :
                     Mathf.Clamp01((elapsed - iconFadeStart) / lobbyIconFadeDuration);
                 fadeT = fadeT * fadeT * (3f - 2f * fadeT);
-                SetLobbyIconAlpha(Mathf.Lerp(iconAlphaFrom, opening ? 0f : 1f, fadeT));
+                SetFooterAlpha(Mathf.Lerp(iconAlphaFrom, opening ? 0f : 1f, fadeT));
             }
 
             yield return null;
@@ -545,6 +553,7 @@ public sealed class ReadyTransitionProgressUI : MonoBehaviour
         SetBackButtonColorLock(false);
         // Restore original colors after the button becomes available again.
         if (!opening) UpdateBackButtonLockColor(true);
+        ActionButtonProgress = actionTo;
         FinishLobbyIconFade(opening);
         panelSequence = null;
         onComplete?.Invoke();

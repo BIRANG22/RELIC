@@ -33,6 +33,9 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
     [SerializeField] private GameObject lobbyButtonRoot;
     [SerializeField] private GameObject lobbyReadyButton;
     [SerializeField] private GameObject lobbyPlayButton;
+    private CanvasGroup readyActionGroup;
+    private CanvasGroup playActionGroup;
+    private bool actionFadeActive;
     [SerializeField] private LobbyEquipPanelUI readyPanelUI;
     [SerializeField] private ReadyTransitionProgressUI readyTransition;
     [SerializeField] private GameObject[] lobbyButtonBlockingPanels = Array.Empty<GameObject>();
@@ -117,17 +120,54 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
         bool maintenanceOpen = IsShowing || (activePanel != null && activePanel.activeInHierarchy);
         bool showReady = !readyActive && !readyPresentationActive && !maintenanceOpen;
         bool showPlay = false;
+        bool fading = readyActive && readyTransition != null && readyTransition.IsAnimating &&
+            readyPanelUI != null && lobbyPlayButton != null;
+        if (fading)
+        {
+            float progress = readyTransition.ActionButtonProgress;
+            // Swap at zero opacity. The icon, label and hold indicator share the root alpha.
+            ApplyActionFade(lobbyReadyButton, ref readyActionGroup, 1f - 2f * progress);
+            ApplyActionFade(lobbyPlayButton, ref playActionGroup, 2f * progress - 1f);
+            return;
+        }
+
         if (readyActive && readyPanelUI != null && lobbyPlayButton != null)
         {
-            // Keep the outgoing action stationary until the slide finishes.
-            bool openingComplete = readyPanelUI.IsOpen &&
-                (readyTransition == null || !readyTransition.IsAnimating);
-            showPlay = openingComplete || lobbyPlayButton.activeSelf;
+            showPlay = readyPanelUI.IsOpen;
             showReady = !showPlay && (readyPresentationActive || !maintenanceOpen);
         }
 
         SetActiveIfNeeded(lobbyReadyButton, showReady);
         SetActiveIfNeeded(lobbyPlayButton, showPlay);
+        FinishActionFade();
+    }
+
+    private void FinishActionFade()
+    {
+        if (!actionFadeActive) return;
+        RestoreActionGroup(readyActionGroup);
+        RestoreActionGroup(playActionGroup);
+        actionFadeActive = false;
+    }
+
+    private void ApplyActionFade(GameObject root, ref CanvasGroup group, float opacity)
+    {
+        if (group == null && !root.TryGetComponent(out group))
+            group = root.AddComponent<CanvasGroup>();
+
+        actionFadeActive = true;
+        group.interactable = false;
+        group.blocksRaycasts = false;
+        group.alpha = Mathf.SmoothStep(0f, 1f, opacity);
+        SetActiveIfNeeded(root, opacity > 0f);
+    }
+
+    private static void RestoreActionGroup(CanvasGroup group)
+    {
+        if (group == null) return;
+        group.alpha = 1f;
+        group.interactable = true;
+        group.blocksRaycasts = true;
     }
 
     private void RefreshLobbyButtonVisibility()
@@ -154,6 +194,7 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
 
     private void OnDisable()
     {
+        FinishActionFade();
         RestoreLobbyButtons();
     }
 

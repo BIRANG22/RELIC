@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -45,10 +44,6 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
     private Action onYes;
     private Action onNo;
-    private string configuredMessage = string.Empty;
-    private string configuredYesText = string.Empty;
-    private string configuredNoText = string.Empty;
-    private Coroutine delayedTextRefreshCoroutine;
     private readonly List<RaycastResult> pointerHits = new();
     private EventSystem hoverEventSystem;
     private PointerEventData hoverPointer;
@@ -84,13 +79,6 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         waitForMouseHover = !GamepadNavigationRouter.UsingGamepad && mouse != null;
         if (waitForMouseHover)
             mousePositionAtOpen = mouse.position.ReadValue();
-
-        ReapplyConfiguredTexts();
-
-        if (delayedTextRefreshCoroutine != null)
-            StopCoroutine(delayedTextRefreshCoroutine);
-
-        delayedTextRefreshCoroutine = StartCoroutine(ReapplyConfiguredTextsNextFrame());
     }
 
     private void OnDisable()
@@ -100,11 +88,6 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         ResetButtonScales();
         GamepadNavigationRouter.InputDeviceChanged -= OnInputDeviceChanged;
         HideGamepadHints();
-        if (delayedTextRefreshCoroutine == null)
-            return;
-
-        StopCoroutine(delayedTextRefreshCoroutine);
-        delayedTextRefreshCoroutine = null;
     }
 
     private void OnInputDeviceChanged()
@@ -264,12 +247,9 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
 
         onYes = yesAction;
         onNo = noAction;
-        configuredMessage = message ?? string.Empty;
-        configuredYesText = yesText ?? string.Empty;
-        configuredNoText = noText ?? string.Empty;
-
+        SetMessage(message ?? string.Empty);
+        SetButtonTexts(yesText ?? string.Empty, noText ?? string.Empty);
         SetDustiumAmount(dustiumAmount, blueDustiumCost);
-        ReapplyConfiguredTexts();
     }
 
     private void SetDustiumAmount(int? amount, bool blueDustiumCost)
@@ -500,11 +480,18 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         // ���� Inspector ������ ���� �־ �� Slogan�� ���� Ȯ�� ������ ǥ�õǾ�� �Ѵ�.
         ResolveMessageTextIfNeeded();
 
-        if (!autoBindReferences)
-            return;
+        if (autoBindReferences)
+        {
+            ResolveButtonsIfNeeded();
+            ResolveButtonTextsIfNeeded();
+        }
 
-        ResolveButtonsIfNeeded();
-        ResolveButtonTextsIfNeeded();
+        // The dialog writes both labels at runtime, including when the dialog is reused.
+        // Disable stale prefab-level static bindings so they cannot replace labels with Untranslated.
+        if (tmpYesButtonText != null)
+            LocalizedTMPText.ProtectDynamicOwnership(tmpYesButtonText);
+        if (tmpNoButtonText != null)
+            LocalizedTMPText.ProtectDynamicOwnership(tmpNoButtonText);
     }
 
     private void ResolveMessageTextIfNeeded()
@@ -585,22 +572,6 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
         return null;
     }
 
-    private void ReapplyConfiguredTexts()
-    {
-        SetMessage(configuredMessage);
-        SetButtonTexts(configuredYesText, configuredNoText);
-        RefreshTextMeshes();
-    }
-
-    private IEnumerator ReapplyConfiguredTextsNextFrame()
-    {
-        yield return null;
-        delayedTextRefreshCoroutine = null;
-
-        ResolveReferencesIfNeeded();
-        ReapplyConfiguredTexts();
-    }
-
     private void ResolveButtonsIfNeeded()
     {
         if (yesButton != null && noButton != null)
@@ -658,13 +629,6 @@ public class BootstrapConfirmDialogUI : MonoBehaviour
             if (legacyNoButtonText == null)
                 legacyNoButtonText = noButton.GetComponentInChildren<Text>(true);
         }
-
-        // The dialog writes both labels at runtime, including when the dialog is reused.
-        // Disable stale prefab-level static bindings so they cannot replace labels with Untranslated.
-        if (tmpYesButtonText != null)
-            LocalizedTMPText.ProtectDynamicOwnership(tmpYesButtonText);
-        if (tmpNoButtonText != null)
-            LocalizedTMPText.ProtectDynamicOwnership(tmpNoButtonText);
     }
 
     private bool IsButtonText(Transform textTransform)

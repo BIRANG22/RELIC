@@ -296,7 +296,7 @@ namespace Relic.Gameplay.Data
             if (prefabFadeRoutine != null) StopCoroutine(prefabFadeRoutine);
             prefabFadeRoutine = null;
             if (prefabItem == null) return;
-            if (prefabFadeOutDuration > 0f)
+            if (prefabFadeOutDuration > 0f && !(sourceOwner is RelicEffectTooltipText && UIPanelButton.IsMenuOrGuideOpen))
                 prefabFadeRoutine = StartCoroutine(FadePrefab(0f, prefabFadeOutDuration, true));
             else ClearPrefabItem();
         }

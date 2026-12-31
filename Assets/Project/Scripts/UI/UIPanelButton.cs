@@ -71,6 +71,7 @@ public class UIPanelButton : MonoBehaviour
 
     public static bool HasCurrentOpenedPanel => currentOpenedPanelOwner != null;
     public static bool IsMenuPanelOpen => IsMenuPanelActiveInScene();
+    internal static bool IsMenuOrGuideOpen => IsMenuPanelOpen || UIManager.Instance?.IsGuidePanelOpen == true;
 
     public static bool IsMenuPanelActiveInScene()
     {
