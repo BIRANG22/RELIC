@@ -45,8 +45,8 @@ public class LanguageButtonController : MonoBehaviour
             if (locale.Identifier.Code == localeCode)
             {
                 LocalizationSettings.SelectedLocale = locale;
-                PlayerPrefs.SetString(GameLocalization.SelectedLanguagePreferenceKey, localeCode);
-                PlayerPrefs.Save();
+                CloudPreferences.Options.SetString(GameLocalization.SelectedLanguagePreferenceKey, localeCode);
+                CloudPreferences.Options.Save();
                 yield break;
             }
         }

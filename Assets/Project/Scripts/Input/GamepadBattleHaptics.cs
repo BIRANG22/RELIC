@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 public sealed class GamepadBattleHaptics : MonoBehaviour
 {
     public const string PreferenceKey = "Option.GamepadVibration";
-    private static bool SavedVibration => PlayerPrefs.GetInt(PreferenceKey, 1) != 0;
+    private static bool SavedVibration => CloudPreferences.Options.GetInt(PreferenceKey, 1) != 0;
     internal static bool? PreviewVibration { get; private set; }
     public static bool VibrationEnabled => PreviewVibration ?? SavedVibration;
     private static event Action SettingsChanged;
@@ -51,9 +51,9 @@ public sealed class GamepadBattleHaptics : MonoBehaviour
 
     public static void SetVibrationEnabled(bool value)
     {
-        PlayerPrefs.SetInt(PreferenceKey, value ? 1 : 0);
+        CloudPreferences.Options.SetInt(PreferenceKey, value ? 1 : 0);
         PreviewVibration = null;
-        PlayerPrefs.Save();
+        CloudPreferences.Options.Save();
         SettingsChanged?.Invoke();
     }
 

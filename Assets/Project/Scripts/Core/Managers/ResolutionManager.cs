@@ -181,7 +181,7 @@ public class ResolutionManager : MonoBehaviour
         {
             CurrentResolutionIndex = IsValidResolutionIndex(index.Value) ? index.Value : desktopResolutionIndex;
             if (saveSelection)
-                PlayerPrefs.SetInt(ResolutionIndexPrefsKey, CurrentResolutionIndex);
+                CloudPreferences.Options.SetInt(ResolutionIndexPrefsKey, CurrentResolutionIndex);
         }
 
         if (mode.HasValue)
@@ -192,13 +192,13 @@ public class ResolutionManager : MonoBehaviour
             ApplyCursorForDisplayMode(CurrentDisplayMode);
             if (saveSelection)
             {
-                PlayerPrefs.SetInt(DisplayModePrefsKey, (int)CurrentDisplayMode);
-                PlayerPrefs.SetInt(FullscreenPrefsKey, CurrentDisplayMode == DisplayMode.Windowed ? 0 : 1);
+                CloudPreferences.Options.SetInt(DisplayModePrefsKey, (int)CurrentDisplayMode);
+                CloudPreferences.Options.SetInt(FullscreenPrefsKey, CurrentDisplayMode == DisplayMode.Windowed ? 0 : 1);
             }
         }
 
         if (saveSelection)
-            PlayerPrefs.Save();
+            CloudPreferences.Options.Save();
 
         ApplyCurrentResolution(false);
     }
@@ -215,15 +215,15 @@ public class ResolutionManager : MonoBehaviour
 
     private static DisplayMode GetSavedDisplayMode()
     {
-        if (PlayerPrefs.HasKey(DisplayModePrefsKey))
+        if (CloudPreferences.Options.HasKey(DisplayModePrefsKey))
         {
-            int saved = PlayerPrefs.GetInt(DisplayModePrefsKey, (int)DisplayMode.Windowed);
+            int saved = CloudPreferences.Options.GetInt(DisplayModePrefsKey, (int)DisplayMode.Windowed);
             if (System.Enum.IsDefined(typeof(DisplayMode), saved))
                 return (DisplayMode)saved;
         }
 
         // 기존 버전에서 저장한 Relic.Fullscreen 값을 새 3단계 모드로 마이그레이션합니다.
-        return PlayerPrefs.GetInt(FullscreenPrefsKey, 1) != 0
+        return CloudPreferences.Options.GetInt(FullscreenPrefsKey, 1) != 0
             ? DisplayMode.BorderlessFullscreen
             : DisplayMode.Windowed;
     }
@@ -380,7 +380,7 @@ public class ResolutionManager : MonoBehaviour
 
     private static int GetSavedResolutionIndex()
     {
-        int savedIndex = PlayerPrefs.GetInt(ResolutionIndexPrefsKey, desktopResolutionIndex);
+        int savedIndex = CloudPreferences.Options.GetInt(ResolutionIndexPrefsKey, desktopResolutionIndex);
         return IsValidResolutionIndex(savedIndex) ? savedIndex : desktopResolutionIndex;
     }
 

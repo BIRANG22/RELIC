@@ -69,7 +69,7 @@ public partial class OptionPanelUI
         vibrationNextButton?.onClick.AddListener(ToggleVibration);
         captureOwner = this;
         GamepadNavigationRouter.InputDeviceChanged += OnInputDeviceChanged;
-        int savedMode = PlayerPrefs.GetInt(ControlDevicePreferenceKey, (int)ControlDeviceMode.Automatic);
+        int savedMode = CloudPreferences.Options.GetInt(ControlDevicePreferenceKey, (int)ControlDeviceMode.Automatic);
         ControlDeviceMode mode = Enum.IsDefined(typeof(ControlDeviceMode), savedMode)
             ? (ControlDeviceMode)savedMode
             : ControlDeviceMode.Automatic;
@@ -112,8 +112,8 @@ public partial class OptionPanelUI
         controlDeviceMode = mode;
         if (saveSelection)
         {
-            PlayerPrefs.SetInt(ControlDevicePreferenceKey, (int)mode);
-            PlayerPrefs.Save();
+            CloudPreferences.Options.SetInt(ControlDevicePreferenceKey, (int)mode);
+            CloudPreferences.Options.Save();
         }
 
         RefreshShortcutRows();

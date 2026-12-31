@@ -148,8 +148,8 @@ public class LanguageDropdownUI : MonoBehaviour
             if (locale.Identifier.Code == localeCode)
             {
                 LocalizationSettings.SelectedLocale = locale;
-                PlayerPrefs.SetString(GameLocalization.SelectedLanguagePreferenceKey, localeCode);
-                PlayerPrefs.Save();
+                CloudPreferences.Options.SetString(GameLocalization.SelectedLanguagePreferenceKey, localeCode);
+                CloudPreferences.Options.Save();
 
                 Debug.Log($"[LanguageDropdownUI] Language changed: {localeCode}");
                 return;

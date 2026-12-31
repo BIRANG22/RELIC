@@ -67,7 +67,7 @@ public static class BattleKeyboardShortcutBindings
             return KeyCode.None;
 
         KeyCode defaultKey = KeyCode.Alpha1 + index;
-        int stored = PlayerPrefs.GetInt(PreferencePrefix + $"TimelineSlot{index + 1:00}", (int)defaultKey);
+        int stored = CloudPreferences.Options.GetInt(PreferencePrefix + $"TimelineSlot{index + 1:00}", (int)defaultKey);
         return System.Enum.IsDefined(typeof(KeyCode), stored) ? (KeyCode)stored : defaultKey;
     }
 
@@ -76,7 +76,7 @@ public static class BattleKeyboardShortcutBindings
         if (!Defaults.TryGetValue(action, out KeyCode defaultKey))
             return KeyCode.None;
 
-        int stored = PlayerPrefs.GetInt(GetPreferenceKey(action), (int)defaultKey);
+        int stored = CloudPreferences.Options.GetInt(GetPreferenceKey(action), (int)defaultKey);
         return System.Enum.IsDefined(typeof(KeyCode), stored) ? (KeyCode)stored : defaultKey;
     }
 
@@ -97,16 +97,16 @@ public static class BattleKeyboardShortcutBindings
     {
         if (!Defaults.ContainsKey(action)) return;
 
-        PlayerPrefs.SetInt(GetPreferenceKey(action), (int)key);
-        PlayerPrefs.Save();
+        CloudPreferences.Options.SetInt(GetPreferenceKey(action), (int)key);
+        CloudPreferences.Options.Save();
         Changed?.Invoke(action);
     }
 
     public static void ResetAll()
     {
         foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
-            PlayerPrefs.DeleteKey(GetPreferenceKey(action));
-        PlayerPrefs.Save();
+            CloudPreferences.Options.DeleteKey(GetPreferenceKey(action));
+        CloudPreferences.Options.Save();
         foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
             Changed?.Invoke(action);
     }

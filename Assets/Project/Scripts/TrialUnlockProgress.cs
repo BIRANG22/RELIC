@@ -49,10 +49,10 @@ public static class TrialUnlockProgress
 
     public static event Action ProgressChanged;
 
-    public static int Stage3ClearCount => PlayerPrefs.GetInt(Stage3ClearKey, 0);
+    public static int Stage3ClearCount => CloudPreferences.Profile.GetInt(Stage3ClearKey, 0);
     public static bool HasFirstStageAwakeningCore => Stage3ClearCount > 0;
-    public static int NocturnKillCount => PlayerPrefs.GetInt(NocturnKillKey, 0);
-    public static int TwoTrialStage3ClearCount => PlayerPrefs.GetInt(TwoTrialStage3ClearKey, 0);
+    public static int NocturnKillCount => CloudPreferences.Profile.GetInt(NocturnKillKey, 0);
+    public static int TwoTrialStage3ClearCount => CloudPreferences.Profile.GetInt(TwoTrialStage3ClearKey, 0);
 
     public static bool IsUnlocked(int trialIndex)
     {
@@ -120,7 +120,7 @@ public static class TrialUnlockProgress
         if (addedNocturnKills <= 0)
             return;
 
-        PlayerPrefs.SetInt(NocturnKillKey, NocturnKillCount + addedNocturnKills);
+        CloudPreferences.Profile.SetInt(NocturnKillKey, NocturnKillCount + addedNocturnKills);
         SaveAndNotify();
     }
 
@@ -155,11 +155,11 @@ public static class TrialUnlockProgress
             }
         }
         if (researchBoss) return;
-        PlayerPrefs.SetInt(Stage3ClearKey, Stage3ClearCount + 1);
+        CloudPreferences.Profile.SetInt(Stage3ClearKey, Stage3ClearCount + 1);
 
         if (CountSelectedTrials(selectedTrialMask) >= 2)
         {
-            PlayerPrefs.SetInt(
+            CloudPreferences.Profile.SetInt(
                 TwoTrialStage3ClearKey,
                 TwoTrialStage3ClearCount + 1);
         }
@@ -216,17 +216,17 @@ public static class TrialUnlockProgress
     /// </summary>
     public static void ResetProgress()
     {
-        PlayerPrefs.DeleteKey(Stage3ClearKey);
-        PlayerPrefs.DeleteKey(NocturnKillKey);
-        PlayerPrefs.DeleteKey(TwoTrialStage3ClearKey);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.DeleteKey(Stage3ClearKey);
+        CloudPreferences.Profile.DeleteKey(NocturnKillKey);
+        CloudPreferences.Profile.DeleteKey(TwoTrialStage3ClearKey);
+        CloudPreferences.Profile.Save();
 
         ProgressChanged?.Invoke();
     }
 
     private static void SaveAndNotify()
     {
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.Save();
         ProgressChanged?.Invoke();
     }
 

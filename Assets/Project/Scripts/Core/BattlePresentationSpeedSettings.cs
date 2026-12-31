@@ -14,7 +14,7 @@ public static class BattlePresentationSpeedSettings
     private static readonly float[] DisplayMultipliers = { 1f, 1.5f, 2f };
     private static readonly float[] Multipliers = { 1f / 0.90f, 1f / 0.70f, 3f };
 
-    private static int SavedIndex => SanitizeIndex(PlayerPrefs.GetInt(PreferenceKey, 0));
+    private static int SavedIndex => SanitizeIndex(CloudPreferences.Options.GetInt(PreferenceKey, 0));
     internal static int? PreviewIndex { get; private set; }
     public static int CurrentIndex => PreviewIndex ?? SavedIndex;
 
@@ -39,9 +39,9 @@ public static class BattlePresentationSpeedSettings
 
     public static void SetSelectedIndex(int index)
     {
-        PlayerPrefs.SetInt(PreferenceKey, SanitizeIndex(index));
+        CloudPreferences.Options.SetInt(PreferenceKey, SanitizeIndex(index));
         CancelPreview();
-        PlayerPrefs.Save();
+        CloudPreferences.Options.Save();
     }
 
     public static float ScaleDuration(float duration)

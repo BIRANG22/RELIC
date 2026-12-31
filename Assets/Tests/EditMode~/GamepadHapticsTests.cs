@@ -21,9 +21,9 @@ public sealed class GamepadHapticsTests
     int previousPreference;
     [SetUp] public void Setup()
     {
-        hadPreference = PlayerPrefs.HasKey(GamepadBattleHaptics.PreferenceKey);
-        previousPreference = PlayerPrefs.GetInt(GamepadBattleHaptics.PreferenceKey);
-        PlayerPrefs.DeleteKey(GamepadBattleHaptics.PreferenceKey);
+        hadPreference = CloudPreferences.Options.HasKey(GamepadBattleHaptics.PreferenceKey);
+        previousPreference = CloudPreferences.Options.GetInt(GamepadBattleHaptics.PreferenceKey);
+        CloudPreferences.Options.DeleteKey(GamepadBattleHaptics.PreferenceKey);
         pad = InputSystem.AddDevice<RecordingHapticGamepad>();
         root = new GameObject("haptic test"); haptics = root.AddComponent<GamepadBattleHaptics>();
     }
@@ -31,9 +31,9 @@ public sealed class GamepadHapticsTests
     {
         Object.DestroyImmediate(root);
         if (pad != null && pad.added) InputSystem.RemoveDevice(pad);
-        if (hadPreference) PlayerPrefs.SetInt(GamepadBattleHaptics.PreferenceKey, previousPreference);
-        else PlayerPrefs.DeleteKey(GamepadBattleHaptics.PreferenceKey);
-        PlayerPrefs.Save();
+        if (hadPreference) CloudPreferences.Options.SetInt(GamepadBattleHaptics.PreferenceKey, previousPreference);
+        else CloudPreferences.Options.DeleteKey(GamepadBattleHaptics.PreferenceKey);
+        CloudPreferences.Options.Save();
     }
     void Pulse(float low, float high, float duration, float now) =>
         typeof(GamepadBattleHaptics).GetMethod("PlayPulse", Private).Invoke(haptics, new object[] { pad, low, high, duration, now });
@@ -43,7 +43,7 @@ public sealed class GamepadHapticsTests
         Assert.IsTrue(GamepadBattleHaptics.VibrationEnabled);
         Pulse(.2f, .3f, .1f, 1f);
         GamepadBattleHaptics.SetVibrationEnabled(false);
-        Assert.AreEqual(0, PlayerPrefs.GetInt(GamepadBattleHaptics.PreferenceKey));
+        Assert.AreEqual(0, CloudPreferences.Options.GetInt(GamepadBattleHaptics.PreferenceKey));
         Assert.AreEqual(0f, pad.Low); Assert.AreEqual(0f, pad.High);
         GamepadBattleHaptics.SetVibrationEnabled(true);
         Assert.IsTrue(GamepadBattleHaptics.VibrationEnabled);

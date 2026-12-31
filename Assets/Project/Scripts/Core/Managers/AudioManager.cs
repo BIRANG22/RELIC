@@ -94,12 +94,12 @@ public class AudioManager : Singleton<AudioManager>
     private bool backgroundAudioMuted;
     private float listenerVolumeBeforeBackgroundMute;
 
-    public static bool BackgroundAudioEnabled => PlayerPrefs.GetInt(BackgroundAudioPrefsKey, 1) != 0;
+    public static bool BackgroundAudioEnabled => CloudPreferences.Options.GetInt(BackgroundAudioPrefsKey, 1) != 0;
 
     public static void SetBackgroundAudioEnabled(bool enabled)
     {
-        PlayerPrefs.SetInt(BackgroundAudioPrefsKey, enabled ? 1 : 0);
-        PlayerPrefs.Save();
+        CloudPreferences.Options.SetInt(BackgroundAudioPrefsKey, enabled ? 1 : 0);
+        CloudPreferences.Options.Save();
         if (Instance != null)
             Instance.ApplyBackgroundAudioFocus(Application.isFocused);
     }

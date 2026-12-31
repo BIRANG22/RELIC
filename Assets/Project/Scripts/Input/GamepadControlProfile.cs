@@ -116,7 +116,7 @@ public sealed class GamepadControlProfile : ScriptableObject
     internal GamepadButton RegionAction => GetBinding(Binding.ChangeRegion);
 
     private GamepadButton ReadBinding(Binding binding) =>
-        (GamepadButton)PlayerPrefs.GetInt(PreferencePrefix + binding, (int)DefaultBinding(binding));
+        (GamepadButton)CloudPreferences.Options.GetInt(PreferencePrefix + binding, (int)DefaultBinding(binding));
 
     private static bool CanUseButton(Binding binding, GamepadButton button)
     {
@@ -151,12 +151,12 @@ public sealed class GamepadControlProfile : ScriptableObject
         {
             if (other == binding || GetBinding(other) != button) continue;
             if (!CanUseButton(other, old)) return false;
-            PlayerPrefs.SetInt(PreferencePrefix + other, (int)old);
+            CloudPreferences.Options.SetInt(PreferencePrefix + other, (int)old);
             break;
         }
 
-        PlayerPrefs.SetInt(PreferencePrefix + binding, (int)button);
-        PlayerPrefs.Save();
+        CloudPreferences.Options.SetInt(PreferencePrefix + binding, (int)button);
+        CloudPreferences.Options.Save();
         return true;
     }
     internal bool HasCustomBindings()
@@ -173,8 +173,8 @@ public sealed class GamepadControlProfile : ScriptableObject
     public void ResetBindings()
     {
         foreach (Binding binding in System.Enum.GetValues(typeof(Binding)))
-            PlayerPrefs.DeleteKey(PreferencePrefix + binding);
-        PlayerPrefs.Save();
+            CloudPreferences.Options.DeleteKey(PreferencePrefix + binding);
+        CloudPreferences.Options.Save();
     }
     public GamepadButton MainAction => GetBinding(Binding.Secondary);
     public GamepadButton EffectAction => GetBinding(Binding.Primary);

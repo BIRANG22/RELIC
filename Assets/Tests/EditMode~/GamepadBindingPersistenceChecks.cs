@@ -12,7 +12,7 @@ public static class GamepadBindingPersistenceChecks
         var profile = ScriptableObject.CreateInstance<GamepadControlProfile>();
         var another = ScriptableObject.CreateInstance<GamepadControlProfile>();
         for (int i = 0; i < actions.Length; i++)
-            backup[i] = PlayerPrefs.HasKey(prefix + actions[i]) ? PlayerPrefs.GetInt(prefix + actions[i]) : (int?)null;
+            backup[i] = CloudPreferences.Options.HasKey(prefix + actions[i]) ? CloudPreferences.Options.GetInt(prefix + actions[i]) : (int?)null;
         try
         {
             profile.ResetBindings();
@@ -37,18 +37,18 @@ public static class GamepadBindingPersistenceChecks
             Check(!profile.SetBinding(GamepadControlProfile.Binding.Menu, GamepadButton.LeftTrigger), "Log trigger was reassigned");
             profile.SetBinding(GamepadControlProfile.Binding.Confirm, GamepadButton.DpadUp);
             Check(profile.Confirm == GamepadButton.East, "Reserved navigation button accepted");
-            PlayerPrefs.SetInt(prefix + GamepadControlProfile.Binding.Confirm, 999);
+            CloudPreferences.Options.SetInt(prefix + GamepadControlProfile.Binding.Confirm, 999);
             Check(profile.Confirm == GamepadButton.South, "Invalid saved binding was not rejected");
             profile.ResetBindings();
             Check(profile.Confirm == GamepadButton.South && profile.Cancel == GamepadButton.East, "Reset failed");
-            foreach (var action in actions) Check(!PlayerPrefs.HasKey(prefix + action), "Reset left an override");
+            foreach (var action in actions) Check(!CloudPreferences.Options.HasKey(prefix + action), "Reset left an override");
         }
         finally
         {
             for (int i = 0; i < actions.Length; i++)
-                if (backup[i].HasValue) PlayerPrefs.SetInt(prefix + actions[i], backup[i].Value);
-                else PlayerPrefs.DeleteKey(prefix + actions[i]);
-            PlayerPrefs.Save();
+                if (backup[i].HasValue) CloudPreferences.Options.SetInt(prefix + actions[i], backup[i].Value);
+                else CloudPreferences.Options.DeleteKey(prefix + actions[i]);
+            CloudPreferences.Options.Save();
             UnityEngine.Object.DestroyImmediate(profile);
             UnityEngine.Object.DestroyImmediate(another);
         }
