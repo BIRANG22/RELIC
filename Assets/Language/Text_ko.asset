@@ -4470,6 +4470,15 @@ MonoBehaviour:
       \uD655\uC778\uD558\uC138\uC694."
     m_Metadata:
       m_Items: []
+  - m_Id: 99381234567012346
+    m_Localized: "\uC804\uD22C \uAC00\uC774\uB4DC\uB97C \uD655\uC778\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99381234567012347
+    m_Localized: "\uAC00\uC774\uB4DC\uB294 \uBA54\uB274\uC5D0\uC11C \uC5B8\uC81C\uB4E0\uC9C0
+      \uD655\uC778\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275482117021703
     m_Localized: "\uC720\uBB3C\uC744 \uC7A5\uCC29\uD560 \uC6A9\uBCD1\uC758 \uBE48
       \uC2AC\uB86F\uC744 \uC120\uD0DD\uD558\uC138\uC694."

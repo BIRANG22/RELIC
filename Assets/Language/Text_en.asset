@@ -3915,6 +3915,14 @@ MonoBehaviour:
     m_Localized: Hover over an enemy action on the timeline to see what it will do.
     m_Metadata:
       m_Items: []
+  - m_Id: 99381234567012346
+    m_Localized: Would you like to view the combat guide?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99381234567012347
+    m_Localized: You can view the guide at any time from the menu.
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275482117021703
     m_Localized: Select an empty slot on a mercenary to equip the Artifact.
     m_Metadata:

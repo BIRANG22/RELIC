@@ -282,7 +282,7 @@ public class BattleCharacter : MonoBehaviour
         isActiveAndEnabled && RuntimeData != null && !RuntimeData.IsDead &&
         !BattleBossCinematicInputGate.IsBlocked &&
         !IsMoveGridSelectionActive() && !IsMoveGridClickFrame &&
-        !IsBattleEnded() && !UIPanelButton.IsMenuPanelOpen;
+        !IsBattleEnded() && !UIPanelButton.IsMenuOrGuideOpen;
 
     private void OnMouseEnter()
     {
@@ -371,7 +371,7 @@ public class BattleCharacter : MonoBehaviour
         if (IsBattleExecutionActive() || !CanAcceptCharacterSelectionInput())
             return;
 
-        if (UIPanelButton.IsMenuPanelOpen)
+        if (UIPanelButton.IsMenuOrGuideOpen)
             return;
 
         if (RuntimeData == null)

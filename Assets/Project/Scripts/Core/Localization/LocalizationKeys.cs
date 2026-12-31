@@ -171,6 +171,8 @@ public static class LocalizationKeys
         public const string BattleGuide03 = "tutorial.battle_guide.03";
         public const string BattleGuide04 = "tutorial.battle_guide.04";
         public const string BattleGuide05 = "tutorial.battle_guide.05";
+        public const string BattleGuideAsk = "tutorial.battle_guide.ask";
+        public const string BattleGuideReminder = "tutorial.battle_guide.reminder";
     }
 
     public static class Rune

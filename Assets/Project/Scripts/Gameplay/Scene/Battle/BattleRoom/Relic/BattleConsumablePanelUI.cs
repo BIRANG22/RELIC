@@ -255,7 +255,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
         string itemId = hoveredSlot?.TooltipItemId;
         UIManager ui = UIManager.Instance;
         if (suppressHoveredTooltip || tooltipOwner == null || string.IsNullOrWhiteSpace(itemId) ||
-            UIPanelButton.IsMenuPanelOpen ||
+            UIPanelButton.IsMenuOrGuideOpen ||
             (ui != null && (ui.IsConfirmDialogOpen || ui.IsOptionPanelOpen || ui.IsRecordPanelOpen)))
         {
             HideSlotTooltip();
@@ -499,7 +499,7 @@ public sealed class BattleConsumablePanelUI : MonoBehaviour
     {
         UIManager ui = UIManager.Instance;
         if (ui == null || ui.IsConfirmDialogOpen || ui.IsOptionPanelOpen || ui.IsRecordPanelOpen ||
-            UIPanelButton.IsMenuPanelOpen ||
+            UIPanelButton.IsMenuOrGuideOpen ||
             BattleBossCinematicInputGate.IsBlocked)
             return;
 

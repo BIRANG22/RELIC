@@ -3958,6 +3958,14 @@ MonoBehaviour:
       para ver qu\xE9 har\xE1 el enemigo."
     m_Metadata:
       m_Items: []
+  - m_Id: 99381234567012346
+    m_Localized: "\xBFQuieres consultar la gu\xEDa de combate?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99381234567012347
+    m_Localized: "Puedes consultar la gu\xEDa en cualquier momento desde el men\xFA."
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275482117021703
     m_Localized: "Selecciona una ranura vac\xEDa de un mercenario para equipar la
       reliquia."

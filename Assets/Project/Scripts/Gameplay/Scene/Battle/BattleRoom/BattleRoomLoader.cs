@@ -76,6 +76,7 @@ public class BattleRoomLoader : MonoBehaviour
     private IReadOnlyList<BattleRoomMonsterCommandSaveData> restoredInitialMonsterCommands;
     private bool initialMonsterPlanStarted;
     private bool isLoaded;
+    private bool pendingFirstBattleGuide;
     private bool isLoading;
     private bool deferPartyEntryPlayback;
     private bool partyEntryPrepared;
@@ -149,10 +150,37 @@ public class BattleRoomLoader : MonoBehaviour
 
     private void Update()
     {
-        if (UIPanelButton.IsMenuPanelOpen)
+        if (pendingFirstBattleGuide)
+            TryPromptFirstBattleGuide();
+
+        if (UIPanelButton.IsMenuOrGuideOpen)
             return;
 
         HandleCharacterNumberSelectInput();
+    }
+
+    private void TryPromptFirstBattleGuide()
+    {
+        if (!isLoaded || turnExecutor == null || turnExecutor.CurrentBattleTurnNumber != 1 ||
+            TutorialSettings.BattleGuideHandled)
+        {
+            pendingFirstBattleGuide = false;
+            return;
+        }
+
+        if (!turnExecutor.CanAcceptPlayerInput || BattleTurnExecutor.IsWaitingForFirstTurn ||
+            BattleSceneController.IsBattleRoomIntroPlaying || BattleBossCinematicInputGate.IsBlocked ||
+            GamepadNavigationRouter.AreControlHintsSuppressed ||
+            timelineController == null || !timelineController.IsPlayerReservationInputActive)
+            return;
+
+        UIManager ui = UIManager.Instance;
+        if (ui == null || ui.IsConfirmDialogOpen || ui.IsOptionPanelOpen || ui.IsRecordPanelOpen ||
+            UIPanelButton.IsMenuOrGuideOpen)
+            return;
+
+        pendingFirstBattleGuide = false;
+        ui.PromptFirstBattleGuide();
     }
 
     private void HandleCharacterNumberSelectInput()
@@ -583,6 +611,7 @@ public class BattleRoomLoader : MonoBehaviour
 
         loadedMapId = currentMapId;
         isLoaded = true;
+        pendingFirstBattleGuide = gameObject.scene.name == SceneName.Battle && !TutorialSettings.BattleGuideHandled;
         isLoading = false;
 
         StartInitialMonsterPlanOnce();
@@ -608,6 +637,7 @@ public class BattleRoomLoader : MonoBehaviour
         }
 
         initialMonsterPlanStarted = false;
+        pendingFirstBattleGuide = false;
         isLoaded = false;
         isLoading = false;
         deferPartyEntryPlayback = false;

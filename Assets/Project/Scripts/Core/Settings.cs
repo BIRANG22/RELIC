@@ -55,6 +55,22 @@ public static class OnboardingToggleDefaults
 public static class TutorialSettings
 {
     public const string TutorialSeenPrefsKey = "Dustium.TutorialSeen";
+    private const string BattleGuideHandledKey = "Dustium.BattleGuideHandled";
+    public static bool BattleGuideHandled => PlayerPrefs.GetInt(BattleGuideHandledKey, 0) == 1;
+
+    public static void MarkBattleGuideHandled()
+    {
+        if (BattleGuideHandled) return;
+        PlayerPrefs.SetInt(BattleGuideHandledKey, 1);
+        PlayerPrefs.Save();
+    }
+
+    public static void ResetBattleGuide()
+    {
+        PlayerPrefs.DeleteKey(BattleGuideHandledKey);
+        PlayerPrefs.Save();
+    }
+
 
     // This is independent from the replayable tutorial setting.
     private const string FirstCompletionExperienceClaimedKey = "Dustium.TutorialFirstCompletionExperienceClaimed";
