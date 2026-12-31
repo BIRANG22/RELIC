@@ -3,12 +3,21 @@ using UnityEngine;
 public sealed class TitleDebugBattleLauncher : MonoBehaviour
 {
     [SerializeField] private string debugBattleSceneName = "DebugBattle";
+    [SerializeField] private GameObject debugBattleButton;
 
     private bool isLoading;
 
+    private static bool IsAvailable => Application.isEditor || Debug.isDebugBuild;
+
+    private void Awake()
+    {
+        if (debugBattleButton != null)
+            debugBattleButton.SetActive(IsAvailable);
+    }
+
     public async void LoadDebugBattle()
     {
-        if (!Debug.isDebugBuild && !Application.isEditor) return;
+        if (!IsAvailable) return;
         if (isLoading)
             return;
 

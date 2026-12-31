@@ -3042,6 +3042,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   debugBattleSceneName: DebugBattle
+  debugBattleButton: {fileID: 900000202}
 --- !u!1 &900000202
 GameObject:
   m_ObjectHideFlags: 0
