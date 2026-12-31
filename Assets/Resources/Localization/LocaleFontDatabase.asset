@@ -26,10 +26,10 @@ MonoBehaviour:
     defaultFont: {fileID: 11400000, guid: daaab3e749be284488ae0ba04eff9770, type: 2}
     roleFonts: []
   - localeCode: zh-Hans
-    defaultFont: {fileID: 11400000, guid: 48aa939b7a788574fb5c8ca4a89cd40c, type: 2}
+    defaultFont: {fileID: 11400000, guid: 8c471ccf0d4ec5d4890f8dd37f0ef24c, type: 2}
     roleFonts: []
   - localeCode: zh-Hant
-    defaultFont: {fileID: 11400000, guid: 239ed67f0b574d64fa120c44657172a5, type: 2}
+    defaultFont: {fileID: 11400000, guid: d45f88385555d464da8c42bc6c78434b, type: 2}
     roleFonts: []
   commonNumberFont: {fileID: 11400000, guid: c2055745db82a15418a5dd0f06fbd6be, type: 2}
   sourceFontRoles: []
