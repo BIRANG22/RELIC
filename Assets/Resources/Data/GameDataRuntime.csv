@@ -932,23 +932,23 @@ Relic_P_080,망자의 관,E_Kill_Enemy_Mana_Recovery,3,1,적을 처치하면 마
 연성제 ID,이름,레어도,효과ID,수치계수,효과설명,조합1,조합2,조합3
 CompoundId,Name,Rarity,EffectIds,ValueRate,EffectDesc,MaterialId1,MaterialId2,MaterialId3
 Compound_01,맑은 물병,Common,E_Cure,10,모든 아군의 생명력을 {ValueRate1} 회복한다.,Item_001,Item_003,Item_007
-Compound_02,단단한 가루,Common,E_Armor,15,모든 아군에게 {E_Armor} {ValueRate1}를 부여한다.,Item_005,Item_007,Item_009
+Compound_02,단단한 가루,Common,E_Armor,15,모든 아군에게 {E_Armor} {ValueRate1}를 부여한다.,,,
 Compound_03,마력 플라스크,Common,E_Mana,5,모든 아군의 마나를 {ValueRate1} 회복한다.,Item_002,Item_003,Item_004
-Compound_04,응축 에테르,Common,E_Karma,2,모든 아군의 카르마를 {ValueRate1} 회복한다.,Item_004,Item_006,Item_011
-Compound_05,푸른 결정,Rare,E_Boost,2,모든 아군에게 {E_Boost} {ValueRate1}를 부여한다.,Item_003,Item_004,Item_011
-Compound_06,폭발성 분말,Rare,E_Smite,2,모든 아군에게 {E_Smite} {ValueRate1}를 부여한다.,Item_003,Item_005,Item_008
-Compound_07,신경 자극제,Rare,E_Blindside,2,모든 아군에게 {E_Blindside} {ValueRate1}를 부여한다.,Item_002,Item_006,Item_008
+Compound_04,응축 에테르,Common,E_Karma,2,모든 아군의 카르마를 {ValueRate1} 회복한다.,,,
+Compound_05,푸른 결정,Rare,E_Boost,2,모든 아군에게 {E_Boost} {ValueRate1}를 부여한다.,Item_004,Item_006,Item_011
+Compound_06,폭발성 분말,Rare,E_Smite,2,모든 아군에게 {E_Smite} {ValueRate1}를 부여한다.,,,
+Compound_07,신경 자극제,Rare,E_Blindside,2,모든 아군에게 {E_Blindside} {ValueRate1}를 부여한다.,,,
 Compound_08,탄성 캡슐,Rare,E_Elasticity,3,모든 아군에게 {E_Elasticity} {ValueRate1}을 부여한다.,Item_002,Item_008,Item_009
-Compound_09,붉은 혈청,Rare,E_Lifesteal,3,모든 아군에게 {E_Lifesteal} {ValueRate1}을 부여한다.,Item_001,Item_004,Item_010
-Compound_10,가시 포자,Rare,E_Ward,3,모든 아군에게 {E_Ward} {ValueRate1}을 부여한다.,Item_001,Item_005,Item_006
-Compound_11,검붉은 알약,Epic,E_Grit,2,모든 아군에게 {E_Grit} {ValueRate1}를 부여한다.,Item_003,Item_010,Item_011
-Compound_12,각성제,Epic,E_Swift,2,모든 아군에게 {E_Swift} {ValueRate1}를 부여한다.,Item_002,Item_008,Item_011
-Compound_13,아드레날린,Epic,E_Strength,1,모든 아군에게 {E_Strength} {ValueRate1}을 부여한다.,Item_003,Item_007,Item_010
-Compound_14,경화제 앰플,Epic,E_Hardening,1,모든 아군에게 {E_Hardening} {ValueRate1}을 부여한다.,Item_005,Item_006,Item_010
-Compound_15,중화제,Epic,E_RemoveFirstDebuff,1,모든 아군이 보유한 첫 번째 디버프 {ValueRate1}종을 제거한다.,Item_001,Item_004,Item_011
-Compound_16,백색 정수,Unique,E_Invulnerable,1,모든 아군에게 {E_Invulnerable} {ValueRate1}을 부여한다.,Item_004,Item_011,Item_012
+Compound_09,붉은 혈청,Rare,E_Lifesteal,3,모든 아군에게 {E_Lifesteal} {ValueRate1}을 부여한다.,,,
+Compound_10,가시 포자,Rare,E_Ward,3,모든 아군에게 {E_Ward} {ValueRate1}을 부여한다.,,,
+Compound_11,검붉은 알약,Epic,E_Grit,2,모든 아군에게 {E_Grit} {ValueRate1}를 부여한다.,Item_005,Item_007,Item_013
+Compound_12,각성제,Epic,E_Swift,2,모든 아군에게 {E_Swift} {ValueRate1}를 부여한다.,,,
+Compound_13,아드레날린,Epic,E_Strength,1,모든 아군에게 {E_Strength} {ValueRate1}을 부여한다.,,,
+Compound_14,경화제 앰플,Epic,E_Hardening,1,모든 아군에게 {E_Hardening} {ValueRate1}을 부여한다.,,,
+Compound_15,중화제,Epic,E_RemoveFirstDebuff,1,모든 아군이 보유한 첫 번째 디버프 {ValueRate1}종을 제거한다.,,,
+Compound_16,백색 정수,Unique,E_Invulnerable,1,모든 아군에게 {E_Invulnerable} {ValueRate1}을 부여한다.,,,
 Compound_17,보호막 젤,Unique,E_ReduceErosion,30,침식도를 {ValueRate1} 감소시킨다.,Item_001,Item_010,Item_012
-Compound_18,생명의 씨앗,Unique,E_Revive,30,전투불능 상태인 모든 아군을 최대 생명력의 {ValueRate1}%로 부활시킨다.,Item_002,Item_011,Item_012
+Compound_18,생명의 씨앗,Unique,E_Revive,30,전투불능 상태인 모든 아군을 최대 생명력의 {ValueRate1}%로 부활시킨다.,,,
 
 
 # Item
