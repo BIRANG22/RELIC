@@ -432,8 +432,8 @@ public partial class OptionPanelUI : MonoBehaviour
     {
         if (pendingLanguage != null)
         {
-            PlayerPrefs.SetString(GameLocalization.SelectedLanguagePreferenceKey, pendingLanguage.Identifier.Code);
-            PlayerPrefs.Save();
+            CloudPreferences.Options.SetString(GameLocalization.SelectedLanguagePreferenceKey, pendingLanguage.Identifier.Code);
+            CloudPreferences.Options.Save();
             languageBeforePreview = null;
         }
         if (BattlePresentationSpeedSettings.PreviewIndex is int speed)

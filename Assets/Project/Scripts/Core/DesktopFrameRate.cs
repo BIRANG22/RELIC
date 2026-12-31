@@ -14,7 +14,7 @@ internal static class DesktopFrameRate
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Initialize()
     {
-        Current = Validate(PlayerPrefs.GetInt(PreferenceKey, DefaultFps));
+        Current = Validate(CloudPreferences.Options.GetInt(PreferenceKey, DefaultFps));
         QualitySettings.vSyncCount = 0;
         // Keep one subscription even when the Editor skips domain reload.
         Application.focusChanged -= ApplyLimit;
@@ -31,8 +31,8 @@ internal static class DesktopFrameRate
     internal static void Save(int fps)
     {
         Current = Validate(fps);
-        PlayerPrefs.SetInt(PreferenceKey, Current);
-        PlayerPrefs.Save();
+        CloudPreferences.Options.SetInt(PreferenceKey, Current);
+        CloudPreferences.Options.Save();
 #if UNITY_STANDALONE || UNITY_EDITOR
         ApplyLimit(Application.isFocused);
 #endif

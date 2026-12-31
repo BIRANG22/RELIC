@@ -84,9 +84,9 @@ public class Bootstrap : MonoBehaviour
     {
         yield return LocalizationSettings.InitializationOperation;
 
-        string savedLanguageCode = PlayerPrefs.GetString(
+        string savedLanguageCode = CloudPreferences.Options.GetString(
             GameLocalization.SelectedLanguagePreferenceKey,
-            PlayerPrefs.GetString(LegacyOptionLanguagePreferenceKey, defaultLanguageCode));
+            CloudPreferences.Options.GetString(LegacyOptionLanguagePreferenceKey, defaultLanguageCode));
 
         var locales = LocalizationSettings.AvailableLocales.Locales;
         foreach (var locale in locales)

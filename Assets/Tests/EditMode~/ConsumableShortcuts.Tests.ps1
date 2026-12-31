@@ -10,13 +10,13 @@ using System;
 using System.Collections.Generic;
 using B = BattleKeyboardShortcutBindings;
 public enum KeyCode { None,F,G,Z,Q,W,E,R,Alpha0,Alpha1,Alpha2,Alpha3,Alpha9=30,Keypad0,Keypad9=41,A,D,Space,F1,F2,F3,F4,LeftControl,RightControl,LeftShift,RightShift,LeftAlt,RightAlt,Return,Mouse1,Mouse2 }
-static class PlayerPrefs {
+static class CloudPreferences { public static class Options {
     static readonly Dictionary<string,int> values = new();
     public static int GetInt(string k,int fallback) => values.TryGetValue(k,out int v) ? v : fallback;
     public static void SetInt(string k,int v) => values[k]=v;
     public static void DeleteKey(string k) => values.Remove(k);
     public static void Save() {}
-}
+} }
 $bindings
 public static class ConsumableCheck {
     $getKey
@@ -40,7 +40,7 @@ public static class ConsumableCheck {
             B.Set(action,KeyCode.Q);
             if(keys[i]!=KeyCode.Q || !B.IsDuplicate(action) || !B.IsDuplicate(BattleShortcutAction.Skill01))
                 throw new Exception("conflict or refresh");
-            if(PlayerPrefs.GetInt(B.GetPreferenceKey(action),-1)!=(int)KeyCode.Q || !B.HasCustomBindings())
+            if(CloudPreferences.Options.GetInt(B.GetPreferenceKey(action),-1)!=(int)KeyCode.Q || !B.HasCustomBindings())
                 throw new Exception("save");
         }
         B.ResetAll();

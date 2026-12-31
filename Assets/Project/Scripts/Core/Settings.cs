@@ -11,19 +11,19 @@ public class Settings : Singleton<Settings>
     {
         OnboardingToggleDefaults.EnsureInitialized();
 
-        MasterVolume = PlayerPrefs.GetFloat("MasterVolume", 1f);
-        BGMVolume = PlayerPrefs.GetFloat("BGMVolume", 0.5f);
-        SFXVolume = PlayerPrefs.GetFloat("SFXVolume", 0.5f);
-        Brightness = Mathf.Clamp01(PlayerPrefs.GetFloat("Brightness", 0.5f));
+        MasterVolume = CloudPreferences.Options.GetFloat("MasterVolume", 1f);
+        BGMVolume = CloudPreferences.Options.GetFloat("BGMVolume", 0.5f);
+        SFXVolume = CloudPreferences.Options.GetFloat("SFXVolume", 0.5f);
+        Brightness = Mathf.Clamp01(CloudPreferences.Options.GetFloat("Brightness", 0.5f));
     }
 
     public void Save()
     {
-        PlayerPrefs.SetFloat("MasterVolume", MasterVolume);
-        PlayerPrefs.SetFloat("BGMVolume", BGMVolume);
-        PlayerPrefs.SetFloat("SFXVolume", SFXVolume);
-        PlayerPrefs.SetFloat("Brightness", Mathf.Clamp01(Brightness));
-        PlayerPrefs.Save();
+        CloudPreferences.Options.SetFloat("MasterVolume", MasterVolume);
+        CloudPreferences.Options.SetFloat("BGMVolume", BGMVolume);
+        CloudPreferences.Options.SetFloat("SFXVolume", SFXVolume);
+        CloudPreferences.Options.SetFloat("Brightness", Mathf.Clamp01(Brightness));
+        CloudPreferences.Options.Save();
     }
 }
 
@@ -38,7 +38,7 @@ public static class OnboardingToggleDefaults
     /// </summary>
     public static void EnsureInitialized()
     {
-        int appliedVersion = PlayerPrefs.GetInt(DefaultsVersionPrefsKey, 0);
+        int appliedVersion = CloudPreferences.Profile.GetInt(DefaultsVersionPrefsKey, 0);
         if (appliedVersion >= CurrentDefaultsVersion)
             return;
 
@@ -47,8 +47,8 @@ public static class OnboardingToggleDefaults
         if (appliedVersion < 3)
             TutorialSettings.SetShouldPlayTutorial(true);
 
-        PlayerPrefs.SetInt(DefaultsVersionPrefsKey, CurrentDefaultsVersion);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.SetInt(DefaultsVersionPrefsKey, CurrentDefaultsVersion);
+        CloudPreferences.Profile.Save();
     }
 }
 
@@ -56,46 +56,46 @@ public static class TutorialSettings
 {
     public const string TutorialSeenPrefsKey = "Dustium.TutorialSeen";
     private const string BattleGuideHandledKey = "Dustium.BattleGuideHandled";
-    public static bool BattleGuideHandled => PlayerPrefs.GetInt(BattleGuideHandledKey, 0) == 1;
+    public static bool BattleGuideHandled => CloudPreferences.Profile.GetInt(BattleGuideHandledKey, 0) == 1;
 
     public static void MarkBattleGuideHandled()
     {
         if (BattleGuideHandled) return;
-        PlayerPrefs.SetInt(BattleGuideHandledKey, 1);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.SetInt(BattleGuideHandledKey, 1);
+        CloudPreferences.Profile.Save();
     }
 
     public static void ResetBattleGuide()
     {
-        PlayerPrefs.DeleteKey(BattleGuideHandledKey);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.DeleteKey(BattleGuideHandledKey);
+        CloudPreferences.Profile.Save();
     }
 
 
     // This is independent from the replayable tutorial setting.
     private const string FirstCompletionExperienceClaimedKey = "Dustium.TutorialFirstCompletionExperienceClaimed";
     public static bool HasClaimedFirstCompletionExperience =>
-        PlayerPrefs.GetInt(FirstCompletionExperienceClaimedKey, 0) == 1;
+        CloudPreferences.Profile.GetInt(FirstCompletionExperienceClaimedKey, 0) == 1;
 
     public static void MarkFirstCompletionExperienceClaimed()
     {
-        PlayerPrefs.SetInt(FirstCompletionExperienceClaimedKey, 1);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.SetInt(FirstCompletionExperienceClaimedKey, 1);
+        CloudPreferences.Profile.Save();
     }
 
 
     // Reset only when all progress is explicitly cleared by the debug shortcut.
     public static void ResetFirstCompletionExperienceClaimed()
     {
-        PlayerPrefs.DeleteKey(FirstCompletionExperienceClaimedKey);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.DeleteKey(FirstCompletionExperienceClaimedKey);
+        CloudPreferences.Profile.Save();
     }
 
     private const int SeenValue = 1;
     private const int NotSeenValue = 0;
 
     public static bool HasSeenTutorial =>
-        PlayerPrefs.GetInt(TutorialSeenPrefsKey, NotSeenValue) == SeenValue;
+        CloudPreferences.Profile.GetInt(TutorialSeenPrefsKey, NotSeenValue) == SeenValue;
 
     /// <summary>
     /// ON이면 다음 게임 시작에서 전체 튜토리얼을 진행합니다.
@@ -105,22 +105,22 @@ public static class TutorialSettings
 
     public static void SetShouldPlayTutorial(bool shouldPlayTutorial)
     {
-        PlayerPrefs.SetInt(
+        CloudPreferences.Profile.SetInt(
             TutorialSeenPrefsKey,
             shouldPlayTutorial ? NotSeenValue : SeenValue);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.Save();
     }
 
     public static void MarkTutorialSeen()
     {
-        PlayerPrefs.SetInt(TutorialSeenPrefsKey, SeenValue);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.SetInt(TutorialSeenPrefsKey, SeenValue);
+        CloudPreferences.Profile.Save();
     }
 
     public static void ResetTutorialSeenState()
     {
-        PlayerPrefs.SetInt(TutorialSeenPrefsKey, NotSeenValue);
-        PlayerPrefs.Save();
+        CloudPreferences.Profile.SetInt(TutorialSeenPrefsKey, NotSeenValue);
+        CloudPreferences.Profile.Save();
     }
 
     // 기존 호출부 호환용입니다. 이제 의미는 "전체 튜토리얼을 다음 시작에 진행할지"입니다.

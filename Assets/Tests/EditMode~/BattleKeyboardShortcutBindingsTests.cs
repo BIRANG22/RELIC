@@ -7,14 +7,14 @@ public class BattleKeyboardShortcutBindingsTests
     public void SetUp()
     {
         foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
-            PlayerPrefs.DeleteKey(BattleKeyboardShortcutBindings.GetPreferenceKey(action));
+            CloudPreferences.Options.DeleteKey(BattleKeyboardShortcutBindings.GetPreferenceKey(action));
     }
 
     [TearDown]
     public void TearDown()
     {
         foreach (BattleShortcutAction action in System.Enum.GetValues(typeof(BattleShortcutAction)))
-            PlayerPrefs.DeleteKey(BattleKeyboardShortcutBindings.GetPreferenceKey(action));
+            CloudPreferences.Options.DeleteKey(BattleKeyboardShortcutBindings.GetPreferenceKey(action));
     }
 
     [TestCase(BattleShortcutAction.Move, KeyCode.F)]
@@ -74,7 +74,7 @@ public class BattleKeyboardShortcutBindingsTests
     [Test]
     public void Get_WithInvalidStoredValue_ReturnsDefault()
     {
-        PlayerPrefs.SetInt(
+        CloudPreferences.Options.SetInt(
             BattleKeyboardShortcutBindings.GetPreferenceKey(BattleShortcutAction.Move),
             int.MaxValue);
 
