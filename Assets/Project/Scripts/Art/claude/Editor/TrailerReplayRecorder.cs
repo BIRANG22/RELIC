@@ -45,6 +45,7 @@ public static class TrailerReplayRecorder
     private static string[] roomMapIds;
     private static float nextTilt;
     private static bool tiltUsed;
+    private static bool hideText;
     private static string backgroundId;
     private static int? mapSeed;
     private static int karma;
@@ -92,6 +93,16 @@ public static class TrailerReplayRecorder
         PlayerPrefs.SetString(languageKey, language);
         PlayerPrefs.SetFloat(BgmKey, 0f);
         PlayerPrefs.Save();
+
+        // 언어와 배경음은 relic-settings.json에서 읽습니다. 세이브와 함께 백업되고 플레이가 끝나면 복원됩니다.
+        string settingsPath = Path.Combine(Application.persistentDataPath, "relic-settings.json");
+        if (File.Exists(settingsPath))
+        {
+            var settings = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(settingsPath));
+            settings[languageKey] = language;
+            settings[BgmKey] = 0f;
+            File.WriteAllText(settingsPath, settings.ToString());
+        }
 
         File.WriteAllText(LogPath, $"language={language} seed={randomSeed} battleSpeed={BattlePresentationSpeedSettings.CurrentDisplayMultiplier}\n");
         SessionState.SetBool(KeyPrefix + "Active", true);
@@ -186,7 +197,7 @@ public static class TrailerReplayRecorder
         lastFrame = recordStartFrame = -1;
         turnWasBusy = finishing = false;
         nextTilt = 1f;
-        tiltUsed = false;
+        tiltUsed = hideText = false;
         roomMapIds = null;
         backgroundId = null;
         mapSeed = null;
@@ -223,6 +234,8 @@ public static class TrailerReplayRecorder
         {
             IsolateFromRealMouse();
             FixScreenTilt();
+            if (hideText)
+                HideLanguageText();
             if (waitFrames > 0)
             {
                 waitFrames--;
@@ -396,6 +409,50 @@ public static class TrailerReplayRecorder
             case "turn":
                 turnWasBusy = false;
                 Find<BattleTurnExecutor>().ExecuteTurn();
+                return true;
+            case "slotat": // slotat 3 (타임라인의 세 번째 슬롯을 고릅니다)
+                Find<BattleTimelineController>().SelectTimelineSlotFromNetwork(int.Parse(step[1]) - 1, false, false);
+                return true;
+            case "cancel": // 마지막으로 예약한 행동을 취소합니다.
+                Call(Find<BattleCharacterPanelUI>(), "OnCancelButtonClicked");
+                return true;
+            case "hovercell": // hovercell 3 3 (칸에 마우스를 올립니다)
+                Call(FindCell(int.Parse(step[1]), int.Parse(step[2])), "OnMouseEnter");
+                return true;
+            case "path": // path 1 0 (이동 경로를 한 칸 이어 그립니다)
+                Call(Find<PlayerSkillReservationController>(), "HandleGamepadMovePath",
+                    new Vector2Int(int.Parse(step[1]), int.Parse(step[2])), false);
+                return true;
+            case "pathend": // 그린 경로로 이동을 예약합니다.
+                Call(Find<PlayerSkillReservationController>(), "HandleGamepadMovePath", Vector2Int.zero, true);
+                return true;
+            case "monster": // monster 1 (몬스터를 눌러 정보를 봅니다)
+                FindMonster(int.Parse(step[1])).SelectForInfoFromTimeline();
+                return true;
+            case "action": // action 2 on (타임라인에서 왼쪽부터 두 번째 몬스터 행동에 마우스를 올려 범위를 봅니다)
+                Hover<BattleTimelineMonsterHoverTarget>(int.Parse(step[1]), step[2] == "on");
+                return true;
+            case "monsterskill": // monsterskill 2 on (몬스터 정보의 두 번째 행동에 마우스를 올려 설명을 봅니다)
+                Hover<BattleHudMonsterSkillIcon>(int.Parse(step[1]), step[2] == "on");
+                // 설명 창은 실제 마우스가 아이콘 위에 없으면 스스로 닫히므로, 보는 동안만 멈춰 둡니다.
+                foreach (BattleHudMonsterSkillTooltip tooltip in UnityEngine.Object.FindObjectsByType<BattleHudMonsterSkillTooltip>(FindObjectsSortMode.None))
+                {
+                    tooltip.enabled = step[2] != "on";
+                    tooltip.GetComponent<CanvasGroup>().alpha = step[2] == "on" ? 1f : 0f;
+                }
+                return true;
+            case "status": // status 1 on (몬스터에 마우스를 올려 상태 효과 설명을 봅니다)
+                Call(FindMonster(int.Parse(step[1])), step[2] == "on" ? "OnMouseEnter" : "OnMouseExit");
+                Call(FindMonster(int.Parse(step[1])), step[2] == "on" ? "ShowStatusHoverTooltip" : "HideStatusHoverTooltip");
+                return true;
+            case "partystatus": // partystatus on (용병 전체의 상태 효과 설명을 봅니다)
+                Call(Find<BattleCharacterPanelUI>(), "SetGamepadStatusPreview", step[1] == "on");
+                return true;
+            case "hidetext": // 언어가 드러나는 글자와 키보드 안내를 숨깁니다. 숫자는 남깁니다.
+                hideText = true;
+                return true;
+            case "where": // 칸, 유닛, 버튼의 화면 위치를 1920x1080 기준으로 기록합니다.
+                LogScreenPositions();
                 return true;
             case "nextturn":
                 BattleTurnExecutor executor = Find<BattleTurnExecutor>();
@@ -608,18 +665,73 @@ public static class TrailerReplayRecorder
 
     private static void ClickCell(int x, int y)
     {
+        GridCell cell = FindCell(x, y);
+        Call(cell, "OnMouseEnter");
+        Call(cell, "OnMouseDown");
+        Call(cell, "OnMouseUp");
+        Call(cell, "OnMouseExit");
+    }
+
+    private static GridCell FindCell(int x, int y)
+    {
         foreach (GridCell cell in UnityEngine.Object.FindObjectsByType<GridCell>(FindObjectsSortMode.None))
-        {
-            if (cell.X != x || cell.Y != y)
-                continue;
-            Call(cell, "OnMouseEnter");
-            Call(cell, "OnMouseDown");
-            Call(cell, "OnMouseUp");
-            Call(cell, "OnMouseExit");
-            return;
-        }
+            if (cell.X == x && cell.Y == y)
+                return cell;
 
         throw new InvalidOperationException($"칸을 찾지 못했습니다: {x},{y}");
+    }
+
+    private static void Hover<TTarget>(int order, bool enter) where TTarget : Component
+    {
+        var targets = new List<TTarget>();
+        foreach (TTarget target in UnityEngine.Object.FindObjectsByType<TTarget>(FindObjectsSortMode.None))
+            if (!(target is BattleTimelineMonsterHoverTarget) || !string.IsNullOrEmpty((string)target.GetType()
+                    .GetField("monsterRuntimeId", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target)))
+                targets.Add(target);
+        targets.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+        var pointer = new PointerEventData(EventSystem.current);
+        if (enter)
+            ExecuteEvents.Execute(targets[order - 1].gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+        else
+            ExecuteEvents.Execute(targets[order - 1].gameObject, pointer, ExecuteEvents.pointerExitHandler);
+    }
+
+    private static MonsterUnit FindMonster(int order)
+    {
+        // 블롭, 머크처럼 이름이 달라도 생성된 순서로 고릅니다.
+        MonsterUnit[] units = UnityEngine.Object.FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None);
+        Array.Sort(units, (a, b) => string.CompareOrdinal(
+            a.name.Substring(a.name.Length - 4), b.name.Substring(b.name.Length - 4)));
+        return units[order - 1];
+    }
+
+    private static void HideLanguageText()
+    {
+        foreach (TMPro.TMP_Text label in UnityEngine.Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None))
+            if (label.enabled && label.text != null &&
+                System.Text.RegularExpressions.Regex.IsMatch(label.text.Trim(), "[\uAC00-\uD7A3]|^(Space|TURN.*|[A-HJ-UWYZ])$"))
+                label.enabled = false;
+    }
+
+    private static void LogScreenPositions()
+    {
+        Camera main = Camera.main;
+        float scale = 1080f / Screen.height;
+        string Format(Vector2 point) => $"({point.x * scale:F0},{1080f - point.y * scale:F0})";
+        foreach (GridCell cell in UnityEngine.Object.FindObjectsByType<GridCell>(FindObjectsSortMode.InstanceID))
+            Log($"  at cell {cell.X},{cell.Y} {Format(main.WorldToScreenPoint(cell.transform.position))}");
+        foreach (MonsterUnit unit in UnityEngine.Object.FindObjectsByType<MonsterUnit>(FindObjectsSortMode.InstanceID))
+            Log($"  at monster {unit.name} {Format(main.WorldToScreenPoint(unit.transform.position))}");
+        foreach (Button button in UnityEngine.Object.FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+        {
+            Canvas canvas = button.GetComponentInParent<Canvas>();
+            if (canvas == null)
+                continue;
+            var rect = (RectTransform)button.transform;
+            Camera camera = canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+            Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center));
+            Log($"  at button {button.transform.parent.name}/{button.name} {Format(point)}");
+        }
     }
 
     /// <summary>장착하지 않은 스킬도 타임라인에 예약합니다. 자원은 가득 채웁니다. 스킬 연출 확인용입니다.</summary>
