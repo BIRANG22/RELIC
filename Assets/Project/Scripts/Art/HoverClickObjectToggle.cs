@@ -32,6 +32,8 @@ public class HoverClickObjectToggle : MonoBehaviour,
     [SerializeField] private bool useAnimatedFeedback;
     [SerializeField] private Selectable feedbackSource;
     [SerializeField] private Graphic feedbackLabel;
+    [SerializeField] private Graphic hoverBackground;
+    private Color restingBackground;
     [SerializeField] private Color disabledLabelColor = new Color(0.5f, 0.5f, 0.5f);
     [SerializeField] private bool allowHoverOverMenu;
     [SerializeField] private bool animatePointerClick = true;
@@ -50,6 +52,8 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
     private void Awake()
     {
+        if (hoverBackground != null)
+            restingBackground = hoverBackground.color;
         if (useAnimatedFeedback)
         {
             baseScale = transform.localScale;
@@ -255,6 +259,8 @@ public class HoverClickObjectToggle : MonoBehaviour,
     private void SetHoverOpacity(float opacity)
     {
         hoverOpacity = opacity;
+        if (hoverBackground != null)
+            hoverBackground.color = BackgroundTint(restingBackground, hoverBackground.color.a, opacity);
         if (targetObjects == null && hideObjects == null)
             return;
 
@@ -269,6 +275,13 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
         if (!visible)
             SetTargetsActive(false);
+    }
+
+    internal static Color BackgroundTint(Color resting, float alpha, float opacity)
+    {
+        Color tint = Color.Lerp(resting, new Color32(0x10, 0x12, 0x1A, 255), opacity);
+        tint.a = alpha;
+        return tint;
     }
 
     private void SetTargetsActive(bool active)
