@@ -114,7 +114,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
     [SerializeField] private CharacterReferences[] characters = new CharacterReferences[3];
 
     private readonly CharacterEntry[] entries = new CharacterEntry[3];
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects { get; private set; } = true;
     private UnitStatusEffectTooltipUI rewardItemEffectTooltip;
     private string displayedRewardEffectDescription;
     private Matrix4x4 rewardEffectAnchorMatrix;
@@ -457,7 +457,7 @@ public sealed class BattleRewardRelicPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
-        ShowingGamepadEffects = false;
+        ShowingGamepadEffects = true;
         HideRewardItemEffectTooltips();
         ResetItemIntro();
         RestoreRarityColorImage();

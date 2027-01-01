@@ -42,6 +42,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     [SerializeField, Min(0f)] private float dustiumSoundFadeDuration = 0.45f;
     [Header("Report Layout")]
     [SerializeField] private BattleBagItemSlotUI iconSlotPrefab;
+    [SerializeField] private GameObject erosionLevelPrefab;
     [SerializeField] private RectTransform hardModeSlotRoot;
     [SerializeField] private RectTransform acquiredItemSlotRoot;
     [SerializeField] private GameObject statisticsOverlayRoot;
@@ -78,7 +79,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     private bool tutorialFirstClearBonusApplied;
     private float researchRewardMultiplier = 1f;
     private BattleStageClearExperienceContext experienceContext = BattleStageClearExperienceContext.Empty;
-    private readonly List<BattleBagItemSlotUI> hardModeSlots = new();
+    private readonly List<RectTransform> hardModeSlots = new();
     private readonly List<BattleBagItemSlotUI> acquiredItemSlots = new();
     private readonly Dictionary<Image, Color> acquiredSlotOriginalColors = new();
     private static readonly Color EmptyAcquiredSlotBackColor = new Color32(0x11, 0x11, 0x11, 0xFF);
@@ -572,9 +573,9 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         PositionSlotName(source);
     }
 
-    private static void FindHoveredNamedSlot(
-        List<BattleBagItemSlotUI> slots, List<string> names,
-        ref RectTransform source, ref string displayName)
+    private static void FindHoveredNamedSlot<T>(
+        List<T> slots, List<string> names,
+        ref RectTransform source, ref string displayName) where T : Component
     {
         if (slots == null || names == null)
             return;
@@ -583,12 +584,12 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         // 이전 슬롯의 이름을 계속 표시하지 않도록 매 프레임 현재 포인터에 맞는 슬롯을 다시 선택합니다.
         for (int i = 0; i < slots.Count && i < names.Count; i++)
         {
-            BattleBagItemSlotUI slot = slots[i];
+            T slot = slots[i];
             if (slot == null || !slot.gameObject.activeInHierarchy ||
                 string.IsNullOrWhiteSpace(names[i]))
                 continue;
 
-            RectTransform slotRect = slot.RectTransform;
+            RectTransform slotRect = slot.transform as RectTransform;
             if (slotRect == null)
                 continue;
 
@@ -935,32 +936,38 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     {
         // Continue skips the lobby transition, so restore the catalog sprite cache explicitly.
         ErosionDifficultyCatalogUI.PrepareLoadedCatalogIconCacheForBattleStart();
-        EnsureSlotCount(hardModeSlots, hardModeSlotRoot, maxHardModeSlots, "HardModeSlot");
         erosionSlotNames.Clear();
         IReadOnlyList<string> ids = runtime?.SelectedErosionDifficultyIds;
         int visibleCount = Mathf.Min(ids?.Count ?? 0, maxHardModeSlots);
+        while (hardModeSlotRoot != null && erosionLevelPrefab != null && hardModeSlots.Count < visibleCount)
+        {
+            GameObject item = Instantiate(erosionLevelPrefab, hardModeSlotRoot, false);
+            item.name = $"HardModeSlot_{hardModeSlots.Count}";
+            CanvasGroup group = item.GetComponent<CanvasGroup>() ?? item.AddComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            hardModeSlots.Add((RectTransform)item.transform);
+        }
         bool hasSelection = false;
         for (int i = 0; i < hardModeSlots.Count; i++)
         {
-            BattleBagItemSlotUI slot = hardModeSlots[i];
-            // 결과 화면의 침식 슬롯은 표시 전용입니다. 프리팹의 호버 연출과 SFX가 실행되지 않도록 레이캐스트를 차단합니다.
-            CanvasGroup displayOnlyCanvasGroup = slot.GetComponent<CanvasGroup>();
-            if (displayOnlyCanvasGroup == null)
-                displayOnlyCanvasGroup = slot.gameObject.AddComponent<CanvasGroup>();
-            displayOnlyCanvasGroup.interactable = false;
-            displayOnlyCanvasGroup.blocksRaycasts = false;
+            RectTransform slot = hardModeSlots[i];
             bool visible = i < visibleCount && !string.IsNullOrWhiteSpace(ids[i]);
             slot.gameObject.SetActive(visible);
             if (!visible)
                 continue;
 
             hasSelection = true;
-            Transform selectedValueRoot = slot.transform.Find("Value");
-            if (selectedValueRoot != null)
-                selectedValueRoot.gameObject.SetActive(true);
             string id = ids[i].Trim();
             ErosionData data = ResolveErosionData(id);
-            slot.SetupDisplayIcon(ResolveErosionIcon(data), FormatErosionTier(data?.Tier ?? 0));
+            BattleErosionSelectedLevelsUI.BindTierLabel(slot, data);
+            Image icon = slot.Find("Icon")?.GetComponent<Image>();
+            if (icon != null)
+            {
+                icon.sprite = ResolveErosionIcon(data);
+                icon.enabled = icon.sprite != null;
+                icon.preserveAspect = true;
+            }
             while (erosionSlotNames.Count <= i)
                 erosionSlotNames.Add(string.Empty);
             erosionSlotNames[i] = data != null ? GameDataLocalization.ErosionName(data) : string.Empty;
@@ -973,7 +980,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     private void ApplyAcquiredItemSlots(ExplorationResultData value)
     {
         // Always show exactly eight bag slots. Their layout is controlled by the parent Layout Group.
-        EnsureSlotCount(acquiredItemSlots, acquiredItemSlotRoot, AcquiredItemSlotCount, "AcquiredItemSlot");
+        EnsureAcquiredItemSlots();
         // 결과 화면에서는 퀘스트 아이템도 함께 표시하되 가방 정산 데이터는 변경하지 않습니다.
         List<string> displayIds = new List<string>();
         if (value?.QuestRewardItemIds != null)
@@ -1085,19 +1092,15 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         image.color = empty ? emptyColor : original;
     }
 
-    private void EnsureSlotCount(
-        List<BattleBagItemSlotUI> slots,
-        RectTransform root,
-        int count,
-        string slotName)
+    private void EnsureAcquiredItemSlots()
     {
-        if (root == null || iconSlotPrefab == null)
+        if (acquiredItemSlotRoot == null || iconSlotPrefab == null)
             return;
 
-        while (slots.Count < count)
+        while (acquiredItemSlots.Count < AcquiredItemSlotCount)
         {
-            BattleBagItemSlotUI slot = Instantiate(iconSlotPrefab, root, false);
-            slot.name = $"{slotName}_{slots.Count}";
+            BattleBagItemSlotUI slot = Instantiate(iconSlotPrefab, acquiredItemSlotRoot, false);
+            slot.name = $"AcquiredItemSlot_{acquiredItemSlots.Count}";
             RectTransform rect = slot.RectTransform;
             if (rect != null)
             {
@@ -1105,13 +1108,8 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
                 rect.anchorMax = new Vector2(0f, 0.5f);
                 rect.pivot = new Vector2(0f, 0.5f);
             }
-            slots.Add(slot);
-            // Leave room for the font ascender and descender on report tier labels.
-            if (ReferenceEquals(slots, hardModeSlots) &&
-                FindChildRecursive(slot.transform, "ValueText") is RectTransform tierLabel)
-                tierLabel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(25f, tierLabel.rect.height));
-            if (ReferenceEquals(slots, acquiredItemSlots))
-                CacheAcquiredSlotImageColor(slot.transform, "Back");
+            acquiredItemSlots.Add(slot);
+            CacheAcquiredSlotImageColor(slot.transform, "Back");
         }
     }
 
@@ -1221,17 +1219,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         return score;
     }
 
-    public static string FormatErosionTier(int tier)
-    {
-        return tier switch
-        {
-            1 => "Ⅰ",
-            2 => "Ⅱ",
-            3 => "Ⅲ",
-            _ => string.Empty
-        };
-    }
-
     public void ShowStatisticsOverlay(
         ExplorationResultCharacterRowUI owner,
         string text,
@@ -1281,7 +1268,8 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             HideGamepadStatistics();
             return;
         }
-        if (!CanToggleGamepadStatistics)
+        if (!CanToggleGamepadStatistics ||
+            !System.Array.Exists(characterRows, row => row != null && row.isActiveAndEnabled && row.CurrentStatistics != null))
             return;
 
         statisticsOverlayOwner = null;

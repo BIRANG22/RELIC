@@ -220,13 +220,6 @@ public sealed class OpeningVideoPlayer : MonoBehaviour
         skipGroup.alpha = 0f;
         SetSubtitleAlpha(0f);
         SetListenerPaused(false);
-        Cursor.visible = !GamepadNavigationRouter.UsingGamepad;
-    }
-
-    private void LateUpdate()
-    {
-        if (IsPlaying && Cursor.visible)
-            Cursor.visible = false;
     }
 
     private void OnVideoEnded(VideoPlayer _) => ended = true;

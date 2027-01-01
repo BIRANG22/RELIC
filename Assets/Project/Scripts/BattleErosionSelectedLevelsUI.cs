@@ -124,7 +124,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     private bool isOpen;
     internal bool IsErosionOpen => isOpen;
     internal bool HasGamepadSlots => entries.Count > 0;
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects { get; private set; } = true;
     private int focusedIndex;
     private Entry gamepadFocus;
 
@@ -388,6 +388,14 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
         ApplyMapTab();
     }
 
+    internal static void BindTierLabel(Transform slot, ErosionData data)
+    {
+        TMP_Text label = slot.Find("Text")?.GetComponent<TMP_Text>();
+        if (label == null) return;
+        LocalizedTMPText.ProtectDynamicOwnership(label);
+        label.text = ErosionDifficultyCatalogUI.ToRomanTier(data?.Tier ?? 0);
+    }
+
     private void Show()
     {
         Bind();
@@ -420,6 +428,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
 
             GameObject item = Instantiate(erosionLevelPrefab, content, false);
             item.name = "ErosionLevel_" + data.DifficultyId;
+            if (IsLobbySelect) BindTierLabel(item.transform, data);
             item.SetActive(true);
 
             Transform iconTransform = item.transform.Find("Icon");
@@ -678,7 +687,7 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     {
         ClearGamepadFocus();
         focusedIndex = 0;
-        ShowingGamepadEffects = false;
+        ShowingGamepadEffects = true;
         HideTooltip(true);
         isOpen = false;
         RefreshBattleSelectLine();
@@ -802,6 +811,8 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
                 }
                 tooltipVisible = true;
                 erosionTooltip.gameObject.SetActive(true);
+                if (mapTooltipFrame == null)
+                    BattleTooltipSorting.Apply(erosionTooltip.gameObject);
                 // Populate after activation so fixed localizers and enable hooks cannot
                 // overwrite the selected difficulty on the first presentation.
                 DisableFixedLocalizer(tooltipName);

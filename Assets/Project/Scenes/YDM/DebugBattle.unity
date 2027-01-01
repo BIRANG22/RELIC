@@ -116966,6 +116966,7 @@ MonoBehaviour:
   dustiumSoundVolume: 1
   dustiumSoundFadeDuration: 0.45
   iconSlotPrefab: {fileID: 2047153763679250045, guid: fb218433a2e18e64ab90cc75eea796b3, type: 3}
+  erosionLevelPrefab: {fileID: 482289283924367926, guid: e51cb80b41774b60acb150070924bc21, type: 3}
   hardModeSlotRoot: {fileID: 940000000000000321}
   acquiredItemSlotRoot: {fileID: 940000000000000258}
   statisticsOverlayRoot: {fileID: 940000000000000300}

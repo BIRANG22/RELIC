@@ -58,7 +58,7 @@ internal static class LobbySlotTooltipPosition
                     items.Add(Object.Instantiate(prefab, panel, false));
 
                 UnitStatusEffectTooltipItemUI item = items[used++];
-                item.Set(new StatusEffectRuntimeData(ids[i], 1));
+                item.SetTooltip(new StatusEffectRuntimeData(ids[i], 1));
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)item.transform);
                 item.BackgroundRect.GetWorldCorners(corners);
                 item.transform.position += next - corners[3];

@@ -1971,6 +1971,35 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
     {
         if (relicGuideVisible != ShouldHighlightRelic())
             UpdateInfoEquipmentSlotGuide();
+
+        if (!IsOpen || IsTransitioning || GamepadNavigationRouter.UsingGamepad)
+            return;
+
+        // 슬롯을 다시 그리거나 스크롤해도 포인터가 움직이지 않으면 Enter가 다시 오지 않는다.
+        bool allowHover = !LobbyReadyDragHoverGate.IsDragging && !UIPanelButton.IsMenuOrGuideOpen &&
+            UIManager.Instance?.IsConfirmDialogOpen != true && UIManager.Instance?.IsOptionPanelOpen != true &&
+            UIManager.Instance?.IsRecordPanelOpen != true && !LobbyTutorialController.BlocksLobbyInput;
+        Vector2 pointer = Input.mousePosition;
+        SyncReadyInventoryHover(readyRelicContentRoot, readyRelicSlots, pointer, allowHover);
+        SyncReadyInventoryHover(readyCompoundContentRoot, readyCompoundSlots, pointer, allowHover);
+    }
+
+    internal static void SyncReadyInventoryHover(Transform content, List<BattleBagItemSlotUI> slots,
+        Vector2 pointer, bool allowHover)
+    {
+        if (content == null || !content.gameObject.activeInHierarchy) return;
+        RectTransform viewport = content.parent as RectTransform;
+        Canvas canvas = content.GetComponentInParent<Canvas>();
+        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera : null;
+        bool inside = allowHover && viewport != null &&
+            RectTransformUtility.RectangleContainsScreenPoint(viewport, pointer, camera);
+        foreach (var slot in slots)
+        {
+            if (slot == null || !slot.isActiveAndEnabled) continue;
+            slot.SetHovered(inside && slot.CanReceiveFocus &&
+                RectTransformUtility.RectangleContainsScreenPoint(slot.RectTransform, pointer, camera));
+        }
     }
 
     private void UpdateInfoEquipmentSlotGuide()
@@ -2220,7 +2249,7 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
     private void BeginReadyInventoryDrag(BattleBagItemSlotUI slot, bool isCompound, PointerEventData eventData)
     {
-        if (slot == null || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
+        if (slot == null || slot.InteractionLocked || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
             return;
 
         if (!isCompound && !CanStartRelicEquip())

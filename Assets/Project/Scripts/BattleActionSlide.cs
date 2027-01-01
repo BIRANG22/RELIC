@@ -12,8 +12,8 @@ public sealed class BattleActionSlide : MonoBehaviour
     private BattleNextNodeSelectionPanel nodePanel;
     private Graphic gradation;
     private Color normalLine;
-    // Keep ordinary actions below the modal blur at 9000.
-    private const int NormalOrder = 8998;
+    // The end-turn button uses the next order. Keep both below HUD tooltips.
+    internal const int NormalOrder = BattleTooltipSorting.HudOrder - 2;
     // Above the node presentation layer, below reward popups (9500) and menu (10000).
     private const int NodeSelectionOrder = 9100;
     private float progress;
@@ -93,5 +93,34 @@ public sealed class BattleActionSlide : MonoBehaviour
         position.x = Mathf.SmoothStep(1030f, 880f, progress) - rightExtension;
         frame.anchoredPosition = position;
         group.blocksRaycasts = show && progress > 0f;
+    }
+}
+
+internal static class BattleTooltipSorting
+{
+    // Linked effect popups use a further +20 above their source tooltip.
+    internal const int HudOrder = UIBlurBackgroundManager.SharedBlurSortingOrder - 21;
+
+    internal static int ResolveOrder(int parentOrder, int offset)
+    {
+        return Mathf.Clamp(parentOrder + offset, HudOrder, 32767);
+    }
+
+    internal static void Apply(GameObject panel, int offset = 1)
+    {
+        if (!panel.TryGetComponent(out Canvas canvas))
+            canvas = panel.AddComponent<Canvas>();
+        Canvas parent = panel.transform.parent != null
+            ? panel.transform.parent.GetComponentInParent<Canvas>(true) : null;
+        while (parent != null && !parent.overrideSorting && parent.transform.parent != null)
+        {
+            var outer = parent.transform.parent.GetComponentInParent<Canvas>(true);
+            if (outer == null) break;
+            parent = outer;
+        }
+        canvas.overrideSorting = true;
+        if (parent != null)
+            canvas.sortingLayerID = parent.sortingLayerID;
+        canvas.sortingOrder = ResolveOrder(parent != null ? parent.sortingOrder : 0, offset);
     }
 }

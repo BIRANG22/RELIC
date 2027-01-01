@@ -48,7 +48,17 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
     public string ItemId => itemId;
     public bool HasItem => !string.IsNullOrWhiteSpace(itemId);
     internal bool AllowEmptyInteraction { get; set; }
-    internal bool CanFocusEmpty => AllowEmptyInteraction && !displayOnly;
+    internal bool InteractionLocked { get; private set; }
+    internal bool CanReceiveFocus => !InteractionLocked && (HasItem || (AllowEmptyInteraction && !displayOnly));
+
+    internal void ConfigureReadyInventory(bool locked)
+    {
+        AllowEmptyInteraction = true;
+        InteractionLocked = locked;
+        if (locked) isHovered = false;
+        if (button != null) button.interactable = CanReceiveFocus;
+        SetFocusBackColor(UIHoverColor.LobbyBackHighlight);
+    }
     public int Quantity => quantity;
     public RectTransform RectTransform => transform as RectTransform;
 
@@ -185,7 +195,9 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void SetHovered(bool hovered)
     {
-        isHovered = hovered && (HasItem || CanFocusEmpty);
+        bool next = hovered && CanReceiveFocus;
+        if (isHovered == next) return;
+        isHovered = next;
         RefreshHighlight();
     }
 
@@ -217,7 +229,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
             filledRoot.SetActive(hasItem);
 
         if (button != null)
-            button.interactable = hasItem || CanFocusEmpty;
+            button.interactable = CanReceiveFocus;
 
         if (!hasItem)
         {
@@ -374,7 +386,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
         if (selectLine != null)
             selectLine.SetActive(HasItem && isSelected);
 
-        bool showGamepadFocus = !ignoreGamepadFocus && gamepadFocusIndicator != null &&
+        bool showGamepadFocus = !InteractionLocked && !ignoreGamepadFocus && gamepadFocusIndicator != null &&
             GamepadNavigationRouter.IsGamepadFocused(transform);
         if (gamepadFocusIndicator != null)
             gamepadFocusIndicator.SetActive(showGamepadFocus);
@@ -539,6 +551,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (InteractionLocked) return;
         if (LobbyReadyDragHoverGate.BlockHover(eventData)) return;
         if (UIPanelButton.IsMenuPanelOpen)
             return;
@@ -569,7 +582,7 @@ public class BattleBagItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (UIPanelButton.IsMenuPanelOpen)
+        if (InteractionLocked || UIPanelButton.IsMenuPanelOpen)
             return;
 
         // Empty slots still report a click so the bag can clear its selection.

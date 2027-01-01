@@ -3771,6 +3771,24 @@ public class BattleTimelineController : MonoBehaviour
             return false;
         }
 
+        // Inserting before a discounted memory can move the discount to this command.
+        // Check the repriced timeline before consuming effects or recording history.
+        if (BattleEquipmentEffectService.GetFirstMemoryManaDelta(command) < 0 &&
+            GetEarlierSkillCommandCount(command.UserRuntime, reserveSlots.Length - 1, null) > 1)
+        {
+            RecalculateAllReservedCosts();
+            if (!AreAllReservedCommandTotalsAffordable())
+            {
+                slot.RemoveCommandAt(slot.IndexOfCommand(command), out _);
+                command.UserRuntime.ClearReservedCosts();
+                RecalculateAllReservedCosts();
+                ShowBattleWarning(GameLocalization.Get("warning.battle.mana_insufficient"));
+                if (clearLocalSelectionOnReject)
+                    RejectPendingActionSelection();
+                return false;
+            }
+        }
+
         MergePrecedingFacingFlipIntoCommand(slot, command);
 
         BattleEquipmentEffectService.TryApplyAndConsumeSpiderWebMoveCostPenalty(command);
@@ -4841,7 +4859,8 @@ public class BattleTimelineController : MonoBehaviour
         int earlierSkillReservationCount = GetEarlierSkillCommandCount(
             command.UserRuntime,
             slotIndex,
-            command);
+            command,
+            GetPendingPlayerInsertionIndex(slotIndex));
 
         command.SetEarlierAttackReservationCount(earlierAttackReservationCount);
         command.SetEarlierSkillReservationCount(earlierSkillReservationCount);
@@ -4927,7 +4946,8 @@ public class BattleTimelineController : MonoBehaviour
     private int GetEarlierSkillCommandCount(
         CharacterRuntimeData runtime,
         int targetSlotIndex,
-        PlayerReservedCommand currentCommand)
+        PlayerReservedCommand currentCommand,
+        int insertionIndex = -1)
     {
         if (runtime == null || reserveSlots == null || reserveSlots.Length <= 0)
             return 0;
@@ -4944,12 +4964,12 @@ public class BattleTimelineController : MonoBehaviour
             for (int i = 0; i < slot.Commands.Count; i++)
             {
                 PlayerReservedCommand candidate = slot.Commands[i];
-                if (candidate == currentCommand)
+                if ((currentCommand != null && candidate == currentCommand) ||
+                    (slotIndex == targetSlotIndex && i == insertionIndex))
                     return count;
 
                 if (IsSameRuntimeCommand(runtime, candidate) &&
-                    candidate.SkillData != null &&
-                    !BattleEquipmentEffectService.IsMoveCommand(candidate))
+                    BattleEquipmentEffectService.IsRelicMemory(candidate))
                 {
                     count++;
                 }

@@ -101757,13 +101757,13 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 1
+  m_ChildAlignment: 4
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 80, y: 80}
-  m_Spacing: {x: 15, y: 15}
+  m_CellSize: {x: 65, y: 65}
+  m_Spacing: {x: 10, y: 10}
   m_Constraint: 1
-  m_ConstraintCount: 6
+  m_ConstraintCount: 7
 --- !u!1 &1464280553
 GameObject:
   m_ObjectHideFlags: 0
@@ -116899,6 +116899,7 @@ MonoBehaviour:
   dustiumSoundVolume: 1
   dustiumSoundFadeDuration: 0.45
   iconSlotPrefab: {fileID: 2047153763679250045, guid: fb218433a2e18e64ab90cc75eea796b3, type: 3}
+  erosionLevelPrefab: {fileID: 482289283924367926, guid: e51cb80b41774b60acb150070924bc21, type: 3}
   hardModeSlotRoot: {fileID: 940000000000000321}
   acquiredItemSlotRoot: {fileID: 940000000000000258}
   statisticsOverlayRoot: {fileID: 940000000000000300}
@@ -176057,8 +176058,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -215, y: -125}
-  m_SizeDelta: {x: 500, y: 150}
+  m_AnchoredPosition: {x: -230, y: -105}
+  m_SizeDelta: {x: 550, y: 225}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &940000000000000322
 MonoBehaviour:

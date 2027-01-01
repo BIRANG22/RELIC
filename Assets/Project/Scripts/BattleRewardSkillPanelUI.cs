@@ -288,7 +288,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     private int offeredSkillEffectCardIndex = -1;
     private Matrix4x4 offeredEffectAnchorMatrix;
     private Rect offeredEffectAnchorRect;
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects { get; private set; } = true;
 
     internal void ToggleGamepadEffects()
     {
@@ -487,7 +487,7 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         orbTransferPending = false;
         eyeBlinkIntroFadeRoutine = null;
         SetEyeBlinkIntroGroups(1f, true);
-        ShowingGamepadEffects = false;
+        ShowingGamepadEffects = true;
         HideOfferedSkillEffectTooltip();
         HideEquippedSkillTooltipImmediately();
         SetSkipRevealState(false);

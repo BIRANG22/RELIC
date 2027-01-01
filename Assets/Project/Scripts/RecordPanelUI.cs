@@ -1466,6 +1466,11 @@ public sealed class RecordPanelUI : MonoBehaviour
             return;
         }
 
+        ShowGamepadEffectTooltips();
+    }
+
+    internal void ShowGamepadEffectTooltips()
+    {
         ShowingGamepadEffects = true;
         HideMonsterEffectTooltip(monsterEffectTooltipOwner);
         RefreshGamepadEffectTooltips();
@@ -1584,7 +1589,7 @@ public sealed class RecordPanelUI : MonoBehaviour
         if (gridEffect != null)
             item.SetGridEffect(gridEffect);
         else
-            item.Set(new StatusEffectRuntimeData(effectId, 1), recordEffectTokensOnly: true);
+            item.SetTooltip(new StatusEffectRuntimeData(effectId, 1));
         item.transform.SetAsLastSibling();
     }
 

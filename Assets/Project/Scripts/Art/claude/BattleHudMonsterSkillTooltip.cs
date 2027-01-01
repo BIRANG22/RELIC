@@ -57,6 +57,7 @@ public class BattleHudMonsterSkillTooltip : MonoBehaviour
         }
 
         transform.SetAsLastSibling();
+        BattleTooltipSorting.Apply(gameObject);
         source = sourceRect;
         visible = true;
         Fill(skill);

@@ -25,7 +25,8 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
     private bool gamepadFocusApplied;
     private bool lastGamepadFocused;
 
-    public bool GamepadInteractable => panel != null && panel.CanUseSlot(displayedItemId);
+    internal bool CanReceiveReadyFocus => panel != null && !locked;
+    public bool GamepadInteractable => CanReceiveReadyFocus && panel.CanUseSlot(displayedItemId);
     internal bool WillUnequipOnConfirm => GamepadInteractable && !panel.IsSelectingConsumable &&
         !string.IsNullOrWhiteSpace(displayedItemId);
 

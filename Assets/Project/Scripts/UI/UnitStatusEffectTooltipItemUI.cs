@@ -47,9 +47,11 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
         DisableRaycastTargets();
     }
 
-    public void Set(StatusEffectRuntimeData data) => Set(data, recordEffectTokensOnly: false);
+    public void Set(StatusEffectRuntimeData data) => SetContent(data, allowLinks: true);
 
-    internal void Set(StatusEffectRuntimeData data, bool recordEffectTokensOnly)
+    internal void SetTooltip(StatusEffectRuntimeData data) => SetContent(data, allowLinks: false);
+
+    private void SetContent(StatusEffectRuntimeData data, bool allowLinks)
     {
         if (data == null)
         {
@@ -86,12 +88,15 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
             if (masterData != null && !string.IsNullOrWhiteSpace(masterData.ToolTip))
             {
                 descriptionText.richText = true;
-                EffectLinkUnderline.Bind(descriptionText);
                 string tooltip = GameDataLocalization.EffectTooltip(masterData);
-                descriptionText.text = recordEffectTokensOnly
-                    ? RelicDescriptionFormatter.Format(tooltip)
-                    : MonsterInnateEffectDescriptionFormatter.Format(
+                if (allowLinks)
+                {
+                    EffectLinkUnderline.Bind(descriptionText);
+                    descriptionText.text = MonsterInnateEffectDescriptionFormatter.Format(
                         tooltip, data.EffectId, DataManager.Instance?.EffectDatabase, DataManager.Instance?.GridEffectDatabase);
+                }
+                else
+                    descriptionText.text = FormatTooltipDescription(tooltip);
             }
             else
                 descriptionText.text = string.Empty;
@@ -136,9 +141,22 @@ public class UnitStatusEffectTooltipItemUI : MonoBehaviour
                 .Replace("{ValueRate}", valueRate)
                 .Replace("{Duration}", duration);
             descriptionText.richText = true;
-            EffectLinkUnderline.Bind(descriptionText);
-            descriptionText.text = SkillDescriptionFormatter.FormatDisplayNumbers(SkillDescriptionFormatter.ReplaceEffectTokens(description));
+            descriptionText.text = FormatTooltipDescription(description);
         }
+    }
+
+    private static readonly Regex TooltipEffectLink = new(
+        @"<link\s*=\s*[""']?(?:effecticon|gridicon):[^>]+>(.*?)</link>",
+        RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+    // A tooltip opened from a link is the end of navigation. Keep the localized,
+    // colored token text without scanning ordinary words for more effect names.
+    internal static string FormatTooltipDescription(string source)
+    {
+        string text = SkillDescriptionFormatter.ReplaceEffectTokens(source);
+        text = TooltipEffectLink.Replace(text, match =>
+            Regex.Replace(match.Groups[1].Value, @"</?u(?:=[^>]*)?>", string.Empty, RegexOptions.IgnoreCase));
+        return SkillDescriptionFormatter.FormatDisplayNumbers(text);
     }
 
     private void DisableRaycastTargets()

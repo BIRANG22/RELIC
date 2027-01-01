@@ -266,6 +266,22 @@ public static partial class BattleEquipmentEffectService
         return Mathf.Max(0, baseRecovery + bonusRecovery + GetCostRecoveryBonus(runtime));
     }
 
+    internal static int RecoverTurnMana(CharacterRuntimeData runtime, CharacterMasterData masterData)
+    {
+        if (runtime == null || runtime.IsDead)
+            return 0;
+
+        if (runtime.CostRecovery <= 0)
+            runtime.CostRecovery = Mathf.Max(0, masterData?.CostRecovery ?? 0);
+        int maxCost = runtime.MaxCost > 0 ? runtime.MaxCost : Mathf.Max(0, masterData?.MaxCost ?? 0);
+        int recovery = GetEffectiveCostRecovery(runtime, masterData) + GetStatusStack(runtime, "E_Charge");
+        int before = runtime.CurrentCost;
+        runtime.CurrentCost = Mathf.Min(maxCost, before + Mathf.Max(0, recovery));
+        int gained = Mathf.Max(0, runtime.CurrentCost - before);
+        PublishRelicManaRegeneration(runtime, gained);
+        return gained;
+    }
+
     private static int GetRunAdjustedBaseMaxHP(
         CharacterRuntimeData runtime,
         CharacterMasterData masterData)
@@ -745,8 +761,12 @@ public static partial class BattleEquipmentEffectService
             ? SumConfiguredRelicEffectValues(command.UserRuntime, AttackResourceCostDeltaEffectId, command.CostRelicResults) +
               SumConfiguredRelicEffectValues(command.UserRuntime, "E_Attack_Cost_Delta", command.CostRelicResults)
             : 0;
+        // This discount belongs to the reservation. Do not queue a second activation at execution.
+        int firstMemoryManaDelta = GetFirstMemoryManaDelta(command);
         command.SetCosts(hpCost, cost, resourceCost, shieldCost);
-        command.RecalculateVariableCostForAdditionalDelta(attackResourceCostDelta);
+        int variableManaDelta = command.SkillData?.ReferenceResource == ReferenceResource.Cost
+            ? firstMemoryManaDelta : 0;
+        command.RecalculateVariableCostForAdditionalDelta(attackResourceCostDelta + variableManaDelta);
         hpCost = command.HPCost;
         cost = command.Cost;
         resourceCost = command.ResourceCost;
@@ -762,7 +782,7 @@ public static partial class BattleEquipmentEffectService
 
         cost = Mathf.Max(
             0,
-            cost + GetConfiguredSkillCostDelta(
+            cost + firstMemoryManaDelta + GetConfiguredSkillCostDelta(
                 command,
                 slotIndex,
                 isFirstSkillInSlot,
@@ -2201,6 +2221,15 @@ public static partial class BattleEquipmentEffectService
         };
     }
 
+    internal static int GetFirstMemoryManaDelta(PlayerReservedCommand command)
+    {
+        if (!IsRelicMemory(command) || command.EarlierSkillReservationCount != 0 ||
+            !ShouldApplyHighHp(command.UserRuntime) || command.UserRuntime.RelicMemoryUsedThisTurn)
+            return 0;
+
+        return SumConfiguredRelicEffectValues(command.UserRuntime, HighHpFirstMemoryCost);
+    }
+
     private static int GetConfiguredSkillCostDelta(
         PlayerReservedCommand command,
         int slotIndex,
@@ -2229,10 +2258,6 @@ public static partial class BattleEquipmentEffectService
 
         if (skillType == SkillType.Debuff && hadEarlierMoveInSlot)
             delta += SumConfiguredRelicEffectValues(runtime, AfterMoveDebuffCostDeltaEffectId, command.CostRelicResults);
-
-        if (IsRelicMemory(command) && command.EarlierSkillReservationCount == 0 &&
-            !runtime.RelicMemoryUsedThisTurn && ShouldApplyHighHp(runtime))
-            delta += SumConfiguredRelicEffectValues(runtime, HighHpFirstMemoryCost, command.CostRelicResults);
 
         if (IsUniqueResourceFull(runtime))
             delta += SumConfiguredRelicEffectValues(runtime, UniqueResourceMaxSkillCostDeltaEffectId, command.CostRelicResults);

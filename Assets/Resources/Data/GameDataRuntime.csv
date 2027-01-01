@@ -255,7 +255,7 @@ E_Fatigue,쇠약,Harmful,Remove,턴 종료 시 소멸,공격 피해량이 수치
 E_Bondage,속박,Harmful,DecreaseOnTrigger,이동 시도 시 1 감소,이동을 시도하면 행동이 취소된다.,1
 E_Grudge,원한,Beneficial,Maintain,0,수치만큼 공격 피해량이 증가한다.,1
 E_Corrosion,침식,Harmful,Maintain,0,받는 피해량이 수치만큼 증가한다.,1
-E_Barrier,장막,Beneficial,DecreaseOnTrigger,피격마다 1 감소,공격으로 받는 피해를 무효화한다. 중독·출혈 등 지속 피해에는 적용되지 않는다.,1
+E_Barrier,장막,Beneficial,DecreaseOnTrigger,피격마다 1 감소,공격으로 받는 피해를 무효화한다.,1
 E_Split,분열,Neutral,DecreaseOnTrigger,피격마다 1 감소,수치가 0이 되면 블롭 2마리로 분열한다.,1
 E_Trail,흔적,Neutral,Maintain,0,이동하면 이전 위치에 점액을 남긴다.,1
 E_Ember,잔불,Neutral,Maintain,0,사망 시 모든 용병과 변이체에게 {E_Boost}을 2 부여한다.,1
@@ -806,8 +806,8 @@ Rune_60,절개,Char_02,E_Rune_Pierce_Hit_Bleed,2,1,0,12,{E_Pierce} 적중 시 �
 Rune_61,해방,Char_03,E_Rune_Zero_Mana_Next_First_Skill_Free,1,1,0,30,턴 종료 시 마나가 0이면 다음 턴 첫 예약 기억의 마나 소모량이 0이 된다.,Exclusive
 Rune_62,광휘,Char_03,E_Rune_Adjacent_Ally_Buff_Delta,1,1,0,24,인접한 아군에게 부여하는 {E_Boost} 또는 {E_Smite}의 수치가 {ValueRate1} 증가한다.,Exclusive
 Rune_63,위축,Char_03,E_Turn_Start_All_Enemy_Weaken,1,1,0,6,첫 턴 시작 시 모든 적에게 {E_Weaken}을 {ValueRate1} 부여한다.,Exclusive
-Rune_64,여운,Char_03,E_Rune_Status_Apply_Armor,1,1,0,12,{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다. 침투와 유물로 추가한 수치도 포함한다.,Exclusive
-Rune_65,침투,Char_03,E_Rune_Debuff_Apply_Poison,1,1,0,18,기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다. 이 추가분은 침투를 다시 발동시키지 않는다.,Exclusive
+Rune_64,여운,Char_03,E_Rune_Status_Apply_Armor,1,1,0,12,{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다.,Exclusive
+Rune_65,침투,Char_03,E_Rune_Debuff_Apply_Poison,1,1,0,18,기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다.,Exclusive
 Rune_66,헌신,Char_04,E_Rune_Max_Unique_Resource_All_Enemy_Vulnerable,1,1,0,12,카르마가 최대치에 도달하면 모든 적에게 {E_Vulnerable}을 {ValueRate1} 부여한다.,Exclusive
 Rune_67,정화,Char_04,E_Rune_High_HP_Heal_Remove_First_Debuff,1,1,0,18,"생명력 75% 이상에서 스스로 생명력을 회복하면, 실제 회복한 수치만큼 {E_Armor}를 얻는다.",Exclusive
 Rune_68,온정,Char_04,E_Rune_Turn_Start_Adjacent_Ally_Heal,1,1,0,6,턴 시작 시 인접한 아군에게 {E_Heal}을 {ValueRate1} 부여한다.,Exclusive
@@ -892,7 +892,7 @@ Relic_P_042,신수의 뿔,E_No_Damage_Dealt_Next_Armor,6,1,피해를 주지 않�
 Relic_P_043,피의 잔,E_Healing_Blocked;E_Armor_Gain_Percent,1;50,1;1,"생명력을 회복할 수 없는 대신, {E_Armor} 획득량이 {ValueRate2}% 증가한다.",Rare,104,52
 Relic_P_044,낡은 허리띠,E_Low_HP_Skill_Cost_Delta,-1,1,"생명력이 30% 이하일 때, 기억의 마나 소모량이 {ValueRate1} 감소한다.",Epic,152,76
 Relic_P_045,피 묻은 발톱,E_Low_HP_Attack_Value_Delta,1,1,"생명력이 30% 이하일 때, 주는 피해량이 {ValueRate1} 증가한다.",Rare,84,42
-Relic_P_046,두꺼운 가죽,E_Low_HP_Damage_Reduction_Percent,50,1,"생명력이 30% 이하일 때, 공격으로 받는 피해량이 {ValueRate1}% 감소한다. 중독·출혈 등 지속 피해에는 적용되지 않는다.",Epic,170,85
+Relic_P_046,두꺼운 가죽,E_Low_HP_Damage_Reduction_Percent,50,1,"생명력이 30% 이하일 때, 공격으로 받는 피해량이 {ValueRate1}% 감소한다.",Epic,170,85
 Relic_P_047,잘 익은 배,E_High_HP_Cost_Recovery_Delta,1,1,"생명력이 90% 이상일 때, 마나 재생량이 {ValueRate1} 증가한다.",Rare,118,59
 Relic_P_048,활력의 지팡이,E_High_HP_First_Memory_Per_Turn_Cost_Delta,-1,1,"생명력이 90% 이상일 때, 매 턴 처음 사용하는 기억의 마나 소모량이 {ValueRate1} 감소한다.",Epic,158,79
 Relic_P_049,흉터 난 뿔,E_HP_Lost_Next_Armor,5,1,이번 턴에 생명력을 잃었다면 다음 턴에 {E_Armor}를 {ValueRate1} 얻는다.,Rare,110,55

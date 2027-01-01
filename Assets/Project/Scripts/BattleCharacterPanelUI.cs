@@ -2095,6 +2095,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         hudArtifactOwner = slot;
         hudArtifactTooltip.SetAsLastSibling();
         hudArtifactTooltip.gameObject.SetActive(true);
+        BattleTooltipSorting.Apply(hudArtifactTooltip.gameObject);
         LocaleTMPFontGuard.SetText(hudArtifactTitle, title);
         if (above)
             SkillEffectInlineIconUtility.SetTooltipTextWithoutIcons(hudArtifactDetail, detail);
@@ -2260,6 +2261,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         equipmentTooltipUI.SetActive(true);
+        BattleTooltipSorting.Apply(equipmentTooltipUI);
 
         if (equipmentTooltipNameText != null)
             LocaleTMPFontGuard.SetText(equipmentTooltipNameText, displayName ?? string.Empty);
@@ -6556,22 +6558,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (skillTooltipPanel == null)
             return;
 
-        Canvas tooltipCanvas = skillTooltipPanel.GetComponent<Canvas>();
-        if (tooltipCanvas == null)
-            tooltipCanvas = skillTooltipPanel.AddComponent<Canvas>();
-
-        Canvas parentCanvas = skillTooltipPanel.transform.parent != null
-            ? skillTooltipPanel.transform.parent.GetComponentInParent<Canvas>() : null;
-        tooltipCanvas.overrideSorting = true;
-        if (parentCanvas != null)
-        {
-            tooltipCanvas.sortingLayerID = parentCanvas.sortingLayerID;
-            tooltipCanvas.sortingOrder = Mathf.Min(32767, parentCanvas.sortingOrder + 1);
-        }
-        else
-        {
-            tooltipCanvas.sortingOrder = 1;
-        }
+        BattleTooltipSorting.Apply(skillTooltipPanel);
 
         if (skillTooltipPanel.GetComponent<GraphicRaycaster>() == null)
             skillTooltipPanel.AddComponent<GraphicRaycaster>();

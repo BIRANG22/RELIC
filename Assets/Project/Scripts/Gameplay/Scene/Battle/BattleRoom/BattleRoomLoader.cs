@@ -784,36 +784,7 @@ public class BattleRoomLoader : MonoBehaviour
 
             DataManager.Instance.CharacterDatabase.TryGet(characterId, out CharacterMasterData masterData);
 
-            int rechargeBonus = GetStatusStack(runtimeData.StatusEffects, "E_Charge");
-
-            int maxCost = runtimeData.MaxCost > 0
-                ? runtimeData.MaxCost
-                : masterData != null ? Mathf.Max(0, masterData.MaxCost) : 0;
-
-            int baseRecovery = runtimeData.CostRecovery > 0
-                ? runtimeData.CostRecovery
-                : masterData != null ? Mathf.Max(0, masterData.CostRecovery) : 0;
-
-            int equipmentRecovery = BattleEquipmentEffectService.GetEffectiveCostRecovery(
-                runtimeData,
-                masterData);
-
-            int totalRecovery = Mathf.Max(
-                0,
-                equipmentRecovery + rechargeBonus
-            );
-
-            runtimeData.CostRecovery = baseRecovery;
-
-            int costBefore = runtimeData.CurrentCost;
-            runtimeData.CurrentCost =
-                Mathf.Min(
-                    maxCost,
-                    runtimeData.CurrentCost + totalRecovery
-                );
-
-            int recoveredMana = runtimeData.CurrentCost - costBefore;
-            BattleEquipmentEffectService.PublishRelicManaRegeneration(runtimeData, recoveredMana);
+            int recoveredMana = BattleEquipmentEffectService.RecoverTurnMana(runtimeData, masterData);
             if (recoveredMana > 0)
                 manaIncreases[characterId] = recoveredMana;
         }
@@ -821,25 +792,6 @@ public class BattleRoomLoader : MonoBehaviour
         BattleDamageTextPopupUI.ShowPartyCostRecovery(manaIncreases);
         RefreshPlayerHUDs();
 
-    }
-
-    private int GetStatusStack(
-    List<StatusEffectRuntimeData> statuses,
-    string effectId)
-    {
-        if (statuses == null)
-            return 0;
-
-        for (int i = 0; i < statuses.Count; i++)
-        {
-            if (statuses[i] == null)
-                continue;
-
-            if (statuses[i].EffectId == effectId)
-                return statuses[i].Stack;
-        }
-
-        return 0;
     }
 
     private void RefreshPlayerHUDs()

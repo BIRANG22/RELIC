@@ -30,7 +30,6 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
     private Vector3 authoredPopupScale;
     private float popupFit = 1f;
     private Canvas rootCanvas;
-    private Canvas popupCanvas;
     private RectTransform currentHoveredIconRect;
     private Object currentOwner;
     private bool initialized;
@@ -235,8 +234,6 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
 
         rootCanvas = GetComponentInParent<Canvas>(true)?.rootCanvas;
 
-        popupCanvas = GetComponent<Canvas>();
-
         if (spawnedItem == null)
             spawnedItem = GetComponentInChildren<TimelineSkillHoverPopupView>(true);
 
@@ -392,23 +389,11 @@ public class TimelineSkillHoverPopupUI : MonoBehaviour
 
     private void BringToFront()
     {
-        if (forceTooltipToFront)
-            transform.SetAsLastSibling();
-
         if (!forceTooltipToFront)
             return;
 
-        if (popupCanvas == null)
-            popupCanvas = GetComponent<Canvas>();
-
-        if (popupCanvas == null)
-            popupCanvas = gameObject.AddComponent<Canvas>();
-
-        popupCanvas.overrideSorting = true;
-
-        Canvas parentCanvas = transform.parent != null ? transform.parent.GetComponentInParent<Canvas>() : null;
-        int baseOrder = parentCanvas != null ? parentCanvas.sortingOrder : 0;
-        popupCanvas.sortingOrder = baseOrder + sortingOrderOffset;
+        transform.SetAsLastSibling();
+        BattleTooltipSorting.Apply(gameObject, sortingOrderOffset);
     }
 
     private RectTransform FindChildRectTransform(string objectName)
