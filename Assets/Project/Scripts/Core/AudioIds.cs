@@ -45,6 +45,7 @@ public static class AudioIds
         public const string BattleGridSelectionDrop = "battle.grid-selection.drop";
         public const string LobbyEquipmentEquip = "lobby.equipment.equip";
         public const string ExplorationReportCountUp = "ui.exploration-report.count-up";
+        public const string DustiumOrb = "orbeffect";
     }
 
 }

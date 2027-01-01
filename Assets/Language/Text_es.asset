@@ -4396,26 +4396,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000001
-    m_Localized: "He mejorado el inhibidor de erosi\xF3n con el N\xFAcleo del Despertar
-      que han tra\xEDdo.\nAhora deber\xEDan poder adentrarse un poco m\xE1s."
+    m_Localized: "He preparado todo para que puedan fabricar sus propios consumibles
+      para la pr\xF3xima expedici\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000002
-    m_Localized: "Tambi\xE9n he preparado todo para que puedan fabricar los consumibles
-      que necesitar\xE1n en sus pr\xF3ximas expediciones."
+    m_Localized: "Con el poder del N\xFAcleo del Despertar que han tra\xEDdo, ahora
+      podr\xE1n adentrarse un poco m\xE1s."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000003
-    m_Localized: "Mientras esperaba su regreso, volv\xED a leer los antiguos registros."
+    m_Localized: Pero no fueron pocos los que se adentraron en las profundidades
+      y nunca regresaron.
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000004
-    m_Localized: "De tantas personas solo queda un nombre. Y cada una tendr\xEDa
-      su propia historia."
+    m_Localized: "\u2026A veces a\xFAn los veo en mi memoria, escribiendo sus nombres
+      cuando llegaron aqu\xED por primera vez."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000104
-    m_Localized: "\u2026Cu\xEDdense mucho esta vez tambi\xE9n, por favor."
+    m_Localized: "Por favor, cu\xEDdense mucho tambi\xE9n en la pr\xF3xima expedici\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000005
@@ -7713,13 +7714,33 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000102
-    m_Localized: "\xBFHa o\xEDdo c\xF3mo cruje el tercer escal\xF3n? Gracias a eso,
-      s\xE9 qui\xE9n viene por el sonido de sus pasos."
+    m_Localized: "Me alegra que vengan a verme. As\xED tengo una excusa para dejar
+      la pluma un rato."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000103
-    m_Localized: "Hoy la tinta tarda en secarse. \xBFMe har\xEDa compa\xF1\xEDa un
-      rato?"
+    m_Localized: "A veces me dan ganas de salir de expedici\xF3n. \u2026Claro que
+      no paso de imaginarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000105
+    m_Localized: "Lo mejor del d\xEDa es escuchar las historias que me cuentan cada
+      vez que vuelven."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000106
+    m_Localized: "A veces, el informe que m\xE1s me alegra recibir es el que dice
+      \xABsin novedad\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000107
+    m_Localized: "Al leer los viejos registros, a veces me parece o\xEDr sus voces
+      a lo lejos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000108
+    m_Localized: "Espero poder escribir alg\xFAn d\xEDa una buena noticia en la \xFAltima
+      p\xE1gina de este registro."
     m_Metadata:
       m_Items: []
   references:

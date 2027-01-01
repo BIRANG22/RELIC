@@ -159,6 +159,51 @@ public sealed class PlaceholderInteractionSfxTests
         Assert.That(AudioIds.Sfx.ExplorationReportCountUp, Is.EqualTo("ui.exploration-report.count-up"));
     }
 
+    [TestCase(0, 0)]
+    [TestCase(1, 1)]
+    [TestCase(4, 4)]
+    [TestCase(100, 5)]
+    [TestCase(101, 8)]
+    [TestCase(500, 8)]
+    public void ReportOrbCountFollowsAcquiredDustium(int amount, int expected)
+    {
+        Assert.That(ExplorationResultPanelUI.CalculateDustiumOrbCount(amount), Is.EqualTo(expected));
+    }
+
+    [TestCase(0, 1, 0.12f, 1.2f)]
+    [TestCase(0, 5, 0.12f, 1.2f)]
+    [TestCase(2, 5, 0.12f, 1.26f)]
+    [TestCase(4, 5, 0.12f, 1.32f)]
+    [TestCase(7, 8, 0.12f, 1.32f)]
+    [TestCase(7, 8, 0f, 1.2f)]
+    public void DustiumPitchRiseOnlyAffectsReportPlayback(int index, int count, float rise, float expected)
+    {
+        var db = AssetDatabase.LoadAssetAtPath<SoundDatabase>("Assets/DB/SoundDatabase.asset");
+        Assert.That(db.TryGetSfx(AudioIds.Sfx.DustiumOrb, out var orb), Is.True);
+        float offset = ExplorationResultPanelUI.CalculateDustiumPitchOffset(index, count, rise);
+        var settings = AudioSourcePlaybackSettings.From(orb, Vector3.zero, Quaternion.identity, null, offset);
+        Assert.That(settings.Pitch, Is.EqualTo(expected).Within(0.0001f));
+        Assert.That(orb.pitch, Is.EqualTo(1.2f));
+    }
+
+    [Test]
+    public void ExplorationReportMatchesLobbyDustiumConversionWithoutLooping()
+    {
+        var database = AssetDatabase.LoadAssetAtPath<SoundDatabase>("Assets/DB/SoundDatabase.asset");
+        Assert.That(database.TryGetSfx("dustium.change", out var lobby), Is.True);
+        Assert.That(lobby.clip, Is.Not.Null);
+        Assert.That(database.TryGetSfx(AudioIds.Sfx.ExplorationReportCountUp, out var sound), Is.True);
+        Assert.That(sound.clip, Is.SameAs(lobby.clip));
+        Assert.That(sound.pitch, Is.EqualTo(lobby.pitch));
+        Assert.That(sound.useRandomPitch, Is.False);
+        Assert.That(sound.loop, Is.False);
+        Assert.That(database.TryGetSfx(AudioIds.Sfx.DustiumOrb, out var orb), Is.True);
+        Assert.That(orb.clip, Is.Not.Null);
+        Assert.That(orb.clip.name, Is.EqualTo("orbeffect"));
+        Assert.That(orb.loop, Is.False);
+        Assert.That(orb.pitch, Is.EqualTo(1.2f));
+    }
+
     [Test]
     public void SoundDatabase_MapsEveryPlaceholderIdToSharedTemporaryClip()
     {
@@ -182,7 +227,6 @@ public sealed class PlaceholderInteractionSfxTests
             AudioIds.Sfx.LobbyCharacterRemove,
             AudioIds.Sfx.BattleGridSelectionDrop,
             AudioIds.Sfx.LobbyEquipmentEquip,
-            AudioIds.Sfx.ExplorationReportCountUp,
         };
 
         SerializedProperty entries = new SerializedObject(database).FindProperty("sfxList");

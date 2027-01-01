@@ -6883,6 +6883,22 @@ MonoBehaviour:
     m_Key: tutorial.elric.daily.04
     m_Metadata:
       m_Items: []
+  - m_Id: 89251110000000105
+    m_Key: tutorial.elric.daily.05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000106
+    m_Key: tutorial.elric.daily.06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000107
+    m_Key: tutorial.elric.daily.07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000108
+    m_Key: tutorial.elric.daily.08
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309844373538
     m_Key: skill.sentence.special.missing_hp
     m_Metadata:

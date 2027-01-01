@@ -800,9 +800,9 @@ MonoBehaviour:
     randomPitchMax: 1
   - id: ui.exploration-report.count-up
     aliases: []
-    clip: {fileID: 8300000, guid: e929358d78e3aff4fbbe04d27f9ec91b, type: 3}
+    clip: {fileID: 8300000, guid: 65737576388e94cd9a7444a00ee6d836, type: 3}
     volume: 0.5
-    pitch: 1
+    pitch: 0.7
     loop: 0
     useRandomPitch: 0
     randomPitchMin: 1
