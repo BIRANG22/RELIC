@@ -16,7 +16,7 @@ public sealed class UIBlurBackgroundManager : MonoBehaviour
     private const string UIBlurCameraName = "UIBlurCamera";
     private const string UIBlurTextureName = "_UIBlurUiTexture";
     private const string SettingUpperName = "Setting_upper";
-    private const int SharedBlurSortingOrder = 9000;
+    internal const int SharedBlurSortingOrder = 9000;
     private const int BackgroundPanelSortingOrder = 9005;
     private const int PresentationCanvasSortingOrder = SharedBlurSortingOrder + 10;
     private const int UIBlurLayer = 5;

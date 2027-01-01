@@ -56,7 +56,7 @@ public class BattleHudTabGroup : MonoBehaviour
 
     public int CurrentIndex => currentIndex;
 
-    private bool showingGamepadEffects;
+    private bool showingGamepadEffects = true;
     internal static bool ShowingGamepadEffects => Current != null && Current.showingGamepadEffects;
 
     internal static void ToggleGamepadEffects()

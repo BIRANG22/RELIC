@@ -47,6 +47,9 @@ namespace Relic.Gameplay.Battle
         public const int SpiderWebStatusStack = 1;
         private const int DefaultMinSpawnCount = 2;
         private const int DefaultMaxSpawnCount = 3;
+        private const int MaxDebrisCount = 2;
+        private const string DebrisId = "GR_debris";
+        private const string ThornId = "GR_thorn";
 
         private readonly GridEffectDatabase database;
 
@@ -60,6 +63,7 @@ namespace Relic.Gameplay.Battle
             int width,
             int height,
             IReadOnlyCollection<int> excludedGridIndices,
+            IReadOnlyList<IReadOnlyList<int>> monsterFootprints,
             int minCount = DefaultMinSpawnCount,
             int maxCount = DefaultMaxSpawnCount)
         {
@@ -73,11 +77,13 @@ namespace Relic.Gameplay.Battle
             if (effectIds.Count <= 0)
                 return placements;
 
+            var debris = new List<int>(MaxDebrisCount);
             List<int> availableGridIndices = BuildAvailableGridIndices(
                 state,
                 width,
                 height,
-                excludedGridIndices
+                excludedGridIndices,
+                debris
             );
 
             if (availableGridIndices.Count <= 0)
@@ -95,6 +101,13 @@ namespace Relic.Gameplay.Battle
                 availableGridIndices.RemoveAt(cellPickIndex);
 
                 string gridEffectId = BattleRandom.Pick(effectIds);
+                if (gridEffectId == DebrisId && !CanPlaceDebris(gridIndex, height, debris, monsterFootprints))
+                {
+                    // Keep the same cell and random draw count for seeded battles.
+                    if (!effectIds.Contains(ThornId))
+                        continue;
+                    gridEffectId = ThornId;
+                }
 
                 if (!database.TryGet(gridEffectId, out GridEffectData gridEffectData) ||
                     gridEffectData == null ||
@@ -107,6 +120,8 @@ namespace Relic.Gameplay.Battle
                     continue;
                 }
 
+                if (gridEffectId == DebrisId)
+                    debris.Add(gridIndex);
                 placements.Add(new BattleGridEffectPlacement(gridIndex, gridEffectId));
             }
 
@@ -464,11 +479,42 @@ namespace Relic.Gameplay.Battle
             return effectIds;
         }
 
+        internal static bool CanPlaceDebris(int candidate, int height, IReadOnlyList<int> debris,
+            IReadOnlyList<IReadOnlyList<int>> monsterFootprints)
+        {
+            if (debris.Count >= MaxDebrisCount) return false;
+            if (debris.Count == 0 || monsterFootprints == null) return true;
+
+            // With the global cap of two, only one previous debris can be present here.
+            foreach (var footprint in monsterFootprints)
+            {
+                if (TouchesMonster(candidate, height, footprint) &&
+                    TouchesMonster(debris[0], height, footprint))
+                    return false;
+            }
+            return true;
+        }
+
+        private static bool TouchesMonster(int cell, int height, IReadOnlyList<int> footprint)
+        {
+            // GridManager uses column-major indices: x * height + y.
+            int x = cell / height;
+            int y = cell % height;
+            foreach (int occupied in footprint)
+            {
+                if (occupied >= 0 && Math.Abs(x - occupied / height) <= 1 &&
+                    Math.Abs(y - occupied % height) <= 1)
+                    return true;
+            }
+            return false;
+        }
+
         private static List<int> BuildAvailableGridIndices(
             BattleGridEffectState state,
             int width,
             int height,
-            IReadOnlyCollection<int> excludedGridIndices)
+            IReadOnlyCollection<int> excludedGridIndices,
+            List<int> debris)
         {
             HashSet<int> excluded = excludedGridIndices != null
                 ? new HashSet<int>(excludedGridIndices)
@@ -477,7 +523,11 @@ namespace Relic.Gameplay.Battle
             if (state != null)
             {
                 foreach (BattleGridEffectPlacement placement in state.GetPlacements())
+                {
                     excluded.Add(placement.GridIndex);
+                    if (placement.GridEffectId == DebrisId)
+                        debris.Add(placement.GridIndex);
+                }
             }
 
             int cellCount = Mathf.Max(0, width * height);

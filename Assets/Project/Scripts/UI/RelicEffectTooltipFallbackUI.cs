@@ -184,7 +184,7 @@ namespace Relic.Gameplay.Data
                 RectTransform rect = (RectTransform)item.transform;
                 rect.anchorMin = rect.anchorMax = prefabOverlayRect.pivot;
                 rect.pivot = new Vector2(0f, 1f);
-                item.Set(effect);
+                item.SetTooltip(effect);
                 item.gameObject.SetActive(true);
                 foreach (Graphic graphic in item.GetComponentsInChildren<Graphic>(true))
                     graphic.raycastTarget = false;
@@ -223,7 +223,7 @@ namespace Relic.Gameplay.Data
                 EnsurePrefabOverlay();
                 if (prefabOverlayRect == null) return;
                 prefabItem = Instantiate(effectItemPrefab, prefabOverlayRect, false);
-                prefabItem.Set(effects[0]);
+                prefabItem.SetTooltip(effects[0]);
                 prefabItem.gameObject.SetActive(true);
                 prefabItemGroup = prefabItem.GetComponent<CanvasGroup>();
                 if (prefabItemGroup == null)
@@ -322,7 +322,7 @@ namespace Relic.Gameplay.Data
 
             UnitStatusEffectTooltipItemUI item = card.GetComponent<UnitStatusEffectTooltipItemUI>();
             item.BindFallbackReferences(background, icon, title, description);
-            item.Set(effect);
+            item.SetTooltip(effect);
             return card;
         }
 

@@ -123,8 +123,13 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     {
         if (craftingLockOverlay == null) return;
         bool locked = !LobbyFeatureLocks.IsUnlocked(LobbyFeature.Crafting);
-        if (craftingLockOverlay.activeSelf != locked)
-            craftingLockOverlay.SetActive(locked);
+        if (craftingLockOverlay.activeSelf == locked) return;
+        craftingLockOverlay.SetActive(locked);
+        foreach (var slot in relicInventorySlots)
+            if (slot != null) slot.ConfigureReadyInventory(locked);
+        foreach (var slot in compoundInventorySlots)
+            if (slot != null) slot.ConfigureReadyInventory(locked);
+        if (locked) HideTooltipImmediate();
     }
 
     private void LateUpdate()
@@ -250,6 +255,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
                 continue;
 
             destination.Add(slot);
+            slot.ConfigureReadyInventory(craftingLockOverlay != null && craftingLockOverlay.activeSelf);
 
             LobbyInfoInventorySelectionRelay relay =
                 slot.GetComponent<LobbyInfoInventorySelectionRelay>();
@@ -340,7 +346,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     internal void SelectInventorySlot(BattleBagItemSlotUI slot, bool isCompound)
     {
-        if (slot == null || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
+        if (slot == null || slot.InteractionLocked || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
             return;
 
         string itemId = slot.ItemId.Trim();
@@ -476,6 +482,8 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     internal bool ShowingGamepadEffects { get; private set; }
 
+    internal void EnableGamepadEffects() => ShowingGamepadEffects = true;
+
     internal void ToggleGamepadEffects(GameObject selection)
     {
         if (ShowingGamepadEffects)
@@ -484,7 +492,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
             return;
         }
 
-        ShowingGamepadEffects = true;
+        EnableGamepadEffects();
         UpdateGamepadEffects(selection);
     }
 
@@ -493,7 +501,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         if (!ShowingGamepadEffects)
             return;
 
-        if (selection != null && selection.TryGetComponent(out BattleBagItemSlotUI slot) && slot.HasItem)
+        if (selection != null && selection.TryGetComponent(out BattleBagItemSlotUI slot) && !slot.InteractionLocked && slot.HasItem)
         {
             if (compoundInventoryRoot != null && slot.transform.IsChildOf(compoundInventoryRoot))
             {
@@ -538,7 +546,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     internal void ShowInventoryTooltip(BattleBagItemSlotUI slot, bool isCompound)
     {
-        if (slot == null || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
+        if (slot == null || slot.InteractionLocked || !slot.HasItem || string.IsNullOrWhiteSpace(slot.ItemId))
             return;
 
         string itemId = slot.ItemId.Trim();
@@ -1070,7 +1078,7 @@ public sealed class LobbyInfoInventorySelectionRelay : MonoBehaviour, IPointerDo
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left || owner == null || slot == null || !slot.HasItem)
+        if (eventData.button != PointerEventData.InputButton.Left || owner == null || slot == null || slot.InteractionLocked || !slot.HasItem)
             return;
         pressing = true;
         owner.PressedCompound = isCompound;

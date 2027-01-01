@@ -29,7 +29,7 @@ public class RestRoomShopPanel : MonoBehaviour
     private Rect shownGamepadEffectAnchorRect;
     private const float GamepadEffectSpacing = 8f;
 
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects { get; private set; } = true;
 
     internal void CollectGamepadTargets(List<GameObject> targets)
     {
@@ -65,7 +65,6 @@ public class RestRoomShopPanel : MonoBehaviour
 
     internal void ResetGamepadFocus()
     {
-        ShowingGamepadEffects = false;
         SetGamepadFocus(null);
     }
 
@@ -196,6 +195,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
     public void Open()
     {
+        ShowingGamepadEffects = true;
         PurchasesThisVisit = 0;
         EnsureBindings();
         SetPanelRootActive(true);
@@ -258,6 +258,7 @@ public class RestRoomShopPanel : MonoBehaviour
 
     public void OpenSavedStock(IReadOnlyList<ResumeShopGoodsSaveData> savedStock)
     {
+        ShowingGamepadEffects = true;
         PurchasesThisVisit = 0;
         EnsureBindings();
         currentStock.Clear();

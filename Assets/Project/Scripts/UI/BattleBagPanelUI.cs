@@ -1040,6 +1040,7 @@ public class BattleBagPanelUI : MonoBehaviour
 
         if (!detailPanel.activeSelf)
             detailPanel.SetActive(true);
+        BattleTooltipSorting.Apply(detailPanel);
 
         if (detailCanvasGroup == null)
             return;

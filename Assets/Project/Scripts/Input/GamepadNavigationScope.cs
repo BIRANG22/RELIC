@@ -446,8 +446,9 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 component.TryGetComponent(out BattleCharacterSkillHoverUI actionHover) && actionHover.HasGamepadFocusIndicator;
             if (canFocusAction || IsUsable(component.gameObject) ||
                 (switchRegionsWithLeftStick && component.TryGetComponent<CultureTankInventorySlotClickRelay>(out _)) ||
-                // Ready 패널: 빈 PartyConsumables 칸도 이동 대상에 포함합니다.
-                (readyPanel != null && component.gameObject.activeInHierarchy && component.TryGetComponent<LobbyConsumableSlotUI>(out _)))
+                // 빈칸은 탐색하되 침식 난이도로 잠긴 가방은 제외합니다.
+                (readyPanel != null && component.TryGetComponent(out LobbyConsumableSlotUI slot) &&
+                 slot.CanReceiveReadyFocus))
                 targets.Add(component.gameObject);
         }
     }
@@ -472,7 +473,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
         var equipment = target.GetComponent<LobbyInfoEquipmentTargetRelay>();
         if (equipment != null && !equipment.GamepadInteractable) return false;
         var bagSlot = target.GetComponent<BattleBagItemSlotUI>();
-        if (bagSlot != null && !bagSlot.HasItem && !bagSlot.CanFocusEmpty) return false;
+        if (bagSlot != null && !bagSlot.CanReceiveFocus) return false;
         var recipe = target.GetComponent<CompoundRecipeMaterialInteraction>();
         if (recipe != null && !recipe.GamepadInteractable) return false;
         var selectable = target.GetComponent<Selectable>();

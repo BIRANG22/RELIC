@@ -577,6 +577,7 @@ public sealed class DebugProgressResetHotkey : MonoBehaviour
         TrialUnlockProgress.ResetProgress();
         TrialSelectionState.Clear();
         TutorialSettings.SetShouldShowTutorial(true);
+        OpeningVideoPlayer.Enabled = true;
 
         ResetRuntimeStores();
 

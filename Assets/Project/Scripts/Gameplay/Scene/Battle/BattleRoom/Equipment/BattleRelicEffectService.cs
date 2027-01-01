@@ -378,8 +378,8 @@ public static partial class BattleEquipmentEffectService
         int remaining = Mathf.Max(0, actualRecovery);
         foreach (var effect in CollectConfiguredEquipmentEffects(runtime))
         {
-            if (effect.Entry.EffectId != CostRecoveryDeltaEffectId &&
-                !(effect.Entry.EffectId == HighHpCostRecoveryDeltaEffectId && ShouldApplyHighHp(runtime))) continue;
+            // High-HP regeneration is already included in the party's single recovery popup.
+            if (effect.Entry.EffectId != CostRecoveryDeltaEffectId) continue;
             int amount = Mathf.Min(remaining, Mathf.Max(0, GetRepeatedEntryValue(effect.Entry)));
             PublishRelicResult(runtime, effect.SourceId, "ManaRecovery", amount);
             remaining -= amount;

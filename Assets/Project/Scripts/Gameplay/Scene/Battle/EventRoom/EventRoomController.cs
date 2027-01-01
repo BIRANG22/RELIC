@@ -5851,10 +5851,11 @@ public class EventRoomController : MonoBehaviour
                 runtime.BagItemIds ??= new List<string>();
                 string itemId = reward.RewardId?.Trim();
                 int amount = Mathf.Max(1, reward.Amount);
+                const int maxBagItemTypes = 8;
                 if (string.IsNullOrWhiteSpace(itemId) ||
-                    !BagItemStackUtility.CanAddItem(runtime.BagItemIds, itemId, 8))
+                    !BagItemStackUtility.CanAddItem(runtime.BagItemIds, itemId, maxBagItemTypes))
                 {
-                    BattleWarningUI.ShowMessage(GameLocalization.Get("battle.bag_full_unique_item_limit"));
+                    BattleWarningUI.ShowMessage(GameLocalization.Format("battle.bag_full_unique_item_limit", maxBagItemTypes));
                     Debug.LogWarning($"[EventRoomController] Cannot grant event item: {itemId}");
                     eventDirectRewardRoutine = null;
                     yield break;

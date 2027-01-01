@@ -135,7 +135,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
     private GameObject activeGamepadSelect;
     private Image highlightedSlotBack;
     private Color highlightedSlotOriginalColor;
-    internal bool ShowingGamepadEffects { get; private set; }
+    internal bool ShowingGamepadEffects { get; private set; } = true;
 
     internal void ToggleGamepadEffects() => ShowingGamepadEffects = !ShowingGamepadEffects;
 
@@ -426,6 +426,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
         if (panelRoot == null)
             return;
 
+        ShowingGamepadEffects = true;
         BattleUiGroups.Show(panelRoot);
         BringPanelToFront();
         ApplyPauseIfNeeded();
@@ -449,7 +450,6 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
 
     public void Close()
     {
-        ShowingGamepadEffects = false;
         RefreshGamepadCharacterFocus(null);
         resourceHoverState.Clear();
         displayedResourceTarget = null;
@@ -566,7 +566,7 @@ public sealed class BattleSettingPanelUI : MonoBehaviour
             MaxHP = BattleCharacterPanelUI.ResolvePartyMaxHP(runtime),
             CurrentCost = Mathf.Max(0, runtime.CurrentCost),
             MaxCost = BattleCharacterPanelUI.ResolvePartyMaxCost(runtime),
-            CostRecovery = runtime.TotalCostRecovery,
+            CostRecovery = BattleEquipmentEffectService.GetEffectiveCostRecovery(runtime, null),
             CurrentResource = Mathf.Clamp(KarmaFixedPoint.GetDisplayFloor(runtime, UniqueResourceRuntimeUtility.IsKarma(runtime)), 0, 5),
             HasHalfResource = KarmaFixedPoint.HasHalf(runtime, UniqueResourceRuntimeUtility.IsKarma(runtime)),
             PassiveSkillId = runtime.PassiveSkillId,

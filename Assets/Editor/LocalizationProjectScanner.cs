@@ -563,6 +563,8 @@ public static class LocalizationRuntimeSourceCatalog
         Entry("ui.gamepad.exit", "나가기"),
         Entry("ui.gamepad.effects_off", "효과 끄기"),
         Entry("ui.gamepad.effects_on", "효과 보기"),
+        Entry("ui.gamepad.show_stats", "통계 보기"),
+        Entry("ui.gamepad.hide_stats", "통계 숨기기"),
         Entry("ui.gamepad.menu", "메뉴"),
         Entry("ui.gamepad.use", "사용"),
         Entry("ui.gamepad.change", "변경"),

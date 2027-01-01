@@ -130,6 +130,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
 
         Vector2 size = template.GetComponent<RectTransform>().rect.size;
         UnitStatusEffectTooltipItemUI card = Instantiate(template, parent, false);
+        BattleTooltipSorting.Apply(card.gameObject);
         if (!card.TryGetComponent(out LayoutElement layout))
             layout = card.gameObject.AddComponent<LayoutElement>();
         layout.ignoreLayout = true;
@@ -277,7 +278,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
     internal void ShowAtAnchor(
         Object owner, IReadOnlyList<StatusEffectRuntimeData> statusEffects, RectTransform anchor, bool aboveCenter)
     {
-        Show(owner, statusEffects, Vector2.zero, UnitStatusEffectTooltipSide.Right);
+        ShowSingle(owner, statusEffects, Vector2.zero, UnitStatusEffectTooltipSide.Right, showLinkedEffects: aboveCenter);
         if (currentOwner != owner || anchor == null)
             return;
 
@@ -368,6 +369,10 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         IReadOnlyList<StatusEffectRuntimeData> statusEffects,
         Vector2 screenPosition,
         UnitStatusEffectTooltipSide side)
+        => ShowSingle(owner, statusEffects, screenPosition, side, showLinkedEffects: false);
+
+    private void ShowSingle(Object owner, IReadOnlyList<StatusEffectRuntimeData> statusEffects,
+        Vector2 screenPosition, UnitStatusEffectTooltipSide side, bool showLinkedEffects)
     {
         InitializeIfNeeded();
 
@@ -385,7 +390,10 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         currentSide = side;
 
         ClearLinkedStatusItems();
-        itemView.Set(data);
+        if (showLinkedEffects)
+            itemView.Set(data);
+        else
+            itemView.SetTooltip(data);
         if (!itemView.gameObject.activeSelf)
             itemView.gameObject.SetActive(true);
 
@@ -437,7 +445,7 @@ public class UnitStatusEffectTooltipUI : MonoBehaviour
         foreach (StatusEffectRuntimeData effect in valid)
         {
             UnitStatusEffectTooltipItemUI item = Instantiate(prefab, itemRoot, false);
-            item.Set(effect);
+            item.SetTooltip(effect);
             item.transform.SetAsLastSibling();
             CanvasGroup itemFadeGroup = item.GetComponent<CanvasGroup>();
             if (itemFadeGroup == null) itemFadeGroup = item.gameObject.AddComponent<CanvasGroup>();

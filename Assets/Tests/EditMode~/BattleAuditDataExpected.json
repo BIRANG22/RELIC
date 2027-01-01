@@ -7,12 +7,12 @@
   {
     "Key": "Rune_64",
     "Column": "EffectDesc",
-    "Value": "{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다. 침투와 유물로 추가한 수치도 포함한다."
+    "Value": "{E_Poison}을 부여하면 실제 부여한 수치만큼 {E_Armor}를 얻는다."
   },
   {
     "Key": "Rune_65",
     "Column": "EffectDesc",
-    "Value": "기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다. 이 추가분은 침투를 다시 발동시키지 않는다."
+    "Value": "기억이나 유물로 적에게 {E_Poison}을 부여할 때마다 {E_Poison}을 {ValueRate1} 추가로 부여한다."
   },
   {
     "Key": "Rune_67",
@@ -77,7 +77,7 @@
   {
     "Key": "E_Barrier",
     "Column": "ToolTip",
-    "Value": "공격으로 받는 피해를 무효화한다. 중독·출혈 등 지속 피해에는 적용되지 않는다."
+    "Value": "공격으로 받는 피해를 무효화한다."
   },
   {
     "Key": "S_Core_306",
@@ -87,7 +87,7 @@
   {
     "Key": "Relic_P_046",
     "Column": "EffectDesc",
-    "Value": "생명력이 30% 이하일 때, 공격으로 받는 피해량이 {ValueRate1}% 감소한다. 중독·출혈 등 지속 피해에는 적용되지 않는다."
+    "Value": "생명력이 30% 이하일 때, 공격으로 받는 피해량이 {ValueRate1}% 감소한다."
   },
   {
     "Key": "Mon_08",

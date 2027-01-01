@@ -70,6 +70,11 @@ public sealed class GuidePanelUI : MonoBehaviour
     [SerializeField] private Image[] dots;
     [SerializeField] private Button leftButton;
     [SerializeField] private Button rightButton;
+    [SerializeField] private TMP_Text previousPageHint;
+    [SerializeField] private TMP_Text nextPageHint;
+    internal TMP_Text PreviousPageHint => previousPageHint;
+    internal TMP_Text NextPageHint => nextPageHint;
+    internal bool HasMultiplePages => PageCount > 1;
     [SerializeField] private CanvasGroup description;
     [SerializeField, Min(0)] private float fadeSeconds = 0.12f;
 
@@ -243,9 +248,12 @@ public sealed class GuidePanelUI : MonoBehaviour
     {
         int count = PageCount;
         if (count < 2) return;
-        PageIndex = (PageIndex + count + direction) % count;
+        PageIndex = StepPage(PageIndex, count, direction);
         Refresh();
     }
+
+    internal static int StepPage(int index, int count, int direction) =>
+        count < 2 ? 0 : (index + count + direction) % count;
 
     private void Refresh()
     {

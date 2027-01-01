@@ -265,8 +265,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631888
-    m_Localized: Gain {E_Armor} equal to the actual {E_Poison} applied, including
-      extra poison from Infiltration and Artifacts.
+    m_Localized: Gain {E_Armor} equal to the amount of {E_Poison} actually applied.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631889
@@ -275,8 +274,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 41385915703631890
     m_Localized: Whenever a memory or Artifact applies {E_Poison} to an enemy, apply
-      {ValueRate1} extra {E_Poison}. This extra poison does not trigger Infiltration
-      again.
+      {ValueRate1} extra {E_Poison}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915703631891
@@ -630,7 +628,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826178
-    m_Localized: Blocks attack damage only.
+    m_Localized: Blocks attack damage.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915707826179
@@ -3654,6 +3652,14 @@ MonoBehaviour:
     m_Localized: Show effects
     m_Metadata:
       m_Items: []
+  - m_Id: 51281012765493991
+    m_Localized: Show stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493992
+    m_Localized: Hide stats
+    m_Metadata:
+      m_Items: []
   - m_Id: 51281012765493007
     m_Localized: Menu
     m_Metadata:
@@ -6356,7 +6362,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 42478822846865473
     m_Localized: At 30% health or below, incoming attack damage is reduced by {ValueRate1}%.
-      Does not affect damage over time such as poison or bleeding.
     m_Metadata:
       m_Items: []
   - m_Id: 42478822846865474
@@ -7730,6 +7735,382 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51944699073769472
     m_Localized: Loading...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380634
+    m_Localized: "Acquired item."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380635
+    m_Localized: "This Memory can be acquired."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100776
+    m_Localized: "Your bag is full. You can carry up to {0} different types of items."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380698
+    m_Localized: "Cannot reserve in the current state."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380700
+    m_Localized: "Not enough Mana."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380699
+    m_Localized: "Not enough HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243947
+    m_Localized: "Citadel Passage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243948
+    m_Localized: "Inner Plaza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243946
+    m_Localized: "Ruins Outskirts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380705
+    m_Localized: "Failed to send the network command."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380696
+    m_Localized: "No character is selected."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380695
+    m_Localized: "There is no skill to reserve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380644
+    m_Localized: "Face the boss guarding the end of the expedition."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380642
+    m_Localized: "Defeat enemies and move forward."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380643
+    m_Localized: "Overcome powerful enemies for valuable rewards."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380641
+    m_Localized: "Encounter an unpredictable event."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380638
+    m_Localized: "Hover over a node to view its information."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380637
+    m_Localized: "Node Info"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380640
+    m_Localized: "Recover from wounds and regroup."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380701
+    m_Localized: "Gain {0} Dustium."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243953
+    m_Localized: "The Memory Enhancement selection panel cannot be opened."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11988550500753557
+    m_Localized: "Move"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380702
+    m_Localized: "Upgraded to {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380704
+    m_Localized: "This slot is reserved by another player."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41367126123487251
+    m_Localized: "Armor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3515777830533653991
+    m_Localized: "Character"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41367126123487249
+    m_Localized: "Mana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380661
+    m_Localized: "Damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8988175409473606672
+    m_Localized: "Info"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2876383222199361241
+    m_Localized: "Memory"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380707
+    m_Localized: "No Effect"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17105354709540953
+    m_Localized: "Common"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17105354709540955
+    m_Localized: "Epic"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17105354709540954
+    m_Localized: "Rare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17105354709540956
+    m_Localized: "Unique"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380662
+    m_Localized: "Resource"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 457451403533020556
+    m_Localized: "There are no Memories available to acquire."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7944646927863960014
+    m_Localized: "There are no Memories available to upgrade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7842845681397039739
+    m_Localized: "Failed to remove the acquired Memory."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7621334280704964936
+    m_Localized: "Failed to remove the Memory."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6330937352032063273
+    m_Localized: "Memory removal is unavailable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3886573687687508414
+    m_Localized: "Removal of Memories acquired during this event is unavailable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3062261105313232713
+    m_Localized: "Select a Memory to awaken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3389965653777387108
+    m_Localized: "Select a Memory to upgrade."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4517982166064026212
+    m_Localized: "Select a Memory to upgrade first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6771787548900199738
+    m_Localized: "The Memory selection panel could not be opened."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4493357146796418975
+    m_Localized: "The Memory selection panel is unavailable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8323492462400198106
+    m_Localized: "Failed to upgrade the selected Memory."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7496364623015142240
+    m_Localized: "Memory upgrading is unavailable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629449557644834442
+    m_Localized: "Memory upgraded: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 746283308175497894
+    m_Localized: "No Artifacts are available to obtain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7211515257215341654
+    m_Localized: "No Artifacts are equipped."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7619199145596990078
+    m_Localized: "Select an Artifact to exchange."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8469015330641913822
+    m_Localized: "Select an Artifact to remove."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6129305146811147704
+    m_Localized: "The Artifact selection panel could not be opened."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2500228719056938362
+    m_Localized: "The Artifact selection panel could not be found."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8007704390767653971
+    m_Localized: "The event has ended."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6205752055948751534
+    m_Localized: "Failed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975813
+    m_Localized: "Memory Acquired: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5528466554244437462
+    m_Localized: "Restored {0} HP to all party members ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 233547581394359481
+    m_Localized: "Applied {0:+#;-#;0} Mana recovery to the party ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7305291514702919854
+    m_Localized: "Increased all party members' Max HP by {0} ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976493799859799195
+    m_Localized: "Applied {0:+#;-#;0} Max HP to all party members ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 533658993916296967
+    m_Localized: "Applied {0:+#;-#;0} Max Mana to the party ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8528883566776235055
+    m_Localized: "Accumulated {0} Red Dustium (Current: {1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975807
+    m_Localized: "Acquired {0} Red Dustium"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2468046161523270805
+    m_Localized: "Existing Red Dustium retained"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975808
+    m_Localized: "Artifact Obtained: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1009727815439550862
+    m_Localized: "The shop is now open."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 619241625050597982
+    m_Localized: "There are no rewards to confirm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380708
+    m_Localized: "Culture Tank"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100760
+    m_Localized: "Culture Tank {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100762
+    m_Localized: "Empty"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100761
+    m_Localized: "Materials Added"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243954
+    m_Localized: "Only the host can upgrade Memories in a multiplayer lobby."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100787
+    m_Localized: "Base value {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100784
+    m_Localized: "Actions cannot be queued without enough Mana."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100783
+    m_Localized: "When HP reaches 0, the character becomes incapacitated."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100785
+    m_Localized: "The amount of Mana automatically recovered at the start of each turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100788
+    m_Localized: "Rune bonus {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380711
+    m_Localized: "Exploring"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380714
+    m_Localized: "Forming a Party"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380710
+    m_Localized: "Lobby"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380709
+    m_Localized: "Main Menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380712
+    m_Localized: "Playing Dustium"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380713
+    m_Localized: "Preparing for Adventure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380666
+    m_Localized: "Aether"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380668
+    m_Localized: "Bloodlust"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380667
+    m_Localized: "Faith"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380665
+    m_Localized: "Momentum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380664
+    m_Localized: "Rage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380669
+    m_Localized: "Unique Resource"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5126323777902196562
+    m_Localized: "No save data is available to continue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 751297280620710114
+    m_Localized: "Exploration Record"
     m_Metadata:
       m_Items: []
   references:

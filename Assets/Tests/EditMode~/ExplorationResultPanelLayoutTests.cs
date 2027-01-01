@@ -77,13 +77,29 @@ public sealed class ExplorationResultPanelLayoutTests
         Assert.That(score, Is.EqualTo(10));
     }
 
+    [TestCase(0, "")]
     [TestCase(1, "I")]
     [TestCase(2, "II")]
     [TestCase(3, "III")]
-    [TestCase(0, "")]
-    public void ErosionTierBadge_UsesRomanNumerals(int tier, string expected)
+    public void SelectedErosionLabelUsesCatalogTier(int tier, string expected)
     {
-        Assert.That(ExplorationResultPanelUI.FormatErosionTier(tier), Is.EqualTo(expected));
+        Assert.That(ErosionDifficultyCatalogUI.ToRomanTier(tier), Is.EqualTo(expected));
+    }
+
+    [TestCase("Battle")]
+    [TestCase("DebugBattle")]
+    public void ReportUsesLobbyErosionPrefabAndKeepsStorageForItems(string sceneName)
+    {
+        string scene = File.ReadAllText($"Assets/Project/Scenes/YDM/{sceneName}.unity");
+        string panel = System.Array.Find(Regex.Split(scene, @"(?m)^--- "),
+            block => block.Contains("hardModeSlotRoot:"));
+        Assert.That(panel, Is.Not.Null);
+        Assert.That(panel, Does.Contain("erosionLevelPrefab: {fileID: 482289283924367926, guid: e51cb80b41774b60acb150070924bc21, type: 3}"));
+        Assert.That(panel, Does.Contain("iconSlotPrefab: {fileID: 2047153763679250045, guid: fb218433a2e18e64ab90cc75eea796b3, type: 3}"));
+        string prefab = File.ReadAllText("Assets/Project/PrefabsR/LobbyErosionLevel.prefab");
+        Assert.That(prefab, Does.Contain("m_Name: Icon"));
+        Assert.That(prefab, Does.Contain("m_Name: Text"));
+        Assert.That(prefab, Does.Contain("m_text: ''"));
     }
 
     [Test]

@@ -67,12 +67,15 @@ public class BattleGridEffectController : MonoBehaviour
 
         ClearAll();
 
+        var monsterFootprints = new List<IReadOnlyList<int>>();
+        var occupied = CollectOccupiedGridIndices(monsterFootprints);
         IReadOnlyList<BattleGridEffectPlacement> placements =
             service.SpawnRandomEffects(
                 state,
                 gridManager.Width,
                 gridManager.Height,
-                CollectOccupiedGridIndices()
+                occupied,
+                monsterFootprints
             );
 
         for (int i = 0; i < placements.Count; i++)
@@ -719,7 +722,7 @@ public class BattleGridEffectController : MonoBehaviour
         return root;
     }
 
-    private HashSet<int> CollectOccupiedGridIndices()
+    private HashSet<int> CollectOccupiedGridIndices(List<IReadOnlyList<int>> monsterFootprints)
     {
         HashSet<int> occupied = new();
 
@@ -751,6 +754,7 @@ public class BattleGridEffectController : MonoBehaviour
             if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
                 continue;
 
+            monsterFootprints.Add(monster.OccupiedGridIndices);
             for (int cellIndex = 0; cellIndex < monster.OccupiedGridIndices.Count; cellIndex++)
             {
                 int gridIndex = monster.OccupiedGridIndices[cellIndex];
