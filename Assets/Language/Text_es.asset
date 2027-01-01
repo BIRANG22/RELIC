@@ -7401,7 +7401,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52713000001230001
-    m_Localized: "Este personaje a\u00fan est\u00e1 bloqueado."
+    m_Localized: "Este personaje a\xFAn est\xE1 bloqueado."
     m_Metadata:
       m_Items: []
   - m_Id: 49396396583002113
@@ -7745,6 +7745,70 @@ MonoBehaviour:
   - m_Id: 89251110000000108
     m_Localized: "Espero poder escribir alg\xFAn d\xEDa una buena noticia en la \xFAltima
       p\xE1gina de este registro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247249444864
+    m_Localized: "V\xEDdeo inicial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776512
+    m_Localized: Guerra tras guerra, las llamas cubrieron la tierra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776513
+    m_Localized: hasta devorarlo todo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776514
+    m_Localized: "Solo quedaron objetos sin due\xF1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776515
+    m_Localized: Los recuerdos impregnados en ellos vagaron con el humo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970816
+    m_Localized: y, sin poder disiparse, cayeron como ceniza roja.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970817
+    m_Localized: Donde la ceniza se amontonaba como tumbas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970818
+    m_Localized: "creci\xF3 un mineral rojo cargado de recuerdos: el \xABDustium\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970819
+    m_Localized: "Cuando el Dustium se extendi\xF3 corroyendo la tierra,"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970820
+    m_Localized: aparecieron mutantes que solo guardaban recuerdos difusos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970821
+    m_Localized: Sin poder descansar, vagan por aquel lugar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970822
+    m_Localized: "Como los recuerdos perdidos a\xFAn permanecen en esa tierra,"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970823
+    m_Localized: "quienes ans\xEDan recuperarlos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970824
+    m_Localized: fueron llegando uno a uno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970825
+    m_Localized: "Mant\xE9n para saltar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51944699073769472
+    m_Localized: Cargando...
     m_Metadata:
       m_Items: []
   references:

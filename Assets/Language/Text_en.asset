@@ -7336,7 +7336,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52713000001230001
-    m_Localized: "This character is still locked."
+    m_Localized: This character is still locked.
     m_Metadata:
       m_Items: []
   - m_Id: 49396396583002113
@@ -7666,6 +7666,70 @@ MonoBehaviour:
   - m_Id: 89251110000000108
     m_Localized: Someday, I hope to write some good news on the last page of this
       record.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247249444864
+    m_Localized: Opening Video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776512
+    m_Localized: War after war cloaked the land in flame,
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776513
+    m_Localized: until it devoured everything.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776514
+    m_Localized: All that remained were belongings without owners.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776515
+    m_Localized: The memories steeped in them drifted on the smoke,
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970816
+    m_Localized: and, unable to fade, settled as crimson ash.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970817
+    m_Localized: Where the ash lay heaped like graves,
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970818
+    m_Localized: 'there grew a red ore that held those memories: "Dustium."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970819
+    m_Localized: As Dustium spread, eating away at the land,
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970820
+    m_Localized: mutants appeared, bearing only faint memories.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970821
+    m_Localized: Unable to rest, they wander there still.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970822
+    m_Localized: Because lost memories still remain in that land,
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970823
+    m_Localized: those who would reclaim them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970824
+    m_Localized: gathered, one by one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970825
+    m_Localized: Hold to skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51944699073769472
+    m_Localized: Loading...
     m_Metadata:
       m_Items: []
   references:

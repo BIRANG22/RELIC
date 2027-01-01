@@ -1051,6 +1051,7 @@ MonoBehaviour:
   gameMode: 1
   playClickSound: 0
   clickSfx: ui.normal.click
+  openingPrefab: {fileID: 5838848626606612113, guid: 68944bb779d376144b3982b249f75f25, type: 3}
 --- !u!114 &141494598
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1073,6 +1074,10 @@ MonoBehaviour:
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  feedbackSource: {fileID: 0}
+  feedbackLabel: {fileID: 0}
+  disabledLabelColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  allowHoverOverMenu: 0
   animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
@@ -1500,6 +1505,10 @@ MonoBehaviour:
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  feedbackSource: {fileID: 0}
+  feedbackLabel: {fileID: 0}
+  disabledLabelColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  allowHoverOverMenu: 0
   animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
@@ -4372,6 +4381,10 @@ MonoBehaviour:
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  feedbackSource: {fileID: 0}
+  feedbackLabel: {fileID: 0}
+  disabledLabelColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  allowHoverOverMenu: 0
   animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
@@ -4770,6 +4783,10 @@ MonoBehaviour:
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  feedbackSource: {fileID: 0}
+  feedbackLabel: {fileID: 0}
+  disabledLabelColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  allowHoverOverMenu: 0
   animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
@@ -7107,6 +7124,10 @@ MonoBehaviour:
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  feedbackSource: {fileID: 0}
+  feedbackLabel: {fileID: 0}
+  disabledLabelColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  allowHoverOverMenu: 0
   animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
@@ -7610,6 +7631,10 @@ MonoBehaviour:
   toggleOnClick: 0
   resetSelectionOnEnable: 1
   useAnimatedFeedback: 0
+  feedbackSource: {fileID: 0}
+  feedbackLabel: {fileID: 0}
+  disabledLabelColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  allowHoverOverMenu: 0
   animatePointerClick: 1
   hoverFadeDuration: 0.1
   pressDuration: 0.24
@@ -9378,12 +9403,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}

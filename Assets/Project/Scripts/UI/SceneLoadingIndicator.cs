@@ -1,11 +1,15 @@
 using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 [Serializable]
 public sealed class LoadingIndicatorSettings
 {
+    public Texture2D image; // Spins like a coin. Without it, a plain ring is drawn.
     [Min(8)] public float diameter = 64f;
+    [Min(1)] public float fontSize = 36f;
     public Vector2 bottomRightMargin = new Vector2(48f, 48f);
     public Color track = new Color32(51, 51, 51, 255);
     public Color arc = Color.white;
@@ -16,9 +20,14 @@ public sealed class LoadingIndicatorSettings
 
 public sealed class SceneLoadingIndicator : MonoBehaviour
 {
+    private const string LabelKey = "ui.loading";
+    private const string Dots = "...";
+
     private static SceneLoadingIndicator instance;
     private LoadingIndicatorSettings settings;
     private RawImage ring;
+    private TextMeshProUGUI label;
+    private float labelWidth; // At font size 1, with every dot.
     private Texture2D texture;
     private CanvasGroup startupCover;
     private Image logoImage;
@@ -57,7 +66,11 @@ public sealed class SceneLoadingIndicator : MonoBehaviour
             instance.Build(options ?? new LoadingIndicatorSettings());
         }
 
-        if (options != null) instance.settings = options;
+        if (options != null)
+        {
+            instance.settings = options;
+            instance.ApplyTexture();
+        }
         // Keep Bootstrap settings but suppress the overlapping first scene load in Play Mode.
         if (Application.isEditor && instance.requests == 0)
             instance.ring.gameObject.SetActive(options == null);
@@ -69,7 +82,11 @@ public sealed class SceneLoadingIndicator : MonoBehaviour
             instance.opacity = instance.settings.fadeSeconds <= 0f ? 1f : Mathf.Clamp01(1f / (60f * instance.settings.fadeSeconds));
         instance.requests++;
         instance.gameObject.SetActive(true);
-        if (instance.startupCover == null) instance.Draw();
+        if (instance.startupCover == null)
+        {
+            instance.RefreshLabel(options == null);
+            instance.Draw();
+        }
         return new Request(instance);
     }
 
@@ -81,8 +98,46 @@ public sealed class SceneLoadingIndicator : MonoBehaviour
         ring = child.GetComponent<RawImage>();
         ring.raycastTarget = false;
         ring.rectTransform.anchorMin = ring.rectTransform.anchorMax = Vector2.right;
-        texture = MakeRing(options);
-        ring.texture = texture;
+        ApplyTexture();
+    }
+
+    private void ApplyTexture()
+    {
+        if (settings.image == null && texture == null) texture = MakeRing(settings);
+        ring.texture = settings.image != null ? settings.image : texture;
+    }
+
+    // Bootstrap shows the indicator before the language is ready, so only scene loads show the label.
+    private void RefreshLabel(bool isSceneLoad)
+    {
+        bool visible = isSceneLoad && ring.gameObject.activeSelf &&
+            LocalizationSettings.InitializationOperation.IsDone;
+        if (label != null) label.gameObject.SetActive(visible);
+        if (!visible) return;
+
+        if (label == null)
+        {
+            var child = new GameObject("Label", typeof(RectTransform));
+            child.transform.SetParent(transform, false);
+            // This script sets the text and the font itself.
+            child.AddComponent<LocalizationAutoBindingIgnore>().PresenterControlsFont = true;
+            label = child.AddComponent<TextMeshProUGUI>();
+            LocalizedTMPText.ProtectDynamicOwnership(label);
+            label.raycastTarget = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.rectTransform.anchorMin = label.rectTransform.anchorMax = Vector2.right;
+            label.rectTransform.pivot = new Vector2(1f, 0.5f);
+        }
+
+        var locale = LocalizationSettings.SelectedLocale;
+        var fonts = LocaleFontDatabaseProvider.LoadDefault();
+        if (locale != null && fonts != null && fonts.TryResolve(locale.Identifier.Code,
+                LocaleFontDatabase.BodyRoleId, out TMP_FontAsset font) && font != null)
+            label.font = font;
+        label.fontSize = settings.fontSize;
+        label.text = GameLocalization.Get(LabelKey);
+        labelWidth = label.GetPreferredValues(label.text).x / settings.fontSize;
     }
 
     // Bake the rounded arc and its track once. Only the transform rotates during loading.
@@ -201,8 +256,18 @@ public sealed class SceneLoadingIndicator : MonoBehaviour
         rect.sizeDelta = Vector2.one * (settings.diameter * scale);
         rect.anchoredPosition = new Vector2((viewport.xMax - 1f) * Screen.width - inset.x,
             viewport.yMin * Screen.height + inset.y);
-        rect.localRotation = Quaternion.Euler(0f, 0f, -angle);
+        rect.localRotation = settings.image != null
+            ? Quaternion.Euler(0f, angle, 0f) : Quaternion.Euler(0f, 0f, -angle);
         ring.canvasRenderer.SetAlpha(opacity);
+
+        if (label == null || !label.gameObject.activeSelf) return;
+        label.fontSize = settings.fontSize * scale;
+        label.rectTransform.sizeDelta = new Vector2(labelWidth, 1.5f) * label.fontSize;
+        label.rectTransform.anchoredPosition = rect.anchoredPosition + Vector2.left * (rect.sizeDelta.x / 2f);
+        label.alpha = opacity;
+        // One to three dots per turn. Hidden dots keep their space, so the text stays still.
+        int hidden = label.text.EndsWith(Dots) ? 2 - Mathf.Min(2, (int)(angle / 120f)) : 0;
+        label.maxVisibleCharacters = label.text.Length - hidden;
     }
 
     private void OnDestroy()

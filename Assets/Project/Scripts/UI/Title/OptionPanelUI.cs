@@ -101,6 +101,11 @@ public partial class OptionPanelUI : MonoBehaviour
     [SerializeField] private string backgroundAudioOnKey = "ui.option.background_audio.on";
     [SerializeField] private string backgroundAudioOffKey = "ui.option.background_audio.off";
 
+    [Header("Trailer")]
+    [SerializeField] private Button trailerPreviousButton;
+    [SerializeField] private Button trailerNextButton;
+    [SerializeField] private TMP_Text trailerValueText;
+
     [Header("Language Arrows")]
     [SerializeField] private Button languagePreviousButton;
     [SerializeField] private Button languageNextButton;
@@ -274,6 +279,21 @@ public partial class OptionPanelUI : MonoBehaviour
             enabled ? LocalizedOptionText("켜기", "On", "オン", "开启", "開啟", "Activado")
                     : LocalizedOptionText("끄기", "Off", "オフ", "关闭", "關閉", "Desactivado"));
     }
+
+    private void ToggleTrailer()
+    {
+        OpeningVideoPlayer.Enabled = !OpeningVideoPlayer.Enabled;
+        RefreshTrailerLabel();
+    }
+
+    private void RefreshTrailerLabel()
+    {
+        bool enabled = OpeningVideoPlayer.Enabled;
+        SetSelectorLabel(trailerValueText, enabled ? backgroundAudioOnKey : backgroundAudioOffKey,
+            enabled ? LocalizedOptionText("켜기", "On", "オン", "开启", "開啟", "Activado")
+                    : LocalizedOptionText("끄기", "Off", "オフ", "关闭", "關閉", "Desactivado"));
+    }
+
     public void ShowLanguage() => ShowGame();
     public void ShowResolution()
     {
@@ -675,6 +695,9 @@ public partial class OptionPanelUI : MonoBehaviour
         if (backgroundAudioNextButton != null && backgroundAudioNextButton != backgroundAudioPreviousButton)
             backgroundAudioNextButton.onClick.AddListener(CycleBackgroundAudio);
         RefreshBackgroundAudioLabel();
+        if (trailerPreviousButton != null) trailerPreviousButton.onClick.AddListener(ToggleTrailer);
+        if (trailerNextButton != null) trailerNextButton.onClick.AddListener(ToggleTrailer);
+        RefreshTrailerLabel();
         Transform gameRoot = gameContent != null ? gameContent.transform : transform;
         Transform language = FindChildByName(gameRoot, "LanguageContent") ?? FindChildByName(gameRoot, "LanguageSelector");
         if (languagePreviousButton == null) languagePreviousButton = FindTabButton(language, "LeftButton");
@@ -734,6 +757,8 @@ public partial class OptionPanelUI : MonoBehaviour
     {
         if (backgroundAudioPreviousButton != null) backgroundAudioPreviousButton.onClick.RemoveListener(CycleBackgroundAudio);
         if (backgroundAudioNextButton != null) backgroundAudioNextButton.onClick.RemoveListener(CycleBackgroundAudio);
+        if (trailerPreviousButton != null) trailerPreviousButton.onClick.RemoveListener(ToggleTrailer);
+        if (trailerNextButton != null) trailerNextButton.onClick.RemoveListener(ToggleTrailer);
         if (languagePreviousButton != null) languagePreviousButton.onClick.RemoveListener(PreviousLanguage);
         if (languageNextButton != null) languageNextButton.onClick.RemoveListener(NextLanguage);
         if (battlePresentationSpeedPreviousButton != null) battlePresentationSpeedPreviousButton.onClick.RemoveListener(PreviousBattlePresentationSpeed);
@@ -846,6 +871,7 @@ public partial class OptionPanelUI : MonoBehaviour
         RefreshFrameRateLabels();
         RefreshResolutionLabel();
         RefreshBackgroundAudioLabel();
+        RefreshTrailerLabel();
         RefreshOptionHeadingLabels();
         RefreshTabLabels();
         RefreshShortcutRows();
@@ -857,6 +883,8 @@ public partial class OptionPanelUI : MonoBehaviour
     {
         SetOptionHeading("BackgroundAudioLabel", "ui.option.background_audio.label",
             LocalizedOptionText("백그라운드 재생", "Background Audio", "バックグラウンド再生", "后台播放", "背景播放", "Audio en segundo plano"));
+        SetOptionHeading("TrailerLabel", "ui.option.trailer.label",
+            LocalizedOptionText("트레일러", "Trailer", "トレーラー", "预告片", "預告片", "Tráiler"));
         SetOptionHeading("Language_text", "ui.option.header.language", "언어");
         SetOptionHeading("LanguageText", "ui.option.header.language", "언어");
         SetOptionHeading("Resolution_text", "ui.option.header.resolution", "해상도");
@@ -914,6 +942,7 @@ public partial class OptionPanelUI : MonoBehaviour
             RefreshFrameRateLabels();
             RefreshResolutionLabel();
             RefreshBackgroundAudioLabel();
+            RefreshTrailerLabel();
             RefreshTabLabels();
             RefreshShortcutRows();
         }

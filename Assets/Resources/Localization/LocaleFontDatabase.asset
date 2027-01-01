@@ -17,10 +17,10 @@ MonoBehaviour:
     defaultFont: {fileID: 11400000, guid: 7354644903c36ff469f6521afd3aa144, type: 2}
     roleFonts: []
   - localeCode: en
-    defaultFont: {fileID: 11400000, guid: cdda791aef312d04699e49d30eb98392, type: 2}
+    defaultFont: {fileID: 11400000, guid: 3705e3d3988b96640a0a0b59f18e006a, type: 2}
     roleFonts: []
   - localeCode: es
-    defaultFont: {fileID: 11400000, guid: cdda791aef312d04699e49d30eb98392, type: 2}
+    defaultFont: {fileID: 11400000, guid: 3705e3d3988b96640a0a0b59f18e006a, type: 2}
     roleFonts: []
   - localeCode: ja
     defaultFont: {fileID: 11400000, guid: daaab3e749be284488ae0ba04eff9770, type: 2}

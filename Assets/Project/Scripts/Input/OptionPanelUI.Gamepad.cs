@@ -37,7 +37,7 @@ public partial class OptionPanelUI
     private Gamepad displayedPad;
     private static OptionPanelUI captureOwner;
     private static int captureEndFrame = -10;
-    public static bool BlockGamepadNavigation => Time.frameCount <= captureEndFrame + 1 ||
+    public static bool BlockGamepadNavigation => OpeningVideoPlayer.IsPlaying || Time.frameCount <= captureEndFrame + 1 ||
         (captureOwner != null && captureOwner.isActiveAndEnabled &&
          (captureOwner.capturingPadBinding.HasValue || captureOwner.capturingShortcut.HasValue));
 
@@ -45,9 +45,9 @@ public partial class OptionPanelUI
     {
         if (selected == null || direction == 0) return false;
         Button[] previous = { battlePresentationSpeedPreviousButton, languagePreviousButton, keyboardDeviceButton, vibrationPreviousButton,
-            resolutionPreviousButton, displayModePreviousButton, frameRatePreviousButton, backgroundAudioPreviousButton };
+            resolutionPreviousButton, displayModePreviousButton, frameRatePreviousButton, backgroundAudioPreviousButton, trailerPreviousButton };
         Button[] next = { battlePresentationSpeedNextButton, languageNextButton, gamepadDeviceButton, vibrationNextButton,
-            resolutionNextButton, displayModeNextButton, frameRateNextButton, backgroundAudioNextButton };
+            resolutionNextButton, displayModeNextButton, frameRateNextButton, backgroundAudioNextButton, trailerNextButton };
         for (int i = 0; i < previous.Length; i++)
         {
             if ((previous[i] == null || selected != previous[i].gameObject) && (next[i] == null || selected != next[i].gameObject)) continue;

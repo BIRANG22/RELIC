@@ -1,0 +1,49 @@
+RELIC - Third-Party Font Notices
+=================================
+
+RELIC uses the fonts below. The full license text of each font is in the file named next to it.
+
+DNF Forged Blade (Medium)
+  License: Neople font license
+  Source:  https://df.nexon.com/df/pg/dnfforgedblade
+  File:    DNFForgedBlade.txt
+
+Fondamento (Regular)
+  License: SIL OFL 1.1
+  Source:  https://github.com/google/fonts/tree/main/ofl/fondamento
+  File:    Fondamento.txt
+
+Reggae One (Regular)
+  License: SIL OFL 1.1
+  Source:  https://github.com/google/fonts/tree/main/ofl/reggaeone
+  File:    ReggaeOne.txt
+
+Noto Serif SC (SemiBold)
+  License: SIL OFL 1.1
+  Source:  https://github.com/google/fonts/tree/main/ofl/notoserifsc
+  File:    NotoSerifSC.txt
+
+Noto Serif TC (SemiBold)
+  License: SIL OFL 1.1
+  Source:  https://github.com/google/fonts/tree/main/ofl/notoseriftc
+  File:    NotoSerifTC.txt
+
+Pretendard (Bold), Pretendard JP (Bold)
+  License: SIL OFL 1.1
+  Source:  https://github.com/orioncactus/pretendard
+  File:    Pretendard.txt
+
+LINE Seed TW (Regular, Bold)
+  License: SIL OFL 1.1
+  Source:  https://github.com/line/seed
+  File:    LINESeedTW.txt
+
+Liberation Sans
+  License: SIL OFL 1.1
+  Source:  https://github.com/liberationfonts/liberation-fonts
+  File:    LiberationSans.txt
+
+DungGeunMo
+  License: Public Domain
+  Source:  (font file metadata)
+  File:    DungGeunMo.txt

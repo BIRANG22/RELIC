@@ -1734,12 +1734,14 @@ MonoBehaviour:
   defaultLanguageCode: en
   startupLogo: {fileID: 21300000, guid: e025ba9f11b8a18408a8c2b72affb03b, type: 3}
   loadingIndicator:
-    diameter: 64
+    image: {fileID: 2800000, guid: a926cc42ccf697247b14362cae004ce8, type: 3}
+    diameter: 96
+    fontSize: 36
     bottomRightMargin: {x: 48, y: 48}
     track: {r: 0.2, g: 0.2, b: 0.2, a: 1}
     arc: {r: 1, g: 1, b: 1, a: 1}
     arcFraction: 0.1
-    secondsPerTurn: 1
+    secondsPerTurn: 2
     fadeSeconds: 0.15
 --- !u!4 &971541963
 Transform:
