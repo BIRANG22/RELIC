@@ -144,12 +144,20 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField] private float impactShakeStrength = 0.1f;
     [Tooltip("피격 시 화면 흔들림의 빈도(초당 흔들림 횟수)입니다.")]
     [SerializeField] private float impactShakeFrequency = 20f;
-    [Tooltip("피격 순간 게임 속도를 늦추는 히트스톱 시간(초)입니다. 0이면 사용하지 않습니다.")]
-    [SerializeField] private float impactHitStopDuration = 0.1f;
+    [Tooltip("약한 피해일 때의 히트스톱 시간(초)입니다. 0이면 사용하지 않습니다.")]
+    [SerializeField, Min(0f)] private float lightHitStopDuration = 0.03f;
+    [Tooltip("보통 피해일 때의 히트스톱 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float mediumHitStopDuration = 0.06f;
+    [Tooltip("큰 피해일 때의 히트스톱 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float heavyHitStopDuration = 0.09f;
+    [Tooltip("이 피해량부터 보통 피해로 봅니다.")]
+    [SerializeField, Min(1)] private int mediumHitDamage = 7;
+    [Tooltip("이 피해량부터 큰 피해로 봅니다.")]
+    [SerializeField, Min(1)] private int heavyHitDamage = 13;
+    [Tooltip("마지막 적이나 보스가 아닌 일반 처치의 히트스톱 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float normalKillHitStopDuration = 0.15f;
     [Tooltip("히트스톱 동안의 게임 속도(Time.timeScale, 0~1)입니다. 작을수록 더 멈춘 것처럼 보입니다.")]
-    [SerializeField, Range(0f, 1f)] private float impactHitStopTimeScale = 0.08f;
-    [Tooltip("평소 피격 히트스톱 후 원래 속도로 돌아오는 곡선입니다. 가로축은 경과 비율(0~1), 세로축은 회복 정도(0=느린 속도, 1=원래 속도)입니다. Impact Hit Stop Duration 동안 이 곡선을 따라 회복합니다.")]
-    [SerializeField] private AnimationCurve impactHitStopRecoveryCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    [SerializeField, Range(0f, 1f)] private float impactHitStopTimeScale = 0.05f;
     [Tooltip("히트스톱이 끝난 직후 잠깐 게임 속도를 빠르게 하는 배율입니다. 1이면 사용하지 않습니다.")]
     [SerializeField, Min(1f)] private float impactRecoverySpeedMultiplier = 1.5f;
     [Tooltip("히트스톱 후 빠른 속도를 유지하는 시간(초)입니다. 0이면 사용하지 않습니다.")]
@@ -188,12 +196,12 @@ public class BattleCameraController : MonoBehaviour
     [SerializeField, Min(0f)] private float statusEffectPulseZoomOutDuration = 0.17f;
     [Tooltip("실제 버프/디버프 대상이 있을 때 공격 적중 연출에 가까운 템포를 유지하는 최소 줌 펄스 시간(초)입니다. 부족한 시간은 확대 유지 구간에 추가됩니다.")]
     [SerializeField, Min(0f)] private float statusEffectPulseMinimumDuration = 0.60f;
-    [Tooltip("사망 타격(이번 타격으로 유닛이 죽음)일 때 줌을 더 하고 히트스톱을 더 길고 느리게 하는 연출을 사용합니다.")]
+    [Tooltip("중요한 처치(마지막 적, 보스, 아군이 쓰러짐)일 때 줌을 더 하고 히트스톱을 더 길고 느리게 하는 연출을 사용합니다.")]
     [SerializeField] private bool enableLethalImpact = true;
     [Tooltip("사망 타격일 때 평소 피격 줌 거리에 추가로 더 다가가는 거리입니다. Use Position Z Zoom이 켜져 있을 때 사용합니다.")]
     [SerializeField, Min(0f)] private float lethalImpactExtraZoomZ = 1.5f;
     [Tooltip("사망 타격일 때의 히트스톱 시간(초)입니다. 평소 히트스톱 대신 사용합니다.")]
-    [SerializeField, Min(0f)] private float lethalHitStopDuration = 0.3f;
+    [SerializeField, Min(0f)] private float lethalHitStopDuration = 0.5f;
     [Tooltip("사망 타격일 때 히트스톱 동안의 게임 속도(0~1)입니다. 작을수록 더 느려집니다.")]
     [SerializeField, Range(0f, 1f)] private float lethalHitStopTimeScale = 0.03f;
     [Tooltip("사망 타격 후 원래 속도로 돌아오는 곡선입니다. 가로축은 경과 비율(0~1), 세로축은 회복 정도(0=느린 속도, 1=원래 속도)입니다. Lethal Hit Stop Duration 동안 이 곡선을 따라 회복합니다.")]
@@ -400,6 +408,41 @@ public class BattleCameraController : MonoBehaviour
         BattleTurnExecutor.BattleExecutionStarted += HandleTurnExecutionStarted;
         BattleTurnExecutor.PlayerTurnReturned -= HandlePlayerTurnReturned;
         BattleTurnExecutor.PlayerTurnReturned += HandlePlayerTurnReturned;
+        BattleDamageTextPopupUI.DamageFeedbackRequested -= RecordImpactDamage;
+        BattleDamageTextPopupUI.DamageFeedbackRequested += RecordImpactDamage;
+    }
+
+    // ===== 타격 세기 판별 =====
+    private int recordedImpactDamage;
+    private int recordedImpactFrame = -10;
+
+    /// <summary>방금 들어간 타격의 세기입니다. 0=약함, 1=보통, 2=큼. 범위 공격은 가장 큰 피해를 기준으로 합니다.</summary>
+    public int CurrentImpactTier
+    {
+        get
+        {
+            // 중독 같은 이전 피해가 다음 타격 세기에 섞이지 않게 방금 들어온 피해만 씁니다.
+            if (Time.frameCount - recordedImpactFrame > 1)
+                return 0;
+            if (recordedImpactDamage >= heavyHitDamage)
+                return 2;
+            return recordedImpactDamage >= mediumHitDamage ? 1 : 0;
+        }
+    }
+
+    private void RecordImpactDamage(Transform target, int damage)
+    {
+        recordedImpactDamage = Time.frameCount == recordedImpactFrame
+            ? Mathf.Max(recordedImpactDamage, damage)
+            : damage;
+        recordedImpactFrame = Time.frameCount;
+    }
+
+    private float GetHitStopDuration(int impactTier)
+    {
+        if (impactTier >= 2)
+            return heavyHitStopDuration;
+        return impactTier == 1 ? mediumHitStopDuration : lightHitStopDuration;
     }
 
     // ===== 사망 타격 판별 =====
@@ -425,10 +468,12 @@ public class BattleCameraController : MonoBehaviour
         }
     }
 
-    // 기록한 유닛 중 사망한 유닛이 있으면 true를 돌려주고, 그 유닛은 목록에서 뺍니다. (한 번만 사망 연출)
-    private bool ConsumeLethalImpact()
+    // 기록한 유닛 중 사망한 유닛을 목록에서 빼고 killed로 알립니다. (한 번만 사망 연출)
+    // 마지막 적, 보스, 아군이 쓰러진 중요한 처치일 때만 true를 돌려줍니다.
+    private bool ConsumeLethalImpact(out bool killed)
     {
-        bool lethal = false;
+        bool major = false;
+        bool monsterKilled = false;
 
         for (int i = lethalWatchCharacters.Count - 1; i >= 0; i--)
         {
@@ -436,7 +481,7 @@ public class BattleCameraController : MonoBehaviour
             if (character == null || character.RuntimeData == null || character.RuntimeData.IsDead)
             {
                 lethalWatchCharacters.RemoveAt(i);
-                lethal = true;
+                major = true;
             }
         }
 
@@ -446,11 +491,29 @@ public class BattleCameraController : MonoBehaviour
             if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
             {
                 lethalWatchMonsters.RemoveAt(i);
-                lethal = true;
+                monsterKilled = true;
+                major |= monster != null && monster.RuntimeData != null &&
+                    string.Equals(monster.RuntimeData.Grade, "Boss", System.StringComparison.OrdinalIgnoreCase);
             }
         }
 
-        return lethal && enableLethalImpact;
+        killed = major || monsterKilled;
+        if (monsterKilled && !major)
+            major = !HasLivingMonster();
+
+        return major && enableLethalImpact;
+    }
+
+    // 전투 중 소환되거나 분열한 적도 포함해 살아 있는 적이 남았는지 확인합니다.
+    private static bool HasLivingMonster()
+    {
+        foreach (MonsterUnit monster in FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None))
+        {
+            if (monster != null && monster.RuntimeData != null && !monster.RuntimeData.IsDead)
+                return true;
+        }
+
+        return false;
     }
 
     private void HandleTurnExecutionStarted()
@@ -732,6 +795,7 @@ public class BattleCameraController : MonoBehaviour
     {
         BattleTurnExecutor.BattleExecutionStarted -= HandleTurnExecutionStarted;
         BattleTurnExecutor.PlayerTurnReturned -= HandlePlayerTurnReturned;
+        BattleDamageTextPopupUI.DamageFeedbackRequested -= RecordImpactDamage;
         turnExecutionEventActive = false;
         pendingTurnCameraReturn = false;
         if (deferredReturnRoutine != null)
@@ -2495,6 +2559,7 @@ public class BattleCameraController : MonoBehaviour
         if (targetCamera == null || !enableDamageImpact)
             yield break;
 
+        int impactTier = CurrentImpactTier;
         RemoveMouseParallax();
         ApplyNextDamageImpactRotation();
 
@@ -2508,8 +2573,8 @@ public class BattleCameraController : MonoBehaviour
         float baseZ = hasPreparedDamageImpact
             ? preparedImpactBaseZ
             : CameraTransform.position.z;
-        // 사망 타격이면 더 가까이 다가가고, 히트스톱도 더 길고 느리게 합니다.
-        bool lethal = ConsumeLethalImpact();
+        // 중요한 처치면 더 가까이 다가가고 슬로모션을 재생합니다. 일반 처치는 짧게 멈춥니다.
+        bool lethal = ConsumeLethalImpact(out bool killed);
         float targetZ = usePositionZZoom
             ? baseZ + Mathf.Max(0f, impactZoomZOffset) + (lethal ? Mathf.Max(0f, lethalImpactExtraZoomZ) : 0f)
             : baseZ;
@@ -2527,7 +2592,7 @@ public class BattleCameraController : MonoBehaviour
 
         hasPreparedDamageImpact = false;
         yield return LerpImpactZoom(baseSize, targetSize, baseZ, targetZ, impactZoomInDuration);
-        yield return ShakeAndHitStop(lethal);
+        yield return ShakeAndHitStop(impactTier, killed, lethal);
         yield return LerpImpactHorizontalPosition(
             CameraTransform.position.x,
             baseX + recoilX,
@@ -2560,6 +2625,7 @@ public class BattleCameraController : MonoBehaviour
         if (targetCamera == null || !enableDamageImpact)
             yield break;
 
+        int impactTier = CurrentImpactTier;
         RemoveMouseParallax();
 
         if (routine != null)
@@ -2571,8 +2637,8 @@ public class BattleCameraController : MonoBehaviour
         float baseZ = hasPreparedRangedImpact
             ? preparedImpactBaseZ
             : CameraTransform.position.z;
-        // 사망 타격이면 더 가까이 다가가고, 히트스톱도 더 길고 느리게 합니다.
-        bool lethal = ConsumeLethalImpact();
+        // 중요한 처치면 더 가까이 다가가고 슬로모션을 재생합니다. 일반 처치는 짧게 멈춥니다.
+        bool lethal = ConsumeLethalImpact(out bool killed);
         float lethalExtraZ = lethal && usePositionZZoom ? Mathf.Max(0f, lethalImpactExtraZoomZ) : 0f;
         float targetZ = (usePositionZZoom
             ? baseZ + Mathf.Max(0f, rangedImpactZoomZOffset)
@@ -2600,7 +2666,7 @@ public class BattleCameraController : MonoBehaviour
 
         hasPreparedRangedImpact = false;
 
-        yield return ShakeAndHitStop(lethal);
+        yield return ShakeAndHitStop(impactTier, killed, lethal);
 
         float recoilZ = CalculateImpactDepthBeat(baseZ, rangedImpactZoomZOffset * 0.35f, true);
         yield return LerpImpactZoom(
@@ -2932,7 +2998,7 @@ public class BattleCameraController : MonoBehaviour
         return baseZ + (recoil ? -safeDistance : safeDistance);
     }
 
-    private IEnumerator ShakeAndHitStop(bool lethal = false)
+    private IEnumerator ShakeAndHitStop(int impactTier, bool killed, bool lethal)
     {
         if (targetCamera == null)
             yield break;
@@ -2943,7 +3009,12 @@ public class BattleCameraController : MonoBehaviour
         float shakeDuration = Mathf.Max(0f, impactShakeDuration);
         float shakeStrength = Mathf.Max(0f, impactShakeStrength);
         float shakeFrequency = Mathf.Max(1f, impactShakeFrequency);
-        float hitStopDuration = Mathf.Max(0f, lethal ? lethalHitStopDuration : impactHitStopDuration);
+        float hitStopDuration = GetHitStopDuration(impactTier);
+        if (lethal)
+            hitStopDuration = lethalHitStopDuration;
+        else if (killed)
+            hitStopDuration = Mathf.Max(hitStopDuration, normalKillHitStopDuration);
+        hitStopDuration = Mathf.Max(0f, hitStopDuration);
 
         if (shakeDuration <= 0f && hitStopDuration <= 0f)
             yield break;
@@ -2991,12 +3062,10 @@ public class BattleCameraController : MonoBehaviour
                     RestoreTimeScaleIfNeeded();
                     hitStopRunning = false;
                 }
-                else
+                else if (lethalSlowMotion)
                 {
-                    // 느린 속도에서 곡선을 따라 원래 속도로 서서히 돌아갑니다. (사망 타격 / 평소 피격 각각의 곡선 사용)
-                    AnimationCurve recoveryCurve = lethalSlowMotion
-                        ? lethalSlowMotionRecoveryCurve
-                        : impactHitStopRecoveryCurve;
+                    // 중요한 처치만 곡선을 따라 서서히 돌아갑니다. 평소 타격은 멈춘 뒤 바로 원래 속도로 돌아갑니다.
+                    AnimationCurve recoveryCurve = lethalSlowMotionRecoveryCurve;
                     float recoverT = Mathf.Clamp01(hitStopElapsed / hitStopDuration);
                     float recover = recoveryCurve != null && recoveryCurve.length > 0
                         ? Mathf.Clamp01(recoveryCurve.Evaluate(recoverT))
@@ -3553,7 +3622,12 @@ public class BattleCameraController : MonoBehaviour
         impactShakeDuration = Mathf.Max(0f, impactShakeDuration);
         impactShakeStrength = Mathf.Max(0f, impactShakeStrength);
         impactShakeFrequency = Mathf.Max(1f, impactShakeFrequency);
-        impactHitStopDuration = Mathf.Max(0f, impactHitStopDuration);
+        lightHitStopDuration = Mathf.Max(0f, lightHitStopDuration);
+        mediumHitStopDuration = Mathf.Max(0f, mediumHitStopDuration);
+        heavyHitStopDuration = Mathf.Max(0f, heavyHitStopDuration);
+        normalKillHitStopDuration = Mathf.Max(0f, normalKillHitStopDuration);
+        mediumHitDamage = Mathf.Max(1, mediumHitDamage);
+        heavyHitDamage = Mathf.Max(mediumHitDamage, heavyHitDamage);
         impactHitStopTimeScale = Mathf.Clamp01(impactHitStopTimeScale);
         rangedImpactZoomZOffset = Mathf.Max(0f, rangedImpactZoomZOffset);
         rangedImpactZoomInDuration = Mathf.Max(0f, rangedImpactZoomInDuration);

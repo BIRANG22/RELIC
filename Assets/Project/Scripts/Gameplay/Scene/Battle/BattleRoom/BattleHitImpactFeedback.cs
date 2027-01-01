@@ -14,9 +14,12 @@ public class BattleHitImpactFeedback : MonoBehaviour
     [SerializeField] private float attackerPushMultiplier = 0.65f;
     [SerializeField] private float targetPushMultiplier = 1f;
     [SerializeField] private float damageHitPushOutDuration = 0.8f;        //밀리는시간
-    [SerializeField] private float damageHitPushHoldDuration = 0.1f;        //정지시간
-    [SerializeField] private float damageHitPushReturnDuration = 0.06f;     //돌아오는 시간
-    [SerializeField] private AnimationCurve damageHitPushCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    [SerializeField] private float mediumHitPushHoldDuration = 0.08f;
+    [SerializeField] private float heavyHitPushHoldDuration = 0.11f;
+    [SerializeField] private float damageHitPushHoldDuration = 0.05f;        //정지시간
+    [SerializeField] private float damageHitPushReturnDuration = 0.18f;     //돌아오는 시간
+    [SerializeField] private AnimationCurve damageHitPushCurve =
+        new(new Keyframe(0f, 0f, 3f, 3f), new Keyframe(1f, 1f, 0f, 0f)); // cubic ease-out
 
     [Header("Buff Debuff Pulse")]
     [SerializeField] private bool enableStatusPulse = true;
@@ -309,8 +312,16 @@ public class BattleHitImpactFeedback : MonoBehaviour
 
     private IEnumerator AnimateDamagePush(List<MoveEntry> entries)
     {
+        // Read the tier now: it is only valid in the frame the damage landed.
+        int impactTier = BattleCameraController.Instance != null
+            ? BattleCameraController.Instance.CurrentImpactTier
+            : 0;
+        float holdDuration = impactTier >= 2
+            ? heavyHitPushHoldDuration
+            : impactTier == 1 ? mediumHitPushHoldDuration : damageHitPushHoldDuration;
+
         yield return AnimatePositions(entries, 0f, 1f, damageHitPushOutDuration);
-        yield return WaitUnscaledWithVfxPause(damageHitPushHoldDuration);
+        yield return WaitUnscaledWithVfxPause(holdDuration);
         yield return AnimatePositions(entries, 1f, 0f, damageHitPushReturnDuration);
     }
 
@@ -524,6 +535,8 @@ public class BattleHitImpactFeedback : MonoBehaviour
         targetPushMultiplier = Mathf.Max(0f, targetPushMultiplier);
         damageHitPushOutDuration = Mathf.Max(0f, damageHitPushOutDuration);
         damageHitPushHoldDuration = Mathf.Max(0f, damageHitPushHoldDuration);
+        mediumHitPushHoldDuration = Mathf.Max(0f, mediumHitPushHoldDuration);
+        heavyHitPushHoldDuration = Mathf.Max(0f, heavyHitPushHoldDuration);
         damageHitPushReturnDuration = Mathf.Max(0f, damageHitPushReturnDuration);
         statusPulseScale = Mathf.Max(0.01f, statusPulseScale);
         statusPulseOutDuration = Mathf.Max(0f, statusPulseOutDuration);

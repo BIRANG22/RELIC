@@ -110603,32 +110603,13 @@ MonoBehaviour:
   impactShakeDuration: 0.1
   impactShakeStrength: 0.2
   impactShakeFrequency: 20
-  impactHitStopDuration: 0.3
-  impactHitStopTimeScale: 0.5
-  impactHitStopRecoveryCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
+  lightHitStopDuration: 0.03
+  mediumHitStopDuration: 0.06
+  heavyHitStopDuration: 0.09
+  mediumHitDamage: 7
+  heavyHitDamage: 13
+  normalKillHitStopDuration: 0.15
+  impactHitStopTimeScale: 0.05
   impactRecoverySpeedMultiplier: 1.5
   impactRecoverySpeedDuration: 0.18
   useUnscaledTimeForImpact: 1
@@ -110650,7 +110631,7 @@ MonoBehaviour:
   statusEffectPulseMinimumDuration: 0.6
   enableLethalImpact: 1
   lethalImpactExtraZoomZ: 1
-  lethalHitStopDuration: 1.5
+  lethalHitStopDuration: 0.5
   lethalHitStopTimeScale: 0.01
   lethalSlowMotionRecoveryCurve:
     serializedVersion: 2
@@ -120475,7 +120456,7 @@ MonoBehaviour:
   plane2IdlePosition: {x: 0, y: 3.2, z: 0}
   plane1IdleRotation: {x: -90, y: 90, z: -90}
   plane2IdleRotation: {x: 90, y: 90, z: -90}
-  meleeRotationAmount: 10
+  meleeRotationAmount: 7
   rangedRotationAmount: 4
   collisionRotationAmount: 2
   plane1HitYOffset: 0
