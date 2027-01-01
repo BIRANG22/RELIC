@@ -1,8 +1,48 @@
 using NUnit.Framework;
 using Relic.Gameplay.Data;
+using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class ReadyConsumableUiTests
 {
+    [Test]
+    public void RestrictionHidesSlotArtworkUntilRestrictionIsRemoved()
+    {
+        var root = new GameObject("slot");
+        try
+        {
+            var slot = root.AddComponent<LobbyConsumableSlotUI>();
+            var icon = new GameObject("Icon", typeof(Image)).GetComponent<Image>();
+            var placeholder = new GameObject("Placeholder", typeof(Image)).GetComponent<Image>();
+            icon.transform.SetParent(root.transform);
+            placeholder.transform.SetParent(root.transform);
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic;
+            typeof(LobbyConsumableSlotUI).GetField("icon", flags).SetValue(slot, icon);
+            typeof(LobbyConsumableSlotUI).GetField("placeholder", flags).SetValue(slot, placeholder);
+            slot.Refresh("item", true);
+            Assert.IsFalse(icon.gameObject.activeSelf);
+            Assert.IsNull(icon.sprite);
+            Assert.IsFalse(placeholder.gameObject.activeSelf);
+            slot.Refresh(null, false);
+            Assert.IsTrue(placeholder.gameObject.activeSelf);
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);
+        }
+    }
+
+    [Test]
+    public void CraftingIsUnlockedOnlyAfterCoreDebrief()
+    {
+        var lobby = new LobbyRuntimeData { PendingCoreDebrief = true };
+        lobby.BagItemIds.Add(TrialUnlockProgress.AwakeningCoreItemId);
+        Assert.IsFalse(LobbyFeatureLocks.IsUnlocked(LobbyFeature.Crafting, lobby, false));
+        Assert.IsTrue(lobby.CompleteCoreDebrief());
+        Assert.IsTrue(LobbyFeatureLocks.IsUnlocked(LobbyFeature.Crafting, lobby, false));
+    }
+
     [Test]
     public void CountHandlesMissingAndSparseSlots()
     {

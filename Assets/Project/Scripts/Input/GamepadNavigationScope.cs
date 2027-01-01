@@ -427,7 +427,7 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 component.TryGetComponent<BattleCharacterSkillHoverUI>(out _);
             if (!directBattleAction && component.GetComponentInParent<GamepadNavigationScope>() != this) continue;
             // Ready 패널: 캐릭터가 장착한 유물 칸(CharBtn/Relic 아래)은 이동 대상에서 뺍니다. (빈 유물 칸은 포함)
-            if (readyPanel != null && IsInsideCharacterRelicSlot(component.transform)) continue;
+            if (readyPanel != null && IsExcludedReadyCharacterTarget(component.transform)) continue;
             if (switchRegionsWithLeftStick && characterSetting == null &&
                 !component.TryGetComponent<CompoundRecipeMaterialInteraction>(out _) &&
                 !component.TryGetComponent<BattleBagItemSlotUI>(out _)) continue;
@@ -451,12 +451,13 @@ public sealed class GamepadNavigationScope : MonoBehaviour
                 targets.Add(component.gameObject);
         }
     }
-    // 캐릭터가 장착한 유물 칸(CharBtn/Relic 아래)인지 확인합니다.
-    static bool IsInsideCharacterRelicSlot(Transform target)
+    static bool IsExcludedReadyCharacterTarget(Transform target)
     {
         CharBtn charButton = target.GetComponentInParent<CharBtn>();
         if (charButton == null)
             return false;
+        if (charButton.IsLocked)
+            return target != charButton.transform;
 
         Transform relic = charButton.transform.Find("Relic");
         return relic != null && target.IsChildOf(relic);

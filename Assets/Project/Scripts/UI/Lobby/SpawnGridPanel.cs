@@ -137,6 +137,13 @@ public class SpawnGridPanel : MonoBehaviour
             else
                 ClearExitedGridHover(position, hasPointer);
         }
+        else if (cells != null && GamepadHasSelection && !GamepadNavigationRouter.UsingGamepadPointer)
+        {
+            // A stationary mouse may still be over the previous cell after switching to the pad.
+            foreach (SpawnGridCell cell in cells)
+                if (cell != null && cell.isActiveAndEnabled)
+                    cell.SetGridHover(GamepadNavigationRouter.IsGamepadFocused(cell.transform));
+        }
 
         if (activeGridDragSourceIndex < 0)
             return;
@@ -302,6 +309,10 @@ public class SpawnGridPanel : MonoBehaviour
     }
 
     public bool GamepadHasSelection => selectedPartySlotIndex >= 0 || pendingInfoPlacementButton != null;
+
+    internal string PlacementPreviewId => infoDragSourceButton == null && activeGridDragSourceIndex < 0
+        ? ActionTargetCharacterId : null;
+    internal float PlacementPreviewAlpha => dragPreviewAlpha;
 
     public void GamepadCancelSelection()
     {

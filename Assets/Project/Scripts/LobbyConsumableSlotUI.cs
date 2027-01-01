@@ -136,7 +136,7 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
             panel?.UseSlot(this, eventData.button == PointerEventData.InputButton.Right);
     }
 
-    internal void Refresh(string itemId, bool blocked, Sprite lockedIcon)
+    internal void Refresh(string itemId, bool blocked)
     {
         string normalized = blocked ? string.Empty : itemId ?? string.Empty;
         if (displayedItemId == normalized && locked == blocked)
@@ -148,16 +148,16 @@ public sealed class LobbyConsumableSlotUI : MonoBehaviour, IPointerClickHandler,
         locked = blocked;
         displayedItemId = normalized;
         bool equipped = !string.IsNullOrWhiteSpace(normalized);
-        Sprite sprite = locked ? lockedIcon : null;
+        Sprite sprite = null;
         if (equipped)
             DataManager.Instance?.RelicIconDatabase?.TryGetIcon(normalized, out sprite);
 
         if (icon != null)
         {
             icon.sprite = sprite;
-            ApplyTint(icon, locked ? new Color32(0x77, 0x77, 0x77, 255) : Color.white);
+            ApplyTint(icon, Color.white);
             icon.enabled = sprite != null;
-            icon.gameObject.SetActive(locked || equipped);
+            icon.gameObject.SetActive(equipped);
         }
         if (placeholder != null)
             placeholder.gameObject.SetActive(!locked && !equipped);

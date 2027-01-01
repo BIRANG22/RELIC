@@ -1126,12 +1126,10 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
 
     private void ResolveReadyErosionDisplayIfNeeded()
     {
-        Transform levelRoot = transform.Find("Level");
-        if (levelRoot == null)
-        {
-            Transform infoRoot = ResolveInfoPanelTransform();
-            levelRoot = infoRoot != null ? infoRoot.Find("Level") ?? infoRoot.Find("Select") : null;
-        }
+        Transform infoRoot = equipRect != null && equipRect.name == InfoPanelName
+            ? equipRect : ResolveInfoPanelTransform();
+        Transform levelRoot = infoRoot != null ? infoRoot.Find("Level") : null;
+        levelRoot ??= transform.Find("Level") ?? infoRoot?.Find("Select");
 
         if (readyErosionValueText == null ||
             (levelRoot != null && !readyErosionValueText.transform.IsChildOf(levelRoot)))

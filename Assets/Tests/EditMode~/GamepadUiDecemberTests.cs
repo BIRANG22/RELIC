@@ -54,9 +54,19 @@ public sealed class GamepadUiDecemberTests
     }
     [Test] public void EmptyConsumableIsSkippedExceptWhileChoosingAnEquipDestination()
     {
+        var panel = Make("PartyConsumables").AddComponent<LobbyConsumablePanelUI>();
+        var info = Make("Info_Panel").AddComponent<LobbyInfoPanelUI>();
+        Set(panel, "infoPanel", info);
         var slot = Make("slot").AddComponent<LobbyConsumableSlotUI>();
-        slot.Refresh("", false); Assert.IsFalse(GamepadNavigationScope.IsUsable(slot.gameObject));
-        slot.Refresh("", true); Assert.IsTrue(GamepadNavigationScope.IsUsable(slot.gameObject));
+        Set(slot, "panel", panel);
+        slot.Refresh("", false);
+        Assert.IsFalse(GamepadNavigationScope.IsUsable(slot.gameObject));
+        Set(info, "selectedItemIsCompound", true);
+        Set(info, "selectedItemId", "compound");
+        Assert.IsTrue(GamepadNavigationScope.IsUsable(slot.gameObject));
+        Set(panel, "blocked", true);
+        slot.Refresh("", true);
+        Assert.IsFalse(GamepadNavigationScope.IsUsable(slot.gameObject));
     }
     [Test] public void ErosionPlaceholderCannotReceiveFocus()
     {

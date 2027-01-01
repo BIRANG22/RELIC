@@ -12,8 +12,6 @@ public sealed class LobbyWorldCharacterSettingOpenObject : MonoBehaviour
     [Header("Optional Reference")]
     [SerializeField] private Setting setting;
 
-    private Coroutine selectRoutine;
-
     private IEnumerator Start()
     {
         ResolveSettingIfNeeded();
@@ -53,7 +51,7 @@ public sealed class LobbyWorldCharacterSettingOpenObject : MonoBehaviour
         // 이미 CharacterSettingPanel이 열려 있다면 패널을 다시 열지 않고 캐릭터만 변경합니다.
         if (characterSettingPanel.activeInHierarchy)
         {
-            ApplyCharacterSelection(characterId);
+            setting.OpenWorldCharacter(characterId);
             return;
         }
 
@@ -62,40 +60,7 @@ public sealed class LobbyWorldCharacterSettingOpenObject : MonoBehaviour
             return;
 
         TitleManager.CloseTitleModePanelsExceptInScene(characterSettingPanel);
-        characterSettingPanel.SetActive(true);
-
-        if (selectRoutine != null)
-            StopCoroutine(selectRoutine);
-
-        // Setting.OnEnable 및 CharacterSettingPanel 내부 초기화가 끝난 다음 캐릭터를 선택합니다.
-        selectRoutine = StartCoroutine(ApplyCharacterSelectionNextFrame(characterId));
-    }
-
-    private IEnumerator ApplyCharacterSelectionNextFrame(string characterId)
-    {
-        yield return null;
-        selectRoutine = null;
-        ApplyCharacterSelection(characterId);
-    }
-
-    private void ApplyCharacterSelection(string characterId)
-    {
-        if (setting == null || !setting.gameObject.activeInHierarchy)
-            return;
-
-        CharPick charPick = setting.GetComponentInChildren<CharPick>(true);
-        if (charPick != null)
-        {
-            if (!charPick.SelectViewedCharacterForSetting(characterId))
-            {
-                Debug.LogWarning(
-                    "[LobbyWorldCharacterSettingOpenObject] CharacterSelect에서 캐릭터를 선택할 수 없습니다: " + characterId,
-                    this);
-                return;
-            }
-        }
-
-        setting.OpenCharacterSetting(characterId);
+        setting.OpenWorldCharacter(characterId);
     }
 
     private void ResolveSettingIfNeeded()

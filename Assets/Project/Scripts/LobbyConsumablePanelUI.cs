@@ -13,7 +13,7 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
 
     [SerializeField] private TMP_Text equippedCountText;
 
-    [SerializeField] private Sprite lockedIcon;
+    [SerializeField] private GameObject restrictionOverlay;
     private readonly List<string> cachedSelection = new();
     private ErosionDatabase cachedDatabase;
     private bool blocked;
@@ -172,6 +172,8 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
     {
         var lobby = DataManager.Instance?.LobbyRuntimeStore?.Get();
         RefreshRestriction(lobby);
+        if (restrictionOverlay != null && restrictionOverlay.activeSelf != blocked)
+            restrictionOverlay.SetActive(blocked);
         if (equippedCountText != null)
         {
             string count = blocked ? "0/0" : FormatEquippedCount(lobby?.EquippedConsumableIds);
@@ -182,7 +184,7 @@ public sealed class LobbyConsumablePanelUI : MonoBehaviour
         {
             string itemId = lobby?.EquippedConsumableIds != null && i < lobby.EquippedConsumableIds.Length
                 ? lobby.EquippedConsumableIds[i] : null;
-            slots[i]?.Refresh(itemId, blocked, lockedIcon);
+            slots[i]?.Refresh(itemId, blocked);
         }
     }
 }

@@ -20,6 +20,8 @@ public class Setting : MonoBehaviour
     [Header("Character Profile")]
     private GameObject characterProfileInstance;
     private RectTransform characterProfileRoot;
+    private RawImage profileVisual;
+    private static readonly Color32 LockedProfileColor = new Color32(0x44, 0x44, 0x44, 0xFF);
     private CanvasGroup characterProfileFadeGroup;
     private float characterProfileFadeAlpha = 1f;
     [SerializeField, Min(0.01f)] private float profileSpriteUnitsToUI = 100f;
@@ -126,7 +128,7 @@ public class Setting : MonoBehaviour
 
     private int currentPartyIndex = -1;
     private int pendingPartyIndex = -1;
-    private Coroutine pendingPartyOpenCoroutine;
+    private string pendingWorldCharacterId;
     private SettingTab currentTab = SettingTab.Preview;
 
     private CharacterSettingTabButtonScaleEffect previewButtonScaleEffect;
@@ -230,6 +232,7 @@ public class Setting : MonoBehaviour
         BindCharacterInfoTextIfNeeded();
         ProtectDynamicCharacterInfoText();
         PrepareCharacterSettingFade();
+        RefreshGrowthLabels(LobbyCharacterAccess.IsLocked(charPick?.CurrentButton?.CharacterId));
         ProtectDynamicCharacterName();
 
         LocalizationRuntimeRefreshCoordinator.LocaleTableReady -= OnLocaleChanged;
@@ -239,28 +242,53 @@ public class Setting : MonoBehaviour
         LobbyPositionSharedModalBackground.RestoreAfterReadyPanel();
         LobbyEquipPanelUI.TryCloseOpenReadyPanel();
 
-        PlayCharacterSettingFadeIn();
-
-        if (pendingPartyIndex < 0)
-            return;
-
-        if (pendingPartyOpenCoroutine != null)
-            StopCoroutine(pendingPartyOpenCoroutine);
-
-        pendingPartyOpenCoroutine = StartCoroutine(OpenPendingPartySettingRoutine());
+        if (pendingPartyIndex >= 0 || pendingWorldCharacterId != null)
+            characterSettingFadeCoroutine = StartCoroutine(OpenPendingSelection());
+        else
+            PlayCharacterSettingFadeIn();
     }
 
-    private IEnumerator OpenPendingPartySettingRoutine()
+    private IEnumerator OpenPendingSelection()
     {
-        // ??? ???? ? ???? Start/???? ?? ? ?? ???? ?????.
+        // Keep the panel transparent until CharPick.Start finishes its default selection.
         yield return null;
 
         int partyIndex = pendingPartyIndex;
+        string characterId = pendingWorldCharacterId;
         pendingPartyIndex = -1;
-        pendingPartyOpenCoroutine = null;
-
-        if (partyIndex >= 0)
+        pendingWorldCharacterId = null;
+        if (characterId != null)
+            SelectWorldCharacter(characterId);
+        else if (partyIndex >= 0)
             OpenPartySetting(partyIndex);
+
+        if (isActiveAndEnabled && !characterSettingClosing)
+            PlayCharacterSettingFadeIn();
+    }
+
+    internal void OpenWorldCharacter(string characterId)
+    {
+        pendingPartyIndex = -1;
+        if (isActiveAndEnabled)
+        {
+            pendingWorldCharacterId = null;
+            SelectWorldCharacter(characterId);
+            return;
+        }
+
+        pendingWorldCharacterId = characterId;
+        gameObject.SetActive(true);
+    }
+
+    private void SelectWorldCharacter(string characterId)
+    {
+        if (charPick != null && !charPick.SelectViewedCharacterForSetting(characterId))
+        {
+            RefreshGrowthLabels(currentRuntimeData != null && IsLockedPreview);
+            Debug.LogWarning("[Setting] CharacterSelect에서 캐릭터를 선택할 수 없습니다: " + characterId, this);
+            return;
+        }
+        OpenCharacterSetting(characterId);
     }
 
     private void Start()
@@ -303,6 +331,9 @@ public class Setting : MonoBehaviour
     private void OnDisable()
     {
         HideGamepadEffects();
+        pendingPartyIndex = -1;
+        pendingWorldCharacterId = null;
+        if (unlockChar != null) unlockChar.SetActive(false);
         if (characterSettingFadeCoroutine != null)
         {
             StopCoroutine(characterSettingFadeCoroutine);
@@ -344,6 +375,7 @@ public class Setting : MonoBehaviour
 
         characterSettingClosing = false;
         ClaimSharedBackground();
+        RefreshGrowthLabels(currentRuntimeData != null && IsLockedPreview);
         PlayCharacterSettingFadeIn();
     }
 
@@ -388,7 +420,10 @@ public class Setting : MonoBehaviour
 
         if (profileGradtionTransform == null)
         {
-            AddCharacterSettingFadeTarget(transform);
+            // With Gradtion beside Profile, fade the whole profile area together.
+            // Fading the panel root would also hide the unlock notice on entry.
+            for (int i = 0; i < transform.childCount; i++)
+                AddCharacterSettingFadeTarget(transform.GetChild(i));
             return;
         }
 
@@ -414,7 +449,7 @@ public class Setting : MonoBehaviour
 
     private void AddCharacterSettingFadeTarget(Transform target)
     {
-        if (target == null)
+        if (target == null || target.gameObject == unlockChar)
             return;
 
         CanvasGroup group = target.GetComponent<CanvasGroup>();
@@ -449,13 +484,7 @@ public class Setting : MonoBehaviour
         characterSettingCanvasGroup.alpha = 1f;
         characterSettingCanvasGroup.interactable = false;
         characterSettingCanvasGroup.blocksRaycasts = false;
-        SetCharacterProfileFadeAlpha(0f);
-
-        for (int i = 0; i < characterSettingFadeTargets.Count; i++)
-        {
-            if (characterSettingFadeTargets[i] != null)
-                characterSettingFadeTargets[i].alpha = 0f;
-        }
+        SetCharacterSettingFadeTargetAlpha(0f);
     }
 
     private void PlayCharacterSettingFadeIn()
@@ -474,6 +503,7 @@ public class Setting : MonoBehaviour
         characterSettingCanvasGroup.interactable = false;
         characterSettingCanvasGroup.blocksRaycasts = false;
 
+        if (unlockChar != null) unlockChar.SetActive(false);
         yield return FadeCharacterSettingVisuals(0f, false);
         characterSettingFadeCoroutine = null;
 
@@ -811,6 +841,7 @@ public class Setting : MonoBehaviour
     /// </summary>
     public void OpenPartySettingWhenActive(int partyIndex)
     {
+        pendingWorldCharacterId = null;
         if (isActiveAndEnabled && gameObject.activeInHierarchy)
         {
             pendingPartyIndex = -1;
@@ -1060,7 +1091,6 @@ public class Setting : MonoBehaviour
         currentCharacterId = null;
         currentMasterData = null;
         currentRuntimeData = null;
-        if (unlockChar != null) unlockChar.SetActive(false);
         if (expButton != null) expButton.interactable = false;
         RefreshGrowthLabels(false);
         currentPartyIndex = -1;
@@ -1197,6 +1227,16 @@ public class Setting : MonoBehaviour
 
     private void RefreshGrowthLabels(bool locked)
     {
+        if (characterSettingClosing) return;
+        // CharPick can refresh its previous selection before the requested world character is bound.
+        if (pendingWorldCharacterId != null)
+            locked = LobbyCharacterAccess.IsLocked(pendingWorldCharacterId);
+        else if (pendingPartyIndex >= 0)
+            locked = false;
+        if (profileVisual != null)
+            profileVisual.color = locked ? (Color)LockedProfileColor : Color.white;
+        if (unlockChar != null && unlockChar.activeSelf != locked)
+            unlockChar.SetActive(locked);
         if (expButtonLabel != null)
             LocaleTMPFontGuard.SetText(expButtonLabel, GameLocalization.Get(locked
                 ? LocalizationKeys.CharacterSetting.Unlock
@@ -1222,7 +1262,6 @@ public class Setting : MonoBehaviour
         RefreshGrowthLabels(locked);
         if (expButton != null)
             expButton.interactable = locked || BattleStageClearExperienceService.GetGrowthCost(currentRuntimeData) > 0;
-        if (unlockChar != null) unlockChar.SetActive(locked);
         int targetLevel = Mathf.Max(1, currentRuntimeData.Level);
         int targetExp = BattleStageClearExperienceService.NormalizeStoredCumulativeExperience(currentRuntimeData, targetLevel);
         bool characterChanged = !string.Equals(displayedLevelCharacterId, currentCharacterId, System.StringComparison.Ordinal);
@@ -1755,6 +1794,7 @@ public class Setting : MonoBehaviour
                 profileSpriteUnitsToUI, profileRenderResolutionScale,
                 profileRenderOffset, profileRendererIndex, profilePrefabPosition, profilePrefabScale);
             profilePrefabTransformRoot = preview.PrefabTransformRoot;
+            profileVisual = preview.Visual;
             profilePrefabUsesRenderTexture = true;
         }
         else
@@ -1784,6 +1824,7 @@ public class Setting : MonoBehaviour
             Destroy(characterProfileRoot.gameObject);
         }
         profilePrefabTransformRoot = null;
+        profileVisual = null;
         profilePrefabUsesRenderTexture = false;
         characterProfileRoot = null;
         characterProfileFadeGroup = null;
@@ -1936,6 +1977,7 @@ public sealed class SettingProfileRenderTexture : MonoBehaviour
     private Vector2 referenceFrameSize;
 
     public Transform PrefabTransformRoot { get; private set; }
+    internal RawImage Visual => image;
 
     public GameObject Initialize(GameObject prefab, RectTransform target,
         float units, float resolution, Vector2 renderOffset, int rendererIndex,
