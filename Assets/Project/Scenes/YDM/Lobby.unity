@@ -479,8 +479,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -42}
-  m_SizeDelta: {x: 271.57, y: 5}
+  m_AnchoredPosition: {x: 0, y: -41}
+  m_SizeDelta: {x: 271.57, y: 6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3639775
 MonoBehaviour:
@@ -1214,15 +1214,15 @@ RectTransform:
   m_GameObject: {fileID: 24345926}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 4, y: 4, z: 4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 345635226}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 15}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -14, y: -96}
+  m_SizeDelta: {x: 405, y: 720}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &24345928
 MonoBehaviour:
@@ -2239,10 +2239,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86603, y: -22.410492}
+  bottomLeft: {x: -81.86615, y: -22.410492}
   bottomRight: {x: 69.798035, y: -22.410492}
-  topLeft: {x: -65.61505, y: 22.410492}
-  topRight: {x: 77.6828, y: 22.410492}
+  topLeft: {x: -65.61481, y: 22.410522}
+  topRight: {x: 77.68317, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &60155465
 GameObject:
@@ -2589,10 +2589,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41573, y: -22.410515}
-  bottomRight: {x: 65.61503, y: -22.410515}
-  topLeft: {x: -61.431847, y: 22.4105}
-  topRight: {x: 90.232704, y: 22.4105}
+  bottomLeft: {x: -94.41573, y: -22.410545}
+  bottomRight: {x: 65.61503, y: -22.410545}
+  topLeft: {x: -61.431602, y: 22.410515}
+  topRight: {x: 90.23258, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &77634718
 GameObject:
@@ -5152,15 +5152,15 @@ RectTransform:
   m_GameObject: {fileID: 128229290}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 4, y: 4, z: 4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 846125542}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 15}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -14, y: -96}
+  m_SizeDelta: {x: 405, y: 720}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &128229292
 MonoBehaviour:
@@ -6742,10 +6742,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.59906, y: -22.410477}
-  bottomRight: {x: 69.79791, y: -22.410477}
-  topLeft: {x: -65.61517, y: 22.410507}
-  topRight: {x: 94.41608, y: 22.410507}
+  bottomLeft: {x: -98.598816, y: -22.410507}
+  bottomRight: {x: 69.79828, y: -22.410507}
+  topLeft: {x: -65.61481, y: 22.410507}
+  topRight: {x: 94.41583, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &183264230
 GameObject:
@@ -7473,15 +7473,15 @@ RectTransform:
   m_GameObject: {fileID: 194015429}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 4, y: 4, z: 4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2081587127}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 15}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -14, y: -96}
+  m_SizeDelta: {x: 405, y: 720}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &194015431
 MonoBehaviour:
@@ -7532,6 +7532,7 @@ GameObject:
   - component: {fileID: 206485156}
   - component: {fileID: 206485158}
   - component: {fileID: 206485157}
+  - component: {fileID: 206485159}
   m_Layer: 0
   m_Name: Char
   m_TagString: Untagged
@@ -7551,14 +7552,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 880125100031}
   - {fileID: 1876231578}
+  - {fileID: 880125100031}
   m_Father: {fileID: 1039858829}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 125}
-  m_SizeDelta: {x: 100, y: 250}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 154, y: 304}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &206485157
 MonoBehaviour:
@@ -7598,6 +7599,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 206485155}
   m_CullTransparentMesh: 1
+--- !u!114 &206485159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206485155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &209114184
 GameObject:
   m_ObjectHideFlags: 0
@@ -8099,7 +8114,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 39}
+  m_AnchoredPosition: {x: 0, y: 9}
   m_SizeDelta: {x: 72, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &223309354
@@ -10741,10 +10756,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -102.781906, y: -22.410507}
-  bottomRight: {x: 73.98128, y: -22.410507}
-  topLeft: {x: -69.79802, y: 22.410507}
-  topRight: {x: 98.59895, y: 22.410507}
+  bottomLeft: {x: -102.78203, y: -22.410522}
+  bottomRight: {x: 73.9814, y: -22.410522}
+  topLeft: {x: -69.79802, y: 22.410492}
+  topRight: {x: 98.59895, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &263304650
 GameObject:
@@ -11805,8 +11820,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 40}
-  m_SizeDelta: {x: 334, y: 25}
+  m_AnchoredPosition: {x: 0, y: 39.4}
+  m_SizeDelta: {x: 334, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &282746582
 MonoBehaviour:
@@ -12389,10 +12404,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23289, y: -22.410492}
+  bottomLeft: {x: -90.23264, y: -22.410492}
   bottomRight: {x: 61.431664, y: -22.410492}
-  topLeft: {x: -57.248512, y: 22.410492}
-  topRight: {x: 86.04934, y: 22.410492}
+  topLeft: {x: -57.248512, y: 22.410522}
+  topRight: {x: 86.04946, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &299909525
 GameObject:
@@ -13531,10 +13546,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.599045, y: -22.410507}
-  bottomRight: {x: 78.16414, y: -22.410507}
-  topLeft: {x: -73.98137, y: 22.410507}
-  topRight: {x: 94.4156, y: 22.410507}
+  bottomLeft: {x: -98.5988, y: -22.410522}
+  bottomRight: {x: 78.16438, y: -22.410522}
+  topLeft: {x: -73.981125, y: 22.410492}
+  topRight: {x: 94.41585, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &343117843
 GameObject:
@@ -13622,6 +13637,7 @@ GameObject:
   - component: {fileID: 345635226}
   - component: {fileID: 345635228}
   - component: {fileID: 345635227}
+  - component: {fileID: 345635229}
   m_Layer: 0
   m_Name: Char
   m_TagString: Untagged
@@ -13641,14 +13657,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 880125100041}
   - {fileID: 24345927}
+  - {fileID: 880125100041}
   m_Father: {fileID: 2088840761}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 125}
-  m_SizeDelta: {x: 100, y: 250}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 154, y: 304}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &345635227
 MonoBehaviour:
@@ -13688,6 +13704,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 345635225}
   m_CullTransparentMesh: 1
+--- !u!114 &345635229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345635225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!1001 &345861510
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15635,8 +15665,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 160, y: 310}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &400164057
 MonoBehaviour:
@@ -15658,8 +15688,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b62d968d46ac6e3418923ff2d3d1d842, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 90691224864eca94583fb85e699b03ba, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -18365,10 +18395,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41569, y: -22.410477}
-  bottomRight: {x: 73.981285, y: -22.410477}
+  bottomLeft: {x: -94.41569, y: -22.410507}
+  bottomRight: {x: 73.981285, y: -22.410507}
   topLeft: {x: -69.79801, y: 22.410507}
-  topRight: {x: 90.23226, y: 22.410507}
+  topRight: {x: 90.232506, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &452191030
 GameObject:
@@ -18942,10 +18972,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23282, y: -22.410515}
-  bottomRight: {x: 69.79794, y: -22.410515}
-  topLeft: {x: -65.614655, y: 22.4105}
-  topRight: {x: 86.04941, y: 22.4105}
+  bottomLeft: {x: -90.23245, y: -22.410545}
+  bottomRight: {x: 69.798065, y: -22.410545}
+  topLeft: {x: -65.6149, y: 22.410515}
+  topRight: {x: 86.04941, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &462661375
 GameObject:
@@ -19110,10 +19140,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41568, y: -22.410507}
-  bottomRight: {x: 82.3475, y: -22.410507}
-  topLeft: {x: -78.164215, y: 22.410507}
-  topRight: {x: 90.23227, y: 22.410507}
+  bottomLeft: {x: -94.41556, y: -22.410522}
+  bottomRight: {x: 82.34775, y: -22.410522}
+  topLeft: {x: -78.16446, y: 22.410492}
+  topRight: {x: 90.23251, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &467927555
 GameObject:
@@ -20741,10 +20771,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -102.781906, y: -22.410507}
-  bottomRight: {x: 73.98128, y: -22.410507}
-  topLeft: {x: -69.79802, y: 22.410507}
-  topRight: {x: 98.59895, y: 22.410507}
+  bottomLeft: {x: -102.78203, y: -22.410522}
+  bottomRight: {x: 73.9814, y: -22.410522}
+  topLeft: {x: -69.79802, y: 22.410492}
+  topRight: {x: 98.59895, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &500730483
 GameObject:
@@ -23192,10 +23222,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.59906, y: -22.410477}
-  bottomRight: {x: 69.79791, y: -22.410477}
-  topLeft: {x: -65.61517, y: 22.410507}
-  topRight: {x: 94.41608, y: 22.410507}
+  bottomLeft: {x: -98.598816, y: -22.410507}
+  bottomRight: {x: 69.79828, y: -22.410507}
+  topLeft: {x: -65.61481, y: 22.410507}
+  topRight: {x: 94.41583, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &569670630
 GameObject:
@@ -23946,10 +23976,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23282, y: -22.410515}
-  bottomRight: {x: 69.79794, y: -22.410515}
-  topLeft: {x: -65.614655, y: 22.4105}
-  topRight: {x: 86.04941, y: 22.4105}
+  bottomLeft: {x: -90.23245, y: -22.410545}
+  bottomRight: {x: 69.798065, y: -22.410545}
+  topLeft: {x: -65.6149, y: 22.410515}
+  topRight: {x: 86.04941, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &585048670
 GameObject:
@@ -29083,7 +29113,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 278}
+  m_AnchoredPosition: {x: 50, y: 254.79999}
   m_SizeDelta: {x: 735.7, y: 5.9}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &592898266
@@ -29159,8 +29189,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 160, y: 310}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &592949177
 MonoBehaviour:
@@ -29182,8 +29212,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b62d968d46ac6e3418923ff2d3d1d842, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 90691224864eca94583fb85e699b03ba, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -30091,10 +30121,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41569, y: -22.410477}
-  bottomRight: {x: 73.981285, y: -22.410477}
+  bottomLeft: {x: -94.41569, y: -22.410507}
+  bottomRight: {x: 73.981285, y: -22.410507}
   topLeft: {x: -69.79801, y: 22.410507}
-  topRight: {x: 90.23226, y: 22.410507}
+  topRight: {x: 90.232506, y: 22.410507}
   filterRaycasts: 1
 --- !u!43 &608134161
 Mesh:
@@ -35829,9 +35859,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bottomLeft: {x: -86.04947, y: -22.410492}
-  bottomRight: {x: 65.61459, y: -22.410492}
-  topLeft: {x: -61.431793, y: 22.410492}
-  topRight: {x: 81.86655, y: 22.410492}
+  bottomRight: {x: 65.61496, y: -22.410492}
+  topLeft: {x: -61.43167, y: 22.410522}
+  topRight: {x: 81.8663, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &629291458
 GameObject:
@@ -35868,8 +35898,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -42}
-  m_SizeDelta: {x: 271, y: 5}
+  m_AnchoredPosition: {x: 0, y: -41}
+  m_SizeDelta: {x: 271, y: 6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &629291460
 MonoBehaviour:
@@ -36246,10 +36276,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.04941, y: -22.410515}
-  bottomRight: {x: 73.98135, y: -22.410515}
-  topLeft: {x: -69.79794, y: 22.4105}
-  topRight: {x: 81.86612, y: 22.4105}
+  bottomLeft: {x: -86.04941, y: -22.410545}
+  bottomRight: {x: 73.98135, y: -22.410545}
+  topLeft: {x: -69.79794, y: 22.410515}
+  topRight: {x: 81.86624, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &636707286
 GameObject:
@@ -36870,10 +36900,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -77.683136, y: -22.410501}
-  bottomRight: {x: 65.615204, y: -22.410501}
-  topLeft: {x: -61.43167, y: 22.410482}
-  topRight: {x: 73.49997, y: 22.410482}
+  bottomLeft: {x: -77.683136, y: -22.410486}
+  bottomRight: {x: 65.61496, y: -22.410486}
+  topLeft: {x: -61.431793, y: 22.410482}
+  topRight: {x: 73.50009, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &656357418
 GameObject:
@@ -37118,7 +37148,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 39}
+  m_AnchoredPosition: {x: 0, y: 9}
   m_SizeDelta: {x: 72, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &658792417
@@ -37327,7 +37357,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 425, y: 10}
+  m_AnchoredPosition: {x: 423, y: 10}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &669369270
@@ -38084,10 +38114,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41573, y: -22.410515}
-  bottomRight: {x: 65.61503, y: -22.410515}
-  topLeft: {x: -61.431847, y: 22.4105}
-  topRight: {x: 90.232704, y: 22.4105}
+  bottomLeft: {x: -94.41573, y: -22.410545}
+  bottomRight: {x: 65.61503, y: -22.410545}
+  topLeft: {x: -61.431602, y: 22.410515}
+  topRight: {x: 90.23258, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &685247819
 GameObject:
@@ -39028,10 +39058,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -77.683136, y: -22.410501}
-  bottomRight: {x: 65.615204, y: -22.410501}
-  topLeft: {x: -61.43167, y: 22.410482}
-  topRight: {x: 73.49997, y: 22.410482}
+  bottomLeft: {x: -77.683136, y: -22.410486}
+  bottomRight: {x: 65.61496, y: -22.410486}
+  topLeft: {x: -61.431793, y: 22.410482}
+  topRight: {x: 73.50009, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &695294351
 GameObject:
@@ -39306,10 +39336,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.049545, y: -22.410501}
-  bottomRight: {x: 57.248302, y: -22.410501}
-  topLeft: {x: -53.065174, y: 22.410482}
-  topRight: {x: 81.86647, y: 22.410482}
+  bottomLeft: {x: -86.04942, y: -22.410486}
+  bottomRight: {x: 57.248547, y: -22.410486}
+  topLeft: {x: -53.06542, y: 22.410482}
+  topRight: {x: 81.86635, y: 22.410482}
   filterRaycasts: 1
 --- !u!43 &704135083
 Mesh:
@@ -40270,9 +40300,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23279, y: -22.410477}
-  bottomRight: {x: 78.16467, y: -22.410477}
-  topLeft: {x: -73.98132, y: 22.410507}
+  bottomLeft: {x: -90.232544, y: -22.410507}
+  bottomRight: {x: 78.16443, y: -22.410507}
+  topLeft: {x: -73.9812, y: 22.410507}
   topRight: {x: 86.04944, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &722873856
@@ -47394,8 +47424,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 158, y: 308}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &781932884
 MonoBehaviour:
@@ -47410,7 +47440,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+  m_Color: {r: 0.2, g: 0.2, b: 0.22, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -48328,9 +48358,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23279, y: -22.410477}
-  bottomRight: {x: 78.16467, y: -22.410477}
-  topLeft: {x: -73.98132, y: 22.410507}
+  bottomLeft: {x: -90.232544, y: -22.410507}
+  bottomRight: {x: 78.16443, y: -22.410507}
+  topLeft: {x: -73.9812, y: 22.410507}
   topRight: {x: 86.04944, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &804959810
@@ -48421,10 +48451,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -102.781906, y: -22.410507}
-  bottomRight: {x: 73.98128, y: -22.410507}
-  topLeft: {x: -69.79802, y: 22.410507}
-  topRight: {x: 98.59895, y: 22.410507}
+  bottomLeft: {x: -102.78203, y: -22.410522}
+  bottomRight: {x: 73.9814, y: -22.410522}
+  topLeft: {x: -69.79802, y: 22.410492}
+  topRight: {x: 98.59895, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &808207848
 GameObject:
@@ -48461,8 +48491,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 158, y: 308}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &808207850
 MonoBehaviour:
@@ -48477,7 +48507,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+  m_Color: {r: 0.2, g: 0.2, b: 0.22, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -48779,6 +48809,7 @@ GameObject:
   - component: {fileID: 818808169}
   - component: {fileID: 818808171}
   - component: {fileID: 818808170}
+  - component: {fileID: 818808172}
   m_Layer: 0
   m_Name: Char
   m_TagString: Untagged
@@ -48798,14 +48829,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 880125100021}
   - {fileID: 1566408959}
+  - {fileID: 880125100021}
   m_Father: {fileID: 1929578700}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 125}
-  m_SizeDelta: {x: 100, y: 250}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 154, y: 304}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &818808170
 MonoBehaviour:
@@ -48845,6 +48876,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 818808168}
   m_CullTransparentMesh: 1
+--- !u!114 &818808172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818808168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &819655859
 GameObject:
   m_ObjectHideFlags: 0
@@ -50639,6 +50684,7 @@ GameObject:
   - component: {fileID: 846125542}
   - component: {fileID: 846125544}
   - component: {fileID: 846125543}
+  - component: {fileID: 846125545}
   m_Layer: 0
   m_Name: Char
   m_TagString: Untagged
@@ -50658,14 +50704,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 880125100011}
   - {fileID: 128229291}
+  - {fileID: 880125100011}
   m_Father: {fileID: 232901349}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 125}
-  m_SizeDelta: {x: 100, y: 250}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 154, y: 304}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &846125543
 MonoBehaviour:
@@ -50705,6 +50751,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 846125541}
   m_CullTransparentMesh: 1
+--- !u!114 &846125545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 846125541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &856252879
 GameObject:
   m_ObjectHideFlags: 0
@@ -51754,8 +51814,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86609, y: -22.410501}
-  bottomRight: {x: 61.431763, y: -22.410501}
+  bottomLeft: {x: -81.86609, y: -22.410486}
+  bottomRight: {x: 61.431885, y: -22.410486}
   topLeft: {x: -57.248413, y: 22.410482}
   topRight: {x: 77.68323, y: 22.410482}
   filterRaycasts: 1
@@ -52391,10 +52451,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.599045, y: -22.410507}
-  bottomRight: {x: 78.16414, y: -22.410507}
-  topLeft: {x: -73.98137, y: 22.410507}
-  topRight: {x: 94.4156, y: 22.410507}
+  bottomLeft: {x: -98.5988, y: -22.410522}
+  bottomRight: {x: 78.16438, y: -22.410522}
+  topLeft: {x: -73.981125, y: 22.410492}
+  topRight: {x: 94.41585, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &893678182
 GameObject:
@@ -54608,8 +54668,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 160, y: 310}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &961189277
 MonoBehaviour:
@@ -54631,8 +54691,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b62d968d46ac6e3418923ff2d3d1d842, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 90691224864eca94583fb85e699b03ba, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -55954,10 +56014,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86603, y: -22.410492}
+  bottomLeft: {x: -81.86615, y: -22.410492}
   bottomRight: {x: 69.798035, y: -22.410492}
-  topLeft: {x: -65.61505, y: 22.410492}
-  topRight: {x: 77.6828, y: 22.410492}
+  topLeft: {x: -65.61481, y: 22.410522}
+  topRight: {x: 77.68317, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &994909471
 GameObject:
@@ -56249,9 +56309,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23279, y: -22.410477}
-  bottomRight: {x: 78.16467, y: -22.410477}
-  topLeft: {x: -73.98132, y: 22.410507}
+  bottomLeft: {x: -90.232544, y: -22.410507}
+  bottomRight: {x: 78.16443, y: -22.410507}
+  topLeft: {x: -73.9812, y: 22.410507}
   topRight: {x: 86.04944, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &999125861
@@ -58748,10 +58808,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.049545, y: -22.410501}
-  bottomRight: {x: 57.248302, y: -22.410501}
-  topLeft: {x: -53.065174, y: 22.410482}
-  topRight: {x: 81.86647, y: 22.410482}
+  bottomLeft: {x: -86.04942, y: -22.410486}
+  bottomRight: {x: 57.248547, y: -22.410486}
+  topLeft: {x: -53.06542, y: 22.410482}
+  topRight: {x: 81.86635, y: 22.410482}
   filterRaycasts: 1
 --- !u!1001 &1057374189
 PrefabInstance:
@@ -65232,8 +65292,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 158, y: 308}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1114122762
 MonoBehaviour:
@@ -65248,7 +65308,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+  m_Color: {r: 0.2, g: 0.2, b: 0.22, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -66421,10 +66481,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.59906, y: -22.410477}
-  bottomRight: {x: 69.79791, y: -22.410477}
-  topLeft: {x: -65.61517, y: 22.410507}
-  topRight: {x: 94.41608, y: 22.410507}
+  bottomLeft: {x: -98.598816, y: -22.410507}
+  bottomRight: {x: 69.79828, y: -22.410507}
+  topLeft: {x: -65.61481, y: 22.410507}
+  topRight: {x: 94.41583, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &1140649887
 GameObject:
@@ -66514,10 +66574,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.04941, y: -22.410515}
-  bottomRight: {x: 73.98135, y: -22.410515}
-  topLeft: {x: -69.79794, y: 22.4105}
-  topRight: {x: 81.86612, y: 22.4105}
+  bottomLeft: {x: -86.04941, y: -22.410545}
+  bottomRight: {x: 73.98135, y: -22.410545}
+  topLeft: {x: -69.79794, y: 22.410515}
+  topRight: {x: 81.86624, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &1146042783
 GameObject:
@@ -67747,10 +67807,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41573, y: -22.410515}
-  bottomRight: {x: 65.61503, y: -22.410515}
-  topLeft: {x: -61.431847, y: 22.4105}
-  topRight: {x: 90.232704, y: 22.4105}
+  bottomLeft: {x: -94.41573, y: -22.410545}
+  bottomRight: {x: 65.61503, y: -22.410545}
+  topLeft: {x: -61.431602, y: 22.410515}
+  topRight: {x: 90.23258, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &1183382761
 GameObject:
@@ -69731,10 +69791,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41568, y: -22.410507}
-  bottomRight: {x: 82.3475, y: -22.410507}
-  topLeft: {x: -78.164215, y: 22.410507}
-  topRight: {x: 90.23227, y: 22.410507}
+  bottomLeft: {x: -94.41556, y: -22.410522}
+  bottomRight: {x: 82.34775, y: -22.410522}
+  topLeft: {x: -78.16446, y: 22.410492}
+  topRight: {x: 90.23251, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &1238533615
 GameObject:
@@ -70086,8 +70146,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 37}
-  m_SizeDelta: {x: 815, y: 798.43}
+  m_AnchoredPosition: {x: 45, y: 37}
+  m_SizeDelta: {x: 934.99, y: 798.43}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1252844553
 MonoBehaviour:
@@ -71547,10 +71607,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.04941, y: -22.410515}
-  bottomRight: {x: 73.98135, y: -22.410515}
-  topLeft: {x: -69.79794, y: 22.4105}
-  topRight: {x: 81.86612, y: 22.4105}
+  bottomLeft: {x: -86.04941, y: -22.410545}
+  bottomRight: {x: 73.98135, y: -22.410545}
+  topLeft: {x: -69.79794, y: 22.410515}
+  topRight: {x: 81.86624, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &1287839068
 GameObject:
@@ -71587,8 +71647,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -42}
-  m_SizeDelta: {x: 271, y: 5}
+  m_AnchoredPosition: {x: 0, y: -41}
+  m_SizeDelta: {x: 271, y: 6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1287839070
 MonoBehaviour:
@@ -78233,7 +78293,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 38, y: 334}
+  m_AnchoredPosition: {x: 38, y: 310.8}
   m_SizeDelta: {x: 640, y: 86.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1340867425
@@ -78655,7 +78715,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 39}
+  m_AnchoredPosition: {x: 0, y: 9}
   m_SizeDelta: {x: 72, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1353609657
@@ -81078,10 +81138,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -77.683136, y: -22.410501}
-  bottomRight: {x: 65.615204, y: -22.410501}
-  topLeft: {x: -61.43167, y: 22.410482}
-  topRight: {x: 73.49997, y: 22.410482}
+  bottomLeft: {x: -77.683136, y: -22.410486}
+  bottomRight: {x: 65.61496, y: -22.410486}
+  topLeft: {x: -61.431793, y: 22.410482}
+  topRight: {x: 73.50009, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &1401808476
 GameObject:
@@ -81516,7 +81576,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 45, y: -150}
+  m_AnchoredPosition: {x: 45, y: -249}
   m_SizeDelta: {x: 820, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1408734958
@@ -82731,8 +82791,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86609, y: -22.410501}
-  bottomRight: {x: 61.431763, y: -22.410501}
+  bottomLeft: {x: -81.86609, y: -22.410486}
+  bottomRight: {x: 61.431885, y: -22.410486}
   topLeft: {x: -57.248413, y: 22.410482}
   topRight: {x: 77.68323, y: 22.410482}
   filterRaycasts: 1
@@ -89383,10 +89443,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41568, y: -22.410507}
-  bottomRight: {x: 82.3475, y: -22.410507}
-  topLeft: {x: -78.164215, y: 22.410507}
-  topRight: {x: 90.23227, y: 22.410507}
+  bottomLeft: {x: -94.41556, y: -22.410522}
+  bottomRight: {x: 82.34775, y: -22.410522}
+  topLeft: {x: -78.16446, y: 22.410492}
+  topRight: {x: 90.23251, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &1491629166
 GameObject:
@@ -90730,7 +90790,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 39}
+  m_AnchoredPosition: {x: 0, y: 9}
   m_SizeDelta: {x: 72, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1516599688
@@ -91088,8 +91148,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 37}
-  m_SizeDelta: {x: 815, y: 798.43}
+  m_AnchoredPosition: {x: 45, y: 37}
+  m_SizeDelta: {x: 934.99, y: 798.43}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1526105073
 MonoBehaviour:
@@ -96728,10 +96788,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23289, y: -22.410492}
+  bottomLeft: {x: -90.23264, y: -22.410492}
   bottomRight: {x: 61.431664, y: -22.410492}
-  topLeft: {x: -57.248512, y: 22.410492}
-  topRight: {x: 86.04934, y: 22.410492}
+  topLeft: {x: -57.248512, y: 22.410522}
+  topRight: {x: 86.04946, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &1558799853
 GameObject:
@@ -96771,7 +96831,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 39}
+  m_AnchoredPosition: {x: 0, y: 9}
   m_SizeDelta: {x: 72, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1558799855
@@ -96981,10 +97041,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23282, y: -22.410515}
-  bottomRight: {x: 69.79794, y: -22.410515}
-  topLeft: {x: -65.614655, y: 22.4105}
-  topRight: {x: 86.04941, y: 22.4105}
+  bottomLeft: {x: -90.23245, y: -22.410545}
+  bottomRight: {x: 69.798065, y: -22.410545}
+  topLeft: {x: -65.6149, y: 22.410515}
+  topRight: {x: 86.04941, y: 22.410515}
   filterRaycasts: 1
 --- !u!1 &1566408958
 GameObject:
@@ -97013,15 +97073,15 @@ RectTransform:
   m_GameObject: {fileID: 1566408958}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 4, y: 4, z: 4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 818808169}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 15}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -14, y: -96}
+  m_SizeDelta: {x: 405, y: 720}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1566408960
 MonoBehaviour:
@@ -98133,8 +98193,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 40}
-  m_SizeDelta: {x: 334, y: 25}
+  m_AnchoredPosition: {x: 0, y: 39.4}
+  m_SizeDelta: {x: 334, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1581660275
 MonoBehaviour:
@@ -99330,10 +99390,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.049545, y: -22.410501}
-  bottomRight: {x: 57.248302, y: -22.410501}
-  topLeft: {x: -53.065174, y: 22.410482}
-  topRight: {x: 81.86647, y: 22.410482}
+  bottomLeft: {x: -86.04942, y: -22.410486}
+  bottomRight: {x: 57.248547, y: -22.410486}
+  topLeft: {x: -53.06542, y: 22.410482}
+  topRight: {x: 81.86635, y: 22.410482}
   filterRaycasts: 1
 --- !u!1 &1630719562
 GameObject:
@@ -99848,8 +99908,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 160, y: 310}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1642650701
 MonoBehaviour:
@@ -99871,8 +99931,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b62d968d46ac6e3418923ff2d3d1d842, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 90691224864eca94583fb85e699b03ba, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -101525,8 +101585,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -42}
-  m_SizeDelta: {x: 271.57, y: 5}
+  m_AnchoredPosition: {x: 0, y: -41}
+  m_SizeDelta: {x: 271.57, y: 6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1694249537
 MonoBehaviour:
@@ -102881,8 +102941,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 158, y: 308}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1719858917
 MonoBehaviour:
@@ -102897,7 +102957,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+  m_Color: {r: 0.2, g: 0.2, b: 0.22, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -103676,10 +103736,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41569, y: -22.410477}
-  bottomRight: {x: 73.981285, y: -22.410477}
+  bottomLeft: {x: -94.41569, y: -22.410507}
+  bottomRight: {x: 73.981285, y: -22.410507}
   topLeft: {x: -69.79801, y: 22.410507}
-  topRight: {x: 90.23226, y: 22.410507}
+  topRight: {x: 90.232506, y: 22.410507}
   filterRaycasts: 1
 --- !u!1 &1740643822
 GameObject:
@@ -104580,10 +104640,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23289, y: -22.410492}
+  bottomLeft: {x: -90.23264, y: -22.410492}
   bottomRight: {x: 61.431664, y: -22.410492}
-  topLeft: {x: -57.248512, y: 22.410492}
-  topRight: {x: 86.04934, y: 22.410492}
+  topLeft: {x: -57.248512, y: 22.410522}
+  topRight: {x: 86.04946, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &1776544754
 GameObject:
@@ -104673,8 +104733,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86609, y: -22.410501}
-  bottomRight: {x: 61.431763, y: -22.410501}
+  bottomLeft: {x: -81.86609, y: -22.410486}
+  bottomRight: {x: 61.431885, y: -22.410486}
   topLeft: {x: -57.248413, y: 22.410482}
   topRight: {x: 77.68323, y: 22.410482}
   filterRaycasts: 1
@@ -114704,7 +114764,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 38, y: 220}
+  m_AnchoredPosition: {x: 38, y: 196.8}
   m_SizeDelta: {x: 640, y: 86.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1871834538
@@ -114802,15 +114862,15 @@ RectTransform:
   m_GameObject: {fileID: 1876231577}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 4, y: 4, z: 4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 206485156}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 15}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: -14, y: -96}
+  m_SizeDelta: {x: 405, y: 720}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1876231579
 MonoBehaviour:
@@ -115615,8 +115675,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 40}
-  m_SizeDelta: {x: 334, y: 25}
+  m_AnchoredPosition: {x: 0, y: 39.4}
+  m_SizeDelta: {x: 334, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1887951994
 MonoBehaviour:
@@ -116582,7 +116642,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 278}
+  m_AnchoredPosition: {x: 50, y: 254.79993}
   m_SizeDelta: {x: 782.2, y: 258.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1912573061
@@ -116749,8 +116809,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 40}
-  m_SizeDelta: {x: 334, y: 25}
+  m_AnchoredPosition: {x: 0, y: 39.4}
+  m_SizeDelta: {x: 334, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1914358962
 MonoBehaviour:
@@ -134700,7 +134760,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1984294929}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
   m_Name: 
@@ -135507,10 +135567,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86603, y: -22.410492}
+  bottomLeft: {x: -81.86615, y: -22.410492}
   bottomRight: {x: 69.798035, y: -22.410492}
-  topLeft: {x: -65.61505, y: 22.410492}
-  topRight: {x: 77.6828, y: 22.410492}
+  topLeft: {x: -65.61481, y: 22.410522}
+  topRight: {x: 77.68317, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &2020136502
 GameObject:
@@ -135601,9 +135661,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bottomLeft: {x: -86.04947, y: -22.410492}
-  bottomRight: {x: 65.61459, y: -22.410492}
-  topLeft: {x: -61.431793, y: 22.410492}
-  topRight: {x: 81.86655, y: 22.410492}
+  bottomRight: {x: 65.61496, y: -22.410492}
+  topLeft: {x: -61.43167, y: 22.410522}
+  topRight: {x: 81.8663, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &2023525547
 GameObject:
@@ -136344,7 +136404,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2034318552}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
   m_Name: 
@@ -137259,9 +137319,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bottomLeft: {x: -86.04947, y: -22.410492}
-  bottomRight: {x: 65.61459, y: -22.410492}
-  topLeft: {x: -61.431793, y: 22.410492}
-  topRight: {x: 81.86655, y: 22.410492}
+  bottomRight: {x: 65.61496, y: -22.410492}
+  topLeft: {x: -61.43167, y: 22.410522}
+  topRight: {x: 81.8663, y: 22.410522}
   filterRaycasts: 1
 --- !u!1 &2051536290
 GameObject:
@@ -137565,8 +137625,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 158, y: 308}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2059716482
 MonoBehaviour:
@@ -137581,7 +137641,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+  m_Color: {r: 0.2, g: 0.2, b: 0.22, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -138759,6 +138819,7 @@ GameObject:
   - component: {fileID: 2081587127}
   - component: {fileID: 2081587129}
   - component: {fileID: 2081587128}
+  - component: {fileID: 2081587130}
   m_Layer: 0
   m_Name: Char
   m_TagString: Untagged
@@ -138778,14 +138839,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 880125100001}
   - {fileID: 194015430}
+  - {fileID: 880125100001}
   m_Father: {fileID: 747892914}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 125}
-  m_SizeDelta: {x: 100, y: 250}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 154, y: 304}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2081587128
 MonoBehaviour:
@@ -138825,6 +138886,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2081587126}
   m_CullTransparentMesh: 1
+--- !u!114 &2081587130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081587126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &2083748064
 GameObject:
   m_ObjectHideFlags: 0
@@ -141503,10 +141578,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.599045, y: -22.410507}
-  bottomRight: {x: 78.16414, y: -22.410507}
-  topLeft: {x: -73.98137, y: 22.410507}
-  topRight: {x: 94.4156, y: 22.410507}
+  bottomLeft: {x: -98.5988, y: -22.410522}
+  bottomRight: {x: 78.16438, y: -22.410522}
+  topLeft: {x: -73.981125, y: 22.410492}
+  topRight: {x: 94.41585, y: 22.410492}
   filterRaycasts: 1
 --- !u!1 &2147206407
 GameObject:
@@ -141543,8 +141618,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 160, y: 40}
+  m_AnchoredPosition: {x: 0, y: 115}
+  m_SizeDelta: {x: 160, y: 310}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2147206409
 MonoBehaviour:
@@ -141566,8 +141641,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b62d968d46ac6e3418923ff2d3d1d842, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 90691224864eca94583fb85e699b03ba, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -142714,7 +142789,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -142789,7 +142864,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -142864,7 +142939,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -142939,7 +143014,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -143014,7 +143089,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -144286,7 +144361,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: -205.5}
+  m_AnchoredPosition: {x: 50, y: 76}
   m_SizeDelta: {x: 800, y: 12}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &881210000036
@@ -144477,13 +144552,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 9
+  shape: 3
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
-  bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-  bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  bottomLeft: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  bottomRight: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   lineWidth: 1
-  radius: 6
+  radius: 0
   edgeFade: 0
   verticalEdgeFade: 0
   minimumPixelWidth: 0
@@ -144495,12 +144570,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 592949175}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 10
+  shape: 4
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
   bottomLeft: {r: 1, g: 1, b: 1, a: 1}
@@ -144523,13 +144598,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 9
+  shape: 3
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
-  bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-  bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  bottomLeft: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  bottomRight: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   lineWidth: 1
-  radius: 6
+  radius: 0
   edgeFade: 0
   verticalEdgeFade: 0
   minimumPixelWidth: 0
@@ -144541,12 +144616,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 961189275}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 10
+  shape: 4
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
   bottomLeft: {r: 1, g: 1, b: 1, a: 1}
@@ -144569,13 +144644,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 9
+  shape: 3
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
-  bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-  bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  bottomLeft: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  bottomRight: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   lineWidth: 1
-  radius: 6
+  radius: 0
   edgeFade: 0
   verticalEdgeFade: 0
   minimumPixelWidth: 0
@@ -144587,12 +144662,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1642650699}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 10
+  shape: 4
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
   bottomLeft: {r: 1, g: 1, b: 1, a: 1}
@@ -144615,13 +144690,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 9
+  shape: 3
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
-  bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-  bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  bottomLeft: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  bottomRight: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   lineWidth: 1
-  radius: 6
+  radius: 0
   edgeFade: 0
   verticalEdgeFade: 0
   minimumPixelWidth: 0
@@ -144633,12 +144708,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2147206407}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 10
+  shape: 4
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
   bottomLeft: {r: 1, g: 1, b: 1, a: 1}
@@ -144661,13 +144736,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 9
+  shape: 3
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
-  bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-  bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  bottomLeft: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  bottomRight: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   lineWidth: 1
-  radius: 6
+  radius: 0
   edgeFade: 0
   verticalEdgeFade: 0
   minimumPixelWidth: 0
@@ -144679,12 +144754,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 400164055}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b803cca91b454c678bbc82fe3a340d51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shape: 10
+  shape: 4
   topLeft: {r: 1, g: 1, b: 1, a: 1}
   topRight: {r: 1, g: 1, b: 1, a: 1}
   bottomLeft: {r: 1, g: 1, b: 1, a: 1}
@@ -144811,7 +144886,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1106474781}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
   m_Name: 
@@ -144825,7 +144900,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 184098028}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
   m_Name: 
@@ -147980,10 +148055,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.049545, y: -22.410501}
-  bottomRight: {x: 57.248302, y: -22.410501}
-  topLeft: {x: -53.065174, y: 22.410482}
-  topRight: {x: 81.86647, y: 22.410482}
+  bottomLeft: {x: -86.04942, y: -22.410486}
+  bottomRight: {x: 57.248547, y: -22.410486}
+  topLeft: {x: -53.06542, y: 22.410482}
+  topRight: {x: 81.86635, y: 22.410482}
   filterRaycasts: 0
 --- !u!1 &7304100000000000020
 GameObject:
@@ -148073,10 +148148,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23289, y: -22.410492}
+  bottomLeft: {x: -90.23264, y: -22.410492}
   bottomRight: {x: 61.431664, y: -22.410492}
-  topLeft: {x: -57.248512, y: 22.410492}
-  topRight: {x: 86.04934, y: 22.410492}
+  topLeft: {x: -57.248512, y: 22.410522}
+  topRight: {x: 86.04946, y: 22.410522}
   filterRaycasts: 0
 --- !u!1 &7304100000000000030
 GameObject:
@@ -148166,10 +148241,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41573, y: -22.410515}
-  bottomRight: {x: 65.61503, y: -22.410515}
-  topLeft: {x: -61.431847, y: 22.4105}
-  topRight: {x: 90.232704, y: 22.4105}
+  bottomLeft: {x: -94.41573, y: -22.410545}
+  bottomRight: {x: 65.61503, y: -22.410545}
+  topLeft: {x: -61.431602, y: 22.410515}
+  topRight: {x: 90.23258, y: 22.410515}
   filterRaycasts: 0
 --- !u!1 &7304100000000000040
 GameObject:
@@ -148259,10 +148334,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.59906, y: -22.410477}
-  bottomRight: {x: 69.79791, y: -22.410477}
-  topLeft: {x: -65.61517, y: 22.410507}
-  topRight: {x: 94.41608, y: 22.410507}
+  bottomLeft: {x: -98.598816, y: -22.410507}
+  bottomRight: {x: 69.79828, y: -22.410507}
+  topLeft: {x: -65.61481, y: 22.410507}
+  topRight: {x: 94.41583, y: 22.410507}
   filterRaycasts: 0
 --- !u!1 &7304100000000000050
 GameObject:
@@ -148352,10 +148427,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -102.781906, y: -22.410507}
-  bottomRight: {x: 73.98128, y: -22.410507}
-  topLeft: {x: -69.79802, y: 22.410507}
-  topRight: {x: 98.59895, y: 22.410507}
+  bottomLeft: {x: -102.78203, y: -22.410522}
+  bottomRight: {x: 73.9814, y: -22.410522}
+  topLeft: {x: -69.79802, y: 22.410492}
+  topRight: {x: 98.59895, y: 22.410492}
   filterRaycasts: 0
 --- !u!1 &7304100000000000060
 GameObject:
@@ -148445,8 +148520,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86609, y: -22.410501}
-  bottomRight: {x: 61.431763, y: -22.410501}
+  bottomLeft: {x: -81.86609, y: -22.410486}
+  bottomRight: {x: 61.431885, y: -22.410486}
   topLeft: {x: -57.248413, y: 22.410482}
   topRight: {x: 77.68323, y: 22.410482}
   filterRaycasts: 0
@@ -148539,9 +148614,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bottomLeft: {x: -86.04947, y: -22.410492}
-  bottomRight: {x: 65.61459, y: -22.410492}
-  topLeft: {x: -61.431793, y: 22.410492}
-  topRight: {x: 81.86655, y: 22.410492}
+  bottomRight: {x: 65.61496, y: -22.410492}
+  topLeft: {x: -61.43167, y: 22.410522}
+  topRight: {x: 81.8663, y: 22.410522}
   filterRaycasts: 0
 --- !u!1 &7304100000000000080
 GameObject:
@@ -148631,10 +148706,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23282, y: -22.410515}
-  bottomRight: {x: 69.79794, y: -22.410515}
-  topLeft: {x: -65.614655, y: 22.4105}
-  topRight: {x: 86.04941, y: 22.4105}
+  bottomLeft: {x: -90.23245, y: -22.410545}
+  bottomRight: {x: 69.798065, y: -22.410545}
+  topLeft: {x: -65.6149, y: 22.410515}
+  topRight: {x: 86.04941, y: 22.410515}
   filterRaycasts: 0
 --- !u!1 &7304100000000000090
 GameObject:
@@ -148724,10 +148799,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41569, y: -22.410477}
-  bottomRight: {x: 73.981285, y: -22.410477}
+  bottomLeft: {x: -94.41569, y: -22.410507}
+  bottomRight: {x: 73.981285, y: -22.410507}
   topLeft: {x: -69.79801, y: 22.410507}
-  topRight: {x: 90.23226, y: 22.410507}
+  topRight: {x: 90.232506, y: 22.410507}
   filterRaycasts: 0
 --- !u!1 &7304100000000000100
 GameObject:
@@ -148817,10 +148892,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -98.599045, y: -22.410507}
-  bottomRight: {x: 78.16414, y: -22.410507}
-  topLeft: {x: -73.98137, y: 22.410507}
-  topRight: {x: 94.4156, y: 22.410507}
+  bottomLeft: {x: -98.5988, y: -22.410522}
+  bottomRight: {x: 78.16438, y: -22.410522}
+  topLeft: {x: -73.981125, y: 22.410492}
+  topRight: {x: 94.41585, y: 22.410492}
   filterRaycasts: 0
 --- !u!1 &7304100000000000110
 GameObject:
@@ -148910,10 +148985,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -77.683136, y: -22.410501}
-  bottomRight: {x: 65.615204, y: -22.410501}
-  topLeft: {x: -61.43167, y: 22.410482}
-  topRight: {x: 73.49997, y: 22.410482}
+  bottomLeft: {x: -77.683136, y: -22.410486}
+  bottomRight: {x: 65.61496, y: -22.410486}
+  topLeft: {x: -61.431793, y: 22.410482}
+  topRight: {x: 73.50009, y: 22.410482}
   filterRaycasts: 0
 --- !u!1 &7304100000000000120
 GameObject:
@@ -149003,10 +149078,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -81.86603, y: -22.410492}
+  bottomLeft: {x: -81.86615, y: -22.410492}
   bottomRight: {x: 69.798035, y: -22.410492}
-  topLeft: {x: -65.61505, y: 22.410492}
-  topRight: {x: 77.6828, y: 22.410492}
+  topLeft: {x: -65.61481, y: 22.410522}
+  topRight: {x: 77.68317, y: 22.410522}
   filterRaycasts: 0
 --- !u!1 &7304100000000000130
 GameObject:
@@ -149096,10 +149171,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -86.04941, y: -22.410515}
-  bottomRight: {x: 73.98135, y: -22.410515}
-  topLeft: {x: -69.79794, y: 22.4105}
-  topRight: {x: 81.86612, y: 22.4105}
+  bottomLeft: {x: -86.04941, y: -22.410545}
+  bottomRight: {x: 73.98135, y: -22.410545}
+  topLeft: {x: -69.79794, y: 22.410515}
+  topRight: {x: 81.86624, y: 22.410515}
   filterRaycasts: 0
 --- !u!1 &7304100000000000140
 GameObject:
@@ -149189,9 +149264,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -90.23279, y: -22.410477}
-  bottomRight: {x: 78.16467, y: -22.410477}
-  topLeft: {x: -73.98132, y: 22.410507}
+  bottomLeft: {x: -90.232544, y: -22.410507}
+  bottomRight: {x: 78.16443, y: -22.410507}
+  topLeft: {x: -73.9812, y: 22.410507}
   topRight: {x: 86.04944, y: 22.410507}
   filterRaycasts: 0
 --- !u!1 &7304100000000000150
@@ -149282,10 +149357,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aa370ec8318f9a4294480aa7149a4a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bottomLeft: {x: -94.41568, y: -22.410507}
-  bottomRight: {x: 82.3475, y: -22.410507}
-  topLeft: {x: -78.164215, y: 22.410507}
-  topRight: {x: 90.23227, y: 22.410507}
+  bottomLeft: {x: -94.41556, y: -22.410522}
+  bottomRight: {x: 82.34775, y: -22.410522}
+  topLeft: {x: -78.16446, y: 22.410492}
+  topRight: {x: 90.23251, y: 22.410492}
   filterRaycasts: 0
 --- !u!224 &7345701232421205315
 RectTransform:

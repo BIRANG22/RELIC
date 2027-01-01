@@ -108,6 +108,23 @@ namespace Relic.Gameplay.Data
             return idle != null;
         }
 
+        /// <summary>Ready 패널 캐릭터 카드의 대기 그림과 선택 그림. 선택 그림은 Portrait를 사용합니다.</summary>
+        public bool TryGetReadyCardImages(string characterId, out Sprite idle, out Sprite selected)
+        {
+            idle = null;
+            selected = null;
+
+            if (map == null)
+                Initialize();
+
+            if (string.IsNullOrWhiteSpace(characterId) || !map.TryGetValue(characterId.Trim(), out var entry))
+                return false;
+
+            idle = entry.ReadyCardIdleImage;
+            selected = entry.Portrait != null ? entry.Portrait : idle;
+            return idle != null;
+        }
+
         public bool TryGetCardImage(string characterId, out Sprite cardImage)
         {
             cardImage = null;
@@ -246,6 +263,10 @@ namespace Relic.Gameplay.Data
         public AnimationClip UnselectedNormalIdleClip;
         [FormerlySerializedAs("ReadyEventIdleClip")]
         public AnimationClip SelectedBattleIdleClip;
+
+        [Header("Ready Panel Card")]
+        [Tooltip("Ready 패널 캐릭터 카드의 대기 그림입니다. 선택 중에는 Portrait로 바뀝니다.")]
+        public Sprite ReadyCardIdleImage;
 
         [Header("Character Profile")]
         public GameObject ProfilePrefab;
