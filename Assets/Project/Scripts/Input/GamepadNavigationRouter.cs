@@ -1882,7 +1882,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         var characterTargets = targets
             .Where(target => choosingEquipmentTarget
                 ? target.GetComponentInParent<CharBtn>() != null
-                : target.TryGetComponent<CharBtn>(out var character) && !character.IsLocked)
+                : target.TryGetComponent<CharBtn>(out _))
             .GroupBy(target => target.GetComponentInParent<CharBtn>())
             .ToList();
         if (characterTargets.Count == 0)
@@ -3710,7 +3710,8 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
                     replacingSkill ? "교체" :
                     string.IsNullOrEmpty(scope.confirmLabel) ? "확인" : scope.confirmLabel;
                 if (pendingConfirmation == null && scope.readyPanel != null && scope.selected != null &&
-                    scope.selected.TryGetComponent(out LobbyConsumableSlotUI bagSlot) && bagSlot.WillUnequipOnConfirm)
+                    ((scope.selected.TryGetComponent(out LobbyConsumableSlotUI bagSlot) && bagSlot.WillUnequipOnConfirm) ||
+                     (scope.selected.TryGetComponent(out CharBtn readyButton) && readyButton.WillRemoveFromPartyOnConfirm)))
                     confirmLabel = "해제";
                 else if (pendingConfirmation == null && inErosionRegion)
                 {

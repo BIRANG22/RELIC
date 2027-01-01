@@ -21,6 +21,8 @@ public class CharPick : MonoBehaviour
     [SerializeField] private CharacterSelectUsage characterSelectUsage = CharacterSelectUsage.Auto;
 
     [Header("Buttons")]
+    [SerializeField] private RectTransform readyLeftHint;
+    [SerializeField] private RectTransform readyRightHint;
     [SerializeField] private List<CharBtn> charBtns = new();
     [SerializeField] private bool autoBindCharButtons = true;
     [SerializeField] private Transform charButtonRoot;
@@ -155,12 +157,15 @@ public class CharPick : MonoBehaviour
 
     private void OnDisable()
     {
-        foreach (CharBtn button in charBtns)
-            if (button != null)
+        if (actionTargetPlacementPanel != null)
+        {
+            foreach (CharBtn button in charBtns)
             {
-                button.SetActionTargetHighlighted(false);
-                if (actionTargetPlacementPanel != null) button.SetReadyPlacementSelected(false);
+                if (button == null) continue;
+                button.SetReadyFocus(false, false);
+                button.SetReadyPlacementSelected(false);
             }
+        }
         characterPointerHeld = false;
         ReleaseEditorSelectionFromAllPreviews();
         ClearNetworkViewedCharacterOnDisable();
@@ -181,32 +186,30 @@ public class CharPick : MonoBehaviour
         // Only the ready-panel picker has this explicit scene reference.
         if (actionTargetPlacementPanel == null) return;
         string placingId = actionTargetPlacementPanel.ActionTargetCharacterId;
-        CharBtn target = ResolveActionTarget(placingId);
         bool placing = !string.IsNullOrWhiteSpace(placingId);
+        bool gamepadFocus = GamepadNavigationRouter.UsingGamepad && !GamepadNavigationRouter.UsingGamepadPointer;
+        CharBtn target = ResolveReadyFocus(gamepadFocus);
         foreach (CharBtn button in charBtns)
         {
             if (button == null) continue;
-            button.SetActionTargetHighlighted(button == target);
-            button.SetReadyPlacementSelected(placing && button == target);
+            button.SetReadyFocus(button == target, gamepadFocus);
+            button.SetReadyPlacementSelected(placing &&
+                button.gameObject.activeInHierarchy && button.CharacterId == placingId);
         }
     }
 
-    private CharBtn ResolveActionTarget(string placingId)
+    private CharBtn ResolveReadyFocus(bool gamepadFocus)
     {
-        if (!string.IsNullOrWhiteSpace(placingId))
-        {
-            foreach (CharBtn button in charBtns)
-                if (button != null && button.gameObject.activeInHierarchy && button.CharacterId == placingId)
-                    return button;
-            return null;
-        }
-
         EventSystem events = EventSystem.current;
         if (events == null) return null;
         GameObject targetObject = null;
-        if (GamepadNavigationRouter.UsingGamepad)
+        if (gamepadFocus)
         {
             targetObject = events.currentSelectedGameObject;
+        }
+        else if (GamepadNavigationRouter.UsingGamepadPointer)
+        {
+            targetObject = GamepadNavigationRouter.GamepadPointerTarget;
         }
         else
         {
@@ -220,7 +223,7 @@ public class CharPick : MonoBehaviour
 
         // Equipment-slot children resolve to their owning character as well.
         CharBtn hovered = targetObject != null ? targetObject.GetComponentInParent<CharBtn>() : null;
-        return hovered != null && hovered.gameObject.activeInHierarchy && !hovered.IsLocked &&
+        return hovered != null && hovered.gameObject.activeInHierarchy &&
             charBtns.Contains(hovered) ? hovered : null;
     }
 
@@ -1903,6 +1906,7 @@ public class CharPick : MonoBehaviour
     private void RefreshFixedButtons()
     {
         bool ready = ResolveCharacterSelectUsage() == CharacterSelectUsage.InfoPanelPartyEdit;
+        RectTransform first = null, last = null;
         for (int i = 0; i < charBtns.Count; i++)
         {
             CharBtn btn = charBtns[i];
@@ -1915,14 +1919,40 @@ public class CharPick : MonoBehaviour
                 var database = DataManager.Instance?.CharacterDatabase;
                 bool available = !string.IsNullOrWhiteSpace(btn.CharacterId) && database != null &&
                     database.TryGet(btn.CharacterId, out var master) && master != null &&
-                    !string.IsNullOrWhiteSpace(master.Name) && !LobbyCharacterAccess.IsLocked(btn.CharacterId);
+                    !string.IsNullOrWhiteSpace(master.Name);
                 if (btn.gameObject.activeSelf != available)
                     btn.gameObject.SetActive(available);
                 if (!available) continue;
+                btn.SetReadyLocked(LobbyCharacterAccess.IsLocked(btn.CharacterId));
+                if (btn.transform is RectTransform slot)
+                {
+                    if (first == null || slot.GetSiblingIndex() < first.GetSiblingIndex()) first = slot;
+                    if (last == null || slot.GetSiblingIndex() > last.GetSiblingIndex()) last = slot;
+                }
             }
             btn.SetVisible(true);
             btn.SetCenter(false);
         }
+
+        if (first != null && isActiveAndEnabled && TryGetComponent(out HorizontalLayoutGroup layout))
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
+            PositionReadyHint(readyLeftHint, first, true, layout.spacing);
+            PositionReadyHint(readyRightHint, last, false, layout.spacing);
+        }
+    }
+
+    internal static void PositionReadyHint(RectTransform hint, RectTransform slot, bool left, float gap)
+    {
+        if (hint == null) return;
+
+        // Use the layout bounds so hover scaling never moves the hints.
+        Vector3 edge = slot.localPosition;
+        edge.x += left ? slot.rect.xMin : slot.rect.xMax;
+        float edgeX = hint.parent.InverseTransformPoint(slot.parent.TransformPoint(edge)).x;
+        Vector3 position = hint.localPosition;
+        position.x = edgeX + (left ? -gap - hint.rect.xMax : gap - hint.rect.xMin);
+        hint.localPosition = position;
     }
 
 
