@@ -8569,6 +8569,7 @@ MonoBehaviour:
   useAnimatedFeedback: 1
   feedbackSource: {fileID: 890100292}
   feedbackLabel: {fileID: 890100297}
+  hoverBackground: {fileID: 0}
   disabledLabelColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   allowHoverOverMenu: 1
   animatePointerClick: 1
@@ -22171,6 +22172,7 @@ MonoBehaviour:
   useAnimatedFeedback: 1
   feedbackSource: {fileID: 6230209345178863004}
   feedbackLabel: {fileID: 6230209345178863008}
+  hoverBackground: {fileID: 0}
   disabledLabelColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   allowHoverOverMenu: 1
   animatePointerClick: 1
@@ -26769,7 +26771,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 6501de33074f9cc48a4040cf2c967816, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8f5769036bc008a4d84ea399b412a28b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

@@ -33,6 +33,8 @@ public class HoverClickObjectToggle : MonoBehaviour,
     [SerializeField] private Selectable feedbackSource;
     [SerializeField] private Graphic feedbackLabel;
     [SerializeField] private Graphic hoverBackground;
+    [Tooltip("마우스를 올렸을 때 Hover Background에 적용할 색입니다. 투명도는 원래 이미지의 알파를 유지합니다.")]
+    [SerializeField, ColorUsage(false)] private Color hoverBackgroundColor = new Color32(0x10, 0x12, 0x1A, 0xFF);
     private Color restingBackground;
     [SerializeField] private Color disabledLabelColor = new Color(0.5f, 0.5f, 0.5f);
     [SerializeField] private bool allowHoverOverMenu;
@@ -260,7 +262,7 @@ public class HoverClickObjectToggle : MonoBehaviour,
     {
         hoverOpacity = opacity;
         if (hoverBackground != null)
-            hoverBackground.color = BackgroundTint(restingBackground, hoverBackground.color.a, opacity);
+            hoverBackground.color = BackgroundTint(restingBackground, hoverBackgroundColor, hoverBackground.color.a, opacity);
         if (targetObjects == null && hideObjects == null)
             return;
 
@@ -277,9 +279,9 @@ public class HoverClickObjectToggle : MonoBehaviour,
             SetTargetsActive(false);
     }
 
-    internal static Color BackgroundTint(Color resting, float alpha, float opacity)
+    internal static Color BackgroundTint(Color resting, Color hover, float alpha, float opacity)
     {
-        Color tint = Color.Lerp(resting, new Color32(0x10, 0x12, 0x1A, 255), opacity);
+        Color tint = Color.Lerp(resting, hover, opacity);
         tint.a = alpha;
         return tint;
     }
