@@ -5,6 +5,23 @@ using Relic.Gameplay.Monster;
 
 public sealed class LycanCombatRegressionTests
 {
+#if UNITY_EDITOR
+    [Test]
+    public void PhaseOneHitHoldsUntilExplicitPhaseTransition()
+    {
+        var controller = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
+            "Assets/Project/PrefabsR/Monster/Boss/02.Raikan/Controller/Raikan_BattleAnimatorController.controller");
+        Assert.That(controller, Is.Not.Null);
+        var states = controller.layers[0].stateMachine.states;
+        var hit = Array.Find(states, child => child.state.name == "Hit").state;
+        Assert.That(hit, Is.Not.Null);
+        Assert.That(hit.motion, Is.InstanceOf<UnityEngine.AnimationClip>());
+        Assert.That(hit.motion.isLooping, Is.False);
+        Assert.That(hit.transitions, Is.Empty);
+        Assert.That(Array.Exists(states, child => child.state.name == "2phase"), Is.True);
+    }
+#endif
+
     [Test]
     public void PhaseTwoPreservesWildButDropsTraceAndDebuffs()
     {

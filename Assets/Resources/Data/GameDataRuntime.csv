@@ -1058,13 +1058,16 @@ tutorial.intro.05,Intro,5,"작은 파편이지만, 여러분의 힘을 이끌어
 tutorial.intro.06,Intro,6,서두르지 않으셔도 됩니다. 충분히 정비하신 뒤에 출발하세요.,0
 tutorial.intro.07,Intro,7,"그리고… 그곳에 남겨진 이들을 만나거든, 부디 편히 보내 주세요.",0
 tutorial.core_return.01,CoreDebrief,1,무사히 돌아오셨군요. 돌아오실 거라 믿고 있었습니다.,0
-tutorial.core_return.02,CoreDebrief,2,"가져오신 각성핵으로 침식 억제 장치를 강화했습니다.
-이제 조금 더 깊은 곳까지 들어가실 수 있을 겁니다.",0
-tutorial.core_return.03,CoreDebrief,3,앞으로의 탐사에 필요한 소모품도 직접 제작하실 수 있도록 준비해 두었습니다.,0
-tutorial.core_return.04,CoreDebrief,4,"여러분을 기다리는 동안, 지난 기록들을 다시 살펴보았습니다.",0
-tutorial.core_return.05,CoreDebrief,5,이름만 남은 분들이 참 많더군요. 저마다의 이야기가 있었을 텐데 말이지요.,0
-tutorial.core_return.06,CoreDebrief,6,…이번에도 부디 몸조심하세요.,0
+tutorial.core_return.02,CoreDebrief,2,다음 탐사에 대비해 소모품을 직접 제작하실 수 있도록 준비해 두었습니다.,0
+tutorial.core_return.03,CoreDebrief,3,가져오신 각성핵의 힘으로 이제 조금 더 깊은 곳까지 들어가실 수 있을 겁니다.,0
+tutorial.core_return.04,CoreDebrief,4,"다만, 깊은 곳으로 향했다가 끝내 돌아오지 못한 분들도 적지 않았지요.",0
+tutorial.core_return.05,CoreDebrief,5,…지금도 가끔 그분들이 처음 이곳에 이름을 적던 모습이 떠오릅니다.,0
+tutorial.core_return.06,CoreDebrief,6,다음 탐사도 부디 몸조심하세요.,0
 tutorial.elric.daily.01,Daily,1,이름을 적을 때는 꼭 한 번 소리 내어 읽어요. 그래야 얼굴도 함께 떠오르더군요.,0
 tutorial.elric.daily.02,Daily,2,"아침마다 창틀을 닦는데, 차 한 잔 마시고 나면 또 먼지가 쌓여 있어요.",0
-tutorial.elric.daily.03,Daily,3,계단에서 세 번째 널빤지가 삐걱거리죠? 덕분에 누가 오시는지 발소리로 알아요.,0
-tutorial.elric.daily.04,Daily,4,오늘은 잉크가 잘 마르질 않네요. 잠깐 제 말동무가 되어 주시겠어요?,0
+tutorial.elric.daily.03,Daily,3,여러분이 오시면 잠시 펜을 내려놓을 핑계가 생겨서 좋습니다.,0
+tutorial.elric.daily.04,Daily,4,가끔은 저도 직접 탐사를 나서 보고 싶습니다. …물론 생각만 그렇다는 겁니다.,0
+tutorial.elric.daily.05,Daily,5,돌아오실 때마다 들려주시는 이야기가 제 하루의 가장 큰 즐거움입니다.,0
+tutorial.elric.daily.06,Daily,6,가끔은 아무 일도 없었다는 보고가 가장 반갑더군요.,0
+tutorial.elric.daily.07,Daily,7,"오래된 기록을 읽다 보면, 어디선가 그분들의 목소리가 들리는 것만 같습니다.",0
+tutorial.elric.daily.08,Daily,8,언젠가는 이 기록의 마지막 장에 좋은 소식을 적고 싶군요.,0

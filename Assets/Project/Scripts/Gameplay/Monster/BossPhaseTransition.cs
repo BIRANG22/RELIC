@@ -100,6 +100,9 @@ public static class BossPhaseTransition
         pendingMonster = monster;
         pendingPhaseTwo = phaseTwo;
         NotifyPhaseTwoStarted();
+
+        if (monster.RuntimeData?.MonsterId == LycanPhaseOneMonsterId)
+            monster.GetComponent<BattleUnitAnimator>()?.PlayPhaseOneFinalHit();
     }
 
     public static void PlayPendingPhaseOneDefeatedPresentation()

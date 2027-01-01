@@ -32,8 +32,14 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     [SerializeField] private ExplorationResultCharacterRowUI[] characterRows;
     [Header("Result Count-Up")]
     [SerializeField, Min(0f)] private float countUpDuration = 1f;
-    [SerializeField, SoundId(SoundCategory.Sfx)] private string countUpSfxId = AudioIds.Sfx.ExplorationReportCountUp;
-    [SerializeField, Range(1, 20)] private int countUpSoundSteps = 10;
+    [Header("Dustium Acquisition")]
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string dustiumStartSfxId = AudioIds.Sfx.ExplorationReportCountUp;
+    [SerializeField, SoundId(SoundCategory.Sfx)] private string dustiumOrbSfxId = AudioIds.Sfx.DustiumOrb;
+    [SerializeField, Min(0.05f)] private float dustiumSoundInterval = 0.12f;
+    [Tooltip("첫 구슬부터 마지막 구슬까지 더해지는 피치입니다. 0이면 같은 높이로 재생합니다.")]
+    [SerializeField, Range(0f, 0.5f)] private float dustiumOrbPitchRise = 0.12f;
+    [SerializeField, Range(0f, 1f)] private float dustiumSoundVolume = 1f;
+    [SerializeField, Min(0f)] private float dustiumSoundFadeDuration = 0.45f;
     [Header("Report Layout")]
     [SerializeField] private BattleBagItemSlotUI iconSlotPrefab;
     [SerializeField] private RectTransform hardModeSlotRoot;
@@ -92,9 +98,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     private int targetEventCount;
     private int targetRedDustium;
     private bool hasResultCountUpTargets;
-    private bool hasAudibleCountUpValue;
-    private int lastCountUpSoundStep = -1;
-    private int lastDisplayedCountUpSignature;
+    private readonly List<AudioSource> dustiumSources = new();
 
     [System.Serializable]
     private sealed class DigitImageDisplay
@@ -373,13 +377,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             targetEventCount = 2;
         }
         hasResultCountUpTargets = true;
-        hasAudibleCountUpValue = targetElapsedSeconds > 0f
-            || targetNormalBattleCount > 0
-            || targetEliteBattleCount > 0
-            || targetEventCount > 0
-            || targetRedDustium > 0;
-        lastCountUpSoundStep = -1;
-        lastDisplayedCountUpSignature = 0;
 
         if (!Application.isPlaying || countUpDuration <= 0f)
         {
@@ -391,17 +388,43 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         resultCountUpCoroutine = StartCoroutine(AnimateResultCountUp());
     }
 
+    public static int CalculateDustiumOrbCount(int amount)
+    {
+        return Mathf.Clamp(amount, 0, amount <= 100 ? 5 : 8);
+    }
+
+    public static float CalculateDustiumPitchOffset(int index, int orbCount, float rise)
+    {
+        return orbCount <= 1 ? 0f : Mathf.Lerp(0f, rise, (float)index / (orbCount - 1));
+    }
+
     private IEnumerator AnimateResultCountUp()
     {
+        int orbCount = CalculateDustiumOrbCount(targetRedDustium);
+        int played = 0;
+        if (orbCount > 0)
+        {
+            PlayDustiumSound(dustiumStartSfxId);
+            PlayDustiumSound(dustiumOrbSfxId);
+            played++;
+        }
+
         float elapsed = 0f;
         while (elapsed < countUpDuration)
         {
             yield return null;
             elapsed += Time.unscaledDeltaTime;
             ApplyResultCountUpProgress(elapsed / countUpDuration);
+            if (elapsed < countUpDuration && played < orbCount && elapsed >= played * dustiumSoundInterval)
+            {
+                PlayDustiumSound(dustiumOrbSfxId, CalculateDustiumPitchOffset(played, orbCount, dustiumOrbPitchRise));
+                played++;
+            }
         }
 
         ApplyResultCountUpProgress(1f);
+        if (dustiumSources.Count > 0)
+            yield return FadeDustiumSounds();
         resultCountUpCoroutine = null;
     }
 
@@ -412,20 +435,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         int displayedEliteCount = CalculateCountUpCount(targetEliteBattleCount, progress);
         int displayedEventCount = CalculateCountUpCount(targetEventCount, progress);
         int displayedRedDustium = CalculateCountUpCount(targetRedDustium, progress);
-        int displaySignature = System.HashCode.Combine(
-            displayedSeconds,
-            displayedNormalCount,
-            displayedEliteCount,
-            displayedEventCount,
-            displayedRedDustium);
-        int soundStep = Mathf.FloorToInt(Mathf.Clamp01(progress) * Mathf.Max(1, countUpSoundSteps));
-        bool displayChanged = displaySignature != lastDisplayedCountUpSignature;
-        if (Application.isPlaying && hasAudibleCountUpValue && displayChanged && soundStep > 0 && soundStep != lastCountUpSoundStep)
-        {
-            lastCountUpSoundStep = soundStep;
-            AudioManager.Instance?.PlaySfx(countUpSfxId);
-        }
-        lastDisplayedCountUpSignature = displaySignature;
 
         ApplyElapsedTimeDisplay(displayedSeconds);
         ApplyBattleCountDisplay(normalBattleCountText, normalBattleCountImageDisplay, displayedNormalCount);
@@ -468,6 +477,7 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             resultCountUpCoroutine = null;
         }
 
+        StopDustiumSounds();
         if (applyFinalValues && hasResultCountUpTargets)
             ApplyResultCountUpProgress(1f);
     }
@@ -482,6 +492,45 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
     private void LateUpdate()
     {
         UpdateSlotNameHover();
+    }
+
+    private void PlayDustiumSound(string soundId, float pitchOffset = 0f)
+    {
+        if (AudioManager.Instance == null)
+            return;
+
+        var source = AudioManager.Instance.PlaySfxWithSource(soundId, dustiumSoundVolume, pitchOffset);
+        if (source != null)
+            dustiumSources.Add(source);
+    }
+
+    private IEnumerator FadeDustiumSounds()
+    {
+        float remaining = dustiumSoundFadeDuration;
+        while (remaining > 0f)
+        {
+            yield return null;
+            float next = Mathf.Max(0f, remaining - Time.unscaledDeltaTime);
+            foreach (var source in dustiumSources)
+                if (source != null)
+                    source.volume *= next / remaining;
+            remaining = next;
+        }
+        StopDustiumSounds();
+    }
+
+    private void StopDustiumSounds()
+    {
+        foreach (var source in dustiumSources)
+        {
+            if (source == null)
+                continue;
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.StopRoutedSfxSource(source);
+            else
+                source.Stop();
+        }
+        dustiumSources.Clear();
     }
 
     private void UpdateSlotNameHover()

@@ -4351,26 +4351,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000001
-    m_Localized: "I\u2019ve upgraded the erosion suppressor with the Awakening Core
-      you brought back.\nYou should be able to venture a little deeper now."
+    m_Localized: "I\u2019ve made everything ready for you to craft your own consumables
+      for the next expedition."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000002
-    m_Localized: "I\u2019ve also made sure you can craft your own consumables for
-      the expeditions ahead."
+    m_Localized: With the power of the Awakening Core you brought back, you should
+      be able to venture a little deeper now.
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000003
-    m_Localized: While I was waiting for you, I looked through the old records again.
+    m_Localized: But quite a few who ventured into the depths never made it back.
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000004
-    m_Localized: "So many people\u2026 and all that\u2019s left of them is a name.
-      Each of them must have had a story of their own."
+    m_Localized: "\u2026Even now, I sometimes picture them writing their names down
+      when they first came here."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000104
-    m_Localized: "\u2026Please, take care of yourselves out there this time, too."
+    m_Localized: Please take good care of yourselves on your next expedition, too.
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000005
@@ -7636,13 +7636,32 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000102
-    m_Localized: "Have you noticed how the third stair creaks? It helps me tell who\u2019s
-      coming by their footsteps."
+    m_Localized: "I\u2019m always glad to see you. It gives me an excuse to put my
+      pen down for a while."
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000103
-    m_Localized: The ink is taking its time to dry today. Would you keep me company
-      for a bit?
+    m_Localized: "Sometimes I\u2019d like to go on an expedition myself. \u2026In
+      my imagination, of course."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000105
+    m_Localized: Hearing your stories when you get back is the best part of my day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000106
+    m_Localized: Sometimes the best report I can hear is that nothing happened at
+      all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000107
+    m_Localized: Sometimes, when I read the old records, I could swear I hear their
+      voices somewhere nearby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000108
+    m_Localized: Someday, I hope to write some good news on the last page of this
+      record.
     m_Metadata:
       m_Items: []
   references:
