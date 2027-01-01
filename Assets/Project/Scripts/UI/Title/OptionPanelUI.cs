@@ -371,20 +371,13 @@ public partial class OptionPanelUI : MonoBehaviour
             return;
         }
 
-        if (manager == null)
+        if (manager == null || !isActiveAndEnabled)
             return;
 
-        string message = LocalizedOptionText(
-            "변경 내용을 저장할까요?", "Save your changes?", "変更を保存しますか？",
-            "要保存更改吗？", "要儲存變更嗎？", "¿Guardar los cambios?");
-        manager.ShowConfirmDialog(message,
-            () =>
-            {
-                manager.HideConfirmDialog();
-                if (isActiveAndEnabled && HasPendingSettings)
-                    ApplyPendingSettings();
-            },
-            manager.HideConfirmDialog);
+        ApplyPendingSettings();
+        manager.ShowAcknowledgement(LocalizedOptionText(
+            "변경 내용을 저장했습니다.", "Changes saved.", "変更を保存しました。",
+            "已保存更改。", "已儲存變更。", "Se han guardado los cambios."));
     }
 
     private void ShowOptionWarning(string message)

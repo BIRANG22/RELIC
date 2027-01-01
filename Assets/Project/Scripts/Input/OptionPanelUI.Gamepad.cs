@@ -379,6 +379,10 @@ public partial class OptionPanelUI
 
     private void ResetSelectedDeviceBindings()
     {
+        UIManager manager = UIManager.Instance;
+        if (!isActiveAndEnabled || (manager != null && manager.IsConfirmDialogOpen))
+            return;
+
         if (!HasCustomBindingsForSelectedDevice())
         {
             ShowOptionWarning(LocalizedOptionText(
@@ -394,6 +398,11 @@ public partial class OptionPanelUI
         if (showPadBindings) gamepadProfile.ResetBindings();
         else BattleKeyboardShortcutBindings.ResetAll();
         RefreshShortcutRows();
+
+        if (manager != null)
+            manager.ShowAcknowledgement(LocalizedOptionText(
+                "기본값으로 초기화했습니다.", "Default controls restored.", "操作設定を初期設定に戻しました。",
+                "已恢复默认操作设置。", "已還原預設操作設定。", "Se han restablecido los controles predeterminados."));
     }
     private void RefreshPadRows()
     {
