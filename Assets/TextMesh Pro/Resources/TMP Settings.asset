@@ -36,7 +36,7 @@ MonoBehaviour:
   m_fallbackFontAssets:
   - {fileID: 11400000, guid: 94a332bcf922c644ca9c354a5a38ab30, type: 2}
   - {fileID: 11400000, guid: 239ed67f0b574d64fa120c44657172a5, type: 2}
-  - {fileID: 11400000, guid: 48aa939b7a788574fb5c8ca4a89cd40c, type: 2}
+  - {fileID: 11400000, guid: 8c471ccf0d4ec5d4890f8dd37f0ef24c, type: 2}
   m_matchMaterialPreset: 1
   m_HideSubTextObjects: 0
   m_defaultSpriteAsset: {fileID: 11400000, guid: c41005c129ba4d66911b75229fd70b45, type: 2}

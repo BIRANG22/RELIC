@@ -80,13 +80,25 @@ public class Bootstrap : MonoBehaviour
         try { action(); StartupDiagnostics.Success(step); }
         catch (System.Exception exception) { StartupDiagnostics.Fail(step, exception); throw; }
     }
+    // 저장된 언어가 없을 때 쓸 PC 언어입니다. 지원하지 않는 언어는 기본 언어로 시작합니다.
+    private string GetSystemLanguageCode() => Application.systemLanguage switch
+    {
+        SystemLanguage.Korean => "ko",
+        SystemLanguage.English => "en",
+        SystemLanguage.Japanese => "ja",
+        SystemLanguage.ChineseTraditional => "zh-Hant",
+        SystemLanguage.Chinese or SystemLanguage.ChineseSimplified => "zh-Hans",
+        SystemLanguage.Spanish => "es",
+        _ => defaultLanguageCode
+    };
+
     private IEnumerator InitializeLanguage()
     {
         yield return LocalizationSettings.InitializationOperation;
 
         string savedLanguageCode = CloudPreferences.Options.GetString(
             GameLocalization.SelectedLanguagePreferenceKey,
-            CloudPreferences.Options.GetString(LegacyOptionLanguagePreferenceKey, defaultLanguageCode));
+            CloudPreferences.Options.GetString(LegacyOptionLanguagePreferenceKey, GetSystemLanguageCode()));
 
         var locales = LocalizationSettings.AvailableLocales.Locales;
         foreach (var locale in locales)

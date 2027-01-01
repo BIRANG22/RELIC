@@ -6343,6 +6343,10 @@ MonoBehaviour:
     m_Key: ui.option.display_mode.windowed
     m_Metadata:
       m_Items: []
+  - m_Id: 51929247249444864
+    m_Key: ui.option.trailer.label
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309840179228
     m_Key: ui.rewardslot.text.9db470bc
     m_Metadata:
@@ -6767,6 +6771,66 @@ MonoBehaviour:
     m_Key: ui.guide.advancedcombat.02.detail3
     m_Metadata:
       m_Items: []
+  - m_Id: 51929247299776512
+    m_Key: ui.opening.subtitle.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776513
+    m_Key: ui.opening.subtitle.02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776514
+    m_Key: ui.opening.subtitle.03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247299776515
+    m_Key: ui.opening.subtitle.04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970816
+    m_Key: ui.opening.subtitle.05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970817
+    m_Key: ui.opening.subtitle.06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970818
+    m_Key: ui.opening.subtitle.07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970819
+    m_Key: ui.opening.subtitle.08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970820
+    m_Key: ui.opening.subtitle.09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970821
+    m_Key: ui.opening.subtitle.10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970822
+    m_Key: ui.opening.subtitle.11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970823
+    m_Key: ui.opening.subtitle.12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970824
+    m_Key: ui.opening.subtitle.13
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51929247303970825
+    m_Key: ui.opening.skip_hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51944699073769472
+    m_Key: ui.loading
+    m_Metadata:
+      m_Items: []
   - m_Id: 10999245246570496
     m_Key: tutorial.speaker.elric
     m_Metadata:
@@ -7015,12 +7079,12 @@ MonoBehaviour:
     m_Key: warning.character.position_missing
     m_Metadata:
       m_Items: []
-  - m_Id: 52713000001230001
-    m_Key: warning.character.ready_locked
-    m_Metadata:
-      m_Items: []
   - m_Id: 49396396583002113
     m_Key: warning.character.unlock_requirements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52713000001230001
+    m_Key: warning.character.ready_locked
     m_Metadata:
       m_Items: []
   - m_Id: 31941125522825222
