@@ -14,6 +14,12 @@ public class BattlePlayButton : MonoBehaviour
     [SerializeField] private LobbyEquipPanelUI readyPanel;
     [SerializeField] private bool openReadyPanelOnly;
     [SerializeField] private TMP_Text buttonLabel;
+    [SerializeField] private RectTransform actionBack;
+    [SerializeField] private RectTransform actionMask;
+    [SerializeField] private RectTransform actionMaskFill;
+    [SerializeField] private RectTransform actionLineLeft;
+    [SerializeField] private RectTransform actionLineRight;
+    private Vector4 measuredMargin;
 
     [Header("Direct Battle Target")]
     [SerializeField] private ManualBattleMapTemplate manualMapTemplate;
@@ -92,13 +98,55 @@ public class BattlePlayButton : MonoBehaviour
         ResolveTransitionVisuals();
         BindReadyPanelState();
         RefreshButtonLabel();
+        if (actionBack != null)
+            Canvas.preWillRenderCanvases += LayoutActionButton;
     }
 
     private void OnDisable()
     {
+        Canvas.preWillRenderCanvases -= LayoutActionButton;
         UnbindReadyPanelState();
         waitingForReadyTransition = false;
         ApplyTransitionButtonLock(false);
+    }
+
+    internal static float ActionContentWidth(float preferredWidth, Vector4 margin)
+    {
+        // TMP includes both margins. Remove the router's symmetric inset, keeping the key and gap.
+        return Mathf.Max(0f, preferredWidth - 2f * Mathf.Max(0f, Mathf.Min(margin.x, margin.z)));
+    }
+
+    private void LayoutActionButton()
+    {
+        if (buttonLabel == null || actionMask == null || actionMaskFill == null ||
+            actionLineLeft == null || actionLineRight == null) return;
+
+        // Switching input devices changes TMP margins without invalidating its preferred width.
+        if (measuredMargin != buttonLabel.margin)
+        {
+            measuredMargin = buttonLabel.margin;
+            buttonLabel.SetLayoutDirty();
+        }
+        float width = ActionContentWidth(buttonLabel.preferredWidth, measuredMargin);
+        float edge = width * 0.5f + 20f;
+        SetLineX(actionLineLeft, -edge - actionLineLeft.rect.width * 0.5f);
+        SetLineX(actionLineRight, edge + actionLineRight.rect.width * 0.5f);
+        float backgroundWidth = width + 210f;
+        SetWidth(actionMask, width + 120f);
+        SetWidth(actionMaskFill, backgroundWidth);
+        SetWidth(actionBack, backgroundWidth);
+    }
+
+    private static void SetWidth(RectTransform rect, float width)
+    {
+        if (!Mathf.Approximately(rect.rect.width, width))
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+    }
+
+    private static void SetLineX(RectTransform line, float x)
+    {
+        if (!Mathf.Approximately(line.anchoredPosition.x, x))
+            line.anchoredPosition = new Vector2(x, line.anchoredPosition.y);
     }
 
     private void Update()
