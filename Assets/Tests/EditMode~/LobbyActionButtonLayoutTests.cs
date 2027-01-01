@@ -16,7 +16,7 @@ public class LobbyActionButtonLayoutTests
     [TestCase(1f)]
     public void HoverPreservesLiveAlpha(float progress)
     {
-        var tint = HoverClickObjectToggle.BackgroundTint(new Color32(34, 34, 34, 230), 0.37f, progress);
+        var tint = HoverClickObjectToggle.BackgroundTint(new Color32(34, 34, 34, 230), new Color32(0x10, 0x12, 0x1A, 255), 0.37f, progress);
         Assert.AreEqual(0.37f, tint.a);
         if (progress == 1f) Assert.AreEqual("10121A", ColorUtility.ToHtmlStringRGB(tint));
         if (progress == 0f) Assert.AreEqual("222222", ColorUtility.ToHtmlStringRGB(tint));
