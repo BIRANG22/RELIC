@@ -7335,6 +7335,10 @@ MonoBehaviour:
     m_Localized: '/ : Toggle this panel'
     m_Metadata:
       m_Items: []
+  - m_Id: 52713000001230001
+    m_Localized: "This character is still locked."
+    m_Metadata:
+      m_Items: []
   - m_Id: 49396396583002113
     m_Localized: Unlock requirements not met.
     m_Metadata:

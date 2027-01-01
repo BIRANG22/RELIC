@@ -7015,6 +7015,10 @@ MonoBehaviour:
     m_Key: warning.character.position_missing
     m_Metadata:
       m_Items: []
+  - m_Id: 52713000001230001
+    m_Key: warning.character.ready_locked
+    m_Metadata:
+      m_Items: []
   - m_Id: 49396396583002113
     m_Key: warning.character.unlock_requirements
     m_Metadata:

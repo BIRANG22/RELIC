@@ -28,6 +28,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     [Header("Panel")]
     [SerializeField] private GameObject panelRoot;
+    [SerializeField] private GameObject craftingLockOverlay;
 
     [Header("Character Select")]
     [Tooltip("Info_Panel/CharacterSelect. ����θ� �̸����� �ڵ� �����մϴ�.")]
@@ -91,6 +92,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
 
     private void OnEnable()
     {
+        RefreshCraftingLock();
         ResolveReferences();
         EnsureCharacterSelectActive();
         HideTooltipImmediate();
@@ -117,8 +119,17 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         CacheInventoryContentChildCounts();
     }
 
+    private void RefreshCraftingLock()
+    {
+        if (craftingLockOverlay == null) return;
+        bool locked = !LobbyFeatureLocks.IsUnlocked(LobbyFeature.Crafting);
+        if (craftingLockOverlay.activeSelf != locked)
+            craftingLockOverlay.SetActive(locked);
+    }
+
     private void LateUpdate()
     {
+        RefreshCraftingLock();
         // ReadyRelicSlot / ReadyCompoundSlot �������� �г��� �̹� Ȱ��ȭ�� �ڿ� ������ �� �ֽ��ϴ�.
         // Content�� �ڽ� ���� �ٲ� �����ӿ� �� ������ �ٽ� ã�� relay�� �����մϴ�.
         if (!HasInventoryContentHierarchyChanged())
@@ -846,7 +857,7 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
     {
         runtime = null;
 
-        if (charButton == null || string.IsNullOrWhiteSpace(charButton.CharacterId))
+        if (charButton == null || charButton.IsLocked || string.IsNullOrWhiteSpace(charButton.CharacterId))
             return false;
 
         DataManager dataManager = DataManager.Instance;
@@ -1167,6 +1178,12 @@ public sealed class LobbyInfoEquipmentTargetRelay : MonoBehaviour,
     {
         if (eventData != null && eventData.button != PointerEventData.InputButton.Left)
             return;
+
+        if (charButton != null && charButton.IsLocked)
+        {
+            charButton.ShowReadyLockWarning();
+            return;
+        }
 
         if (owner == null || !owner.CanUseEquipmentTarget(charButton, isCompound))
             return;

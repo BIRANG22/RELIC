@@ -716,18 +716,9 @@ public class UIManager : Singleton<UIManager>
         System.Action noAction,
         int? dustiumAmount = null, bool blueDustiumCost = false)
     {
-        if (confirmDialogInstance == null)
-            CreateConfirmDialog();
-
-        if (confirmDialogInstance == null || confirmDialogUI == null)
-        {
-            Debug.LogWarning("[UIManager] ConfirmDialogPrefab is not assigned.");
+        if (!TryOpenConfirmDialog())
             return;
-        }
 
-        // Finish OnEnable before writing the final labels in this same frame.
-        askingBattleGuide = false;
-        confirmDialogInstance.SetActive(true);
         confirmDialogUI.Configure(
             message,
             string.IsNullOrWhiteSpace(yesText) ? GameLocalization.Get(LocalizationKeys.Dialog.Yes) : yesText,
@@ -736,6 +727,32 @@ public class UIManager : Singleton<UIManager>
             noAction,
             dustiumAmount, blueDustiumCost);
         BringConfirmDialogToFront();
+    }
+
+    internal void ShowAcknowledgement(string message)
+    {
+        if (!TryOpenConfirmDialog())
+            return;
+
+        confirmDialogUI.ShowAcknowledgement(message, GameLocalization.Get(LocalizationKeys.Dialog.Yes), HideConfirmDialog);
+        BringConfirmDialogToFront();
+    }
+
+    private bool TryOpenConfirmDialog()
+    {
+        if (confirmDialogInstance == null)
+            CreateConfirmDialog();
+
+        if (confirmDialogInstance == null || confirmDialogUI == null)
+        {
+            Debug.LogWarning("[UIManager] ConfirmDialogPrefab is not assigned.");
+            return false;
+        }
+
+        // Finish OnEnable before writing the final labels in this same frame.
+        askingBattleGuide = false;
+        confirmDialogInstance.SetActive(true);
+        return true;
     }
 
     public void HideConfirmDialog()

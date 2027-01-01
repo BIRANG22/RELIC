@@ -21,6 +21,7 @@ public class CharBtn : MonoBehaviour,
 
     [Header("Lock")]
     [SerializeField] private bool isLocked;
+    [SerializeField] private GameObject readyLock;
 
     [Header("Option")]
     [SerializeField] private bool playClickSound = true;
@@ -99,6 +100,7 @@ public class CharBtn : MonoBehaviour,
     [SerializeField] private float viewedCharacterTransitionDuration = 0.2f;
 
     private Image characterHoverLine;
+    private bool readyFocused;
 
     private void UpdateCharacterHoverLine(bool hovering)
     {
@@ -108,13 +110,15 @@ public class CharBtn : MonoBehaviour,
             if (line != null) characterHoverLine = line.GetComponent<Image>();
         }
         if (characterHoverLine == null) return;
-        if (IsInfoPanelPartyEditButton())
+        bool ready = IsInfoPanelPartyEditButton();
+        if (ready && !readyFocused)
         {
             LobbyEquipPanelUI.ApplyReadySlotLine(
                 characterHoverLine, infoPanelSelectedForParty || infoPanelPlacementSelected);
             return;
         }
-        Color color = hovering && !isLocked ? characterHoverLineColor : characterNormalLineColor;
+        bool highlighted = ready ? readyFocused : hovering && !isLocked;
+        Color color = highlighted ? characterHoverLineColor : characterNormalLineColor;
         color.a = characterHoverLine.color.a;
         characterHoverLine.color = color;
     }
@@ -159,6 +163,7 @@ public class CharBtn : MonoBehaviour,
     public string CharacterId => characterId;
     public RectTransform Rect => rect;
     public bool IsLocked => isLocked;
+    internal bool WillRemoveFromPartyOnConfirm => infoPanelSelectedForParty && !isLocked;
     public bool IsInfoPanelReadyDragSource => IsInfoPanelPartyEditButton();
 
 
@@ -390,7 +395,11 @@ public class CharBtn : MonoBehaviour,
     public void OnPointerClick(PointerEventData eventData)
     {
         if (isLocked)
+        {
+            if (eventData == null || eventData.button == PointerEventData.InputButton.Left)
+                ShowReadyLockWarning();
             return;
+        }
 
         if (Time.frameCount <= suppressClickUntilFrame)
             return;
@@ -528,7 +537,10 @@ public class CharBtn : MonoBehaviour,
     private void NotifyClickToCharPickOrExecuteDirect(bool playClickSoundBeforeAction)
     {
         if (isLocked)
+        {
+            ShowReadyLockWarning();
             return;
+        }
 
         if (lastHandledClickFrame == Time.frameCount)
             return;
@@ -1044,16 +1056,14 @@ public class CharBtn : MonoBehaviour,
         // 고정형 버튼 배치에서는 중앙 정렬 효과를 사용하지 않는다.
     }
 
-    /// <summary>
-    /// 현재 정보를 보고 있는 캐릭터인지 표시한다.
-    /// 선택된 버튼은 BorderImg1이 부드럽게 Z -10도까지 회전하고,
-    /// 버튼 전체의 X/Y 스케일이 1.1까지 커진다.
-    /// 다른 버튼은 원래 회전값과 크기로 돌아간다.
-    /// </summary>
-    public void SetActionTargetHighlighted(bool highlighted)
+    internal void SetReadyFocus(bool focused, bool gamepadFocus)
     {
-        if (selectedActionIcon != null && selectedActionIcon.activeSelf != highlighted)
-            selectedActionIcon.SetActive(highlighted);
+        bool showIcon = focused && gamepadFocus;
+        if (selectedActionIcon != null && selectedActionIcon.activeSelf != showIcon)
+            selectedActionIcon.SetActive(showIcon);
+        if (readyFocused == focused) return;
+        readyFocused = focused;
+        UpdateCharacterHoverLine(focused);
     }
 
     public void SetViewedCharacter(bool isViewed, bool immediate = false)
@@ -1223,7 +1233,6 @@ public class CharBtn : MonoBehaviour,
         infoPanelPlacementSelected = selected;
         ApplyInfoPanelHoverBackground(infoPanelPointerOver);
         UpdateCharacterHoverLine(infoPanelPointerOver);
-        RefreshInfoPanelAnimation(infoPanelSelectedForParty);
     }
 
     private void ApplyInfoPanelHoverBackground(bool hovered)
@@ -1404,7 +1413,7 @@ public class CharBtn : MonoBehaviour,
 
     private void RefreshInfoPanelAnimation(bool isSelectedForParty)
     {
-        if (TryShowReadyCardImage(isSelectedForParty || infoPanelPlacementSelected))
+        if (TryShowReadyCardImage(isSelectedForParty))
             return;
 
         if (infoPanelCharacterImage != null && useReadyCharacterClips &&
@@ -1786,14 +1795,33 @@ public class CharBtn : MonoBehaviour,
         }
     }
 
+    internal void SetReadyLocked(bool locked)
+    {
+        isLocked = locked;
+        if (readyLock != null && readyLock.activeSelf != locked)
+            readyLock.SetActive(locked);
+    }
+
+    internal void ShowReadyLockWarning()
+    {
+        // Button.onClick and IPointerClickHandler can both receive the same press.
+        if (!isLocked || readyLock == null || lastHandledClickFrame == Time.frameCount)
+            return;
+
+        lastHandledClickFrame = Time.frameCount;
+        SettingWarningUI.ShowKey(LocalizationKeys.Warning.ReadyCharacterLocked);
+    }
+
+    private float VisibleAlpha => isLocked && readyLock == null && !string.IsNullOrEmpty(characterId) ? 0.5f : 1f;
+
     public void SetVisible(bool visible)
     {
         if (canvasGroup == null)
             return;
 
-        canvasGroup.alpha = visible ? (isLocked && !string.IsNullOrEmpty(characterId) ? 0.5f : 1f) : 0f;
+        canvasGroup.alpha = visible ? VisibleAlpha : 0f;
         canvasGroup.blocksRaycasts = visible;
-        canvasGroup.interactable = visible && !isLocked;
+        canvasGroup.interactable = visible && (!isLocked || readyLock != null);
 
         if (visible)
             RefreshNetworkAvailability();
@@ -1809,6 +1837,6 @@ public class CharBtn : MonoBehaviour,
         if (synchronizer == null || !synchronizer.IsNetworkPartyActive)
             return;
 
-        canvasGroup.alpha = isLocked && !string.IsNullOrEmpty(characterId) ? 0.5f : 1f;
+        canvasGroup.alpha = VisibleAlpha;
     }
 }

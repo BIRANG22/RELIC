@@ -30,6 +30,10 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
     [Header("Animated Feedback")]
     [SerializeField] private bool useAnimatedFeedback;
+    [SerializeField] private Selectable feedbackSource;
+    [SerializeField] private Graphic feedbackLabel;
+    [SerializeField] private Color disabledLabelColor = new Color(0.5f, 0.5f, 0.5f);
+    [SerializeField] private bool allowHoverOverMenu;
     [SerializeField] private bool animatePointerClick = true;
     [SerializeField, Min(0f)] private float hoverFadeDuration = 0.1f;
     [SerializeField, Min(0.01f)] private float pressDuration = 0.24f;
@@ -177,7 +181,7 @@ public class HoverClickObjectToggle : MonoBehaviour,
 
     internal float PulsePress(float duration)
     {
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || (feedbackSource != null && !feedbackSource.IsInteractable()))
             return 0f;
 
         if (useAnimatedFeedback)
@@ -227,14 +231,25 @@ public class HoverClickObjectToggle : MonoBehaviour,
                 pressUntil = 0f;
         }
 
-        bool mouseHover = isHovered &&
+        bool interactable = feedbackSource == null || feedbackSource.IsInteractable();
+        bool mouseHover = isHovered && interactable &&
             (!GamepadNavigationRouter.UsingGamepad || GamepadNavigationRouter.UsingGamepadPointer) &&
-            !UIPanelButton.IsMenuPanelOpen && (UIManager.Instance == null || !UIManager.Instance.IsConfirmDialogOpen);
+            (allowHoverOverMenu || !UIPanelButton.IsMenuPanelOpen) &&
+            (UIManager.Instance == null || !UIManager.Instance.IsConfirmDialogOpen);
         float target = mouseHover || pressing ? 1f : 0f;
         float next = hoverFadeDuration <= 0f ? target : Mathf.MoveTowards(hoverOpacity, target,
             Time.unscaledDeltaTime / hoverFadeDuration);
         if (next != hoverOpacity)
             SetHoverOpacity(next);
+
+        if (feedbackLabel != null && feedbackSource != null)
+        {
+            ColorBlock colors = feedbackSource.colors;
+            Color resting = interactable ? colors.normalColor : disabledLabelColor;
+            Color tint = Color.Lerp(resting, colors.highlightedColor, Mathf.SmoothStep(0f, 1f, next));
+            if (feedbackLabel.color != tint)
+                feedbackLabel.color = tint;
+        }
     }
 
     private void SetHoverOpacity(float opacity)

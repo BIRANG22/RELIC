@@ -198,7 +198,7 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             gridLine.color = new Color(brightness, brightness, brightness, gridLine.color.a);
         }
 
-        RefreshCharacterImage(partySlotIndex, hasPartySlot);
+        RefreshCharacterImage(partySlotIndex, canPlaceHere);
         // During placement, let the pointer reach the floor behind tall sprites.
         if (characterImage != null)
             characterImage.raycastTarget = hasPartySlot && owner != null && !owner.IsChoosingPlacementTarget;
@@ -232,8 +232,7 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         if (isPointerHovering == hovered) return;
         isPointerHovering = hovered;
-        RefreshBackVisualOnly();
-        RefreshOccupiedHoverLine(GetPartySlotIndexOnThisGrid() >= 0);
+        Refresh();
     }
 
     // 배치된 캐릭터의 그리드에서만 호버 테두리를 표시합니다.
@@ -242,15 +241,6 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (lineObject == null) AutoBindReadyPanelHierarchy();
         if (lineObject != null)
             lineObject.SetActive(isPointerHovering && occupied);
-    }
-
-    private void RefreshBackVisualOnly()
-    {
-        int partySlotIndex = GetPartySlotIndexOnThisGrid();
-        bool hasPartySlot = partySlotIndex >= 0;
-        bool isSelected = owner != null && owner.IsSelectedGrid(gridIndex);
-        bool canPlaceHere = owner != null && owner.IsPlacementCandidateGrid(gridIndex);
-        ApplyBackVisual(hasPartySlot, isSelected, canPlaceHere);
     }
 
     private void ApplyBackVisual(bool hasPartySlot, bool isSelected, bool canPlaceHere)
@@ -325,14 +315,15 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
     }
 
-    private void RefreshCharacterImage(int partySlotIndex, bool hasPartySlot)
+    private void RefreshCharacterImage(int partySlotIndex, bool canPlaceHere)
     {
         AutoBindReadyPanelHierarchy();
 
         if (characterImage == null)
             return;
 
-        if (!hasPartySlot ||
+        bool preview = partySlotIndex < 0 && canPlaceHere && isPointerHovering;
+        if ((partySlotIndex < 0 && !preview) ||
             DataManager.Instance == null ||
             DataManager.Instance.PartyRuntimeStore == null ||
             DataManager.Instance.CharacterDatabase == null ||
@@ -342,7 +333,8 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             return;
         }
 
-        string characterId = DataManager.Instance.PartyRuntimeStore.GetCharacterId(partySlotIndex);
+        string characterId = preview ? owner.PlacementPreviewId
+            : DataManager.Instance.PartyRuntimeStore.GetCharacterId(partySlotIndex);
         if (string.IsNullOrWhiteSpace(characterId))
         {
             ClearCharacterImage();
@@ -358,20 +350,22 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             return;
         }
 
-        if (readyClipPlayer.IsPlaying &&
-            string.Equals(currentReadyCharacterId, characterId, System.StringComparison.OrdinalIgnoreCase))
-            return;
-
-        CharacterIconDatabase icons = DataManager.Instance.CharacterIconDatabase;
-        StopReadyAnimation();
-        if (icons.TryGetReadyClips(characterId, out AnimationClip idle, out AnimationClip idleEvent) &&
-            readyClipPlayer.TryPlay(this, characterImage, idleEvent != null ? idleEvent : idle))
+        if (!readyClipPlayer.IsPlaying ||
+            !string.Equals(currentReadyCharacterId, characterId, System.StringComparison.OrdinalIgnoreCase))
         {
+            CharacterIconDatabase icons = DataManager.Instance.CharacterIconDatabase;
+            StopReadyAnimation();
+            if (!icons.TryGetReadyClips(characterId, out AnimationClip idle, out AnimationClip idleEvent) ||
+                !readyClipPlayer.TryPlay(this, characterImage, idleEvent != null ? idleEvent : idle))
+            {
+                ClearCharacterImage();
+                return;
+            }
             currentReadyCharacterId = characterId;
-            return;
         }
 
-        ClearCharacterImage();
+        // The panel fade owns Image.color.a. Confirming the same clip still restores full opacity.
+        characterImage.canvasRenderer.SetAlpha(preview ? owner.PlacementPreviewAlpha : 1f);
     }
 
     private void ClearCharacterImage()
@@ -382,6 +376,7 @@ public class SpawnGridCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             return;
 
         characterImage.sprite = null;
+        characterImage.canvasRenderer.SetAlpha(1f);
         characterImage.enabled = false;
         if (characterImage.gameObject.activeSelf)
             characterImage.gameObject.SetActive(false);
