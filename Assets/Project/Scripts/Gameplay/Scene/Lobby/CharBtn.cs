@@ -110,7 +110,8 @@ public class CharBtn : MonoBehaviour,
         if (characterHoverLine == null) return;
         if (IsInfoPanelPartyEditButton())
         {
-            LobbyEquipPanelUI.ApplyReadySlotLine(characterHoverLine, infoPanelSelectedForParty);
+            LobbyEquipPanelUI.ApplyReadySlotLine(
+                characterHoverLine, infoPanelSelectedForParty || infoPanelPlacementSelected);
             return;
         }
         Color color = hovering && !isLocked ? characterHoverLineColor : characterNormalLineColor;
@@ -164,7 +165,8 @@ public class CharBtn : MonoBehaviour,
     public bool TryGetReadyDragPreview(out Sprite sprite, out Vector2 size)
     {
         sprite = null;
-        size = new Vector2(96f, 96f);
+        // 카드 그림 크기와 상관없이 드래그 프리뷰는 기존 크기를 유지합니다.
+        size = new Vector2(100f, 100f);
 
         if (!IsInfoPanelPartyEditButton() || isLocked || string.IsNullOrWhiteSpace(characterId))
             return false;
@@ -174,22 +176,14 @@ public class CharBtn : MonoBehaviour,
         sprite = readyClipPlayer.InitialSprite;
         if (sprite == null &&
             TryResolveInfoPanelCharacterId(out string resolvedCharacterId) &&
-            DataManager.Instance.CharacterIconDatabase.TryGetReadyClips(resolvedCharacterId, out AnimationClip idle, out _))
+            DataManager.Instance.CharacterIconDatabase.TryGetReadyClips(
+                resolvedCharacterId, out AnimationClip idle, out AnimationClip idleEvent))
         {
-            sprite = ReadyCharacterClipPlayer.SampleInitialSprite(transform, idle);
+            AnimationClip clip = infoPanelSelectedForParty && idleEvent != null ? idleEvent : idle;
+            sprite = ReadyCharacterClipPlayer.SampleInitialSprite(transform, clip);
         }
 
-        if (sprite == null)
-            return false;
-
-        if (infoPanelCharacterImage != null)
-        {
-            Rect rect = infoPanelCharacterImage.rectTransform.rect;
-            if (rect.width > 0f && rect.height > 0f)
-                size = rect.size;
-        }
-
-        return true;
+        return sprite != null;
     }
 
     public bool TryGetOrRegisterPartySlotForReadyDrag(out int partySlotIndex)
@@ -1228,6 +1222,8 @@ public class CharBtn : MonoBehaviour,
         if (infoPanelPlacementSelected == selected) return;
         infoPanelPlacementSelected = selected;
         ApplyInfoPanelHoverBackground(infoPanelPointerOver);
+        UpdateCharacterHoverLine(infoPanelPointerOver);
+        RefreshInfoPanelAnimation(infoPanelSelectedForParty);
     }
 
     private void ApplyInfoPanelHoverBackground(bool hovered)
@@ -1408,6 +1404,9 @@ public class CharBtn : MonoBehaviour,
 
     private void RefreshInfoPanelAnimation(bool isSelectedForParty)
     {
+        if (TryShowReadyCardImage(isSelectedForParty || infoPanelPlacementSelected))
+            return;
+
         if (infoPanelCharacterImage != null && useReadyCharacterClips &&
             TryResolveInfoPanelCharacterId(out string resolvedCharacterId) &&
             DataManager.Instance.CharacterIconDatabase.TryGetReadyClips(
@@ -1420,6 +1419,25 @@ public class CharBtn : MonoBehaviour,
 
         StopInfoPanelIdleAnimation();
         HideInfoPanelCharacterImage();
+    }
+
+    // 카드 그림이 등록된 캐릭터는 idle 클립 대신 대기/선택 그림을 보여 줍니다.
+    private bool TryShowReadyCardImage(bool selected)
+    {
+        if (!IsInfoPanelPartyEditButton() || infoPanelCharacterImage == null ||
+            !TryResolveInfoPanelCharacterId(out string resolvedCharacterId) ||
+            !DataManager.Instance.CharacterIconDatabase.TryGetReadyCardImages(
+                resolvedCharacterId, out Sprite idleImage, out Sprite selectedImage))
+        {
+            return false;
+        }
+
+        StopInfoPanelIdleAnimation();
+        infoPanelCharacterImage.sprite = selected ? selectedImage : idleImage;
+        infoPanelCharacterImage.enabled = true;
+        if (!infoPanelCharacterImage.gameObject.activeSelf)
+            infoPanelCharacterImage.gameObject.SetActive(true);
+        return true;
     }
 
     private bool TryResolveInfoPanelCharacterId(out string resolvedCharacterId)
