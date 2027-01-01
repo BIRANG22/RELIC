@@ -6,6 +6,8 @@ public sealed class GridEffectDeathResolutionPolicyTests
     [TestCase("Mon_01", true)]
     [TestCase("Mon_12_1", false)]
     [TestCase("Mon_12_2", true)]
+    [TestCase("Mon_13_1", false)]
+    [TestCase("Mon_13_2", true)]
     public void ShouldPlayDeadPresentation_UsesMonsterDeathPolicy(string monsterId, bool expected)
     {
         MonsterRuntimeData runtime = new("test-runtime", null)

@@ -1108,10 +1108,7 @@ public class BattleGridEffectController : MonoBehaviour
     {
         return runtimeData != null &&
                runtimeData.IsDead &&
-               !string.Equals(
-                   runtimeData.MonsterId,
-                   BossPhaseTransition.PhaseOneMonsterId,
-                   System.StringComparison.Ordinal);
+               !BossPhaseTransition.IsPhaseOneBoss(runtimeData.MonsterId);
     }
 
     private static bool HasDamageEffect(IReadOnlyList<string> effectIds)

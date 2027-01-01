@@ -254,6 +254,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     private void OnDisable()
     {
+        holdingPhaseOneHit = false;
         BattlePassiveSkillService.PassiveApplied -= OnPassiveApplied;
         StopPersistentIdleVfx();
         if (lastCombatActionAnimator == this)
@@ -286,6 +287,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     public void PlayRevived()
     {
+        holdingPhaseOneHit = false;
         deathPresentationPlayed = false;
         MonsterUnit revivedMonster = GetComponentInParent<MonsterUnit>();
         if (revivedMonster != null)
@@ -295,7 +297,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     public void PlayIdle()
     {
-        if (deathPresentationPlayed)
+        if (deathPresentationPlayed || holdingPhaseOneHit)
             return;
 
         if (lastCombatActionAnimator == this)
@@ -314,7 +316,8 @@ public class BattleUnitAnimator : MonoBehaviour
     {
         BattleUnitAnimator unit = lastCombatActionAnimator;
         lastCombatActionAnimator = null;
-        if (unit == null || unit.deathPresentationPlayed || !unit.isActiveAndEnabled || !unit.EnsureAnimator() ||
+        if (unit == null || unit.deathPresentationPlayed || unit.holdingPhaseOneHit ||
+            !unit.isActiveAndEnabled || !unit.EnsureAnimator() ||
             unit.animator == null || !unit.animator.isActiveAndEnabled)
             return;
 
@@ -449,11 +452,24 @@ public class BattleUnitAnimator : MonoBehaviour
 
     // 다단 공격의 두 번째 타격부터는 피격 모션과 VFX만 생략합니다.
     public bool SuppressRepeatedMultiHitReaction { get; set; }
+    private bool holdingPhaseOneHit;
 
     public void PlayHit()
     {
-        if (SuppressRepeatedMultiHitReaction)
+        if (SuppressRepeatedMultiHitReaction || holdingPhaseOneHit)
             return;
+        PlayHitPresentation();
+    }
+
+    public void PlayPhaseOneFinalHit()
+    {
+        // 전환 예약이 해제된 뒤 카메라가 이동하는 동안에도 Hit의 마지막 자세를 유지한다.
+        holdingPhaseOneHit = true;
+        PlayHitPresentation();
+    }
+
+    private void PlayHitPresentation()
+    {
         ApplyPresentationPlaybackSpeed();
         PlayState(hitStateName);
         TriggerHitFlash(hitStateFlashValue, hitFlashDuration);
@@ -495,6 +511,7 @@ public class BattleUnitAnimator : MonoBehaviour
 
     public void PlayArabellaPhaseTransition()
     {
+        holdingPhaseOneHit = false;
         ApplyPresentationPlaybackSpeed();
         PlayOptionalState("2phase");
 

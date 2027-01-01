@@ -18905,7 +18905,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
+  m_fontSize: 16.75
   m_fontSizeBase: 18
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -39280,7 +39280,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
+  m_fontSize: 16.75
   m_fontSizeBase: 18
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -56061,7 +56061,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
+  m_fontSize: 16.75
   m_fontSizeBase: 18
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -102820,12 +102820,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -116913,8 +116911,12 @@ MonoBehaviour:
   - {fileID: 2012407412}
   - {fileID: 1359248216}
   countUpDuration: 1
-  countUpSfxId: ui.exploration-report.count-up
-  countUpSoundSteps: 10
+  dustiumStartSfxId: ui.exploration-report.count-up
+  dustiumOrbSfxId: orbeffect
+  dustiumSoundInterval: 0.12
+  dustiumOrbPitchRise: 0.12
+  dustiumSoundVolume: 1
+  dustiumSoundFadeDuration: 0.45
   iconSlotPrefab: {fileID: 2047153763679250045, guid: fb218433a2e18e64ab90cc75eea796b3, type: 3}
   hardModeSlotRoot: {fileID: 940000000000000321}
   acquiredItemSlotRoot: {fileID: 940000000000000258}
@@ -165837,12 +165839,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -165934,12 +165934,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166031,12 +166029,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 880126121207001010}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166131,12 +166127,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166228,12 +166222,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166326,12 +166318,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166424,12 +166414,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166522,12 +166510,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166619,12 +166605,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166716,12 +166700,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -166839,12 +166821,10 @@ MonoBehaviour:
   battle: {fileID: 880123400000000015}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -170622,12 +170602,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -171123,12 +171101,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -171774,12 +171750,10 @@ MonoBehaviour:
   battle: {fileID: 0}
   placement: {fileID: 0}
   readyPanel: {fileID: 0}
-  readyUnequipButton: {fileID: 0}
-  readyUnequipHint: {fileID: 0}
-  readyUnequipHoldFill: {fileID: 0}
   readyActionHoldDuration: 0.5
   readyPlayHoldFill: {fileID: 0}
   readyRegionLines: []
+  readyBagMask: {fileID: 0}
   erosionCatalog: {fileID: 0}
   relicShop: {fileID: 0}
   slidingPanelButton: {fileID: 0}
@@ -174597,7 +174571,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
+  m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -174735,7 +174709,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
+  m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -174873,7 +174847,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
+  m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -175011,7 +174985,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
+  m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -181052,7 +181026,6 @@ MonoBehaviour:
   equippedIconStartScale: 1.5
   equippedIconScaleDuration: 0.2
   extractButton: {fileID: 1770315099}
-  extractionValueText: {fileID: 0}
   skipButton: {fileID: 0}
   commonExtraction: 10
   rareExtraction: 20

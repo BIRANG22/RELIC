@@ -534,16 +534,21 @@ public class AudioManager : Singleton<AudioManager>
 
     public void PlaySfx(string id, float volumeMultiplier)
     {
+        PlaySfxWithSource(id, volumeMultiplier);
+    }
+
+    public AudioSource PlaySfxWithSource(string id, float volumeMultiplier = 1f, float pitchOffset = 0f)
+    {
         if (!TryGetSfxData(id, out SoundData data))
-            return;
+            return null;
 
         Vector3 worldPosition = sfxSource != null ? sfxSource.transform.position : transform.position;
         Quaternion worldRotation = sfxSource != null ? sfxSource.transform.rotation : transform.rotation;
 
         AudioSourcePlaybackSettings settings =
-            AudioSourcePlaybackSettings.From(data, worldPosition, worldRotation, sfxSource);
+            AudioSourcePlaybackSettings.From(data, worldPosition, worldRotation, sfxSource, pitchOffset);
 
-        PlaySfxClip(settings, volumeMultiplier);
+        return PlaySfxClip(settings, volumeMultiplier);
     }
 
     public bool TryGetSfxData(string id, out SoundData data)
@@ -1211,7 +1216,8 @@ public sealed class AudioSourcePlaybackSettings
         SoundData data,
         Vector3 worldPosition,
         Quaternion worldRotation,
-        AudioSource template)
+        AudioSource template,
+        float pitchOffset = 0f)
     {
         if (data == null || data.clip == null)
             return null;
@@ -1228,7 +1234,7 @@ public sealed class AudioSourcePlaybackSettings
             Loop = data.loop,
             Priority = template != null ? template.priority : 128,
             Volume = Mathf.Clamp01(data.volume),
-            Pitch = data.GetPlaybackPitch(),
+            Pitch = SoundData.ClampPlaybackPitch(data.GetPlaybackPitch() + pitchOffset),
             PanStereo = template != null ? template.panStereo : 0f,
             SpatialBlend = template != null ? template.spatialBlend : 0f,
             ReverbZoneMix = template != null ? template.reverbZoneMix : 1f,

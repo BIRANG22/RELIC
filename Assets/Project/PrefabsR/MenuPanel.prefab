@@ -335,7 +335,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 209327258}
+      - m_Target: {fileID: 309968164}
         m_TargetAssemblyTypeName: UIPanelButton, Assembly-CSharp
         m_MethodName: ExecuteGiveUpConfirm
         m_Mode: 1
