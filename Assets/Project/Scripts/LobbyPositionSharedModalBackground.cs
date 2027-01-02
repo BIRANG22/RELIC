@@ -622,8 +622,6 @@ public sealed class LobbyPositionSharedModalBackground : MonoBehaviour
             UIBlurBackground legacyPanelBlur = panel.GetComponent<UIBlurBackground>();
             if (legacyPanelBlur != null && legacyPanelBlur.enabled)
                 legacyPanelBlur.enabled = false;
-
-            LobbyQuestManager.Instance?.ConfigureQuestPanelBlur(sharedBlur);
         }
         else
         {

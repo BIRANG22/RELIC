@@ -13,12 +13,19 @@ using UnityEngine.Localization.Settings;
 public sealed class LobbyTutorialController : MonoBehaviour
 {
 
-    private enum DialogueMode
+    // Each name matches a Phase in the ElricDialogue sheet.
+    internal enum DialogueMode
     {
         None,
         Intro,
         CoreDebrief,
-        Daily
+        Daily,
+        CraftingLocked,
+        CraftingUnlocked,
+        ResonanceLocked,
+        ResonanceNotEnough,
+        ResonanceUnlocked,
+        ErosionLocked
     }
 
     [Header("Dialogue")]
@@ -85,7 +92,7 @@ public sealed class LobbyTutorialController : MonoBehaviour
     private static LobbyTutorialController activeDemoEnding;
     internal static Button DemoEndingButton => IsDemoEndingOpen ? activeDemoEnding.demoEndingConfirmButton : null;
     private static int demoEndingClosedFrame = -1;
-    internal static bool BlocksLobbyInput => IsDemoEndingOpen || demoEndingClosedFrame == Time.frameCount;
+    internal static bool BlocksLobbyInput => IsDemoEndingOpen || LobbyUnlockCinematic.IsPlaying || demoEndingClosedFrame == Time.frameCount;
     internal static bool IsDemoEndingOpen => activeDemoEnding != null && activeDemoEnding.demoEndingPanel != null && activeDemoEnding.demoEndingPanel.activeInHierarchy;
 
     private readonly List<ElricDialogueData> currentLines = new();
@@ -93,6 +100,8 @@ public sealed class LobbyTutorialController : MonoBehaviour
     private int lastDailyIndex = -1;
     private DialogueMode dialogueMode;
     private int dialogueIndex;
+    private Action featureLineFinished;
+    private object modalOwnerBeforeFeatureLine;
     private bool starterRunesGrantedThisDialogue;
     private Coroutine typewriterCoroutine;
     private bool isTyping;
@@ -186,7 +195,8 @@ public sealed class LobbyTutorialController : MonoBehaviour
         // The first lobby entrance after the tutorial must settle the earned
         // Dustium/materials and finish the conversion presentation first.
         // The normal Elric introduction then runs with the settled lobby state.
-        if ((lobby.TutorialProgress == LobbyTutorialProgress.NotStarted || lobby.PendingCoreDebrief || lobby.PendingDemoEnding) &&
+        if ((lobby.TutorialProgress == LobbyTutorialProgress.NotStarted || lobby.PendingCoreDebrief ||
+             lobby.PendingCraftingNotice || lobby.PendingDemoEnding) &&
             PendingResearchSettlementService.HasPending(lobby))
         {
             ResearchResultPanelUI.TryOpenPendingResultOnLoadedScene();
@@ -197,12 +207,24 @@ public sealed class LobbyTutorialController : MonoBehaviour
             }
             yield return null;
         }
-        LobbyQuestManager.Instance?.Refresh();
 
-        if (lobby.PendingCoreDebrief && !lobby.IsExpeditionCraftingUnlocked &&
-            lobby.BagItemIds?.Contains(TrialUnlockProgress.AwakeningCoreItemId) == true)
+        // 처음 해금된 제작은 작업대 연출을 모두 보여 준 뒤 대사를 시작합니다.
+        if ((lobby.PendingCoreDebrief || lobby.PendingCraftingNotice) &&
+            LobbyUnlockCinematic.TryPlay(LobbyFeature.Crafting))
+        {
+            while (LobbyUnlockCinematic.IsPlaying)
+                yield return null;
+            lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
+        }
+
+        if (lobby.PendingCoreDebrief)
         {
             BeginDialogue(DialogueMode.CoreDebrief);
+        }
+        else if (lobby.PendingCraftingNotice)
+        {
+            // The materials came home from a defeat. Only announce the workbench.
+            BeginDialogue(DialogueMode.CraftingUnlocked);
         }
         else if (lobby.PendingDemoEnding)
             ShowDemoEnding();
@@ -315,6 +337,50 @@ public sealed class LobbyTutorialController : MonoBehaviour
             BeginDialogue(DialogueMode.Daily);
     }
 
+    /// <summary>
+    /// 로비 기능의 잠금 안내나 해금 대사를 재생합니다.
+    /// 대사를 재생할 수 없는 상태이면 false를 반환하므로 호출한 쪽에서 기본 경고를 표시합니다.
+    /// </summary>
+    internal static bool TryShowFeatureLine(DialogueMode mode, Action onFinished = null)
+    {
+        LobbyTutorialController controller = FindFirstObjectByType<LobbyTutorialController>();
+        return controller != null && controller.BeginFeatureLine(mode, onFinished);
+    }
+
+    private bool BeginFeatureLine(DialogueMode mode, Action onFinished)
+    {
+        LobbyRuntimeData lobby = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
+        if (lobby == null)
+            return false;
+
+        // 다른 대사나 정산, 엔딩이 진행 중이면 입력만 무시합니다.
+        if (IsDialogueOpen || BlocksLobbyInput || lobby.PendingDemoEnding ||
+            PendingResearchSettlementService.HasPending(lobby))
+            return true;
+
+        // 열려 있는 패널 위에서 대사가 나온 경우, 끝난 뒤 그 패널의 입력 차단을 되돌립니다.
+        object modalOwner = LobbyPositionModalInputBlocker.Owner;
+        BeginDialogue(mode);
+        if (!IsDialogueOpen)
+            return false;
+
+        modalOwnerBeforeFeatureLine = modalOwner;
+        featureLineFinished = onFinished;
+        return true;
+    }
+
+    private void FinishFeatureLine()
+    {
+        object modalOwner = modalOwnerBeforeFeatureLine;
+        Action onFinished = featureLineFinished;
+        modalOwnerBeforeFeatureLine = null;
+        featureLineFinished = null;
+
+        if (modalOwner != null && !(modalOwner is UnityEngine.Object unityOwner && unityOwner == null))
+            LobbyPositionModalInputBlocker.Block(modalOwner);
+        onFinished?.Invoke();
+    }
+
     private void BeginDialogue(DialogueMode mode)
     {
         currentLines.Clear();
@@ -402,7 +468,10 @@ public sealed class LobbyTutorialController : MonoBehaviour
 
         var locale = LocalizationSettings.SelectedLocale;
         bool korean = locale == null || locale.Identifier.Code.StartsWith("ko", StringComparison.OrdinalIgnoreCase);
-        StartTypewriter(korean ? line.TextKO : GameLocalization.Get(line.DialogueId, line.TextKO));
+        string text = korean ? line.TextKO : GameLocalization.Get(line.DialogueId, line.TextKO);
+        if (dialogueMode == DialogueMode.ResonanceNotEnough)
+            text = text.Replace("{0}", LobbyFeatureLocks.ResonanceUnlockCost.ToString());
+        StartTypewriter(text);
     }
 
     private void ApplySpeakerName()
@@ -557,6 +626,13 @@ public sealed class LobbyTutorialController : MonoBehaviour
         if (finishedMode == DialogueMode.Daily || DataManager.Instance == null || DataManager.Instance.LobbyRuntimeStore == null)
             return;
 
+        if (finishedMode != DialogueMode.Intro && finishedMode != DialogueMode.CoreDebrief &&
+            finishedMode != DialogueMode.CraftingUnlocked)
+        {
+            FinishFeatureLine();
+            return;
+        }
+
         LobbyRuntimeData lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
 
         if (finishedMode == DialogueMode.Intro)
@@ -565,13 +641,13 @@ public sealed class LobbyTutorialController : MonoBehaviour
             SaveTutorialProgressImmediately();
         }
 
-        if (finishedMode == DialogueMode.CoreDebrief && lobby.CompleteCoreDebrief())
+        if ((finishedMode == DialogueMode.CoreDebrief || finishedMode == DialogueMode.CraftingUnlocked) &&
+            lobby.CompleteCoreDebrief())
         {
             SaveTutorialProgressImmediately();
-            ShowDemoEnding();
+            if (lobby.PendingDemoEnding)
+                ShowDemoEnding();
         }
-
-        LobbyQuestManager.Instance?.Refresh();
     }
 
     private List<FragmentTransferSnapshot> CaptureFragmentTransferSnapshots()

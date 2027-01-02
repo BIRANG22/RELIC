@@ -983,20 +983,13 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         EnsureAcquiredItemSlots();
         // 결과 화면에서는 퀘스트 아이템도 함께 표시하되 가방 정산 데이터는 변경하지 않습니다.
         List<string> displayIds = new List<string>();
-        if (value?.QuestRewardItemIds != null)
-        {
-            foreach (string savedItemId in value.QuestRewardItemIds)
-            {
-                string id = TrialUnlockProgress.ResolveQuestRewardItemId(savedItemId);
-                if (!string.IsNullOrWhiteSpace(id) && !displayIds.Exists(existing =>
-                        string.Equals(existing, id, StringComparison.OrdinalIgnoreCase)))
-                    displayIds.Add(id);
-            }
-        }
         if (value?.BagItemIds != null)
         {
             foreach (string id in value.BagItemIds)
             {
+                if (string.Equals(id, TrialUnlockProgress.RemovedAwakeningCoreItemId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
                 ItemData item = DataManager.Instance?.ItemDatabase?.Get(id);
                 // Prevent old saves that also stored a quest item in the normal bag
                 // from showing a second copy in the exploration result.
@@ -1011,18 +1004,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             }
         }
         List<BagItemStack> stacks = BagItemStackUtility.BuildStacks(displayIds);
-        // A quest item represents a completed objective, never a stack of two.
-        for (int i = 0; i < stacks.Count; i++)
-        {
-            BagItemStack stack = stacks[i];
-            if (!string.Equals(stack.ItemId, TrialUnlockProgress.AwakeningCoreItemId, StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            displayIds.RemoveAll(id => string.Equals(id, TrialUnlockProgress.AwakeningCoreItemId, StringComparison.OrdinalIgnoreCase));
-            displayIds.Insert(0, TrialUnlockProgress.AwakeningCoreItemId);
-            stacks = BagItemStackUtility.BuildStacks(displayIds);
-            break;
-        }
         acquiredSlotNames.Clear();
         for (int i = 0; i < acquiredItemSlots.Count; i++)
         {
@@ -1691,14 +1672,26 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
         LobbyRuntimeData lobby = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
         MapRuntimeData expeditionMap = DataManager.Instance.MapRuntimeStore.Get();
         BattleRuntimeData expeditionBattle = DataManager.Instance.BattleRuntimeStore.Get();
-        if (!isDefeatResult && MapRuntimeProgressUtility.IsPendingExpeditionRecovery(expeditionMap) &&
-            expeditionBattle?.BagItemIds?.Contains(expeditionMap.ExpeditionRoute.RecoveryItemId) == true)
+        result?.BagItemIds?.RemoveAll(id => string.Equals(
+            id, TrialUnlockProgress.RemovedAwakeningCoreItemId, StringComparison.OrdinalIgnoreCase));
+
+        // Crafting opens with the first material brought home. Tutorial loot does not count.
+        if (!isTutorial && !lobby.IsExpeditionCraftingUnlocked &&
+            result?.BagItemIds?.Exists(id => DataManager.Instance.ItemDatabase?.Get(id) != null) == true)
         {
-            // Settlement transfers the core to the lobby bag before Elric speaks.
-            lobby.PendingCoreDebrief = !lobby.IsExpeditionCraftingUnlocked;
+            lobby.IsExpeditionCraftingUnlocked = true;
+            if (isDefeatResult)
+                lobby.PendingCraftingNotice = true;
+            else
+                lobby.PendingCoreDebrief = true;
         }
 
-        // Direct demo runs may finish without the first expedition quest.
+        // The first expedition ends the demo once its boss is cleared and the party returns safely.
+        if (!isDefeatResult && lobby.IsFirstExpeditionBossCleared &&
+            MapRuntimeProgressUtility.IsPendingExpeditionRecovery(expeditionMap))
+            lobby.PendingDemoEnding = true;
+
+        // Direct demo runs may finish without the first expedition.
         if (!isDefeatResult && DemoBattleEndingPolicy.ShouldShow(expeditionBattle, expeditionMap))
             lobby.PendingDemoEnding = true;
 

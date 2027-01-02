@@ -67,6 +67,8 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     private Coroutine deferredMainDisplayRoutine;
     private bool previouslyUnlockedByDebug;
     private bool previouslyUnlockedCrafting;
+    private bool previouslyUnlockedResonance;
+    private bool previouslyUnlockedErosion;
     private GameObject selectedTargetPanel;
     internal Button LastOpenedIcon { get; private set; }
 
@@ -76,6 +78,16 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         foreach (var entry in shortcuts)
             if (entry != null && entry.iconButton == icon)
                 return entry.targetPanel != null && LobbyFeatureLocks.IsUnlocked(entry.feature);
+        return false;
+    }
+
+    /// <summary>잠겨 있어 누르면 엘릭의 안내 대사가 나오는 아이콘인지 확인합니다.</summary>
+    internal bool IsLockedShortcut(Button icon)
+    {
+        if (icon == null || shortcuts == null) return false;
+        foreach (var entry in shortcuts)
+            if (entry != null && entry.iconButton == icon)
+                return entry.targetPanel != null && !LobbyFeatureLocks.IsUnlocked(entry.feature);
         return false;
     }
     private bool readySelected;
@@ -88,6 +100,8 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
         GamepadNavigationRouter.InputDeviceChanged += ClearMouseHoverOnGamepad;
         previouslyUnlockedByDebug = LobbyFeatureLocks.OverrideUnlocked;
         previouslyUnlockedCrafting = LobbyFeatureLocks.IsUnlocked(LobbyFeature.Crafting);
+        previouslyUnlockedResonance = LobbyFeatureLocks.IsUnlocked(LobbyFeature.Resonance);
+        previouslyUnlockedErosion = LobbyFeatureLocks.IsUnlocked(LobbyFeature.Erosion);
         RefreshShortcutVisuals(false);
         RefreshMainDisplayFromCurrentPanel();
     }
@@ -121,11 +135,16 @@ public sealed class LobbyPositionPanelShortcutUI : MonoBehaviour
     {
         bool debugOverride = LobbyFeatureLocks.OverrideUnlocked;
         bool crafting = LobbyFeatureLocks.IsUnlocked(LobbyFeature.Crafting);
-        if (debugOverride == previouslyUnlockedByDebug && crafting == previouslyUnlockedCrafting)
+        bool resonance = LobbyFeatureLocks.IsUnlocked(LobbyFeature.Resonance);
+        bool erosion = LobbyFeatureLocks.IsUnlocked(LobbyFeature.Erosion);
+        if (debugOverride == previouslyUnlockedByDebug && crafting == previouslyUnlockedCrafting &&
+            resonance == previouslyUnlockedResonance && erosion == previouslyUnlockedErosion)
             return;
 
         previouslyUnlockedByDebug = debugOverride;
         previouslyUnlockedCrafting = crafting;
+        previouslyUnlockedResonance = resonance;
+        previouslyUnlockedErosion = erosion;
 
         var controller = FindFirstObjectByType<LobbyPositionSharedModalBackground>(FindObjectsInactive.Include);
         if (controller?.ActivePanel != null)

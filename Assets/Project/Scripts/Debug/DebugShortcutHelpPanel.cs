@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using Relic.Gameplay.Data;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [DisallowMultipleComponent]
 public sealed class DebugShortcutHelpPanel : MonoBehaviour
 {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     [SerializeField] private KeyCode toggleKey = KeyCode.Slash;
-    [SerializeField] private KeyCode resetQuestKey = KeyCode.Backspace;
+    [SerializeField, FormerlySerializedAs("resetQuestKey")] private KeyCode resetIntroKey = KeyCode.Backspace;
 #endif
     [SerializeField] private Canvas canvas;
     [SerializeField] private GameObject panelRoot;
@@ -40,13 +41,13 @@ public sealed class DebugShortcutHelpPanel : MonoBehaviour
         if (Input.GetKeyDown(toggleKey))
             TogglePanel();
 
-        if (IsQuestResetPressed())
-            ResetQuestProgress();
+        if (IsIntroResetPressed())
+            ResetIntroProgress();
     }
 
-    private bool IsQuestResetPressed()
+    private bool IsIntroResetPressed()
     {
-        return Input.GetKeyDown(resetQuestKey) &&
+        return Input.GetKeyDown(resetIntroKey) &&
                (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl));
     }
 
@@ -72,7 +73,7 @@ public sealed class DebugShortcutHelpPanel : MonoBehaviour
             ";  획득 기록 보기",
             "'  전체 기록 공개",
             "L  테스트 아이템·재화·캐릭터 성장 지급 / 회수",
-            "Ctrl + Backspace  퀘스트 초기화",
+            "Ctrl + Backspace  엘릭 첫 대화 초기화",
             "\\  런타임 데이터 로그 출력",
             ". / ,  로비 기능 잠금 임시 해제 / 진행 상태 적용",
             "",
@@ -92,12 +93,12 @@ public sealed class DebugShortcutHelpPanel : MonoBehaviour
         return string.Join("\n", lines);
     }
 
-    private static void ResetQuestProgress()
+    private static void ResetIntroProgress()
     {
         LobbyRuntimeData lobby = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
         if (lobby == null)
         {
-            Debug.LogWarning("[DebugShortcutHelpPanel] Lobby runtime data is missing. Quest progress was not reset.");
+            Debug.LogWarning("[DebugShortcutHelpPanel] Lobby runtime data is missing. Intro progress was not reset.");
             return;
         }
 
@@ -105,10 +106,9 @@ public sealed class DebugShortcutHelpPanel : MonoBehaviour
 
         if (SaveSystem.Instance != null && !SaveSystem.Instance.SaveCurrentProgress())
         {
-            Debug.LogWarning("[DebugShortcutHelpPanel] Failed to save quest reset progress.");
+            Debug.LogWarning("[DebugShortcutHelpPanel] Failed to save intro reset progress.");
         }
 
-        LobbyQuestManager.Instance?.Refresh();
-        Debug.Log("[DebugShortcutHelpPanel] Quest progress reset to the beginning.");
+        Debug.Log("[DebugShortcutHelpPanel] Elric intro reset. It plays on the next lobby entrance.");
     }
 }

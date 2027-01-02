@@ -12,27 +12,56 @@ namespace Relic.Gameplay.Data
     }
 
     [Serializable]
-    public sealed class LobbyRuntimeData
+    public sealed class LobbyRuntimeData : UnityEngine.ISerializationCallbackReceiver
     {
         public int BlueDustium = LobbyRuntimeStore.StartingBlueDustium;
         public LobbyTutorialProgress TutorialProgress = LobbyTutorialProgress.NotStarted;
         public int LobbySkillUpgradeCount;
         public bool IsExpeditionCraftingUnlocked;
+        public bool IsResonanceUnlocked;
+        public bool IsErosionUnlocked;
+        public bool IsFirstExpeditionBossCleared;
+        // Full homecoming dialogue after the run that unlocked crafting.
         public bool PendingCoreDebrief;
+        // Single workbench line, used when that run ended in defeat.
+        public bool PendingCraftingNotice;
         public bool PendingDemoEnding;
+        public int UnlockSchemaVersion;
 
         public bool CompleteCoreDebrief()
         {
-            if (!PendingCoreDebrief || IsExpeditionCraftingUnlocked ||
-                BagItemIds == null || !BagItemIds.Remove(TrialUnlockProgress.AwakeningCoreItemId))
+            if (!PendingCoreDebrief && !PendingCraftingNotice)
                 return false;
 
             PendingCoreDebrief = false;
-            PendingDemoEnding = true;
-            IsExpeditionCraftingUnlocked = true;
+            PendingCraftingNotice = false;
             TutorialProgress = LobbyTutorialProgress.Completed;
             return true;
         }
+
+        public void OnBeforeSerialize()
+        {
+            UnlockSchemaVersion = 1;
+        }
+
+        public void OnAfterDeserialize()
+        {
+            int removed = BagItemIds?.RemoveAll(IsRemovedCore) ?? 0;
+            removed += PendingResearchResult?.ExplorationResult?.BagItemIds?.RemoveAll(IsRemovedCore) ?? 0;
+
+            if (UnlockSchemaVersion >= 1)
+                return;
+
+            // Older saves unlocked crafting with the first boss, so that flag also meant the boss was cleared.
+            UnlockSchemaVersion = 1;
+            IsFirstExpeditionBossCleared |= IsExpeditionCraftingUnlocked;
+            if (PendingCoreDebrief && removed > 0)
+                PendingDemoEnding = true;
+        }
+
+        private static bool IsRemovedCore(string itemId) =>
+            string.Equals(itemId?.Trim(), TrialUnlockProgress.RemovedAwakeningCoreItemId, StringComparison.OrdinalIgnoreCase);
+
         public List<string> OwnedRelicIds = new();
         public List<string> SkillInventoryIds = new();
         public List<string> BagItemIds = new();

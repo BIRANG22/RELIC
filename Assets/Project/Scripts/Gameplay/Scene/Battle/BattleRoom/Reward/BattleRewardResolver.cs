@@ -66,7 +66,6 @@ public class BattleRewardResolver : MonoBehaviour
         AddBattleMapRelicReward(rewards, dropSettings);
         AddMemoryReward(rewards, dropSettings);
         MergeDuplicateItemRewards(rewards);
-        AddQuestClearRewards(rewards);
         NormalizeQuestItemRewards(rewards);
         foreach (BattleRewardData reward in rewards)
             SkillRewardRoller.PrepareBattleSkillReward(reward);
@@ -88,7 +87,7 @@ public class BattleRewardResolver : MonoBehaviour
 
             string id = reward.RewardId.Trim();
             ItemData item = DataManager.Instance.ItemDatabase?.Get(id);
-            if ((item == null || item.RewardStage <= 0) && !string.Equals(id, TrialUnlockProgress.AwakeningCoreItemId, System.StringComparison.OrdinalIgnoreCase))
+            if (item == null || item.RewardStage <= 0)
                 continue;
 
             if (!seen.Add(id))
@@ -104,44 +103,6 @@ public class BattleRewardResolver : MonoBehaviour
                 rewards.RemoveAt(i);
                 rewards.Insert(0, reward);
             }
-        }
-    }
-
-    private static void AddQuestClearRewards(List<BattleRewardData> rewards)
-    {
-        BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
-        MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
-        if (battle?.QuestRewardItemIds == null || map == null)
-            return;
-
-        bool researchBoss = TrialUnlockProgress.IsResearchRecordBoss(map);
-        bool grantQuestRewards = map.ExpeditionRoute != null
-            ? researchBoss || MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map)
-            : string.Equals(map.CurrentStage, "Stage1", System.StringComparison.OrdinalIgnoreCase);
-        if (!grantQuestRewards)
-            return;
-
-        foreach (string savedItemId in battle.QuestRewardItemIds)
-        {
-            string itemId = TrialUnlockProgress.ResolveQuestRewardItemId(savedItemId);
-            if (map.ExpeditionRoute != null && itemId != (researchBoss
-                ? TrialUnlockProgress.ResearchRecordItemId : map.ExpeditionRoute.RecoveryItemId))
-                continue;
-            if (string.IsNullOrWhiteSpace(itemId) || rewards.Exists(r => r.Type == BattleRewardType.Item && r.RewardId == itemId))
-                continue;
-            ItemData item = DataManager.Instance.ItemDatabase?.Get(itemId);
-            Sprite icon = null;
-            DataManager.Instance.ItemIconDatabase?.TryGetIcon(itemId, out icon);
-            rewards.Insert(0, new BattleRewardData
-            {
-                Type = BattleRewardType.Item,
-                RewardId = itemId,
-                SourceKey = "QuestFirstClear|" + itemId,
-                Amount = 1,
-                Icon = icon,
-                Name = item != null ? GameDataLocalization.ItemName(item) : itemId,
-                Description = item != null ? GameDataLocalization.ItemDescription(item) : string.Empty
-            });
         }
     }
 

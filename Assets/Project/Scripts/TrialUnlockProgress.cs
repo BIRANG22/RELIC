@@ -13,25 +13,9 @@ public static class TrialUnlockProgress
     private const string TwoTrialStage3ClearKey = "TrialUnlock.TwoTrialStage3ClearCount";
 
     private const string FirstAreaStageId = "Stage1";
-    internal const string AwakeningCoreItemId = "Item_101";
-    internal const string ResearchRecordItemId = "Item_102";
-
-    internal static bool IsResearchRecordBoss(MapRuntimeData runtime)
-    {
-        if (runtime?.ExpeditionRoute == null || runtime.ExpeditionRoute.FirstRecovery)
-            return false;
-        var node = MapRuntimeProgressUtility.FindCurrentNode(runtime);
-        return node?.StageId == "Stage2" && node.Type == "Boss";
-    }
-    private const string LegacyAwakeningCoreQuestRewardId = "Item_013";
+    // Deleted item. The id is kept only to clean up saves that still hold it.
+    internal const string RemovedAwakeningCoreItemId = "Item_101";
     private const int RequiredNocturnKills = 3;
-
-    internal static string ResolveQuestRewardItemId(string itemId)
-    {
-        return string.Equals(itemId, LegacyAwakeningCoreQuestRewardId, StringComparison.OrdinalIgnoreCase)
-            ? AwakeningCoreItemId
-            : itemId;
-    }
 
     private static readonly string[] UnlockRequirementKeys =
     {
@@ -50,7 +34,6 @@ public static class TrialUnlockProgress
     public static event Action ProgressChanged;
 
     public static int Stage3ClearCount => CloudPreferences.Profile.GetInt(Stage3ClearKey, 0);
-    public static bool HasFirstStageAwakeningCore => Stage3ClearCount > 0;
     public static int NocturnKillCount => CloudPreferences.Profile.GetInt(NocturnKillKey, 0);
     public static int TwoTrialStage3ClearCount => CloudPreferences.Profile.GetInt(TwoTrialStage3ClearKey, 0);
 
@@ -108,6 +91,8 @@ public static class TrialUnlockProgress
         if (monsters == null || monsters.Count == 0)
             return;
 
+        UnlockErosionForBoss(monsters);
+
         int addedNocturnKills = 0;
 
         for (int i = 0; i < monsters.Count; i++)
@@ -132,29 +117,11 @@ public static class TrialUnlockProgress
         bool isFirstAreaBoss = runtime?.ExpeditionRoute != null
             ? MapRuntimeProgressUtility.FindCurrentNode(runtime)?.LayerIndex == runtime.ExpeditionRoute.FirstBossLayer
             : IsFirstArea(runtime);
-        bool researchBoss = IsResearchRecordBoss(runtime);
-        if (!isFirstAreaBoss && !researchBoss)
+        if (!isFirstAreaBoss)
             return;
 
-        // ù Ŭ���� ������ ����/�κ� ������ �ƴ� Ž�� ���� ��Ͽ� �����մϴ�.
-        bool recoverQuestItem = runtime.ExpeditionRoute != null
-            ? MapRuntimeProgressUtility.IsPendingExpeditionRecovery(runtime)
-            : Stage3ClearCount == 0;
-        if (researchBoss)
-            recoverQuestItem = DataManager.Instance?.LobbyRuntimeStore?.Get()?.BagItemIds?.Contains(ResearchRecordItemId) == false;
-        if (recoverQuestItem)
-        {
-            BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
-            string itemId = researchBoss ? ResearchRecordItemId : runtime.ExpeditionRoute?.RecoveryItemId ?? AwakeningCoreItemId;
-            if (battle != null && !string.IsNullOrWhiteSpace(itemId))
-            {
-                battle.QuestRewardItemIds ??= new List<string>();
-                if (!battle.QuestRewardItemIds.Contains(itemId))
-                    battle.QuestRewardItemIds.Add(itemId);
-                DataManager.Instance.BattleRuntimeStore.Set(battle);
-            }
-        }
-        if (researchBoss) return;
+        RecordFirstExpeditionBoss();
+
         CloudPreferences.Profile.SetInt(Stage3ClearKey, Stage3ClearCount + 1);
 
         if (CountSelectedTrials(selectedTrialMask) >= 2)
@@ -165,6 +132,35 @@ public static class TrialUnlockProgress
         }
 
         SaveAndNotify();
+    }
+
+    // The flag lives in the lobby save, so each save file keeps its own first expedition.
+    private static void RecordFirstExpeditionBoss()
+    {
+        DataManager data = DataManager.Instance;
+        if (data?.LobbyRuntimeStore == null || data.BattleRuntimeStore?.Get()?.IsTutorialBattle == true)
+            return;
+
+        data.LobbyRuntimeStore.GetOrCreate().IsFirstExpeditionBossCleared = true;
+    }
+
+    private static void UnlockErosionForBoss(IReadOnlyList<MonsterRuntimeData> monsters)
+    {
+        if (string.IsNullOrWhiteSpace(LobbyFeatureLocks.ErosionUnlockBossId))
+            return;
+
+        LobbyRuntimeData lobby = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
+        if (lobby == null || lobby.IsErosionUnlocked)
+            return;
+
+        for (int i = 0; i < monsters.Count; i++)
+        {
+            if (!string.Equals(monsters[i]?.MonsterId, LobbyFeatureLocks.ErosionUnlockBossId, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            lobby.IsErosionUnlocked = true;
+            return;
+        }
     }
 
     public static int CountSelectedTrials(int mask)

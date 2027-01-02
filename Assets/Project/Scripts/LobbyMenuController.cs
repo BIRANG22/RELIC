@@ -178,8 +178,6 @@ public class LobbyMenuController : MonoBehaviour
         GameObject settingButton = FindSceneObject(SettingButtonObjectName);
         if (settingButton != null)
             blurBackground.AddRuntimeBlurredUiRoot(settingButton);
-
-        LobbyQuestManager.Instance?.ConfigureQuestPanelBlur(blurBackground);
     }
 
     private void SelectFirstButton()

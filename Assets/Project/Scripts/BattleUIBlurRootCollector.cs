@@ -43,9 +43,6 @@ public static class BattleUIBlurRootCollector
 
         List<GameObject> roots = Collect(menuPanel.transform);
         AddMenuSettingButton(roots, menuPanel.transform);
-        // Rebuilding the list replaces runtime registrations, including the persistent quest UI.
-        if (menuPanel.scene.name == SceneName.Lobby)
-            AddUniqueRoot(roots, LobbyQuestManager.Instance?.QuestBlurRoot, menuPanel.transform);
         blurBackground.SetRuntimeBlurredUiRoots(roots);
     }
 

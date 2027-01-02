@@ -173,7 +173,7 @@ public class BattleMapPanel : MonoBehaviour
         ExpeditionMapRules expedition = selectedMapTemplate?.ExpeditionRules;
         if (expedition?.Enabled == true)
         {
-            bool recovered = DataManager.Instance.LobbyRuntimeStore.Get()?.IsExpeditionCraftingUnlocked == true;
+            bool recovered = DataManager.Instance.LobbyRuntimeStore.Get()?.IsFirstExpeditionBossCleared == true;
             if (!expedition.TryBuild(
                     mapPool, battleRuntime?.IsDemoBattle == true, recovered,
                     BattleErosionEffectService.ShouldRemoveRestRoom, BattleErosionEffectService.ShouldRemoveShopRoom,

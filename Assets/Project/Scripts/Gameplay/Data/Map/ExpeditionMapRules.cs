@@ -11,7 +11,6 @@ namespace Relic.Gameplay.Data
         public int FirstBossLayer;
         public int LastVisibleLayer;
         public int LastPlayableLayer;
-        public string RecoveryItemId;
         public bool FirstRecovery;
     }
 
@@ -75,7 +74,6 @@ namespace Relic.Gameplay.Data
         [SerializeField] private List<StageDefinition> stages = new();
 
         [Header("First Expedition")]
-        [SerializeField] private string recoveryItemId = "Item_101";
         [SerializeField] private BossChoice firstRecoveryBoss = new();
 
         [Header("Demo Limits")]
@@ -83,7 +81,6 @@ namespace Relic.Gameplay.Data
         [SerializeField] private int demoLastPlayableLayer = 8;
 
         public bool Enabled => enabled;
-        public string RecoveryItemId => recoveryItemId;
 
         public bool TryBuild(
             IReadOnlyList<MapData> pool,
@@ -96,7 +93,7 @@ namespace Relic.Gameplay.Data
         {
             nodes = new List<GeneratedMapNodeData>();
             route = null;
-            if (pool == null || stages.Count == 0 || string.IsNullOrWhiteSpace(recoveryItemId))
+            if (pool == null || stages.Count == 0)
                 return false;
 
             var roomsByLayer = new List<List<GeneratedMapNodeData>>();
@@ -154,7 +151,6 @@ namespace Relic.Gameplay.Data
                 FirstBossLayer = stages[0].BossLayer,
                 LastVisibleLayer = visibleLayer,
                 LastPlayableLayer = playableLayer,
-                RecoveryItemId = recoveryItemId,
                 FirstRecovery = !recoveryCompleted
             };
             return true;

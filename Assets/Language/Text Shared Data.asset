@@ -119,6 +119,54 @@ MonoBehaviour:
     m_Key: common.replace
     m_Metadata:
       m_Items: []
+  - m_Id: 41367126123487251
+    m_Key: common.armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3515777830533653991
+    m_Key: common.character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41367126123487249
+    m_Key: common.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380661
+    m_Key: common.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8988175409473606672
+    m_Key: common.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2876383222199361241
+    m_Key: common.memory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380707
+    m_Key: common.no_effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17105354709540953
+    m_Key: common.rarity.common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17105354709540955
+    m_Key: common.rarity.epic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17105354709540954
+    m_Key: common.rarity.rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17105354709540956
+    m_Key: common.rarity.unique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380662
+    m_Key: common.resource
+    m_Metadata:
+      m_Items: []
   - m_Id: 41387432259100721
     m_Key: lobby.invite
     m_Metadata:
@@ -151,12 +199,28 @@ MonoBehaviour:
     m_Key: lobby.stat.maximum_value
     m_Metadata:
       m_Items: []
-  - m_Id: 31304009285607424
-    m_Key: lobby.quest.setup
+  - m_Id: 41387432259100787
+    m_Key: lobby.stat.base_value
     m_Metadata:
       m_Items: []
-  - m_Id: 31304009331744768
-    m_Key: lobby.quest.first_expedition
+  - m_Id: 41387432259100784
+    m_Key: lobby.stat.cost.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100783
+    m_Key: lobby.stat.hp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100785
+    m_Key: lobby.stat.recovery.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100788
+    m_Key: lobby.stat.rune_bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31304009285607424
+    m_Key: lobby.quest.setup
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000005
@@ -173,6 +237,26 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51628004366215126
     m_Key: lobby.character.unlock_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380708
+    m_Key: lobby.culture_tank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100760
+    m_Key: lobby.culture_tank_number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100762
+    m_Key: lobby.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100761
+    m_Key: lobby.material_inserted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243954
+    m_Key: lobby.skill_upgrade.host_only
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100729
@@ -335,6 +419,10 @@ MonoBehaviour:
     m_Key: battle.skill_rarity.exclusive
     m_Metadata:
       m_Items: []
+  - m_Id: 11988550500753557
+    m_Key: battle.skill_rarity.move
+    m_Metadata:
+      m_Items: []
   - m_Id: 31947563796242434
     m_Key: battle.resource.shortage
     m_Metadata:
@@ -435,10 +523,6 @@ MonoBehaviour:
     m_Key: battle.erosion.no_active_effects
     m_Metadata:
       m_Items: []
-  - m_Id: 49396396583002114
-    m_Key: battle.cannot_discard_awakening_core
-    m_Metadata:
-      m_Items: []
   - m_Id: 49396396583002115
     m_Key: battle.host_only_bag_change
     m_Metadata:
@@ -449,6 +533,98 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49396396583002117
     m_Key: battle.selected_item_not_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380634
+    m_Key: battle.acquired_item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380635
+    m_Key: battle.available_skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41387432259100776
+    m_Key: battle.bag_full_unique_item_limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380698
+    m_Key: battle.cannot_reserve_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380700
+    m_Key: battle.cost_shortage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380699
+    m_Key: battle.hp_shortage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243947
+    m_Key: battle.location.citadel_passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243948
+    m_Key: battle.location.inner_plaza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243946
+    m_Key: battle.location.ruins_outskirts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380705
+    m_Key: battle.network_command_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380696
+    m_Key: battle.no_character_selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380695
+    m_Key: battle.no_skill_to_reserve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380644
+    m_Key: battle.node_boss_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380642
+    m_Key: battle.node_common_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380643
+    m_Key: battle.node_elite_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380641
+    m_Key: battle.node_event_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380638
+    m_Key: battle.node_hover_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380637
+    m_Key: battle.node_info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380640
+    m_Key: battle.node_rest_description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380701
+    m_Key: battle.obtain_dustium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17062766837243953
+    m_Key: battle.rest.cannot_open_memory_upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380702
+    m_Key: battle.skill_upgraded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380704
+    m_Key: battle.slot_reserved_by_other
     m_Metadata:
       m_Items: []
   - m_Id: 41385915657494528
@@ -2525,14 +2701,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 29830859968454656
     m_Key: data.item.item_013.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 42478822851059763
-    m_Key: data.item.item_101.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 42478822851059764
-    m_Key: data.item.item_101.description
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000006
@@ -5963,6 +6131,10 @@ MonoBehaviour:
     m_Key: ui.exploration.result.elapsed_time
     m_Metadata:
       m_Items: []
+  - m_Id: 751297280620710114
+    m_Key: ui.exploration.record
+    m_Metadata:
+      m_Items: []
   - m_Id: 29434412307554325
     m_Key: ui.monsterinfopanel.name.131ea54a
     m_Metadata:
@@ -6515,14 +6687,6 @@ MonoBehaviour:
     m_Key: ui.gamepad.effects_on
     m_Metadata:
       m_Items: []
-  - m_Id: 51281012765493991
-    m_Key: ui.gamepad.show_stats
-    m_Metadata:
-      m_Items: []
-  - m_Id: 51281012765493992
-    m_Key: ui.gamepad.hide_stats
-    m_Metadata:
-      m_Items: []
   - m_Id: 51281012765493007
     m_Key: ui.gamepad.menu
     m_Metadata:
@@ -6613,6 +6777,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 51281012765493029
     m_Key: ui.gamepad.action_question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493991
+    m_Key: ui.gamepad.show_stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51281012765493992
+    m_Key: ui.gamepad.hide_stats
     m_Metadata:
       m_Items: []
   - m_Id: 51628004366216000
@@ -6895,10 +7067,6 @@ MonoBehaviour:
     m_Key: tutorial.core_return.02
     m_Metadata:
       m_Items: []
-  - m_Id: 89251110000000002
-    m_Key: tutorial.core_return.03
-    m_Metadata:
-      m_Items: []
   - m_Id: 89251110000000003
     m_Key: tutorial.core_return.04
     m_Metadata:
@@ -6971,6 +7139,34 @@ MonoBehaviour:
     m_Key: tutorial.elric.daily.08
     m_Metadata:
       m_Items: []
+  - m_Id: 89251110000000109
+    m_Key: tutorial.feature.crafting_locked.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000116
+    m_Key: tutorial.feature.crafting_defeat.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000110
+    m_Key: tutorial.feature.crafting_unlocked.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000111
+    m_Key: tutorial.feature.resonance_locked.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000112
+    m_Key: tutorial.feature.resonance_not_enough.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000113
+    m_Key: tutorial.feature.resonance_unlocked.01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000114
+    m_Key: tutorial.feature.erosion_locked.01
+    m_Metadata:
+      m_Items: []
   - m_Id: 31275309844373538
     m_Key: skill.sentence.special.missing_hp
     m_Metadata:
@@ -7011,6 +7207,30 @@ MonoBehaviour:
     m_Key: resource.karma
     m_Metadata:
       m_Items: []
+  - m_Id: 41385915741380666
+    m_Key: resource.aether
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380668
+    m_Key: resource.blood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380667
+    m_Key: resource.faith
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380665
+    m_Key: resource.momentum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380664
+    m_Key: resource.rage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41385915741380669
+    m_Key: resource.unique
+    m_Metadata:
+      m_Items: []
   - m_Id: 31312692526686209
     m_Key: dialog.expedition.abandon_confirm
     m_Metadata:
@@ -7029,6 +7249,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31312692526686213
     m_Key: dialog.character.growth_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000115
+    m_Key: dialog.resonance.unlock_confirm
     m_Metadata:
       m_Items: []
   - m_Id: 31333427957702656
@@ -7053,6 +7277,142 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 31333428003840004
     m_Key: event.result.max_hp_increase_amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8007704390767653971
+    m_Key: event.result.end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6205752055948751534
+    m_Key: event.result.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975813
+    m_Key: event.result.memory_acquired_format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5528466554244437462
+    m_Key: event.result.party_hp_restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 233547581394359481
+    m_Key: event.result.party_mana_recovery_modified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7305291514702919854
+    m_Key: event.result.party_max_hp_increased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976493799859799195
+    m_Key: event.result.party_max_hp_modified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 533658993916296967
+    m_Key: event.result.party_max_mana_modified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8528883566776235055
+    m_Key: event.result.red_dustium_accumulated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975807
+    m_Key: event.result.red_dustium_acquired_format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2468046161523270805
+    m_Key: event.result.red_dustium_preserved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9164888147097975808
+    m_Key: event.result.relic_acquired_format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1009727815439550862
+    m_Key: event.result.shop_opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 457451403533020556
+    m_Key: event.memory.none_available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7944646927863960014
+    m_Key: event.memory.none_upgradable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7842845681397039739
+    m_Key: event.memory.remove_acquired_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7621334280704964936
+    m_Key: event.memory.remove_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6330937352032063273
+    m_Key: event.memory.remove_failed_unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3886573687687508414
+    m_Key: event.memory.rollback_unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3062261105313232713
+    m_Key: event.memory.select_awaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3389965653777387108
+    m_Key: event.memory.select_upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4517982166064026212
+    m_Key: event.memory.select_upgrade_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6771787548900199738
+    m_Key: event.memory.selection_panel_invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4493357146796418975
+    m_Key: event.memory.selection_panel_missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8323492462400198106
+    m_Key: event.memory.upgrade_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7496364623015142240
+    m_Key: event.memory.upgrade_unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6629449557644834442
+    m_Key: event.memory.upgraded_id
+    m_Metadata:
+      m_Items: []
+  - m_Id: 746283308175497894
+    m_Key: event.relic.none_available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7211515257215341654
+    m_Key: event.relic.none_equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7619199145596990078
+    m_Key: event.relic.select_exchange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8469015330641913822
+    m_Key: event.relic.select_remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6129305146811147704
+    m_Key: event.relic.selection_panel_invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2500228719056938362
+    m_Key: event.relic.selection_panel_unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 619241625050597982
+    m_Key: event.reward.none_to_confirm
     m_Metadata:
       m_Items: []
   - m_Id: 31941125468299264
@@ -7415,324 +7775,8 @@ MonoBehaviour:
     m_Key: system.expedition.missing
     m_Metadata:
       m_Items: []
-  - m_Id: 41385915741380634
-    m_Key: battle.acquired_item
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380635
-    m_Key: battle.available_skill
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100776
-    m_Key: battle.bag_full_unique_item_limit
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380698
-    m_Key: battle.cannot_reserve_now
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380700
-    m_Key: battle.cost_shortage
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380699
-    m_Key: battle.hp_shortage
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17062766837243947
-    m_Key: battle.location.citadel_passage
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17062766837243948
-    m_Key: battle.location.inner_plaza
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17062766837243946
-    m_Key: battle.location.ruins_outskirts
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380705
-    m_Key: battle.network_command_failed
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380696
-    m_Key: battle.no_character_selected
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380695
-    m_Key: battle.no_skill_to_reserve
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380644
-    m_Key: battle.node_boss_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380642
-    m_Key: battle.node_common_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380643
-    m_Key: battle.node_elite_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380641
-    m_Key: battle.node_event_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380638
-    m_Key: battle.node_hover_hint
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380637
-    m_Key: battle.node_info
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380640
-    m_Key: battle.node_rest_description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380701
-    m_Key: battle.obtain_dustium
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17062766837243953
-    m_Key: battle.rest.cannot_open_memory_upgrade
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11988550500753557
-    m_Key: battle.skill_rarity.move
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380702
-    m_Key: battle.skill_upgraded
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380704
-    m_Key: battle.slot_reserved_by_other
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41367126123487251
-    m_Key: common.armor
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3515777830533653991
-    m_Key: common.character
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41367126123487249
-    m_Key: common.cost
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380661
-    m_Key: common.damage
-    m_Metadata:
-      m_Items: []
-  - m_Id: 8988175409473606672
-    m_Key: common.info
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2876383222199361241
-    m_Key: common.memory
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380707
-    m_Key: common.no_effect
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17105354709540953
-    m_Key: common.rarity.common
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17105354709540955
-    m_Key: common.rarity.epic
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17105354709540954
-    m_Key: common.rarity.rare
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17105354709540956
-    m_Key: common.rarity.unique
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380662
-    m_Key: common.resource
-    m_Metadata:
-      m_Items: []
-  - m_Id: 457451403533020556
-    m_Key: event.memory.none_available
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7944646927863960014
-    m_Key: event.memory.none_upgradable
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7842845681397039739
-    m_Key: event.memory.remove_acquired_failed
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7621334280704964936
-    m_Key: event.memory.remove_failed
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6330937352032063273
-    m_Key: event.memory.remove_failed_unavailable
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3886573687687508414
-    m_Key: event.memory.rollback_unavailable
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3062261105313232713
-    m_Key: event.memory.select_awaken
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3389965653777387108
-    m_Key: event.memory.select_upgrade
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4517982166064026212
-    m_Key: event.memory.select_upgrade_required
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6771787548900199738
-    m_Key: event.memory.selection_panel_invalid
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4493357146796418975
-    m_Key: event.memory.selection_panel_missing
-    m_Metadata:
-      m_Items: []
-  - m_Id: 8323492462400198106
-    m_Key: event.memory.upgrade_failed
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7496364623015142240
-    m_Key: event.memory.upgrade_unavailable
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6629449557644834442
-    m_Key: event.memory.upgraded_id
-    m_Metadata:
-      m_Items: []
-  - m_Id: 746283308175497894
-    m_Key: event.relic.none_available
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7211515257215341654
-    m_Key: event.relic.none_equipped
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7619199145596990078
-    m_Key: event.relic.select_exchange
-    m_Metadata:
-      m_Items: []
-  - m_Id: 8469015330641913822
-    m_Key: event.relic.select_remove
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6129305146811147704
-    m_Key: event.relic.selection_panel_invalid
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2500228719056938362
-    m_Key: event.relic.selection_panel_unavailable
-    m_Metadata:
-      m_Items: []
-  - m_Id: 8007704390767653971
-    m_Key: event.result.end
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6205752055948751534
-    m_Key: event.result.failed
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9164888147097975813
-    m_Key: event.result.memory_acquired_format
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5528466554244437462
-    m_Key: event.result.party_hp_restored
-    m_Metadata:
-      m_Items: []
-  - m_Id: 233547581394359481
-    m_Key: event.result.party_mana_recovery_modified
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7305291514702919854
-    m_Key: event.result.party_max_hp_increased
-    m_Metadata:
-      m_Items: []
-  - m_Id: 7976493799859799195
-    m_Key: event.result.party_max_hp_modified
-    m_Metadata:
-      m_Items: []
-  - m_Id: 533658993916296967
-    m_Key: event.result.party_max_mana_modified
-    m_Metadata:
-      m_Items: []
-  - m_Id: 8528883566776235055
-    m_Key: event.result.red_dustium_accumulated
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9164888147097975807
-    m_Key: event.result.red_dustium_acquired_format
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2468046161523270805
-    m_Key: event.result.red_dustium_preserved
-    m_Metadata:
-      m_Items: []
-  - m_Id: 9164888147097975808
-    m_Key: event.result.relic_acquired_format
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1009727815439550862
-    m_Key: event.result.shop_opened
-    m_Metadata:
-      m_Items: []
-  - m_Id: 619241625050597982
-    m_Key: event.reward.none_to_confirm
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380708
-    m_Key: lobby.culture_tank
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100760
-    m_Key: lobby.culture_tank_number
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100762
-    m_Key: lobby.empty
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100761
-    m_Key: lobby.material_inserted
-    m_Metadata:
-      m_Items: []
-  - m_Id: 17062766837243954
-    m_Key: lobby.skill_upgrade.host_only
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100787
-    m_Key: lobby.stat.base_value
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100784
-    m_Key: lobby.stat.cost.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100783
-    m_Key: lobby.stat.hp.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100785
-    m_Key: lobby.stat.recovery.description
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41387432259100788
-    m_Key: lobby.stat.rune_bonus
+  - m_Id: 5126323777902196562
+    m_Key: system.continue.missing
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380711
@@ -7757,38 +7801,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 41385915741380713
     m_Key: presence.preparing_adventure
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380666
-    m_Key: resource.aether
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380668
-    m_Key: resource.blood
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380667
-    m_Key: resource.faith
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380665
-    m_Key: resource.momentum
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380664
-    m_Key: resource.rage
-    m_Metadata:
-      m_Items: []
-  - m_Id: 41385915741380669
-    m_Key: resource.unique
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5126323777902196562
-    m_Key: system.continue.missing
-    m_Metadata:
-      m_Items: []
-  - m_Id: 751297280620710114
-    m_Key: ui.exploration.record
     m_Metadata:
       m_Items: []
   m_Metadata:
