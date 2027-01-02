@@ -457,53 +457,6 @@ public static class BattlePlayerSkillPreviewCalculator
         }
     }
 
-    private static int CalculateEffectValue(
-        CharacterRuntimeData runtime,
-        PlayerReservedCommand command,
-        SkillMasterData skill,
-        SkillEffectEntry entry)
-    {
-        if (entry == null)
-            return 0;
-
-        int baseValue = SkillScalingUtility.ResolveBaseValue(runtime, entry);
-
-        if (entry.EffectId == "E_Knockback")
-        {
-            return BattleEquipmentEffectService.ModifyPlayerKnockbackValue(
-                runtime,
-                command,
-                entry,
-                baseValue);
-        }
-
-        if (entry.EffectId == "E_Move" || entry.EffectId == "E_Grab")
-            return baseValue;
-
-        int value = BattleEquipmentEffectService.ModifyPlayerEffectValue(
-            runtime,
-            command,
-            entry,
-            baseValue);
-
-        if (IsDamageEffect(entry.EffectId))
-        {
-            int smiteAttacksAlreadyReserved = command != null
-                ? command.EarlierAttackReservationCount
-                : 0;
-
-            value = BattleDamageModifierUtility.ApplyPlayerAttackerModifiersInStatusOrder(
-                value,
-                runtime,
-                skill != null && skill.SkillType == SkillType.Attack,
-                smiteAttacksAlreadyReserved);
-            value = Mathf.RoundToInt(
-                BattleEquipmentEffectService.ModifyLowHpRuneDamage(runtime, value));
-        }
-
-        return Mathf.Max(0, value);
-    }
-
     private static int CalculateEffectCount(
         CharacterRuntimeData runtime,
         PlayerReservedCommand command,

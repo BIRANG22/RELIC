@@ -2191,22 +2191,6 @@ public class BattleTurnExecutor : MonoBehaviour
         return command != null ? command.RuntimeId : string.Empty;
     }
 
-    private bool NextExecutableBatchHasCrossSideHitAction(
-        List<BattleActionBatch> batches,
-        int startIndex,
-        BattleActionRunner runner)
-    {
-        if (batches == null || runner == null)
-            return false;
-
-        int nextExecutableBatchIndex = GetNextExecutableBatchIndex(batches, startIndex);
-
-        if (nextExecutableBatchIndex < 0)
-            return false;
-
-        return runner.BatchHasCrossSideHitAction(batches[nextExecutableBatchIndex]);
-    }
-
 
     private void PlaySfx(bool play, string sfxId, float volume)
     {

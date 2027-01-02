@@ -271,9 +271,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private readonly GameObject[] partySelectNoneIcons = new GameObject[PartySlotCount];
     private BattleRoomLoader partyRoomLoader;
 
-    [Header("Selected Character Rune Animation")]
-    [SerializeField, Min(0f)] private float selectedRuneSlideDistance = 90f;
-    [SerializeField, Min(0f)] private float selectedRuneSlideDuration = 0.25f;
     private readonly Coroutine[] runeSlideCoroutines = new Coroutine[PartySlotCount];
     private readonly bool?[] runeSelectionStates = new bool?[PartySlotCount];
 
@@ -299,8 +296,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private Image portraitImage;
     private TMP_Text characterNameText;
 
-    [Header("Passive Skill")]
-    private Image passiveIconImage;
 
     [Header("Passive Hover Info")]
     [Tooltip("패시브 아이콘에 마우스를 올렸을 때 표시되는 PassiveBack 오브젝트입니다.")]
@@ -320,16 +315,12 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private Image hpIconImage;
     private TMP_Text hpValueText;
 
-    [Header("Cost")]
-    private Image costIconImage;
     private TMP_Text costValueText;
 
     [Header("Armor")]
     private Image armorIconImage;
     private TMP_Text armorValueText;
 
-    [Header("Cost Recovery")]
-    private Image recoveryIconImage;
     private TMP_Text recoveryValueText;
 
     [System.Serializable]
@@ -367,7 +358,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [SerializeField, Min(0f)] private float keyboardSkillRangePreviewDuration = 0.25f;
 
     [Tooltip("액티브 유물의 대상 선택을 처리하는 컨트롤러입니다.")]
-    [SerializeField] private ActiveRelicTargetingController activeRelicTargetingController;
     [SerializeField] private BattleConsumablePanelUI consumablePanel;
 
     [Tooltip("플레이어 입력 가능 여부를 확인하는 전투 실행 컨트롤러입니다.")]
@@ -395,21 +385,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private Image itemLineImage;
     private TMP_Text itemValueText;
 
-    [Header("Rune List")]
-    private Image rune01Image;
-    private Image rune02Image;
-    private Image rune03Image;
-    private Image rune04Image;
-    private Image rune05Image;
-    private Image rune06Image;
 
-    [Header("Passive Relic List")]
-    private Image relic01Image;
-    private Image relic02Image;
-    private Image relic03Image;
-    private Image relic04Image;
-    private Image relic05Image;
-    private Image relic06Image;
 
     [Header("Erosion Relic Lock")]
     [SerializeField] private Sprite lockedRelicSlotSprite;
@@ -572,7 +548,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Tooltip("BattleCharacterPanel/TooltipUI를 자동 탐색합니다.")]
     [SerializeField] private GameObject equipmentTooltipUI;
     [SerializeField] private UnitStatusEffectTooltipItemUI compoundEffectItemPrefab;
-    private readonly List<UnitStatusEffectTooltipItemUI> compoundEffectItems = new();
     [SerializeField] private TMP_Text equipmentTooltipNameText;
     [SerializeField] private TMP_Text equipmentTooltipDetailText;
     [SerializeField] private Image equipmentTooltipLineImage;
@@ -675,25 +650,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
     [Tooltip("상태효과 아이콘 사이 간격입니다.")]
     private Vector2 statusEffectSpacing = new Vector2(4f, 4f);
 
-    [Header("Unique Resource Slots")]
-    [Tooltip("Resource01 오브젝트")]
-    private GameObject resource01;
 
-    [Tooltip("Resource02 오브젝트")]
-    private GameObject resource02;
 
-    [Tooltip("Resource03 오브젝트")]
-    private GameObject resource03;
 
-    [Tooltip("Resource04 오브젝트")]
-    private GameObject resource04;
 
-    [Tooltip("Resource05 오브젝트")]
-    private GameObject resource05;
 
     private CharacterRuntimeData boundRuntime;
     private CharacterMasterData boundMaster;
-    private ActiveRelicService activeRelicService;
     private readonly List<StatusEffectIcon> spawnedStatusEffectIcons = new();
 
     private Coroutine numberChangeCoroutine;
@@ -705,11 +668,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private RectTransform panelRectTransform;
     [SerializeField] private RectTransform battleSectionRect;
     private bool hasDisplayedStats;
-    private int displayedHp;
-    private int displayedCost;
-    private int displayedArmor;
-    private int displayedRecovery;
-    private int displayedResource;
 
     private int lastPreviewHp = int.MinValue;
     private int lastPreviewCost = int.MinValue;
@@ -718,7 +676,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     private int lastPreviewTimelineSlotIndex = int.MinValue;
     private int lastPreviewReservationVersion = int.MinValue;
     private SkillMasterData displayedSkillInfoData;
-    private SkillDetailNumericLinkHandler skillDetailsNumericLinkHandler;
     private string hoveredSkillDetailsLinkId = string.Empty;
     private int lastMaxHp = int.MinValue;
     private int lastMaxCost = int.MinValue;
@@ -2206,49 +2163,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         HideHudArtifact(anchor);
     }
 
-    private void ShowCompoundTooltip(CompoundData compound)
-    {
-        ShowEquipmentTooltip(
-            GameDataLocalization.CompoundName(compound),
-            GameDataLocalization.CompoundEffectDescription(compound),
-            compound.Rarity, isCompound: true);
-    }
-
-    // The simple button tooltips share TooltipUI with rune and artifact tooltips.
-    // Localization keys can be added to the UI string table; Korean is the fallback.
-    private void ShowActionButtonTooltip(int action)
-    {
-        string name;
-        string detail;
-        switch (action)
-        {
-            case 0:
-                name = GameLocalization.Get("common.move", "이동");
-                detail = GameLocalization.Get("battle.action.move.detail", "캐릭터의 이동 행동을 예약합니다.");
-                break;
-            case 1:
-                name = GameLocalization.Get("battle.action.flip.name", "전환");
-                detail = GameLocalization.Get("battle.action.flip.detail", "캐릭터가 바라보는 방향을 전환합니다.");
-                break;
-            default:
-                // Read the equipped compound for the currently selected character.
-                // Availability can exist even when the compound has no remaining uses.
-                ActiveRelicAvailability availability = GetActiveRelicAvailability();
-                CompoundData compound = availability?.RelicData as CompoundData;
-                if (compound == null)
-                {
-                    HideEquipmentTooltip();
-                    return;
-                }
-                ShowCompoundTooltip(compound);
-                return;
-        }
-        ShowEquipmentTooltip(name, detail, string.Empty);
-        if (equipmentTooltipLineImage != null)
-            SetImageColorPreserveAlpha(equipmentTooltipLineImage, skillTooltipCommonLineColor);
-    }
-
-    private void ShowEquipmentTooltip(string displayName, string description, string rarity, bool isCompound = false)
+    private void ShowEquipmentTooltip(string displayName, string description, string rarity)
     {
         ResolveEquipmentTooltipReferences();
         if (equipmentTooltipUI == null)
@@ -2280,9 +2195,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         isEquipmentTooltipVisible = true;
         UpdateEquipmentTooltipPosition();
-        LobbySlotTooltipPosition.ShowLinkedEffects(equipmentTooltipRectTransform,
-            equipmentTooltipBackgroundRect != null ? equipmentTooltipBackgroundRect : equipmentTooltipRectTransform,
-            isCompound ? equipmentTooltipDetailText : null, compoundEffectItemPrefab, compoundEffectItems);
         StartEquipmentTooltipFade(1f, skillTooltipFadeInDuration, false);
     }
 
@@ -2743,112 +2655,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         slot.SelectionVfxFadeCoroutine = null;
     }
 
-    // 선택된 캐릭터의 Rune만 오른쪽에서 등장하고, 해제 시 오른쪽으로 퇴장합니다.
-    // 룬 아이콘과 툴팁 오브젝트는 재생성하지 않습니다.
-    private void UpdateSelectedRuneVisual(int index, bool selected)
-    {
-        PartySlotView slot = partySlots[index];
-        if (slot == null || slot.RuneRoot == null || slot.RuneCanvasGroup == null)
-            return;
-
-        if (!slot.RunePositionCaptured)
-        {
-            slot.RuneVisiblePosition = slot.RuneRoot.anchoredPosition;
-            slot.RunePositionCaptured = true;
-        }
-
-        if (runeSelectionStates[index].HasValue && runeSelectionStates[index].Value == selected)
-            return;
-
-        bool firstUpdate = !runeSelectionStates[index].HasValue;
-        runeSelectionStates[index] = selected;
-
-        if (runeSlideCoroutines[index] != null)
-        {
-            StopCoroutine(runeSlideCoroutines[index]);
-            runeSlideCoroutines[index] = null;
-        }
-
-        if (firstUpdate)
-            SetRuneVisualImmediate(slot, false);
-
-        // 처음 표시될 때는 슬라이드 없이 바로 제자리에 둡니다.
-        if (firstUpdate || !isActiveAndEnabled || selectedRuneSlideDuration <= 0f)
-        {
-            SetRuneVisualImmediate(slot, selected);
-            return;
-        }
-
-        // Keep Rune behind Icon throughout both slide-in and slide-out.
-        SetRuneSiblingOrder(slot, false);
-        slot.RuneRoot.gameObject.SetActive(true);
-        runeSlideCoroutines[index] = StartCoroutine(AnimateSelectedRune(index, slot, selected));
-    }
-
-    // Only change Rune's order relative to its sibling Icon; preserve other HUD children.
-    private static void SetRuneSiblingOrder(PartySlotView slot, bool inFrontOfIcon)
-    {
-        if (slot == null || slot.RuneRoot == null || slot.Root == null)
-            return;
-
-        Transform icon = FindDirectChild(slot.Root, "Icon");
-        if (icon == null || icon.parent != slot.RuneRoot.parent)
-            return;
-
-        // Moving Rune to the Icon index puts it directly before Icon (behind).
-        // Moving it to Icon index + 1 puts it directly after Icon (in front).
-        int iconIndex = icon.GetSiblingIndex();
-        slot.RuneRoot.SetSiblingIndex(iconIndex + (inFrontOfIcon ? 1 : 0));
-    }
-
-    private void SetRuneVisualImmediate(PartySlotView slot, bool selected)
-    {
-        SetRuneSiblingOrder(slot, selected);
-        slot.RuneRoot.anchoredPosition = slot.RuneVisiblePosition +
-            (selected ? Vector2.zero : Vector2.right * selectedRuneSlideDistance);
-        slot.RuneCanvasGroup.alpha = selected ? 1f : 0f;
-        slot.RuneCanvasGroup.blocksRaycasts = selected;
-        slot.RuneCanvasGroup.interactable = selected;
-        slot.RuneRoot.gameObject.SetActive(selected);
-    }
-
-    private IEnumerator AnimateSelectedRune(int index, PartySlotView slot, bool selected)
-    {
-        RectTransform rect = slot.RuneRoot;
-        CanvasGroup group = slot.RuneCanvasGroup;
-        Vector2 from = rect.anchoredPosition;
-        Vector2 to = slot.RuneVisiblePosition +
-            (selected ? Vector2.zero : Vector2.right * selectedRuneSlideDistance);
-        float fromAlpha = group.alpha;
-        float toAlpha = selected ? 1f : 0f;
-        // 슬라이드 중에는 룬 아이콘이 포인터를 받지 않도록 합니다.
-        // 등장/퇴장 애니메이션이 끝난 뒤 선택된 룬만 호버를 허용합니다.
-        group.blocksRaycasts = false;
-        group.interactable = false;
-
-        float elapsed = 0f;
-        float duration = Mathf.Max(0.0001f, selectedRuneSlideDuration);
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            t = t * t * (3f - 2f * t);
-            rect.anchoredPosition = Vector2.LerpUnclamped(from, to, t);
-            group.alpha = Mathf.Lerp(fromAlpha, toAlpha, t);
-            yield return null;
-        }
-
-        rect.anchoredPosition = to;
-        group.alpha = toAlpha;
-        // After arrival Rune comes in front of Icon; on exit it stays behind.
-        SetRuneSiblingOrder(slot, selected);
-        group.blocksRaycasts = selected;
-        group.interactable = selected;
-        if (!selected)
-            rect.gameObject.SetActive(false);
-        runeSlideCoroutines[index] = null;
-    }
-
     private static bool IsTutorialBattleRun()
     {
         BattleRuntimeData battleRuntime = DataManager.Instance?.BattleRuntimeStore?.Get();
@@ -3204,12 +3010,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         return current;
-    }
-
-    private void ShowCharacterContent()
-    {
-        // 새 BattleCharacterPanel은 Char01~03과 Active를 상시 사용합니다.
-        // 기존 Character/Monster 루트 전환은 더 이상 하지 않습니다.
     }
 
     public void SelectMonsterSkillFromTimeline(MonsterUnit monster, string skillId)
@@ -3985,16 +3785,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         ScheduleSelectionPanelPositionRefresh();
     }
 
-    private void ShowDefaultSkillInfo()
-    {
-        SkillMasterData moveSkillData = ResolveSkillData(
-            boundRuntime != null ? boundRuntime.MoveSkillId : string.Empty
-        );
-
-        if (moveSkillData != null)
-            ShowSkillInfo(moveSkillData);
-    }
-
     public void Refresh()
     {
         if (boundRuntime == null)
@@ -4228,67 +4018,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         portraitImage.preserveAspect = true;
     }
 
-    private void RefreshCharacterName()
-    {
-        if (characterNameText == null)
-            return;
-
-        characterNameText.text = boundMaster != null &&
-                                 !string.IsNullOrWhiteSpace(boundMaster.Name)
-            ? GameDataLocalization.CharacterName(boundMaster)
-            : boundRuntime.CharacterId;
-    }
-
-
-    private void EnsurePassiveIconHoverTarget()
-    {
-        if (passiveIconImage == null)
-            return;
-
-        passiveIconImage.raycastTarget = true;
-
-        BattlePassiveIconHoverTarget hoverTarget =
-            passiveIconImage.GetComponent<BattlePassiveIconHoverTarget>();
-
-        if (hoverTarget == null)
-            hoverTarget = passiveIconImage.gameObject.AddComponent<BattlePassiveIconHoverTarget>();
-
-        hoverTarget.Configure(ShowPassiveHoverInfo, HidePassiveHoverInfo);
-    }
-
-    private void ShowPassiveHoverInfo()
-    {
-        ResolveSelectionContentReferences();
-
-        if (passiveBack == null || passiveText == null || boundRuntime == null || boundMaster == null)
-        {
-            HidePassiveHoverInfo();
-            return;
-        }
-
-        string passiveSkillId = boundRuntime.PassiveSkillId;
-        SkillMasterData passiveSkillData = ResolveSkillData(passiveSkillId);
-
-        if (passiveSkillData == null)
-        {
-            HidePassiveHoverInfo();
-            return;
-        }
-
-        string regeneration = (boundMaster.Regeneration ?? string.Empty)
-            .Replace("\r\n", " ")
-            .Replace('\r', ' ')
-            .Replace('\n', ' ')
-            .Trim();
-        string details = SkillDescriptionFormatter.Format(passiveSkillData)
-            .Replace("\r\n", " ")
-            .Replace('\r', ' ')
-            .Replace('\n', ' ')
-            .Trim();
-
-        SkillEffectInlineIconUtility.SetText(passiveText, regeneration + "\n" + details);
-        ShowPassiveHoverInfoWithFade();
-    }
 
     private void HidePassiveHoverInfo()
     {
@@ -4384,37 +4113,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         passiveHoverFadeCoroutine = null;
     }
 
-    private void RefreshPassiveSkill()
-    {
-        string passiveSkillId = boundRuntime != null
-            ? boundRuntime.PassiveSkillId
-            : string.Empty;
-
-        SkillMasterData passiveSkillData = ResolveSkillData(passiveSkillId);
-        Sprite passiveIcon = ResolveSkillIcon(passiveSkillId, passiveSkillData);
-        bool hasPassive = passiveSkillData != null;
-
-        if (passiveIconImage != null)
-        {
-            passiveIconImage.sprite = passiveIcon;
-            passiveIconImage.enabled = passiveIcon != null;
-            passiveIconImage.gameObject.SetActive(passiveIcon != null);
-            passiveIconImage.preserveAspect = true;
-        }
-
-    }
-
-    private void ClearPassiveSkill()
-    {
-        if (passiveIconImage != null)
-        {
-            passiveIconImage.sprite = null;
-            passiveIconImage.enabled = false;
-            passiveIconImage.gameObject.SetActive(false);
-        }
-
-    }
-
     private void RefreshSkillList()
     {
         RefreshSkillSlot(skill01Button, skill01IconImage, skill01NameText, GetSkillIdForDisplaySlot(0));
@@ -4423,80 +4121,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         RefreshSkillSlot(skill04Button, skill04IconImage, skill04NameText, GetSkillIdForDisplaySlot(3));
     }
 
-
-    private void RefreshRuneList()
-    {
-        RefreshRuneSlot(rune01Image, GetEquippedRuneId(0));
-        RefreshRuneSlot(rune02Image, GetEquippedRuneId(1));
-        RefreshRuneSlot(rune03Image, GetEquippedRuneId(2));
-        RefreshRuneSlot(rune04Image, GetEquippedRuneId(3));
-        RefreshRuneSlot(rune05Image, GetEquippedRuneId(4));
-        RefreshRuneSlot(rune06Image, GetEquippedRuneId(5));
-    }
-
-    private string GetEquippedRuneId(int slotIndex)
-    {
-        if (boundRuntime == null ||
-            boundRuntime.EquippedRuneIds == null ||
-            slotIndex < 0 ||
-            slotIndex >= boundRuntime.EquippedRuneIds.Length)
-        {
-            return string.Empty;
-        }
-
-        return boundRuntime.EquippedRuneIds[slotIndex] ?? string.Empty;
-    }
-
-    private void RefreshRuneSlot(Image runeImage, string runeId)
-    {
-        if (runeImage == null)
-            return;
-
-        Sprite runeIcon = null;
-        bool hasRune = !string.IsNullOrWhiteSpace(runeId);
-
-        if (hasRune &&
-            DataManager.Instance != null &&
-            DataManager.Instance.RuneIconDatabase != null)
-        {
-            DataManager.Instance.RuneIconDatabase.TryGetIcon(runeId, out runeIcon);
-        }
-
-        bool showImage = hasRune && runeIcon != null;
-        runeImage.sprite = runeIcon;
-        runeImage.enabled = showImage;
-        runeImage.gameObject.SetActive(showImage);
-        runeImage.preserveAspect = true;
-        runeImage.raycastTarget = showImage;
-
-        SetEquipmentSlotEmptyTextVisible(runeImage, !hasRune);
-        EnsureEquipmentIconHoverTarget(
-            runeImage,
-            showImage ? () => ShowRuneHoverInfo(runeId) : null);
-    }
-
-    private void ClearRuneList()
-    {
-        RefreshRuneSlot(rune01Image, string.Empty);
-        RefreshRuneSlot(rune02Image, string.Empty);
-        RefreshRuneSlot(rune03Image, string.Empty);
-        RefreshRuneSlot(rune04Image, string.Empty);
-        RefreshRuneSlot(rune05Image, string.Empty);
-        RefreshRuneSlot(rune06Image, string.Empty);
-    }
-
-    private void RefreshPassiveRelicList()
-    {
-        RefreshPassiveRelicSlot(relic01Image, GetEquippedPassiveRelicId(0));
-        RefreshPassiveRelicSlot(relic02Image, GetEquippedPassiveRelicId(1));
-        RefreshPassiveRelicSlot(relic03Image, GetEquippedPassiveRelicId(2));
-        RefreshPassiveRelicSlot(relic04Image, GetEquippedPassiveRelicId(3));
-        RefreshPassiveRelicSlot(relic05Image, GetEquippedPassiveRelicId(4));
-        RefreshPassiveRelicSlot(
-            relic06Image,
-            GetEquippedPassiveRelicId(5),
-            BattleErosionEffectService.IsRelicSlotLocked(BattleErosionEffectService.LastRelicSlotIndex));
-    }
 
     private string GetEquippedPassiveRelicId(int passiveSlotIndex)
     {
@@ -4511,101 +4135,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         }
 
         return boundRuntime.EquippedRelicIds[equippedRelicIndex] ?? string.Empty;
-    }
-
-    private void RefreshPassiveRelicSlot(Image relicImage, string relicId, bool isLocked = false)
-    {
-        if (relicImage == null)
-            return;
-
-        Sprite relicIcon = null;
-        bool hasRelic = !string.IsNullOrWhiteSpace(relicId);
-
-        if (isLocked)
-        {
-            relicIcon = lockedRelicSlotSprite;
-        }
-        else if (hasRelic &&
-            DataManager.Instance != null &&
-            DataManager.Instance.RelicIconDatabase != null)
-        {
-            DataManager.Instance.RelicIconDatabase.TryGetIcon(relicId, out relicIcon);
-        }
-
-        bool showImage = (isLocked || hasRelic) && relicIcon != null;
-        relicImage.sprite = relicIcon;
-        relicImage.color = isLocked ? lockedRelicSlotColor : Color.white;
-        relicImage.enabled = showImage;
-        relicImage.gameObject.SetActive(showImage);
-        relicImage.preserveAspect = true;
-        relicImage.raycastTarget = showImage;
-
-        SetEquipmentSlotEmptyTextVisible(relicImage, !hasRelic && !isLocked);
-        EnsureEquipmentIconHoverTarget(
-            relicImage,
-            showImage && !isLocked ? () => ShowRelicHoverInfo(relicId) : null);
-    }
-
-    private void ClearPassiveRelicList()
-    {
-        RefreshPassiveRelicSlot(relic01Image, string.Empty);
-        RefreshPassiveRelicSlot(relic02Image, string.Empty);
-        RefreshPassiveRelicSlot(relic03Image, string.Empty);
-        RefreshPassiveRelicSlot(relic04Image, string.Empty);
-        RefreshPassiveRelicSlot(relic05Image, string.Empty);
-        RefreshPassiveRelicSlot(relic06Image, string.Empty);
-    }
-
-    private void EnsureEquipmentIconHoverTarget(Image iconImage, Action onPointerEnter)
-    {
-        if (iconImage == null)
-            return;
-
-        BattleEquipmentIconHoverTarget hoverTarget =
-            iconImage.GetComponent<BattleEquipmentIconHoverTarget>();
-
-        if (hoverTarget == null)
-            hoverTarget = iconImage.gameObject.AddComponent<BattleEquipmentIconHoverTarget>();
-
-        hoverTarget.Configure(
-            onPointerEnter,
-            HidePassiveHoverInfo,
-            iconImage.transform.parent,
-            onPointerEnter != null);
-    }
-
-    private static void SetEquipmentSlotEmptyTextVisible(Image iconImage, bool visible)
-    {
-        if (iconImage == null || iconImage.transform.parent == null)
-            return;
-
-        Transform textTransform = iconImage.transform.parent.Find("Text (TMP)");
-        if (textTransform == null)
-            return;
-
-        textTransform.gameObject.SetActive(visible);
-    }
-
-    private void ShowRuneHoverInfo(string runeId)
-    {
-        ResolveSelectionContentReferences();
-
-        if (passiveBack == null || passiveText == null ||
-            string.IsNullOrWhiteSpace(runeId) ||
-            DataManager.Instance == null ||
-            DataManager.Instance.RuneDatabase == null ||
-            !DataManager.Instance.RuneDatabase.TryGet(runeId, out RuneData runeData) ||
-            runeData == null)
-        {
-            HidePassiveHoverInfo();
-            return;
-        }
-
-        string name = NormalizeHoverInfoLine(GameDataLocalization.RuneName(runeData));
-        string details = NormalizeHoverInfoLine(GameDataLocalization.RuneEffectDescription(runeData));
-
-        passiveText.text = name + "\n" + details;
-        ShowPassiveHoverInfoWithFade();
     }
 
     private void ShowRelicHoverInfo(string relicId)
@@ -4693,41 +4222,34 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
     private void RefreshItemButton()
     {
-        ActiveRelicAvailability availability = GetActiveRelicAvailability();
-        bool hasRelic = availability != null && availability.RelicData != null;
-        bool canUse = hasRelic && availability.CanUse && availability.RemainingUses > 0;
-
+        // Party consumables use BattleConsumablePanelUI. Keep the legacy slot disabled.
         if (itemButton != null)
         {
-            itemButton.interactable = canUse;
+            itemButton.interactable = false;
         }
 
         if (itemIconImage != null)
         {
-            Sprite relicIcon = ResolveRelicIcon(availability?.RelicId);
-            itemIconImage.sprite = relicIcon;
-            itemIconImage.enabled = relicIcon != null;
+            itemIconImage.sprite = null;
+            itemIconImage.enabled = false;
             itemIconImage.preserveAspect = true;
         }
 
         if (itemValueText != null)
         {
-            int remaining = hasRelic ? Mathf.Max(0, availability.RemainingUses) : 0;
-            int maxUses = hasRelic ? Mathf.Max(0, availability.MaxUses) : 0;
-            itemValueText.text = $"{remaining}/{maxUses}";
+            itemValueText.text = "0/0";
         }
 
-        ApplyItemButtonEquippedVisual(hasRelic, canUse);
+        ApplyEmptyItemButtonVisual();
         ConfigureButtonHover(
             itemButton,
             null,
             "Back2",
             null,
-            BattleCharacterSkillLineFeedbackMode.PersistentExternal,
-            () => activeRelicTargetingController != null && activeRelicTargetingController.IsTargeting);
+            BattleCharacterSkillLineFeedbackMode.PersistentExternal);
     }
 
-    private void ApplyItemButtonEquippedVisual(bool hasActiveRelic, bool canUse)
+    private void ApplyEmptyItemButtonVisual()
     {
         // 실제 프리팹 구조: Active/Compound/{Back, Icon, Compound, Line, Key}
         // 인스펙터 연결 없이 이름으로 자동 탐색합니다.
@@ -4746,39 +4268,10 @@ public class BattleCharacterPanelUI : MonoBehaviour
         CaptureSkillSlotOriginalColor(itemIconImage);
         CaptureSkillSlotOriginalColor(itemValueText);
 
-        if (!hasActiveRelic)
-        {
-            RestoreSkillSlotOriginalRgb(backgroundImage);
-            SetImageRgbPreserveAlpha(lineImage, 0x77, 0x77, 0x77);
-            SetImageRgbPreserveAlpha(itemIconImage, 0x77, 0x77, 0x77);
-            SetTextRgbPreserveAlpha(itemValueText, 0x77, 0x77, 0x77);
-            return;
-        }
-
         RestoreSkillSlotOriginalRgb(backgroundImage);
-        if (canUse)
-            RestoreSkillSlotOriginalRgb(itemValueText);
-        else
-            SetTextRgbPreserveAlpha(itemValueText, 0x77, 0x77, 0x77);
-        SetImageRgbPreserveAlpha(lineImage, 0xA9, 0xB1, 0xBE);
-        SetImageRgbPreserveAlpha(
-            itemIconImage,
-            canUse ? (byte)0xFF : (byte)0x77,
-            canUse ? (byte)0xFF : (byte)0x77,
-            canUse ? (byte)0xFF : (byte)0x77);
-    }
-
-    private ActiveRelicAvailability GetActiveRelicAvailability()
-    {
-        if (boundRuntime == null ||
-            DataManager.Instance == null ||
-            DataManager.Instance.CompoundDatabase == null)
-        {
-            return null;
-        }
-
-        activeRelicService ??= new ActiveRelicService(DataManager.Instance.CompoundDatabase);
-        return activeRelicService.GetAvailability(boundRuntime);
+        SetImageRgbPreserveAlpha(lineImage, 0x77, 0x77, 0x77);
+        SetImageRgbPreserveAlpha(itemIconImage, 0x77, 0x77, 0x77);
+        SetTextRgbPreserveAlpha(itemValueText, 0x77, 0x77, 0x77);
     }
 
     private static SkillMasterData ResolveSkillData(string skillId)
@@ -4811,20 +4304,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
             : null;
     }
 
-    private static Sprite ResolveRelicIcon(string relicId)
-    {
-        if (string.IsNullOrWhiteSpace(relicId) ||
-            DataManager.Instance == null ||
-            DataManager.Instance.RelicIconDatabase == null)
-        {
-            return null;
-        }
-
-        return DataManager.Instance.RelicIconDatabase.TryGetIcon(relicId, out Sprite icon)
-            ? icon
-            : null;
-    }
-
     private void EnsureMoveAndItemButtonHoverEffects()
     {
         ConfigureButtonHover(
@@ -4838,8 +4317,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
             null,
             "Back2",
             null,
-            BattleCharacterSkillLineFeedbackMode.PersistentExternal,
-            () => activeRelicTargetingController != null && activeRelicTargetingController.IsTargeting);
+            BattleCharacterSkillLineFeedbackMode.PersistentExternal);
 
         ConfigureButtonHover(
             flipButton,
@@ -4868,8 +4346,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         string normalBackgroundName,
         string hoverBackgroundName,
         SkillMasterData previewSkillData,
-        BattleCharacterSkillLineFeedbackMode lineFeedbackMode = BattleCharacterSkillLineFeedbackMode.AutoSkill,
-        Func<bool> persistentSelectionProvider = null)
+        BattleCharacterSkillLineFeedbackMode lineFeedbackMode = BattleCharacterSkillLineFeedbackMode.AutoSkill)
     {
         if (button == null)
             return;
@@ -4883,7 +4360,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Image normalBackground = FindChildImage(button.transform, normalBackgroundName);
         Image hoverBackground = FindChildImage(button.transform, hoverBackgroundName);
 
-        // Only Compound uses the simple action TooltipUI.
+        // Clear any previous equipment tooltip when entering the disabled item slot.
         bool isCompound = button == itemButton;
         hover.Configure(
             normalBackground,
@@ -4895,13 +4372,13 @@ public class BattleCharacterPanelUI : MonoBehaviour
             {
                 if (!isCompound) return;
                 equipmentTooltipAnchor = button.GetComponent<RectTransform>();
-                ShowActionButtonTooltip(2);
+                HideEquipmentTooltip();
             },
             isCompound ? (Action)HideEquipmentTooltip : null
         );
 
         hover.AllowDisabledHover = button == cancelButton || button == moveButton || button == flipButton;
-        hover.SetLineFeedbackMode(lineFeedbackMode, persistentSelectionProvider);
+        hover.SetLineFeedbackMode(lineFeedbackMode);
     }
 
     private static Image FindChildImage(Transform root, string childName)
@@ -4947,18 +4424,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (source == null)
             source = button.gameObject.AddComponent<BattleCharacterSkillDragSource>();
         source.Configure(this, displaySlotIndex, icon);
-    }
-
-    private void ConfigureTimelineFacingFlipDragSource(Button button, Image icon)
-    {
-        if (button == null)
-            return;
-
-        BattleCharacterSkillDragSource source =
-            button.GetComponent<BattleCharacterSkillDragSource>();
-        if (source == null)
-            source = button.gameObject.AddComponent<BattleCharacterSkillDragSource>();
-        source.ConfigureFacingFlip(this, icon);
     }
 
     public bool TryBeginTimelineSkillDrag(
@@ -5325,7 +4790,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         if (showingRewardBag) return;
         itemButton?.GetComponent<BattleCharacterSkillHoverUI>()?.ShowClickSelectionFeedback();
-        UseActiveRelicDirectly();
+        HandleUnavailableItemClick();
     }
 
     private void OnSkill01Clicked() => UseSkillSlot(0, skill01Button);
@@ -5412,7 +4877,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         battleTimelineController.RefocusCurrentSelectedCharacterWhenInputReady();
     }
 
-    private void UseActiveRelicDirectly()
+    private void HandleUnavailableItemClick()
     {
         if (boundRuntime == null)
         {
@@ -5427,39 +4892,9 @@ public class BattleCharacterPanelUI : MonoBehaviour
             return;
         }
 
-        ActiveRelicAvailability availability = GetActiveRelicAvailability();
-        if (availability == null || !availability.CanUse)
-        {
-            ShowBattleWarning(availability != null
-                ? availability.Message
-                : GameLocalization.Get(LocalizationKeys.Warning.RelicUnavailableNow));
-            RefreshItemButton();
-            return;
-        }
-
-        EnsureBattleTimelineController();
-        battleTimelineController?.CancelSkillReservationPreviewFromSkillList(boundRuntime);
-
-        if (!availability.RequiresTarget)
-        {
-            ActiveRelicUseResult result = activeRelicService.TryUseImmediate(boundRuntime);
-            if (!result.Succeeded)
-                ShowBattleWarning(result.Message);
-
-            Refresh();
-            return;
-        }
-
-        EnsureActiveRelicTargetingController();
-        if (activeRelicTargetingController == null ||
-            !activeRelicTargetingController.BeginTargeting(
-                activeRelicService,
-                boundRuntime,
-                availability,
-                Refresh))
-        {
-            ShowBattleWarning(GameLocalization.Get(LocalizationKeys.Warning.TargetSelectionUnavailable));
-        }
+        if (DataManager.Instance == null || DataManager.Instance.CompoundDatabase == null)
+            ShowBattleWarning(GameLocalization.Get(LocalizationKeys.Warning.RelicUnavailableNow));
+        RefreshItemButton();
     }
 
     private void EnsureBattleTimelineController()
@@ -5472,15 +4907,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
     {
         if (turnExecutor == null)
             turnExecutor = FindFirstObjectByType<BattleTurnExecutor>(FindObjectsInactive.Include);
-    }
-
-    private void EnsureActiveRelicTargetingController()
-    {
-        if (activeRelicTargetingController == null)
-            activeRelicTargetingController = FindFirstObjectByType<ActiveRelicTargetingController>(FindObjectsInactive.Include);
-
-        if (activeRelicTargetingController == null)
-            activeRelicTargetingController = gameObject.AddComponent<ActiveRelicTargetingController>();
     }
 
     private static void ShowBattleWarning(string message)
@@ -6015,24 +5441,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         if (itemValueText != null)
             itemValueText.text = "0/0";
 
-        ApplyItemButtonEquippedVisual(false, false);
-    }
-
-    private void EnsureSkillDetailsNumericInteraction()
-    {
-        if (skillInfoDetailsText == null)
-            return;
-
-        skillInfoDetailsText.richText = true;
-        skillInfoDetailsText.raycastTarget = true;
-
-        skillDetailsNumericLinkHandler = skillInfoDetailsText.GetComponent<SkillDetailNumericLinkHandler>();
-        if (skillDetailsNumericLinkHandler == null)
-            skillDetailsNumericLinkHandler = skillInfoDetailsText.gameObject.AddComponent<SkillDetailNumericLinkHandler>();
-
-        skillDetailsNumericLinkHandler.Configure(
-            skillInfoDetailsText,
-            HandleSkillDetailsHoveredLinkChanged);
+        ApplyEmptyItemButtonVisual();
     }
 
     private void HandleSkillDetailsHoveredLinkChanged(string linkId)
@@ -6272,78 +5681,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         return back != null ? back as RectTransform : skillTooltipRectTransform;
     }
 
-    private bool IsPointerOverSkillTooltip()
-    {
-        RectTransform back = GetSkillTooltipBackRect();
-        if (back == null || !back.gameObject.activeInHierarchy)
-            return false;
-        Canvas canvas = back.GetComponentInParent<Canvas>();
-        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        return RectTransformUtility.RectangleContainsScreenPoint(back, GamepadNavigationRouter.HoverScreenPosition, camera);
-    }
-
-    // 두 UI 사이의 빈 공간 중 직접 연결되는 부분만 통과 영역으로 허용합니다.
-    // 타이머 대신 실제 커서 위치를 검사하므로 다른 방향으로 나가면 즉시 닫힙니다.
-    private static bool IsPointerInsideTooltipBridge(RectTransform source, RectTransform target, Vector2 pointer)
-    {
-        Rect a = GetRectOnScreen(source);
-        Rect b = GetRectOnScreen(target);
-        if (a.width <= 0f || a.height <= 0f || b.width <= 0f || b.height <= 0f)
-            return false;
-
-        Vector2 p0, p1, p2, p3;
-        if (a.xMax <= b.xMin)
-        {
-            p0 = new Vector2(a.xMax, a.yMin); p1 = new Vector2(a.xMax, a.yMax);
-            p2 = new Vector2(b.xMin, b.yMax); p3 = new Vector2(b.xMin, b.yMin);
-        }
-        else if (b.xMax <= a.xMin)
-        {
-            p0 = new Vector2(b.xMax, b.yMin); p1 = new Vector2(b.xMax, b.yMax);
-            p2 = new Vector2(a.xMin, a.yMax); p3 = new Vector2(a.xMin, a.yMin);
-        }
-        else if (a.yMax <= b.yMin)
-        {
-            p0 = new Vector2(a.xMin, a.yMax); p1 = new Vector2(a.xMax, a.yMax);
-            p2 = new Vector2(b.xMax, b.yMin); p3 = new Vector2(b.xMin, b.yMin);
-        }
-        else if (b.yMax <= a.yMin)
-        {
-            p0 = new Vector2(b.xMin, b.yMax); p1 = new Vector2(b.xMax, b.yMax);
-            p2 = new Vector2(a.xMax, a.yMin); p3 = new Vector2(a.xMin, a.yMin);
-        }
-        else
-        {
-            return false; // 겹치는 경우 두 Rect 자체로 판정합니다.
-        }
-        return PointInTriangle(pointer, p0, p1, p2) || PointInTriangle(pointer, p0, p2, p3);
-    }
-
-    private static Rect GetRectOnScreen(RectTransform rect)
-    {
-        Canvas canvas = rect.GetComponentInParent<Canvas>();
-        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        Vector3[] corners = new Vector3[4];
-        rect.GetWorldCorners(corners);
-        Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
-        Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
-        for (int i = 0; i < corners.Length; i++)
-        {
-            Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, corners[i]);
-            min = Vector2.Min(min, point);
-            max = Vector2.Max(max, point);
-        }
-        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-    }
-
-    private static bool PointInTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
-    {
-        float ab = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
-        float bc = (c.x - b.x) * (p.y - b.y) - (c.y - b.y) * (p.x - b.x);
-        float ca = (a.x - c.x) * (p.y - c.y) - (a.y - c.y) * (p.x - c.x);
-        return (ab >= 0f && bc >= 0f && ca >= 0f) || (ab <= 0f && bc <= 0f && ca <= 0f);
-    }
-
     private bool IsPointerOverSkillTooltipSource()
     {
         RectTransform source = GetSkillTooltipSourceRect();
@@ -6360,75 +5697,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         Canvas canvas = source.GetComponentInParent<Canvas>();
         Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
         return RectTransformUtility.RectangleContainsScreenPoint(source, GamepadNavigationRouter.HoverScreenPosition, camera);
-    }
-
-    // Each effect link is anchored to its own rendered text and icon, not the whole panel.
-    private Vector2 GetSkillDetailEffectTooltipScreenPosition(int linkIndex)
-    {
-        TMP_Text text = skillTooltipDetailText;
-        if (text == null)
-            return GamepadNavigationRouter.HoverScreenPosition;
-
-        LocaleTMPFontGuard.Prepare(text);
-        text.ForceMeshUpdate();
-        TMP_TextInfo info = text.textInfo;
-        if (linkIndex < 0 || linkIndex >= info.linkCount)
-            return GamepadNavigationRouter.HoverScreenPosition;
-
-        TMP_LinkInfo link = info.linkInfo[linkIndex];
-        float right = float.NegativeInfinity;
-        float top = float.NegativeInfinity;
-        float bottom = float.PositiveInfinity;
-        for (int i = link.linkTextfirstCharacterIndex;
-             i < link.linkTextfirstCharacterIndex + link.linkTextLength && i < info.characterCount; i++)
-        {
-            TMP_CharacterInfo ch = info.characterInfo[i];
-            right = Mathf.Max(right, ch.topRight.x);
-            top = Mathf.Max(top, ch.ascender);
-            bottom = Mathf.Min(bottom, ch.descender);
-        }
-
-        // The icon is a separate UI Image, positioned by SkillEffectInlineIconRenderer.
-        string iconName = "EffectIcon_" + link.GetLinkID().Substring("effecticon:".Length);
-        RectTransform iconRect = FindSkillDetailEffectIcon(iconName);
-        if (iconRect != null)
-        {
-            Vector3[] corners = new Vector3[4];
-            iconRect.GetWorldCorners(corners);
-            for (int i = 0; i < corners.Length; i++)
-            {
-                Vector3 local = text.rectTransform.InverseTransformPoint(corners[i]);
-                right = Mathf.Max(right, local.x);
-                top = Mathf.Max(top, local.y);
-                bottom = Mathf.Min(bottom, local.y);
-            }
-        }
-
-        if (float.IsNegativeInfinity(right))
-            return GamepadNavigationRouter.HoverScreenPosition;
-
-        Canvas canvas = text.canvas;
-        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
-            ? (canvas.worldCamera != null ? canvas.worldCamera : Camera.main) : null;
-        // Convert the actual effect boundary into screen coordinates first.
-        // Applying a UI-space offset here would scale it by the Detail text canvas,
-        // which can differ from the status tooltip canvas after resolution changes.
-        Vector3 localAnchor = new Vector3(right, (top + bottom) * 0.5f, 0f);
-        return RectTransformUtility.WorldToScreenPoint(camera, text.rectTransform.TransformPoint(localAnchor));
-    }
-
-    private RectTransform FindSkillDetailEffectIcon(string iconName)
-    {
-        if (skillTooltipDetailText == null)
-            return null;
-        RectTransform root = skillTooltipDetailText.rectTransform;
-        for (int i = 0; i < root.childCount; i++)
-        {
-            Transform child = root.GetChild(i);
-            if (child.name == iconName)
-                return child as RectTransform;
-        }
-        return null;
     }
 
     private string activeSkillEffectSignature;
@@ -6870,7 +6138,7 @@ public class BattleCharacterPanelUI : MonoBehaviour
         RefreshActionButtonLabels();
         if (isEquipmentTooltipVisible && equipmentTooltipAnchor != null &&
             itemButton != null && equipmentTooltipAnchor == itemButton.GetComponent<RectTransform>())
-            ShowActionButtonTooltip(2);
+            HideEquipmentTooltip();
 
         if (displayedSkillInfoData == null)
             return;
@@ -7281,125 +6549,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         image.preserveAspect = true;
     }
 
-    private void RefreshAnimatedStats(
-        int targetHp,
-        int maxHp,
-        int targetCost,
-        int maxCost,
-        int targetArmor,
-        int targetRecovery,
-        int targetResource,
-        int maxResource)
-    {
-        if (!hasDisplayedStats)
-        {
-            StopNumberChangeCoroutine();
-            displayedHp = targetHp;
-            displayedCost = targetCost;
-            displayedArmor = targetArmor;
-            displayedRecovery = targetRecovery;
-            displayedResource = targetResource;
-            hasDisplayedStats = true;
-            ApplyDisplayedStats(maxHp, maxCost, maxResource);
-            return;
-        }
-
-        bool unchanged = displayedHp == targetHp &&
-                         displayedCost == targetCost &&
-                         displayedArmor == targetArmor &&
-                         displayedRecovery == targetRecovery &&
-                         displayedResource == targetResource;
-
-        if (unchanged)
-        {
-            StopNumberChangeCoroutine();
-            ApplyDisplayedStats(maxHp, maxCost, maxResource);
-            return;
-        }
-
-        StopNumberChangeCoroutine();
-        numberChangeCoroutine = StartCoroutine(
-            AnimateNumberChanges(
-                targetHp,
-                maxHp,
-                targetCost,
-                maxCost,
-                targetArmor,
-                targetRecovery,
-                targetResource,
-                maxResource
-            )
-        );
-    }
-
-    private IEnumerator AnimateNumberChanges(
-        int targetHp,
-        int maxHp,
-        int targetCost,
-        int maxCost,
-        int targetArmor,
-        int targetRecovery,
-        int targetResource,
-        int maxResource)
-    {
-        int startHp = displayedHp;
-        int startCost = displayedCost;
-        int startArmor = displayedArmor;
-        int startRecovery = displayedRecovery;
-        int startResource = displayedResource;
-
-        if (numberChangeDuration <= 0f)
-        {
-            displayedHp = targetHp;
-            displayedCost = targetCost;
-            displayedArmor = targetArmor;
-            displayedRecovery = targetRecovery;
-            displayedResource = targetResource;
-            ApplyDisplayedStats(maxHp, maxCost, maxResource);
-            numberChangeCoroutine = null;
-            yield break;
-        }
-
-        float elapsed = 0f;
-
-        while (elapsed < numberChangeDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float progress = Mathf.Clamp01(elapsed / numberChangeDuration);
-
-            displayedHp = Mathf.RoundToInt(Mathf.Lerp(startHp, targetHp, progress));
-            displayedCost = Mathf.RoundToInt(Mathf.Lerp(startCost, targetCost, progress));
-            displayedArmor = Mathf.RoundToInt(Mathf.Lerp(startArmor, targetArmor, progress));
-            displayedRecovery = Mathf.RoundToInt(Mathf.Lerp(startRecovery, targetRecovery, progress));
-            displayedResource = Mathf.RoundToInt(Mathf.Lerp(startResource, targetResource, progress));
-
-            ApplyDisplayedStats(maxHp, maxCost, maxResource);
-            yield return null;
-        }
-
-        displayedHp = targetHp;
-        displayedCost = targetCost;
-        displayedArmor = targetArmor;
-        displayedRecovery = targetRecovery;
-        displayedResource = targetResource;
-        ApplyDisplayedStats(maxHp, maxCost, maxResource);
-        numberChangeCoroutine = null;
-    }
-
-    private void ApplyDisplayedStats(int maxHp, int maxCost, int maxResource)
-    {
-        RefreshCurrentAndMaxText(hpValueText, displayedHp, maxHp);
-        RefreshCurrentAndMaxText(costValueText, displayedCost, maxCost, false);
-
-        if (armorValueText != null)
-            armorValueText.text = Mathf.Max(0, displayedArmor).ToString();
-
-        if (recoveryValueText != null)
-            recoveryValueText.text = Mathf.Max(0, displayedRecovery).ToString();
-
-        RefreshUniqueResource(maxResource, displayedResource);
-    }
-
     private void StopNumberChangeCoroutine()
     {
         if (numberChangeCoroutine == null)
@@ -7407,58 +6556,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
 
         StopCoroutine(numberChangeCoroutine);
         numberChangeCoroutine = null;
-    }
-
-    private void RefreshUniqueResource(int maxResource, int currentResource)
-    {
-        GameObject[] slots = GetResourceSlots();
-        currentResource = Mathf.Clamp(
-            currentResource,
-            0,
-            Mathf.Max(0, maxResource)
-        );
-
-        bool useThreeSlotLayout = maxResource <= 3;
-
-        for (int i = 0; i < slots.Length; i++)
-        {
-            GameObject slot = slots[i];
-            if (slot == null)
-                continue;
-
-            bool slotVisible = !useThreeSlotLayout || (i >= 1 && i <= 3);
-            slot.SetActive(slotVisible);
-
-            if (!slotVisible)
-                continue;
-
-            int visibleSlotIndex = useThreeSlotLayout ? i - 1 : i;
-            SetChildImageEnabled(slot, visibleSlotIndex < currentResource);
-        }
-    }
-
-    private GameObject[] GetResourceSlots()
-    {
-        return new[]
-        {
-            resource01,
-            resource02,
-            resource03,
-            resource04,
-            resource05
-        };
-    }
-
-    private static void SetChildImageEnabled(GameObject slot, bool enabled)
-    {
-        if (slot == null)
-            return;
-
-        Transform imageTransform = slot.transform.Find("Image");
-        if (imageTransform == null)
-            return;
-
-        imageTransform.gameObject.SetActive(enabled);
     }
 
 
@@ -7670,23 +6767,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         return UniqueResourceRuntimeUtility.GetDisplayCurrent(boundRuntime);
     }
 
-    private static void RefreshCurrentAndMaxText(
-        TMP_Text valueText,
-        int current,
-        int max,
-        bool clampCurrentToMax = true)
-    {
-        if (valueText == null)
-            return;
-
-        max = Mathf.Max(0, max);
-        current = clampCurrentToMax
-            ? Mathf.Clamp(current, 0, max)
-            : Mathf.Max(0, current);
-
-        valueText.text = $"{current}/{max}";
-    }
-
     private void Clear()
     {
         ClearSkillList();
@@ -7694,18 +6774,6 @@ public class BattleCharacterPanelUI : MonoBehaviour
         StopNumberChangeCoroutine();
         hasDisplayedStats = false;
         ResetRuntimeDisplayState();
-    }
-
-    private static void SetStatVisualActive(
-        Image iconImage,
-        TMP_Text valueText,
-        bool active)
-    {
-        if (iconImage != null)
-            iconImage.gameObject.SetActive(active);
-
-        if (valueText != null)
-            valueText.gameObject.SetActive(active);
     }
 
     private static void SetText(TMP_Text target, string value)

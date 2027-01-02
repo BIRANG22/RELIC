@@ -76,13 +76,11 @@ public class BattlePassiveSkillService
 
         if (!ShouldApplyPassive(passiveSkill, runtime))
         {
-            BattleEquipmentEffectService.ApplyPassiveExtras(runtime);
             return;
         }
 
         if (passiveSkill.EffectEntries == null || passiveSkill.EffectEntries.Count == 0)
         {
-            BattleEquipmentEffectService.ApplyPassiveExtras(runtime);
             return;
         }
 
@@ -93,7 +91,6 @@ public class BattlePassiveSkillService
             // Never reapply an opening passive on ordinary turn refreshes.
             if (!initialBattleStart || !appliedBattleStartPassives.Add(key))
             {
-                BattleEquipmentEffectService.ApplyPassiveExtras(runtime);
                 return;
             }
         }
@@ -110,8 +107,6 @@ public class BattlePassiveSkillService
 
             ApplyPassiveEffect(runtime, passiveSkill, entry.EffectId, value, count, battleStartOnly);
         }
-
-        BattleEquipmentEffectService.ApplyPassiveExtras(runtime);
         PassiveApplied?.Invoke(runtime.CharacterId, passiveSkill.SkillId);
     }
 
@@ -355,83 +350,6 @@ public class BattlePassiveSkillService
     }
 
 
-    private static CharacterRuntimeData FindLowestCurrentHpInjuredLivingPartyMember()
-    {
-        if (DataManager.Instance == null ||
-            DataManager.Instance.CharacterRuntimeStore == null)
-        {
-            return null;
-        }
-
-        CharacterRuntimeData best = null;
-        int bestCurrentHp = int.MaxValue;
-        HashSet<string> addedIds = new(System.StringComparer.Ordinal);
-        PartyRuntimeStore partyStore = DataManager.Instance.PartyRuntimeStore;
-
-        if (partyStore != null)
-        {
-            for (int i = 0; i < partyStore.MaxPartyCountValue; i++)
-            {
-                string characterId = partyStore.GetCharacterId(i);
-
-                if (string.IsNullOrWhiteSpace(characterId))
-                    continue;
-
-                characterId = characterId.Trim();
-
-                if (!addedIds.Add(characterId))
-                    continue;
-
-                if (!DataManager.Instance.CharacterRuntimeStore.TryGet(
-                        characterId,
-                        out CharacterRuntimeData candidate) ||
-                    candidate == null ||
-                    candidate.IsDead ||
-                    candidate.MaxHP <= 0 ||
-                    candidate.CurrentHP >= candidate.MaxHP)
-                {
-                    continue;
-                }
-
-                if (best == null || candidate.CurrentHP < bestCurrentHp)
-                {
-                    best = candidate;
-                    bestCurrentHp = candidate.CurrentHP;
-                }
-            }
-        }
-
-        if (best != null)
-            return best;
-
-        IReadOnlyDictionary<string, CharacterRuntimeData> allCharacters =
-            DataManager.Instance.CharacterRuntimeStore.GetAll();
-
-        if (allCharacters == null)
-            return null;
-
-        foreach (KeyValuePair<string, CharacterRuntimeData> pair in allCharacters)
-        {
-            CharacterRuntimeData candidate = pair.Value;
-
-            if (candidate == null ||
-                candidate.IsDead ||
-                candidate.MaxHP <= 0 ||
-                candidate.CurrentHP >= candidate.MaxHP)
-            {
-                continue;
-            }
-
-            if (best == null || candidate.CurrentHP < bestCurrentHp)
-            {
-                best = candidate;
-                bestCurrentHp = candidate.CurrentHP;
-            }
-        }
-
-        return best;
-    }
-
     private static BattleCharacter FindBattleCharacter(CharacterRuntimeData runtime)
     {
         if (runtime == null)
@@ -456,77 +374,6 @@ public class BattlePassiveSkillService
         }
 
         return null;
-    }
-
-    private static CharacterRuntimeData FindLowestCurrentHpLivingPartyMember()
-    {
-        if (DataManager.Instance == null ||
-            DataManager.Instance.CharacterRuntimeStore == null)
-        {
-            return null;
-        }
-
-        CharacterRuntimeData best = null;
-        int bestCurrentHp = int.MaxValue;
-        HashSet<string> addedIds = new(System.StringComparer.Ordinal);
-        PartyRuntimeStore partyStore = DataManager.Instance.PartyRuntimeStore;
-
-        if (partyStore != null)
-        {
-            for (int i = 0; i < partyStore.MaxPartyCountValue; i++)
-            {
-                string characterId = partyStore.GetCharacterId(i);
-
-                if (string.IsNullOrWhiteSpace(characterId))
-                    continue;
-
-                characterId = characterId.Trim();
-
-                if (!addedIds.Add(characterId))
-                    continue;
-
-                if (!DataManager.Instance.CharacterRuntimeStore.TryGet(
-                        characterId,
-                        out CharacterRuntimeData candidate) ||
-                    candidate == null ||
-                    candidate.IsDead ||
-                    candidate.MaxHP <= 0)
-                {
-                    continue;
-                }
-
-                if (best == null || candidate.CurrentHP < bestCurrentHp)
-                {
-                    best = candidate;
-                    bestCurrentHp = candidate.CurrentHP;
-                }
-            }
-        }
-
-        if (best != null)
-            return best;
-
-        IReadOnlyDictionary<string, CharacterRuntimeData> allCharacters =
-            DataManager.Instance.CharacterRuntimeStore.GetAll();
-
-        if (allCharacters == null)
-            return null;
-
-        foreach (KeyValuePair<string, CharacterRuntimeData> pair in allCharacters)
-        {
-            CharacterRuntimeData candidate = pair.Value;
-
-            if (candidate == null || candidate.IsDead || candidate.MaxHP <= 0)
-                continue;
-
-            if (best == null || candidate.CurrentHP < bestCurrentHp)
-            {
-                best = candidate;
-                bestCurrentHp = candidate.CurrentHP;
-            }
-        }
-
-        return best;
     }
 
     private static SkillMasterData GetPassiveSkill(CharacterRuntimeData runtime)

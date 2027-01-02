@@ -60,7 +60,6 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private Vector3 originalScale = Vector3.one;
     private bool isScaleCached;
     private Coroutine hoverScaleCoroutine;
-    private int shownInfoVersion = -1;
     private bool isPointerInside;
     private Color originalIconColor = Color.white;
     private bool isIconColorCached;
@@ -527,7 +526,6 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (currentRuneData == null)
             return;
 
-        owner.ShowRuneInfo(currentRuneData);
         owner.TrySelectRuneIcon(currentRuneData, isLocked, requiredLevel);
     }
 
@@ -540,9 +538,7 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
         RefreshUnlockHoverState();
         SetBackHoverState(true);
-        ShowCurrentRuneInfo();
         owner?.ShowRuneTooltip(currentRuneData, transform as RectTransform);
-        shownInfoVersion = LobbyInfoHoverState.CurrentVersion;
         StartHoverScaleEffect();
 
         // 호버 과정의 다른 UI 갱신이 끝난 뒤 마지막으로 가격을 확정합니다.
@@ -563,12 +559,6 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         StopHoverScaleEffect(!isEquipped);
         owner?.HideRuneTooltip(transform as RectTransform);
 
-        // 프리뷰에서는 호버가 끝나면 기본 안내 정보로 돌아갑니다.
-        // 룬 세팅에서는 마지막으로 확인한 정보를 유지합니다.
-        if (owner != null && owner.ShouldClearInfoOnHoverExit && shownInfoVersion >= 0)
-            owner.ClearRuneInfoFromHover(shownInfoVersion);
-
-        shownInfoVersion = -1;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -599,20 +589,12 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     public void OnSelect(BaseEventData eventData)
     {
-        ShowCurrentRuneInfo();
+        // Keep the selection handler so EventSystem focus and deselection stay paired.
     }
 
     public void OnDeselect(BaseEventData eventData)
     {
         owner?.HandleRuneIconDeselected(this);
-    }
-
-    private void ShowCurrentRuneInfo()
-    {
-        if (owner == null || currentRuneData == null)
-            return;
-
-        owner.ShowRuneInfo(currentRuneData);
     }
 
     private void CacheOriginalScale()
@@ -722,12 +704,6 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         isIconColorCached = true;
     }
 
-    private bool IsRuneNumberInRange(string runeId, int min, int max)
-    {
-        int runeNumber = GetTrailingNumber(runeId);
-        return runeNumber >= min && runeNumber <= max;
-    }
-
     private int GetTrailingNumber(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -752,14 +728,6 @@ public class RuneIconButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             return number;
 
         return -1;
-    }
-
-    private Color ParseColorOrWhite(string hex)
-    {
-        if (ColorUtility.TryParseHtmlString(hex, out Color color))
-            return color;
-
-        return Color.white;
     }
 
     private Sprite GetRuneIcon(RuneData runeData)

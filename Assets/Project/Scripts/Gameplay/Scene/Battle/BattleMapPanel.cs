@@ -250,49 +250,10 @@ public class BattleMapPanel : MonoBehaviour
             return;
         }
 
-        mapViewSpawner.Spawn(runtime.GeneratedNodes, OnNodeClicked, OnNodeHovered, OnNodeHoverExited);
+        mapViewSpawner.Spawn(runtime.GeneratedNodes, OnNodeClicked);
 
         // Map의 가로 위치와 폭은 MapViewSpawner가 단독으로 관리합니다.
         // BattleMapPanel에서는 ScrollRect content 위치를 다시 계산하지 않습니다.
-    }
-    private List<GeneratedMapNodeData> FindClickableNextNodes()
-    {
-        List<GeneratedMapNodeData> result = new();
-
-        if (runtime == null || runtime.GeneratedNodes == null)
-            return result;
-
-        for (int i = 0; i < runtime.GeneratedNodes.Count; i++)
-        {
-            GeneratedMapNodeData node = runtime.GeneratedNodes[i];
-
-            if (node == null)
-                continue;
-
-            if (MapRuntimeProgressUtility.IsNodeClickableFromCurrentProgress(runtime, node))
-                result.Add(node);
-        }
-
-        return result;
-    }
-
-    private GeneratedMapNodeData FindNodeByIndex(int nodeIndex)
-    {
-        if (runtime == null || runtime.GeneratedNodes == null)
-            return null;
-
-        for (int i = 0; i < runtime.GeneratedNodes.Count; i++)
-        {
-            GeneratedMapNodeData node = runtime.GeneratedNodes[i];
-
-            if (node == null)
-                continue;
-
-            if (node.NodeIndex == nodeIndex)
-                return node;
-        }
-
-        return null;
     }
     private void OnNodeClicked(GeneratedMapNodeData nodeData)
     {
@@ -378,16 +339,6 @@ public class BattleMapPanel : MonoBehaviour
     {
         if (nodeInfoPresenter == null)
             nodeInfoPresenter = GetComponentInChildren<BattleMapNodeInfoPresenter>(true);
-    }
-
-    private void OnNodeHovered(GeneratedMapNodeData node, Sprite icon)
-    {
-        nodeInfoPresenter?.Show(node, icon);
-    }
-
-    private void OnNodeHoverExited()
-    {
-        // 최근에 호버한 노드 정보를 그대로 유지합니다.
     }
 
     private void ShowCurrentNodeInfo()

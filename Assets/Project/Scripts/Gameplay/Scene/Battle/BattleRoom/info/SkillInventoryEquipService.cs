@@ -47,7 +47,6 @@ public class SkillInventoryEquipService
             return false;
 
         skillId = skillId.Trim();
-        EnsureInventory();
         EnsureEquippedSkillArray(character);
 
         if (!HasInventorySkill(skillId))
@@ -96,7 +95,6 @@ public class SkillInventoryEquipService
         if (!IsFreeSkillSlotIndex(equippedSkillIndex))
             return false;
 
-        EnsureInventory();
         EnsureEquippedSkillArray(character);
 
         string skillId = character.EquippedSkillIds[equippedSkillIndex];
@@ -161,11 +159,6 @@ public class SkillInventoryEquipService
         return skillResolver(skillId.Trim());
     }
 
-    private void EnsureInventory()
-    {
-        // Runtime stores normalize the injected list before constructing this service.
-    }
-
     private bool HasInventorySkill(string skillId)
     {
         if (skillInventoryIds == null || string.IsNullOrWhiteSpace(skillId))
@@ -192,7 +185,6 @@ public class SkillInventoryEquipService
         if (skillInventoryIds == null || string.IsNullOrWhiteSpace(skillId))
             return;
 
-        EnsureInventory();
 
         skillId = skillId.Trim();
 

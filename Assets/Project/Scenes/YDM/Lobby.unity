@@ -704,7 +704,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -3035,7 +3034,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -5459,7 +5457,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -6522,7 +6519,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -6584,9 +6580,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &177066972
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7048,7 +7041,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -9848,7 +9840,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -9910,9 +9901,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &234256142
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11793,9 +11781,7 @@ MonoBehaviour:
   skillArea: {fileID: 2098004791}
   runeArea: {fileID: 358065591}
   characterSettingController: {fileID: 0}
-  playSkillRuneKeyboardHoverSfx: 1
   skillRuneKeyboardHoverSfx: 6
-  skillRuneKeyboardHoverSfxVolume: 1
   backKey: 27
   partySlot0Key: 49
   partySlot1Key: 50
@@ -12813,7 +12799,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -18426,9 +18411,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &443209982
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18531,7 +18513,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -22577,7 +22558,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -39674,7 +39654,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -42377,7 +42356,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -42439,9 +42417,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &747892918
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49739,7 +49714,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -49801,9 +49775,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &809985047
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50860,7 +50831,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -50922,9 +50892,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &835046381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52101,7 +52068,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -57040,7 +57006,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -81142,7 +81107,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -82884,7 +82848,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -82946,9 +82909,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &1395102224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -83114,9 +83074,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &1395517688
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -83219,7 +83176,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -83443,7 +83399,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -83505,9 +83460,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &1400447856
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91181,7 +91133,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -93367,7 +93318,6 @@ MonoBehaviour:
   tooltipOffset: {x: -25, y: 35}
   tooltipFadeIn: 0.12
   tooltipFadeOut: 0.05
-  alwaysShowInLobby: 0
   autoOpenOnReady: 1
   noDifficultyIcon: {fileID: 21300000, guid: adc9e615648417147b56f37b39067431, type: 3}
   noDifficultyIconColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
@@ -104509,7 +104459,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -108235,7 +108184,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -117520,7 +117468,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -118316,19 +118263,11 @@ MonoBehaviour:
   skillButton: {fileID: 0}
   runeButton: {fileID: 0}
   tabNormalColor: {r: 0.40000004, g: 0.40000004, b: 0.40000004, a: 1}
-  tabSelectedColor: {r: 1, g: 1, b: 1, a: 1}
   skillAreaBackGround: {fileID: 0}
   skillSettingPanelRect: {fileID: 0}
   runeAreaBackGround: {fileID: 0}
   runeSettingPanelRect: {fileID: 1943513969}
-  areaMoveDuration: 0.25
   tabTransitionSfxVolume: 0.8
-  tabHoverScale: 1.08
-  tabBreathMaxScale: 1.12
-  tabSelectedScale: 1.2
-  tabScaleInDuration: 0.12
-  tabScaleOutDuration: 0.1
-  tabBreathSpeed: 3.5
   infoArea: {fileID: 0}
   warningUI: {fileID: 0}
   characterSettingFadeDuration: 0.18
@@ -125864,7 +125803,6 @@ MonoBehaviour:
   buyButton: {fileID: 0}
   buyPriceText: {fileID: 0}
   emptyBuyPriceText: 
-  buyButtonInactiveColor: {r: 0.35, g: 0.35, b: 0.35, a: 1}
   buyButtonReadyColor: {r: 1, g: 1, b: 1, a: 1}
   warningUI: {fileID: 0}
   runeTooltipPrefab: {fileID: 7784923815224460431, guid: a374b2ba1caf8ee4e9a6d7e8a9b727d9, type: 3}
@@ -139284,9 +139222,6 @@ MonoBehaviour:
   - BorderImg1
   - BorderImg2
   remoteViewedCharacterAlpha: 0.45
-  viewedCharacterRotationZ: -10
-  viewedCharacterScale: 1.2
-  viewedCharacterTransitionDuration: 0.2
 --- !u!114 &2030413774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139389,7 +139324,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -141558,7 +141492,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -144937,21 +144870,11 @@ MonoBehaviour:
   descriptionUniqueColor: {r: 0.9254902, g: 0.41568628, b: 0.42352942, a: 1}
   purchaseTransferStartSoundId: effect_get
   purchaseTransferStartSoundVolume: 0.5
-  purchaseBounceOffset: {x: 180, y: 120}
-  purchaseBounceDuration: 0.18
-  ringFlyDuration: 0.42
-  purchaseTransferStartScale: 2.5
   purchaseTransferEndScale: 0.72
   purchaseTransferEffectTexture: {fileID: 2800000, guid: f416ed12a9deb6f40ac52e708154fa95, type: 3}
-  purchaseTransferEffectSize: {x: 60, y: 60}
   equipEffectTarget: {fileID: 999125862}
   screenSpaceTransferEffectPrefab: {fileID: 100003, guid: 13aa06f0ee8b40e2898db21ebcf3990e, type: 3}
   purchaseTransferUiTarget: {fileID: 381260000000000002}
-  trailSpawnInterval: 0.025
-  trailLifetime: 0.18
-  trailStartScale: 0.78
-  trailEndScale: 0.2
-  trailStartAlpha: 0.48
 --- !u!114 &2200000505
 MonoBehaviour:
   m_ObjectHideFlags: 0

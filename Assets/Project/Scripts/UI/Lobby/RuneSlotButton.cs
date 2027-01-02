@@ -50,7 +50,6 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private Color rootImageOriginalColor = Color.black;
     private bool isRootImageColorCached;
     private bool isNormalBorderColorCached;
-    private int shownInfoVersion = -1;
     private bool isPointerInside;
     private Color originalBackColor = Color.white;
     private bool isBackColorCached;
@@ -138,9 +137,7 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         if (owner != null)
         {
-            owner.ShowRuneSlotInfo(slotIndex, equippedRune, isLocked);
             owner.ShowRuneTooltip(equippedRune, transform as RectTransform);
-            shownInfoVersion = LobbyInfoHoverState.CurrentVersion;
         }
     }
 
@@ -154,14 +151,7 @@ public class RuneSlotButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             isPointerInside = false;
         }
 
-        // 프리뷰에서는 기본 안내 정보로 돌아가고,
-        // 룬 세팅에서는 마지막으로 확인한 정보를 유지합니다.
         owner?.HideRuneTooltip(transform as RectTransform);
-
-        if (owner != null && owner.ShouldClearInfoOnHoverExit && shownInfoVersion >= 0)
-            owner.ClearRuneInfoFromHover(shownInfoVersion);
-
-        shownInfoVersion = -1;
     }
 
     public void Execute()

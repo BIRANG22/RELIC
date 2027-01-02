@@ -128,13 +128,6 @@ public class BattleRewardPanelUI : MonoBehaviour
                 0f, true, true);
     }
 
-    public static void UnlockNextButtonVisual(Button button)
-    {
-        // There is no global visual lock to restore. The owning panels already
-        // set interactable = true when making their NextButton available.
-        // Keeping the Inspector-defined transition intact preserves white hover.
-    }
-
     internal void CollectGamepadRewards(List<GameObject> targets)
     {
         if (!IsGamepadRewardFlowActive || autoGaining || pendingEquipmentReward)
@@ -212,7 +205,6 @@ public class BattleRewardPanelUI : MonoBehaviour
     public bool ShowArrivalAfterResult(System.Action onArrival)
     {
         if (gainButton == null || onArrival == null) return false;
-        UnlockNextButtonVisual(gainButton);
         resultArrivalCallback = onArrival;
         rewardFlowActive = true;
         gameObject.SetActive(true);
@@ -335,7 +327,6 @@ public class BattleRewardPanelUI : MonoBehaviour
 
     public void Open(List<BattleRewardData> rewards, Action completedCallback, ResumeData resumeData)
     {
-        UnlockNextButtonVisual(gainButton);
         pendingTransfers.Clear();
         finishAfterTransfers = false;
         rewardFlowActive = true;
@@ -1155,25 +1146,6 @@ public class BattleRewardPanelUI : MonoBehaviour
         }
 
         DataManager.Instance.BattleRuntimeStore.Set(runtime);
-    }
-
-    private void PlayRewardAcquireSfx(BattleRewardData reward)
-    {
-        if (reward == null || AudioManager.Instance == null)
-            return;
-
-        switch (reward.Type)
-        {
-            case BattleRewardType.Remnant:
-                AudioManager.Instance.PlaySfx(AudioIds.Sfx.BattleRewardRemnantAcquire);
-                break;
-
-            case BattleRewardType.Item:
-            case BattleRewardType.Relic:
-            case BattleRewardType.Skill:
-                AudioManager.Instance.PlaySfx(AudioIds.Sfx.BattleRewardRelicSkillAcquire);
-                break;
-        }
     }
 
     private bool CanClaimReward(BattleRewardData reward)

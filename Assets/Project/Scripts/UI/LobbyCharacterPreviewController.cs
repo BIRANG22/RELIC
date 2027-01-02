@@ -137,64 +137,6 @@ public class LobbyCharacterPreviewController : MonoBehaviour
         }
     }
 
-    private void ApplyPreviewCanvasSorting(bool visible)
-    {
-        ResolvePreviewCanvas();
-        if (previewCanvas == null)
-            return;
-
-        if (!previewCanvasStateCached)
-        {
-            originalOverrideSorting = previewCanvas.overrideSorting;
-            originalSortingOrder = previewCanvas.sortingOrder;
-            originalSortingLayerId = previewCanvas.sortingLayerID;
-            originalRenderMode = previewCanvas.renderMode;
-            originalWorldCamera = previewCanvas.worldCamera;
-            originalPlaneDistance = previewCanvas.planeDistance;
-            originalTargetDisplay = previewCanvas.targetDisplay;
-            previewCanvasStateCached = true;
-        }
-
-        if (!visible)
-        {
-            RestorePreviewCanvasState();
-            return;
-        }
-
-        Canvas settingCanvas = characterSettingPanel != null
-            ? characterSettingPanel.GetComponent<Canvas>()
-            : null;
-
-        previewCanvas.overrideSorting = true;
-
-        if (settingCanvas != null)
-        {
-            Canvas referenceCanvas = settingCanvas.rootCanvas != null
-                ? settingCanvas.rootCanvas
-                : settingCanvas;
-
-            previewCanvas.renderMode = referenceCanvas.renderMode;
-            previewCanvas.targetDisplay = referenceCanvas.targetDisplay;
-
-            if (referenceCanvas.renderMode == RenderMode.ScreenSpaceCamera)
-            {
-                previewCanvas.worldCamera = referenceCanvas.worldCamera;
-                previewCanvas.planeDistance = referenceCanvas.planeDistance;
-            }
-            else if (referenceCanvas.renderMode == RenderMode.ScreenSpaceOverlay)
-            {
-                previewCanvas.worldCamera = null;
-            }
-
-            previewCanvas.sortingLayerID = settingCanvas.sortingLayerID;
-            previewCanvas.sortingOrder = settingCanvas.sortingOrder + Mathf.Max(1, sortingOrderOffset);
-        }
-        else
-        {
-            previewCanvas.sortingOrder = originalSortingOrder + Mathf.Max(1, sortingOrderOffset);
-        }
-    }
-
     private void OnDisable()
     {
         RestorePreviewCanvasState();

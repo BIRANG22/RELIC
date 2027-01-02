@@ -35,16 +35,12 @@ public class RuneSettingPanel : MonoBehaviour
     [SerializeField] private Button buyButton;
     [SerializeField] private TMP_Text buyPriceText;
     [SerializeField] private string emptyBuyPriceText = "0";
-    [SerializeField] private Color buyButtonInactiveColor = new Color(0.6f, 0.6f, 0.6f, 1f);
     [SerializeField] private Color buyButtonReadyColor = Color.white;
 
     private GameObject sharedInfoArea;
     private TMP_Text runeInfoTitleText;
     private TMP_Text runeInfoEffectText;
     private TMP_Text runeInfoRarityText;
-    private SkillSettingPanel sharedSkillSettingPanel;
-    private string emptyRuneInfoTitle;
-    private string emptyRuneInfoEffect;
 
     [Header("Warning UI")]
     [SerializeField] private SettingWarningUI warningUI;
@@ -84,7 +80,6 @@ public class RuneSettingPanel : MonoBehaviour
     public bool IsDisplayingRuneInfo => false;
 
     public bool IsRuneInteractionEnabled => runeSelectPanelAllowed;
-    public bool ShouldClearInfoOnHoverExit => false;
 
     public event Action OnRuneChanged;
 
@@ -1161,8 +1156,6 @@ public class RuneSettingPanel : MonoBehaviour
         if (runeData == null)
             return;
 
-        ShowRuneInfo(runeData);
-
         if (DataManager.Instance == null || DataManager.Instance.LobbyRuntimeStore == null)
         {
             ClearSelectedPurchaseRune();
@@ -1365,11 +1358,9 @@ public class RuneSettingPanel : MonoBehaviour
         RecordDiscoveryService.RegisterRune(DataManager.Instance, selectedPurchaseRune.RuneId);
         LobbyBlueDustiumHudUI.RefreshAll();
 
-        RuneData purchasedRune = selectedPurchaseRune;
         selectedPurchaseRune = null;
         RefreshRuneIconPurchaseStates();
         RefreshCommonRunePurchaseUI();
-        ShowRuneInfo(purchasedRune);
     }
 
     private bool IsCommonRuneEquippedByOtherCharacter(RuneData runeData)
@@ -1587,7 +1578,6 @@ public class RuneSettingPanel : MonoBehaviour
         }
 
         selectedRuneSlot = slotButton;
-        ShowRuneSlotInfo(slotButton.SlotIndex, slotButton.EquippedRune, false);
         SetRuneSelectPanelVisible(true);
     }
 
@@ -1796,21 +1786,6 @@ public class RuneSettingPanel : MonoBehaviour
         }
 
         currentRuntimeData.EquippedRuneIds = expanded;
-    }
-
-    private void ClearRuneSlots()
-    {
-        if (runeSlotButtons != null)
-        {
-            for (int i = 0; i < runeSlotButtons.Length; i++)
-            {
-                if (runeSlotButtons[i] != null)
-                    runeSlotButtons[i].SetRune(null);
-            }
-        }
-
-        SetRuneSelectPanelVisible(true);
-
     }
 
     private void ClearRuneSlotsAndLockAll()
@@ -2054,11 +2029,6 @@ public class RuneSettingPanel : MonoBehaviour
         return false;
     }
 
-    public void ShowRuneSlotInfo(int slotIndex, RuneData runeData, bool isLocked)
-    {
-        // 룬 상세 정보 UI는 다음 단계에서 새 구조로 연결한다.
-    }
-
     private void ShowRuneSlotLockedWarning(int slotIndex)
     {
         int requiredLevel = GetRuneSlotRequiredLevel(slotIndex);
@@ -2077,60 +2047,10 @@ public class RuneSettingPanel : MonoBehaviour
         return CharacterLevelUnlockService.GetRuneSlotUnlockLevel(currentMasterData, slotIndex);
     }
 
-    public void ShowRuneInfo(RuneData runeData)
-    {
-        // 호환용 API. 현재 CharacterSettingPanel에는 룬 상세 정보 영역이 없다.
-    }
-
-    public void ClearRuneInfoFromHover()
-    {
-    }
-
-    public void ClearRuneInfoFromHover(int hoverVersion)
-    {
-    }
-
-    public void SetEmptyInfoText(string title, string effect)
-    {
-        // 룬 상세 정보 UI는 다음 단계에서 새 구조로 연결한다.
-    }
-
     private void ClearRuneInfo()
     {
         currentDisplayedRune = null;
         HideRuneTooltip();
-    }
-
-    private void AutoBindRuneInfoTexts()
-    {
-        if (runeInfoTitleText != null && runeInfoEffectText != null && runeInfoRarityText != null)
-            return;
-
-        Transform infoAreaTransform = sharedInfoArea != null
-            ? sharedInfoArea.transform
-            : FindDeepChild(transform.root, "InfoArea");
-
-        if (sharedInfoArea == null && infoAreaTransform != null)
-            sharedInfoArea = infoAreaTransform.gameObject;
-
-        TMP_Text[] texts = infoAreaTransform != null
-            ? infoAreaTransform.GetComponentsInChildren<TMP_Text>(true)
-            : GetComponentsInChildren<TMP_Text>(true);
-
-        for (int i = 0; i < texts.Length; i++)
-        {
-            if (texts[i] == null)
-                continue;
-
-            string objectName = texts[i].gameObject.name;
-
-            if (runeInfoTitleText == null && objectName == "TitleText")
-                runeInfoTitleText = texts[i];
-            else if (runeInfoEffectText == null && objectName == "EffectText")
-                runeInfoEffectText = texts[i];
-            else if (runeInfoRarityText == null && objectName == "RarityText")
-                runeInfoRarityText = texts[i];
-        }
     }
 
     private void EnsureDynamicInfoTextOwnership()
@@ -2162,89 +2082,6 @@ public class RuneSettingPanel : MonoBehaviour
         }
     }
 
-    private void BindSharedSkillSettingPanel()
-    {
-        if (sharedSkillSettingPanel == null)
-            sharedSkillSettingPanel = FindFirstObjectByType<SkillSettingPanel>(FindObjectsInactive.Include);
-    }
-
-    private void HideSkillOnlyInfoObjects()
-    {
-        // SkillSettingPanel이 실제로 참조하는 TypeText, Range, CostText, ValueText를 먼저 숨깁니다.
-        // 동일한 이름의 오브젝트가 여러 개 있어도 잘못된 대상을 끄지 않도록 합니다.
-        BindSharedSkillSettingPanel();
-        if (sharedSkillSettingPanel != null)
-            sharedSkillSettingPanel.SetSkillInfoExtrasVisible(false);
-
-        Transform infoArea = sharedInfoArea != null
-            ? sharedInfoArea.transform
-            : FindDeepChild(transform.root, "InfoArea");
-
-        if (infoArea == null)
-            return;
-
-        // 룬 정보에는 스킬 전용 라벨과 값 오브젝트를 모두 표시하지 않습니다.
-        SetChildActive(infoArea, "Infotext_1", false);
-        SetChildActive(infoArea, "Infotext_2", false);
-        SetChildActive(infoArea, "Infotext_3", false);
-        SetChildActive(infoArea, "Infotext_4", false);
-
-        SetChildActive(infoArea, "CostText", false);
-        SetChildActive(infoArea, "TpyeText", false);
-        SetChildActive(infoArea, "TypeText", false);
-        SetChildActive(infoArea, "ValueText", false);
-
-        // 실제 구조: InfoArea/Range/RangeImg
-        Transform rangeRoot = FindDeepChild(infoArea, "Range");
-        Transform rangeImageTransform = rangeRoot != null
-            ? FindDeepChild(rangeRoot, "RangeImg")
-            : FindDeepChild(infoArea, "RangeImg");
-
-        if (rangeImageTransform == null)
-            rangeImageTransform = FindDeepChild(infoArea, "RangeImage");
-
-        if (rangeImageTransform != null)
-        {
-            Image image = rangeImageTransform.GetComponent<Image>();
-            if (image != null)
-            {
-                image.sprite = null;
-                image.enabled = false;
-            }
-
-            rangeImageTransform.gameObject.SetActive(false);
-        }
-
-        if (rangeRoot != null)
-            rangeRoot.gameObject.SetActive(false);
-    }
-
-    private void SetChildActive(Transform root, string childName, bool active)
-    {
-        Transform child = FindDeepChild(root, childName);
-        if (child != null)
-            child.gameObject.SetActive(active);
-    }
-
-    private void ClearChildText(Transform root, string childName)
-    {
-        Transform child = FindDeepChild(root, childName);
-        if (child == null)
-            return;
-
-        TMP_Text text = child.GetComponent<TMP_Text>();
-        if (text != null)
-            text.text = string.Empty;
-    }
-
-    private string StripRichTextTags(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-            return string.Empty;
-
-        return Regex.Replace(text, "<[^>]+>", string.Empty);
-    }
-
     private Transform FindDeepChild(Transform parent, string childName)
     {
         if (parent == null || string.IsNullOrWhiteSpace(childName))
@@ -2267,25 +2104,6 @@ public class RuneSettingPanel : MonoBehaviour
         }
 
         return null;
-    }
-
-    private static string BuildRuneRarityText(RuneData runeData)
-    {
-        if (runeData == null || string.IsNullOrWhiteSpace(runeData.Rarity))
-            return string.Empty;
-
-        string rarity = runeData.Rarity.Trim();
-
-        if (string.Equals(rarity, "Exclusive", StringComparison.OrdinalIgnoreCase))
-            return GameLocalization.Get(LocalizationKeys.FragmentRarity.Exclusive);
-        if (string.Equals(rarity, "Common", StringComparison.OrdinalIgnoreCase))
-            return GameLocalization.Get(LocalizationKeys.FragmentRarity.Common);
-        if (string.Equals(rarity, "Rare", StringComparison.OrdinalIgnoreCase))
-            return GameLocalization.Get(LocalizationKeys.FragmentRarity.Rare);
-        if (string.Equals(rarity, "Unique", StringComparison.OrdinalIgnoreCase))
-            return GameLocalization.Get(LocalizationKeys.FragmentRarity.Unique);
-
-        return string.Empty;
     }
 
 
@@ -2367,25 +2185,6 @@ public class RuneSettingPanel : MonoBehaviour
             .Replace("<br>", "\n")
             .Replace("<br/>", "\n")
             .Replace("<br />", "\n");
-    }
-
-    private string ColorizeRuneEffectDesc(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-            return string.Empty;
-
-        const string orangeColor = "#FF9A00";
-        const string pattern = @"(?<![A-Za-z0-9_])([+-]?\d+(?:\.\d+)?%?|[+-])";
-
-        return Regex.Replace(text, pattern, match =>
-        {
-            string value = match.Value;
-
-            if (string.IsNullOrEmpty(value))
-                return value;
-
-            return "<color=" + orangeColor + ">" + value + "</color>";
-        });
     }
 
     private string GetEffectDisplayName(SkillEffectEntry entry)

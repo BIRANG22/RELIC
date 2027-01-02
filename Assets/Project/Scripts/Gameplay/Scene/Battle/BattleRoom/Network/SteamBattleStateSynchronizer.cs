@@ -1097,9 +1097,7 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
         var result = BattleConsumableService.TryUseParty(
             data.BattleRuntimeStore?.GetOrCreate(), request,
             BattleConsumableService.GetPartyMembers(data.PartyRuntimeStore, data.CharacterRuntimeStore),
-            turnExecutor.CanAcceptPlayerInput, new ActiveRelicService(data.CompoundDatabase),
-            UnityEngine.Object.FindFirstObjectByType<GridManager>(FindObjectsInactive.Include),
-            UnityEngine.Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include), data.PartyRuntimeStore);
+            turnExecutor.CanAcceptPlayerInput, new ActiveRelicService(data.CompoundDatabase));
         if (!result.Succeeded) return BattleNetworkRejectReason.RejectedByService;
         acceptedConsumableRequests.Add(requestKey);
         usage?.Commit();
@@ -1793,17 +1791,6 @@ public sealed class SteamBattleStateSynchronizer : MonoBehaviour
 
         command = commands[commandIndex];
         return command != null;
-    }
-
-    private bool IsSlotViewedByOtherMember(int slotIndex, ulong requester)
-    {
-        foreach (KeyValuePair<ulong, int> pair in viewedSlotsByMember)
-        {
-            if (pair.Key != requester && pair.Value == slotIndex)
-                return true;
-        }
-
-        return false;
     }
 
     private bool IsTimelineSlotReservedByOtherMember(int slotIndex, ulong requester)

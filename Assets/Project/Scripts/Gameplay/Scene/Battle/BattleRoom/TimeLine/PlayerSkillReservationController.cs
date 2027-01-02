@@ -2242,16 +2242,6 @@ public class PlayerSkillReservationController : MonoBehaviour
         return Mathf.Max(0, currentUserRuntime.PreviewCost);
     }
 
-    private int GetMoveCommandSlotCapacity()
-    {
-        EnsureTimelineController();
-
-        if (timelineController == null)
-            return ReserveTurnSlotUI.MaxCommandCount;
-
-        return timelineController.GetRemainingPlayerCommandCapacity(currentSlotIndex);
-    }
-
     private int GetMoveDistancePerCommandForPreview(
         CharacterRuntimeData userRuntime,
         SkillMasterData skillData)
@@ -2664,73 +2654,6 @@ public class PlayerSkillReservationController : MonoBehaviour
             return true;
 
         return gridManager.IsValidCoord(gridManager.IndexToCoord(gridIndex));
-    }
-
-    private void ApplyVisualMovePath(List<PlayerReservedCommand> commands)
-    {
-        if (commands == null || commands.Count <= 1 || gridManager == null)
-            return;
-
-        Vector2Int visualCurrentCoord = gridManager.IndexToCoord(currentCasterGridIndex);
-
-        for (int i = 0; i < commands.Count; i++)
-        {
-            PlayerReservedCommand current = commands[i];
-
-            if (current == null)
-                continue;
-
-            Vector2Int visualOffset = current.MoveOffset;
-            List<Vector2Int> visualMoveSteps = null;
-
-            if (i + 1 < commands.Count)
-            {
-                PlayerReservedCommand next = commands[i + 1];
-
-                if (CanMergeToDiagonal(current.MoveOffset, next.MoveOffset))
-                {
-                    visualOffset = current.MoveOffset + next.MoveOffset;
-                    visualMoveSteps = new List<Vector2Int>
-                    {
-                        current.MoveOffset,
-                        next.MoveOffset
-                    };
-
-                    next.SetSkipMoveVisual(true);
-
-                    i++;
-                }
-            }
-
-            Vector2Int visualTargetCoord = visualCurrentCoord + visualOffset;
-
-            if (!gridManager.IsValidCoord(visualTargetCoord))
-                continue;
-
-            int visualTargetGridIndex = gridManager.CoordToIndex(visualTargetCoord);
-
-            if (visualMoveSteps != null)
-            {
-                current.SetVisualMoveResult(
-                    visualTargetGridIndex,
-                    visualOffset,
-                    visualMoveSteps
-                );
-            }
-
-            visualCurrentCoord = visualTargetCoord;
-        }
-    }
-
-    private bool CanMergeToDiagonal(Vector2Int a, Vector2Int b)
-    {
-        bool aHorizontal = a.x != 0 && a.y == 0;
-        bool aVertical = a.x == 0 && a.y != 0;
-
-        bool bHorizontal = b.x != 0 && b.y == 0;
-        bool bVertical = b.x == 0 && b.y != 0;
-
-        return (aHorizontal && bVertical) || (aVertical && bHorizontal);
     }
 
     public static List<int> GetMoveRangeIndices(
@@ -3453,14 +3376,6 @@ public class PlayerSkillReservationController : MonoBehaviour
             direction = GetDirectionAfterMove(direction, moveSteps[i]);
 
         return direction;
-    }
-
-    private BattleDirection GetDirectionFromMove(int casterGridIndex, int selectedGridIndex)
-    {
-        Vector2Int caster = gridManager.IndexToCoord(casterGridIndex);
-        Vector2Int selected = gridManager.IndexToCoord(selectedGridIndex);
-
-        return GetDirectionAfterMove(currentCasterDirection, selected - caster);
     }
 
     private static BattleDirection GetOppositeDirection(BattleDirection direction)

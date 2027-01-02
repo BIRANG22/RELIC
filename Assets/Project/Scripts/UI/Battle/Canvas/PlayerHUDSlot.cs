@@ -75,13 +75,6 @@ public class PlayerHUDSlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
     }
 
     /// <summary>
-    /// Kept for compatibility with existing battle/rest room setup code.
-    /// </summary>
-    public void SetKeyboardNumber(int number)
-    {
-    }
-
-    /// <summary>
     /// Kept for compatibility with BattleRoomLoader and RestRoomController.
     /// The supplied scale becomes the base scale used by hover/selection enlargement.
     /// </summary>

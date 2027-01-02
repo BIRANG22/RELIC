@@ -109,49 +109,6 @@ public static class RestRoomShopService
         return stock;
     }
 
-    private static RestRoomShopGoods TryCreateSkillGoods(
-        IReadOnlyList<SkillMasterData> allSkills,
-        ISet<string> blockedSkillIds,
-        ISet<string> selectedSkillIds,
-        ISkillRewardRandom random,
-        float commonWeight,
-        float rareWeight,
-        float epicWeight,
-        float uniqueWeight)
-    {
-        if (!TryRollAvailableSkillRarity(
-                allSkills,
-                blockedSkillIds,
-                selectedSkillIds,
-                random,
-                commonWeight,
-                rareWeight,
-                epicWeight,
-                uniqueWeight,
-                out SkillRarity rarity))
-        {
-            return null;
-        }
-
-        List<SkillMasterData> candidates = BuildCoreSkillCandidates(
-            allSkills,
-            rarity,
-            blockedSkillIds,
-            selectedSkillIds);
-
-        if (candidates.Count == 0)
-            return null;
-
-        int index = Mathf.Clamp(random.Range(0, candidates.Count), 0, candidates.Count - 1);
-        SkillMasterData skill = candidates[index];
-
-        if (skill == null || string.IsNullOrWhiteSpace(skill.SkillId))
-            return null;
-
-        selectedSkillIds.Add(skill.SkillId.Trim());
-        return CreateSkillGoods(skill);
-    }
-
     private static RestRoomShopGoods TryCreateRelicGoods(
         IReadOnlyList<RelicData> allRelics,
         ISet<string> blockedRelicIds,
@@ -193,39 +150,6 @@ public static class RestRoomShopService
 
         selectedRelicIds.Add(relic.FragmentId.Trim());
         return CreateRelicGoods(relic);
-    }
-
-    private static bool TryRollAvailableSkillRarity(
-        IReadOnlyList<SkillMasterData> allSkills,
-        ISet<string> blockedSkillIds,
-        ISet<string> selectedSkillIds,
-        ISkillRewardRandom random,
-        float commonWeight,
-        float rareWeight,
-        float epicWeight,
-        float uniqueWeight,
-        out SkillRarity rarity)
-    {
-        rarity = SkillRarity.None;
-        List<ShopRarity> available = new(4);
-
-        AddIfSkillRarityAvailable(available, ShopRarity.Common, SkillRarity.Common, allSkills, blockedSkillIds, selectedSkillIds);
-        AddIfSkillRarityAvailable(available, ShopRarity.Rare, SkillRarity.Rare, allSkills, blockedSkillIds, selectedSkillIds);
-        AddIfSkillRarityAvailable(available, ShopRarity.Epic, SkillRarity.Epic, allSkills, blockedSkillIds, selectedSkillIds);
-        AddIfSkillRarityAvailable(available, ShopRarity.Unique, SkillRarity.Unique, allSkills, blockedSkillIds, selectedSkillIds);
-
-        if (!TryRollAvailableRarity(available, random, commonWeight, rareWeight, epicWeight, uniqueWeight, out ShopRarity rolled))
-            return false;
-
-        rarity = rolled switch
-        {
-            ShopRarity.Rare => SkillRarity.Rare,
-            ShopRarity.Epic => SkillRarity.Epic,
-            ShopRarity.Unique => SkillRarity.Unique,
-            _ => SkillRarity.Common
-        };
-
-        return true;
     }
 
     private static bool TryRollAvailableRelicRarity(
@@ -324,18 +248,6 @@ public static class RestRoomShopService
         };
     }
 
-    private static void AddIfSkillRarityAvailable(
-        List<ShopRarity> available,
-        ShopRarity shopRarity,
-        SkillRarity skillRarity,
-        IReadOnlyList<SkillMasterData> allSkills,
-        ISet<string> blockedSkillIds,
-        ISet<string> selectedSkillIds)
-    {
-        if (BuildCoreSkillCandidates(allSkills, skillRarity, blockedSkillIds, selectedSkillIds).Count > 0)
-            available.Add(shopRarity);
-    }
-
     private static void AddIfRelicRarityAvailable(
         List<ShopRarity> available,
         ShopRarity shopRarity,
@@ -346,22 +258,6 @@ public static class RestRoomShopService
     {
         if (BuildRelicCandidates(allRelics, relicRarity, blockedRelicIds, selectedRelicIds).Count > 0)
             available.Add(shopRarity);
-    }
-
-    private static RestRoomShopGoods CreateSkillGoods(SkillMasterData skill)
-    {
-        string description = SkillTooltipFormatter.BuildSkillDescription(skill, null);
-
-        return new RestRoomShopGoods(
-            RestRoomShopGoodsKind.Skill,
-            skill.SkillId,
-            string.IsNullOrWhiteSpace(skill.Name) ? skill.SkillId : GameDataLocalization.SkillName(skill),
-            description,
-            BattleEquipmentEffectService.ModifyShopPrice(skill.RedDustiumCost),
-            skill.Rarity,
-            skill,
-            null,
-            skill.Icon);
     }
 
     private static RestRoomShopGoods CreateRelicGoods(RelicData relic)
@@ -375,43 +271,6 @@ public static class RestRoomShopService
             SkillRarity.None,
             null,
             relic);
-    }
-
-    private static List<SkillMasterData> BuildCoreSkillCandidates(
-        IReadOnlyList<SkillMasterData> allSkills,
-        SkillRarity rarity,
-        ISet<string> blockedSkillIds,
-        ISet<string> selectedSkillIds)
-    {
-        List<SkillMasterData> candidates = new();
-
-        if (allSkills == null)
-            return candidates;
-
-        HashSet<string> usedIds = new(StringComparer.OrdinalIgnoreCase);
-
-        for (int i = 0; i < allSkills.Count; i++)
-        {
-            SkillMasterData skill = allSkills[i];
-
-            if (!IsShopCoreSkill(skill) || skill.Rarity != rarity || skill.RedDustiumCost <= 0)
-                continue;
-
-            string id = skill.SkillId.Trim();
-
-            if ((blockedSkillIds != null && blockedSkillIds.Contains(id)) ||
-                (selectedSkillIds != null && selectedSkillIds.Contains(id)))
-            {
-                continue;
-            }
-
-            if (!usedIds.Add(id))
-                continue;
-
-            candidates.Add(skill);
-        }
-
-        return candidates;
     }
 
     private static List<RelicData> BuildRelicCandidates(
@@ -471,18 +330,6 @@ public static class RestRoomShopService
         }
 
         return set;
-    }
-
-    private static bool IsShopCoreSkill(SkillMasterData skill)
-    {
-        return skill != null &&
-               !string.IsNullOrWhiteSpace(skill.SkillId) &&
-               skill.Category == Category.Core &&
-               SkillRarityUtility.IsCoreDropRarity(skill.Rarity) &&
-               SkillRarityUtility.IsBaseSkillVariant(skill.SkillId) &&
-               SkillOwnershipPolicy.CanRewardToParty(
-                   skill,
-                   SkillOwnershipPolicy.GetPartyCharacterIds(DataManager.Instance?.PartyRuntimeStore));
     }
 
     private static void Shuffle<T>(IList<T> list, ISkillRewardRandom random)

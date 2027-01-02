@@ -619,15 +619,6 @@ namespace Relic.Gameplay.Data
             return definitions;
         }
 
-        private static bool IsAllowedRandomRoomType(string type, int layer)
-        {
-            if (string.Equals(type, "Common", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(type, "Special", StringComparison.OrdinalIgnoreCase))
-                return true;
-            return layer >= 5 && layer <= 7 &&
-                   string.Equals(type, "Elite", StringComparison.OrdinalIgnoreCase);
-        }
-
         private static string PickRandomRoomType(int layer, bool replacementRoom)
         {
             float random = BattleRandom.Value();
@@ -1245,50 +1236,6 @@ namespace Relic.Gameplay.Data
             }
 
             return false;
-        }
-
-        private static bool TryPickCandidate(
-            List<MapData> mapPool,
-            string chapter,
-            string stage,
-            string type,
-            EventMapRandomExclusionSettings randomExclusionSettings,
-            out MapData result)
-        {
-            result = null;
-
-            if (mapPool == null)
-                return false;
-
-            List<MapData> candidates = new();
-
-            for (int i = 0; i < mapPool.Count; i++)
-            {
-                MapData candidate = mapPool[i];
-
-                if (candidate == null)
-                    continue;
-
-                if (!Same(candidate.Stage, stage) ||
-                    !Same(candidate.Type, type))
-                {
-                    continue;
-                }
-
-                if (Same(type, "Special") && !MapRoomSelectionResolver.IsNormalRandomEventMap(candidate))
-                    continue;
-
-                if (!IsRandomCandidateAllowed(candidate, randomExclusionSettings))
-                    continue;
-
-                candidates.Add(candidate);
-            }
-
-            if (candidates.Count == 0)
-                return false;
-
-            result = PickByWeight(candidates);
-            return result != null;
         }
 
         private static MapData PickByWeight(List<MapData> candidates)

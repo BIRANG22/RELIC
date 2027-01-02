@@ -573,16 +573,6 @@ public class UIDissolveReveal : MonoBehaviour
         return false;
     }
 
-    private void AlignContentLeft()
-    {
-        ApplyContentAlignment(false);
-    }
-
-    private void AlignContentRight()
-    {
-        ApplyContentAlignment(true);
-    }
-
     private void ApplyContentAlignment(bool alignRight)
     {
         RectTransform panel = ResolveMonsterInfoPanel();
@@ -661,25 +651,6 @@ public class UIDissolveReveal : MonoBehaviour
 
         GameObject autoRoot = FindSceneGameObject(autoInfoPanelRootName);
         return autoRoot != null ? autoRoot.GetComponent<RectTransform>() : null;
-    }
-
-    private Bounds GetBoundsInPanel(RectTransform panel, RectTransform rect)
-    {
-        rect.GetWorldCorners(worldCorners);
-
-        Vector3 min = panel.InverseTransformPoint(worldCorners[0]);
-        Vector3 max = min;
-
-        for (int i = 1; i < worldCorners.Length; i++)
-        {
-            Vector3 point = panel.InverseTransformPoint(worldCorners[i]);
-            min = Vector3.Min(min, point);
-            max = Vector3.Max(max, point);
-        }
-
-        Bounds bounds = new();
-        bounds.SetMinMax(min, max);
-        return bounds;
     }
 
     private static UIDissolveReveal FindBestReveal()

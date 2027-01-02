@@ -87,8 +87,6 @@ public class MapViewSpawner : MonoBehaviour
 
     private List<GeneratedMapNodeData> lastNodes;
     private Action<GeneratedMapNodeData> lastOnNodeClicked;
-    private Action<GeneratedMapNodeData, Sprite> lastOnNodeHovered;
-    private Action lastOnNodeHoverExited;
 
     private void ApplyMapVisionFog()
     {
@@ -119,14 +117,6 @@ public class MapViewSpawner : MonoBehaviour
         List<GeneratedMapNodeData> nodes,
         Action<GeneratedMapNodeData> onNodeClicked)
     {
-        Spawn(nodes, onNodeClicked, null, null);
-    }
-
-    public void Spawn(List<GeneratedMapNodeData> nodes,
-        Action<GeneratedMapNodeData> onNodeClicked,
-        Action<GeneratedMapNodeData, Sprite> onNodeHovered,
-        Action onNodeHoverExited)
-    {
         hasSpawned = true;
         nodesByIndex.Clear();
         if (nodes != null)
@@ -134,8 +124,6 @@ public class MapViewSpawner : MonoBehaviour
                 if (node != null) nodesByIndex[node.NodeIndex] = node;
         lastNodes = nodes;
         lastOnNodeClicked = onNodeClicked;
-        lastOnNodeHovered = onNodeHovered;
-        lastOnNodeHoverExited = onNodeHoverExited;
 
         ApplyMapVisionFog();
         MapRuntimeData runtime = DataManager.Instance?.MapRuntimeStore?.Get();
@@ -433,6 +421,6 @@ public class MapViewSpawner : MonoBehaviour
 
     public void Refresh()
     {
-        Spawn(lastNodes, lastOnNodeClicked, lastOnNodeHovered, lastOnNodeHoverExited);
+        Spawn(lastNodes, lastOnNodeClicked);
     }
 }

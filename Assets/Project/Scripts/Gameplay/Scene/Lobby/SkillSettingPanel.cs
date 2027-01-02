@@ -187,24 +187,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             ShowSkillTooltip(hoveredTooltipSource, hoveredTooltipSource.CurrentSkillData);
     }
 
-    private void InitSkillSlotButtons()
-    {
-        if (skillSlotButtons == null)
-            return;
-
-        for (int i = 0; i < skillSlotButtons.Length; i++)
-        {
-            if (skillSlotButtons[i] == null)
-                continue;
-
-            bool isSetupSlot = i < SetupSkillSlotCount;
-            skillSlotButtons[i].gameObject.SetActive(isSetupSlot);
-
-            if (isSetupSlot)
-                skillSlotButtons[i].Init(this, i);
-        }
-    }
-
     private void SetSelectedSkillSlot(SkillSlotButton selectedSlot)
     {
         currentSelectedSlot = selectedSlot;
@@ -781,16 +763,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
     public void SetSkillSelectPanelEnabledForTab(bool enabled)
     { skillSelectPanelAllowed = enabled; }
 
-    public void SetSkillSelectPanelVisible(bool visible)
-    {
-        SetSkillSelectPanelVisible(visible, false);
-    }
-
-    private void SetSkillSelectPanelVisible(bool visible, bool immediate)
-    {
-        // Selection panels remain in their Inspector-configured state. No slide, fade, or active-state changes.
-    }
-
     public void OpenCharacterSetting(string characterId)
     {
         OpenCharacterSetting(characterId, true);
@@ -848,7 +820,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         else
         {
             ClearSkillIconButtons();
-            SetSkillSelectPanelVisible(false);
         }
     }
 
@@ -870,7 +841,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         else
         {
             ClearSkillIconButtons();
-            SetSkillSelectPanelVisible(false);
         }
     }
 
@@ -1048,20 +1018,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             2 => new[] { currentMasterData.CharacterSkill1, currentMasterData.CharacterSkill2, currentMasterData.CharacterSkill3 },
             _ => Array.Empty<string>()
         };
-    }
-
-    private void AddUniqueSkill(List<SkillMasterData> result, SkillMasterData skill)
-    {
-        if (result == null || skill == null)
-            return;
-
-        for (int i = 0; i < result.Count; i++)
-        {
-            if (IsSameSkill(result[i], skill))
-                return;
-        }
-
-        result.Add(skill);
     }
 
     private bool IsSkillValidForCurrentCharacterSlot(SkillMasterData skill, int slotIndex)
@@ -1721,30 +1677,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             : 0;
     }
 
-    private string GetCurrentUniqueResourceName()
-    {
-        switch (GetCurrentCharacterNumber())
-        {
-            case 1:
-                return GameLocalization.Get("resource.rage");
-
-            case 2:
-                return GameLocalization.Get("resource.momentum");
-
-            case 3:
-                return GameLocalization.Get("resource.aether");
-
-            case 4:
-                return GameLocalization.Get("resource.faith");
-
-            case 5:
-                return GameLocalization.Get("resource.blood");
-
-            default:
-                return GameLocalization.Get(LocalizationKeys.Resource.Karma);
-        }
-    }
-
     private string BuildSkillRangeTypeText(SkillMasterData skill)
     {
         if (skill == null)
@@ -1760,30 +1692,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
                 return GameLocalization.Get(LocalizationKeys.SkillInfo.RangePassive);
             default:
                 return string.Empty;
-        }
-    }
-
-    private string BuildPassiveActivationTypeText()
-    {
-        switch (GetCurrentCharacterNumber())
-        {
-            case 1:
-                return GameLocalization.Format(LocalizationKeys.SkillInfo.PassiveActivation, GameLocalization.Get("resource.rage"), 3);
-
-            case 2:
-                return GameLocalization.Format(LocalizationKeys.SkillInfo.PassiveActivation, GameLocalization.Get("resource.momentum"), 5);
-
-            case 3:
-                return GameLocalization.Format(LocalizationKeys.SkillInfo.PassiveActivation, GameLocalization.Get("resource.aether"), 3);
-
-            case 4:
-                return GameLocalization.Format(LocalizationKeys.SkillInfo.PassiveActivation, GameLocalization.Get("resource.faith"), 3);
-
-            case 5:
-                return GameLocalization.Format(LocalizationKeys.SkillInfo.PassiveActivation, GameLocalization.Get("resource.blood"), 5);
-
-            default:
-                return GameLocalization.Format(LocalizationKeys.SkillInfo.RangePassive, GameLocalization.Get(LocalizationKeys.Resource.Karma));
         }
     }
 
@@ -1884,59 +1792,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             skill.ResourceCostValue);
     }
 
-    private static string ReplaceIndexedHighlightedValues(string source, string tokenName, string values, string colorHex, bool isCount = false)
-    {
-        if (string.IsNullOrEmpty(source) || string.IsNullOrWhiteSpace(tokenName))
-            return source;
-
-        string[] splitValues = string.IsNullOrWhiteSpace(values)
-            ? System.Array.Empty<string>()
-            : values.Split(';');
-
-        for (int i = 0; i < splitValues.Length; i++)
-        {
-            string token = $"{{{tokenName}{i + 1}}}";
-            if (!source.Contains(token))
-                continue;
-
-            string displayValue = GetHighlightedDisplayRateValue(splitValues[i]);
-            if (isCount && displayValue != "?") displayValue = "x" + displayValue;
-            source = source.Replace(token, $"<color=#{colorHex}>{displayValue}</color>");
-        }
-
-        return source;
-    }
-
-    private static string ReplaceHighlightedValue(string source, string token, string value, string colorHex, bool isCount = false)
-    {
-        if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(token) || !source.Contains(token))
-            return source;
-
-        string displayValue = GetHighlightedDisplayRateValue(value);
-        if (isCount && displayValue != "?") displayValue = "x" + displayValue;
-        return source.Replace(token, $"<color=#{colorHex}>{displayValue}</color>");
-    }
-
-    private static string GetHighlightedDisplayRateValue(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return "?";
-
-        string displayValue = value.Trim();
-        if (displayValue.Length > 1 &&
-            displayValue[0] == '-' &&
-            float.TryParse(
-                displayValue.Substring(1),
-                System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture,
-                out _))
-        {
-            return displayValue.Substring(1);
-        }
-
-        return displayValue;
-    }
-
     private void ApplySkillInfoRarityColor(SkillRarity rarity)
     {
         if (skillInfoRarityText == null)
@@ -1967,66 +1822,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
             default:
                 return commonRarityColor;
         }
-    }
-
-    private string ColorizeSkillDetailNumbersOutsideRichTags(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-            return "";
-
-        StringBuilder builder = new StringBuilder(text.Length + 64);
-        StringBuilder plainBuffer = new StringBuilder();
-        bool insideRichTextTag = false;
-
-        for (int i = 0; i < text.Length; i++)
-        {
-            char current = text[i];
-
-            if (current == '<')
-            {
-                AppendColorizedSkillInfoPlainSegment(builder, plainBuffer.ToString());
-                plainBuffer.Length = 0;
-                insideRichTextTag = true;
-                builder.Append(current);
-                continue;
-            }
-
-            if (insideRichTextTag)
-            {
-                builder.Append(current);
-
-                if (current == '>')
-                    insideRichTextTag = false;
-
-                continue;
-            }
-
-            plainBuffer.Append(current);
-        }
-
-        AppendColorizedSkillInfoPlainSegment(builder, plainBuffer.ToString());
-        return builder.ToString();
-    }
-
-    private void AppendColorizedSkillInfoPlainSegment(StringBuilder builder, string segment)
-    {
-        if (string.IsNullOrEmpty(segment))
-            return;
-
-        const string orangeColor = "#FF9A00";
-        const string pattern = @"(?<![A-Za-z0-9_])([+-]?\d+(?:\.\d+)?%?|[+-])";
-
-        string colorized = Regex.Replace(segment, pattern, match =>
-        {
-            string value = match.Value;
-
-            if (string.IsNullOrEmpty(value))
-                return value;
-
-            return "<color=" + orangeColor + ">" + value + "</color>";
-        });
-
-        builder.Append(colorized);
     }
 
     public void EquipSkillFromIcon(SkillMasterData skill)
@@ -2076,7 +1871,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
 
         if (IsSameSkill(currentSelectedSlot.EquippedSkill, skill))
         {
-            SetSkillSelectPanelVisible(false);
             return;
         }
 
@@ -2085,8 +1879,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         SaveCurrentSkillSetting();
         AudioManager.Instance?.PlaySfx(skillChangeSfxId);
 
-        // 패널 안의 스킬 버튼을 선택하면 선택 패널을 다시 숨김 위치로 돌린다.
-        SetSkillSelectPanelVisible(false);
 
         // 패널이 이동하며 다른 아이콘의 PointerEnter가 발생해도
         // 최종적으로 실제 선택한 스킬 정보가 남도록 다시 고정합니다.
@@ -2205,7 +1997,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         for (int i = 0; i < SetupSkillSlotCount; i++) RefreshMainSkillIcon(i);
         ClearSkillInfo();
         SetSelectedSkillSlot(null);
-        SetSkillSelectPanelVisible(false);
     }
 
     private void ClearSkillIconButtons()
@@ -2245,7 +2036,6 @@ public class SkillSettingPanel : MonoBehaviour, IRuntimeSaveStateContributor
         ClearSkillSlots();
         ClearSkillIconButtons();
         ClearSkillInfo();
-        SetSkillSelectPanelVisible(false);
     }
 
     public void ShowWarning(string message)

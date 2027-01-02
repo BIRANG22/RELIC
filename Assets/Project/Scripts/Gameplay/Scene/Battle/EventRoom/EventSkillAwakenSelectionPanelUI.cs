@@ -39,8 +39,6 @@ public readonly struct EventSkillAwakenSelectionPanelEntry
 
 public sealed class EventSkillAwakenSelectionPanelUI : MonoBehaviour
 {
-    private const string BeforeCostIconName = "BeforeCostIcon";
-    private const string AfterCostIconName = "AfterCostIcon";
     [Header("Scene References")]
     [SerializeField] private GameObject panelRoot;
     [SerializeField] private RectTransform contentRoot;
@@ -627,27 +625,6 @@ public sealed class EventSkillAwakenSelectionPanelUI : MonoBehaviour
         }
 
         rect.localScale = Vector3.one * to;
-    }
-
-    private System.Collections.IEnumerator FadeResultSkill(float from, float to, float duration)
-    {
-        EnsureResultSkillComponents();
-        if (resultSkillCanvasGroup == null)
-            yield break;
-
-        float safeDuration = Mathf.Max(0.01f, duration);
-        float elapsed = 0f;
-        resultSkillCanvasGroup.alpha = from;
-
-        while (elapsed < safeDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / safeDuration);
-            resultSkillCanvasGroup.alpha = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t));
-            yield return null;
-        }
-
-        resultSkillCanvasGroup.alpha = to;
     }
 
     private System.Collections.IEnumerator WipeResultSkillLeftToRight(float duration)

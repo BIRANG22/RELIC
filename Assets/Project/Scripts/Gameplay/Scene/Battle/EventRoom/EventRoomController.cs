@@ -77,15 +77,6 @@ public class EventRoomController : MonoBehaviour
     [SerializeField] private TMP_Text dustiumAcquireValueText;
     [Tooltip("Dustium? ??? ??? GoldHud ?????.")]
     [SerializeField] private RectTransform goldHudTarget;
-    [SerializeField] private Vector2 dustiumAppearOffset = new Vector2(90f, 190f);
-    [SerializeField] private float dustiumAppearCurveHeight = 110f;
-    [SerializeField, Min(0.01f)] private float dustiumAppearDuration = 0.25f;
-    [Tooltip("??? ???? ?? ??? ?? ??? ? Dustium ?? ??? ?????? ???? ?????.")]
-    [SerializeField, Min(0f)] private float dustiumVisualActionWaitDuration = 0.6f;
-    [SerializeField, Min(0f)] private float dustiumValueHoldDuration = 0.45f;
-    [SerializeField, Min(0.01f)] private float dustiumFlyDuration = 0.55f;
-    [SerializeField] private float dustiumFlyCurveHeight = 180f;
-    [SerializeField, Min(0f)] private float dustiumFlyEndScale = 0.2f;
 
     [Header("Shop")]
     [SerializeField] private RestRoomShopPanel shopPanel;
@@ -1068,12 +1059,6 @@ public class EventRoomController : MonoBehaviour
     private static bool IsEvent06TitleOnlyTerminal(string eventId)
     {
         return EventIdUtility.Normalize(eventId) == "Event_06_A";
-    }
-
-    private static bool IsEvent05TitleOnlyTerminal(string eventId)
-    {
-        string normalized = EventIdUtility.Normalize(eventId);
-        return normalized == "Event_05_C" || normalized == "Event_05_D" || normalized == "Event_05_E";
     }
 
     private static bool IsEvent05CommitTerminal(string eventId)
@@ -3180,26 +3165,6 @@ public class EventRoomController : MonoBehaviour
             eventChoiceGradationCanvasGroup.alpha = gradationTo;
     }
 
-    private static IEnumerator FadeCanvasGroup(CanvasGroup group, float from, float to, float duration)
-    {
-        if (group == null)
-            yield break;
-
-        float safeDuration = Mathf.Max(0.01f, duration);
-        float elapsed = 0f;
-        group.alpha = from;
-
-        while (elapsed < safeDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / safeDuration);
-            group.alpha = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t));
-            yield return null;
-        }
-
-        group.alpha = to;
-    }
-
     private void CancelSkillAwakenSelection()
     {
         ClearSkillAwakenSelection();
@@ -3841,17 +3806,6 @@ public class EventRoomController : MonoBehaviour
         };
     }
 
-    private static string GetSkillTypeRewardDisplayName(SkillType skillType)
-    {
-        return skillType switch
-        {
-            SkillType.Attack => "??",
-            SkillType.Buff => "??",
-            SkillType.Debuff => "???",
-            _ => GameLocalization.Get("common.memory")
-        };
-    }
-
     private void PlayVisualAction(EventChoiceExecutionResult result)
     {
         if (!result.HasVisualAction)
@@ -3940,47 +3894,6 @@ public class EventRoomController : MonoBehaviour
                 $"[EventRoomController] Visual action could not be reversed: {visualObjectId}/{visualActionId}",
                 this);
         }
-    }
-
-    private string ResolveChoice(EventData choice, out string nextEventId)
-    {
-        nextEventId = string.Empty;
-
-        int diceRoll = 0;
-        bool success = true;
-        List<string> messages = new();
-
-        if (SameToken(choice.ChoiceType, "Dice"))
-        {
-            diceRoll = RollThreeSixSidedDice();
-            messages.Add($"??? ??: {diceRoll}");
-
-            if (!string.IsNullOrWhiteSpace(choice.SuccessCondition))
-                success = EventChoiceExecutionService.IsDiceSuccessWithDifficulty(diceRoll, choice.SuccessCondition);
-        }
-        else if (SameToken(choice.ChoiceType, "Chance"))
-        {
-            success = RollChance(choice.SuccessRate);
-            messages.Add(success
-                ? GameLocalization.Get("event.dice.judgement_success")
-                : GameLocalization.Get("event.dice.judgement_failure"));
-        }
-
-        if (!success)
-        {
-            string failure = ApplyFailureResult(choice.FailResult);
-            if (!string.IsNullOrWhiteSpace(failure))
-                messages.Add(failure);
-
-            return string.Join("\n", messages);
-        }
-
-        string result = ApplySuccessResult(choice, diceRoll);
-        if (!string.IsNullOrWhiteSpace(result))
-            messages.Add(result);
-
-        nextEventId = EventIdUtility.Normalize(choice.NextEventId);
-        return string.Join("\n", messages);
     }
 
     private string ApplySuccessResult(EventData choice, int diceRoll)
@@ -4623,104 +4536,6 @@ public class EventRoomController : MonoBehaviour
         pendingDustiumAcquireAmount = Mathf.Max(0, pendingDustiumAcquireAmount - safeAmount);
     }
 
-    private IEnumerator PlayPendingDustiumAcquireThenContinue(
-        EventData choice,
-        EventChoiceExecutionResult result,
-        int[] resolvedDiceFaces)
-    {
-        int amount = Mathf.Max(0, pendingDustiumAcquireAmount);
-        pendingDustiumAcquireAmount = 0;
-
-        // ?? ?? ?? SuccessVisualAction? ?? ???? ??? ? Dustium ??? ?????.
-        if (result.HasVisualAction && dustiumVisualActionWaitDuration > 0f)
-            yield return new WaitForSecondsRealtime(dustiumVisualActionWaitDuration);
-
-        if (amount > 0)
-            yield return PlayDustiumAcquireAnimation(amount);
-
-        ApplyDustiumAmount(amount);
-        dustiumAcquireRoutine = null;
-
-        if (isActiveAndEnabled)
-            ContinueAfterExecutedChoiceCore(choice, result, resolvedDiceFaces);
-    }
-
-    private IEnumerator ShowOrUpdateEvent05AccumulatedDustium(int total)
-    {
-        if (dustiumAcquireRoot == null)
-            yield break;
-
-        bool wasVisible = dustiumAcquireRoot.gameObject.activeSelf;
-        ResetDustiumAcquireTransform();
-        dustiumAcquireRoot.localScale = dustiumAcquireOriginalLocalScale;
-        dustiumAcquireRoot.gameObject.SetActive(true);
-
-        if (dustiumAcquireValueText != null)
-        {
-            dustiumAcquireValueText.gameObject.SetActive(true);
-            dustiumAcquireValueText.text = Mathf.Max(0, total).ToString(CultureInfo.InvariantCulture);
-        }
-
-        if (!wasVisible)
-        {
-            Vector3 endPosition = dustiumAcquireOriginalWorldPosition;
-            Vector3 startPosition = endPosition + new Vector3(dustiumAppearOffset.x, dustiumAppearOffset.y, 0f);
-            dustiumAcquireRoot.position = startPosition;
-
-            float duration = Mathf.Max(0.01f, dustiumAppearDuration);
-            float elapsed = 0f;
-            while (elapsed < duration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
-                float eased = Mathf.SmoothStep(0f, 1f, t);
-                Vector3 position = Vector3.Lerp(startPosition, endPosition, eased);
-                position += Vector3.up * (4f * dustiumAppearCurveHeight * t * (1f - t));
-                dustiumAcquireRoot.position = position;
-                yield return null;
-            }
-
-            dustiumAcquireRoot.position = endPosition;
-        }
-        else
-        {
-            Vector3 baseScale = dustiumAcquireOriginalLocalScale;
-            Vector3 peakScale = baseScale * 1.12f;
-            float duration = Mathf.Max(0.08f, dustiumAppearDuration * 0.6f);
-            float elapsed = 0f;
-            while (elapsed < duration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
-                float pulse = Mathf.Sin(t * Mathf.PI);
-                dustiumAcquireRoot.localScale = Vector3.Lerp(baseScale, peakScale, pulse);
-                yield return null;
-            }
-            dustiumAcquireRoot.localScale = baseScale;
-        }
-    }
-
-    private IEnumerator LoseEvent05AccumulatedDustium()
-    {
-        if (dustiumAcquireRoot == null)
-            yield break;
-
-        ResetDustiumAcquireTransform();
-        dustiumAcquireRoot.localScale = dustiumAcquireOriginalLocalScale;
-        dustiumAcquireRoot.gameObject.SetActive(true);
-
-        if (dustiumAcquireValueText != null)
-        {
-            dustiumAcquireValueText.gameObject.SetActive(true);
-            dustiumAcquireValueText.text = "0";
-        }
-
-        if (dustiumValueHoldDuration > 0f)
-            yield return new WaitForSecondsRealtime(dustiumValueHoldDuration);
-
-        ResetDustiumAcquireVisual();
-    }
-
     private IEnumerator CommitEvent05AccumulatedDustiumAndExit()
     {
         int amount = Mathf.Max(0, eventChoiceSessionState.AccumulatedRemnant);
@@ -4742,76 +4557,6 @@ public class EventRoomController : MonoBehaviour
         SetEventTitleVisible(false);
         CompleteCurrentNode();
         ReturnToMap();
-    }
-
-    private IEnumerator PlayDustiumAcquireAnimation(int amount)
-    {
-        EnsureDustiumAcquireReferences();
-        CacheDustiumAcquireOriginalState();
-
-        if (dustiumAcquireRoot == null || goldHudTarget == null)
-            yield break;
-
-        ResetDustiumAcquireTransform();
-
-        Vector3 appearEndPosition = dustiumAcquireOriginalWorldPosition;
-        Vector3 appearStartPosition = appearEndPosition + new Vector3(dustiumAppearOffset.x, dustiumAppearOffset.y, 0f);
-        dustiumAcquireRoot.position = appearStartPosition;
-        dustiumAcquireRoot.localScale = dustiumAcquireOriginalLocalScale;
-        dustiumAcquireRoot.gameObject.SetActive(true);
-
-        if (dustiumAcquireValueText != null)
-        {
-            dustiumAcquireValueText.gameObject.SetActive(true);
-            dustiumAcquireValueText.text = $"+{Mathf.Max(0, amount)}";
-        }
-
-        float appearDuration = Mathf.Max(0.01f, dustiumAppearDuration);
-        float appearElapsed = 0f;
-        while (appearElapsed < appearDuration)
-        {
-            appearElapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(appearElapsed / appearDuration);
-            float eased = Mathf.SmoothStep(0f, 1f, t);
-            Vector3 position = Vector3.Lerp(appearStartPosition, dustiumAcquireOriginalWorldPosition, eased);
-            position += Vector3.up * (4f * dustiumAppearCurveHeight * t * (1f - t));
-            dustiumAcquireRoot.position = position;
-            yield return null;
-        }
-
-        dustiumAcquireRoot.position = appearEndPosition;
-
-        if (dustiumValueHoldDuration > 0f)
-            yield return new WaitForSecondsRealtime(dustiumValueHoldDuration);
-
-        if (dustiumAcquireValueText != null)
-            dustiumAcquireValueText.gameObject.SetActive(false);
-
-        Vector3 startPosition = dustiumAcquireRoot.position;
-        Vector3 endPosition = goldHudTarget.position;
-        Vector3 startScale = dustiumAcquireRoot.localScale;
-        Vector3 endScale = startScale * Mathf.Max(0f, dustiumFlyEndScale);
-        float duration = Mathf.Max(0.01f, dustiumFlyDuration);
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            float eased = Mathf.SmoothStep(0f, 1f, t);
-
-            Vector3 position = Vector3.Lerp(startPosition, endPosition, eased);
-            position += Vector3.up * (4f * dustiumFlyCurveHeight * t * (1f - t));
-            dustiumAcquireRoot.position = position;
-            dustiumAcquireRoot.localScale = Vector3.Lerp(startScale, endScale, eased);
-
-            yield return null;
-        }
-
-        dustiumAcquireRoot.position = endPosition;
-        dustiumAcquireRoot.localScale = endScale;
-        dustiumAcquireRoot.gameObject.SetActive(false);
-        ResetDustiumAcquireTransform();
     }
 
     private void ApplyDustiumAmount(int amount)
@@ -5286,63 +5031,6 @@ public class EventRoomController : MonoBehaviour
             EventChoiceSkillRewardFilter.Epic => "??",
             _ => ""
         };
-    }
-
-    private bool TryGrantRandomRelic(out string resultMessage)
-    {
-        resultMessage = string.Empty;
-
-        if (!ChestRelicRewardService.TryRollReward(DataManager.Instance, out ChestRelicReward reward) ||
-            !ChestRelicRewardService.GrantReward(DataManager.Instance, reward))
-        {
-            resultMessage = GameLocalization.Get("event.relic.none_available");
-            return false;
-        }
-
-        string relicName = reward.Relic != null
-            ? GameDataLocalization.RelicName(reward.Relic)
-            : reward.RelicId;
-
-        resultMessage = GameLocalization.Format(
-            "event.result.relic_acquired_format",
-            relicName);
-        return true;
-    }
-
-    private bool TryGrantRandomSkill(out string resultMessage)
-    {
-        resultMessage = string.Empty;
-
-        if (!TryPickRandomAvailableSkill(out SkillMasterData skill) ||
-            skill == null ||
-            string.IsNullOrWhiteSpace(skill.SkillId))
-        {
-            resultMessage = "?? ??? ??? ????.";
-            return false;
-        }
-
-        BattleRuntimeData runtime = DataManager.Instance?.BattleRuntimeStore?.GetOrCreate();
-        if (runtime == null)
-        {
-            resultMessage = "?? ??? ???? ????.";
-            return false;
-        }
-
-        runtime.SkillInventoryIds ??= new List<string>();
-        runtime.AcquiredSkillIds ??= new List<string>();
-
-        string skillId = skill.SkillId.Trim();
-        runtime.SkillInventoryIds.Add(skillId);
-
-        if (!ContainsId(runtime.AcquiredSkillIds, skillId))
-            runtime.AcquiredSkillIds.Add(skillId);
-
-        RecordDiscoveryService.RegisterSkill(DataManager.Instance, skillId);
-        DataManager.Instance.BattleRuntimeStore.Set(runtime);
-        resultMessage = GameLocalization.Format(
-            "event.result.memory_acquired_format",
-            GameDataLocalization.SkillName(skill));
-        return true;
     }
 
     private bool TryUpgradeRandomSkill(out string resultMessage)
@@ -6016,22 +5704,6 @@ public class EventRoomController : MonoBehaviour
         public int InventoryIndex { get; }
     }
 
-    private bool CanSelectChoice(EventData choice)
-    {
-        if (choice == null || string.IsNullOrWhiteSpace(choice.SelectCondition))
-            return true;
-
-        string condition = choice.SelectCondition;
-
-        if (Contains(condition, "??") && Contains(condition, "??"))
-            return eventChoiceSessionState.AccumulatedRemnant > 0;
-
-        if (Contains(condition, "??") && Contains(condition, "??"))
-            return HasAnyOwnedRelic();
-
-        return true;
-    }
-
     private bool HasAnyOwnedRelic()
     {
         BattleRuntimeData battleRuntime = DataManager.Instance?.BattleRuntimeStore?.GetOrCreate();
@@ -6051,13 +5723,6 @@ public class EventRoomController : MonoBehaviour
         }
 
         return false;
-    }
-
-    private int RollThreeSixSidedDice()
-    {
-        return EventNodeRandomState.Die(EventMap) +
-               EventNodeRandomState.Die(EventMap) +
-               EventNodeRandomState.Die(EventMap);
     }
 
     private int[] RollThreeSixSidedDiceFaces()
@@ -6196,19 +5861,6 @@ public class EventRoomController : MonoBehaviour
             parts.Add(choice.ResultValue.Trim());
 
         return parts.Count > 0 ? string.Join(" / ", parts) : string.Empty;
-    }
-
-    private static string BuildChoiceLabel(EventData choice)
-    {
-        if (choice == null)
-            return string.Empty;
-
-        string name = choice.ChoiceName ?? string.Empty;
-
-        if (string.IsNullOrWhiteSpace(choice.ChoiceDesc))
-            return name;
-
-        return $"{name}\n{choice.ChoiceDesc}";
     }
 
     private void EnsureDataEventReferences()
@@ -7040,7 +6692,6 @@ public class EventRoomController : MonoBehaviour
                     DisableStaticLocalizedText(label);
                     label.text = GameLocalization.Get("common.proceed", "진행");
                 }
-                BattleRewardPanelUI.UnlockNextButtonVisual(nextButton);
                 nextButton.interactable = true;
                 BindNextButton();
             }

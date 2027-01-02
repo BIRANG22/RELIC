@@ -853,27 +853,6 @@ public class SpawnGridPanel : MonoBehaviour
     }
 
 
-    private bool IsReadyPartyFull()
-    {
-        PartyRuntimeStore partyStore = DataManager.Instance?.PartyRuntimeStore;
-        if (partyStore == null)
-            return false;
-
-        int deployedCount = 0;
-        for (int i = 0; i < partyStore.MaxPartyCountValue; i++)
-        {
-            if (string.IsNullOrWhiteSpace(partyStore.GetCharacterId(i)))
-                continue;
-
-            if (partyStore.GetSpawnGridIndex(i) < 0)
-                continue;
-
-            deployedCount++;
-        }
-
-        return deployedCount >= partyStore.MaxPartyCountValue;
-    }
-
     private PointerEventData placementPointerData;
     private EventSystem placementEventSystem;
 
@@ -990,35 +969,6 @@ public class SpawnGridPanel : MonoBehaviour
                 return i;
         }
         return -1;
-    }
-
-    private bool IsPointerOverAnyReadyGrid(PointerEventData eventData)
-    {
-        if (eventData == null || EventSystem.current == null)
-            return false;
-
-        PointerEventData raycastData = new PointerEventData(EventSystem.current)
-        {
-            position = eventData.position
-        };
-
-        pointerRaycastResults.Clear();
-        EventSystem.current.RaycastAll(raycastData, pointerRaycastResults);
-
-        for (int i = 0; i < pointerRaycastResults.Count; i++)
-        {
-            GameObject hitObject = pointerRaycastResults[i].gameObject;
-            if (hitObject == null)
-                continue;
-
-            SpawnGridCell hitCell = hitObject.GetComponent<SpawnGridCell>()
-                ?? hitObject.GetComponentInParent<SpawnGridCell>();
-
-            if (hitCell != null && IsBoundReadyGridCell(hitCell))
-                return true;
-        }
-
-        return false;
     }
 
     private void UnregisterPartySlot(int partySlotIndex)

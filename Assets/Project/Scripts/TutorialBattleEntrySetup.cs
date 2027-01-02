@@ -276,42 +276,6 @@ public static class TutorialBattleEntrySetup
         return true;
     }
 
-    private static bool TryPrepareHiltParty(DataManager dataManager)
-    {
-        CharacterDatabase characterDatabase = dataManager.CharacterDatabase;
-        CharacterRuntimeStore characterStore = dataManager.CharacterRuntimeStore;
-        PartyRuntimeStore partyStore = dataManager.PartyRuntimeStore;
-
-        if (characterDatabase == null || characterStore == null || partyStore == null)
-        {
-            Debug.LogError("[TutorialBattleEntrySetup] Required character runtime stores are missing.");
-            return false;
-        }
-
-        if (!characterDatabase.TryGet(HiltCharacterId, out CharacterMasterData master) || master == null)
-        {
-            Debug.LogError($"[TutorialBattleEntrySetup] Hilt character data was not found: {HiltCharacterId}");
-            return false;
-        }
-
-        characterStore.Clear();
-        partyStore.Clear();
-
-        CharacterRuntimeData hiltRuntime = CreateCharacterRuntime(master, dataManager.RelicDatabase);
-
-        characterStore.AddOrUpdate(hiltRuntime);
-
-        if (!partyStore.SetSlot(0, HiltCharacterId, HiltSpawnGridIndex))
-        {
-            characterStore.Clear();
-            partyStore.Clear();
-            Debug.LogError("[TutorialBattleEntrySetup] Failed to register Hilt in tutorial party slot 0.");
-            return false;
-        }
-
-        return true;
-    }
-
     private static CharacterRuntimeData CreateCharacterRuntime(
         CharacterMasterData master,
         RelicDatabase relicDatabase)

@@ -1338,19 +1338,6 @@ public partial class BattleMonsterTurnPlanner : MonoBehaviour
         return -1;
     }
 
-    private bool IsTutorialThreeFirstTurnMonster(MonsterRuntimeData runtime, string monsterId)
-    {
-        if (runtime == null || plannedBattleTurn != 1 ||
-            !string.Equals(runtime.MonsterId, monsterId, System.StringComparison.OrdinalIgnoreCase))
-            return false;
-
-        DataManager data = DataManager.Instance;
-        return data?.BattleRuntimeStore?.Get()?.IsTutorialBattle == true &&
-               string.Equals(data.MapRuntimeStore?.Get()?.CurrentMapId?.Trim(),
-                   TutorialMapRoute.GetMapId(TutorialRoomProfile.MemoryBattle),
-                   System.StringComparison.OrdinalIgnoreCase);
-    }
-
     private static bool IsTutorialBattle1Map()
     {
         DataManager data = DataManager.Instance;

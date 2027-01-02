@@ -232,16 +232,6 @@ namespace Relic.Gameplay.Data
             return gridIndex >= 0 && gridIndex < MaxGridCount;
         }
 
-        private void LogParty()
-        {
-            Debug.Log(
-                $"[PartyRuntimeStore]\n" +
-                $"Slot 0: {slots[0].CharacterId ?? "Empty"} / Spawn: {slots[0].SpawnGridIndex} / Current: {slots[0].CurrentGridIndex}\n" +
-                $"Slot 1: {slots[1].CharacterId ?? "Empty"} / Spawn: {slots[1].SpawnGridIndex} / Current: {slots[1].CurrentGridIndex}\n" +
-                $"Slot 2: {slots[2].CharacterId ?? "Empty"} / Spawn: {slots[2].SpawnGridIndex} / Current: {slots[2].CurrentGridIndex}"
-            );
-        }
-
         /// <summary>
         /// Ready 패널에서 확정한 캐릭터 표시 순서를 실제 파티 슬롯 순서에 반영합니다.
         /// 캐릭터와 시작/현재 그리드 좌표를 함께 옮기므로 배치 위치는 바뀌지 않습니다.

@@ -796,10 +796,6 @@ MonoBehaviour:
   hpIcon: {fileID: 21300000, guid: 2cd0a4f92d65d57488b0fde8624c99ce, type: 3}
   mpIcon: {fileID: 21300000, guid: e9dc2d9ffcb39e645bb35dae5669cd88, type: 3}
   karmaIcon: {fileID: 21300000, guid: aeaf80931d6dbe74a8be95dd7653792e, type: 3}
-  dissolveDelay: 1
-  skillPanel2DissolveDelay: 0.2
-  skillPanel3DissolveDelay: 0.2
-  dissolveDuration: 1
   skillRevealDelay: 1
   normalScale: 1
   hoverScale: 1.1
@@ -22485,7 +22481,6 @@ MonoBehaviour:
   battleTransition: {fileID: 1141413086}
   sharedPartyTransitionPresenter: {fileID: 920000000000000006}
   battleMapIntroText: {fileID: 98804244}
-  playMapIntroOnStart: 1
   playBattleRoomIntroFromSceneController: 0
   positionPanel: {fileID: 688335629}
   positionPanelCanvasGroup: {fileID: 0}
@@ -44534,8 +44529,6 @@ MonoBehaviour:
   battleHudRoot: {fileID: 26390820}
   mapHudRoot: {fileID: 1930789674}
   restHudRoot: {fileID: 1640134276}
-  selectedRuneSlideDistance: 90
-  selectedRuneSlideDuration: 0.25
   activeSkillDetails:
   - back: {fileID: 742525963}
     icon: {fileID: 451118648}
@@ -44563,7 +44556,6 @@ MonoBehaviour:
     entry03: {fileID: 2019983694}
   battleTimelineController: {fileID: 1104021720}
   keyboardSkillRangePreviewDuration: 0.25
-  activeRelicTargetingController: {fileID: 0}
   consumablePanel: {fileID: 0}
   turnExecutor: {fileID: 27159002}
   flipButton: {fileID: 0}
@@ -46092,7 +46084,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -68756,7 +68747,6 @@ MonoBehaviour:
   tooltipOffset: {x: -670, y: -115}
   tooltipFadeIn: 0.12
   tooltipFadeOut: 0.05
-  alwaysShowInLobby: 0
   autoOpenOnReady: 1
   noDifficultyIcon: {fileID: 0}
   noDifficultyIconColor: {r: 1, g: 1, b: 1, a: 1}
@@ -89208,14 +89198,6 @@ MonoBehaviour:
   dustiumAcquireRoot: {fileID: 0}
   dustiumAcquireValueText: {fileID: 0}
   goldHudTarget: {fileID: 986204027}
-  dustiumAppearOffset: {x: 90, y: 190}
-  dustiumAppearCurveHeight: 110
-  dustiumAppearDuration: 0.25
-  dustiumVisualActionWaitDuration: 0.6
-  dustiumValueHoldDuration: 0.45
-  dustiumFlyDuration: 0.55
-  dustiumFlyCurveHeight: 180
-  dustiumFlyEndScale: 0.2
   shopPanel: {fileID: 930599998726490289}
   event06ShopOpenDelay: 0.6
   event06EventUiFadeDuration: 0.25

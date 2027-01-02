@@ -655,22 +655,6 @@ public class CharPick : MonoBehaviour
         }
     }
 
-    private static void SelectCharacterForReadyPanelPlacement(int partySlotIndex)
-    {
-        if (partySlotIndex < 0)
-            return;
-
-        SpawnGridPanel[] panels = FindObjectsByType<SpawnGridPanel>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None);
-
-        for (int i = 0; i < panels.Length; i++)
-        {
-            if (panels[i] != null)
-                panels[i].SelectPartySlotForPlacement(partySlotIndex);
-        }
-    }
-
     private static void ClearReadyPanelPlacementSelection(int partySlotIndex)
     {
         if (partySlotIndex < 0)
@@ -994,20 +978,6 @@ public class CharPick : MonoBehaviour
 
         for (int i = 0; i < pendingCharacterIds.Count; i++)
             runtimeCharacterIdsSnapshot.Add(pendingCharacterIds[i]);
-    }
-
-    private bool HasPendingSelectionChanged()
-    {
-        if (pendingCharacterIds.Count != runtimeCharacterIdsSnapshot.Count)
-            return true;
-
-        for (int i = 0; i < pendingCharacterIds.Count; i++)
-        {
-            if (pendingCharacterIds[i] != runtimeCharacterIdsSnapshot[i])
-                return true;
-        }
-
-        return false;
     }
 
     private bool TryHandleNetworkCharacterClick(

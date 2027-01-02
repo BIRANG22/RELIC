@@ -37,8 +37,6 @@ public class UIPanelButton : MonoBehaviour
     [SerializeField] private int openedPanelSortingOrder = 1000;
     [SerializeField] private bool addGraphicRaycasterToOpenedPanel = true;
 
-    [Header("Close On Other Button Hover")]
-    [SerializeField] private bool closeOpenedPanelWhenOtherButtonHovered = false;
     [SerializeField] private bool resetMoveWhenClosedByOtherButton = true;
 
     [Header("Move Together")]
@@ -63,8 +61,6 @@ public class UIPanelButton : MonoBehaviour
 
     private const string DefaultMenuPanelObjectName = "MenuPanel";
     private const string DefaultMenuButtonObjectName = "MenuButton";
-    private const string DefaultMenuRootObjectName = "MenuRoot";
-    private const string DefaultLobbyMenuRootObjectName = "Setting_upper";
     private const string DefaultBattlePlayerHudRootName = "PlayerHUD_Root";
 
     private static UIPanelButton currentOpenedPanelOwner;
@@ -509,36 +505,6 @@ public class UIPanelButton : MonoBehaviour
         return target == menuPanel.transform || target.IsChildOf(menuPanel.transform);
     }
 
-    private bool IsInsideMenuRoot()
-    {
-        Transform current = transform;
-
-        while (current != null)
-        {
-            if (current.name == DefaultMenuRootObjectName)
-                return true;
-
-            current = current.parent;
-        }
-
-        return false;
-    }
-
-    private bool IsInsideLobbyMenuRoot()
-    {
-        Transform current = transform;
-
-        while (current != null)
-        {
-            if (current.name == DefaultLobbyMenuRootObjectName)
-                return true;
-
-            current = current.parent;
-        }
-
-        return false;
-    }
-
     private bool IsMenuPanelTarget()
     {
         return panelToOpen != null && panelToOpen.name == DefaultMenuPanelObjectName;
@@ -673,38 +639,6 @@ public class UIPanelButton : MonoBehaviour
         isMoved = distanceToOpened < distanceToClosed;
     }
 
-    private void CloseCurrentOpenedPanelIfThisIsOtherButton()
-    {
-        if (currentOpenedPanelOwner == null)
-            return;
-
-        if (currentOpenedPanelOwner == this)
-            return;
-
-        if (!currentOpenedPanelOwner.closeOpenedPanelWhenOtherButtonHovered)
-            return;
-
-        GameObject openedPanel = currentOpenedPanelOwner.panelToOpen;
-
-        // 현재 열린 패널 안에 있는 버튼에 마우스를 올린 경우에는
-        // 다른 메뉴 버튼으로 취급하지 않습니다.
-        // 튜토리얼, 새로하기, 이어하기, 방 생성, 참여 버튼을
-        // 조작할 때 펼쳐진 버튼들이 다시 접히는 것을 방지합니다.
-        if (openedPanel != null)
-        {
-            Transform openedPanelTransform = openedPanel.transform;
-            Transform hoveredButtonTransform = transform;
-
-            if (hoveredButtonTransform == openedPanelTransform ||
-                hoveredButtonTransform.IsChildOf(openedPanelTransform))
-            {
-                return;
-            }
-        }
-
-        currentOpenedPanelOwner.CloseOwnPanel();
-    }
-
     private void CloseOwnPanel()
     {
         if (IsLobbyStorageMovePanel())
@@ -798,10 +732,6 @@ public class UIPanelButton : MonoBehaviour
 
     // 외부 스크립트에서 호출할 수 있는 기존 API는 호환성을 위해 유지합니다.
     // 일반 클릭 SFX는 이 컴포넌트에서 더 이상 재생하지 않습니다.
-    public void PlayClickSoundOnly()
-    {
-    }
-
     private void PlayPanelOpenCloseSound(bool willOpen)
     {
         if (!playPanelOpenCloseSound)

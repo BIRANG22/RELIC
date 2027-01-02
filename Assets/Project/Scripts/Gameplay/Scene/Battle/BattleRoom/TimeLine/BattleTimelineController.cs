@@ -3373,16 +3373,6 @@ public class BattleTimelineController : MonoBehaviour
         selectedSlotEffectRoutine = null;
     }
 
-    private float GetSelectedSlotEffectRotationZ()
-    {
-        AutoFindSelectedSlotEffectIfNeeded();
-
-        if (selectedSlotEffect == null)
-            return 0f;
-
-        return NormalizeAngle(selectedSlotEffect.localEulerAngles.z);
-    }
-
     private float NormalizeAngle(float angle)
     {
         while (angle > 180f)
@@ -3392,18 +3382,6 @@ public class BattleTimelineController : MonoBehaviour
             angle += 360f;
 
         return angle;
-    }
-
-    private void SetSelectedSlotEffectRotation(float zRotation)
-    {
-        AutoFindSelectedSlotEffectIfNeeded();
-
-        if (selectedSlotEffect == null)
-            return;
-
-        Vector3 eulerAngles = selectedSlotEffect.localEulerAngles;
-        eulerAngles.z = zRotation;
-        selectedSlotEffect.localEulerAngles = eulerAngles;
     }
 
     private void RefreshSelectedSlotValueText()
@@ -3964,37 +3942,6 @@ public class BattleTimelineController : MonoBehaviour
                trailing.CharacterId == command.CharacterId;
     }
 
-    private bool IsSelfFlipMoveCommand(PlayerReservedCommand command)
-    {
-        return IsMoveCommand(command) &&
-               command.ReservedMoveGridIndex >= 0 &&
-               command.MoveOffset == Vector2Int.zero;
-    }
-
-    private PlayerReservedCommand FindMoveCommandInSlot(
-        ReserveTurnSlotUI slot,
-        string characterId)
-    {
-        if (slot == null || slot.Commands == null || string.IsNullOrWhiteSpace(characterId))
-            return null;
-
-        for (int i = slot.Commands.Count - 1; i >= 0; i--)
-        {
-            PlayerReservedCommand command = slot.Commands[i];
-
-            if (command == null || command.IsFacingFlipCommand)
-                continue;
-
-            if (!IsMoveCommand(command))
-                continue;
-
-            if (command.CharacterId == characterId)
-                return command;
-        }
-
-        return null;
-    }
-
     private bool CanMergeMoveCommandInSlot(
         int slotIndex,
         CharacterRuntimeData runtime,
@@ -4482,15 +4429,6 @@ public class BattleTimelineController : MonoBehaviour
                 moveEntry.SourceSlotIndex,
                 moveEntry.Command,
                 moveEntry.SourceOrderIndex));
-    }
-
-    private void RemovePlayerReservationHistoryEntriesInSlot(int slotIndex)
-    {
-        for (int i = playerReservationHistory.Count - 1; i >= 0; i--)
-        {
-            if (playerReservationHistory[i] != null && playerReservationHistory[i].SlotIndex == slotIndex)
-                playerReservationHistory.RemoveAt(i);
-        }
     }
 
     private bool RemovePlayerReservationEntry(
@@ -5263,11 +5201,6 @@ public class BattleTimelineController : MonoBehaviour
         command.UserRuntime.AddReservedCost(command.Cost);
         command.UserRuntime.AddReservedResource(command.ResourceCost);
         command.UserRuntime.AddReservedShield(command.ShieldCost);
-    }
-
-    private bool CanReserveCommand(PlayerReservedCommand command)
-    {
-        return string.IsNullOrEmpty(GetReserveBlockReason(command));
     }
 
     private string GetReserveBlockReason(PlayerReservedCommand command)

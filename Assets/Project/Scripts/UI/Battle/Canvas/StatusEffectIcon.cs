@@ -207,22 +207,6 @@ public class StatusEffectIcon : MonoBehaviour,
             : null;
     }
 
-    private Sprite GetTypeIcon(string effectId)
-    {
-        if (DataManager.Instance == null || DataManager.Instance.StatusEffectIconDatabase == null)
-            return null;
-
-        if (DataManager.Instance.StatusEffectIconDatabase.TryGetTypeIcon(
-                effectId,
-                DataManager.Instance.EffectDatabase,
-                out Sprite icon))
-        {
-            return icon;
-        }
-
-        return null;
-    }
-
     private static void ApplyImage(Image image, Sprite sprite)
     {
         if (image == null)

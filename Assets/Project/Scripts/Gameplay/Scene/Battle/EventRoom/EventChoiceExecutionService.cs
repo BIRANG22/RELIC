@@ -645,39 +645,6 @@ namespace Relic.Gameplay.Data
             return resultMessage;
         }
 
-        private static string ApplyAwakenFailureRollback(
-            EventData choice,
-            EventChoiceExecutionContext context)
-        {
-            if (!RequiresSkillAwakenSelection(choice))
-                return string.Empty;
-
-            List<EventChoiceSkillAwakenTarget> awakenedTargets =
-                context.SessionState?.AwakenedSkillTargets;
-            if (awakenedTargets == null || awakenedTargets.Count == 0)
-                return string.Empty;
-
-            List<EventChoiceSkillAwakenTarget> targets = new(awakenedTargets);
-            bool rolledBack = false;
-            string resultMessage = string.Empty;
-
-            if (context.RollbackAwakenedSkills != null)
-            {
-                rolledBack = context.RollbackAwakenedSkills(targets, out resultMessage);
-            }
-            else
-            {
-                resultMessage = GameLocalization.Get("event.memory.rollback_unavailable");
-            }
-
-            awakenedTargets.Clear();
-
-            if (!rolledBack && string.IsNullOrWhiteSpace(resultMessage))
-                return GameLocalization.Get("event.memory.remove_acquired_failed");
-
-            return resultMessage;
-        }
-
         private static string ApplyRollTable(
             EventData choice,
             int diceRoll,

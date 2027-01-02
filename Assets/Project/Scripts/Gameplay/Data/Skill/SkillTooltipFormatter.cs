@@ -7,7 +7,6 @@ namespace Relic.Gameplay.Data
     {
         private const string FocusEffectId = "E_Focus";
         private const string PowerEffectId = "E_Boost";
-        private const string ValueToken = "\uC218\uCE58";
 
         private static readonly Regex FocusCostFormulaRegex = new(
             "\\{\\s*\\(\\s*(?<base>-?\\d+)\\s*\\+\\s*\uC9D1\uC911\\s*\\)\\s*[xX\u00D7]\\s*\uC18C\uBAA8\uB7C9\\s*(?<power>\\+\\s*\uD798)?\\s*\\}",
@@ -55,106 +54,6 @@ namespace Relic.Gameplay.Data
             }
 
             return Format(skill, text, runtime, payAmount);
-        }
-
-        private static string FormatValueText(
-            SkillMasterData skill,
-            string text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-                return "";
-
-            if (!TryGetDisplayValue(skill, out int value))
-                return RemoveValueToken(text);
-
-            string valueText = value.ToString();
-
-            if (ContainsValueToken(text))
-                return ReplaceValueToken(text, valueText);
-
-            if (StartsWithNumberRegex.IsMatch(text))
-                return text;
-
-            return $"{valueText} {text}";
-        }
-
-        private static bool TryGetDisplayValue(
-            SkillMasterData skill,
-            out int value)
-        {
-            value = 0;
-
-            if (skill?.EffectEntries == null)
-                return false;
-
-            for (int i = 0; i < skill.EffectEntries.Count; i++)
-            {
-                SkillEffectEntry entry = skill.EffectEntries[i];
-
-                if (entry == null)
-                    continue;
-
-                if (!ShouldDisplayValue(entry.EffectId))
-                    continue;
-
-                if (entry.ValueAmount == 0)
-                    continue;
-
-                value = global::SkillValueCalculator.GetValue(entry);
-                return true;
-            }
-
-            return false;
-        }
-
-        private static bool ShouldDisplayValue(string effectId)
-        {
-            return effectId switch
-            {
-                "E_Strike" => true,
-                "E_Pierce" => true,
-                "E_Poison" => true,
-                "E_Bleed" => true,
-                "E_Ward" => true,
-                "E_Boost" => true,
-                "E_Armor" => true,
-                _ => false
-            };
-        }
-
-        private static bool ContainsValueToken(string text)
-        {
-            return !string.IsNullOrEmpty(text) && text.Contains(ValueToken);
-        }
-
-        private static string ReplaceValueToken(string text, string valueText)
-        {
-            string formatted = text
-                .Replace($"\"{ValueToken}\"", valueText)
-                .Replace(ValueToken, valueText);
-
-            return NormalizeValueSpacing(formatted);
-        }
-
-        private static string RemoveValueToken(string text)
-        {
-            if (!ContainsValueToken(text))
-                return text;
-
-            string formatted = text
-                .Replace($"\"{ValueToken}\"", "")
-                .Replace(ValueToken, "");
-
-            return NormalizeValueSpacing(formatted);
-        }
-
-        private static string NormalizeValueSpacing(string text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-                return "";
-
-            string formatted = ConsecutiveSpacesRegex.Replace(text, " ").Trim();
-            return SpaceBeforePunctuationRegex.Replace(formatted, "$1");
         }
 
         private static string GetDescriptionSource(SkillMasterData skill)

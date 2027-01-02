@@ -29422,8 +29422,6 @@ MonoBehaviour:
   battleHudRoot: {fileID: 0}
   mapHudRoot: {fileID: 0}
   restHudRoot: {fileID: 0}
-  selectedRuneSlideDistance: 90
-  selectedRuneSlideDuration: 0.25
   activeSkillDetails:
   - back: {fileID: 0}
     icon: {fileID: 0}
@@ -29451,7 +29449,6 @@ MonoBehaviour:
     entry03: {fileID: 0}
   battleTimelineController: {fileID: 1390878610}
   keyboardSkillRangePreviewDuration: 0.08
-  activeRelicTargetingController: {fileID: 0}
   consumablePanel: {fileID: 0}
   turnExecutor: {fileID: 222591118}
   flipButton: {fileID: 0}

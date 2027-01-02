@@ -338,27 +338,6 @@ public class BattleRoomLoader : MonoBehaviour
         return selection;
     }
 
-    private void SelectAdjacentPlayerCharacter(int direction)
-    {
-        if (playerPartyRuntimes.Count <= 0)
-            return;
-
-        int currentIndex = selectedPlayerRuntime != null ? playerPartyRuntimes.IndexOf(selectedPlayerRuntime) : -1;
-        if (currentIndex < 0)
-            currentIndex = 0;
-
-        for (int step = 1; step <= playerPartyRuntimes.Count; step++)
-        {
-            int nextIndex = WrapIndex(currentIndex + direction * step, playerPartyRuntimes.Count);
-            CharacterRuntimeData nextRuntime = playerPartyRuntimes[nextIndex];
-            if (nextRuntime == null || nextRuntime.IsDead)
-                continue;
-
-            SelectPlayerHUD(nextRuntime);
-            return;
-        }
-    }
-
     private int WrapIndex(int index, int count)
     {
         if (count <= 0)
@@ -371,24 +350,6 @@ public class BattleRoomLoader : MonoBehaviour
             index -= count;
 
         return index;
-    }
-
-    private void RemoveNullPlayerHudSlots()
-    {
-        for (int i = playerHudSlots.Count - 1; i >= 0; i--)
-        {
-            if (playerHudSlots[i] == null)
-                playerHudSlots.RemoveAt(i);
-        }
-    }
-
-    private void RemoveNullPlayerHudNumberOrder()
-    {
-        for (int i = playerHudNumberOrder.Count - 1; i >= 0; i--)
-        {
-            if (playerHudNumberOrder[i] == null)
-                playerHudNumberOrder.RemoveAt(i);
-        }
     }
 
     private bool IsTypingInputFieldSelected()
@@ -923,36 +884,6 @@ public class BattleRoomLoader : MonoBehaviour
         }
     }
 
-    private void CreatePlayerHUD(CharacterRuntimeData runtimeData, int displayIndex)
-    {
-        if (runtimeData == null)
-            return;
-
-        if (playerHudPrefab == null || playerHudRoot == null)
-        {
-            Debug.LogWarning("[BattleRoomLoader] Player HUD reference is missing.");
-            return;
-        }
-
-        Transform anchor = GetPlayerHudPositionAnchor(displayIndex);
-
-        if (anchor == null)
-        {
-            Debug.LogWarning($"[BattleRoomLoader] Player HUD position anchor is missing. Index: {displayIndex}");
-            anchor = playerHudRoot;
-        }
-
-        PlayerHUDSlot hud = Instantiate(playerHudPrefab, anchor);
-        ApplyPlayerHudToAnchor(hud, anchor);
-
-        hud.SetKeyboardNumber(displayIndex + 1);
-        hud.Bind(runtimeData);
-        hud.OnClicked += OnPlayerHudClicked;
-        playerHudSlots.Add(hud);
-        playerHudNumberOrder.Add(hud);
-
-    }
-
     private Transform GetPlayerHudPositionAnchor(int displayIndex)
     {
         if (displayIndex < 0)
@@ -1091,47 +1022,6 @@ public class BattleRoomLoader : MonoBehaviour
 
         // ?? PlayerHUD_Root ?? ?? UI? ???????.
         // ?? ??? Char_Select? BattleTimelineController? ?????.
-    }
-
-    private int FindPlayerHudIndex(CharacterRuntimeData runtimeData)
-    {
-        if (runtimeData == null)
-            return -1;
-
-        for (int i = 0; i < playerHudSlots.Count; i++)
-        {
-            PlayerHUDSlot hud = playerHudSlots[i];
-
-            if (hud == null)
-                continue;
-
-            if (hud.BoundRuntime == runtimeData)
-                return i;
-        }
-
-        return -1;
-    }
-
-    private void RotatePlayerHudOrder(int selectedIndex)
-    {
-        if (selectedIndex <= 0 || selectedIndex >= playerHudSlots.Count)
-        {
-            ApplyPlayerHudAnchorOrder();
-            return;
-        }
-
-        List<PlayerHUDSlot> rotatedSlots = new();
-
-        for (int i = selectedIndex; i < playerHudSlots.Count; i++)
-            rotatedSlots.Add(playerHudSlots[i]);
-
-        for (int i = 0; i < selectedIndex; i++)
-            rotatedSlots.Add(playerHudSlots[i]);
-
-        playerHudSlots.Clear();
-        playerHudSlots.AddRange(rotatedSlots);
-
-        ApplyPlayerHudAnchorOrder();
     }
 
     private void ApplyPlayerHudAnchorOrder()

@@ -785,18 +785,6 @@ public sealed class LobbyTutorialController : MonoBehaviour
             fragmentTransferEffectPrefab = relicShop.ScreenSpaceTransferEffectPrefab;
     }
 
-    private Canvas ResolveFragmentTransferCanvas()
-    {
-        Canvas canvas = GetComponentInParent<Canvas>();
-        if (canvas != null)
-            return canvas;
-
-        if (fragmentTransferUiTarget != null)
-            return fragmentTransferUiTarget.GetComponentInParent<Canvas>();
-
-        return null;
-    }
-
     private static RectTransform ResolveTransferEffectParent(Canvas transferCanvas)
     {
         if (transferCanvas == null)

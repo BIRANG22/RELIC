@@ -352,55 +352,6 @@ public sealed class BattleMonsterInfoCanvasUI : MonoBehaviour
         SetCanvasGroupHiddenImmediate();
     }
 
-    private IEnumerator RevealAfterBattleUiMovementRoutine()
-    {
-        if (boundMonster == null || boundRuntime == null || boundRuntime.IsDead)
-        {
-            revealCoroutine = null;
-            yield break;
-        }
-
-        // Keep the battle Erosion gauge visible while inspecting a monster.
-        RestoreErosionVisual();
-
-        if (monsterInfoPanel != null)
-            monsterInfoPanel.SetActive(true);
-
-        // 기존 풀 항목의 활성 상태와 바인딩 결과는 블러 동기화 경로에서 반영된다.
-        Canvas.ForceUpdateCanvases();
-
-        StartPreviewAnimation();
-
-        EnsureCanvasGroup();
-        SetCanvasGroupHiddenImmediate();
-
-        if (monsterInfoCanvasGroup == null)
-        {
-            revealCoroutine = null;
-            yield break;
-        }
-
-        if (fadeInDuration <= 0f)
-        {
-            SetCanvasGroupVisibleImmediate();
-            revealCoroutine = null;
-            yield break;
-        }
-
-        monsterInfoCanvasGroup.interactable = false;
-        monsterInfoCanvasGroup.blocksRaycasts = false;
-
-        float elapsed = 0f;
-        while (elapsed < fadeInDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            monsterInfoCanvasGroup.alpha = Mathf.Clamp01(elapsed / fadeInDuration);
-            yield return null;
-        }
-
-        SetCanvasGroupVisibleImmediate();
-        revealCoroutine = null;
-    }
     /// <summary>
     /// MonsterInfoCanvas의 Skill/Status 재바인딩 결과를 블러 복제본에 동기화합니다.
     /// 새 풀 항목이 추가되어 hierarchy가 확장된 경우에만 복제 트리를 다시 만듭니다.
@@ -414,31 +365,6 @@ public sealed class BattleMonsterInfoCanvasUI : MonoBehaviour
         if (hierarchyGrew)
             manager.InvalidateReplicaSource(gameObject);
         manager.RefreshPresentation();
-    }
-
-    private void HideErosionVisual()
-    {
-        if (erosionVisualOverridden)
-            return;
-
-        if (erosionRoot == null)
-            erosionRoot = GameObject.Find("Erosion");
-
-        if (erosionRoot == null)
-            return;
-
-        erosionCanvasGroup = erosionRoot.GetComponent<CanvasGroup>();
-        if (erosionCanvasGroup == null)
-            erosionCanvasGroup = erosionRoot.AddComponent<CanvasGroup>();
-
-        erosionOriginalAlpha = erosionCanvasGroup.alpha;
-        erosionOriginalInteractable = erosionCanvasGroup.interactable;
-        erosionOriginalBlocksRaycasts = erosionCanvasGroup.blocksRaycasts;
-        erosionVisualOverridden = true;
-
-        erosionCanvasGroup.alpha = 0f;
-        erosionCanvasGroup.interactable = false;
-        erosionCanvasGroup.blocksRaycasts = false;
     }
 
     private void RestoreErosionVisual()

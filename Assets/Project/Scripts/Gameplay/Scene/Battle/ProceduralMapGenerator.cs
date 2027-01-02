@@ -233,39 +233,6 @@ namespace Relic.Gameplay.Data
             return true;
         }
 
-        private int[] DecideColumns(int layer, int nodeCount)
-        {
-            if (layer == 0)
-                return new int[] { 1 };
-
-            if (layer == 1 && nodeCount == 2)
-                return new int[] { 0, 2 };
-
-            if (layer == TotalLayerCount - 3)
-            {
-                return new int[] { 0, 1, 2 };
-            }
-
-            if (layer == TotalLayerCount - 2)
-                return new int[] { 0, 2 };
-
-            if (layer == TotalLayerCount - 1)
-                return new int[] { 1 };
-
-            List<int> columns = new();
-
-            while (columns.Count < nodeCount)
-            {
-                int column = BattleRandom.Range(0, MaxColumnCount);
-
-                if (!columns.Contains(column))
-                    columns.Add(column);
-            }
-
-            columns.Sort();
-            return columns.ToArray();
-        }
-
         private Vector2 CalculatePosition(int layer, int row, int rowCount)
         {
             return BattleMapLayoutUtility.CalculatePosition(layer, row, rowCount);

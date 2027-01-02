@@ -106,11 +106,7 @@ public class LobbyMainPanelKeyboardInputController : MonoBehaviour
     [Tooltip("CharacterSettingPanel의 프리뷰/룬/스킬 탭 전환을 담당하는 Setting 컴포넌트입니다.")]
     [SerializeField] private Setting characterSettingController;
 
-    [Header("Skill Rune Toggle Keyboard SFX")]
-    [Tooltip("CharacterSettingPanel에서 Tab 키로 SkillArea/RuneArea를 전환할 때 마우스 호버와 같은 효과음을 재생합니다.")]
-    [SerializeField] private bool playSkillRuneKeyboardHoverSfx = true;
     [SerializeField, SoundId(SoundCategory.Sfx)] private string skillRuneKeyboardHoverSfx = AudioIds.Sfx.NormalButtonHover;
-    [SerializeField, Range(0f, 2f)] private float skillRuneKeyboardHoverSfxVolume = 1f;
 
     [Header("Lobby Main Keys")]
     [SerializeField] private KeyCode backKey = KeyCode.Escape;
@@ -973,53 +969,6 @@ public class LobbyMainPanelKeyboardInputController : MonoBehaviour
         // 탭 전환은 Setting 한 곳에서만 처리한다.
         // 영역을 비활성화하지 않으므로 이동 코루틴도 안전하게 실행된다.
         characterSettingController.CycleTabByKeyboard();
-    }
-
-    private void OpenSkillArea()
-    {
-        if (runeArea != null)
-            runeArea.SetActive(false);
-
-        if (skillOpenButton != null)
-        {
-            skillOpenButton.Execute();
-            return;
-        }
-
-        if (InvokeButton(skillButton))
-            return;
-
-        if (skillArea != null)
-            skillArea.SetActive(true);
-    }
-
-    private void OpenRuneArea()
-    {
-        if (skillArea != null)
-            skillArea.SetActive(false);
-
-        if (runeOpenButton != null)
-        {
-            runeOpenButton.Execute();
-            return;
-        }
-
-        if (InvokeButton(runeButton))
-            return;
-
-        if (runeArea != null)
-            runeArea.SetActive(true);
-    }
-
-    private void PlaySkillRuneKeyboardHoverSfx()
-    {
-        if (!playSkillRuneKeyboardHoverSfx)
-            return;
-
-        if (AudioManager.Instance == null)
-            return;
-
-        AudioManager.Instance.PlaySfx(skillRuneKeyboardHoverSfx, skillRuneKeyboardHoverSfxVolume);
     }
 
     private void SelectCharacterPartySlot(int slotIndex, GameObject slotObject)
