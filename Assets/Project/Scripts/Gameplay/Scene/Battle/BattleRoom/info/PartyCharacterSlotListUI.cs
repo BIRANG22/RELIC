@@ -120,15 +120,6 @@ public class PartyCharacterSlotListUI : MonoBehaviour
         return slotTransform.GetComponentInChildren<TMP_Text>(true);
     }
 
-    /// <summary>
-    /// 현재 구조인 Slot_01/PortraitImage를 우선으로 찾습니다.
-    /// 이전 구조인 Backimage/mask/PortraitImage도 호환되도록 같이 찾습니다.
-    /// </summary>
-    private Image FindPortraitImage(Transform slotTransform)
-    {
-        return FindNamedImage(slotTransform, PortraitImageName);
-    }
-
     private Image FindNamedImage(Transform slotTransform, string imageObjectName)
     {
         if (slotTransform == null || string.IsNullOrWhiteSpace(imageObjectName))

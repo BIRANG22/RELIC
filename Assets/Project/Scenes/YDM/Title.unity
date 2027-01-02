@@ -922,7 +922,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 0
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -1391,7 +1390,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 0
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -4345,7 +4343,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 1
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0
@@ -7516,7 +7513,6 @@ MonoBehaviour:
   forceOpenedPanelCanvasSorting: 0
   openedPanelSortingOrder: 1000
   addGraphicRaycasterToOpenedPanel: 1
-  closeOpenedPanelWhenOtherButtonHovered: 0
   resetMoveWhenClosedByOtherButton: 1
   moveTogetherTargets: []
   effect: 0

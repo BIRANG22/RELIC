@@ -172,14 +172,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     [SerializeField] private Sprite mpIcon;
     [SerializeField] private Sprite karmaIcon;
 
-    [Header("Card Image Dissolve")]
-    [Tooltip("Delay before SkillPanel1 dissolve starts (seconds).")]
-    [SerializeField, Min(0f)] private float dissolveDelay = 0f;
-    [Tooltip("Additional delay from SkillPanel1 start to SkillPanel2 start (seconds).")]
-    [SerializeField, Min(0f)] private float skillPanel2DissolveDelay = 0.5f;
-    [Tooltip("Additional delay from SkillPanel2 start to SkillPanel3 start (seconds).")]
-    [SerializeField, Min(0f)] private float skillPanel3DissolveDelay = 0.5f;
-    [SerializeField, Min(0f)] private float dissolveDuration = 2f;
 
     [Header("Skill Details Reveal")]
     [SerializeField, Min(0f)] private float skillRevealDelay = 1f;
@@ -1338,14 +1330,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         explanationFadeRoutine = null;
     }
 
-    private float GetCardDissolveStartDelay(int index)
-    {
-        float delay = Mathf.Max(0f, dissolveDelay);
-        if (index >= 1) delay += Mathf.Max(0f, skillPanel2DissolveDelay);
-        if (index >= 2) delay += Mathf.Max(0f, skillPanel3DissolveDelay);
-        return delay;
-    }
-
     private IEnumerator RevealSkillAfterDelay(int index, Transform skillRoot, float delay)
     {
         yield return new WaitForSeconds(Mathf.Max(0f, delay));
@@ -2203,41 +2187,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         selectionDissolveCoroutine = StartCoroutine(FadeUnselectedCards(selectedIndex));
     }
 
-    private void RestorePendingReplacementChoice()
-    {
-        ResetSelectedCardMovement();
-        if (selectionDissolveCoroutine != null)
-        {
-            StopCoroutine(selectionDissolveCoroutine);
-            selectionDissolveCoroutine = null;
-        }
-        pendingReplacementCard = -1;
-        pendingReplacementCharacterId = null;
-        clickedCardIndex = -1;
-        for (int i = 0; i < scaleCardRoots.Length; i++)
-        {
-            Transform card = scaleCardRoots[i];
-            if (card == null || offeredSkills[i] == null) continue;
-            CardUIStencilDissolveMaskController mask = GetUnselectedDissolveMask(i);
-            if (mask != null) mask.ResetDissolve();
-            CanvasGroup group = selectedCardFadeGroups[i];
-            if (group != null)
-            {
-                group.alpha = 1f;
-                group.interactable = true;
-                group.blocksRaycasts = true;
-            }
-            card.localScale = baseCardScales[i] * normalScale;
-            cardHovered[i] = false;
-            SetCardAudioEnabled(card, cardInteractionReady[i]);
-            if (buttons[i] != null)
-                buttons[i].interactable = cardInteractionReady[i] &&
-                    !string.IsNullOrEmpty(characterIds[i]) &&
-                    BattleRewardEquipSelectionPolicy.CanEquipRewardSkill(offeredSkills[i], characterIds[i]);
-        }
-        RefreshReplacementSlotHovers();
-    }
-
     private IEnumerator MoveSelectedCardToCenter(int selectedIndex)
     {
         Transform visual = selectedCardVisualRoots[selectedIndex];
@@ -2400,24 +2349,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         return card.GetComponentInChildren<CardUIStencilDissolveMaskController>(true);
     }
 
-    // Rebind each unselected card's own Mask each time a choice is made.
-    // Never touch the selected Mask; it must remain visible until the slot is replaced.
-    private CardUIStencilDissolveMaskController GetUnselectedDissolveMask(int index)
-    {
-        if (index < 0 || index >= scaleCardRoots.Length) return null;
-        Transform card = scaleCardRoots[index];
-        if (card == null) return null;
-        Transform maskRoot = card.Find("Mask");
-        CardUIStencilDissolveMaskController controller = maskRoot != null
-            ? maskRoot.GetComponent<CardUIStencilDissolveMaskController>() : null;
-        if (controller == null)
-            controller = FindSelectionDissolveMask(card);
-        selectionDissolveMasks[index] = controller;
-        if (controller == null && maskRoot != null)
-            Debug.LogWarning($"[BattleRewardSkillPanelUI] Missing CardUIStencilDissolveMaskController on {card.name}/Mask.", card);
-        return controller;
-    }
-
     // Fade only unselected cards. Keep their root objects active so layout positions do not change.
     // The original stencil dissolve routine is retained separately for compatibility.
     // 고르지 않은 카드: Mask Image에 디졸브 머티리얼(CardImage_Dissolve) 인스턴스를 씌워 _DissolveAmount를 0 → 1로 올립니다.
@@ -2566,55 +2497,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
     {
         for (int i = 0; i < unselectedMaskMaterials.Length; i++)
             ReleaseUnselectedMaskDissolve(i);
-    }
-
-    private IEnumerator DissolveUnselectedCards(int selectedIndex)
-    {
-        // Only the two unselected Mask controllers dissolve. Never animate their alpha.
-        // The Mask Image must use Dustium/UI/Card Stencil Dissolve Mask.
-        // Its material uses procedural noise by default, so no texture is required.
-        CardUIStencilDissolveMaskController[] targets = new CardUIStencilDissolveMaskController[3];
-        for (int i = 0; i < targets.Length; i++)
-        {
-            if (i == selectedIndex || scaleCardRoots[i] == null ||
-                !scaleCardRoots[i].gameObject.activeInHierarchy) continue;
-
-            targets[i] = GetUnselectedDissolveMask(i);
-            if (targets[i] != null)
-            {
-                targets[i].enabled = true;
-                targets[i].ResetDissolve();
-            }
-
-            // Do not fade or disable the Mask root: that would bypass the dissolve
-            // and would move remaining panels if a LayoutGroup is in use.
-            CanvasGroup maskGroup = selectedCardFadeGroups[i];
-            if (maskGroup != null)
-            {
-                maskGroup.alpha = 1f;
-                maskGroup.interactable = false;
-                maskGroup.blocksRaycasts = false;
-            }
-            ClearRarityVfx(i);
-        }
-
-        float duration = Mathf.Max(0f, unselectedCardDissolveDuration);
-        float elapsed = 0f;
-        while (elapsed < duration && reward != null)
-        {
-            elapsed += Time.deltaTime;
-            float amount = duration <= 0f ? 1f : Mathf.Clamp01(elapsed / duration);
-            for (int i = 0; i < targets.Length; i++)
-                if (i != selectedIndex && targets[i] != null)
-                    targets[i].SetDissolveAmount(amount);
-            yield return null;
-        }
-
-        if (reward == null) yield break;
-        for (int i = 0; i < targets.Length; i++)
-            if (i != selectedIndex && targets[i] != null)
-                targets[i].SetDissolveAmount(1f);
-        selectionDissolveCoroutine = null;
     }
 
     private void EquipSelectedSkill(string characterId, string skillId,
@@ -2887,14 +2769,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
             audio.SetInteractionEnabled(allow);
     }
 
-    private IEnumerator UnlockAfterConfiguredTime(int index)
-    {
-        float delay = GetCardDissolveStartDelay(index) + Mathf.Max(0f, dissolveDuration);
-        if (delay > 0f) yield return new WaitForSeconds(delay);
-        cardDissolveCoroutines[index] = null;
-        UnlockCardInteraction(index);
-    }
-
     private void UnlockCardInteraction(int index)
     {
         if (index < 0 || index >= cardInteractionReady.Length || reward == null || processing) return;
@@ -2960,28 +2834,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
         Material rendered = image.materialForRendering;
         if (rendered != null && rendered != instance && rendered.HasProperty(DissolveAmountId))
             rendered.SetFloat(DissolveAmountId, amount);
-    }
-
-    private IEnumerator AnimateCardDissolve(int index, float startDelay)
-    {
-        if (cardDissolveMaterials[index] == null) yield break;
-        SetCardDissolveAmount(index, 0f);
-        if (startDelay > 0f)
-            yield return new WaitForSeconds(startDelay);
-        float duration = Mathf.Max(0f, dissolveDuration);
-        if (duration > 0f)
-        {
-            float elapsed = 0f;
-            while (elapsed < duration && cardDissolveMaterials[index] != null)
-            {
-                elapsed += Time.deltaTime;
-                SetCardDissolveAmount(index, elapsed / duration);
-                yield return null;
-            }
-        }
-        SetCardDissolveAmount(index, 1f);
-        cardDissolveCoroutines[index] = null;
-        UnlockCardInteraction(index);
     }
 
     private void ReleaseCardDissolve(int index)
@@ -3296,18 +3148,6 @@ public sealed class BattleRewardSkillPanelUI : MonoBehaviour
                 return id;
         }
         return null;
-    }
-
-    private static bool HasFreeSlot(string characterId)
-    {
-        var dm = DataManager.Instance;
-        if (dm?.CharacterRuntimeStore == null ||
-            !dm.CharacterRuntimeStore.TryGet(characterId, out CharacterRuntimeData character) || character == null)
-            return false;
-        SkillInventoryEquipService.EnsureEquippedSkillArray(character);
-        for (int i = 1; i <= 3 && i < character.EquippedSkillIds.Length; i++)
-            if (string.IsNullOrWhiteSpace(character.EquippedSkillIds[i])) return true;
-        return false;
     }
 
     private void ClearRarityVfx(int index)

@@ -956,21 +956,6 @@ public sealed class LobbyInfoPanelUI : MonoBehaviour
         return service.UnequipRelic(characterId, runtimeRelicSlotIndex);
     }
 
-    private static int FindStoredItemIndex(IList<string> ids, string targetId)
-    {
-        if (ids == null || string.IsNullOrWhiteSpace(targetId))
-            return -1;
-
-        string normalized = targetId.Trim();
-        for (int i = 0; i < ids.Count; i++)
-        {
-            if (string.Equals(ids[i]?.Trim(), normalized, StringComparison.Ordinal))
-                return i;
-        }
-
-        return -1;
-    }
-
     private bool IsMatchingItemType(string itemId, bool isCompound)
     {
         if (string.IsNullOrWhiteSpace(itemId) || DataManager.Instance == null)

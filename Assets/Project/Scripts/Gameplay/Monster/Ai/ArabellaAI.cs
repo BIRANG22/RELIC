@@ -691,147 +691,6 @@ namespace Relic.Gameplay.Monster
             return bestGridIndex;
         }
 
-        private int FindBestWebGridOnPlayerApproachPath(
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
-        {
-            BattleCharacter nearestPlayer = FindNearestPlayer(monsterUnit, gridManager);
-
-            if (!IsAlivePlayer(nearestPlayer) || nearestPlayer.CurrentGridIndex < 0)
-                return -1;
-
-            int startGridIndex = nearestPlayer.CurrentGridIndex;
-            Queue<int> queue = new();
-            Dictionary<int, int> parent = new();
-            HashSet<int> visited = new();
-
-            queue.Enqueue(startGridIndex);
-            visited.Add(startGridIndex);
-            parent[startGridIndex] = -1;
-
-            int goalGridIndex = -1;
-
-            while (queue.Count > 0)
-            {
-                int currentGridIndex = queue.Dequeue();
-
-                if (currentGridIndex != startGridIndex && IsAdjacentToMonster(currentGridIndex, monsterUnit, gridManager))
-                {
-                    goalGridIndex = currentGridIndex;
-                    break;
-                }
-
-                Vector2Int currentCoord = gridManager.IndexToCoord(currentGridIndex);
-
-                for (int i = 0; i < CardinalOffsets.Length; i++)
-                {
-                    Vector2Int nextCoord = currentCoord + CardinalOffsets[i];
-
-                    if (!gridManager.IsValidCoord(nextCoord))
-                        continue;
-
-                    int nextGridIndex = gridManager.CoordToIndex(nextCoord);
-
-                    if (visited.Contains(nextGridIndex) || !IsPathCellTraversable(nextGridIndex, startGridIndex))
-                        continue;
-
-                    visited.Add(nextGridIndex);
-                    parent[nextGridIndex] = currentGridIndex;
-                    queue.Enqueue(nextGridIndex);
-                }
-            }
-
-            if (goalGridIndex < 0)
-                return FindDirectPlayerSideWebGrid(nearestPlayer, monsterUnit, gridManager);
-
-            int step = goalGridIndex;
-
-            while (parent.TryGetValue(step, out int previous) && previous >= 0 && previous != startGridIndex)
-                step = previous;
-
-            return step != startGridIndex && IsSpawnGridAvailable(step, gridManager)
-                ? step
-                : FindDirectPlayerSideWebGrid(nearestPlayer, monsterUnit, gridManager);
-        }
-
-        private int FindDirectPlayerSideWebGrid(
-            BattleCharacter player,
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
-        {
-            if (player == null || player.CurrentGridIndex < 0 || monsterUnit == null || monsterUnit.MainGridIndex < 0)
-                return -1;
-
-            Vector2Int playerCoord = gridManager.IndexToCoord(player.CurrentGridIndex);
-            Vector2Int monsterCoord = gridManager.IndexToCoord(monsterUnit.MainGridIndex);
-            int currentDistance = ManhattanDistance(playerCoord, monsterCoord);
-            int bestGridIndex = -1;
-            int bestDistance = currentDistance;
-
-            for (int i = 0; i < CardinalOffsets.Length; i++)
-            {
-                Vector2Int candidateCoord = playerCoord + CardinalOffsets[i];
-
-                if (!gridManager.IsValidCoord(candidateCoord))
-                    continue;
-
-                int candidateGridIndex = gridManager.CoordToIndex(candidateCoord);
-
-                if (!IsSpawnGridAvailable(candidateGridIndex, gridManager))
-                    continue;
-
-                int distance = ManhattanDistance(candidateCoord, monsterCoord);
-
-                if (distance >= bestDistance)
-                    continue;
-
-                bestDistance = distance;
-                bestGridIndex = candidateGridIndex;
-            }
-
-            return bestGridIndex;
-        }
-
-        private bool IsPathCellTraversable(int gridIndex, int playerStartGridIndex)
-        {
-            if (gridIndex == playerStartGridIndex)
-                return true;
-
-            if (BattleOccupancyService.IsOccupiedByAnyUnit(gridIndex))
-                return false;
-
-            BattleGridEffectController controller =
-                Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
-
-            return controller == null || !controller.IsBlocked(gridIndex);
-        }
-
-        private static bool IsAdjacentToMonster(
-            int gridIndex,
-            MonsterUnit monsterUnit,
-            GridManager gridManager)
-        {
-            if (gridIndex < 0 || monsterUnit == null || gridManager == null)
-                return false;
-
-            Vector2Int coord = gridManager.IndexToCoord(gridIndex);
-
-            for (int i = 0; i < monsterUnit.OccupiedGridIndices.Count; i++)
-            {
-                int occupiedIndex = monsterUnit.OccupiedGridIndices[i];
-
-                if (occupiedIndex < 0)
-                    continue;
-
-                Vector2Int occupiedCoord = gridManager.IndexToCoord(occupiedIndex);
-
-                if (ManhattanDistance(coord, occupiedCoord) == 1)
-                    return true;
-            }
-
-            return false;
-        }
-
         private bool IsSpawnGridAvailable(int gridIndex, GridManager gridManager)
         {
             if (gridIndex < 0 || gridManager.GetCellByIndex(gridIndex) == null)
@@ -847,26 +706,6 @@ namespace Relic.Gameplay.Monster
                 return false;
 
             return true;
-        }
-
-        private static bool HasAliveCinder()
-        {
-            MonsterUnit[] monsters = Object.FindObjectsByType<MonsterUnit>(
-                FindObjectsInactive.Exclude,
-                FindObjectsSortMode.None);
-
-            for (int i = 0; i < monsters.Length; i++)
-            {
-                MonsterRuntimeData runtime = monsters[i] != null ? monsters[i].RuntimeData : null;
-
-                if (runtime == null || runtime.IsDead)
-                    continue;
-
-                if (string.Equals(runtime.MonsterId, CinderMonsterId, System.StringComparison.Ordinal))
-                    return true;
-            }
-
-            return false;
         }
 
         private int GetNearestPlayerDistance(
@@ -941,28 +780,6 @@ namespace Relic.Gameplay.Monster
             return false;
         }
 
-        private static int CountGridEffects(string gridEffectId)
-        {
-            if (string.IsNullOrWhiteSpace(gridEffectId))
-                return 0;
-
-            BattleGridEffectController controller =
-                Object.FindFirstObjectByType<BattleGridEffectController>(FindObjectsInactive.Include);
-
-            if (controller == null)
-                return 0;
-
-            int count = 0;
-            IReadOnlyList<BattleGridEffectPlacement> placements = controller.State.GetPlacements();
-
-            for (int i = 0; i < placements.Count; i++)
-            {
-                if (placements[i].GridEffectId == gridEffectId)
-                    count++;
-            }
-
-            return count;
-        }
     }
 
     public static class ArabellaSlotLockService

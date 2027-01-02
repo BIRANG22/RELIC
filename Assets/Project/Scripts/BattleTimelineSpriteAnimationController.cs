@@ -443,58 +443,6 @@ public class BattleTimelineSpriteAnimationController : MonoBehaviour
         rect.localScale = to;
     }
 
-    private void HideChildrenForAnimation(GameObject root)
-    {
-        if (root == null)
-            return;
-
-        Transform rootTransform = root.transform;
-
-        for (int i = 0; i < rootTransform.childCount; i++)
-            HideChildRecursive(rootTransform.GetChild(i));
-    }
-
-    private void HideChildRecursive(Transform child)
-    {
-        if (child == null)
-            return;
-
-        GameObject childObject = child.gameObject;
-
-        if (!hiddenChildOriginalActiveStates.ContainsKey(childObject))
-            hiddenChildOriginalActiveStates.Add(childObject, childObject.activeSelf);
-
-        childObject.SetActive(false);
-    }
-
-    private void RestoreHiddenChildren(GameObject root)
-    {
-        if (root == null || hiddenChildOriginalActiveStates.Count <= 0)
-            return;
-
-        List<GameObject> restoredObjects = new List<GameObject>();
-
-        foreach (KeyValuePair<GameObject, bool> pair in hiddenChildOriginalActiveStates)
-        {
-            GameObject childObject = pair.Key;
-
-            if (childObject == null)
-            {
-                restoredObjects.Add(childObject);
-                continue;
-            }
-
-            if (!childObject.transform.IsChildOf(root.transform))
-                continue;
-
-            childObject.SetActive(pair.Value);
-            restoredObjects.Add(childObject);
-        }
-
-        for (int i = 0; i < restoredObjects.Count; i++)
-            hiddenChildOriginalActiveStates.Remove(restoredObjects[i]);
-    }
-
     private void RestoreAllHiddenChildren()
     {
         if (hiddenChildOriginalActiveStates.Count <= 0)

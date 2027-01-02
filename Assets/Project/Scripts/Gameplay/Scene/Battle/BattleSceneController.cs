@@ -35,7 +35,6 @@ public class BattleSceneController : MonoBehaviour
 
     [Header("Battle Map Intro Text")]
     [SerializeField] private BattleMapIntroText battleMapIntroText;
-    [SerializeField] private bool playMapIntroOnStart = true;
     [SerializeField] private bool playBattleRoomIntroFromSceneController = false;
 
     [Header("Stage Entry Position Panel")]
@@ -313,129 +312,6 @@ public class BattleSceneController : MonoBehaviour
         }
 
         valueText.text = score.ToString();
-    }
-
-    private void AutoFindErosionSlotBindingsIfNeeded()
-    {
-        AutoFindErosionPanelIfNeeded();
-        if (erosionPanel == null)
-            return;
-
-        if (erosionSlotContent == null)
-            erosionSlotContent = FindChildRecursive(erosionPanel.transform, "Content");
-
-        if (erosionSlotPrefab == null && erosionSlotContent != null)
-        {
-            Transform template = FindChildRecursive(erosionSlotContent, "ErosionSlot");
-            if (template != null)
-                erosionSlotPrefab = template.gameObject;
-        }
-
-        if (erosionSlotPrefab != null)
-            erosionSlotPrefab.SetActive(false);
-    }
-
-    private void RefreshBattleErosionSlots()
-    {
-        AutoFindErosionSlotBindingsIfNeeded();
-        ClearBattleErosionSlots();
-
-        if (erosionSlotContent == null || erosionSlotPrefab == null)
-        {
-            return;
-        }
-
-        if (DataManager.Instance == null ||
-            DataManager.Instance.LobbyRuntimeStore == null ||
-            DataManager.Instance.ErosionDatabase == null)
-        {
-            return;
-        }
-
-        LobbyRuntimeData lobbyData = DataManager.Instance.LobbyRuntimeStore.GetOrCreate();
-        List<string> selectedIds = lobbyData.SelectedErosionDifficultyIds;
-        if (selectedIds == null || selectedIds.Count == 0)
-            return;
-
-        for (int i = 0; i < selectedIds.Count; i++)
-        {
-            string difficultyId = selectedIds[i];
-            if (string.IsNullOrWhiteSpace(difficultyId))
-                continue;
-
-            if (!DataManager.Instance.ErosionDatabase.TryGet(difficultyId, out ErosionData erosionData) ||
-                erosionData == null)
-            {
-                continue;
-            }
-
-            GameObject slotInstance = Instantiate(erosionSlotPrefab, erosionSlotContent);
-            slotInstance.name = $"ErosionSlot_{erosionData.DifficultyId}";
-
-            // 패널이 화면에 표시되기 전에 고정 LocalizedTMPText를 끄고
-            // 최종 번역 문자열을 먼저 적용합니다.
-            // ErosionPanel을 켠 뒤 기본 문자열 -> 번역 문자열로 바뀌는 모습이 보이지 않게 합니다.
-            PrepareBattleErosionSlotForImmediateDisplay(slotInstance.transform);
-            BindBattleErosionSlot(slotInstance.transform, erosionData);
-            slotInstance.SetActive(true);
-
-            battleErosionSlotInstances.Add(slotInstance);
-            StartCoroutine(RebindBattleErosionSlotNextFrame(slotInstance, erosionData));
-        }
-    }
-
-    private IEnumerator RebindBattleErosionSlotNextFrame(GameObject slotInstance, ErosionData erosionData)
-    {
-        yield return null;
-
-        if (slotInstance != null && erosionData != null)
-            BindBattleErosionSlot(slotInstance.transform, erosionData);
-    }
-
-    private void ClearBattleErosionSlots()
-    {
-        for (int i = 0; i < battleErosionSlotInstances.Count; i++)
-        {
-            GameObject slot = battleErosionSlotInstances[i];
-            if (slot != null)
-                Destroy(slot);
-        }
-
-        battleErosionSlotInstances.Clear();
-    }
-
-    private static void PrepareBattleErosionSlotForImmediateDisplay(Transform slotRoot)
-    {
-        if (slotRoot == null)
-            return;
-
-        // ErosionSlot은 ErosionData를 기준으로 직접 번역 문자열을 바인딩합니다.
-        // 프리팹에 남아 있는 LocalizedTMPText가 패널 활성화 시 텍스트를 다시 덮어쓰면
-        // 한 프레임 동안 기본 문자열이 보일 수 있으므로 전투 슬롯에서는 비활성화합니다.
-        LocalizedTMPText[] localizers = slotRoot.GetComponentsInChildren<LocalizedTMPText>(true);
-        for (int i = 0; i < localizers.Length; i++)
-        {
-            if (localizers[i] != null)
-                localizers[i].enabled = false;
-        }
-    }
-
-    private static void BindBattleErosionSlot(Transform slotRoot, ErosionData erosionData)
-    {
-        if (slotRoot == null || erosionData == null)
-            return;
-
-        // 배틀에서는 로비 Erosion_Catalog에 실제로 표시됐던 최종 Sprite를 그대로 사용합니다.
-        // 이렇게 하면 로비에서는 보이지만 DataManager의 ErosionIconDatabase가 null이라
-        // 배틀에서만 아이콘이 사라지는 문제를 피할 수 있습니다.
-        Sprite icon = null;
-        ErosionDifficultyCatalogUI.TryGetDisplayedErosionIcon(erosionData.DifficultyId, out icon);
-
-        // 로비 카탈로그 캐시가 없는 특수 진입 경로에서만 기존 DB 조회를 보조 fallback으로 사용합니다.
-        if (icon == null)
-            ErosionDifficultyCatalogUI.TryResolveErosionIcon(erosionData, out icon);
-
-        ErosionDifficultyCatalogUI.BindErosionSlotView(slotRoot, erosionData, icon);
     }
 
     // 전투/튜토리얼 종료 결과 화면에서 종료했다면 전투를 재시작하지 않습니다.
@@ -1070,16 +946,6 @@ public class BattleSceneController : MonoBehaviour
 
         if (visible)
             InstallErosionSelectClickHandler();
-    }
-
-    private void AutoFindErosionPanelIfNeeded()
-    {
-        if (erosionPanel != null)
-            return;
-
-        Transform found = FindSceneTransformByName("ErosionPanel");
-        if (found != null)
-            erosionPanel = found.gameObject;
     }
 
     private void InstallErosionLevelList()
@@ -2015,21 +1881,6 @@ public class BattleSceneController : MonoBehaviour
         UpdateLastActiveRoomState();
     }
 
-    private async Task PlayAutoRoomToMapTransitionAsync()
-    {
-        if (isChangingRoom)
-            return;
-
-        GameObject roomToKeepVisible = FindActiveRoomObject();
-        if (roomToKeepVisible == null)
-        {
-            await PlayAutoRoomToMapAlreadyCoveredTransitionAsync();
-            return;
-        }
-
-        await PlayAutoRoomToMapTransitionFromCurrentRoomAsync(roomToKeepVisible);
-    }
-
     private async Task PlayAutoRoomToMapAlreadyCoveredTransitionAsync()
     {
         if (isChangingRoom)
@@ -2582,18 +2433,6 @@ public class BattleSceneController : MonoBehaviour
         AutoFindSharedRoomPresentationIfNeeded();
         return sharedMapVisualController != null &&
                sharedMapVisualController.TryReverseAction(visualObjectId, actionId);
-    }
-
-    private void PlayMapIntroTextOnStart()
-    {
-        if (!playMapIntroOnStart)
-            return;
-
-        if (battleMapIntroText == null)
-            AutoFindBattleMapIntroTextIfNeeded();
-
-        if (battleMapIntroText != null)
-            battleMapIntroText.Play(GameLocalization.Get("battle.intro.enter_battle_area", "전투 구역"));
     }
 
     private void PlayPendingRoomIntroText()
@@ -3224,18 +3063,6 @@ public class BattleSceneController : MonoBehaviour
         RectTransform rect = panelObject.GetComponent<RectTransform>();
         if (rect != null)
             rect.anchoredPosition = new Vector2(bagClosedX, rect.anchoredPosition.y);
-    }
-
-    private void ClosePanelGameObjectImmediate(GameObject panelObject)
-    {
-        if (panelObject == null)
-            return;
-
-        ClearSelectedObjectIfChildOf(panelObject);
-        UIPanelButton.ClearCurrentOpenedPanelIfPanel(panelObject);
-
-        if (panelObject.activeSelf)
-            panelObject.SetActive(false);
     }
 
     private GameObject[] FindObjectsByNames(string[] names)

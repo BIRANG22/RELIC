@@ -227,39 +227,6 @@ public class BattleTimelinePreviewEntry
         };
     }
 
-    private static string GetPlayerDamageDisplayValueText(SkillMasterData skillData)
-    {
-        if (skillData == null)
-            return string.Empty;
-
-        List<SkillEffectEntry> entries = skillData.EffectEntries;
-
-        if ((entries == null || entries.Count == 0) && DataManager.Instance != null)
-            entries = SkillEffectParser.Parse(skillData, DataManager.Instance.EffectDatabase);
-
-        if (entries == null)
-            return string.Empty;
-
-        for (int i = 0; i < entries.Count; i++)
-        {
-            SkillEffectEntry entry = entries[i];
-            if (entry == null || !IsDamageEffect(entry.EffectId))
-                continue;
-
-            int damage = SkillValueCalculator.GetValue(entry);
-            if (damage <= 0)
-                damage = Mathf.Max(0, entry.ValueAmount);
-
-            if (damage <= 0)
-                return string.Empty;
-
-            int hitCount = Mathf.Max(1, entry.CountAmount);
-            return hitCount > 1 ? $"{damage}x{hitCount}" : damage.ToString();
-        }
-
-        return string.Empty;
-    }
-
     private static string GetMonsterDamageDisplayValueText(MonsterReservedCommand command)
     {
         if (command == null || command.SkillData == null)
@@ -335,22 +302,6 @@ public class BattleTimelinePreviewEntry
         }
 
         return "";
-    }
-
-    private static string GetMonsterDisplayValueText(MonsterReservedCommand command)
-    {
-        if (command == null || command.SkillData == null)
-            return "";
-
-        string valueText = GetDisplayValueText(command.SkillData.EffectEntries, 0, command);
-
-        if (!string.IsNullOrWhiteSpace(valueText))
-            return valueText;
-
-        if (!BattleDamageService.ShouldReserveMonsterDamage(command.SkillData))
-            return "";
-
-        return BattleDamageService.GetMonsterDamageTotalText(command);
     }
 
     private static bool ShouldShowValueText(string effectId)

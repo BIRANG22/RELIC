@@ -1690,49 +1690,6 @@ public class BattleCameraController : MonoBehaviour
         if (!found) points.Add(FramePoint(unit.position + Vector3.up * 2f));
     }
 
-    // Preview the new action's zoom/yaw while retaining the current movement X/Y.
-    // When every participant fits inside this view, no recentering is necessary.
-    private bool AreActionTargetsVisibleAtCameraPosition(
-        Vector3 currentPosition, float actionZ, float actionYaw, float actionSize,
-        Transform caster, System.Collections.Generic.IReadOnlyList<Transform> targets)
-    {
-        if (targetCamera == null || caster == null)
-            return false;
-
-        BattleCameraFrame cameraTransform = CameraTransform;
-        Vector3 originalPosition = cameraTransform.position;
-        Quaternion originalRotation = cameraTransform.rotation;
-        float originalSize = targetCamera.orthographicSize;
-        float pad = Mathf.Clamp(movementToActionViewportPadding, 0f, 0.3f);
-        try
-        {
-            cameraTransform.position = new Vector3(currentPosition.x, currentPosition.y, actionZ);
-            cameraTransform.rotation = Quaternion.Euler(0f, actionYaw, 0f);
-            if (targetCamera.orthographic)
-                targetCamera.orthographicSize = actionSize;
-
-            if (!IsWithinActionViewport(FocusPosition(caster), pad))
-                return false;
-            if (targets != null)
-            {
-                for (int i = 0; i < targets.Count; i++)
-                {
-                    Transform target = targets[i];
-                    if (target != null && !IsWithinActionViewport(FocusPosition(target), pad))
-                        return false;
-                }
-            }
-            return true;
-        }
-        finally
-        {
-            cameraTransform.position = originalPosition;
-            cameraTransform.rotation = originalRotation;
-            if (targetCamera.orthographic)
-                targetCamera.orthographicSize = originalSize;
-        }
-    }
-
     private bool IsWithinActionViewport(Vector3 worldPosition, float padding)
     {
         Vector3 viewport = targetCamera.WorldToViewportPoint(CameraTransform.ToWorldPoint(worldPosition));

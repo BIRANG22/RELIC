@@ -1102,24 +1102,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             acquiredSlotOriginalColors.Add(image, image.color);
     }
 
-    private static void ApplySlotLayout(
-        RectTransform rect,
-        int index,
-        int columns,
-        float horizontalSpacing,
-        float verticalSpacing,
-        float scale)
-    {
-        if (rect == null)
-            return;
-
-        int safeColumns = Mathf.Max(1, columns);
-        rect.anchoredPosition = new Vector2(
-            (index % safeColumns) * Mathf.Max(0f, horizontalSpacing),
-            -(index / safeColumns) * Mathf.Max(0f, verticalSpacing));
-        rect.localScale = Vector3.one * Mathf.Max(0.01f, scale);
-    }
-
     private static ErosionData ResolveErosionData(string id)
     {
         DataManager manager = DataManager.Instance;
@@ -1510,17 +1492,6 @@ public sealed class ExplorationResultPanelUI : MonoBehaviour
             DataManager.Instance.SkillDatabase,
             preview.LevelBefore,
             preview.LevelAfter);
-    }
-
-    private static BattleNodeSummary CountClearedNodeSummary(
-        BattleStageClearExperienceContext context)
-    {
-        return new BattleNodeSummary
-        {
-            NormalBattleCount = context.NormalBattleClearCount,
-            EliteBattleCount = context.EliteBattleClearCount,
-            EventCount = context.EventClearCount
-        };
     }
 
     private static void SetText(TMP_Text text, string value)

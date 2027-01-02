@@ -313,20 +313,6 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
     }
 
 
-    private void SetDieFace(int dieIndex, int face)
-    {
-        if (diceImages == null || dieIndex < 0 || dieIndex >= diceImages.Length)
-            return;
-
-        Image image = diceImages[dieIndex];
-        if (image == null)
-            return;
-
-        Sprite sprite = GetFaceSprite(face);
-        image.sprite = sprite;
-        image.enabled = sprite != null;
-    }
-
     private void ApplyDiceFaces(IReadOnlyList<int> diceFaces)
     {
         if (diceImages == null || diceFaces == null)
@@ -340,23 +326,6 @@ public sealed class EventDiceRollPresenter : MonoBehaviour
                 continue;
 
             Sprite sprite = GetFaceSprite(diceFaces[i]);
-            image.sprite = sprite;
-            image.enabled = sprite != null;
-        }
-    }
-
-    private void ApplyRandomDiceFaces()
-    {
-        if (diceImages == null)
-            return;
-
-        for (int i = 0; i < diceImages.Length; i++)
-        {
-            Image image = diceImages[i];
-            if (image == null)
-                continue;
-
-            Sprite sprite = GetFaceSprite(UnityEngine.Random.Range(1, 7));
             image.sprite = sprite;
             image.enabled = sprite != null;
         }

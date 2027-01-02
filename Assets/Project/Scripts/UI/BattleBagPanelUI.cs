@@ -519,13 +519,6 @@ public class BattleBagPanelUI : MonoBehaviour
             LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
     }
 
-    private void ClearLobbyStorageSlots()
-    {
-        ClearDynamicStorageSlots(storageSlots);
-        ClearDynamicStorageSlots(compoundStorageSlots);
-        ClearDynamicStorageSlots(relicStorageSlots);
-    }
-
     private void ClearDynamicStorageSlots(List<BattleBagItemSlotUI> targetSlots)
     {
         if (targetSlots == null)
@@ -598,16 +591,6 @@ public class BattleBagPanelUI : MonoBehaviour
 
         LobbyRuntimeData lobby = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
         return isCompound ? lobby?.StoredCompoundIds : context.BagItemIds;
-    }
-
-    private IReadOnlyList<string> GetBagItemIds()
-    {
-        IInventoryRuntimeContext context = ResolveRuntimeContext();
-
-        if (context == null)
-            return null;
-
-        return context.BagItemIds;
     }
 
     private IInventoryRuntimeContext ResolveRuntimeContext()

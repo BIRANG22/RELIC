@@ -584,26 +584,6 @@ public class CharacterInfoPanel : MonoBehaviour
         return null;
     }
 
-    private string FormatIntroduction(string introduction)
-    {
-        if (string.IsNullOrWhiteSpace(introduction))
-            return "";
-
-        string formattedIntroduction = introduction
-            .Replace("\\r\\n", "\n")
-            .Replace("\\n", "\n")
-            .Replace("\r\n", "\n")
-            .Replace("\r", "\n");
-
-        string[] lines = formattedIntroduction.Split('\n');
-
-        if (lines.Length == 0)
-            return "";
-
-        lines[0] = $"<color=#4E66DF>{lines[0]}</color>";
-
-        return string.Join("\n", lines);
-    }
 }
 
 

@@ -1032,34 +1032,6 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
         image.enabled = sprite != null;
     }
 
-    private bool IsPointerInsideOpenArea(Vector2 screenPosition)
-    {
-        if (ContainsScreenPoint(equipRect, screenPosition))
-            return true;
-
-        if (ContainsScreenPoint(charterRect, screenPosition))
-            return true;
-
-        if (ContainsScreenPoint(toggleButtonRect, screenPosition))
-            return true;
-
-        return false;
-    }
-
-    private static bool ContainsScreenPoint(RectTransform rect, Vector2 screenPosition)
-    {
-        if (rect == null || !rect.gameObject.activeInHierarchy)
-            return false;
-
-        Canvas canvas = rect.GetComponentInParent<Canvas>();
-        Camera eventCamera = null;
-
-        if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
-            eventCamera = canvas.worldCamera;
-
-        return RectTransformUtility.RectangleContainsScreenPoint(rect, screenPosition, eventCamera);
-    }
-
     private void ResolveSlideTargets()
     {
         // 새 로비 구조에서는 Info_Panel과 Ready_Panel이 PositionPanel의 형제 오브젝트입니다.
@@ -3305,19 +3277,6 @@ public sealed class LobbyEquipPanelUI : MonoBehaviour
             return owner;
 
         return FindFirstObjectByType<LobbyEquipPanelUI>(FindObjectsInactive.Include);
-    }
-
-    private void SetInfoPanelActive(bool active)
-    {
-        // Info_Panel은 항상 활성 상태를 유지합니다. 닫힘/열림은 X 위치로만 표현합니다.
-        if (!active)
-            return;
-
-        Transform infoPanel = ResolveInfoPanelTransform();
-        if (infoPanel != null && !infoPanel.gameObject.activeSelf)
-            infoPanel.gameObject.SetActive(true);
-
-        LobbyInfoPanelUI.RefreshAll();
     }
 
     private Transform ResolveInfoPanelTransform()

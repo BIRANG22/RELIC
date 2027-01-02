@@ -233,7 +233,6 @@ public class LobbyPanelTransition : MonoBehaviour
         // CharacterSettingPanel and other lobby panel changes use one HorizontalTransition.
         TransitionImageSet activeSet = horizontalTransition;
 
-        HideInactiveSet(activeSet);
         activeSet.Show();
         activeSet.SetRootRotationZ(0f);
         activeSet.SetOpenedImmediate();
@@ -325,16 +324,6 @@ public class LobbyPanelTransition : MonoBehaviour
 
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlaySfx(openSfx, openSfxVolumeMultiplier);
-    }
-
-    private TransitionImageSet GetSet(TransitionDirection direction)
-    {
-        return horizontalTransition;
-    }
-
-    private void HideInactiveSet(TransitionImageSet activeSet)
-    {
-        // Only HorizontalTransition is used, so there is no inactive set to hide.
     }
 
     private void HideAllRoots()

@@ -39,9 +39,6 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
     [Min(0.01f)][SerializeField] private float tooltipFadeIn = 0.12f;
     [Min(0.01f)][SerializeField] private float tooltipFadeOut = 0.05f;
 
-    [Header("Lobby Ready Panel (Optional)")]
-    [Tooltip("Ready �гο��� ������ ħ�ĵ� �������� �׻� ǥ���ϰ� ���� �� �ڵ� �����մϴ�. ��Ʋ�������� ��Ȱ�� ���·� �Ӵϴ�.")]
-    [SerializeField] private bool alwaysShowInLobby;
 
     [Header("Lobby Ready - Auto Open")]
     [SerializeField] private bool autoOpenOnReady = true;
@@ -512,14 +509,6 @@ public sealed class BattleErosionSelectedLevelsUI : MonoBehaviour
             animationRoutine = StartCoroutine(AnimateShow());
     }
 
-
-    private string GetLobbySelectionSignature()
-    {
-        DataManager manager = DataManager.Instance;
-        if (manager == null) return string.Empty;
-        List<string> ids = manager.LobbyRuntimeStore?.GetOrCreate()?.SelectedErosionDifficultyIds;
-        return ids == null ? string.Empty : string.Join("|", ids.ToArray());
-    }
 
     // ��Ʋ ������ ���� ǥ�� ���� ħ�ĵ� ������ ��ȸ ��θ� ��� �гΰ� �����մϴ�.
     public Sprite GetSelectedIconForResult(ErosionData data)

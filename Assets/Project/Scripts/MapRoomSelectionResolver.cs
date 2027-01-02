@@ -409,15 +409,6 @@ namespace Relic.Gameplay.Data
             return string.Empty;
         }
 
-        private static string FirstAvailableGroup(bool hasNormal, bool hasHard)
-        {
-            if (hasNormal)
-                return "Normal";
-            if (hasHard)
-                return "Hard";
-            return string.Empty;
-        }
-
         private static bool HasGroup(List<MapData> maps, string group)
         {
             for (int i = 0; i < maps.Count; i++)

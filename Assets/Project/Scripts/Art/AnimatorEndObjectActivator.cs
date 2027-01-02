@@ -177,63 +177,6 @@ public class AnimatorEndObjectActivator : MonoBehaviour
         ClosePanelImmediately();
     }
 
-    private IEnumerator ReverseAndClose()
-    {
-        if (targetAnimator == null)
-            targetAnimator = GetComponent<Animator>();
-
-        if (!IsAnimatorReady())
-        {
-            ClosePanelImmediately();
-            yield break;
-        }
-
-        targetAnimator.enabled = true;
-        targetAnimator.speed = 1f;
-        targetAnimator.Update(0f);
-
-        yield return null;
-
-        while (IsAnimatorReady() && targetAnimator.IsInTransition(0))
-            yield return null;
-
-        if (!IsAnimatorReady())
-        {
-            ClosePanelImmediately();
-            yield break;
-        }
-
-        AnimatorStateInfo stateInfo = targetAnimator.GetCurrentAnimatorStateInfo(0);
-        int stateHash = stateInfo.fullPathHash;
-
-        // Animator의 음수 speed에 의존하지 않고 normalizedTime을 직접 1 -> 0으로 이동합니다.
-        // 이렇게 하면 역재생이 지원되지 않는 Animator 설정에서도 닫기 애니메이션이 보장됩니다.
-        float reverseDuration = Mathf.Max(0.01f, stateInfo.length);
-        float reverseNormalizedTime = 1f;
-
-        targetAnimator.speed = 0f;
-        targetAnimator.Play(stateHash, 0, reverseNormalizedTime);
-        targetAnimator.Update(0f);
-
-        while (isActiveAndEnabled && reverseNormalizedTime > 0f)
-        {
-            reverseNormalizedTime -= Time.unscaledDeltaTime / reverseDuration;
-            reverseNormalizedTime = Mathf.Clamp01(reverseNormalizedTime);
-
-            targetAnimator.Play(stateHash, 0, reverseNormalizedTime);
-            targetAnimator.Update(0f);
-
-            yield return null;
-        }
-
-        targetAnimator.Play(stateHash, 0, 0f);
-        targetAnimator.Update(0f);
-        targetAnimator.speed = 1f;
-
-        closeCoroutine = null;
-        ClosePanelImmediately();
-    }
-
 
     private bool IsAnimatorReady()
     {

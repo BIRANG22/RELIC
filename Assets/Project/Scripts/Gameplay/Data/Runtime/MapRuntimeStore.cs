@@ -27,8 +27,5 @@ namespace Relic.Gameplay.Data
             Debug.Log("[MapRuntimeStore] Cleared current map runtime.");
         }
 
-        private void LogMapRuntime(MapRuntimeData data)
-        {
-        }
     }
 }

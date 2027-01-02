@@ -645,30 +645,6 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
         ClearSkillValueTexts(useSkillValueTexts);
     }
 
-    private void ClearSkillImage(Image image)
-    {
-        if (image == null)
-            return;
-
-        image.sprite = null;
-        image.color = Color.white;
-        image.enabled = false;
-        image.gameObject.SetActive(false);
-        image.raycastTarget = false;
-
-        GameObject hoverObject = GetSkillHoverObject(image);
-
-        if (hoverObject != null)
-        {
-            if (emptyUseSkillSlotsVisible)
-                ShowEmptyUseSkillSlot(hoverObject);
-            else
-                HideEmptyUseSkillSlot(hoverObject);
-        }
-
-        ClearSkillHoverTarget(image);
-    }
-
     private void SetupOwnerIconInteractionTarget(Image ownerIconImage, BattleTimelinePreviewEntry entry)
     {
         if (entry == null)
@@ -3263,17 +3239,6 @@ public class BattleTimelineGroupUI : MonoBehaviour, IPointerClickHandler, IDropH
             flipLineImage.color = color;
 
         flipLine.gameObject.SetActive(visible);
-    }
-
-    private void SetRootImageColor(GameObject root, Color color)
-    {
-        if (root == null)
-            return;
-
-        Image image = root.GetComponent<Image>();
-
-        if (image != null)
-            image.color = color;
     }
 
     private Transform FindChildRecursive(Transform root, string childName)

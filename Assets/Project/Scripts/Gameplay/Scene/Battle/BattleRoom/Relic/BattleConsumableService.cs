@@ -101,8 +101,7 @@ public static class BattleConsumableService
     public static UseConsumableResult TryUseParty(
         BattleRuntimeData battle, UseConsumableCommand command,
         IReadOnlyList<CharacterRuntimeData> party, bool isReservationPhase,
-        ActiveRelicService effectService, GridManager gridManager = null,
-        BattleGridEffectController gridEffects = null, PartyRuntimeStore partyPositions = null)
+        ActiveRelicService effectService)
     {
         return TryUse(battle, command, isReservationPhase, () =>
             effectService != null && effectService.TryUsePartyEffects(command.ItemId, party));

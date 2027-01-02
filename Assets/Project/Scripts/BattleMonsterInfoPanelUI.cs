@@ -1558,45 +1558,6 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         tooltip.UpdateCursorRightPosition(this, GamepadNavigationRouter.HoverScreenPosition);
     }
 
-    private void AlignTooltipTopLeftToPointer()
-    {
-        if (!isTooltipVisible || tooltip == null)
-            return;
-
-        UnitStatusEffectTooltipItemUI[] items =
-            tooltip.GetComponentsInChildren<UnitStatusEffectTooltipItemUI>(true);
-        for (int i = 0; i < items.Length; i++)
-        {
-            UnitStatusEffectTooltipItemUI item = items[i];
-            if (item == null || !item.gameObject.activeInHierarchy ||
-                item.gameObject.name != "UnitStatusEffectTooltipItemUI")
-            {
-                continue;
-            }
-
-            RectTransform rect = item.transform as RectTransform;
-            RectTransform parentRect = rect != null ? rect.parent as RectTransform : null;
-            if (rect == null || parentRect == null)
-                return;
-
-            Canvas canvas = rect.GetComponentInParent<Canvas>();
-            Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
-                ? (canvas.worldCamera != null ? canvas.worldCamera : Camera.main)
-                : null;
-            if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(
-                    parentRect,
-                    GamepadNavigationRouter.HoverScreenPosition,
-                    camera,
-                    out Vector3 pointerWorld))
-            {
-                return;
-            }
-
-            AlignTopLeftToWorldPoint(rect, pointerWorld);
-            return;
-        }
-    }
-
     public static void AlignTopLeftToWorldPoint(RectTransform rect, Vector3 requestedTopLeft)
     {
         if (rect == null)
@@ -1605,35 +1566,6 @@ public sealed class MonsterSkillEffectLinkTooltip : MonoBehaviour
         Vector3[] corners = new Vector3[4];
         rect.GetWorldCorners(corners);
         rect.position += requestedTopLeft - corners[1];
-    }
-
-    private Vector2 GetLinkScreenPosition(TMP_LinkInfo link, Camera camera)
-    {
-        TMP_TextInfo textInfo = targetText.textInfo;
-        float right = float.NegativeInfinity;
-        float top = float.NegativeInfinity;
-        float bottom = float.PositiveInfinity;
-        int end = Mathf.Min(
-            link.linkTextfirstCharacterIndex + link.linkTextLength,
-            textInfo.characterCount);
-
-        for (int i = link.linkTextfirstCharacterIndex; i < end; i++)
-        {
-            TMP_CharacterInfo character = textInfo.characterInfo[i];
-            if (!character.isVisible)
-                continue;
-
-            right = Mathf.Max(right, character.topRight.x);
-            top = Mathf.Max(top, character.ascender);
-            bottom = Mathf.Min(bottom, character.descender);
-        }
-
-        if (float.IsNegativeInfinity(right))
-            return GamepadNavigationRouter.HoverScreenPosition;
-
-        Vector3 localPoint = new Vector3(right, (top + bottom) * 0.5f, 0f);
-        Vector3 worldPoint = targetText.rectTransform.TransformPoint(localPoint);
-        return RectTransformUtility.WorldToScreenPoint(camera, worldPoint);
     }
 
     private void OnDisable()

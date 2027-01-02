@@ -83,33 +83,18 @@ public class BattleActionRunner
     private const float ForcedMoveVisualCompletionDelay = 0.18f;
     private const float DefaultActionRoutineTimeout = 8f;
     private const string MuckMonsterId = "Mon_01";
-    private const string MuckMoveSkillId = "S_Monster_01";
     private const string MuckProjectileSkillId = "S_Monster_02";
-    private const string BlobAttackSkillId = "S_Monster_04";
-    private const string BlobMoveSkillId = "S_Monster_03";
     private const string BlobMonsterId = "Mon_02";
     private const string RancorMonsterId = "Mon_03";
-    private const string RancorMoveSkillId = "S_Monster_05";
     private const string BlightMonsterId = "Mon_04";
-    private const string BlightMoveSkillId = "S_Monster_08";
-    private const string BlightDebuffSkillId = "S_Monster_10";
-    private const string VespaMonsterId = "Mon_05";
-    private const string VespaMoveSkillId = "S_Monster_11";
     private const string VespaAttackSkillId = "S_Monster_12";
     private const string CinderMonsterId = "Mon_06";
     private const string CinderExplodeSkillId = "S_Monster_14";
-    private const string DraugrMonsterId = "Mon_07";
-    private const string DraugrMoveSkillId = "S_Monster_15";
-    private const string DraugrAttackSkillId = "S_Monster_16";
     private const string BarrowMonsterId = "Mon_08";
-    private const string BarrowMoveSkillId = "S_Monster_18";
     private const string BarrowDirectShotSkillId = "S_Monster_19";
     private const string BarrowArcShotSkillId = "S_Monster_20";
     private const string RookMonsterId = "Mon_09";
-    private const string RookMoveSkillId = "S_Monster_21";
-    private const string RookBashSkillId = "S_Monster_23";
     private const string RookEarthquakeSkillId = "S_Monster_24";
-    private const string NocturnMonsterId = "Mon_10";
     private static readonly HashSet<string> RangedMonsterAttackSkillIds = new(StringComparer.Ordinal)
     {
         "S_Monster_02",
@@ -1467,27 +1452,6 @@ public class BattleActionRunner
             if (monster.RuntimeData.IsDead) yield break;
             ApplyGridEffectsToMonster(entered, monster, suppressGridHit);
 
-        }
-    }
-
-    private void ApplyGridEffectsToPlayer(
-        IReadOnlyList<int> gridIndices,
-        BattleCharacter character)
-    {
-        if (gridIndices == null || character == null || character.RuntimeData == null)
-            return;
-
-        BattleGridEffectController controller = ResolveGridEffectController();
-
-        if (controller == null)
-            return;
-
-        for (int i = 0; i < gridIndices.Count; i++)
-        {
-            controller.ApplyToPlayer(gridIndices[i], character);
-
-            if (character.RuntimeData.IsDead)
-                break;
         }
     }
 
@@ -3648,29 +3612,6 @@ public class BattleActionRunner
         return false;
     }
 
-    private bool HasDamageableGridEffectTarget(List<int> gridEffectTargets)
-    {
-        if (gridEffectTargets == null || gridEffectTargets.Count <= 0)
-            return false;
-
-        BattleGridEffectController controller = ResolveGridEffectController();
-
-        if (controller == null)
-            return false;
-
-        for (int i = gridEffectTargets.Count - 1; i >= 0; i--)
-        {
-            int gridIndex = gridEffectTargets[i];
-
-            if (controller.HasDamageableEffect(gridIndex))
-                return true;
-
-            gridEffectTargets.RemoveAt(i);
-        }
-
-        return false;
-    }
-
     private bool ApplyPlayerDamageHitToGridEffects(
         List<int> gridEffectTargets,
         int damage)
@@ -3704,90 +3645,11 @@ public class BattleActionRunner
         return applied;
     }
 
-    private bool HasAliveMonsterTarget(List<MonsterUnit> monsterTargets)
-    {
-        if (monsterTargets == null)
-            return false;
-
-        for (int i = 0; i < monsterTargets.Count; i++)
-        {
-            if (IsAliveMonsterTarget(monsterTargets[i]))
-                return true;
-        }
-
-        return false;
-    }
-
     private bool IsAliveMonsterTarget(MonsterUnit monster)
     {
         return monster != null &&
                monster.RuntimeData != null &&
                !monster.RuntimeData.IsDead;
-    }
-
-    private void ExecutePlayerSkillEffects(
-        BattleCharacter caster,
-        MonsterUnit monsterTarget,
-        PlayerReservedCommand command)
-    {
-        if (caster == null || monsterTarget == null || command == null || command.SkillData == null)
-            return;
-
-        if (command.SkillData.EffectEntries == null || command.SkillData.EffectEntries.Count == 0)
-        {
-            Debug.LogWarning($"[PlayerSkillEffect] EffectEntries 없음 / Skill:{command.SkillData.SkillId}");
-            return;
-        }
-
-        for (int i = 0; i < command.SkillData.EffectEntries.Count; i++)
-        {
-            SkillEffectEntry entry = command.SkillData.EffectEntries[i];
-
-            if (entry == null)
-                continue;
-
-            if (string.IsNullOrWhiteSpace(entry.EffectId))
-                continue;
-
-            string effectId = BattleEquipmentEffectService.GetEffectivePlayerDamageEffectId(
-                command.UserRuntime,
-                command,
-                entry.EffectId);
-            BattleEffectContext context = new BattleEffectContext
-            {
-                PlayerCaster = caster,
-                MonsterTarget = monsterTarget,
-                PlayerSkillData = command.SkillData,
-                PlayerCommand = command,
-
-                Direction = command.Direction,
-                GridManager = gridManager,
-                MonsterDefeated = defeated => deathService?.HandleMonsterDead(defeated),
-
-                EffectId = effectId,
-                Value = GetPlayerEffectValue(command, entry),
-                Count = GetPlayerEffectCount(command, entry),
-                ExecutionResult = command.ExecutionResult
-            };
-
-            if (IsDamageHitEffect(effectId))
-            {
-                int hitCount = Mathf.Max(1, context.Count);
-
-                for (int hit = 0; hit < hitCount; hit++)
-                {
-                    if (monsterTarget.RuntimeData.IsDead)
-                        break;
-
-                    context.Count = 1;
-                    ExecutePlayerEffectSafely(effectId, context, command.SkillData.SkillId);
-                }
-            }
-            else
-            {
-                ExecutePlayerNonDamageEffectRepeated(effectId, context, command.SkillData.SkillId);
-            }
-        }
     }
 
     private void ExecutePlayerSkillEffectsToPlayer(BattleCharacter caster, BattleCharacter target, PlayerReservedCommand command)
@@ -5659,84 +5521,6 @@ public class BattleActionRunner
         command.SetRangeResult(rangeGridIndices, targetGridIndices);
     }
 
-    private static bool IsNocturnDirectionalAttack(MonsterReservedCommand command)
-    {
-        if (command == null ||
-            !string.Equals(command.MonsterId, NocturnMonsterId, System.StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return string.Equals(command.SkillId, NocturnAI.ThrustSkillId, System.StringComparison.Ordinal) ||
-               string.Equals(command.SkillId, NocturnAI.SlashSkillId, System.StringComparison.Ordinal) ||
-               string.Equals(command.SkillId, NocturnAI.PullSkillId, System.StringComparison.Ordinal);
-    }
-
-    private bool IsNearestPlayerToRight(int originGridIndex)
-    {
-        if (gridManager == null || originGridIndex < 0)
-            return false;
-
-        BattleCharacter[] characters = Object.FindObjectsByType<BattleCharacter>(
-            FindObjectsInactive.Exclude,
-            FindObjectsSortMode.None
-        );
-
-        Vector2Int originCoord = gridManager.IndexToCoord(originGridIndex);
-        int nearestGridIndex = -1;
-        int nearestDistance = int.MaxValue;
-
-        for (int i = 0; i < characters.Length; i++)
-        {
-            BattleCharacter character = characters[i];
-
-            if (character == null || character.RuntimeData == null)
-                continue;
-
-            if (character.RuntimeData.IsDead || character.CurrentGridIndex < 0)
-                continue;
-
-            Vector2Int targetCoord = gridManager.IndexToCoord(character.CurrentGridIndex);
-            int distance =
-                Mathf.Abs(targetCoord.x - originCoord.x) +
-                Mathf.Abs(targetCoord.y - originCoord.y);
-
-            if (distance < nearestDistance)
-            {
-                nearestDistance = distance;
-                nearestGridIndex = character.CurrentGridIndex;
-            }
-        }
-
-        BattleGridEffectController gridEffectController = ResolveGridEffectController();
-
-        if (gridEffectController != null)
-        {
-            IReadOnlyList<int> characterTargetGridIndices =
-                gridEffectController.GetCharacterTargetGridIndices();
-
-            for (int i = 0; i < characterTargetGridIndices.Count; i++)
-            {
-                int gridIndex = characterTargetGridIndices[i];
-                Vector2Int targetCoord = gridManager.IndexToCoord(gridIndex);
-                int distance =
-                    Mathf.Abs(targetCoord.x - originCoord.x) +
-                    Mathf.Abs(targetCoord.y - originCoord.y);
-
-                if (distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    nearestGridIndex = gridIndex;
-                }
-            }
-        }
-
-        if (nearestGridIndex < 0)
-            return false;
-
-        return gridManager.IndexToCoord(nearestGridIndex).x >= originCoord.x;
-    }
-
     private BattleCharacter FindFirstPlayerTarget(MonsterReservedCommand command)
     {
         if (command == null || command.TargetGridIndices == null)
@@ -6357,16 +6141,6 @@ public class BattleActionRunner
 
         targetPosition = gridManager.GetWorldPositionByIndex(destinationIndex);
         return true;
-    }
-
-    private static bool ShouldUseRangeOriginForProjectileTarget(MonsterReservedCommand command)
-    {
-        return command != null &&
-               command.RangeOriginGridIndex >= 0 &&
-               string.Equals(
-                   command.SkillId,
-                   MuckProjectileSkillId,
-                   System.StringComparison.Ordinal);
     }
 
     // 예약형 턴제: 확정된 이동 명령은 실행 중 재탐색하거나 변경하지 않습니다.

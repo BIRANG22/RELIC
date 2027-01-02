@@ -245,29 +245,6 @@ public sealed class CompoundRecipeSlotUI : MonoBehaviour
     }
 
 
-    private static void ConfigureNameHoverArea(
-        Transform root,
-        RectTransform targetRect,
-        bool enabled,
-        System.Func<string> displayNameProvider,
-        CompoundReferenceNameTooltip tooltip)
-    {
-        if (root == null)
-            return;
-
-        Image back = root.Find("Back")?.GetComponent<Image>();
-        if (back == null)
-            back = root.Find("back")?.GetComponent<Image>();
-        if (back != null)
-            back.raycastTarget = true;
-
-        CompoundReferenceAreaHover hover = root.GetComponent<CompoundReferenceAreaHover>();
-        if (hover == null)
-            hover = root.gameObject.AddComponent<CompoundReferenceAreaHover>();
-
-        hover.Configure(tooltip, targetRect != null ? targetRect : root as RectTransform, enabled, displayNameProvider);
-    }
-
     private void TryRegisterRecipeMaterial(string itemId)
     {
         if (string.IsNullOrWhiteSpace(itemId))

@@ -207,73 +207,6 @@ public class BattleDamageService
         return true;
     }
 
-    private static void AddPlayerTargetAdditiveValues(
-        MonsterReservedCommand command,
-        int attackerAddition,
-        List<int> additions)
-    {
-        if (command == null || additions == null)
-            return;
-
-        BattleCharacter[] characters = Object.FindObjectsByType<BattleCharacter>(
-            FindObjectsInactive.Exclude,
-            FindObjectsSortMode.None);
-
-        for (int i = 0; i < characters.Length; i++)
-        {
-            BattleCharacter character = characters[i];
-
-            if (character == null || character.RuntimeData == null || character.RuntimeData.IsDead)
-                continue;
-
-            if (command.TargetGridIndices == null ||
-                !command.TargetGridIndices.Contains(character.CurrentGridIndex))
-            {
-                continue;
-            }
-
-            int targetAddition = GetStatusStackValue(
-                character.RuntimeData.StatusEffects,
-                "E_Corrosion");
-
-            additions.Add(attackerAddition + targetAddition);
-        }
-    }
-
-    private static void AddMonsterTargetAdditiveValues(
-        MonsterReservedCommand command,
-        MonsterUnit caster,
-        int attackerAddition,
-        List<int> additions)
-    {
-        if (command == null || additions == null)
-            return;
-
-        MonsterUnit[] monsters = Object.FindObjectsByType<MonsterUnit>(
-            FindObjectsInactive.Exclude,
-            FindObjectsSortMode.None);
-
-        for (int i = 0; i < monsters.Length; i++)
-        {
-            MonsterUnit monster = monsters[i];
-
-            if (monster == null || monster == caster ||
-                monster.RuntimeData == null || monster.RuntimeData.IsDead)
-            {
-                continue;
-            }
-
-            if (!OccupiesAnyTargetGrid(command, monster))
-                continue;
-
-            int targetAddition = GetStatusStackValue(
-                monster.RuntimeData.StatusEffects,
-                "E_Corrosion");
-
-            additions.Add(attackerAddition + targetAddition);
-        }
-    }
-
     private static int GetStatusStackValue(
         List<StatusEffectRuntimeData> statusEffects,
         string effectId)
@@ -290,77 +223,6 @@ public class BattleDamageService
         }
 
         return 0;
-    }
-
-    private static void AddPlayerTargetDamageValues(
-        MonsterReservedCommand command,
-        MonsterUnit caster,
-        int baseDamage,
-        List<int> damageValues)
-    {
-        if (command == null || damageValues == null)
-            return;
-
-        BattleCharacter[] characters = Object.FindObjectsByType<BattleCharacter>(
-            FindObjectsInactive.Exclude,
-            FindObjectsSortMode.None);
-
-        for (int i = 0; i < characters.Length; i++)
-        {
-            BattleCharacter character = characters[i];
-
-            if (character == null || character.RuntimeData == null || character.RuntimeData.IsDead)
-                continue;
-
-            if (command.TargetGridIndices == null ||
-                !command.TargetGridIndices.Contains(character.CurrentGridIndex))
-            {
-                continue;
-            }
-
-            damageValues.Add(CalculateFinalMonsterDamageToPlayer(command, caster, character, baseDamage));
-        }
-    }
-
-    private static void AddMonsterTargetDamageValues(
-        MonsterReservedCommand command,
-        MonsterUnit caster,
-        int baseDamage,
-        List<int> damageValues)
-    {
-        if (command == null || damageValues == null)
-            return;
-
-        MonsterUnit[] monsters = Object.FindObjectsByType<MonsterUnit>(
-            FindObjectsInactive.Exclude,
-            FindObjectsSortMode.None);
-
-        for (int i = 0; i < monsters.Length; i++)
-        {
-            MonsterUnit monster = monsters[i];
-
-            if (monster == null || monster.RuntimeData == null || monster.RuntimeData.IsDead)
-                continue;
-
-            if (!OccupiesAnyTargetGrid(command, monster))
-                continue;
-
-            damageValues.Add(CalculateFinalMonsterDamageToMonster(command, caster, monster, baseDamage));
-        }
-    }
-
-    private static bool OccupiesAnyTargetGrid(MonsterReservedCommand command, MonsterUnit monster)
-    {
-        if (command?.TargetGridIndices == null || monster == null)
-            return false;
-
-        for (int i = 0; i < monster.OccupiedGridIndices.Count; i++)
-        {
-            if (command.TargetGridIndices.Contains(monster.OccupiedGridIndices[i]))
-                return true;
-        }
-
-        return false;
     }
 
     private static MonsterUnit FindMonsterUnit(string runtimeId)
@@ -384,26 +246,6 @@ public class BattleDamageService
         }
 
         return null;
-    }
-
-    private static string FormatDamageValues(List<int> damageValues)
-    {
-        if (damageValues == null || damageValues.Count <= 0)
-            return "";
-
-        int minDamage = damageValues[0];
-        int maxDamage = damageValues[0];
-
-        for (int i = 1; i < damageValues.Count; i++)
-        {
-            minDamage = Mathf.Min(minDamage, damageValues[i]);
-            maxDamage = Mathf.Max(maxDamage, damageValues[i]);
-        }
-
-        if (minDamage == maxDamage)
-            return minDamage.ToString();
-
-        return $"{minDamage}-{maxDamage}";
     }
 
     public int GetStatusStack(

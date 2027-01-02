@@ -341,19 +341,6 @@ public class CharacterStatTooltipTarget : MonoBehaviour, IPointerEnterHandler, I
     }
 
 
-    private string NormalizeTooltipText(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-            return string.Empty;
-
-        return text
-            .Replace("\\r\\n", "\n")
-            .Replace("\\n", "\n")
-            .Replace("\\r", "")
-            .Replace("\r\n", "\n")
-            .Replace("\r", "\n");
-    }
-
     private void AutoBindIfNeeded()
     {
         if (characterInfoPanel == null)

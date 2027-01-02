@@ -95,9 +95,6 @@ public class CharBtn : MonoBehaviour,
     [SerializeField] private RectTransform[] viewedCharacterBorders;
     [SerializeField] private string[] viewedCharacterBorderNames = { "BorderImg1", "BorderImg2" };
     [SerializeField, Range(0f, 1f)] private float remoteViewedCharacterAlpha = 0.45f;
-    [SerializeField] private float viewedCharacterRotationZ = -10f;
-    [SerializeField] private float viewedCharacterScale = 1.2f;
-    [SerializeField] private float viewedCharacterTransitionDuration = 0.2f;
 
     private Image characterHoverLine;
     private bool readyFocused;
@@ -624,10 +621,7 @@ public class CharBtn : MonoBehaviour,
             panelButton = GetComponentInParent<UIPanelButton>();
 
         if (panelButton != null)
-        {
-            panelButton.PlayClickSoundOnly();
             return;
-        }
 
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlaySfx(clickSfx);
@@ -1551,125 +1545,6 @@ public class CharBtn : MonoBehaviour,
         SetNetworkViewedCharacterState(isLocalViewed, isRemoteViewed, immediate);
     }
 
-
-    /// <summary>
-    /// 현재 보고 있는 캐릭터 버튼의 선택 색상을 EventSystem과 별개로 유지한다.
-    /// 선택된 버튼은 Normal Color를 기존 Selected Color로 사용하므로,
-    /// 다른 UI를 눌러도 선택 색상이 꺼지지 않는다.
-    /// </summary>
-    private void ApplyViewedCharacterButtonColor(bool isViewed)
-    {
-        if (characterButton == null)
-            characterButton = GetComponent<Button>();
-
-        if (characterButton == null)
-            return;
-
-        if (!hasOriginalButtonColors)
-        {
-            originalButtonColors = characterButton.colors;
-            hasOriginalButtonColors = true;
-        }
-
-        ColorBlock colors = originalButtonColors;
-
-        if (isViewed)
-            colors.normalColor = ViewedCharacterSelectedColor;
-
-        characterButton.colors = colors;
-
-        Graphic targetGraphic = characterButton.targetGraphic;
-
-        if (targetGraphic == null)
-            targetGraphic = characterButton.GetComponent<Graphic>();
-
-        if (targetGraphic != null)
-            targetGraphic.color = isViewed
-                ? ViewedCharacterSelectedColor
-                : originalButtonColors.normalColor;
-    }
-
-    private IEnumerator AnimateViewedCharacterRoutine(bool isViewed, Vector3 targetScale)
-    {
-        List<Quaternion> startRotations = new(viewedCharacterBorderTargets.Count);
-
-        for (int i = 0; i < viewedCharacterBorderTargets.Count; i++)
-        {
-            RectTransform border = viewedCharacterBorderTargets[i];
-            startRotations.Add(border != null ? border.localRotation : Quaternion.identity);
-        }
-
-        Vector3 startScale = rect.localScale;
-        float duration = Mathf.Max(0.01f, viewedCharacterTransitionDuration);
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            t = Mathf.SmoothStep(0f, 1f, t);
-
-            for (int i = 0; i < viewedCharacterBorderTargets.Count; i++)
-            {
-                RectTransform border = viewedCharacterBorderTargets[i];
-
-                if (border == null)
-                    continue;
-
-                Quaternion targetRotation = GetViewedCharacterTargetRotation(i, isViewed);
-                border.localRotation = Quaternion.Slerp(startRotations[i], targetRotation, t);
-            }
-
-            rect.localScale = Vector3.Lerp(startScale, targetScale, t);
-            yield return null;
-        }
-
-        ApplyViewedCharacterBorderRotations(isViewed);
-        rect.localScale = targetScale;
-        viewedCharacterTransitionCoroutine = null;
-    }
-
-    private void ApplyViewedCharacterBorderRotations(bool isViewed)
-    {
-        for (int i = 0; i < viewedCharacterBorderTargets.Count; i++)
-        {
-            RectTransform border = viewedCharacterBorderTargets[i];
-
-            if (border != null)
-                border.localRotation = GetViewedCharacterTargetRotation(i, isViewed);
-        }
-    }
-
-    private Quaternion GetViewedCharacterTargetRotation(int borderIndex, bool isViewed)
-    {
-        if (!hasViewedCharacterOriginalValues)
-            return Quaternion.identity;
-
-        Quaternion originalRotation =
-            borderIndex >= 0 && borderIndex < viewedCharacterBorderOriginalRotations.Count
-                ? viewedCharacterBorderOriginalRotations[borderIndex]
-                : Quaternion.identity;
-
-        if (!isViewed)
-            return originalRotation;
-
-        Vector3 originalEuler = originalRotation.eulerAngles;
-        return Quaternion.Euler(originalEuler.x, originalEuler.y, viewedCharacterRotationZ);
-    }
-
-    private Vector3 GetViewedCharacterTargetScale(bool isViewed)
-    {
-        if (!hasViewedCharacterOriginalValues)
-            return Vector3.one;
-
-        if (!isViewed)
-            return viewedCharacterOriginalScale;
-
-        return new Vector3(
-            viewedCharacterOriginalScale.x * viewedCharacterScale,
-            viewedCharacterOriginalScale.y * viewedCharacterScale,
-            viewedCharacterOriginalScale.z);
-    }
 
     private void AutoPrepareViewedCharacterBorder()
     {

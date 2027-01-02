@@ -94,7 +94,6 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
     private bool suppressHoveredTooltip;
     private Action<SkillMasterData> skillInfoHandler;
     private Action skillInfoExitHandler;
-    private Func<bool> persistentSelectionProvider;
     private Coroutine tooltipClickFeedbackRoutine;
 
     private void Awake()
@@ -232,8 +231,7 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
             return;
         }
 
-        // Compound처럼 별도의 그리드 대상 선택 상태를 갖는 버튼은
-        // 선택이 끝날 때까지 Line 선택색을 유지합니다.
+        // 소모품 버튼은 클릭 직후에만 선택색을 표시합니다.
         if (lineFeedbackMode == BattleCharacterSkillLineFeedbackMode.PersistentExternal)
         {
             isSelected = true;
@@ -333,12 +331,9 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
         return tint * colors.colorMultiplier;
     }
 
-    public void SetLineFeedbackMode(
-        BattleCharacterSkillLineFeedbackMode mode,
-        Func<bool> selectionProvider = null)
+    public void SetLineFeedbackMode(BattleCharacterSkillLineFeedbackMode mode)
     {
         lineFeedbackMode = mode;
-        persistentSelectionProvider = selectionProvider;
         skillLineClickFeedbackUntil = -1f;
         RefreshSelectedState();
         ApplySelectionLineVisual();
@@ -590,13 +585,8 @@ public class BattleCharacterSkillHoverUI : MonoBehaviour,
 
     private void RefreshSelectedState()
     {
-        if (lineFeedbackMode == BattleCharacterSkillLineFeedbackMode.PersistentExternal)
-        {
-            isSelected = persistentSelectionProvider != null && persistentSelectionProvider();
-            return;
-        }
-
-        if (lineFeedbackMode == BattleCharacterSkillLineFeedbackMode.Instant)
+        if (lineFeedbackMode == BattleCharacterSkillLineFeedbackMode.PersistentExternal ||
+            lineFeedbackMode == BattleCharacterSkillLineFeedbackMode.Instant)
         {
             isSelected = false;
             return;

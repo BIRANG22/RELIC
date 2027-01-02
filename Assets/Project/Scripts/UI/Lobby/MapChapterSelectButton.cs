@@ -164,25 +164,6 @@ public class MapChapterSelectButton : MonoBehaviour
             panelToCloseAfterSelect.SetActive(false);
     }
 
-    private IEnumerator SelectChapterAfterDelay()
-    {
-        yield return new WaitForSecondsRealtime(clickActionDelay);
-
-        SelectChapterNow();
-
-        isProcessing = false;
-        selectCoroutine = null;
-    }
-
-    private void SelectChapterNow()
-    {
-        ApplySelectedStageLabel();
-        SaveSelectedMapRuntimeData();
-
-        if (closePanelAfterSelect && panelToCloseAfterSelect != null)
-            panelToCloseAfterSelect.SetActive(false);
-    }
-
     private void ApplySelectedStageLabel()
     {
         if (targetStageText == null)

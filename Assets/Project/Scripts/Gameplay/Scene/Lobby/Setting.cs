@@ -80,7 +80,6 @@ public class Setting : MonoBehaviour
     [SerializeField, HideInInspector] private Button skillButton;
     [SerializeField, HideInInspector] private Button runeButton;
     [SerializeField, HideInInspector] private Color tabNormalColor = Color.white;
-    [SerializeField, HideInInspector] private Color tabSelectedColor = new Color(1f, 0.78f, 0.25f, 1f);
 
     [Header("Setting Area Slide Effect")]
     [Tooltip("?? ???? ?? ??? BackGround???. ?? ??? ???? ????.")]
@@ -91,20 +90,11 @@ public class Setting : MonoBehaviour
     [SerializeField, HideInInspector] private RectTransform runeAreaBackGround;
     [Tooltip("? ???? ?? ??? RuneSettingPanel???. ?? ??? ???? ????.")]
     [SerializeField, HideInInspector] private RectTransform runeSettingPanelRect;
-    [Tooltip("??? ?? ???? ???? ?????.")]
-    [SerializeField, HideInInspector] private float areaMoveDuration = 0.25f;
 
     [Header("Setting Area Tab Sound Effect")]
     [Range(0f, 1f)]
     [SerializeField, HideInInspector] private float tabTransitionSfxVolume = 1f;
 
-    [Header("Setting Area Tab Scale Effect")]
-    [SerializeField, HideInInspector] private float tabHoverScale = 1.08f;
-    [SerializeField, HideInInspector] private float tabBreathMaxScale = 1.12f;
-    [SerializeField, HideInInspector] private float tabSelectedScale = 1.2f;
-    [SerializeField, HideInInspector] private float tabScaleInDuration = 0.12f;
-    [SerializeField, HideInInspector] private float tabScaleOutDuration = 0.10f;
-    [SerializeField, HideInInspector] private float tabBreathSpeed = 3.5f;
 
     [Header("Shared Info Area")]
     [SerializeField, HideInInspector] private RectTransform infoArea;
@@ -198,32 +188,6 @@ public class Setting : MonoBehaviour
             expButton.onClick.AddListener(RequestGrowthOrUnlock);
         }
         InitTestLevelHoldButtons();
-    }
-
-    /// <summary>
-    /// A/D ??? ? ?? ??? Unity UI ?? ??????? ???? ??? ??.
-    /// ? ??? Tab ?? ?? ????? ????.
-    /// </summary>
-    private void DisableTabButtonNavigation()
-    {
-        SetButtonNavigationNone(previewButton);
-        SetButtonNavigationNone(skillButton);
-        SetButtonNavigationNone(runeButton);
-    }
-
-    private static void SetButtonNavigationNone(Button button)
-    {
-        if (button == null)
-            return;
-
-        Navigation navigation = button.navigation;
-        navigation.mode = Navigation.Mode.None;
-        button.navigation = navigation;
-
-        // ?? ? ??? Setting?? ?? ????.
-        // EventSystem ?? ??? CharacterSelect? ???? ? ??? ???? ???
-        // Button? Color Tint ??? Target Graphic ??? ???? ?? ??.
-        button.transition = Selectable.Transition.None;
     }
 
     private void OnEnable()
@@ -690,29 +654,6 @@ public class Setting : MonoBehaviour
             if (enablePresetButtons)
                 presetButtons[i].onClick.AddListener(() => SelectPreset(presetIndex));
         }
-    }
-
-    private void InitTabButtons()
-    {
-        // ?? Button OnClick? UIPanelButton? ?? ??? ??? ???? ???.
-        // ?? ??? ??? PointerDown ????? ? ?? ???? ?? ????.
-        SetupTabPointerSoundRelay(previewButton, SettingTab.Preview);
-        SetupTabPointerSoundRelay(skillButton, SettingTab.Skill);
-        SetupTabPointerSoundRelay(runeButton, SettingTab.Rune);
-
-        InitTabButtonScaleEffects();
-    }
-
-    private void SetupTabPointerSoundRelay(Button button, SettingTab targetTab)
-    {
-        if (button == null)
-            return;
-
-        SettingTabPointerSoundRelay relay = button.GetComponent<SettingTabPointerSoundRelay>();
-        if (relay == null)
-            relay = button.gameObject.AddComponent<SettingTabPointerSoundRelay>();
-
-        relay.Setup(this, (int)targetTab);
     }
 
     internal void HandleTabButtonPointerDown(int targetTabValue)
@@ -1479,85 +1420,6 @@ public class Setting : MonoBehaviour
         }
     }
 
-    private void RefreshTabButtons()
-    {
-        SetButtonColor(previewButton, currentTab == SettingTab.Preview ? tabSelectedColor : tabNormalColor);
-        SetButtonColor(skillButton, currentTab == SettingTab.Skill ? tabSelectedColor : tabNormalColor);
-        SetButtonColor(runeButton, currentTab == SettingTab.Rune ? tabSelectedColor : tabNormalColor);
-
-        // EventSystem ???? ???? ?? ? ??? ???? Glow? ??????.
-        // CharBtn?? ???? ??? ? UI? ?? ????? ?? ?? Glow? ?????.
-        SetTabButtonGlowSelected(previewButton, currentTab == SettingTab.Preview);
-        SetTabButtonGlowSelected(skillButton, currentTab == SettingTab.Skill);
-        SetTabButtonGlowSelected(runeButton, currentTab == SettingTab.Rune);
-
-        RefreshTabButtonScaleEffects();
-    }
-
-    private static void SetTabButtonGlowSelected(Button button, bool selected)
-    {
-        if (button == null)
-            return;
-
-        SelectedButtonBorderGlow glow = button.GetComponent<SelectedButtonBorderGlow>();
-        if (glow == null)
-            glow = button.GetComponentInChildren<SelectedButtonBorderGlow>(true);
-
-        if (glow != null)
-            glow.SetSelected(selected);
-    }
-
-    private void InitTabButtonScaleEffects()
-    {
-        previewButtonScaleEffect = InitTabButtonScaleEffect(previewButton);
-        skillButtonScaleEffect = InitTabButtonScaleEffect(skillButton);
-        runeButtonScaleEffect = InitTabButtonScaleEffect(runeButton);
-
-        RefreshTabButtonScaleEffects();
-    }
-
-    private CharacterSettingTabButtonScaleEffect InitTabButtonScaleEffect(Button button)
-    {
-        if (button == null)
-            return null;
-
-        CharacterSettingTabButtonScaleEffect effect = button.GetComponent<CharacterSettingTabButtonScaleEffect>();
-
-        if (effect == null)
-            effect = button.gameObject.AddComponent<CharacterSettingTabButtonScaleEffect>();
-
-        effect.Setup(
-            tabHoverScale,
-            tabBreathMaxScale,
-            tabSelectedScale,
-            tabScaleInDuration,
-            tabScaleOutDuration,
-            tabBreathSpeed);
-
-        return effect;
-    }
-
-    private void RefreshTabButtonScaleEffects()
-    {
-        if (previewButtonScaleEffect == null && previewButton != null)
-            previewButtonScaleEffect = InitTabButtonScaleEffect(previewButton);
-
-        if (skillButtonScaleEffect == null && skillButton != null)
-            skillButtonScaleEffect = InitTabButtonScaleEffect(skillButton);
-
-        if (runeButtonScaleEffect == null && runeButton != null)
-            runeButtonScaleEffect = InitTabButtonScaleEffect(runeButton);
-
-        if (previewButtonScaleEffect != null)
-            previewButtonScaleEffect.SetSelected(currentTab == SettingTab.Preview);
-
-        if (skillButtonScaleEffect != null)
-            skillButtonScaleEffect.SetSelected(currentTab == SettingTab.Skill);
-
-        if (runeButtonScaleEffect != null)
-            runeButtonScaleEffect.SetSelected(currentTab == SettingTab.Rune);
-    }
-
     private void ResetTabButtonScaleEffects()
     {
         if (previewButtonScaleEffect != null)
@@ -1568,108 +1430,6 @@ public class Setting : MonoBehaviour
 
         if (runeButtonScaleEffect != null)
             runeButtonScaleEffect.ResetScaleImmediate();
-    }
-
-    private void BindAreaSlideTargetsIfNeeded()
-    {
-        if (skillArea != null)
-        {
-            if (skillAreaBackGround == null)
-                skillAreaBackGround = FindDirectChildRectTransform(skillArea.transform, "BackGround");
-
-            if (skillSettingPanelRect == null)
-            {
-                if (skillSettingPanelScript != null)
-                    skillSettingPanelRect = skillSettingPanelScript.transform as RectTransform;
-                else
-                    skillSettingPanelRect = FindDirectChildRectTransform(skillArea.transform, "SkillSettingPanel");
-            }
-        }
-
-        if (runeArea != null)
-        {
-            if (runeAreaBackGround == null)
-                runeAreaBackGround = FindDirectChildRectTransform(runeArea.transform, "BackGround");
-
-            if (runeSettingPanelRect == null)
-            {
-                if (runeSettingPanelScript != null)
-                    runeSettingPanelRect = runeSettingPanelScript.transform as RectTransform;
-                else
-                    runeSettingPanelRect = FindDirectChildRectTransform(runeArea.transform, "RuneSettingPanel");
-            }
-        }
-    }
-
-    private RectTransform FindDirectChildRectTransform(Transform parent, string childName)
-    {
-        if (parent == null)
-            return null;
-
-        Transform child = parent.Find(childName);
-        return child as RectTransform;
-    }
-
-    private void MoveSettingAreas(bool showSkillArea, bool showRuneArea)
-    {
-        ShowAllSettingAreasStatic();
-    }
-
-    private IEnumerator MoveSettingAreasRoutine(float skillTargetX, float runeTargetY)
-    {
-        Vector2 skillBackGroundStart = GetAnchoredPosition(skillAreaBackGround);
-        Vector2 skillPanelStart = GetAnchoredPosition(skillSettingPanelRect);
-        Vector2 runeBackGroundStart = GetAnchoredPosition(runeAreaBackGround);
-        Vector2 runePanelStart = GetAnchoredPosition(runeSettingPanelRect);
-
-        float duration = Mathf.Max(0.01f, areaMoveDuration);
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            float easedT = 1f - Mathf.Pow(1f - t, 3f);
-
-            SetAnchoredPositionX(skillAreaBackGround, Mathf.Lerp(skillBackGroundStart.x, skillTargetX, easedT));
-            SetAnchoredPositionX(skillSettingPanelRect, Mathf.Lerp(skillPanelStart.x, skillTargetX, easedT));
-            SetAnchoredPositionY(runeAreaBackGround, Mathf.Lerp(runeBackGroundStart.y, runeTargetY, easedT));
-            SetAnchoredPositionY(runeSettingPanelRect, Mathf.Lerp(runePanelStart.y, runeTargetY, easedT));
-
-            yield return null;
-        }
-
-        SetAnchoredPositionX(skillAreaBackGround, skillTargetX);
-        SetAnchoredPositionX(skillSettingPanelRect, skillTargetX);
-        SetAnchoredPositionY(runeAreaBackGround, runeTargetY);
-        SetAnchoredPositionY(runeSettingPanelRect, runeTargetY);
-
-        areaMoveCoroutine = null;
-    }
-
-    private Vector2 GetAnchoredPosition(RectTransform target)
-    {
-        return target != null ? target.anchoredPosition : Vector2.zero;
-    }
-
-    private void SetAnchoredPositionX(RectTransform target, float x)
-    {
-        if (target == null)
-            return;
-
-        Vector2 position = target.anchoredPosition;
-        position.x = x;
-        target.anchoredPosition = position;
-    }
-
-    private void SetAnchoredPositionY(RectTransform target, float y)
-    {
-        if (target == null)
-            return;
-
-        Vector2 position = target.anchoredPosition;
-        position.y = y;
-        target.anchoredPosition = position;
     }
 
     private static string FormatCharacterIntroduction(string introduction)
@@ -1885,44 +1645,10 @@ public class Setting : MonoBehaviour
         }
     }
 
-    private void SetSharedInfoArea(bool clearText)
-    {
-        BindInfoAreaIfNeeded();
-
-        if (infoArea != null)
-            infoArea.gameObject.SetActive(true);
-
-        if (InfoTooltip.Instance == null)
-            return;
-
-        if (infoArea != null)
-            InfoTooltip.Instance.SetFixedRoot(infoArea);
-
-        if (clearText)
-            InfoTooltip.Instance.ClearFixedText();
-    }
-
     private void ApplyEmptyInfoText(string title, string effect)
     {
         if (skillSettingPanelScript != null)
             skillSettingPanelScript.SetEmptyInfoText(title, effect);
-
-        if (runeSettingPanelScript != null)
-            runeSettingPanelScript.SetEmptyInfoText(title, effect);
-    }
-
-    private void SetButtonColor(Button button, Color color)
-    {
-        if (button == null)
-            return;
-
-        Graphic targetGraphic = button.targetGraphic;
-
-        if (targetGraphic == null)
-            targetGraphic = button.GetComponent<Graphic>();
-
-        if (targetGraphic != null)
-            targetGraphic.color = color;
     }
 
     private void ShowWarning(string message)

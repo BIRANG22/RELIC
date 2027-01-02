@@ -41,7 +41,6 @@ public static partial class BattleEquipmentEffectService
     private const string LastSlotDuplicateCostIgnoreEffectId = "E_Last_Slot_Duplicate_Cost_Ignore";
     private const string LowHpSkillCostDeltaEffectId = "E_Low_HP_Skill_Cost_Delta";
     private const string HighHpCostRecoveryDeltaEffectId = "E_High_HP_Cost_Recovery_Delta";
-    private const string HighHpBuffCostDeltaEffectId = "E_High_HP_Buff_Cost_Delta";
     private const string AttackValueDeltaEffectId = "E_Attack_Value_Delta";
     private const string AttackCountDeltaEffectId = "E_Attack_Count_Delta";
     private const string RandomAttackCountDeltaEffectId = "E_Random_Attack_Count_Delta";
@@ -93,8 +92,6 @@ public static partial class BattleEquipmentEffectService
     private const string LifestealEffectId = "E_Lifesteal";
     private const string TurnStartSmiteIfSlotsEmptyMaskEffectId = "E_Turn_Start_Smite_If_Slots_Empty_Mask";
     private const string TurnStartBoostIfSlotsEmptyMaskEffectId = "E_Turn_Start_Boost_If_Slots_Empty_Mask";
-    private const string TurnStartBoostIfOneAttackCommandEffectId = "E_Turn_Start_Boost_If_One_Attack_Command";
-    private const string TurnStartBoostIfAttackCountAtLeastEffectId = "E_Turn_Start_Boost_If_Attack_Command_Count_At_Least";
     private const string TurnStartAllEnemyVulnerableEffectId = "E_Turn_Start_All_Enemy_Vulnerable";
     private const string TurnStartAllEnemyWeakenEffectId = "E_Turn_Start_All_Enemy_Weaken";
     private const string TurnStartAllEnemyPoisonEffectId = "E_Turn_Start_All_Enemy_Poison";
@@ -1452,12 +1449,6 @@ public static partial class BattleEquipmentEffectService
     public static bool HasConfiguredEffect(CharacterRuntimeData runtime, string effectId) =>
         SumConfiguredEffectValues(runtime, effectId) > 0;
 
-    public static void ApplyPassiveExtras(CharacterRuntimeData runtime)
-    {
-        // Rune 효과는 GameData EffectIds 기반으로 처리합니다.
-        // 기존 Rune_01~25 하드코딩 패시브는 현재 룬 데이터와 충돌하므로 사용하지 않습니다.
-    }
-
     public static int ModifyPlayerKnockbackValue(
         CharacterRuntimeData runtime,
         PlayerReservedCommand command,
@@ -2053,11 +2044,6 @@ public static partial class BattleEquipmentEffectService
             Mathf.Max(0, runtime.CurrentCost) + amount);
         BattleDamageTextPopupUI.ShowCostRecovery(runtime.CharacterId, runtime.CurrentCost - before);
         PublishRelicResult(runtime, sourceId, "ManaRecovery", runtime.CurrentCost - before);
-    }
-
-    private static void ApplyTurnStartUniqueResourceRecovery(CharacterRuntimeData runtime, int amount)
-    {
-        RecoverUniqueResource(runtime, amount);
     }
 
     private static int GetMaxUniqueResource(CharacterRuntimeData runtime)
@@ -2691,39 +2677,6 @@ public static partial class BattleEquipmentEffectService
         return Mathf.Max(0, Mathf.CeilToInt(amount * (1f + percent / 100f)));
     }
 
-    private static bool ApplyCollisionExtraDamage(
-        CharacterRuntimeData runtime,
-        BattleCharacter playerTarget,
-        MonsterUnit monsterTarget)
-    {
-        int extraDamage = SumConfiguredEffectValues(runtime, CollisionTargetDamageDeltaEffectId);
-
-        if (extraDamage <= 0)
-            return false;
-
-        if (playerTarget != null &&
-            playerTarget.RuntimeData != null &&
-            !playerTarget.RuntimeData.IsDead &&
-            playerTarget.RuntimeData.CharacterId != runtime.CharacterId &&
-            !IsCrashDamageImmune(playerTarget.RuntimeData))
-        {
-            int hpBefore = playerTarget.RuntimeData.CurrentHP;
-            BattleEffectUtility.StatusDamagePlayer(playerTarget, extraDamage);
-            return hpBefore > 0 && playerTarget.RuntimeData.CurrentHP <= 0;
-        }
-
-        if (monsterTarget != null &&
-            monsterTarget.RuntimeData != null &&
-            !monsterTarget.RuntimeData.IsDead)
-        {
-            int hpBefore = monsterTarget.RuntimeData.CurrentHP;
-            BattleEffectUtility.StatusDamageMonster(monsterTarget, extraDamage);
-            return hpBefore > 0 && monsterTarget.RuntimeData.CurrentHP <= 0;
-        }
-
-        return false;
-    }
-
     private static bool HasConfiguredRelicEffect(
         CharacterRuntimeData runtime,
         string relicId,
@@ -3266,23 +3219,6 @@ public static partial class BattleEquipmentEffectService
         }
     }
 
-    private static bool ShouldDoubleBuffApplication(
-        CharacterRuntimeData runtime,
-        PlayerReservedCommand command,
-        SkillEffectEntry entry)
-    {
-        if (GetStatusStack(runtime, BuffApplyDoubleEffectId) <= 0)
-            return false;
-
-        if (command == null || command.SkillData == null || entry == null)
-            return false;
-
-        if (command.SkillData.SkillType != SkillType.Buff)
-            return false;
-
-        return !IsPlayerHitCountEffect(entry.EffectId);
-    }
-
     private static bool IsLastTimelineSlot(PlayerReservedCommand command)
     {
         return command != null && command.TimelineSlotIndex == LastTimelineSlotIndex;
@@ -3331,11 +3267,6 @@ public static partial class BattleEquipmentEffectService
         }
 
         return UniqueResourceRuntimeUtility.IsAtMax(runtime, masterData.MaxResource);
-    }
-
-    private static bool IsCharacter(CharacterRuntimeData runtime, string characterId)
-    {
-        return runtime != null && runtime.CharacterId == characterId;
     }
 
     private static bool TryMarkBattleEffectApplied(
