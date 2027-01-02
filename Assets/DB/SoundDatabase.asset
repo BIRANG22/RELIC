@@ -735,6 +735,51 @@ MonoBehaviour:
     useRandomPitch: 0
     randomPitchMin: 1
     randomPitchMax: 1
+  - id: lobby.unlock.camera
+    aliases: []
+    clip: {fileID: 8300000, guid: 06ad001802287446d954ab22df0826dd, type: 3}
+    volume: 0.35
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: lobby.unlock.craft.item
+    aliases: []
+    clip: {fileID: 8300000, guid: 5ecf0dce2ac574314b71a27d204ba7fc, type: 3}
+    volume: 0.2
+    pitch: 1
+    loop: 0
+    useRandomPitch: 1
+    randomPitchMin: 0.92
+    randomPitchMax: 1.1
+  - id: lobby.unlock.craft.complete
+    aliases: []
+    clip: {fileID: 8300000, guid: 39fb60b85cdf24ebbafc8c08a736d81f, type: 3}
+    volume: 0.45
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: lobby.unlock.resonance.burst
+    aliases: []
+    clip: {fileID: 8300000, guid: f845930520a5a47be8a47b332f6a11d4, type: 3}
+    volume: 0.75
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
+  - id: lobby.unlock.resonance.rise
+    aliases: []
+    clip: {fileID: 8300000, guid: 39fb60b85cdf24ebbafc8c08a736d81f, type: 3}
+    volume: 0.65
+    pitch: 1
+    loop: 0
+    useRandomPitch: 0
+    randomPitchMin: 1
+    randomPitchMax: 1
   - id: lobby.rune.equip
     aliases: []
     clip: {fileID: 8300000, guid: 8e2bf3c27ae8be4458242e9a968b2a46, type: 3}

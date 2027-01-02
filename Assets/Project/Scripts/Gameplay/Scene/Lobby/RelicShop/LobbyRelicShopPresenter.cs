@@ -161,6 +161,83 @@ public sealed class LobbyRelicShopPresenter : MonoBehaviour
         initialTextRefreshCoroutine = StartCoroutine(RefreshOffersNextFrameRoutine());
     }
 
+    /// <summary>
+    /// 잠긴 공명을 눌렀을 때의 흐름입니다. 엘릭의 안내, 더스티움 사용 확인, 해금 순서로 진행합니다.
+    /// </summary>
+    internal static bool TryRequestUnlock()
+    {
+        LobbyRelicShopPresenter presenter =
+            FindFirstObjectByType<LobbyRelicShopPresenter>(FindObjectsInactive.Include);
+        Action onFinished = null;
+        // 파티에 참가한 손님은 방장의 더스티움을 쓸 수 없으므로 안내 대사만 봅니다.
+        if (presenter != null && CanLocalPlayerMutateHostOnlyState())
+            onFinished = presenter.AskResonanceUnlock;
+
+        return LobbyTutorialController.TryShowFeatureLine(
+            LobbyTutorialController.DialogueMode.ResonanceLocked, onFinished);
+    }
+
+    private void AskResonanceUnlock()
+    {
+        LobbyRuntimeData runtime = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
+        if (runtime == null || LobbyFeatureLocks.IsUnlocked(LobbyFeature.Resonance))
+            return;
+
+        if (runtime.BlueDustium < LobbyFeatureLocks.ResonanceUnlockCost)
+        {
+            LobbyTutorialController.TryShowFeatureLine(
+                LobbyTutorialController.DialogueMode.ResonanceNotEnough);
+            return;
+        }
+
+        if (UIManager.Instance == null)
+            return;
+
+        UIManager.Instance.ShowConfirmDialog(
+            GameLocalization.Get(LobbyFeatureLocks.ResonanceUnlockConfirmKey),
+            () =>
+            {
+                UIManager.Instance?.HideConfirmDialog();
+                ConfirmResonanceUnlock();
+            },
+            () => UIManager.Instance?.HideConfirmDialog(),
+            LobbyFeatureLocks.ResonanceUnlockCost,
+            true);
+    }
+
+    private void ConfirmResonanceUnlock()
+    {
+        LobbyRuntimeData runtime = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
+        if (runtime == null || runtime.IsResonanceUnlocked || !CanLocalPlayerMutateHostOnlyState() ||
+            runtime.BlueDustium < LobbyFeatureLocks.ResonanceUnlockCost)
+            return;
+
+        runtime.BlueDustium -= LobbyFeatureLocks.ResonanceUnlockCost;
+        runtime.IsResonanceUnlocked = true;
+
+        // 저장에 실패하면 더스티움과 잠금 상태를 되돌립니다.
+        if (SaveSystem.Instance?.SaveCurrentProgress() != true)
+        {
+            runtime.BlueDustium += LobbyFeatureLocks.ResonanceUnlockCost;
+            runtime.IsResonanceUnlocked = false;
+            SettingWarningUI.ShowMessage(GameLocalization.Get(LocalizationKeys.SystemMessage.SaveFailed));
+            return;
+        }
+
+        LobbyBlueDustiumHudUI.RefreshAll();
+        PublishHostSnapshotAfterLocalMutation();
+
+        // 다른 패널이 로비를 가리고 있으면 연출이 보이지 않으므로 대사만 재생합니다.
+        if (LobbyPositionModalInputBlocker.IsBlocked ||
+            !LobbyUnlockCinematic.TryPlay(LobbyFeature.Resonance, ShowResonanceUnlockedLine))
+            ShowResonanceUnlockedLine();
+    }
+
+    private static void ShowResonanceUnlockedLine()
+    {
+        LobbyTutorialController.TryShowFeatureLine(
+            LobbyTutorialController.DialogueMode.ResonanceUnlocked);
+    }
 
     private IEnumerator RefreshOffersNextFrameRoutine()
     {

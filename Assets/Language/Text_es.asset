@@ -3694,11 +3694,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 51281012765493991
-    m_Localized: "Ver estad\u00EDsticas"
+    m_Localized: "Ver estad\xEDsticas"
     m_Metadata:
       m_Items: []
   - m_Id: 51281012765493992
-    m_Localized: "Ocultar estad\u00EDsticas"
+    m_Localized: "Ocultar estad\xEDsticas"
     m_Metadata:
       m_Items: []
   - m_Id: 51281012765493007
@@ -4402,18 +4402,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000001
-    m_Localized: "He preparado todo para que puedan fabricar sus propios consumibles
-      para la pr\xF3xima expedici\xF3n."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 89251110000000002
-    m_Localized: "Con el poder del N\xFAcleo del Despertar que han tra\xEDdo, ahora
-      podr\xE1n adentrarse un poco m\xE1s."
+    m_Localized: He dejado las herramientas en la mesa de trabajo. Ahora pueden fabricar
+      sus propios consumibles.
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000003
-    m_Localized: Pero no fueron pocos los que se adentraron en las profundidades
-      y nunca regresaron.
+    m_Localized: No fueron pocos los que se adentraron en las profundidades y nunca
+      regresaron.
     m_Metadata:
       m_Items: []
   - m_Id: 89251110000000004
@@ -4431,10 +4426,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89251110000000006
     m_Localized: "Registros de investigaci\xF3n"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 31304009331744768
-    m_Localized: "Recuperar el N\xFAcleo del Despertar ({Current}/{Target})"
     m_Metadata:
       m_Items: []
   - m_Id: 31304009285607424
@@ -5241,15 +5232,6 @@ MonoBehaviour:
   - m_Id: 43116918858440752
     m_Localized: "Duplica el coste de man\xE1 del movimiento durante el siguiente
       turno."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 42478822851059763
-    m_Localized: "N\xFAcleo del Despertar"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 42478822851059764
-    m_Localized: "Un n\xFAcleo que concentra una intensa luz carmes\xED y un poder
-      inestable."
     m_Metadata:
       m_Items: []
   - m_Id: 39235268020248608
@@ -7222,10 +7204,6 @@ MonoBehaviour:
     m_Localized: Consumibles
     m_Metadata:
       m_Items: []
-  - m_Id: 49396396583002114
-    m_Localized: "No puedes descartar el N\xFAcleo del Despertar."
-    m_Metadata:
-      m_Items: []
   - m_Id: 49396396583002115
     m_Localized: "En multijugador, solo el anfitri\xF3n puede descartar objetos de
       la bolsa."
@@ -7818,379 +7796,424 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380634
-    m_Localized: "Objeto adquirido."
+    m_Localized: Objeto adquirido.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380635
-    m_Localized: "Este Recuerdo puede obtenerse."
+    m_Localized: Este Recuerdo puede obtenerse.
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100776
-    m_Localized: "La bolsa est\u00E1 llena. Puedes llevar hasta {0} tipos de objetos distintos."
+    m_Localized: "La bolsa est\xE1 llena. Puedes llevar hasta {0} tipos de objetos
+      distintos."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380698
-    m_Localized: "No se puede reservar en el estado actual."
+    m_Localized: No se puede reservar en el estado actual.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380700
-    m_Localized: "Man\u00E1 insuficiente."
+    m_Localized: "Man\xE1 insuficiente."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380699
-    m_Localized: "PV insuficientes."
+    m_Localized: PV insuficientes.
     m_Metadata:
       m_Items: []
   - m_Id: 17062766837243947
-    m_Localized: "Pasaje de la ciudadela"
+    m_Localized: Pasaje de la ciudadela
     m_Metadata:
       m_Items: []
   - m_Id: 17062766837243948
-    m_Localized: "Plaza interior"
+    m_Localized: Plaza interior
     m_Metadata:
       m_Items: []
   - m_Id: 17062766837243946
-    m_Localized: "Afueras de las ruinas"
+    m_Localized: Afueras de las ruinas
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380705
-    m_Localized: "No se pudo enviar la orden de red."
+    m_Localized: No se pudo enviar la orden de red.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380696
-    m_Localized: "No hay ning\u00FAn personaje seleccionado."
+    m_Localized: "No hay ning\xFAn personaje seleccionado."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380695
-    m_Localized: "No hay ninguna habilidad que reservar."
+    m_Localized: No hay ninguna habilidad que reservar.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380644
-    m_Localized: "Enfr\u00E9ntate al jefe que protege el final de la expedici\u00F3n."
+    m_Localized: "Enfr\xE9ntate al jefe que protege el final de la expedici\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380642
-    m_Localized: "Derrota a los enemigos y sigue adelante."
+    m_Localized: Derrota a los enemigos y sigue adelante.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380643
-    m_Localized: "Supera enemigos poderosos para conseguir valiosas recompensas."
+    m_Localized: Supera enemigos poderosos para conseguir valiosas recompensas.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380641
-    m_Localized: "Encuentra un acontecimiento impredecible."
+    m_Localized: Encuentra un acontecimiento impredecible.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380638
-    m_Localized: "Pasa el cursor sobre un nodo para ver su informaci\u00F3n."
+    m_Localized: "Pasa el cursor sobre un nodo para ver su informaci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380637
-    m_Localized: "Informaci\u00F3n del nodo"
+    m_Localized: "Informaci\xF3n del nodo"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380640
-    m_Localized: "Recupera las heridas y reorganiza el grupo."
+    m_Localized: Recupera las heridas y reorganiza el grupo.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380701
-    m_Localized: "Obt\u00E9n {0} de Dustium."
+    m_Localized: "Obt\xE9n {0} de Dustium."
     m_Metadata:
       m_Items: []
   - m_Id: 17062766837243953
-    m_Localized: "No se puede abrir el panel de mejora de Recuerdos."
+    m_Localized: No se puede abrir el panel de mejora de Recuerdos.
     m_Metadata:
       m_Items: []
   - m_Id: 11988550500753557
-    m_Localized: "Mover"
+    m_Localized: Mover
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380702
-    m_Localized: "Se ha mejorado a {0}."
+    m_Localized: Se ha mejorado a {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380704
-    m_Localized: "Este espacio est\u00E1 reservado por otro jugador."
+    m_Localized: "Este espacio est\xE1 reservado por otro jugador."
     m_Metadata:
       m_Items: []
   - m_Id: 41367126123487251
-    m_Localized: "Armadura"
+    m_Localized: Armadura
     m_Metadata:
       m_Items: []
   - m_Id: 3515777830533653991
-    m_Localized: "Personaje"
+    m_Localized: Personaje
     m_Metadata:
       m_Items: []
   - m_Id: 41367126123487249
-    m_Localized: "Man\u00E1"
+    m_Localized: "Man\xE1"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380661
-    m_Localized: "Da\u00F1o"
+    m_Localized: "Da\xF1o"
     m_Metadata:
       m_Items: []
   - m_Id: 8988175409473606672
-    m_Localized: "Informaci\u00F3n"
+    m_Localized: "Informaci\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 2876383222199361241
-    m_Localized: "Recuerdo"
+    m_Localized: Recuerdo
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380707
-    m_Localized: "Sin efecto"
+    m_Localized: Sin efecto
     m_Metadata:
       m_Items: []
   - m_Id: 17105354709540953
-    m_Localized: "Com\u00FAn"
+    m_Localized: "Com\xFAn"
     m_Metadata:
       m_Items: []
   - m_Id: 17105354709540955
-    m_Localized: "\u00C9pico"
+    m_Localized: "\xC9pico"
     m_Metadata:
       m_Items: []
   - m_Id: 17105354709540954
-    m_Localized: "Raro"
+    m_Localized: Raro
     m_Metadata:
       m_Items: []
   - m_Id: 17105354709540956
-    m_Localized: "\u00DAnico"
+    m_Localized: "\xDAnico"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380662
-    m_Localized: "Recurso"
+    m_Localized: Recurso
     m_Metadata:
       m_Items: []
   - m_Id: 457451403533020556
-    m_Localized: "No hay Recuerdos disponibles para obtener."
+    m_Localized: No hay Recuerdos disponibles para obtener.
     m_Metadata:
       m_Items: []
   - m_Id: 7944646927863960014
-    m_Localized: "No hay Recuerdos que se puedan mejorar."
+    m_Localized: No hay Recuerdos que se puedan mejorar.
     m_Metadata:
       m_Items: []
   - m_Id: 7842845681397039739
-    m_Localized: "No se ha podido eliminar el Recuerdo obtenido."
+    m_Localized: No se ha podido eliminar el Recuerdo obtenido.
     m_Metadata:
       m_Items: []
   - m_Id: 7621334280704964936
-    m_Localized: "No se ha podido eliminar el Recuerdo."
+    m_Localized: No se ha podido eliminar el Recuerdo.
     m_Metadata:
       m_Items: []
   - m_Id: 6330937352032063273
-    m_Localized: "La eliminaci\u00F3n de Recuerdos no est\u00E1 disponible."
+    m_Localized: "La eliminaci\xF3n de Recuerdos no est\xE1 disponible."
     m_Metadata:
       m_Items: []
   - m_Id: 3886573687687508414
-    m_Localized: "No est\u00E1 disponible la eliminaci\u00F3n de Recuerdos obtenidos durante este evento."
+    m_Localized: "No est\xE1 disponible la eliminaci\xF3n de Recuerdos obtenidos
+      durante este evento."
     m_Metadata:
       m_Items: []
   - m_Id: 3062261105313232713
-    m_Localized: "Selecciona un Recuerdo para despertarlo."
+    m_Localized: Selecciona un Recuerdo para despertarlo.
     m_Metadata:
       m_Items: []
   - m_Id: 3389965653777387108
-    m_Localized: "Selecciona un Recuerdo para mejorarlo."
+    m_Localized: Selecciona un Recuerdo para mejorarlo.
     m_Metadata:
       m_Items: []
   - m_Id: 4517982166064026212
-    m_Localized: "Primero selecciona un Recuerdo para mejorar."
+    m_Localized: Primero selecciona un Recuerdo para mejorar.
     m_Metadata:
       m_Items: []
   - m_Id: 6771787548900199738
-    m_Localized: "No se ha podido abrir el panel de selecci\u00F3n de Recuerdos."
+    m_Localized: "No se ha podido abrir el panel de selecci\xF3n de Recuerdos."
     m_Metadata:
       m_Items: []
   - m_Id: 4493357146796418975
-    m_Localized: "El panel de selecci\u00F3n de Recuerdos no est\u00E1 disponible."
+    m_Localized: "El panel de selecci\xF3n de Recuerdos no est\xE1 disponible."
     m_Metadata:
       m_Items: []
   - m_Id: 8323492462400198106
-    m_Localized: "No se pudo mejorar el Recuerdo seleccionado."
+    m_Localized: No se pudo mejorar el Recuerdo seleccionado.
     m_Metadata:
       m_Items: []
   - m_Id: 7496364623015142240
-    m_Localized: "La mejora de Recuerdos no est\u00E1 disponible."
+    m_Localized: "La mejora de Recuerdos no est\xE1 disponible."
     m_Metadata:
       m_Items: []
   - m_Id: 6629449557644834442
-    m_Localized: "Recuerdo mejorado: {0}"
+    m_Localized: 'Recuerdo mejorado: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 746283308175497894
-    m_Localized: "No hay Artefactos disponibles para obtener."
+    m_Localized: No hay Artefactos disponibles para obtener.
     m_Metadata:
       m_Items: []
   - m_Id: 7211515257215341654
-    m_Localized: "No hay Artefactos equipados."
+    m_Localized: No hay Artefactos equipados.
     m_Metadata:
       m_Items: []
   - m_Id: 7619199145596990078
-    m_Localized: "Selecciona un Artefacto para intercambiar."
+    m_Localized: Selecciona un Artefacto para intercambiar.
     m_Metadata:
       m_Items: []
   - m_Id: 8469015330641913822
-    m_Localized: "Selecciona un Artefacto para eliminar."
+    m_Localized: Selecciona un Artefacto para eliminar.
     m_Metadata:
       m_Items: []
   - m_Id: 6129305146811147704
-    m_Localized: "No se ha podido abrir el panel de selecci\u00F3n de Artefactos."
+    m_Localized: "No se ha podido abrir el panel de selecci\xF3n de Artefactos."
     m_Metadata:
       m_Items: []
   - m_Id: 2500228719056938362
-    m_Localized: "No se encuentra el panel de selecci\u00F3n de Artefactos."
+    m_Localized: "No se encuentra el panel de selecci\xF3n de Artefactos."
     m_Metadata:
       m_Items: []
   - m_Id: 8007704390767653971
-    m_Localized: "El evento ha terminado."
+    m_Localized: El evento ha terminado.
     m_Metadata:
       m_Items: []
   - m_Id: 6205752055948751534
-    m_Localized: "Fallo"
+    m_Localized: Fallo
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975813
-    m_Localized: "Recuerdo obtenido: {0}"
+    m_Localized: 'Recuerdo obtenido: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 5528466554244437462
-    m_Localized: "Se restauraron {0} PV a todos los miembros del grupo ({1} miembros)"
+    m_Localized: Se restauraron {0} PV a todos los miembros del grupo ({1} miembros)
     m_Metadata:
       m_Items: []
   - m_Id: 233547581394359481
-    m_Localized: "Recuperaci\u00F3n de Man\u00E1 modificada en {0:+#;-#;0} para el grupo ({1} miembros)"
+    m_Localized: "Recuperaci\xF3n de Man\xE1 modificada en {0:+#;-#;0} para el grupo
+      ({1} miembros)"
     m_Metadata:
       m_Items: []
   - m_Id: 7305291514702919854
-    m_Localized: "Se aumentaron los PV m\u00E1ximos de todos los miembros del grupo en {0} ({1} miembros)"
+    m_Localized: "Se aumentaron los PV m\xE1ximos de todos los miembros del grupo
+      en {0} ({1} miembros)"
     m_Metadata:
       m_Items: []
   - m_Id: 7976493799859799195
-    m_Localized: "PV m\u00E1ximos modificados en {0:+#;-#;0} para todo el grupo ({1} miembros)"
+    m_Localized: "PV m\xE1ximos modificados en {0:+#;-#;0} para todo el grupo ({1}
+      miembros)"
     m_Metadata:
       m_Items: []
   - m_Id: 533658993916296967
-    m_Localized: "Man\u00E1 m\u00E1ximo modificado en {0:+#;-#;0} para el grupo ({1} miembros)"
+    m_Localized: "Man\xE1 m\xE1ximo modificado en {0:+#;-#;0} para el grupo ({1}
+      miembros)"
     m_Metadata:
       m_Items: []
   - m_Id: 8528883566776235055
-    m_Localized: "Se acumularon {0} de Dustium rojo (actual: {1})"
+    m_Localized: 'Se acumularon {0} de Dustium rojo (actual: {1})'
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975807
-    m_Localized: "Has obtenido {0} de Dustium rojo"
+    m_Localized: Has obtenido {0} de Dustium rojo
     m_Metadata:
       m_Items: []
   - m_Id: 2468046161523270805
-    m_Localized: "Se conserva el Dustium rojo existente"
+    m_Localized: Se conserva el Dustium rojo existente
     m_Metadata:
       m_Items: []
   - m_Id: 9164888147097975808
-    m_Localized: "Artefacto obtenido: {0}"
+    m_Localized: 'Artefacto obtenido: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 1009727815439550862
-    m_Localized: "La tienda est\u00E1 abierta."
+    m_Localized: "La tienda est\xE1 abierta."
     m_Metadata:
       m_Items: []
   - m_Id: 619241625050597982
-    m_Localized: "No hay recompensas que confirmar."
+    m_Localized: No hay recompensas que confirmar.
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380708
-    m_Localized: "Tanque de cultivo"
+    m_Localized: Tanque de cultivo
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100760
-    m_Localized: "Tanque de cultivo {0}"
+    m_Localized: Tanque de cultivo {0}
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100762
-    m_Localized: "Vac\u00EDo"
+    m_Localized: "Vac\xEDo"
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100761
-    m_Localized: "Material insertado"
+    m_Localized: Material insertado
     m_Metadata:
       m_Items: []
   - m_Id: 17062766837243954
-    m_Localized: "Solo el anfitri\u00F3n puede mejorar Recuerdos en una sala multijugador."
+    m_Localized: "Solo el anfitri\xF3n puede mejorar Recuerdos en una sala multijugador."
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100787
-    m_Localized: "Valor base {0}"
+    m_Localized: Valor base {0}
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100784
-    m_Localized: "No puedes reservar acciones si no tienes suficiente Man\u00E1."
+    m_Localized: "No puedes reservar acciones si no tienes suficiente Man\xE1."
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100783
-    m_Localized: "Cuando los PV llegan a 0, el personaje queda incapacitado."
+    m_Localized: Cuando los PV llegan a 0, el personaje queda incapacitado.
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100785
-    m_Localized: "Cantidad de Man\u00E1 que se recupera autom\u00E1ticamente al comenzar cada turno."
+    m_Localized: "Cantidad de Man\xE1 que se recupera autom\xE1ticamente al comenzar
+      cada turno."
     m_Metadata:
       m_Items: []
   - m_Id: 41387432259100788
-    m_Localized: "Bonificaci\u00F3n de runa {0}"
+    m_Localized: "Bonificaci\xF3n de runa {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380711
-    m_Localized: "Explorando"
+    m_Localized: Explorando
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380714
-    m_Localized: "Formando el grupo"
+    m_Localized: Formando el grupo
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380710
-    m_Localized: "Sala"
+    m_Localized: Sala
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380709
-    m_Localized: "Men\u00FA principal"
+    m_Localized: "Men\xFA principal"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380712
-    m_Localized: "Jugando a Dustium"
+    m_Localized: Jugando a Dustium
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380713
-    m_Localized: "Preparando la aventura"
+    m_Localized: Preparando la aventura
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380666
-    m_Localized: "\u00C9ter"
+    m_Localized: "\xC9ter"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380668
-    m_Localized: "Sed de sangre"
+    m_Localized: Sed de sangre
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380667
-    m_Localized: "Fe"
+    m_Localized: Fe
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380665
-    m_Localized: "\u00CDmpetu"
+    m_Localized: "\xCDmpetu"
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380664
-    m_Localized: "Ira"
+    m_Localized: Ira
     m_Metadata:
       m_Items: []
   - m_Id: 41385915741380669
-    m_Localized: "Recurso \u00FAnico"
+    m_Localized: "Recurso \xFAnico"
     m_Metadata:
       m_Items: []
   - m_Id: 5126323777902196562
-    m_Localized: "No hay una partida guardada para continuar."
+    m_Localized: No hay una partida guardada para continuar.
     m_Metadata:
       m_Items: []
   - m_Id: 751297280620710114
-    m_Localized: "Registro de exploraci\u00F3n"
+    m_Localized: "Registro de exploraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000109
+    m_Localized: "A\xFAn me faltan herramientas para ayudarles a fabricar. Las tendr\xE9
+      listas mientras est\xE1n de expedici\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000110
+    m_Localized: He dejado las herramientas en la mesa de trabajo. Ahora pueden fabricar
+      sus propios consumibles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000111
+    m_Localized: "La piedra de resonancia se ha apagado. Si re\xFAnen suficiente
+      Dustium, quiz\xE1 vuelva a despertar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000112
+    m_Localized: "Parece que a\xFAn les falta Dustium. Vuelvan cuando tengan unos
+      {0}, por favor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000113
+    m_Localized: La luz ha vuelto. Ahora pueden obtener reliquias mediante la resonancia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000114
+    m_Localized: "Esta estatua lleva aqu\xED mucho tiempo. Parece ocultar algo\u2026
+      pero yo tampoco s\xE9 qu\xE9 es todav\xEDa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000115
+    m_Localized: "\xBFDespertar la piedra de resonancia?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89251110000000116
+    m_Localized: "Parece que ha sido una expedici\xF3n dif\xEDcil. Aun as\xED, me
+      alegra que hayan regresado."
     m_Metadata:
       m_Items: []
   references:

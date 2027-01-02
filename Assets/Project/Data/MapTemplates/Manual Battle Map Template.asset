@@ -324,7 +324,6 @@ MonoBehaviour:
       MiddleLayers: []
       Bosses: []
       LayerBackgrounds: []
-    recoveryItemId: Item_101
     firstRecoveryBoss:
       MapId: Map_118
       Weight: 50

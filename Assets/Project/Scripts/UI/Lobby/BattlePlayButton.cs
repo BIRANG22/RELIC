@@ -7,7 +7,6 @@ public class BattlePlayButton : MonoBehaviour
 {
     [Header("Button")]
     [SerializeField] private Button button;
-    [SerializeField] private LobbyQuestGate questGate;
     [SerializeField] private HoverClickObjectToggle departureClickFeedback;
 
     [Header("Ready Panel")]
@@ -71,22 +70,6 @@ public class BattlePlayButton : MonoBehaviour
         ResolveTransitionVisuals();
         BindReadyPanelState();
         RefreshButtonLabel();
-
-        if (questGate == null)
-        {
-            questGate = GetComponent<LobbyQuestGate>();
-            if (questGate == null)
-                questGate = gameObject.AddComponent<LobbyQuestGate>();
-
-            questGate.RequiredProgress = LobbyTutorialProgress.FirstExpeditionAssigned;
-        }
-
-        // 탐사 시작 버튼은 잠금 상태에서도 클릭을 받아 안내 문구를 표시해야 합니다.
-        if (questGate != null)
-        {
-            questGate.UpdateButtonInteractable = false;
-            questGate.RequiredProgress = LobbyTutorialProgress.FirstExpeditionAssigned;
-        }
 
         FindWarningUIIfMissing();
     }
@@ -169,6 +152,13 @@ public class BattlePlayButton : MonoBehaviour
             button = GetComponent<Button>();
     }
 
+    // 엘릭의 첫 대화를 마치기 전에는 안내 문구만 표시하고 출발을 막습니다.
+    private static bool HasFinishedElricIntro()
+    {
+        LobbyRuntimeData lobby = DataManager.Instance?.LobbyRuntimeStore?.GetOrCreate();
+        return lobby == null || lobby.TutorialProgress >= LobbyTutorialProgress.FirstExpeditionAssigned;
+    }
+
     public async void OnClickPlay()
     {
         if (isProcessing || waitingForReadyTransition)
@@ -180,7 +170,7 @@ public class BattlePlayButton : MonoBehaviour
 
         if (readyPanel != null && !readyPanel.IsOpen)
         {
-            if (questGate != null && !questGate.CanExecute())
+            if (!HasFinishedElricIntro())
             {
                 ShowWarningKey(LocalizationKeys.Warning.ElricDialogueRequired);
                 return;
@@ -192,7 +182,7 @@ public class BattlePlayButton : MonoBehaviour
             return;
         }
 
-        if (questGate != null && !questGate.CanExecute())
+        if (!HasFinishedElricIntro())
         {
             ShowWarningKey(LocalizationKeys.Warning.ElricDialogueRequired);
             return;

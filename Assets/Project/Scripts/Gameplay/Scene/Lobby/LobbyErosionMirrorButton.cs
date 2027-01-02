@@ -74,7 +74,7 @@ public sealed class LobbyErosionMirrorButton : MonoBehaviour
 
     public void OpenErosionSelectPanel()
     {
-        if (!LobbyFeatureLocks.TryOpen(LobbyFeature.Erosion) || ShouldBlockClick())
+        if (ShouldBlockClick() || !LobbyFeatureLocks.TryOpen(LobbyFeature.Erosion))
             return;
 
         if (!ResolveReferences())
@@ -248,6 +248,7 @@ public sealed class LobbyErosionMirrorButton : MonoBehaviour
 public static class LobbyPositionModalInputBlocker
 {
     private static object owner;
+    internal static object Owner => owner;
 
     public static bool IsBlocked =>
         owner != null || PanelCameraMover.IsAnyTargetPanelOpen() ||

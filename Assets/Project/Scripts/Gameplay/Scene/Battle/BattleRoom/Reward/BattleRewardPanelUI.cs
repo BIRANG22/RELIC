@@ -1008,30 +1008,17 @@ public class BattleRewardPanelUI : MonoBehaviour
         if (saved == null)
             return rewards;
 
-        // Older battle checkpoints omitted SourceKey. Use the quest record to
-        // distinguish the old core from a regular Item_013 drop.
-        BattleRuntimeData battle = DataManager.Instance?.BattleRuntimeStore?.Get();
         MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
-        bool hasLegacyQuestCore = resume.Phase == ResumePhase.BattleReward &&
-            string.Equals(map?.CurrentStage, "Stage1", StringComparison.OrdinalIgnoreCase) &&
-            battle?.QuestRewardItemIds?.Exists(id => TrialUnlockProgress.ResolveQuestRewardItemId(id) != id) == true &&
-            !saved.Exists(reward => reward != null && reward.Type == BattleRewardType.Item &&
-                string.Equals(reward.RewardId, TrialUnlockProgress.AwakeningCoreItemId, StringComparison.OrdinalIgnoreCase));
-
         for (int i = 0; i < saved.Count; i++)
         {
             BattleRewardSaveData reward = saved[i];
-            if (reward != null)
+            // Checkpoints saved before the Awakening Core was deleted may still offer it.
+            if (reward != null && reward.SourceKey?.StartsWith("QuestFirstClear|", StringComparison.Ordinal) != true)
             {
-                bool isQuestReward = reward.Type == BattleRewardType.Item &&
-                    (reward.SourceKey?.StartsWith("QuestFirstClear|", StringComparison.Ordinal) == true ||
-                     (hasLegacyQuestCore && string.IsNullOrEmpty(reward.SourceKey)));
                 var runtimeReward = new BattleRewardData
                 {
                     Type = reward.Type,
-                    RewardId = isQuestReward
-                        ? TrialUnlockProgress.ResolveQuestRewardItemId(reward.RewardId)
-                        : reward.RewardId,
+                    RewardId = reward.RewardId,
                     SourceKey = reward.SourceKey,
                     Amount = reward.Amount
                 };
@@ -1148,8 +1135,7 @@ public class BattleRewardPanelUI : MonoBehaviour
                 {
                     string itemId = reward.RewardId.Trim();
 
-                    if (IsRequiredRecoveryItem(itemId) ||
-                        BagItemStackUtility.CanAddItem(runtime.BagItemIds, itemId, MaxBagItemCount))
+                    if (BagItemStackUtility.CanAddItem(runtime.BagItemIds, itemId, MaxBagItemCount))
                     {
                         int amount = Mathf.Max(1, reward.Amount);
 
@@ -1204,8 +1190,7 @@ public class BattleRewardPanelUI : MonoBehaviour
         BattleRuntimeData runtime = DataManager.Instance.BattleRuntimeStore.GetOrCreate();
         runtime.BagItemIds ??= new List<string>();
 
-        if (IsRequiredRecoveryItem(reward.RewardId) ||
-            BagItemStackUtility.CanAddItem(runtime.BagItemIds, reward.RewardId, MaxBagItemCount))
+        if (BagItemStackUtility.CanAddItem(runtime.BagItemIds, reward.RewardId, MaxBagItemCount))
             return true;
 
         ShowWarning(string.Format(
@@ -1213,15 +1198,6 @@ public class BattleRewardPanelUI : MonoBehaviour
         // The blocked reward remains claimable after the player discards an item.
         BattleBagPanelUI.OpenBattleBagForFullReward();
         return false;
-    }
-
-    private static bool IsRequiredRecoveryItem(string itemId)
-    {
-        MapRuntimeData map = DataManager.Instance?.MapRuntimeStore?.Get();
-        if (TrialUnlockProgress.IsResearchRecordBoss(map))
-            return itemId == TrialUnlockProgress.ResearchRecordItemId;
-        return MapRuntimeProgressUtility.IsPendingExpeditionRecovery(map) &&
-               string.Equals(itemId, map.ExpeditionRoute.RecoveryItemId, StringComparison.OrdinalIgnoreCase);
     }
 
     private void ShowWarning(string message)

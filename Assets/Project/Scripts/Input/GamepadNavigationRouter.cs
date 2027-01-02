@@ -133,6 +133,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     bool hoveredTimelineShowsEffects;
     Button focusedLobbyIcon;
     Button openingLobbyPanelIcon;
+    Button lastLockedLobbyIcon;
     float lobbyPanelPromptHoldUntil;
     GamepadNavigationScope visibleLobbyArrowBar;
     GameObject deferredHover;
@@ -1813,6 +1814,13 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         return shortcuts != null && shortcuts.CanOpenShortcut(icon);
     }
 
+    static bool IsLockedLobbyIcon(Button icon)
+    {
+        if (icon == null || !GamepadNavigationScope.IsUsable(icon.gameObject)) return false;
+        var shortcuts = icon.GetComponentInParent<LobbyPositionPanelShortcutUI>();
+        return shortcuts != null && shortcuts.IsLockedShortcut(icon);
+    }
+
     static Button LobbyResumeIcon(GamepadNavigationScope bar)
     {
         var shortcuts = bar.GetComponentInChildren<LobbyPositionPanelShortcutUI>(true);
@@ -1841,7 +1849,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         if (icons.Length == 0) return;
 
         Button current = openingLobbyPanelIcon != null ? openingLobbyPanelIcon :
-            IsLobbyHome ? LobbyResumeIcon(bar) :
+            IsLobbyHome ? (IsLockedLobbyIcon(lastLockedLobbyIcon) ? lastLockedLobbyIcon : LobbyResumeIcon(bar)) :
             focusedLobbyIcon != null ? focusedLobbyIcon : scope.lobbyPanelIcon;
         int index = current != null
             ? System.Array.IndexOf(icons, current)
@@ -1851,7 +1859,15 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
         {
             index = (index + delta + icons.Length) % icons.Length;
             Button icon = icons[index];
-            if (!CanOpenLobbyIcon(icon)) continue;
+            if (!CanOpenLobbyIcon(icon))
+            {
+                // A locked icon pressed from the lobby plays Elric's hint, like a mouse click does.
+                // Switching between open panels still skips locked features.
+                if (!IsLobbyHome || !IsLockedLobbyIcon(icon)) continue;
+                lastLockedLobbyIcon = icon;
+                Invoke(icon);
+                return;
+            }
 
             if (bar.tabsSelectImmediately)
             {
@@ -1870,6 +1886,7 @@ public sealed class GamepadNavigationRouter : BaseRaycaster
     void OpenLobbyIcon(Button icon)
     {
         if (!CanOpenLobbyIcon(icon)) return;
+        lastLockedLobbyIcon = null;
         if (openingLobbyPanelIcon != null || scope.lobbyPanelIcon != icon)
         {
             openingLobbyPanelIcon = icon;
